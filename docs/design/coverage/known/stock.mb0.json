@@ -134,6 +134,63 @@
       "page": "^InventoryScreen$",
       "what": "^3 \"قارب الانتهاء\" is 2 now$",
       "why": "The batch that is past its day already is counted on the lime, already expired, and not among those that are near it. Three were two that are near and the one that is over."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "\"(Hours|Kilograms|Units|Litres|Boxes|Dozens|المحجوز هنا|WH2|WH2 (Quality Control|Returns|Stock|Input|Output)|المتاح للاستخدام|قيمة المخزون|المحجوز والمتاح للاستخدام)\"|stands under another name: \"",
+      "after": "Cold Store",
+      "why": "What lies in the cold store alone. Each warehouse is a shelf of the drawing now and a press on it narrows the rows as the chip did; the walk presses one of the shelves, and it was the main warehouse this time."
+    },
+    {
+      "page": "^InventoryScreen$",
+      "what": "^-12 \"Medora Thermometer 250ml\"$",
+      "why": "The batch that is over stands alone on lime and says it in words, ended 12 days ago, where the row had minus twelve under a column of days left."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\\d+ \"WH[12]( (Quality Control|Returns|Stock))?\"$|^\\d{4}-\\d\\d-\\d\\d \"آخر جرد\"$",
+      "why": "In the row of a product that opens, each place has one line under the name of its warehouse with its amount at the end: the code, the shelf, what is reserved there and the day of the last count, where these were four rows of one figure each."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\\d+ \"(Units|Kilograms|Hours|Litres|Boxes|Dozens)\"$",
+      "why": "What is on hand was written twice in a row, with its unit and again beside the words on hand; it stands once, as the figure of the row, and the unit is in the line under the name."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^(193|202) \"المحجوز\" is 197 now$",
+      "after": "Cold Store",
+      "why": "Another product of the other warehouse: the walk presses one of the two shelves, and what is reserved is told in the row of each product in the same place."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^[12] \"التشغيلات\" stands under another name: \"(المنتهي فعلاً|MDR 0158 Kilograms المواضع)\"$",
+      "why": "The number of batches of a product is in the line under its name, beside the number of its places."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\"Crescent Collagen Sachet 30 Sachets CRS-0139 .*\" is \"الموجود فعلياً\" now$",
+      "why": "The whole row was one button with everything in its name. It is a row that opens now, heard by the product, and what is on hand is read as its figure."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^(1|7|39|43|56|66|72|86|96|98|102|103|105|137|180|194|220|865|1006|1072|1079|1149|1395|1650|2032|2114|2823|3052) \"(الموجود فعلياً|المتاح للاستخدام|المحجوز|المحجوز هنا)\"$",
+      "why": "These amounts were read a second time when the walk pressed the cold store; it presses one shelf of the two, and this time it was the main warehouse. Each stands in the row of its product, and pressing the shelf of the cold store narrows to them."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^(4427|4099|3992|3638|3158|3097|2790|2671|2437|2365|2210|2163|2065|1987|1962|2955|2773|2750|2608|2373|2184|2141|2260) \"الموجود فعلياً\"$",
+      "why": "The whole of a product was written as the figure of its row and again as on hand when the row opened; it is there once as the figure of the row and once among what the open row explains."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^1 \"المواضع\"$",
+      "why": "The number of places is in the quiet line of every row; the one that the walk counted besides was of the narrowing to the cold store, which is one shelf of the drawing now."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^GET /inventory/by-item\\?companies\\[\\]=1&direction=desc&in_stock_only=0&page=1&per_page=25&sort=quantity&warehouse_id=2, by a press$",
+      "why": "The same question for the other of the two warehouses: a press on the shelf of the cold store sends it, and the walk presses the shelf of the main warehouse, number 1."
     }
   ]
 }

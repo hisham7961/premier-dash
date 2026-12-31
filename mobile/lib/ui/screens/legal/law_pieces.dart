@@ -156,11 +156,12 @@ class StepsTaken extends StatelessWidget {
   }
 }
 
-/// What a rule asks, or how it was answered, as sentences under sentences.
+/// What a rule asks, or how it was answered, as sentences under sentences. Where it was answered a bead stands before each:
+/// filled where that is known, met in the hue of what is in order, and a ring where nobody has recorded it.
 class ConditionTree extends StatelessWidget {
   const ConditionTree(this.node, {super.key, this.deep = 0, this.style});
 
-  /// `{text, children}`, with `answer`, `said` and `because` where it was answered.
+  /// `{text, children}`, with `answer` or `state`, `said` and `because` where it was answered.
   final Json node;
   final int deep;
 
@@ -170,37 +171,72 @@ class ConditionTree extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
+    final answer = node['answer'] ?? node['state'];
+    final said =
+        saidOf(strings, node['said']) ??
+        (node['state'] == null ? null : strings('legal.risk.rule.state.${node['state']}'));
     final because = saidOf(strings, node['because']);
+    final isUnknown = answer == 'unknown';
+    final isMet = answer == 'yes' || answer == 'matched';
+    final children = [
+      for (final child in rowsOf(node['children'])) ConditionTree(child, deep: deep + 1),
+    ];
 
-    final here = Column(
+    final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 4,
+      spacing: Space.one,
       children: [
-        ProseText(saidOf(strings, node['text']) ?? '', style: style ?? theme.textTheme.bodyLarge),
-        if (node['answer'] != null)
-          StatusChip(
-            saidOf(strings, node['said']) ?? '',
-            tone: answerTone(context, node['answer']),
+        ProseText(
+          saidOf(strings, node['text']) ?? '',
+          style: style ?? (deep == 0 ? context.type.titleSmall : context.type.bodyMedium),
+        ),
+        if (answer != null && said != null)
+          Text(
+            said,
+            style: context.type.bodySmall?.copyWith(
+              color: isUnknown ? context.hues.amber.ink : context.shades.text,
+            ),
           ),
-        if (because != null) ProseText(because, style: theme.textTheme.bodySmall),
-        for (final child in rowsOf(node['children'])) ConditionTree(child, deep: deep + 1),
+        if (because != null) ProseText(because, style: context.type.bodySmall),
       ],
     );
 
-    return deep == 0
-        ? here
-        : Container(
-            margin: const EdgeInsets.only(top: 4),
-            padding: const EdgeInsetsDirectional.only(start: 12),
-            decoration: BoxDecoration(
-              border: BorderDirectional(
-                start: BorderSide(color: colors.muted.withValues(alpha: 0.3), width: 2),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Space.three,
+      children: [
+        if (answer == null)
+          words
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Space.three,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: Space.one),
+                child: SizedBox.square(
+                  dimension: Space.three,
+                  child: DecoratedBox(
+                    decoration: isUnknown
+                        ? bead(context, null, edge: context.hues.amber.hue, width: 2)
+                        : bead(context, isMet ? context.hues.teal.hue : context.shades.text3),
+                  ),
+                ),
               ),
+              Expanded(child: words),
+            ],
+          ),
+        if (children.isNotEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: Space.three + Space.three),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.three,
+              children: children,
             ),
-            child: here,
-          );
+          ),
+      ],
+    );
   }
 }
 
@@ -246,7 +282,11 @@ class DifferenceLines extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String side(Object? words) {
-      final said = together(strings, [for (final one in rowsOf(words)) saidOf(strings, one)]);
+      // Each set apart: a source written in Latin letters keeps its own order in an Arabic line.
+      final said = together(strings, [
+        for (final one in rowsOf(words))
+          if (saidOf(strings, one) case final own?) isolated(own),
+      ]);
 
       return said.isEmpty ? strings('legal.law.saidNothing') : said;
     }

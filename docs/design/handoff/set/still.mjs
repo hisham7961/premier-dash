@@ -7,10 +7,11 @@ const TREE = process.env.TREE ?? process.cwd(), A = process.env.AWAY ?? '/tmp/pr
 const { comparedAll, knownIn } = await import(join(TREE, 'tools/screens/compare.mjs'));
 const phone = process.argv.includes('--phone') ? '-phone' : '';
 const [center, pattern = '.'] = process.argv.slice(2).filter((one) => !one.startsWith('--')), wanted = new RegExp(pattern);
-// The name of a page stands in the first line of what was taken down: only the files of the pages asked for are read whole.
+// The name of a page stands in the first line of what was taken down: of the release before only the files of the pages asked for are read whole.
 const headOf = (path) => { const at = openSync(path, 'r'), some = Buffer.alloc(600); try { return some.toString('utf8', 0, readSync(at, some, 0, 600, 0)); } finally { closeSync(at); } };
 const told = (at, isWanted) => readdirSync(at).filter((one) => one.endsWith('.json')).sort().filter((one) => { const name = /"name":"([^"]+)"/.exec(headOf(join(at, one)))?.[1]; return name === undefined || isWanted(name); }).map((one) => JSON.parse(readFileSync(join(at, one), 'utf8')));
-const after = told(join(A, `after-design${phone}/${center}/says`), (name) => wanted.test(name)).filter(({ name }) => wanted.test(name)), names = new Set(after.map(({ name }) => name));
+// A form that a page opens may have been gone through on any other page of the same walk.
+const after = told(join(A, `after-design${phone}/${center}/says`), () => true), names = new Set(after.map(({ name }) => name).filter((name) => wanted.test(name)));
 const before = told(join(A, `before${phone}/says`), (name) => names.has(name)).filter(({ name }) => names.has(name));
 const pages = comparedAll(before, after, { ...knownIn(join(TREE, 'docs/design/coverage/known')), fits: ({ name }) => names.has(name) });
 // When each page was last fetched: what was mended since stands here still.

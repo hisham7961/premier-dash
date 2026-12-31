@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/risks_repository.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/duties.dart' as duty show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../kit/kit.dart' hide Choice;
@@ -15,6 +14,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'area_pieces.dart' show SmallWords;
 import 'form_asks.dart';
+import 'law_pieces.dart' show ConditionTree;
 import 'paper_pieces.dart';
 import 'risk_acts.dart';
 import 'risk_words.dart' show riskTitle;
@@ -88,7 +88,7 @@ class BrokenRule extends StatelessWidget {
             spacing: Space.two,
             children: [
               if (wasDecided) ProseText(strings('legal.risk.rule.decidedElsewhere'), style: small),
-              if (mapOrNull(about['trace']) case final trace?) ConditionLines([trace]),
+              if (mapOrNull(about['trace']) case final trace?) ConditionTree(trace),
               SmallWords([
                 if (answer != null)
                   [
@@ -109,70 +109,6 @@ class BrokenRule extends StatelessWidget {
             ],
           ),
         ),
-      ],
-    );
-  }
-}
-
-/// The conditions of a rule, one inside another as the rule has them, with what each came to in a
-/// word beside it.
-class ConditionLines extends StatelessWidget {
-  const ConditionLines(this.lines, {super.key});
-
-  /// Lines of `{text, state, because, children}`, each sentence as `{en, ar}`.
-  final List<Json> lines;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    Color wears(Object? state) => switch (state) {
-      'matched' => colors.text,
-      'unknown' => colors.warning,
-      _ => colors.muted,
-    };
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final line in lines)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 2,
-              children: [
-                FigureRow(
-                  start: ProseText(
-                    duty.saidOf(strings, line['text']) ?? '',
-                    style: theme.textTheme.bodyMedium?.copyWith(color: colors.text),
-                  ),
-                  end: Text(
-                    strings('legal.risk.rule.state.${line['state']}'),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: wears(line['state']),
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                if (duty.saidOf(strings, line['because']) case final why?)
-                  ProseText(why, style: theme.textTheme.bodySmall),
-                if (rowsOf(line['children']) case final inside when inside.isNotEmpty)
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: BorderDirectional(
-                        start: BorderSide(color: theme.dividerTheme.color ?? theme.dividerColor),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 12),
-                      child: ConditionLines(inside),
-                    ),
-                  ),
-              ],
-            ),
-          ),
       ],
     );
   }

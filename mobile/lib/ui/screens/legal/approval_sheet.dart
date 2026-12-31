@@ -618,7 +618,13 @@ class RequestLine extends StatelessWidget {
       final open = legalLink(context, one['href'] as String?, auth: auth, filters: filters);
 
       return open == null
-          ? Text(isolateFiguresInProse(text), style: theme.textTheme.bodyLarge)
+          // Written by whoever asked, in their language: it runs the way it reads and stands at the reader's edge.
+          ? Text(
+              isolateFiguresInProse(text),
+              textDirection: directionOf(text),
+              textAlign: readersEdge(context),
+              style: theme.textTheme.bodyLarge,
+            )
           : LinkText(text, onTap: open);
     }
 

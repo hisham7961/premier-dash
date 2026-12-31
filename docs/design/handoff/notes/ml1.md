@@ -10,4 +10,18 @@
 
 **Settled for the pages after these:** on this centre's black a hatched ground is what a rule indicates or nobody checked, a whole one what a person confirmed, an outline what has no answer (`Settled`). The headline of a piece that grips stands under the grip and whole, only its name beside it (`BesideGrip`); a `Tile(title:)` of the lower piece runs under the grip. `PagedList` gives its rows no side room: wrap an `EntryRow` in `Space.four`.
 
-**Left of the first part:** OtherTaxesScreen, TaxWithholdingScreen, TreatiesScreen, TreatyScreen, as they were. The pages of the web for them were looked at: withholding leads with one scale of billed, withheld and to withhold; treaties with the two countries as blocks joined by a band. A treaty opens on `/legal/cross-border/treaties/1` in the app.
+**Stands:** OtherTaxesScreen (`/legal/other-taxes?entity=1`; a row opens with `TAP='Payroll tax'`): the lead draws the tax as the part taken out of what it is charged on (`_TakenOf`); what waits grips in on lime (`_Waits`), else the rate on sky (`_RatesOfLead`).
+- Meant: the filing period is said by the frame alone; what the estimate rests on moved into "How these figures are worked out"; a tax that waits and has no rate is not listed again.
+- Not seen in the running app, only in tests: credits (`CreditsHeld`), several countries of one tax, suppliers left out. `RatesInForce` changed for TaxPositionScreen as well: the rate stands first and large.
+
+**Stands:** TaxWithholdingScreen (`/legal/other-taxes/withholding?entity=1`; the sheet by `TAP='Ask about the treaty'`): the lead draws the suppliers as `Bodies`, only where every document of the period is on the first page and two to eight of them have a tax; the first supplier nobody has asked about waits on lime with the same act the row keeps; the documents are one `RegisterTile`.
+- Meant: the supplier names the row and not the number; amount, rate, day in full, treaty and reason open under it; the state stands only where it is not the usual one; the choice of documents is the round press at the head.
+- Not seen in the running app, only in tests: a document not settled, an amount left out, documents withheld from a reader. A treaty already concluded (its rate and article) and a company whose own books are read were not seen at all.
+- `whyMissing` and `basesOf` (tax_pieces.dart) part what is missing, which stays on the lead, from what an estimate rests on, which goes into the fold at the foot.
+
+**Stands:** TreatiesScreen (`/legal/cross-border/treaties`; the choice of the country by `TAP='الكويت'`): `TreatyWays` (`treaty_pieces.dart`) draws the country with its ways to the others; the version that waits (`waitingVersion`) grips in and leads to its treaty, on lime only for whoever has the next step (`isMyStep`). The act itself is not on this page, since what it rests on stands with the treaty.
+- Meant: the list of pairs is the drawing; the country it is seen from is the `pick` of the frame; a treaty in force says it with its rates in the register and has no word there.
+
+**Stands:** TreatyScreen (`/legal/cross-border/treaties/1`; a version opens with `TAP='Example 2020'`): `RatesOverVersions` draws a band for each payment under the same terms, at most three versions, days from left to right in both languages.
+- Meant: withdrawing lies in the fold of the version in force; the steps of the version that waits stand on lime and not again in its fold; relief and note are folded in the form of a version.
+- Not seen in the running app, only in tests: no treaty at all, a version that was checked and one whose approval waits, a withdrawn one. Not seen at all: a treaty without a version, several countries with a treaty, more than twelve nobody looked at, a page without a country.

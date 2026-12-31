@@ -924,6 +924,9 @@ class FormAsk {
       to = null;
 
   final _Asks _kind;
+
+  /// Whether it is answered with yes or no alone.
+  bool get isSwitch => _kind == _Asks.yes;
   final String name;
   final String label;
   final String? hint;

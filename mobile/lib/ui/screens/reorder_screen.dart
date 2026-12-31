@@ -266,12 +266,6 @@ HueStep _hueOf(Spectrum hues, String risk) => switch (risk) {
   _ => hues.mute,
 };
 
-/// A quantity has places after the point only where it has a part of one.
-String _quantity(String raw, String? unit) {
-  final said = raw.contains('.') ? raw.replaceFirst(RegExp(r'\.?0+$'), '') : raw;
-  return '\u2066$said${unit == null ? '' : ' $unit'}\u2069';
-}
-
 /// How many are worth an order now, out of what was looked at, and the bands that narrow the list.
 class _Lead extends StatelessWidget {
   const _Lead({
@@ -453,7 +447,7 @@ class _First extends StatelessWidget {
             const SizedBox(height: Space.two),
             if (suggested != null) ...[
               Text(strings('reorder.suggested'), style: context.type.bodySmall),
-              Text(_quantity(suggested, row.unit), style: FigureSize.high.style(context)),
+              Text(quantityOf(suggested, row.unit), style: FigureSize.high.style(context)),
             ],
             if (row.depletionDate case final String day)
               EntryRow(
@@ -494,12 +488,12 @@ class _Facts extends StatelessWidget {
           ),
         if (isWhole)
           if (row.suggestedQuantity case final String some when some != '0.000')
-            EntryRow(name: strings('reorder.suggested'), figureText: _quantity(some, row.unit)),
+            EntryRow(name: strings('reorder.suggested'), figureText: quantityOf(some, row.unit)),
         EntryRow(
           name: strings('reorder.onHand'),
           figureText: switch (row.inventoryPosition ?? row.onHand) {
             null => '—',
-            final there => _quantity(there, row.unit),
+            final there => quantityOf(there, row.unit),
           },
         ),
         if (row.estimatedCost case final cost?)

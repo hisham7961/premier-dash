@@ -185,6 +185,48 @@
       "page": "^CrossingScreen$",
       "what": "^(غير مدوَّن: ما الذي ينتقل|Not recorded: What moves|ما الذي ينتقل، بلد التخزين، بلد الإرسال، بلد الوصول|What moves, Stored in, Sent from, Sent to)$",
       "why": "Each of the four is named where it belongs and says not known there: both ends of the way, what moves and where it is stored under it."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^(ما الذي يمكن مقارنته|What can be compared)$",
+      "why": "The heading only. What it headed is said under the drawing of the lead: for how many of the places reviewed rules are on file, and that nothing is said about the others."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^(هل يمكن ذلك هناك|Whether it can be done there)$",
+      "why": "The subjects of this group are the board of the lead now, a row for each with its name over the answers of the places; the group has no heading of its own any more."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^(الملكية المطلوبة|# ، يملكها حاملو جنسية: لبنان)$",
+      "after": "^folded$",
+      "why": "The ownership asked for and whose it is stand in the fold The question at the foot, among what the study asks, and the version that changed it names it in the fold beside it."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^# ، Owner$",
+      "after": "^folded$",
+      "why": "The day of a version and who recorded it stand under each version in the fold Versions, on one line."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "^(المدة|Period|المجال|Field)$",
+      "why": "The two labels only. The field stands under the name of the adviser, before the company, and the period is From and until under the days left."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "^(ما يمكن إسناده|ما يبقى مغلقاً)$",
+      "why": "On an engagement that is over the same two lists are told in the past: what could be assigned, and what was closed. On one that runs both headings stand as before."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "^(الملاحظات|يقرؤها المستشار ومن يتولى شؤون المستشارين في المنشأة\\.|لم يُكتب شيء بعد\\.)$",
+      "why": "An engagement that is over and has no note shows no empty piece for them: none can be written there any more. Where it runs, or a note was written, the piece stands with the same words."
+    },
+    {
+      "page": "^ExpansionSubjectScreen$",
+      "what": "^(من يقول ذلك|Who says so)$",
+      "why": "The label only. Under each finding one line says it: read in the source itself or told by whom, and on which day."
     }
   ]
 }

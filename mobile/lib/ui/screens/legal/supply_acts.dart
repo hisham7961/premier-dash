@@ -108,15 +108,12 @@ class SupplyActs {
   /// Something that repeats without a document of its own. [held] is the one it takes the place of.
   Widget describeClass([Json? held]) => AskSheet(
     title: strings('legal.crossBorder.supply.describeClass'),
+    about: held?['transaction_class'] == null ? null : named(held!['transaction_class']),
     body: strings('legal.crossBorder.supply.classesNote'),
     action: strings('app.save'),
     held: {'effective_from': today, ..._placed(held ?? const {})},
-    mayWait: const {
-      'supplier_country',
-      'customer_country',
-      'customer_is_a_business',
-      'storage_country',
-    },
+    // Where it is kept stays in sight: of records about people it is what decides.
+    mayWait: const {'supplier_country', 'customer_country', 'customer_is_a_business'},
     asks: (answers) {
       final data = answers['record_kind'] == 'data_transfer';
 
