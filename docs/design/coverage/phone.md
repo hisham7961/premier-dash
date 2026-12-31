@@ -912,12 +912,12 @@ Counts of everything are in `web.md`.
 | r···· | `phone:HoldersScreen` | screen | screens/enterprise/connect/holders_screen.dart | empty |
 | | `phonesheet:enterprise.center.holders.shownN` | sheet | in it | |
 | | `phonepart:RightMark`* | part | in it | |
-| ····· | `phone:HostsScreen` | screen | screens/enterprise/connect/hosts_screen.dart | empty, refused |
+| r···· | `phone:HostsScreen` | screen | screens/enterprise/connect/hosts_screen.dart | empty, refused, waiting |
 | r···· | `phone:KeepingScreen` | screen | screens/enterprise/connect/keeping_screen.dart | empty, sending, refused |
 | r···· | `phone:ProviderScreen` | screen | screens/enterprise/connect/provider_screen.dart | empty, waiting |
 | | `phonepart:HowFarBack`* | part | in it | |
 | r···· | `phone:SeenPage` | screen | screens/enterprise/connect/seen_page.dart, not reached: no address and no press led to it | empty, refused |
-| ····· | `phone:enterprise/connect/SourceScreen` | screen | screens/enterprise/connect/source_screen.dart, not reached: no address and no press led to it | refused |
+| r···· | `phone:enterprise/connect/SourceScreen` | screen | screens/enterprise/connect/source_screen.dart, not reached: no address and no press led to it | empty, refused |
 | r···· | `phone:StopsScreen` | screen | screens/enterprise/connect/stops_screen.dart | empty |
 | r···· | `phone:EnterprisePage` | screen | screens/enterprise/enterprise_page.dart | empty, refused |
 | | `phonepart:EnterpriseNav` | part | in it | |
