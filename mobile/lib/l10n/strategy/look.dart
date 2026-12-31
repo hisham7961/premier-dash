@@ -35,6 +35,11 @@ const Map<String, String> lookEn = {
   'strategy.look.sections.goals': 'Goals',
   'strategy.look.sections.limits': 'Limits',
   'strategy.look.sections.exclusions': 'Exclusions',
+  'strategy.look.research.newOne': 'New research',
+  'strategy.look.research.usually':
+      'At most {searches} searches and {pages} pages, unless you set other limits.',
+  'strategy.look.research.lately': 'What each search found',
+  'strategy.look.research.mayUse': 'Words it may use',
   'strategy.look.research.subtitle':
       'Competitors, suppliers, partners and markets, searched for on the public web.',
   'strategy.look.research.ready': 'What research can work with',
@@ -444,6 +449,11 @@ const Map<String, String> lookAr = {
   'strategy.look.sections.goals': 'الأهداف',
   'strategy.look.sections.limits': 'الحدود',
   'strategy.look.sections.exclusions': 'الاستثناءات',
+  'strategy.look.research.newOne': 'بحث جديد',
+  'strategy.look.research.usually':
+      '{searches} عمليات بحث و{pages} صفحة على الأكثر، ما لم تضع حدوداً أخرى.',
+  'strategy.look.research.lately': 'ما الذي وجده كل بحث',
+  'strategy.look.research.mayUse': 'الكلمات التي يستخدمها',
   'strategy.look.research.subtitle': 'بحث في الويب العام عن منافسين وموردين وشركاء وأسواق.',
   'strategy.look.research.ready': 'ما يعتمد عليه البحث',
   'strategy.look.research.readySubtitle':

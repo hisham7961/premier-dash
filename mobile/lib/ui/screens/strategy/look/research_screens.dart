@@ -5,27 +5,31 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/strategy/look_repository.dart';
+import '../../../../data/strategy/strategy_desk.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/choosing.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/searched_list.dart' show bringIntoView;
+import '../know/brands_drawn.dart' show leading;
 import '../know/know_parts.dart' show FactsCard;
 import '../parts/listing.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart';
 import '../parts/ways.dart';
+import '../parts/words.dart' show PartsBelow;
 import '../board/report_act.dart';
 import '../strategy_links.dart';
 import '../strategy_page.dart';
 import '../../workforce/parts/behind_it.dart' show BehindIt;
 import 'look_words.dart';
+import 'research_drawn.dart';
 
 const _underWay = {'waiting', 'running'};
 
@@ -41,6 +45,33 @@ class ResearchScreen extends StatefulWidget {
 }
 
 class _ResearchScreenState extends State<ResearchScreen> with NamedByItsList {
+  /// The last searches of whoever is in view, whatever the list under them is narrowed to: what the lead draws. Null where they
+  /// could not be read.
+  final _lately = <String, List<Json>?>{};
+
+  void _keep(StrategyDesk desk, List<Json>? runs) {
+    if (mounted) setState(() => _lately['$desk'] = runs);
+  }
+
+  Future<Json> _ask(StrategyDesk desk, Map<String, String> filters, int page) async {
+    final repository = LookRepository(desk);
+    final isAll = page == 1 && filters.isEmpty;
+    if (!isAll && !_lately.containsKey('$desk')) {
+      repository
+          .runs(const {}, 1)
+          .then((all) => _keep(desk, rowsOf(all['data'])), onError: (_) => _keep(desk, null));
+    }
+    try {
+      final answer = await naming(desk, repository.runs(filters, page));
+      if (isAll) _keep(desk, rowsOf(answer['data']));
+
+      return answer;
+    } catch (_) {
+      if (isAll && !_lately.containsKey('$desk')) _keep(desk, null);
+      rethrow;
+    }
+  }
+
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.research',
@@ -53,42 +84,54 @@ class _ResearchScreenState extends State<ResearchScreen> with NamedByItsList {
       final mayAsk = widget.auth.user?.can(mayWatch) ?? false;
       VoidCallback? to(String address) =>
           centerTap(context, address, auth: widget.auth, filters: widget.filters);
+      VoidCallback? toRun(Json run) => to('/strategy/research/runs/${run['id']}');
+      final whose = '${subject.desk}';
+      final lately = _lately[whose];
+      final Widget Function(Cuts? grip)? lead = !_lately.containsKey(whose)
+          ? (_) => const LeadShape()
+          : lately == null
+          ? null
+          : (grip) => LatelyFound(lately, to: toRun, grip: grip);
+      final report = researchReport(
+        context,
+        auth: widget.auth,
+        filters: widget.filters,
+        subject: subject,
+      );
 
       return [
-        ProseText(words('research.subtitle')),
-        if (researchReport(context, auth: widget.auth, filters: widget.filters, subject: subject)
-            case final report?)
-          ActBar(firm: false, first: report),
         AsyncSection<Json>(
           load: repository.research,
           rows: 5,
           panel: true,
-          builder: (context, known) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: [
-              if (mayAsk)
-                _Asking(known, repository: repository, auth: widget.auth, filters: widget.filters),
-              SectionCard(
-                title: words('research.ready'),
-                subtitle: words('research.readySubtitle'),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
-                  children: [
-                    if (known['is_exploratory'] == true) ProseText(words('exploratory')),
-                    WaysOut(rowsOf(known['ways']), auth: widget.auth, filters: widget.filters),
-                    if (!mayAsk) ProseText(words('research.mayNotAsk')),
-                  ],
-                ),
-              ),
-              GapsNote(mapOf(known['readiness'])['gaps']),
-            ],
-          ),
+          builder: (context, known) => PartsBelow(spacing: Space.two, [
+            if (mayAsk)
+              _Asking(
+                known,
+                lead: lead,
+                repository: repository,
+                auth: widget.auth,
+                filters: widget.filters,
+              )
+            else
+              ?lead?.call(null),
+            RowPanel(
+              title: words('research.ready'),
+              about: words('research.readySubtitle'),
+              children: [
+                if (known['is_exploratory'] == true) ProseText(words('exploratory')),
+                if (!mayAsk) ProseText(words('research.mayNotAsk')),
+                WaysOut(rowsOf(known['ways']), auth: widget.auth, filters: widget.filters),
+                if (rowsOf(known['public_words']) case final all when all.isNotEmpty)
+                  WordsItMayUse(all),
+              ],
+            ),
+            GapsNote(mapOf(known['readiness'])['gaps']),
+          ]),
         ),
         CenterList(
           title: words('research.runs'),
-          ask: (filters, page) => naming(subject.desk, repository.runs(filters, page)),
+          ask: (filters, page) => _ask(subject.desk, filters, page),
           start: widget.at,
           filters: [
             for (final (name, label, all) in [
@@ -103,7 +146,8 @@ class _ResearchScreenState extends State<ResearchScreen> with NamedByItsList {
           ],
           head: (rows, _) =>
               WhileUnderWay(isOn: rows.any((run) => _underWay.contains(codeOf(run['state'])))),
-          row: (run) => _row(context, words, run, to('/strategy/research/runs/${run['id']}')),
+          row: (run) => RunRows([run], to: toRun),
+          together: (rows, _) => RunRows(rows, to: toRun),
           none: (_, {required isNarrowed}) => nothingHere(
             words.strings,
             isNarrowed: isNarrowed,
@@ -111,83 +155,46 @@ class _ResearchScreenState extends State<ResearchScreen> with NamedByItsList {
           ),
           notes: (_) => [words('research.runsSubtitle')],
         ),
-        CenterList(
-          title: words('searches.title'),
-          ask: (_, page) => repository.searches(page),
-          row: (search) => _search(context, words, search),
-          none: (_, {required isNarrowed}) => words('searches.none'),
-          notes: (_) => [words('searches.subtitle')],
+        RowPanel(
+          children: [
+            FoldRow(
+              name: words('searches.title'),
+              about: words('searches.subtitle'),
+              within: (_) => CenterList(
+                title: '',
+                ask: (_, page) => repository.searches(page),
+                row: (search) => SentWords([search]),
+                together: (rows, _) => SentWords(rows),
+                none: (_, {required isNarrowed}) => words('searches.none'),
+              ),
+            ),
+            for (final (address, name) in const [
+              ('/strategy/finds', 'finds'),
+              ('/strategy/exclusions', 'exclusions'),
+            ])
+              if (to(address) case final open?)
+                EntryRow(name: words('pages.$name'), goesOn: true, onTap: open),
+            if (report != null) ActBar(firm: false, first: report),
+          ],
         ),
-        for (final (address, name) in const [
-          ('/strategy/finds', 'finds'),
-          ('/strategy/exclusions', 'exclusions'),
-        ])
-          if (to(address) case final open?) LinkLine(words('pages.$name'), open),
       ];
     },
   );
-
-  RowTile _row(BuildContext context, LookWords words, Json run, VoidCallback? open) => RowTile(
-    title: words('research.one', {
-      'kind': words.said(run['kind']) ?? '',
-      'day': words.day(run['asked_on']),
-    }),
-    chips: stateChips(context, 'run', run['state']),
-    onTap: open,
-    lines: [
-      words.line([
-        _askedBy(words, run['asked_by']),
-        words.counted('finds.count', run['finds']),
-        if (run['steps_over'] != run['steps'])
-          words('research.steps', {
-            'over': words.count(run['steps_over']),
-            'all': words.count(run['steps']),
-          }),
-      ]),
-      words.said(run['reason']),
-      if (run['is_exploratory'] == true) words('exploratory'),
-    ],
-  );
-
-  RowTile _search(BuildContext context, LookWords words, Json search) {
-    final (state, why) = (words.said(search['state']), words.said(search['reason']));
-
-    return RowTile(
-      title: isolated('${search['words']}'),
-      lines: [
-        words.where(search),
-        words.origin(search['origin']),
-        words.line([
-          state,
-          if (why != state) why,
-          // Only a search that was answered has found some or none.
-          if (codeOf(search['state']) == 'answered')
-            words.counted('run.hits', listOf(search['hits']).length),
-        ]),
-        words.line([
-          _cost(words, search) ?? words('searches.free'),
-          words.moment(search['asked_at']) ?? words('searches.notYet'),
-        ]),
-      ],
-    );
-  }
 }
-
-String _askedBy(LookWords words, Object? who) => mapOrNull(who) == null
-    ? words('research.askedByItself')
-    : words('research.askedBy', {'name': words.name(who)});
-
-/// What a search was paid with, or null where nothing was paid.
-String? _cost(LookWords words, Json search) => search['cost'] == null
-    ? null
-    : words('run.paid', {
-        'sum': words.paid({'${search['currency']}': search['cost']}),
-      });
 
 /// What to look for, and the plan that came back for it. The two are begun together: what was read is what
 /// is sent.
 class _Asking extends StatefulWidget {
-  const _Asking(this.known, {required this.repository, required this.auth, required this.filters});
+  const _Asking(
+    this.known, {
+    required this.lead,
+    required this.repository,
+    required this.auth,
+    required this.filters,
+  });
+
+  /// What stands over it: what the last searches found. Null where that could not be read.
+  final Widget Function(Cuts? grip)? lead;
 
   /// The answer of `research`: kinds, public words, limits.
   final Json known;
@@ -263,6 +270,8 @@ class _AskingState extends State<_Asking> {
         body: words('ask.subtitle'),
         action: words('ask.plan'),
         held: {for (final unit in _units) unit: '${usual[unit] ?? ''}'},
+        mayWait: const {'languages', 'countries', 'addresses', 'own_limits'},
+        usual: {..._units},
         asks: (answers) => _asks(words, answers),
         send: (sent) async {
           final limits = {
@@ -308,103 +317,36 @@ class _AskingState extends State<_Asking> {
   @override
   Widget build(BuildContext context) {
     final words = LookWords(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              ProseText(words('ask.subtitle')),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FilledButton(onPressed: _ask, child: Text(words('ask.title'))),
-              ),
-            ],
-          ),
-        ),
-        if (_plan case final planned?)
-          _Planned(planned.plan, key: _planned, begin: PageAct.taking(words('plan.begin'), _begin)),
-      ],
-    );
-  }
-}
-
-/// The words that would leave, each with where it is from, and what was held back.
-class _Planned extends StatelessWidget {
-  const _Planned(this.plan, {super.key, required this.begin});
-
-  final Json plan;
-  final PageAct begin;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = LookWords(context);
-    final mayBegin = plan['may_begin'] == true;
-    final small = Theme.of(context).textTheme.titleSmall;
-    final problems = [for (final one in rowsOf(plan['problems'])) ?words.said(one)];
-    List<Widget> part(String title, List<Widget> rows) => rows.isEmpty
-        ? const []
-        : [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
-              child: Text(words('plan.$title'), style: small),
-            ),
-            ...rows,
-          ];
-    List<Widget> addresses(Object? all) => [
-      for (final one in listOf(all))
-        Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 6), child: AddressLine('$one')),
-    ];
-
-    return RowsCard(
-      title: words(mayBegin ? 'plan.title' : 'plan.titleNot'),
-      note: mayBegin ? words('plan.subtitle') : null,
-      head: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              SaidLines(problems, title: words('plan.problems'), isInTheWay: true),
-              if (plan['is_exploratory'] == true) ProseText(words('exploratory')),
-              SaidLines(plan['would_help'], title: words('plan.wouldHelp')),
-            ],
-          ),
-        ),
-        ...part('stopped', [
-          for (final one in rowsOf(plan['stopped']))
-            RowTile(title: isolated('${one['text']}'), lines: [words.said(one['why'])]),
-        ]),
-        ...part('searches', [
-          for (final one in rowsOf(plan['searches']))
-            RowTile(
-              title: isolated('${one['words']}'),
-              lines: [words.where(one), words.origin(one['origin'])],
-            ),
-        ]),
-        ...part('addresses', addresses(plan['addresses'])),
-        ...part('beyond', addresses(plan['beyond'])),
-      ],
-      foot: [
-        if (mayBegin) ...[
-          ProseText(
-            words('plan.limits', {
-              'all': words.formats.list([
-                for (final MapEntry(key: unit, value: most) in mapOf(plan['limits']).entries)
-                  words('run.each', {'what': words('units.$unit'), 'n': words.count(most)}),
-              ]),
+    if (_plan case final planned?) {
+      return PlannedWords(
+        planned.plan,
+        key: _planned,
+        begin: PageAct.taking(words('plan.begin'), _begin),
+        again: PageAct.asking(words('ask.title'), (_) => _ask()),
+      );
+    }
+    final usual = mapOf(mapOf(widget.known['limits'])['usual']);
+    Widget asks(Cuts? grip) => Tile(
+      rank: Rank.signal,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.two, [
+          BesideGrip(grip, child: Text(words('research.newOne'), style: context.type.titleSmall)),
+          Text(words('ask.subtitle')),
+          Text(
+            words('research.usually', {
+              'searches': words.count(usual['searches']),
+              'pages': words.count(usual['pages']),
             }),
-            style: Theme.of(context).textTheme.bodySmall,
+            style: context.type.bodySmall,
           ),
-          ActBar(first: begin),
-        ],
-      ],
+          ActBar(first: PageAct.asking(words('ask.title'), (_) => _ask())),
+        ]),
+      ),
     );
+
+    return widget.lead == null ? asks(null) : leading(context, widget.lead!, asks);
   }
 }
 
@@ -596,7 +538,7 @@ class ResearchRunScreen extends StatelessWidget {
         ]),
         if (search != null) words.origin(search['origin']),
         words.said(step['reason']),
-        if (search != null) _cost(words, search),
+        if (search != null) costOf(words, search),
       ],
     );
   }

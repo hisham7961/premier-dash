@@ -166,6 +166,19 @@
       "on": "2026-12-31"
     }
   },
+  "phone:ResearchScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What did looking outside bring, and what do we look for next?",
+      "leads": "The last eight searches on black, each a pile of balls for what it found over its day; the finger names one and leads to it",
+      "why": "The page began with a sentence, a button and a card about ways, and the finds of each search stood in a grey line of a long list. They are drawn now, the new search grips into them on lime with its usual limits, the list says kind, day and finds and a state only where it is not over, and the words that were sent lie in a fold. The sheet asks three things first and folds language, country, addresses and limits."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:RivalAnswerScreen": {
     "rethought": {
       "by": "ms1",
@@ -560,6 +573,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:LatelyFound": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: the piece that leads research. It keeps the run by its number, so that a new one beginning does not move what the finger chose; where nothing was looked for it says so in large words"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:LookAgain": {
     "rethought": {
       "by": "ms1",
@@ -637,6 +661,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:PlannedWords": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: the exact words on black, one under another, and the beginning on lime gripping into them beside what it may take. Where each word is from was repeated under every search and is said once for all of them"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PriceLine": {
     "rethought": {
       "by": "ms1",
@@ -703,11 +738,44 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:RunPiles": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New drawing: a pile of balls for each search from left to right, an empty ring where nothing was found, hatched amber where it is not over; beyond six it goes on in dots and the number says how many"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:RunRows": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: the kind is the name of the row and its finds the figure; the day and who asked stand under it, a finished search has no word for its state"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:SectionStatements": {
     "rethought": {
       "by": "ms1",
       "on": "2026-12-31",
       "why": "The parts are lines with their count that open where they stand, the chosen one by itself; those with nothing in them share one line, which stands open where something still has to be written"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SentWords": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: the exact words are the row, with language, country, moment and hits; where each word is from and what it was paid with opens under it"
     },
     "seen": {
       "by": "ms1",
@@ -785,6 +853,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "New: whose it is was a panel of small lines and is one sentence with what supports it under it; it grips into the door where nothing else waits"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WordsItMayUse": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New, as on the web: the words of the profile a search may use, by their part, in a fold with their number"
     },
     "seen": {
       "by": "ms1",
