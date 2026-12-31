@@ -1330,7 +1330,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:frame/PageAbout` | part | components/frame/PageAbout.vue, on 415 pages |  |
 | rs··j | `part:frame/PageMap` | part | components/frame/PageMap.vue |  |
 | rs··j | `part:frame/PagesRow` | part | components/frame/PagesRow.vue, on 101 pages |  |
-| rs··j | `part:layout/DotCount` | part | components/layout/DotCount.vue, on 89 pages |  |
+| rs··· | `part:layout/DotCount` | part | components/layout/DotCount.vue, on 89 pages |  |
 | rs··j | `part:layout/FoldedLines` | part | components/layout/FoldedLines.vue, on 5 pages, not reached: no press led to it |  |
 | rs··j | `part:layout/Gripping` | part | components/layout/Gripping.vue, on 353 pages |  |
 | rs·k· | `part:layout/Later` | part | components/layout/Later.vue, on 5 pages, not reached: its page has more to press than one visit presses |  |
@@ -1423,7 +1423,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:motion/MovingRows` | part | components/motion/MovingRows.vue, not reached: it is no part of a page |  |
 | rs··j | `part:motion/OpensUnder` | part | components/motion/OpensUnder.vue, on 11 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:motion/SlidingMark` | part | components/motion/SlidingMark.vue, not reached: it is no part of a page |  |
-| rs·kj | `part:notices/NoticeRow` | part | components/notices/NoticeRow.vue, on 2 pages |  |
+| rs·k· | `part:notices/NoticeRow` | part | components/notices/NoticeRow.vue, on 2 pages |  |
 | rs·kj | `part:office/HouseFront` | part | components/office/HouseFront.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `part:office/LeadLines` | part | components/office/LeadLines.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `part:office/MarkSign` | part | components/office/MarkSign.vue, on 3 pages |  |
@@ -1612,7 +1612,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:strategy/guard/RemedyWaits` | part | components/strategy/guard/RemedyWaits.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/guard/RemedyWork` | part | components/strategy/guard/RemedyWork.vue, on 2 pages |  |
 | rs·kj | `part:strategy/guard/SourceTable` | table | components/strategy/guard/SourceTable.vue, on 5 pages, not reached: its page has more to press than one visit presses |  |
-| rs··j | `part:strategy/guard/WatchLanes` | part | components/strategy/guard/WatchLanes.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `part:strategy/guard/WatchLanes` | part | components/strategy/guard/WatchLanes.vue, on 2 pages, not reached: no press led to it |  |
 | rs·kj | `part:strategy/know/AskTheBooks` | part | components/strategy/know/AskTheBooks.vue, on 2 pages |  |
 | rs··j | `part:strategy/know/AssetBoard` | part | components/strategy/know/AssetBoard.vue, on 2 pages |  |
 | rs··j | `part:strategy/know/AssetRecord` | part | components/strategy/know/AssetRecord.vue, on 2 pages |  |
@@ -1694,7 +1694,7 @@ A part that only one page uses stands in the line of that page.
 | rs·kj | `part:strategy/office/BriefingSettings` | part | components/strategy/office/BriefingSettings.vue, on 2 pages |  |
 | rs·kj | `part:strategy/office/CompanyTower` | part | components/strategy/office/CompanyTower.vue, on 2 pages |  |
 | rs·kj | `part:strategy/office/GraveEvents` | part | components/strategy/office/GraveEvents.vue, on 2 pages |  |
-| rs·kj | `part:strategy/office/GravityField` | part | components/strategy/office/GravityField.vue, on 3 pages |  |
+| rs·k· | `part:strategy/office/GravityField` | part | components/strategy/office/GravityField.vue, on 3 pages |  |
 | rs·kj | `part:strategy/office/GravityMark` | part | components/strategy/office/GravityMark.vue, on 6 pages |  |
 | rs·kj | `part:strategy/office/GroupTower` | part | components/strategy/office/GroupTower.vue, on 2 pages, not reached: no press led to it |  |
 | rs·kj | `part:strategy/office/MeetingAnswers` | part | components/strategy/office/MeetingAnswers.vue, on 2 pages |  |
