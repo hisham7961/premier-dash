@@ -28,6 +28,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "Two A4 pages in either language: a row for each figure, a column for each company in its own currency, the company left out named, pages numbered. The words that stand for a missing figure stood against the column before in English; they now stand where the figure would."
     }
   }
 }

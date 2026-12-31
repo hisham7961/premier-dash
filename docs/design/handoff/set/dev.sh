@@ -11,6 +11,11 @@ NODE_OPTIONS=--max-old-space-size=700 setsid nohup npx vite --config "$at/vite.d
 echo $! > "$own/vite.pid"
 for i in $(seq 40); do [ -s "$own/hot" ] && break; sleep 0.25; done
 [ -s "$own/hot" ] || { echo "vite did not begin: $own/vite.log"; tail -5 "$own/vite.log"; exit 1; }
+# The addresses of the server are read once and kept in tmp/routes: a third of what each answer costs. Another state of the server's code makes another file, and where that code is being changed nothing is kept.
+code=$(git -C $S/wt/$1 status --porcelain backend/routes backend/app backend/config backend/bootstrap/app.php); routes=$S/tmp/routes/$1.$(git -C $S/wt/$1 rev-parse HEAD:backend/routes HEAD:backend/app HEAD:backend/config | sha1sum | cut -c1-12).php
+if [ -z "$code" ]; then mkdir -p $S/tmp/routes; [ -s "$routes" ] || { rm -f $S/tmp/routes/$1.*.php; APP_ROUTES_CACHE=$routes php artisan route:cache > /dev/null 2>&1; }; [ -s "$routes" ] && export APP_ROUTES_CACHE=$routes; fi
+# What the server keeps for itself in files it keeps for whatever database it had: another house (XDB) begins with nothing kept.
+db=${XDB:-pd_$1}; kept=$S/tmp/routes/$1.house; [ "$(cat "$kept" 2>/dev/null || echo pd_$1)" = "$db" ] || rm -rf storage/framework/cache/data/*; mkdir -p $S/tmp/routes; echo "$db" > "$kept"
 export TOUR_HOT=$own/hot DB_DATABASE=${XDB:-pd_$1} CACHE_STORE=file SESSION_DRIVER=file QUEUE_CONNECTION=sync APP_URL=http://127.0.0.1:$2 PHP_CLI_SERVER_WORKERS=3
 setsid nohup php -d opcache.enable_cli=1 -d opcache.max_accelerated_files=30000 -S 127.0.0.1:$2 -t public $S/wt/$1/tools/screens/tour/serve.php > "$own/page.log" 2>&1 < /dev/null &
 echo $! > "$own/page.pid"

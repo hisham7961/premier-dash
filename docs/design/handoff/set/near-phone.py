@@ -6,7 +6,7 @@
 A test speaks of a file when it takes it in by name or names something it declares. Parts that stand everywhere are in too many: of those only the
 tests with the part's own name are run here, all others on GitHub's machines over every joined head (what fails there is told to whoever wrote it)."""
 import os,re,subprocess,sys,glob
-root=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True).stdout.strip(); M=root+'/mobile'; MANY=14
+root=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True).stdout.strip(); M=root+'/mobile'; MANY,FEW=14,8
 git=lambda *a: [x for x in subprocess.run(['git','-C',root,*a],capture_output=True,text=True).stdout.split('\n') if x]
 args=[a for a in sys.argv[1:] if not a.startswith('--')]
 if args: changed=[os.path.relpath(p,root) for a in args for p in ([a] if os.path.exists(a) else glob.glob(f'{M}/**/{a.split("mobile/")[-1].lstrip("/")}',recursive=True) or [print('there is no',a)] ) if p]
@@ -31,6 +31,12 @@ for c in changed:
     if len(takes)>MANY: print(f'{f} is in {len(takes)} tests: {len(own)} of its own are run here, the others on GitHub'); takes=own
     elif not takes: print(f'no test speaks of {f}')
     for t in takes: run.setdefault(t,[]).append(base)
+# More than eight files hold everybody up for minutes: then the changed tests themselves and those with the name of what was changed are run here, the
+# others by GitHub over the joined head, as those of the parts that stand everywhere.
+if not args and len(run)>FEW:
+    near={t for t,why in run.items() if 'itself' in why or any(own_words(t)&own_words(b) or b[:-5].replace('_screen','') in t for b in why)}
+    first=sorted(near,key=lambda t:('itself' not in run[t],-len(run[t]),t))[:FEW]
+    if first and len(first)<len(run): print(f'{len(run)} files of tests speak of it: the {len(first)} nearest are run here, the others on GitHub over the joined head'); run={t:run[t] for t in first}
 T=sorted(run); print(len(T),'files of tests for',len(changed),'changed')
 if '--list' in sys.argv:
     for t in T: print('  ',t,'←',', '.join(run[t][:4]))

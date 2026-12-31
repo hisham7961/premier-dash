@@ -9,6 +9,7 @@ import { isolateFigures } from '../../figureText.js';
 import { formatNumber } from '../../../lib/format.js';
 import { inLanguage } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 
 defineProps({
     /** `{ key, statement, statement_ar, rests_on }`. */
@@ -17,10 +18,12 @@ defineProps({
 });
 
 const { t, locale } = useI18n();
+/** In a hand the first two of each place are read, or the second place begins screens further down. */
+const narrow = useNarrow();
 </script>
 
 <template>
-  <FirstFew v-slot="{ rows }" :rows="remarks" :most="4">
+  <FirstFew v-slot="{ rows }" :rows="remarks" :most="narrow ? 2 : 4">
   <ol class="steps">
     <li v-for="remark in rows" :key="remark.key">
       <p class="steps__says">{{ isolateFigures(inLanguage(locale, remark.statement, remark.statement_ar)) }}</p>

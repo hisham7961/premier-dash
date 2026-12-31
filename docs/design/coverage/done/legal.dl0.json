@@ -916,7 +916,13 @@
       "tabs:PenaltyForecast.ahead": "Three, six or twelve months are lenses over the one drawing they change.",
       "part:legal/risk/CriticalBreaches": "The only lime on the page: amount, name, legal day and how long ago it passed, whatever the list is narrowed to.",
       "part:legal/risk/PenaltyForecast": "What was found month by month as a line, what may come as hatched spans with the middle marked."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "In a company for which nothing is recorded the page is led by that sentence and the act that begins it, so its first figure is a nought further down; wherever a risk is on record the amount or the day stands in the first piece."
+      }
+    ]
   },
   "web:legal.status": {
     "rethought": {

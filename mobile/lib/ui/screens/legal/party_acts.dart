@@ -68,6 +68,13 @@ class PartyActs {
           title: _party(held == null ? 'declare' : 'correct'),
           body: _party('declareIntro'),
           action: strings('app.save'),
+          // Who it is, by which contact its dealings are known, why and since when. The rest can follow.
+          mayWait: const {
+            'counterparty_legal_entity_id',
+            'basis_note',
+            'legal_document_id',
+            'checked_against',
+          },
           held: {
             'effective_from': held?['effective_from'] ?? today,
             for (final name in const ['name', 'basis', 'basis_note']) name: held?[name],
@@ -138,6 +145,7 @@ class PartyActs {
       title: _party('addFact'),
       body: _party('factsNote'),
       action: strings('app.save'),
+      mayWait: const {'legal_document_id', 'checked_against'},
       held: {'effective_from': today, 'kind': partyFacts.first},
       asks: (answers) => [
         FormAsk.choice(

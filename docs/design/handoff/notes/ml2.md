@@ -40,10 +40,14 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - `ActSheet` and `FormSheet` take `about`: what the act is done to, by name, under the title. Sheets of the centre that end, refuse or confirm something give it there. `Happening` with no day and `saysSo` is its words alone.
 - Tests of these pages read lines that stand directly under each other; a row's words under its name are one line with breaks in it.
 
-**The simulator (nothing built)**, meant after the web's pages and looked at beside them
-- SimulatorScreen: the web leads with three threads (what is sold, the company, its people), each scenario a bead as far as its decision has come (cannot be asked, draft, waits, agreed, the plan), on lime the one its author moves on, on teal what is the plan. On the phone the old page says in prose what it is for and lists thirteen rows of four lines. Comparing and starting one belong to the foot of the lead.
-- ScenarioScreen (`/legal/simulator/1`): the figure over hatched bars that begin where the one before ends, on lime the questions the rules still ask, then the way to the plan, what was supposed on sky, what is not known on amber, the money. The old lead holds six rows of facts under the figure.
-- ScenarioCompareScreen: only the lines that differ on the black piece, under it on sky once what is the same in all.
+**The simulator and the run of a workflow** (all four stand, handed over on 31 December)
+- SimulatorScreen: `Roads` (`kit/draw/roads.dart`) leads; `_toldOf` says of each scenario its question, whom, where and whose it is, on lime and on teal as well. A name somebody typed goes through `written`, never `named` alone: a per cent in an Arabic name drifts otherwise.
+- ScenarioScreen (`/legal/simulator/1`): a folded part says what lies in it, `liesIn` (names) and `countsOf` (counts) in `scenario_words.dart`.
+- ScenarioCompareScreen: `TAP='legal.scenario.compare|Six people in Dubai|Sell to the Emirates|key:pick-done'` on `/legal/simulator`.
+- ComplianceRunScreen: `/legal/controls/compliance_workflows?entity=1` with `TAP='الآن:'` (English `Now:`).
+- Not seen: large letters (`SCALE=1.5` changed nothing in the drawing), the first day, the tablet of the last three, `WhatDiffers`, `NoRuleSays` and `Findings` drawn. `WhereDecided` and `RunsAbout` have no words yet.
+- `legal_compliance_test.dart`, "one requirement says who asks": the page of a requirement no longer says "A document changes no status. An assessment does."; it goes back on ComplianceRequirementScreen.
+- The seven proofs of the pages before were not read by whoever built these four.
 
 **Judged on 30 December** (the first fifteen screens): all pass, their words are in `done/legal.ml2.json`. RulesScreen still wants the words of its maker for the page and for `RulesInForce`; the parts HeldFields, AnswerBand, ChangeInFull, PartOfPlace and the tabs of LookScreen want theirs too. The proofs 52812239178, 52805825577, 52781415258 name what has no reason yet: `still.mjs legal '^(…)$' --phone`; only the list was read: the hand-over of ChangeScreen and the counts of DiscoveryScreen still stand in the code, everything else in it still has to be held against the page, and the reasons are not written.
 - `ReadingLane` and `Stays` run from left to right in both languages; a date inside such a row takes the direction of the page (`textDirection: way`).
