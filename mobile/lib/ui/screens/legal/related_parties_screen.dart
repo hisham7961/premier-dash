@@ -153,6 +153,10 @@ class _Dealt extends StatelessWidget {
       }
     }
 
+    // What holds for each of several of them is said once under them.
+    final isNothingDone =
+        parties.length > 1 && parties.every((party) => rowsOf(party['dealings']).isEmpty);
+
     return Tile(
       rank: Rank.lead,
       grip: grip,
@@ -182,6 +186,7 @@ class _Dealt extends StatelessWidget {
                   child: _Party(
                     party,
                     isRead: withoutBooks(meta) == null,
+                    isDoneSaid: isNothingDone,
                     // Whoever may check it finds it on the signal below, and nobody else has a row for it there.
                     isToldUnchecked: act == null && party['is_confirmed'] != true,
                     most: most,
@@ -189,6 +194,13 @@ class _Dealt extends StatelessWidget {
                   ),
                 ),
             ]),
+            if (isNothingDone)
+              ProseText(
+                withoutBooks(meta) == null
+                    ? '${said('done')}: ${amidLine(said('nothingDone'))}'
+                    : '${said('done')}: ${strings('legal.crossBorder.supply.notSaid')}',
+                style: context.type.bodySmall,
+              ),
             // Nobody is found here by a name that looks alike: who is on the list was put there by somebody.
             if (inLanguage(strings, meta['note'], meta['note_ar']) case final note?)
               ProseText(note, style: context.type.bodySmall),
@@ -209,6 +221,7 @@ class _Party extends StatelessWidget {
   const _Party(
     this.party, {
     required this.isRead,
+    required this.isDoneSaid,
     required this.isToldUnchecked,
     required this.most,
     required this.onTap,
@@ -218,6 +231,9 @@ class _Party extends StatelessWidget {
 
   /// Whether there are books that could name it. Where there are none, what was done is not known.
   final bool isRead;
+
+  /// Whether it is said under all of them that nothing was done with any.
+  final bool isDoneSaid;
 
   /// Whether it is said here that nobody checked it.
   final bool isToldUnchecked;
@@ -251,7 +267,7 @@ class _Party extends StatelessWidget {
               if (party['basis_note'] != null) named(party['basis_note']),
               amidLine(periodOf(context, party)),
             ]),
-            if (done.isEmpty)
+            if (done.isEmpty && !isDoneSaid)
               isRead
                   ? strings('legal.crossBorder.party.nothingDone')
                   : '${strings('legal.crossBorder.party.done')}: ${strings('legal.crossBorder.supply.notSaid')}',
@@ -331,14 +347,15 @@ class _Unchecked extends StatelessWidget {
               for (final (index, (party, isProposed)) in waiting.indexed)
                 if (mayWrite || isProposed)
                   Padding(
-                    padding: const EdgeInsets.only(top: Space.two),
+                    // Each answer belongs to the name over it: the next name keeps clear of it.
+                    padding: EdgeInsets.only(top: index == 0 ? Space.two : Space.five),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: Space.one,
                       children: [
                         NameText(
                           partyName(strings, party),
-                          style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.three),
+                          style: context.type.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         Text(
                           // Whoever is on the register stands above with why it is one and since when.
