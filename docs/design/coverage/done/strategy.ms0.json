@@ -321,12 +321,18 @@
       "on": "2026-12-31"
     },
     "with": {
-      "phonesheet:group_forms._ask": "Changing, stepping on, tying and untying each ask on the kit's sheet with the act as its title; read in the source",
+      "phonesheet:group_forms._ask": {
+        "words": "The name as it is, the note, and why it changes, over the button that keeps it",
+        "looked": "opened by ms0 on 31 December from the record Both companies that trade with Change, in both languages"
+      },
       "phonesheet:RecordSheet._chosen": {
         "words": "The companies of the choice, a switch each and all on from the start; opened with two companies",
         "looked": "ms0, by pressing Keep this choice on the page of several companies, Arabic light and English dark"
       },
-      "phonesheet:write.orderTitle": "How uses of capital are weighed: currency and what there is first, then what each criterion counts; read in the source"
+      "phonesheet:write.orderTitle": {
+        "words": "The currency and what there is, then five weights with what each is set to, over the button that shows the order",
+        "looked": "opened by ms0 on 31 December at /strategy/portfolio/capital for two companies with Lay in an order"
+      }
     }
   },
   "phone:strategy/board/DecisionScreen": {
@@ -1591,7 +1597,7 @@
     "rethought": {
       "by": "ms0",
       "on": "2026-12-31",
-      "why": "It only lays what it is given one under another over the whole width, with one distance between, and has no look of its own; left as it is, for the kit's columns do the same and the brands use it inside their folds."
+      "why": "One part under the other with the same room between them and nothing drawn: a column that saves its two settings, used inside the leads of the competitors and the brands."
     },
     "seen": {
       "by": "ms0",
@@ -1905,7 +1911,7 @@
     "rethought": {
       "by": "ms0",
       "on": "2026-12-31",
-      "why": "It draws nothing: it asks for its part of the page again every few seconds while work goes on, stops while the app is away or a later page of the list is read, and so has no look to change."
+      "why": "It draws nothing: while work goes on it asks its own part again every five seconds, and stops while another page lies on top, the app is put away or a list was read on."
     },
     "seen": {
       "by": "ms0",
@@ -1986,7 +1992,7 @@
     "rethought": {
       "by": "ms0",
       "on": "2026-12-31",
-      "why": "The head of a fact and of an entry of the registers as it was before the kit; not drawn anew, because the pages that still hold it are built from the start in ms1 and then need SubjectHead or a lead of their own."
+      "why": "Left as it was: only the page of a fact and that of a digital asset still open with it, both are built anew by ms1 with a lead of their own, and then nobody needs it."
     },
     "seen": {
       "by": "ms0",
@@ -2082,6 +2088,20 @@
       "words": "Six rows with signs, taking it on first and the files last, half the window high; the page stays in sight above it."
     }
   },
+  "phonesheet:CenterList._choose": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "question": "Which of these is the list to show?",
+      "leads": "The answer that holds, in black with its tick",
+      "why": "One press on a pick asks that one question alone; what the list shows unasked comes first, by the name the list gives it instead of the same words everywhere, and the press chooses and closes."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phonesheet:LookFirst.due": {
     "rethought": {
       "by": "ms0",
@@ -2160,7 +2180,8 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
-    }
+    },
+    "with": {}
   },
   "phonesheet:filters.title@listing": {
     "rethought": {
@@ -2173,7 +2194,8 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
-    }
+    },
+    "with": {}
   },
   "phonesheet:legal.view.everything": {
     "rethought": {
@@ -2192,7 +2214,7 @@
     "rethought": {
       "by": "ms0",
       "on": "2026-12-31",
-      "why": "Every act on what is looked for outside asks on this one sheet; it can name what it is done to under its title and fold the questions that may wait, as following something new does. Read in the source; its fold was seen on the sheet of a new list.",
+      "why": "What is asked before an act on a find or a followed thing: the title asks or names the act, the thing it is done to stands under it, then what will happen, the reason, and the button with the words of the act itself; joining two finds is now called making them one on the button too.",
       "question": "What does this act on something watched still need from me?",
       "leads": "The act by its name and what it is done to"
     },

@@ -118,7 +118,6 @@ class WhoFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = PremierColors.of(context);
-    final tone = who.isAi ? colors.brand : colors.muted;
     final shape = who.isAi ? BorderRadius.circular(size * 0.26) : BorderRadius.circular(size);
     final initials = Center(
       child: Text(
@@ -154,11 +153,10 @@ class WhoFace extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainer,
+                    color: context.shades.text,
                     borderRadius: BorderRadius.circular(Corner.mark),
-                    border: Border.all(color: tone.withValues(alpha: 0.4)),
                   ),
-                  child: Icon(Signs.sparkle, size: size * 0.26, color: tone),
+                  child: Icon(Signs.sparkle, size: size * 0.26, color: context.shades.tile),
                 ),
               ),
           ],

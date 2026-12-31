@@ -9,6 +9,7 @@ import '../../../../models/papers.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/searched_list.dart';
+import 'narrowing.dart';
 
 typedef Narrowing = Map<String, String>;
 
@@ -70,7 +71,7 @@ class _NarrowedAnswerState extends State<NarrowedAnswer> {
         action: strings('filters.apply'),
         held: _filters,
         send: (answers) async => answers,
-        asks: (_) => widget.filters,
+        asks: (_) => askedInSight(strings, widget.filters),
       ),
     );
     if (answers != null && mounted) {
