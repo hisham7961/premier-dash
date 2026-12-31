@@ -391,7 +391,7 @@ class RequestScreen extends StatelessWidget {
                   'line': subjectLine(context, about),
                 }),
               ),
-            if (request['is_for_a_closing'] == true) _closing(context, request),
+            if (request['is_for_a_closing'] == true) ForClosing(request, desk: desk),
             if (needed != null)
               wantedBy(
                 context,
@@ -419,23 +419,6 @@ class RequestScreen extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-
-  /// The closing of the books that waits for it, by name to whoever may open those.
-  Widget _closing(BuildContext context, Json request) {
-    final strings = Strings.of(context);
-    final one = mapOrNull(request['closing']);
-    if (one == null) return ProseText(strings('legal.adviser.forAClosing'));
-
-    return LinkText(
-      strings('legal.adviser.forClosing', {
-        'what': together(strings, [
-          saidOf(strings, one['name']),
-          named(saidOf(strings, one['books'])),
-        ]),
-      }),
-      onTap: legalLink(context, one['link'] as String?, auth: desk.auth, filters: desk.filters),
     );
   }
 
@@ -495,5 +478,30 @@ class RequestScreen extends StatelessWidget {
     }
 
     return ProseText(strings('legal.portal.papers.noCopies'));
+  }
+}
+
+/// The closing of the books that waits for an answer, by name to whoever may open those.
+class ForClosing extends StatelessWidget {
+  const ForClosing(this.request, {super.key, required this.desk});
+
+  final Json request;
+  final Desk desk;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final one = mapOrNull(request['closing']);
+    if (one == null) return ProseText(strings('legal.adviser.forAClosing'));
+
+    return LinkText(
+      strings('legal.adviser.forClosing', {
+        'what': together(strings, [
+          saidOf(strings, one['name']),
+          named(saidOf(strings, one['books'])),
+        ]),
+      }),
+      onTap: legalLink(context, one['link'] as String?, auth: desk.auth, filters: desk.filters),
+    );
   }
 }
