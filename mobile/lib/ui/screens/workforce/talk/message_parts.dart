@@ -178,7 +178,6 @@ class MessageWhole extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(Corner.inner),
-        border: Border.all(color: PremierColors.of(context).subtle.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

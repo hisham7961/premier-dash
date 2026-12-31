@@ -112,20 +112,42 @@ class _Bead extends StatelessWidget {
     };
     final isNow = stateLook(StateOf.step, state).$1 == Signal.info;
 
+    if (fill == null) {
+      return CustomPaint(
+        size: Size.square(size),
+        painter: _Ring(
+          isNow ? context.hues.teal.hue : context.shades.edge,
+          isNow ? size * 0.26 : 2,
+        ),
+      );
+    }
+
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: fill?.hue,
-        border: fill != null
-            ? null
-            : Border.all(
-                color: isNow ? context.hues.teal.hue : context.shades.edge,
-                width: isNow ? size * 0.26 : 2,
-              ),
-      ),
-      child: sign == null || size < 20 ? null : Icon(sign, size: size * 0.6, color: fill!.on),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: fill.hue),
+      child: size < 20 ? null : Icon(sign, size: size * 0.6, color: fill.on),
     );
   }
+}
+
+/// A step that is not behind yet: a ring, and a thick one where it is under way.
+class _Ring extends CustomPainter {
+  const _Ring(this.color, this.width);
+
+  final Color color;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawCircle(
+    size.center(Offset.zero),
+    (size.width - width) / 2,
+    Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width,
+  );
+
+  @override
+  bool shouldRepaint(_Ring old) => old.color != color || old.width != width;
 }

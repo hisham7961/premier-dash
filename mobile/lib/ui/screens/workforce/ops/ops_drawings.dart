@@ -556,9 +556,9 @@ class DueWay extends StatelessWidget {
                         Container(
                           height: index == before ? 7 : 3,
                           margin: const EdgeInsets.symmetric(horizontal: 1),
-                          decoration: ShapeDecoration(
+                          decoration: BoxDecoration(
                             color: index == before ? context.shades.text : context.shades.edge,
-                            shape: const StadiumBorder(),
+                            borderRadius: BorderRadius.circular(2),
                           ),
                         ),
                       ],
