@@ -73,9 +73,9 @@ void main() {
             'last_page': 1,
             'total': 2,
             'types': [_w('order.new', 'A new order')],
-            'severities': <Object>[],
+            'severities': [_w('info', 'For information')],
             'sources': <Object>[],
-            'turns': <Object>[],
+            'turns': [_w('set_aside', 'Set aside')],
             'hearers': [_w('guardians', 'The guardians')],
             'health': {
               'state': 'aside',
@@ -112,9 +112,14 @@ void main() {
       '1 was set aside',
       '2 are held back',
       'Messages of a provider are turned away',
+      'For information',
+      'Store of invention',
+      'Heard',
+      '2 events',
     ]) {
       expect(screen.says(words), isTrue, reason: words);
     }
+    await tester.ensureVisible(find.byType(Checkbox).at(1));
     await tester.tap(find.byType(Checkbox).at(1));
     await screen.settle();
     expect(screen.says('1 event chosen'), isTrue);
@@ -126,6 +131,97 @@ void main() {
     final sent = screen.asked.lastWhere((one) => one.path.endsWith('/events/again')).body! as Map;
     expect(sent['events'], [2]);
     expect(sent['why'], 'The rule was corrected');
+
+    // What was set aside is one press away: the list is asked for it by the name the server knows.
+    await screen.tap('Look at those set aside');
+    expect(
+      screen.asked.lastWhere((one) => one.path.endsWith('/events')).query['turn'],
+      'set_aside',
+    );
+  });
+
+  testWidgets('a reader who may not play again chooses nothing, and is told what is held back', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => EventsScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view'],
+      answers: {
+        '$_at/events': {
+          'data': [
+            _event(1, {'turns': <Object>[]}),
+            _event(2, {'occurred_at': '2026-12-19T08:00:00+00:00', 'is_withheld': true}),
+          ],
+          'meta': {
+            'current_page': 1,
+            'last_page': 1,
+            'total': 2,
+            'severities': [_w('info', 'For information')],
+            'hearers': [_w('guardians', 'The guardians')],
+            'health': {
+              'state': 'behind',
+              'minutes': 12,
+              'turned_away': 0,
+              'aside': 1,
+              'held_back': 0,
+            },
+            'may': <Object>[],
+          },
+        },
+      },
+    );
+
+    for (final words in [
+      'The oldest that is due has waited for 12 minutes',
+      '1 was set aside',
+      'Written down only',
+      'What it says is for those',
+      '19 Dec',
+      '20 Dec',
+    ]) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+    expect(find.byType(Checkbox), findsNothing);
+    await screen.tap('1 event');
+    final asked = screen.asked.lastWhere((one) => one.path.endsWith('/events')).query;
+    expect((asked['from'], asked['to']), ('2026-12-20', '2026-12-20'));
+  });
+
+  testWidgets('before anything happened the list says so, and how it stands', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => EventsScreen(auth: auth, filters: filters),
+      permissions: _view,
+      answers: {
+        '$_at/events': {
+          'data': <Object>[],
+          'meta': {
+            'current_page': 1,
+            'last_page': 1,
+            'total': 0,
+            'health': {
+              'state': 'nothing_yet',
+              'minutes': 0,
+              'turned_away': 0,
+              'aside': 0,
+              'held_back': 0,
+            },
+            'may': ['again'],
+          },
+        },
+        '$_at/event-follows': {
+          'data': <Object>[],
+          'choices': <Object>[],
+          'severities': <Object>[],
+          'may': <Object>[],
+        },
+      },
+    );
+    expect(screen.says('Nothing happened yet.'), isTrue);
+    expect(screen.says('Nothing has come in yet'), isTrue);
+    await screen.tap('What follows');
+    expect(screen.asked.last.path, contains('event-follows'));
   });
 
   testWidgets('one event says how it came, who heard of it, and what is withheld', (tester) async {
