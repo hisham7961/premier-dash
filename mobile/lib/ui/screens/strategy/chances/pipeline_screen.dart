@@ -55,6 +55,7 @@ class _PipelineScreenState extends State<PipelineScreen> {
 
   @override
   Widget build(BuildContext context) => StrategyPage(
+    hasSides: true,
     page: 'strategy.opportunities',
     auth: widget.auth,
     filters: widget.filters,
@@ -108,41 +109,37 @@ class _PipelineScreenState extends State<PipelineScreen> {
     );
     Widget next(Cuts? grip) => NextOnTheWay(first!, desk: desk, grip: grip);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (hasNone)
-          NothingYet(desk.t('pipeline.none'), begins: desk.mayPrepare ? begin : null)
-        else if (stages.any((stage) => totalAt(stage) > 0))
-          if (first == null)
-            lead(null)
-          else if (Gripping.isFor(context))
-            Gripping(above: lead, below: next, share: 0.57)
-          else ...[
-            lead(null),
-            next(null),
-          ],
-        if (desk.mayPrepare && !hasNone)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Act(begin.label, sign: Signs.add, onPressed: () => begin.form!(context)),
-          ),
-        if (!hasNone) _list(desk, around),
-        RowPanel(
-          title: desk.t('phone.beside'),
-          children: [
-            _look(context, desk, mapOrNull(around['look'])),
-            if (!_asksLessons)
-              FoldRow(
-                name: desk.t('pipeline.views.lessons'),
-                about: desk.t('lessons.note'),
-                within: (_) => _lessons(desk),
-              ),
-          ],
+    return Sides([
+      if (hasNone)
+        NothingYet(desk.t('pipeline.none'), begins: desk.mayPrepare ? begin : null)
+      else if (stages.any((stage) => totalAt(stage) > 0))
+        if (first == null)
+          lead(null)
+        else if (Gripping.isFor(context))
+          Gripping(above: lead, below: next, share: 0.57)
+        else ...[
+          lead(null),
+          next(null),
+        ],
+      if (desk.mayPrepare && !hasNone)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Act(begin.label, sign: Signs.add, onPressed: () => begin.form!(context)),
         ),
-      ],
-    );
+      if (!hasNone) Aside(_list(desk, around)),
+      RowPanel(
+        title: desk.t('phone.beside'),
+        children: [
+          _look(context, desk, mapOrNull(around['look'])),
+          if (!_asksLessons)
+            FoldRow(
+              name: desk.t('pipeline.views.lessons'),
+              about: desk.t('lessons.note'),
+              within: (_) => _lessons(desk),
+            ),
+        ],
+      ),
+    ]);
   }
 
   Widget _list(ChanceDesk desk, Json around) {

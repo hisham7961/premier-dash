@@ -59,6 +59,7 @@ class _BriefingsScreenState extends State<BriefingsScreen> {
 
   @override
   Widget build(BuildContext context) => StrategyPage(
+    hasSides: true,
     page: 'strategy.briefings',
     auth: widget.auth,
     filters: widget.filters,
@@ -67,22 +68,27 @@ class _BriefingsScreenState extends State<BriefingsScreen> {
       final start = _narrowed ?? _start.of(subject);
 
       return [
-        AsyncSection<(Json, Json, Json)>(
-          shape: const LeadShape(),
-          load: () async {
-            final answers = await (
-              desk.repository.briefs(const {}, 1),
-              desk.repository.sent(1),
-              desk.repository.briefs(const {'answered': 'no'}, 1),
-            ).wait;
-            final hasNone = rowsOf(answers.$1['data']).isEmpty;
-            if (mounted && hasNone != _hasNone) setState(() => _hasNone = hasNone);
+        Sides([
+          AsyncSection<(Json, Json, Json)>(
+            shape: const LeadShape(),
+            load: () async {
+              final answers = await (
+                desk.repository.briefs(const {}, 1),
+                desk.repository.sent(1),
+                desk.repository.briefs(const {'answered': 'no'}, 1),
+              ).wait;
+              final hasNone = rowsOf(answers.$1['data']).isEmpty;
+              if (mounted && hasNone != _hasNone) setState(() => _hasNone = hasNone);
 
-            return answers;
-          },
-          builder: (context, answers) => _lead(context, desk, answers),
-        ),
-        if (_isSent) _sent(context, desk) else if (!_hasNone) _written(context, desk, start),
+              return answers;
+            },
+            builder: (context, answers) => _lead(context, desk, answers),
+          ),
+          if (_isSent)
+            Aside(_sent(context, desk))
+          else if (!_hasNone)
+            Aside(_written(context, desk, start)),
+        ]),
       ];
     },
   );

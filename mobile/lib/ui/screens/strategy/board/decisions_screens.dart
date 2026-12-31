@@ -75,6 +75,7 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
 
   @override
   Widget build(BuildContext context) => StrategyPage(
+    hasSides: true,
     page: 'strategy.decisions',
     auth: widget.auth,
     filters: widget.filters,
@@ -173,7 +174,7 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
       grip: grip,
     );
 
-    return BoardParts([
+    return Sides([
       // Above the list: what is left out of it changes what an empty one means.
       if (couldNotSay.isNotEmpty) NoteBox(tone: Urgency.danger, lines: couldNotSay),
       if (open.isEmpty && more.isNotEmpty) NoteBox(tone: Urgency.info, lines: more),
@@ -188,52 +189,54 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
           lead(),
           look(),
         ],
-      CenterList(
-        key: ValueKey(_gravity),
-        title: words('inbox.title'),
-        opening: Opening('shown', all: 'all', said: words('inbox.now')),
-        ask: (filters, page) async => {
-          ...await _kept(
-            'waits ${subject.desk}',
-            filters,
-            page,
-            naming(subject.desk, desk.repository.inbox(filters, page), 'waits'),
+      Aside(
+        CenterList(
+          key: ValueKey(_gravity),
+          title: words('inbox.title'),
+          opening: Opening('shown', all: 'all', said: words('inbox.now')),
+          ask: (filters, page) async => {
+            ...await _kept(
+              'waits ${subject.desk}',
+              filters,
+              page,
+              naming(subject.desk, desk.repository.inbox(filters, page), 'waits'),
+            ),
+            'is_usual': !filters.containsKey('shown'),
+          },
+          start: {..._start, 'severity': ?_gravity},
+          filters: [
+            FormAsk.choice('whose', words('inbox.whose'), [
+              for (final one in const ['mine', 'others']) (one, words('inbox.$one'), null),
+            ]),
+            FormAsk.choice('severity', words('severity'), _severities(words)),
+            _named(words, 'kind', words('inbox.kind'), [
+              for (final MapEntry(:key, :value) in kinds.entries)
+                (
+                  key,
+                  '${value.name} (${value.hasMore ? words('inbox.moreThan', {'n': value.count}) : value.count})',
+                  null,
+                ),
+            ]),
+            FormAsk.choice('shown', words('inbox.shown'), [
+              for (final one in const ['put_off', 'all']) (one, words('inbox.$one'), null),
+            ]),
+          ],
+          row: (entry) => _entry(context, desk, words, entry, kinds['${entry['kind']}']?.name),
+          none: (_, {required isNarrowed}) => nothingHere(
+            words.strings,
+            isNarrowed: isNarrowed,
+            otherwise: words(switch (more) {
+              _ when couldNotSay.isNotEmpty => 'inbox.noneKnown',
+              [] => 'inbox.none',
+              _ => 'inbox.noneSoFar',
+            }),
           ),
-          'is_usual': !filters.containsKey('shown'),
-        },
-        start: {..._start, 'severity': ?_gravity},
-        filters: [
-          FormAsk.choice('whose', words('inbox.whose'), [
-            for (final one in const ['mine', 'others']) (one, words('inbox.$one'), null),
-          ]),
-          FormAsk.choice('severity', words('severity'), _severities(words)),
-          _named(words, 'kind', words('inbox.kind'), [
-            for (final MapEntry(:key, :value) in kinds.entries)
-              (
-                key,
-                '${value.name} (${value.hasMore ? words('inbox.moreThan', {'n': value.count}) : value.count})',
-                null,
-              ),
-          ]),
-          FormAsk.choice('shown', words('inbox.shown'), [
-            for (final one in const ['put_off', 'all']) (one, words('inbox.$one'), null),
-          ]),
-        ],
-        row: (entry) => _entry(context, desk, words, entry, kinds['${entry['kind']}']?.name),
-        none: (_, {required isNarrowed}) => nothingHere(
-          words.strings,
-          isNarrowed: isNarrowed,
-          otherwise: words(switch (more) {
-            _ when couldNotSay.isNotEmpty => 'inbox.noneKnown',
-            [] => 'inbox.none',
-            _ => 'inbox.noneSoFar',
-          }),
+          notes: (answer) => [
+            words('inbox.subtitle'),
+            // What was put off is in the list only for whoever asks for it.
+            if (answer['is_usual'] == true) '${words('inbox.shown')}: ${words('inbox.now')}',
+          ],
         ),
-        notes: (answer) => [
-          words('inbox.subtitle'),
-          // What was put off is in the list only for whoever asks for it.
-          if (answer['is_usual'] == true) '${words('inbox.shown')}: ${words('inbox.now')}',
-        ],
       ),
       if (open.isNotEmpty && more.isNotEmpty) NoteBox(tone: Urgency.info, lines: more),
     ]);
@@ -391,14 +394,14 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
     final asked = _whole['decisions ${subject.desk}'];
     final begin = desk.can(mayPrepare) ? ActBar(first: beginQuestion(desk, words)) : null;
 
-    return BoardParts([
+    return Sides([
       if (asked == null)
         const LeadShape()
       else if (DaysToSettle.datedOf(asked).isNotEmpty)
         DaysToSettle(asked, today: DateTime.now(), foot: begin)
       else
         ?begin,
-      _asked(context, desk, words, subject),
+      Aside(_asked(context, desk, words, subject)),
     ]);
   }
 
@@ -482,59 +485,69 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
         if (one['status'] == 'pending' && one['may_answer'] == true && one['withheld'] != true) one,
     ];
 
-    return BoardParts([
+    return Sides([
       if (waits.isNotEmpty)
         RequestsToAnswer(
           waits,
           open: (one) => desk.tap(context, '/strategy/decisions/requests/${one['id']}'),
         ),
-      CenterList(
-        title: words('requests.title'),
-        ask: (filters, page) => _kept(
-          'requests ${subject.desk}',
-          filters,
-          page,
-          naming(subject.desk, desk.repository.requests(filters, page), 'requests'),
-        ),
-        start: _start,
-        filters: [
-          FormAsk.choice('status', words('requests.state'), [
-            for (final one in const ['pending', 'approved', 'rejected', 'withdrawn', 'superseded'])
-              (one, words('requests.states.$one'), null),
-          ]),
-          _named(words, 'operation', words('requests.operation'), [
-            for (final one in operations) ('${one['key']}', words.named(one['name']), null),
-          ]),
-        ],
-        row: (one) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.four),
-          child: EntryRow(
-            name: one['withheld'] == true
-                ? words('requests.withheld')
-                : isolated(
-                    words.either(one['title'], one['title_ar']) ??
-                        words.named(one['operation_name']),
-                  ),
-            about: words.line([
-              beside(words.strings, [
-                words('requests.states.${one['status']}'),
-                if (one['status'] == 'pending')
-                  words(
-                    one['may_answer'] == true ? 'requests.waitsForYou' : 'requests.waitsForOthers',
-                  ),
-                words.named(one['operation_name']),
-              ]),
-              '${words('requests.by')}: '
-                  '${beside(words.strings, [words.person(one['requested_by']) ?? words('requests.itself'), words.day(one['requested_at'])])}',
-            ]),
-            lead: PointLight(hueOfRequest('${one['status']}', context.hues)),
-            goesOn: true,
-            onTap: desk.tap(context, '/strategy/decisions/requests/${one['id']}'),
+      Aside(
+        CenterList(
+          title: words('requests.title'),
+          ask: (filters, page) => _kept(
+            'requests ${subject.desk}',
+            filters,
+            page,
+            naming(subject.desk, desk.repository.requests(filters, page), 'requests'),
           ),
+          start: _start,
+          filters: [
+            FormAsk.choice('status', words('requests.state'), [
+              for (final one in const [
+                'pending',
+                'approved',
+                'rejected',
+                'withdrawn',
+                'superseded',
+              ])
+                (one, words('requests.states.$one'), null),
+            ]),
+            _named(words, 'operation', words('requests.operation'), [
+              for (final one in operations) ('${one['key']}', words.named(one['name']), null),
+            ]),
+          ],
+          row: (one) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.four),
+            child: EntryRow(
+              name: one['withheld'] == true
+                  ? words('requests.withheld')
+                  : isolated(
+                      words.either(one['title'], one['title_ar']) ??
+                          words.named(one['operation_name']),
+                    ),
+              about: words.line([
+                beside(words.strings, [
+                  words('requests.states.${one['status']}'),
+                  if (one['status'] == 'pending')
+                    words(
+                      one['may_answer'] == true
+                          ? 'requests.waitsForYou'
+                          : 'requests.waitsForOthers',
+                    ),
+                  words.named(one['operation_name']),
+                ]),
+                '${words('requests.by')}: '
+                    '${beside(words.strings, [words.person(one['requested_by']) ?? words('requests.itself'), words.day(one['requested_at'])])}',
+              ]),
+              lead: PointLight(hueOfRequest('${one['status']}', context.hues)),
+              goesOn: true,
+              onTap: desk.tap(context, '/strategy/decisions/requests/${one['id']}'),
+            ),
+          ),
+          none: (_, {required isNarrowed}) =>
+              nothingHere(words.strings, isNarrowed: isNarrowed, otherwise: words('requests.none')),
+          notes: (_) => [words('requests.subtitle')],
         ),
-        none: (_, {required isNarrowed}) =>
-            nothingHere(words.strings, isNarrowed: isNarrowed, otherwise: words('requests.none')),
-        notes: (_) => [words('requests.subtitle')],
       ),
     ]);
   }
