@@ -126,7 +126,7 @@ const notes = computed(() => [
         kind="money"
         :statement="cameTo ? null : word(`status.${one.status}`)"
         :standing-title="t('legal.folder.lacksOne')"
-        :stands-in="one.missing.length > 0 ? 'lime' : null"
+        :stands-in="one.missing.length === 0 ? null : mayWrite ? 'lime' : 'amber'"
       >
         <template #answer>
           <p v-if="cameTo" class="stands__of">{{ word('standing') }}</p>

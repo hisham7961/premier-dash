@@ -3,7 +3,7 @@
 # then it says what no reason of wt/KEY explains (still.mjs) and which saves no press sends any more (writes.mjs). One to five minutes a page and release, as busy as the machine is; nothing waits for GitHub.
 # The release before is walked once for each page and kept (tmp/here/before-phone); the app of wt/KEY as it stands now, each time. In Arabic, as the owner, on a phone: the other
 # windows and readers are looked at by the proof of all pages at the end. These answers and those of GitHub have days of two worlds and are never laid together.
-# In the background, and one at a time on a machine: 2 walk at once (WORKERS).
+# In the background, and one at a time on a machine: 2 walk at once (WORKERS), or one where the builders' apps have left less than 6 GB. It ends with 1 where a page gave no answer.
 set -uo pipefail
 S=/tmp/premier-v4; H=$S/tmp/here; key=$1; center=$2; pages=$3; T=$S/wt/$key
 [ -d "$T/mobile" ] || { echo "there is no tree $T"; exit 2; }
@@ -22,7 +22,7 @@ walk() { # OUT TREE ONLY
   local db=pd_here_$(basename "$2" | tr -c 'a-z0-9\n' _) port
   psql -U postgres -h 127.0.0.1 -qAt -c "drop database if exists $db" -c "create database $db template pd_dcover owner premier" 2>/dev/null || { echo "the invented world cannot be copied now: pd_dcover is in use"; return 2; }
   port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
-  TOUR_TREE=$2 DB_DATABASE=$db SHOT_TOKENS=$S/tmp/design/tokens.json SHOT_DIR=$1 nice -n 5 node $T/tools/screens/tour-phone.mjs --serve=$port --says --go-on --workers=${WORKERS:-2} "--only=$3" \
+  TOUR_TREE=$2 DB_DATABASE=$db SHOT_TOKENS=$S/tmp/design/tokens.json SHOT_DIR=$1 nice -n 5 node $T/tools/screens/tour-phone.mjs --serve=$port --says --go-on --workers=${WORKERS:-$(awk '/^MemAvailable/ {print ($2 > 6000000 ? 2 : 1)}' /proc/meminfo)} "--only=$3" \
     --corners=ar-light-phone --as=owner --now=$(node -p 'require("/tmp/premier-v4/tmp/design/pairs/proof.json").now') > "$1/walk.log" 2>&1
   grep -E "looks at|faults|Error|gave up" "$1/walk.log" | tail -3 | cut -c1-200
   psql -U postgres -h 127.0.0.1 -qAt -c "drop database if exists $db"
@@ -34,4 +34,12 @@ only=$(ways); [ -n "$only" ] || { echo "set/ways-phone.json knows no page of tha
 node -e 'const { readdirSync, readFileSync, rmSync } = require("fs"), { join } = require("path"), [, d, pattern] = process.argv; for (const f of readdirSync(d)) if (f.endsWith(".json") && new RegExp(pattern).test(JSON.parse(readFileSync(join(d, f), "utf8")).name ?? "")) rmSync(join(d, f));' "$H/$key/after-design-phone/$center/says" "$pages"
 echo "the app of $key:"; walk "$H/$key/after-design-phone/$center" "$T" "$only"
 cd "$T" && AWAY=$H/$key TREE=$T node $S/tools/still.mjs "$center" "$pages" --phone; AWAY=$H/$key node $S/tools/writes.mjs "$center" "$pages" --phone
-echo "BOTH.SH HAS ENDED"
+# A page that gave no answer has lost nothing and kept nothing: that is said, and not "0 pages, 0 whole".
+node -e '
+const { existsSync, readdirSync, readFileSync } = require("fs"), { join } = require("path"), [, pattern, ...folders] = process.argv, wanted = new RegExp(pattern);
+const told = folders.map((folder) => new Set(existsSync(folder) ? readdirSync(folder).filter((f) => f.endsWith(".json")).map((f) => /"name":"([^"]+)"/.exec(readFileSync(join(folder, f), "utf8").slice(0, 2000))?.[1]) : []));
+const names = Object.keys(JSON.parse(readFileSync("docs/design/handoff/set/ways-phone.json", "utf8"))).filter((name) => wanted.test(name));
+const silent = [["the release before", told[0]], ["the app of today", told[1]]].map(([who, has]) => [who, names.filter((name) => !has.has(name))]).filter(([, some]) => some.length > 0);
+for (const [who, some] of silent) console.log(`NO ANSWER from ${who}: ${some.join(" ")}. Nothing is known of these; the end of walk.log says why.`);
+process.exit(silent.length > 0 ? 1 : 0);' "$pages" $H/before-phone/says "$H/$key/after-design-phone/$center/says"; silent=$?
+echo "BOTH.SH HAS ENDED ($silent)"; exit $silent

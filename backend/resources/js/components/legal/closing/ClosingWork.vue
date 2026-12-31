@@ -79,6 +79,7 @@ const complete = (step) => ({
 
 const undo = (step) => ({
     title: t('legal.closing.work.undoTitle'),
+    about: label(step),
     action: t('legal.closing.work.undo'),
     body: t('legal.closing.work.undoBody'),
     send: () => api.undo(props.one.id, step.key),
