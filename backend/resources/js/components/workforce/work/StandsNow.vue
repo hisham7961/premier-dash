@@ -37,6 +37,7 @@ const props = defineProps({
     acts: { type: Object, required: true },
 });
 defineEmits(['part', 'answered']);
+const isByHand = computed(() => props.order.who?.being === 'human');
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.work.${key}`, values);
@@ -79,6 +80,7 @@ const isCounted = computed(() => isRunning.value || steps.value.known !== null);
           <div class="now__says">
     <p v-if="order.why">{{ isolateFigures(saidIn({ en: order.why.text, ar: order.why.text_ar }, locale)) }}</p>
     <p class="now__since"><SinceWhen :since="order.since" /> <SinceWhen v-if="isRunning" :heard="order.run.heard_at" /></p>
+    <p v-if="!isByHand && (run?.steps.length ?? 0) === 0" class="now__since">{{ word(run ? 'order.noStep' : 'order.stepsNone') }}</p>
     <StepsDone v-if="isCounted" :done="steps.done" :known="steps.known" />
     <p v-if="waits" class="now__waits">{{ isolateFigures(waits) }}<template v-if="order.waits_for.what === 'answer' && !mayAnswer">. {{ word('waits.another') }}</template></p>
     <WorkIsHeld v-if="order.hold" :hold="order.hold" />

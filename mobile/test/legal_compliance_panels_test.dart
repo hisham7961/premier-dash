@@ -7,6 +7,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
@@ -21,6 +22,9 @@ const _notConnected = {
   'detail': 'No register is connected, so a person checked this.',
   'detail_ar': 'لا يوجد سجل متصل، لذا تحقق من هذا شخص.',
 };
+
+/// What keeps a figure or a name together in a line of the other direction.
+final _marks = RegExp('[\u2066-\u2069]');
 
 Json _duty(String key, String label, String arabic, List<String> panels, [Json over = const {}]) =>
     area(
@@ -825,7 +829,9 @@ void main() {
       expect(page.asked.last.path, together);
       expect(page.asked.last.query, containsPair('entities[]', '2'));
       expect(page.says('Later permit'), isTrue, reason: 'a line is called by what it is about');
-      expect(page.says('Due on 20 Jan 2027, Second Trading LLC'), isTrue);
+      // A line leaves out the year that runs, and says that of any other.
+      final due = const Formats('en').dayInList('2027-01-20').replaceAll(_marks, '');
+      expect(page.says('Due on $due, Second Trading LLC'), isTrue);
 
       // Kept again, the question names this entity as well as the other one.
       await page.tap('Keep this report');

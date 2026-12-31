@@ -587,7 +587,7 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
     return PagedRows(
       first: first,
       page: (page) => portalOf(_desk).log(page: page),
-      row: (row) => LogByDay([row], me: me),
+      row: (row) => LogByDay([row], adviser: me),
       together: (rows) => rows.isEmpty
           ? null
           : Sides.led([
@@ -605,7 +605,7 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
                 rank: Rank.lead,
                 child: LoggedDays(rows, me: me),
               ),
-              Tile(child: LogByDay(rows, me: me)),
+              Tile(child: LogByDay(rows, adviser: me)),
             ]),
       empty: Blank(title: strings('legal.adviser.log.none'), sign: _part.sign),
     );

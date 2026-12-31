@@ -595,7 +595,7 @@ void main() {
       );
       _inOrder(reviewed, [
         'Reviewed, not ready to approve',
-        'What has been signed',
+        'Signing',
         'Review',
         'Signed',
         'Covers the document the filing has now',
@@ -635,7 +635,6 @@ void main() {
       expect(page.says('The figures changed. Make it again.'), isTrue);
       expect(page.says('Make a document'), isTrue);
 
-      await page.tap('Part of the filing');
       await page.tap('The authority');
       expect(page.says('What was approved has changed since'), isTrue, reason: '${page.lines}');
       expect(page.says('It is approved'), isFalse, reason: 'it was, and is not now');
