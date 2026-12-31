@@ -207,6 +207,8 @@ class _DirectoryState extends State<_Directory> {
       t('name'),
       body: t('nameNote'),
       done: t('named'),
+      // Who they are and where they are read is enough to begin; the rest is worked out or added later.
+      mayWait: const {'name_ar', 'markets', 'kind', 'because', 'scope'},
       asks: (answers) => [
         FormAsk.words('name', ask('name'), required: true),
         FormAsk.words('name_ar', strings('strategy.know.form.nameAr')),
