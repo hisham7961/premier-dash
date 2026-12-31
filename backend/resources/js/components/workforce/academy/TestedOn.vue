@@ -32,7 +32,7 @@ const open = (key) => {
   <div class="on">
     <TaskArc v-if="items.length > 0" class="on__arc" :label="word('exercises')" :items="items" :size="300" :thick="34" whole @pick="open"><WhoFace :who="whoOf(one.employee)" :size="150" /></TaskArc>
     <div class="on__says">
-      <section><h3>{{ word('may') }}</h3><SkillNames v-if="one.holds.covers.length > 0" :skills="one.holds.covers" /><p v-else>{{ word('nothingYet') }}</p></section>
+      <section><h3>{{ word('may') }}</h3><SkillNames v-if="one.holds.covers.length > 0" :skills="one.holds.covers" /><p v-else class="on__none">{{ word('nothingYet') }}</p></section>
       <section v-if="missing.length > 0"><h3>{{ word('not') }}</h3><SkillNames :skills="missing" open /></section>
       <slot />
     </div>
@@ -44,6 +44,7 @@ const open = (key) => {
 .on__arc { flex: 0 1 300px; }
 .on__says { display: grid; flex: 1 1 14rem; align-content: center; gap: var(--space-4); min-width: 0; }
 .on h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
-.on p { margin: 0; color: var(--text-2); }
+/* That it may use none yet is the answer of the page, and as large as one. */
+.on .on__none { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 @media (max-width: 640px) { .on__arc { margin-inline: auto; max-inline-size: 260px; } }
 </style>

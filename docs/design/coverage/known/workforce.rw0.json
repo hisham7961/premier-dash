@@ -120,6 +120,23 @@
       "page": "^workforce\\.office$",
       "what": "^مديرة المالية$",
       "why": "The title of Huda stands under her name in the list of the management view, read there by hand; the plan names who sits in a room and how they stand"
+    },
+    {
+      "page": "^workforce\\.approvals\\.one$",
+      "under": "^(ما كلّفه|What it cost)$",
+      "what": "منذ البداية|Since the beginning",
+      "why": "The label of a nought: where a work has cost nothing yet, that is said in words, Nothing was paid for it yet, and the label with its figure stands there from the first amount"
+    },
+    {
+      "page": "^workforce\\.approvals\\.one$",
+      "under": "^منذ البداية$",
+      "what": "0 \"منذ البداية\" stands under another name",
+      "why": "The nought of a work that has cost nothing is the sentence Nothing was paid for it yet under What it cost"
+    },
+    {
+      "page": "^workforce\\.tower$",
+      "what": "POST /workforce/offices/\\d+/views.*Written by the tour to be compared",
+      "why": "The view is kept under the page it was made on, which is the control tower; the walk of the release before wrote the answer it lays beside it on another page of the center"
     }
   ],
   "faults": [

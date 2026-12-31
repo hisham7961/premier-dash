@@ -55,6 +55,14 @@ Mended on 1 January, last (KEPT: quality.item, results.item, and in the app work
 - The tests of `dw0`, `dw2` and `dp0` were held against the release before with `checks.py 954a9be3a HEAD`: words and orders, nothing let through; two are tighter now (memory: in use; skills: one box, of what lies open).
 - The wide reason of `workforce.work` in `known/workforce.dw0.json` explained nothing any more and is gone.
 
+Mended on 1 January, the four that were left (tower, approvals, approvals.one, academyEmployee; KEPT or in the run named at the hand-in):
+- `ops/WorkWay` in a hand: discs under the name, faces at the end of the line; a station of more than three keeps the height of two rows of faces from the start, because the faces are asked for besides (moves 0.005, was 0.067).
+- `gov/WaitingByCenter`: The oldest since stands once over the days; a reader who hears the page hears it with each.
+- `approvals.one`: a first version stands with its cost in the grid under the pair; for a lesson `EvidencePart` takes the facts of the request (`told`) and `LessonTold within` is a plain piece, so one piece alone is black. `legal/RequestSummary` (shared): six and more are read down two columns in a hand too.
+- `academyEmployee`: No skill yet is as large as an answer.
+- Every piece on `--hq-day` was looked over: those that write on it take `--hq-on-day`, which is dark in both grounds.
+- Not mended, of the frame: a long name of a record pushes the bar at 390 once it is known (`/workforce/approvals/399`, 0.057).
+
 What is left:
 - RUN 53047259851 (1 January, Kuwait): costs, performance, people, exercises, rooms, work, schedules, approvals.one after the mends above; read it instead of the runs before for these. On costs the words 0.0 % and Nearest its end stand under another name while nothing is used.
 - RUN 53038079820 is read for settings, performance, performance.item and feedback: reasons in `known/workforce.rw0.json`. The names in the other language at 390 are read again in the next run. exercises are read in 53044843120.

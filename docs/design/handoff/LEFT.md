@@ -109,16 +109,13 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The workforce (`rw0`)
 
-- `dw2` is closed (31 December, 14:29): every line of it passes. Left with it: `workforce.approvals`.
+- `dw2` is closed (31 December, 14:29): every line of it passes.
 - Named by the last judge of `dw2` (31 December, 13:44): at 390 the frame takes four to six rows before a page of the centre begins (title, area and page, office and month, the act, the parts), so its lead starts 230 to 330 px down. Hold it against the same pages in the app and against `docs/design/handoff/pictures`: what can share a row does, and nothing of it goes.
 - The same judge judged `dw2` by its pictures and opened the release before only for `costs`: one pass with a short context over the reasons of `workforce.{dw0,dw2,dp0}` in `known/`, before the closing (the tests they changed are read). `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, `ComingLine`, `OpenThreads` and three windows of a project (`ask_for_yes`, `change`, `older`) want a judgement.
-- `workforce.approvals`: Read in 52959847952 that the ways to requests 391 and 392 are there again, and see to the call to `offices/1/now`. `workforce.settings` was asked for again in 53029533045.
 - `dw1`: `/admin/errors` and the academy's exercises keep the version in one sentence; nothing else is open.
 - `dw0` (at work): some 120 lines of `results.item`, 32 of `work.item`, 60 of `work`, 70 of `employee` and ten of `mine` in the comparison want a look and a reason; the windows of promote, move, transfer and retire in the other corners.
 - `/workforce/costs/budgets` and `/workforce/costs/load` at 390 in the dark: axe named the contrast once, while the page came; held against the last run.
 - `dw0`, by its last judge: lines of `results.item` and `quality.item` without a reason (328 in run 52777013936), `performance` 29 and `performance.item` 11 (run 52798162312), three lines of `projects.item` nobody judged (the window that changes the plan on `/3`, asking for approval on `/5`, an older version); all of these pages were asked for again in 53029533045; the maker's words for the window that changes a budget; `DivisionPart` was mended on 1 January and wants a judge, with the dialogs `change`, `ask_for_yes`, `older` of a project (seen, nothing to mend).
-- Text on the blue of the office (`--hq-day`) taken from `--bone` is dark on dark in the light ground; `--hq-day-a` holds on both. Mended on the versions of a room; the other pieces on `--hq-on-day` have not been looked over (the judge of `rw0`, 31 December).
-- `WorkforceRegion` lays no gap between several pieces in it: a page with a pair and something under it gives the gap itself.
 
 ## The connected companies (`rn0`)
 
