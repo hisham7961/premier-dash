@@ -49,6 +49,53 @@ const _choices = {
   },
 };
 
+final _undecided = {
+  ...noFine,
+  'may': {'record': true, 'pay': false, 'loosen': false, 'put_on_its_tax': false},
+};
+
+/// What is offered to a reader of the tax registers: the books an entity keeps by itself have no number.
+const _onTaxes = {
+  'data': {
+    'books': [
+      {'id': null, 'name': 'First Trading Company', 'name_ar': 'الشركة الأولى', 'currency': 'KWD'},
+    ],
+    'taxes': [
+      {'key': 'vat', 'label': 'Value added tax', 'label_ar': 'ضريبة القيمة المضافة'},
+    ],
+    'places': [
+      {'id': 2, 'name': 'Bahrain', 'name_ar': 'البحرين'},
+    ],
+    'penalties': [
+      {
+        'id': 5,
+        'amount': '750.000',
+        'currency': 'KWD',
+        'happened_on': '2026-12-02',
+        'label': 'Value added tax',
+        'label_ar': 'ضريبة القيمة المضافة',
+        'place': 'Bahrain',
+        'place_ar': 'البحرين',
+        'reference': 'EXAMPLE-5',
+      },
+    ],
+    'payments': <Json>[],
+    'starts_with': <String, Object?>{'currency': 'KWD'},
+    'may_use_the_tax_registers': true,
+  },
+};
+
+/// The month the calendar opens on.
+final _month = DateTime.now().toIso8601String().substring(0, 7);
+
+Finder _inSheet(Finder what) => find.descendant(of: find.byType(AskSheet), matching: what);
+
+Future<void> _takeDay(LegalScreen page, String label, String day) async {
+  await page.tap(label);
+  await page.tap(day);
+  await page.tap('Take this day');
+}
+
 Future<LegalScreen> _risk(WidgetTester tester, Map<String, Object> more) async {
   final page = await openLegalScreen(
     tester,
@@ -112,6 +159,143 @@ void main() {
     expect(sent, containsPair('amount', '1250.5'));
     expect((sent as Map)['paid_on'], isNotNull);
     expect(sent as Map, isNot(contains('which')));
+  });
+
+  testWidgets(
+    'a fine that was decided is sent with its amount, its day, its paper and its reason, and a '
+    'refusal stands in the sheet',
+    (tester) async {
+      final sent = <Object?>[];
+      final page = await _risk(tester, {
+        '$risksPath/1': oneRisk({'fine': _undecided}),
+        '/legal/entities/1/documents': {
+          'data': [
+            {'id': 8, 'title': 'Decision of the authority', 'title_ar': 'قرار الجهة'},
+          ],
+        },
+        'POST $risksPath/1/fine': (Asked asked) {
+          sent.add(asked.body);
+
+          return sent.length == 1
+              ? (
+                  422,
+                  {
+                    'message': 'The decision carries a later day.',
+                    'errors': {
+                      'decided_on': ['The decision carries a later day.'],
+                    },
+                  },
+                )
+              : (201, {'data': _fined});
+        },
+      });
+      await page.tap('Record the fine that was set');
+      expect(_inSheet(find.textContaining('Tax was paid short')), findsOneWidget);
+
+      // Nothing is sent before all it needs is there, and each question left open says so.
+      await page.tap('Record it');
+      expect(sent, isEmpty);
+      expect(page.times('This is needed first.'), 4);
+
+      await tester.enterText(_inSheet(find.byType(TextField)).first, '4,500');
+      await page.settle();
+      await _takeDay(page, 'Decided on', '12');
+      await page.enter('Number of the decision', 'EXAMPLE-12');
+      await page.tap('The decision in the archive');
+      await tester.enterText(find.byType(TextField).last, 'Decision');
+      await tester.pump(const Duration(seconds: 1));
+      await page.settle();
+      await page.tap('Decision of the authority');
+      await page.enter('What was decided and why', 'Paid short in one quarter.');
+      await page.tap('Record it');
+
+      final body = {
+        'amount': '4500',
+        'currency': 'KWD',
+        'decided_on': '$_month-12',
+        'reference': 'EXAMPLE-12',
+        'document_id': 8,
+        'reason': 'Paid short in one quarter.',
+      };
+      expect(sent, [body]);
+      expect(_inSheet(find.text('The decision carries a later day.')), findsOneWidget);
+
+      await page.tap('Record it');
+      expect(sent, [body, body]);
+      expect(find.byType(AskSheet), findsNothing);
+    },
+  );
+
+  testWidgets('a fine its tax register has already is sent as that penalty, without an amount', (
+    tester,
+  ) async {
+    Object? sent;
+    final page = await _risk(tester, {
+      '$risksPath/1': oneRisk({'fine': _undecided}),
+      '$risksPath/1/fine': _onTaxes,
+      'POST $risksPath/1/fine': (Asked asked) {
+        sent = asked.body;
+
+        return (201, {'data': _fined});
+      },
+    });
+    await page.tap('Record the fine that was set');
+    await page.tap('Where it is owed');
+    await page.tap('It is on the tax register already');
+    await page.tap('The penalty on the tax register');
+    await tester.tap(find.textContaining('750.000').last);
+    await page.settle();
+    await page.tap('The paper it rests on');
+    await page.tap('A paper that is not on file here');
+    await page.enter('What was decided and why', 'Paid short in one quarter.');
+    await tester.enterText(_inSheet(find.byType(TextField)).first, 'Letter of the authority');
+    await page.settle();
+    await page.tap('Record it');
+
+    expect(sent, {
+      'legal_tax_liability_event_id': 5,
+      'paper': 'Letter of the authority',
+      'reason': 'Paid short in one quarter.',
+    });
+  });
+
+  testWidgets('a fine that turns out to be on a tax is sent with the tax, its place and its days', (
+    tester,
+  ) async {
+    Object? sent;
+    final page = await _risk(tester, {
+      '$risksPath/1': oneRisk({
+        'fine': {
+          ..._fined,
+          'may': {'record': false, 'pay': false, 'loosen': false, 'put_on_its_tax': true},
+        },
+      }),
+      '$risksPath/1/fine': _onTaxes,
+      'POST $risksPath/1/fine/tax-register': (Asked asked) {
+        sent = asked.body;
+
+        return {'data': _fined};
+      },
+    });
+    await page.tap('Move it to a tax');
+    expect(_inSheet(find.textContaining('Tax was paid short')), findsOneWidget);
+    await page.tap('Tax');
+    await page.tap('Value added tax');
+    await page.tap('Country or state of the tax');
+    await page.tap('Bahrain');
+    await _takeDay(page, 'Period from', '1');
+    await _takeDay(page, 'Period to', '28');
+    await page.tap('Move it');
+
+    expect(sent, {
+      'tax': {
+        'tax': 'vat',
+        'jurisdiction_id': 2,
+        'period_from': '$_month-01',
+        'period_to': '$_month-28',
+        'company_id': null,
+      },
+    });
   });
 
   testWidgets('a payment is taken off a fine by its number, after the sheet has named its amount', (
