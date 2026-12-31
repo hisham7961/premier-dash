@@ -282,7 +282,8 @@ class DifferenceLines extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(saidOf(strings, one['label']) ?? '', style: context.type.bodySmall),
-                ProseText(side(one['now']), style: context.type.titleSmall),
+                // It begins its line, so it begins as one.
+                ProseText(atStart(side(one['now'])), style: context.type.titleSmall),
                 ProseText(
                   '${strings('legal.law.was')} ${side(one['was'])}',
                   style: context.type.bodySmall,
