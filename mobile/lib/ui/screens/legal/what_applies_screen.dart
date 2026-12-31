@@ -197,15 +197,13 @@ class _CompanyState extends State<_Company> {
               builder: (context, answer) => PagedRows(
                 first: answer,
                 page: _ask,
-                line: (rows) => _line(
+                frame: (rows, list) => _frame(
                   strings,
+                  list,
                   shown: rows.length,
                   total: (mapOf(answer['meta'])['total'] as num?)?.toInt() ?? rows.length,
                 ),
-                row: (duty) => Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.four),
-                  child: _DutyRow(duty, desk: _desk, onTap: () => _open(idOf(duty['id']))),
-                ),
+                row: (duty) => _DutyRow(duty, desk: _desk, onTap: () => _open(idOf(duty['id']))),
                 empty: StateBlock(state: LoadState.empty, body: strings('legal.duty.noneMatch')),
               ),
             ),
@@ -358,33 +356,30 @@ class _CompanyState extends State<_Company> {
     );
   }
 
-  /// What the rows are, and what they are narrowed by, each with the way out of it.
-  Widget _line(Strings strings, {required int shown, required int total}) => RegisterLine(
-    shown: shown,
-    total: total,
-    counts: '${strings('legal.duty.list')}: ${formatsOf(context).count(total)}',
-    picks: [
-      ScopePick(
-        label: strings('filters.title'),
-        value: strings('filters.title'),
-        sign: Signs.tune,
-        onTap: () => _more(strings),
-      ),
-      for (final (name, words) in [
-        if (_filters['answer'] case final answer?)
-          ('answer', strings('legal.duty.applicability.$answer')),
-        if (_filters['topic'] case final topic?) ('topic', strings('legal.topic.$topic')),
-      ])
-        ScopePick(
-          label: strings('filters.title'),
-          value: words,
-          onTap: () => _more(strings),
-          onClear: () => _narrow({..._filters, name: ''}),
-        ),
-      if (_filters.isNotEmpty)
-        WordLink(strings('legal.applies.anyAnswer'), onPressed: () => _narrow(const {})),
-    ],
-  );
+  /// The register as one piece: what the rows are, what they are narrowed by, each with the way out of it, and the rows.
+  Widget _frame(Strings strings, Widget list, {required int shown, required int total}) =>
+      RegisterTile(
+        list: list,
+        onNarrow: () => _more(strings),
+        shown: shown,
+        total: total,
+        counts: '${strings('legal.duty.list')}: ${formatsOf(context).count(total)}',
+        picks: [
+          for (final (name, words) in [
+            if (_filters['answer'] case final answer?)
+              ('answer', strings('legal.duty.applicability.$answer')),
+            if (_filters['topic'] case final topic?) ('topic', strings('legal.topic.$topic')),
+          ])
+            ScopePick(
+              label: strings('filters.title'),
+              value: words,
+              onTap: () => _more(strings),
+              onClear: () => _narrow({..._filters, name: ''}),
+            ),
+          if (_filters.isNotEmpty)
+            WordLink(strings('legal.applies.anyAnswer'), onPressed: () => _narrow(const {})),
+        ],
+      );
 
   /// The duties stand inside the answer about the company, and a list is read from the top of one.
   static Json _rowsIn(Json answer) => {

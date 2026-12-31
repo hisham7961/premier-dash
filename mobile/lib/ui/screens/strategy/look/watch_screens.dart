@@ -116,6 +116,7 @@ class _WatchlistsScreenState extends State<WatchlistsScreen> with NamedByItsList
           foot: may
               ? ActBar(
                   firm: own.isEmpty,
+                  isStep: own.isEmpty && suggested.isEmpty,
                   first: WatchForms(words, subject.desk, meta).ofList(
                     words('watch.newList'),
                     title: words('watch.newList'),

@@ -155,6 +155,7 @@ class _AskAboutButtonState extends State<AskAboutButton> {
 
     if (widget.compact) {
       return IconButton(
+        key: const Key('ask.open'),
         icon: const Icon(Signs.sparkle),
         tooltip: strings('ask.open'),
         onPressed: open,
@@ -162,6 +163,7 @@ class _AskAboutButtonState extends State<AskAboutButton> {
     }
 
     return OutlinedButton.icon(
+      key: const Key('ask.open'),
       icon: const UprightIcon(Signs.sparkle, size: 18),
       label: Text(strings('ask.open')),
       onPressed: open,

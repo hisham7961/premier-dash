@@ -58,7 +58,7 @@ Widget verdictSheet(BuildContext page, Desk desk, Json review) {
 
   return FormSheet(
     title: t('yourAnswer'),
-    body: isolated(subjectName(strings, review['subject'])),
+    about: isolated(subjectName(strings, review['subject'])),
     action: t('send'),
     asks: (answers) => [
       FormAsk.own(

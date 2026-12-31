@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/formats.dart';
 import '../../core/api_client.dart';
 import '../../l10n/strings.dart';
+import '../../models/papers.dart' show amidLine;
 import '../../models/analysis.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
@@ -224,43 +225,34 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
     final everything = ValueNotifier(false);
     final more = result.totalGroups > result.rows.length;
 
-    final format = await openBareSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 20, end: 20, bottom: 6),
-              child: Text(
-                strings('ranking.export'),
-                style: Theme.of(sheetContext).textTheme.titleMedium,
-              ),
-            ),
-            if (more)
-              ValueListenableBuilder<bool>(
-                valueListenable: everything,
-                builder: (_, all, _) => SwitchListTile.adaptive(
-                  value: all,
-                  onChanged: (value) => everything.value = value,
-                  title: Text(
-                    strings('ranking.exportAll', {
-                      'total': Formats(strings.isArabic ? 'ar' : 'en').count(result.totalGroups),
-                    }),
-                  ),
+    final format = await openSheet<String>(
+      context,
+      title: strings('ranking.export'),
+      fits: true,
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (more)
+            ValueListenableBuilder<bool>(
+              valueListenable: everything,
+              builder: (_, all, _) => SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                value: all,
+                onChanged: (value) => everything.value = value,
+                title: Text(
+                  strings('ranking.exportAll', {
+                    'total': Formats(strings.isArabic ? 'ar' : 'en').count(result.totalGroups),
+                  }),
                 ),
               ),
-            for (final format in const ['csv', 'xlsx', 'pdf'])
-              EntryRow(
-                name: format.toUpperCase(),
-                lead: const SignMark(Signs.download),
-                onTap: () => Navigator.of(sheetContext).pop(format),
-              ),
-            const SizedBox(height: 8),
-          ],
-        ),
+            ),
+          for (final format in const ['csv', 'xlsx', 'pdf'])
+            EntryRow(
+              name: format.toUpperCase(),
+              lead: const SignMark(Signs.download),
+              onTap: () => Navigator.of(sheet).pop(format),
+            ),
+        ],
       ),
     );
 
@@ -638,8 +630,8 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
                 strings('ranking.summary', {
                   'shown': Formats(arabic ? 'ar' : 'en').count(result.rows.length),
                   'total': Formats(arabic ? 'ar' : 'en').count(result.totalGroups),
-                  'metric': _metricName(_metric, arabic),
-                  'order': strings('ranking.$_order'),
+                  'metric': amidLine(_metricName(_metric, arabic)),
+                  'order': amidLine(strings('ranking.$_order')),
                 }),
                 if ((result.definition(_metric)?.isMoney ?? false) &&
                     result.conditions.currency != null)

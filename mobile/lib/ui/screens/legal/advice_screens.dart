@@ -323,14 +323,9 @@ class ReviewScreen extends StatelessWidget {
               strings('legal.adviser.ask.takeBack'),
               () => FormSheet(
                 title: strings('legal.adviser.ask.takeBack'),
+                about: isolated(subjectName(strings, review['subject'])),
                 body: strings('legal.adviser.ask.takeBackBody'),
                 action: strings('legal.adviser.ask.takeBack'),
-                head: [
-                  ProseText(
-                    isolated(subjectName(strings, review['subject'])),
-                    style: context.type.titleMedium,
-                  ),
-                ],
                 send: (_) async {
                   await engagementsOf(desk).askNoLonger(engagement!, id);
 
@@ -449,8 +444,7 @@ class RequestScreen extends StatelessWidget {
     final about = mapOrNull(request['about']);
 
     return [
-      if (request['detail'] case final detail?)
-        NameText('$detail', style: context.type.titleMedium),
+      if (request['detail'] case final detail?) NameText('$detail', style: context.type.bodyMedium),
       if (about != null)
         ProseText(
           strings('legal.adviser.about', {

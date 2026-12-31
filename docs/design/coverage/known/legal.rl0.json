@@ -606,6 +606,18 @@
       "page": "^legal\\.engagement$",
       "what": "^2026 \"Return of tax on sales example Q2\"",
       "why": "The return of the second quarter stands among what the adviser was asked and among what was let out; the window that takes it back named it a third time."
+    },
+    {
+      "page": "^legal\\.entity$",
+      "what": "^(?:رُوجع وينتظر الاعتماد|ينتظر المراجعة)$",
+      "under": "^بانتظار (?:الاعتماد|المراجعة)$",
+      "why": "The heading over the lists on their way into the books says what they wait for, and each list under it is not told so again."
+    },
+    {
+      "page": "^legal\\.entity$",
+      "what": "^\"المكان\" \\(choice\\)$",
+      "after": "^إضافة: التصنيف الضريبي$",
+      "why": "Opened in both releases on 31 December, the window of the tax classification asks for the place and offers the same countries and emirates; the tour read it before they had come."
     }
   ],
   "renamed": [
