@@ -511,9 +511,10 @@ class _OutsideState extends State<_Outside> {
       acts: [_opens(context, said('openRequest'), mapOf(row['approval'])['to'])],
     );
   }
+}
 
-  // ─── The forms ───
-
+/// The forms: to ask for an act, to record that it was done, and to carry it out from here.
+extension _Forms on _OutsideState {
   Widget _carryingOut(Strings strings, Json row, String operation) => AskSheet(
     title: strings('legal.outside.doItTitle'),
     body: strings('legal.outside.doItBody'),
