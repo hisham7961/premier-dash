@@ -611,9 +611,9 @@ class DuePosts extends StatelessWidget {
                         Expanded(
                           child: Text(
                             words,
-                            style: context.type.bodySmall?.copyWith(
-                              fontWeight: chosen == code ? FontWeight.w700 : null,
-                            ),
+                            style: chosen == code
+                                ? context.type.titleSmall
+                                : context.type.bodySmall,
                           ),
                         ),
                         if (chosen == code) const Icon(Signs.check, size: 16),
