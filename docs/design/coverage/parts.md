@@ -49,12 +49,12 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:Falls` | part | kit/draw/falls.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Course` | part | kit/draw/fields.dart, on 5 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:ShareDots` | part | kit/draw/fields.dart, on 54 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:CountDots` | part | kit/draw/fields.dart, on 148 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:CountDots` | part | kit/draw/fields.dart, on 151 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Pillars` | part | kit/draw/fields.dart, on 4 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:WasNow` | part | kit/draw/fields.dart, on 21 pages, not reached: no press led to it |  |
 | ····· | `phonepart:Capsules` | part | kit/draw/fields.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:DaysAround` | part | kit/draw/fields.dart, on 59 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:WeekShares` | part | kit/draw/fields.dart, on 170 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:WeekShares` | part | kit/draw/fields.dart, on 173 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:FlowDown` | part | kit/draw/flow.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonepart:Gate` | part | kit/draw/gate.dart, on 4 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:GateMark` | part | kit/draw/gate.dart, on 3 pages, not reached: no press led to it |  |
@@ -2063,18 +2063,18 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:AnalysisTotals` | part | widgets/analysis.dart, on 9 pages |  |
 | rs··j | `phonepart:AnalysisConditionsNote` | part | widgets/analysis.dart, on 9 pages |  |
 | rs··j | `phonepart:AnalysisBlock` | part | widgets/analysis.dart, on 5 pages |  |
-| rs··· | `phonepart:TradingCalendar` | drawing | widgets/calendar.dart, on 3 pages |  |
+| rs··j | `phonepart:TradingCalendar` | drawing | widgets/calendar.dart, on 3 pages |  |
 | ····· | `phonepart:ChoiceMenu` | part | widgets/choice_menu.dart |  |
 | ····· | `phonepart:CompanyChip` | part | widgets/company_chip.dart, on 7 pages |  |
-| rs··· | `phonepart:CustomerProductsPanel` | part | widgets/customer/customer_products_panel.dart, on 2 pages |  |
+| rs··j | `phonepart:CustomerProductsPanel` | part | widgets/customer/customer_products_panel.dart, on 2 pages |  |
 | ····· | `phonepart:RowNotes` | part | widgets/figures.dart, on 52 pages |  |
 | ····· | `phonepart:LeadFigure` | part | widgets/figures.dart, on 23 pages |  |
 | ····· | `phonepart:FigureStrip` | part | widgets/figures.dart, on 12 pages |  |
 | ····· | `phonepart:ExplainNotes` | part | widgets/figures.dart, on 28 pages |  |
 | ····· | `phonepart:widgets/FileNeeds` | part | widgets/file_needs.dart, on 11 pages |  |
-| ····· | `phonepart:ForecastChart` | drawing | widgets/forecast.dart, on 492 pages |  |
-| rs··· | `phonepart:ItemPlaces` | part | widgets/inventory/item_places.dart, on 3 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:StockItemRow` | part | widgets/inventory/stock_item_row.dart, on 3 pages |  |
+| rs··j | `phonepart:ForecastChart` | drawing | widgets/forecast.dart, on 492 pages |  |
+| rs··j | `phonepart:ItemPlaces` | part | widgets/inventory/item_places.dart, on 3 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:StockItemRow` | part | widgets/inventory/stock_item_row.dart, on 3 pages |  |
 | ····· | `phonepart:MetricDictionaryScope` | part | widgets/metric_hint.dart, on 492 pages |  |
 | ····· | `phonepart:MetricHint` | part | widgets/metric_hint.dart, on 228 pages |  |
 | ····· | `phonepart:MetricHintGroup` | part | widgets/metric_hint.dart, on 492 pages |  |
