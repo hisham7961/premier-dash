@@ -17,6 +17,7 @@ import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show today;
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../know/brands_drawn.dart' show leading;
+import '../parts/charts.dart' show PricesSeen;
 import '../parts/coded.dart';
 import '../parts/decide.dart';
 import '../parts/former.dart';

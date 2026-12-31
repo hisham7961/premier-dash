@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
+import '../../../../core/money.dart' show Decimal;
 import '../../../../l10n/strings.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
@@ -2936,6 +2937,107 @@ class _SeenSteps extends Painted {
     if (held case final at?) {
       final one = of.steps[at];
       bubble(canvas, one.$4, Offset(x(one.$1), y(one.$2) - 9), widest: size.width);
+    }
+  }
+}
+
+/// The prices that were seen there, from the lowest to the highest with the one in the middle cut out of them, and where
+/// ours would stand between them.
+class PricesSeen extends StatelessWidget {
+  const PricesSeen({
+    super.key,
+    required this.low,
+    required this.high,
+    this.middle,
+    this.ours,
+    required this.ends,
+    required this.says,
+  });
+
+  final Decimal low;
+  final Decimal high;
+  final Decimal? middle;
+  final Decimal? ours;
+
+  /// The lowest and the highest, as they are written.
+  final (String, String) ends;
+  final String says;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = context.type.bodySmall?.copyWith(color: context.shades.text3);
+
+    return Semantics(
+      container: true,
+      label: says,
+      child: ExcludeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: [
+            SizedBox(
+              height: 24,
+              width: double.infinity,
+              child: CustomPaint(painter: _Seen(this, context)),
+            ),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: Space.three,
+              children: [
+                Text(ends.$1, style: style),
+                Text(ends.$2, style: style),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Seen extends Painted {
+  _Seen(this.of, super.context)
+    : isTurned = Directionality.of(context) == TextDirection.rtl,
+      ground = Theme.of(context).colorScheme.surface;
+
+  final PricesSeen of;
+  final bool isTurned;
+  final Color ground;
+
+  @override
+  List<Object?> get drawn => [of.low, of.high, of.middle, of.ours, isTurned, ground];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    double of1(Decimal amount) => double.parse('$amount');
+    final (low, high) = (of1(of.low), of1(of.high));
+    final ours = of.ours == null ? null : of1(of.ours!);
+    final least = ours == null || ours > low ? low : ours;
+    final most = ours == null || ours < high ? high : ours;
+    double at(double value) {
+      final share = most == least ? 0.5 : (value - least) / (most - least);
+      final along = 4 + share * (size.width - 8);
+
+      return isTurned ? size.width - along : along;
+    }
+
+    final bar = Rect.fromLTRB(at(low) - 4, 6, at(high) + 4, size.height - 6);
+    final seen = isTurned ? Rect.fromLTRB(at(high) - 4, 6, at(low) + 4, size.height - 6) : bar;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(seen, Radius.circular(seen.height / 2)),
+      Paint()..shader = hues.sky.run().createShader(seen),
+    );
+    void post(double value, double wide, double high, Color color) => canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(at(value), size.height / 2), width: wide, height: high),
+        Radius.circular(wide / 2),
+      ),
+      Paint()..color = color,
+    );
+    if (of.middle case final middle?) post(of1(middle), 2, seen.height, ground);
+    if (ours != null) {
+      post(ours, 10, size.height, ground);
+      post(ours, 6, size.height, hues.violet.hue);
     }
   }
 }
