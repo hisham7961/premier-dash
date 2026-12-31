@@ -240,6 +240,11 @@
       "what": "^(لم يُحفظ عرض|الاسم$|مثال: علامتنا|يحفظ العرض|\"حفظ هذا العرض\"|\"الاسم\" \\(text\\)|POST /strategy/companies/\\d+/views)",
       "after": "العروض المحفوظة",
       "why": "The sheet of the saved views belongs to the frame of the centre and opens from the mark beside the search on this page as on all; the tour opened it once, on another page this time."
+    },
+    {
+      "page": "^RivalChangesScreen$",
+      "what": "^POST /strategy/companies/\\d+/views\\?.*\"page\":\"strategy\\.rivalsChanges\"",
+      "why": "Saving a view from this page sends the same, out of the sheet of the saved views in the frame; the tour pressed it on another page this time."
     }
   ]
 }
