@@ -365,12 +365,6 @@
     },
     {
       "page": "^PipelineScreen$",
-      "what": "^\"[^\"]+\" \\(button\\)$",
-      "after": "^(الدولة|Country)$",
-      "why": "The countries are the same field in the sheet of the round filter sign beside the pages; its sign no longer says that everything on record is shown."
-    },
-    {
-      "page": "^PipelineScreen$",
       "what": "^\"(نطاق العرض|Shown for) .*\" is ",
       "why": "The choice of the country is the round filter sign in the row of the pages; what is chosen has a line of its own only once something is."
     },
@@ -1555,6 +1549,21 @@
       "page": "^ResearchRunScreen$",
       "what": "^\"What was found Strong match|^[12] \"Strong match and Set aside\"",
       "why": "The English words of the lime piece: how many fit well and how many are left out, for the search that is open, over the button that leads to them."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"Feasibility papers\" \\(link\\)$|^\"Opportunities\" is \"Opportunities and strategy\" now",
+      "why": "Both names stood in the row of the pages in English; the papers are a line of the sheet of all pages, which the button Opportunities and strategy opens."
+    },
+    {
+      "page": "^EntryScreen$",
+      "what": "^\"?(الفجوات|المنافسون|المقارنات|تغيّرات المنافسين|الحضور الرقمي|القنوات|السمعة|درجة العلامة|قوائم المتابعة|النتائج|الأسواق)\"?( \\(button\\))?$|^\"(البحث|التوسع)\" is \"(البحث في المركز|معرفة السوق التوسع)\" now",
+      "why": "The neighbours of Expansion in Market intelligence, which stood in a row over the paper: each is one line of the sheet of all pages, and the sign beside it searches the whole centre."
+    },
+    {
+      "page": "^(OpportunityScreen|strategy/chances/PapersScreen)$",
+      "what": "^\"الفرص\" is \"الفرص والاستراتيجية( الفرص)?\" now",
+      "why": "Opportunities was one of the pages in the row; the button in its place says the group and, on an opportunity, the page it belongs to, and opens the sheet with that page in it."
     }
   ]
 }
