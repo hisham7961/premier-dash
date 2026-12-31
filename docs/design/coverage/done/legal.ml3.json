@@ -177,6 +177,22 @@
       }
     }
   },
+  "phone:DataRoomScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Is the room open, for how long still, and what has to happen before somebody comes in?",
+      "leads": "The days until it closes in large words over its span from the first day to the last; who has to agree, or the next step, or who came in grips into it.",
+      "why": "State, days, maker and acts were one box of facts and the next act a bar at the foot; now the days are drawn, the step stands with its reason, papers and links are lines that open to what can be done with them, and ending the room lies with its particulars at the end."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phoneform:data_room_screen": "Holding a file against the room stays folded at the end, for it is asked only when a copy turns up."
+    }
+  },
   "phone:DataRoomsScreen": {
     "rethought": {
       "by": "ml3",
