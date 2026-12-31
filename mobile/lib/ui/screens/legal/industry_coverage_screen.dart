@@ -308,9 +308,9 @@ class _Country extends StatelessWidget {
         (place['rules_for_everybody'] as num?)?.toInt() ?? 0,
       ),
       if (approved.isNotEmpty)
-        strings.plural('legal.industries.coverage.approvedFor', approved.length)
+        amidLine(strings.plural('legal.industries.coverage.approvedFor', approved.length))
       else if (!isSaid)
-        strings('legal.industries.coverage.noneApproved'),
+        amidLine(strings('legal.industries.coverage.noneApproved')),
     ]);
     // With nothing on record there is nothing to open.
     if (known.isEmpty) return EntryRow(name: name, about: said);
