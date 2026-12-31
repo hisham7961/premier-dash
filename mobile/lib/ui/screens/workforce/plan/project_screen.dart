@@ -462,11 +462,11 @@ class _HowItEnded extends StatelessWidget {
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.one,
+          spacing: Space.two,
           children: [
             Text(
               stateWord(strings, StateOf.plan, plan['state']),
-              style: context.type.headlineSmall,
+              style: FigureSize.high.words(context),
             ),
             Text(
               together(strings, [
