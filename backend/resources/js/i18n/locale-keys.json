@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37622,
-    "web_count": 34282,
+    "count": 37624,
+    "web_count": 34284,
     "handset_count": 23894,
     "keys": [
         "abc.bandCount",
@@ -31440,6 +31440,7 @@
         "strategy.spend.priorities.5",
         "strategy.spend.priorities.8",
         "strategy.spend.room.dot",
+        "strategy.spend.room.noDay",
         "strategy.spend.room.pages.one",
         "strategy.spend.room.pages.other",
         "strategy.spend.room.readOnly",
@@ -31483,6 +31484,7 @@
         "strategy.spend.title",
         "strategy.spend.told.failures",
         "strategy.spend.told.kept_copies",
+        "strategy.spend.told.noughts",
         "strategy.spend.told.refusals",
         "strategy.spend.told.retries",
         "strategy.spend.told.title",

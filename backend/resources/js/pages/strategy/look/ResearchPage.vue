@@ -90,10 +90,8 @@ const { isSaid, usual } = useUsualState(() => rows.value);
 
 <template>
   <StrategyPage :title="t('strategy.look.pages.research')" :subtitle="word('subtitle')">
-    <template #actions>
-      <OpenableLink class="way" to="/strategy/exclusions">{{ t('strategy.look.pages.exclusions') }}</OpenableLink>
-      <ResearchReport />
-    </template>
+    <template #ways><OpenableLink class="way" to="/strategy/exclusions">{{ t('strategy.look.pages.exclusions') }}</OpenableLink></template>
+    <template #actions><ResearchReport /></template>
 
     <!-- The first search is asked for from here; what it may use and by which ways stands under it. -->
     <NothingYet v-if="isFirst && !isAsking" leads shape="columns" :text="word('noRuns')" :means="mayAsk ? t('strategy.look.ask.subtitle') : word('mayNotAsk')"><UiButton v-if="mayAsk" :disabled="known.data.value === null" @click="isAsking = true">{{ t('strategy.look.ask.title') }}</UiButton></NothingYet>
