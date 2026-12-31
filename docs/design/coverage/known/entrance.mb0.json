@@ -24,6 +24,16 @@
       "page": "^UpdateScreen$",
       "what": "^(App .*, server .*|التطبيق .*، والخادم .*)$",
       "why": "Each of the two numbers stands on a piece of its own, named for the app and for the server, with the older one marked."
+    },
+    {
+      "page": "^SecondFactorScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(آخر استخدام|تم الدخول في)\" is \\*-",
+      "why": "The day a device was last used says no year where it is the current one, so that day and hour stay on one line beside the button."
+    },
+    {
+      "page": "^SecondFactorScreen$",
+      "what": "^(POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=1)$",
+      "why": "Not of this page: they are asked by sales and finance, which lie behind it in the bar, when those parts are come to."
     }
   ],
   "renamed": [
