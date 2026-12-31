@@ -1172,6 +1172,114 @@
       "page": "^ComplianceAreaScreen$",
       "what": "^\"إجراءات\"",
       "why": "The two acts of a control, to record a test and to change it, stand as buttons in its open row and no longer behind this one."
+    },
+    {
+      "page": "^ContractTextScreen$",
+      "what": "^2027-02-11 \"تاريخ البداية\"$|^2028-02-11 \"تاريخ النهاية\"$",
+      "why": "Under What was filled in the two days of the contract are rows that begin with the day and have its name and where it was read under it; clause 4 says both in its sentence, in either language."
+    },
+    {
+      "page": "^ComplianceAreaScreen$",
+      "what": "^2027-01-09 \"موعد معالجة إخفاق الاختبار بعد يوماً\"",
+      "why": "The day by which a failed test is to be put right stands with the failure itself, under What waits of them, after how grave it is and that nobody has dealt with it."
+    },
+    {
+      "page": "^FilingsScreen$",
+      "what": "^32 \"موعده بعد يوماً\"|^2026-10-30 \"موعده قبل يوماً\"$",
+      "why": "Over every company the row of a return ends in its day with how far off it is right under it; the nearest one says both once more on the two pieces that lead."
+    },
+    {
+      "page": "^FilingsScreen$",
+      "what": "^\"ابحث في المركز\" to /SearchScreen$",
+      "why": "The search of the centre is the round sign at the end of the first row and opens the same page; on one set of names the walk ended with five presses left before it came to that sign."
+    },
+    {
+      "page": "^legal/PresenceScreen$",
+      "what": "^200[789] \"الثلاثاء\"$",
+      "after": "كما كان في يوم",
+      "why": "The list of years in the calendar begins with the same year as before and is moved by the finger; its title says what the day is for and leaves room for one row of years less at first sight."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^\"جرّبها من جديد\" \\(button\\)$",
+      "why": "A version that was never tried is offered Try it out, under the sentence that it has not been tried; the button says Try it again once it has been. It sends the same dry run."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^\"القاعدة التي (تبقى تقييم مخاطر غسل الأموال|تُحسب معها إظهار السعر الكامل قبل الشراء) \\(مثال\\)\" is|^POST /legal/packs/7/merge-reviews",
+      "why": "The form that says two rules are one duty was filled in and sent on subject 9 in this walk, to the same address with the same four answers; on subject 7 the same form opens and the walk, having seen it, only took its name."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^2026\\.01 \"النسخة\"$",
+      "why": "The name of the version stands on the black piece under its days, and in its row of the list of versions; the piece it leads begins with what is in it and has no name of its own."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^2026-(01-01|12-31) \"ما كانت ستضيفه إلى الضريبة",
+      "why": "The days it is worked out over are the same for every company and stand once, in the line over them."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^6% \"أصبحت\"|^2 \"أصبحت Fixture",
+      "why": "What a rule becomes stands large under the name of what changed, with what it was in small letters under it, so that the word Becomes is not needed."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^2032 \"الثلاثاء\"",
+      "after": "يسري من",
+      "why": "A year out of the list of the calendar, which is moved by the finger and shows other years at first sight; it reaches as far as before."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^(Where it stands|Versions)$",
+      "why": "The two headings only: how far a version has come is the line of its steps, and Versions is the name of the list further down, or its days on the black piece where there is one alone."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^(المعروض الآن:|Now showing) Cedarline Trading FZ$",
+      "why": "The passing word of the tour changing the company before it opened this page. A subject of the law belongs to a place and not to a company, and nothing on it is of the one chosen."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^\"[^\"]*\\(example\\) In force [^\"]*\" is \"[^\"]*\\(example\\) (Whom the law reaches|What a product needs|A return to file|How long records are kept|A relief or an exemption|A rate|A last day|When registration is due|What crosses a border)",
+      "why": "That a version is in force stands on the black piece with its day; a rule of it says its state only where it is another one."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^\"Rules Invented threshold Draft",
+      "why": "The name of the list is the heading of its piece; the row says the rule, its kind and what it needs, and Draft at its end."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^POST /legal/packs/(147/versions/39|9/versions/28)/next",
+      "why": "New version, starting from the open one, was filled in and sent to this address on subject 147 in the walk of both releases on this machine; a test holds the address and what is sent. The walk of this proof left its days out."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^لا يُحتسب مبلغ لما يتغير هنا\\.",
+      "after": "احسبه",
+      "why": "The sentence opens with the companies it holds for, under their one row in What it would change for your companies; seen on subject 9 after Work it out."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^\"Versions 2026\\.12 In force From ",
+      "why": "The versions are a list of their own further down with a row for each: this one is in force and shown above, and the one before opens from its row."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^\"Duty on medical supplies \\(example\\) Changed A rate",
+      "why": "What the version changes in a rule stands under the row that names it, each thing with what it is now and what it was; the row opens the rule and is no longer one press with all of that in it."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^6% \"It is now\"|^2 \"It is now Fixture",
+      "why": "What a rule becomes stands large under the name of what changed, with what it was in small letters under it, so that the words It is now are not needed."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^قاعدة واحدة$|^1 \"النسخة Trial\"$|^2026\\.01 \"قواعد خاصة بنشاط بعينه في الكويت مثال\"$",
+      "why": "A reader who may write nothing has no list of versions where there is one alone: its name heads its piece or stands on the black one, and its rules stand under it by name, so the one rule is not counted besides."
     }
   ],
   "renamed": [
