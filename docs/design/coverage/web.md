@@ -18,12 +18,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 245 | 128 | 0 |
+| Phone sheets | 0 | 246 | 129 | 0 |
 | Phone pickers | 0 | 10 | 5 | 0 |
 | Parts | 1725 | 1102 | 1913 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3504 | 1920 | 3718 | 41 |
+| All | 3504 | 1921 | 3719 | 41 |
 
 9 that the release before had and this one has not.
 
@@ -37,7 +37,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Sales (`sales`) | 7 | 2 | 6 | 6 |
 | Customers (`customers`) | 8 | 3 | 3 | 5 |
 | Stock and products (`stock`) | 7 | 3 | 4 | 7 |
-| Supply (`supply`) | 10 | 9 | 2 | 17 |
+| Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 23 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
 | Legal and compliance (`legal`) | 579 | 287 | 813 | 832 |
