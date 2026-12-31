@@ -266,11 +266,12 @@ class _TowerState extends State<_Tower> {
               ),
               child: ProseText(
                 say(context, 'tower.madeAt', {
-                  'at': at(context, tower['made_at']),
-                  'days': switch (daysNamed(strings, {'start': days['from'], 'end': days['to']})) {
-                    final span? => isolated(span),
-                    null => notKnown(context),
-                  },
+                  // The year that runs is not said three times in one line.
+                  'at': momentInRow(context, tower['made_at']) ?? notKnown(context),
+                  'days':
+                      formatsOf(context)
+                          .rangeInList(days['from'] as String?, days['to'] as String?) ??
+                      notKnown(context),
                 }),
                 style: context.type.bodySmall,
               ),
