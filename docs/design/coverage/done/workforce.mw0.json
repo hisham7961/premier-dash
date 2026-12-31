@@ -330,6 +330,47 @@
       }
     }
   },
+  "phone:OfficeApprovalScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Do I say yes to this, and may I?",
+      "leads": "The one thing a yes hangs on, on black: the amount, the level somebody would work at as steps, what it may do and until when, or what came of a lesson; whose word it waits for grips into it",
+      "why": "Seven grey boxes became one pair. The head, the facts and the state are joined: who asked and since when stand on lime where this reader can answer, on amber with what is in the way, on teal once approved. What did not lead is asked in full under it. Who may decide is folded for whoever may, and open where nobody could. What happened is a line that goes on, broken, to the answer still to come"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:OfficeApprovalScreen.t": "Turning down asks for the reason, under the name of the request, and says that whoever asked reads it",
+      "phonepart:LessonTold": "Its figures lead the page of the request and are not drawn a second time below",
+      "phonepart:AskedLead": {
+        "words": "What is asked beside the face it is about, with its amount, steps, beads or bars",
+        "looked": "seen on requests 391, 395, 396, 399, 400 and 278"
+      },
+      "phonepart:WhoseWord": {
+        "words": "Lime, amber, teal or plain, by whether this reader can answer, what is in the way and how it ended",
+        "looked": "seen on requests 400, 391, 390, 399 and 403"
+      },
+      "phonepart:AskedInFull": {
+        "words": "Every other line that was asked, lists as beads and none of them cut short, with what a yes costs",
+        "looked": "seen on requests 391, 395 and 396"
+      },
+      "phonepart:WhoDecides": {
+        "words": "Those who could approve it now in two columns, then the permission it takes",
+        "looked": "opened on request 400 by a press on its name"
+      },
+      "phonepart:WhatHappened": {
+        "words": "The steps as a line of time, and the decision still to come at its open end",
+        "looked": "seen on requests 278, 396 and 403"
+      },
+      "phonepart:MovedSince": {
+        "words": "What was read and what stands now, on amber over the page",
+        "looked": "not seen in a picture; the tests answer a request that changed and read it"
+      }
+    }
+  },
   "phone:OfficeApprovalsScreen": {
     "rethought": {
       "by": "mw0",
@@ -590,6 +631,28 @@
       }
     }
   },
+  "phonepart:AskedBeads": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "What a yes would allow is one bead each, where twelve permissions ran on as one sentence; none is hidden, for the yes covers all"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:BeadsOf": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Names beside each other in outline, in teal where they are added and coral where they are taken away, and never a button"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:ColleagueRow": {
     "rethought": {
       "by": "mw0",
@@ -733,6 +796,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:LevelStairs": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "The level that is asked for stands as four steps, those it would reach filled, where a lone digit was; before and after stand beside each other"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:MeetingTable": {
     "rethought": {
       "by": "mw0",
@@ -760,6 +834,17 @@
       "by": "mw0",
       "on": "2026-12-31",
       "why": "Under a piece of work or a meeting the same rows stand in one tile with the writing at their foot, and leave out what they are about."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:NamedBeads": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Sources, skills that passed and what a version adds stand under their name as beads instead of a sentence with commas"
     },
     "seen": {
       "by": "mw0",
@@ -876,6 +961,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:VersionCost": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "What a version may cost is one pair, the same for a first version and for one that follows another"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:WhoWorksForWhom": {
     "rethought": {
       "by": "mw0",
@@ -892,6 +988,28 @@
       "by": "mw0",
       "on": "2026-12-31",
       "why": "A piece of work of any centre by the same row with a face; a reason that only repeats the state in other words is left out beside it."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:workforce/gov/EvidenceCard": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Risk and limits are pairs of name and figure instead of one run of text; the employee moved to the lead, and a warning that it changed to the piece where one decides"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:workforce/gov/VersionChanges": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "From and to stand beside each other with time running from left to right; a first version changes nothing and is told in what the request rests on"
     },
     "seen": {
       "by": "mw0",
