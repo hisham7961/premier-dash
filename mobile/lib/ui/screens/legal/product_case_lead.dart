@@ -58,19 +58,19 @@ class CaseWay extends StatelessWidget {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final small = context.type.bodySmall!;
+    // Of the same line as its neighbours, only heavier, so that the names stand on one line.
+    final here = small.copyWith(fontWeight: context.type.labelMedium?.fontWeight);
 
     Text said(int index) => Text.rich(
       TextSpan(
         children: [
           TextSpan(
             text: steps[index].name,
-            style: index == at
-                ? context.type.labelMedium
-                : small.copyWith(color: context.shades.text2),
+            style: index == at ? here : small.copyWith(color: context.shades.text2),
           ),
           if (steps[index].on case final on?)
             TextSpan(
-              text: '\n${formats.date('$on')}',
+              text: '\n${formats.dayInList('$on')}',
               style: small.copyWith(color: context.shades.text2),
             ),
         ],
@@ -80,7 +80,7 @@ class CaseWay extends StatelessWidget {
     /// Every word of the names has room in a column of its own.
     bool isRoomFor(double wide) => steps.every((step) {
       final painter = TextPainter(
-        text: TextSpan(text: step.name, style: context.type.labelMedium),
+        text: TextSpan(text: step.name, style: here),
         textDirection: Directionality.of(context),
         textScaler: MediaQuery.textScalerOf(context),
       )..layout();

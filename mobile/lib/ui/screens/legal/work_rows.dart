@@ -514,6 +514,8 @@ class DuePosts extends StatelessWidget {
   Widget build(BuildContext context) {
     final most = each.fold(1, (most, one) => one.$3 > most ? one.$3 : most);
     final way = Directionality.of(context);
+    // Large letters find no room under a fifth of the piece: the posts lie down, each beside its word.
+    if (MediaQuery.textScalerOf(context).scale(10) > 12) return _lying(context, most);
 
     return Row(
       textDirection: TextDirection.ltr,
@@ -542,13 +544,7 @@ class DuePosts extends StatelessWidget {
                             Container(
                               height: count == 0 ? 2 : 6 + (_high - 6) * count / most,
                               decoration: BoxDecoration(
-                                color: count == 0
-                                    ? context.shades.edge
-                                    : switch (code) {
-                                        'overdue' => context.hues.coral.hue,
-                                        'no_date' => context.hues.mute.hue,
-                                        _ => context.hues.sky.hue,
-                                      },
+                                color: count == 0 ? context.shades.edge : _hueOf(context, code),
                                 borderRadius: BorderRadius.circular(Corner.small),
                               ),
                             ),
@@ -583,6 +579,68 @@ class DuePosts extends StatelessWidget {
       ],
     );
   }
+
+  Color _hueOf(BuildContext context, String code) => switch (code) {
+    'overdue' => context.hues.coral.hue,
+    'no_date' => context.hues.mute.hue,
+    _ => context.hues.sky.hue,
+  };
+
+  Widget _lying(BuildContext context, int most) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (code, words, count) in each)
+        MergeSemantics(
+          child: Semantics(
+            button: true,
+            selected: chosen == code,
+            child: InkWell(
+              onTap: () => onChoose(code),
+              borderRadius: BorderRadius.circular(Corner.inner),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 48),
+                padding: const EdgeInsets.symmetric(vertical: Space.two),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: Space.one,
+                  children: [
+                    Row(
+                      spacing: Space.two,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            words,
+                            style: chosen == code
+                                ? context.type.titleSmall
+                                : context.type.bodySmall,
+                          ),
+                        ),
+                        if (chosen == code) const Icon(Signs.check, size: 16),
+                        Text(formatsOf(context).count(count), style: context.type.titleSmall),
+                      ],
+                    ),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FractionallySizedBox(
+                        widthFactor: count == 0 ? 0.01 : count / most,
+                        child: Container(
+                          height: Space.two,
+                          decoration: BoxDecoration(
+                            color: count == 0 ? context.shades.edge : _hueOf(context, code),
+                            borderRadius: BorderRadius.circular(Corner.small),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
 }
 
 /// How long those that wait have waited, as one band from what came today to what was left lying, each stretch with its

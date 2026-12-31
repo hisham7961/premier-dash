@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Columns, EntryRow, FoldRow;
+import 'package:premier_dashboard/ui/screens/strategy/parts/listing.dart';
+import 'package:premier_dashboard/ui/screens/strategy/parts/nothing_yet.dart';
 import 'package:premier_dashboard/ui/screens/strategy/plans/goals_part.dart';
 import 'package:premier_dashboard/ui/screens/strategy/plans/plans_screen.dart' show PlansCompared;
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart';
@@ -244,6 +246,9 @@ void main() {
         isNot(contains('/strategy/companies/2/plan-comparison')),
       );
       expect(screen.says('There is no plan yet.'), isTrue);
+      // Nothing was ever written, so there is nothing to search or to narrow.
+      expect(find.byType(NothingYet), findsOneWidget);
+      expect(find.byType(CenterList), findsNothing);
     });
 
     testWidgets('a draft is made from a question', (tester) async {

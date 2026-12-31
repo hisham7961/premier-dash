@@ -441,7 +441,7 @@ class ChangeRow extends StatelessWidget {
             'name': isolated('${change['item']}'),
             'kind': words.said(change['watched']) ?? '',
           }),
-        words('changes.observed', {'when': words.moment(change['observed_at'])}),
+        words('changes.observed', {'when': words.momentInRow(change['observed_at'])}),
         for (final doubt in rowsOf(change['doubts'])) ?words.said(doubt),
       ].join('\n'),
       beneath: tellsStep ? stepOf(words, change) : null,

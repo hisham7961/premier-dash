@@ -123,7 +123,6 @@ class _KnownState extends State<_Known> with ReadsUnder {
             foot: desk.words.mayWrite
                 ? PartsBelow([
                     ActBar(
-                      firm: false,
                       others: [
                         PageAct.asking(
                           desk.strings('strategy.know.knowledge.add'),
@@ -246,7 +245,7 @@ class ProfileVersions extends StatelessWidget {
             name: t('number', {'n': formats.count(shareOf(one['version']))}),
             // What was written about it tells one version from another, so it stands in the row.
             about: [
-              ?desk.words.byAndAt(one['made_by'], one['made_at']),
+              ?desk.words.byAndAt(one['made_by'], one['made_at'], inRow: true),
               if (one['note'] case final String note) isolated(note),
             ].join('\n'),
             goesOn: true,

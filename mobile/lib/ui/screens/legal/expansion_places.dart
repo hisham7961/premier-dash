@@ -102,12 +102,27 @@ class PlacesAsked extends StatelessWidget {
     );
   }
 
-  Widget _name(BuildContext context, AskedPlace one) => NameText(
-    wordsOf(Strings.of(context), one.place, 'name') ?? '',
-    style: context.type.titleSmall?.copyWith(
-      color: chosen == null || chosen == one.id ? null : context.shades.text3,
-    ),
-  );
+  /// How many studies ask about it stands under its name, for the blocks beside it are those studies.
+  Widget _name(BuildContext context, AskedPlace one) {
+    final strings = Strings.of(context);
+    final isFaint = chosen != null && chosen != one.id;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        NameText(
+          wordsOf(strings, one.place, 'name') ?? '',
+          style: context.type.titleSmall?.copyWith(color: isFaint ? context.shades.text3 : null),
+        ),
+        Text(
+          strings.plural('legal.expansion.askedBy', one.studies.length),
+          style: context.type.bodySmall?.copyWith(
+            color: isFaint ? context.shades.text3 : context.shades.text2,
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _blocks(BuildContext context, AskedPlace one) => SizedBox(
     height: 32,

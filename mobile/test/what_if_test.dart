@@ -49,6 +49,9 @@ class _WhatIfClient extends http.BaseClient {
   final List<Uri> asked = [];
   final List<Map<String, dynamic>> posted = [];
 
+  /// What the levers are answered with instead of being named.
+  int? leversRefused;
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     asked.add(request.url);
@@ -57,6 +60,12 @@ class _WhatIfClient extends http.BaseClient {
     if (request.method == 'POST' && path == '/analytics/what-if') {
       posted.add(jsonDecode((request as http.Request).body) as Map<String, dynamic>);
       return _reply(request, _fixture('what-if'));
+    }
+
+    if (path == '/analytics/what-if/levers') {
+      if (leversRefused case final status?) {
+        return _reply(request, {'error': 'refused', 'message': 'No.'}, status);
+      }
     }
 
     final body = switch (path) {
@@ -69,16 +78,16 @@ class _WhatIfClient extends http.BaseClient {
     return _reply(request, body);
   }
 
-  http.StreamedResponse _reply(http.BaseRequest request, Map<String, dynamic> body) =>
-      http.StreamedResponse(
-        Stream.value(utf8.encode(jsonEncode(body))),
-        200,
-        headers: {
-          'content-type': 'application/json',
-          contractHeader.toLowerCase(): '${Env.contract}',
-        },
-        request: request,
-      );
+  http.StreamedResponse _reply(
+    http.BaseRequest request,
+    Map<String, dynamic> body, [
+    int status = 200,
+  ]) => http.StreamedResponse(
+    Stream.value(utf8.encode(jsonEncode(body))),
+    status,
+    headers: {'content-type': 'application/json', contractHeader.toLowerCase(): '${Env.contract}'},
+    request: request,
+  );
 }
 
 void main() {
@@ -368,6 +377,24 @@ void main() {
       await press(find.widgetWithText(FilterChip, 'Purchase cost'));
       expect(tester.widget<TextButton>(run).onPressed, isNull);
       semantics.dispose();
+    });
+
+    testWidgets('levers that do not come say why, and ask again only where that can help', (
+      tester,
+    ) async {
+      await start();
+      client.leversRefused = 500;
+      await open(tester);
+
+      expect(find.textContaining('ApiException'), findsNothing);
+      expect(find.text('Something went wrong'), findsOneWidget);
+
+      client.leversRefused = 403;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Not permitted'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
     });
 
     testWidgets('the cash card refuses to look dated', (tester) async {

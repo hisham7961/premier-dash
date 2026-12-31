@@ -87,51 +87,56 @@ class CaseFollows extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        RowPanel(
-          title: said('duties'),
-          children: [
-            if (note != null) ProseText(note, style: context.type.bodyMedium),
-            for (final duty in duties)
-              EntryRow(
-                name: isolated(inLanguage(strings, duty['title'], duty['title_ar']) ?? ''),
-                about: [
-                  ?inLanguage(strings, duty['doubt'], duty['doubt_ar']),
-                  said('to', {
-                    'authority': named(
-                      inLanguage(strings, duty['authority'], duty['authority_ar']) ??
-                          said('noAuthority'),
-                    ),
-                    'place': named(inLanguage(strings, duty['place'], duty['place_ar'])),
-                  }),
-                  if (duty['form'] != null) said('form', {'form': named(duty['form'])}),
-                  if (duty['channel'] != null) said('channel', {'channel': named(duty['channel'])}),
-                  if (duty['due_on'] == null) said('noDay'),
-                ].join('\n'),
-                goesOn: into(duty['link']) != null,
-                onTap: into(duty['link']),
-                beneath: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: Space.two,
-                  children: [
-                    StatusWord(duty['compliance_status']),
-                    if (duty['due_on'] case final String on)
-                      DateDue(
-                        on,
-                        what: strings('legal.duty.due'),
-                        settled:
-                            settledDuties.contains(duty['compliance_status']) ||
-                            duty['lifecycle_state'] == 'closed',
+        // Where it began none, or none is known yet, one line says so and no empty panel.
+        if (duties.isEmpty)
+          NoneYet(said('duties'), note ?? '')
+        else
+          RowPanel(
+            title: said('duties'),
+            about: note,
+            children: [
+              for (final duty in duties)
+                EntryRow(
+                  name: isolated(inLanguage(strings, duty['title'], duty['title_ar']) ?? ''),
+                  about: [
+                    ?inLanguage(strings, duty['doubt'], duty['doubt_ar']),
+                    said('to', {
+                      'authority': named(
+                        inLanguage(strings, duty['authority'], duty['authority_ar']) ??
+                            said('noAuthority'),
                       ),
-                    if (prepare != null) write(said('prepare'), {'duty_id': idOf(duty['id'])}),
-                  ],
+                      'place': named(inLanguage(strings, duty['place'], duty['place_ar'])),
+                    }),
+                    if (duty['form'] != null) said('form', {'form': named(duty['form'])}),
+                    if (duty['channel'] != null)
+                      said('channel', {'channel': named(duty['channel'])}),
+                    if (duty['due_on'] == null) said('noDay'),
+                  ].join('\n'),
+                  goesOn: into(duty['link']) != null,
+                  onTap: into(duty['link']),
+                  beneath: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: Space.two,
+                    children: [
+                      StatusWord(duty['compliance_status']),
+                      if (duty['due_on'] case final String on)
+                        DateDue(
+                          on,
+                          what: strings('legal.duty.due'),
+                          settled:
+                              settledDuties.contains(duty['compliance_status']) ||
+                              duty['lifecycle_state'] == 'closed',
+                        ),
+                      if (prepare != null) write(said('prepare'), {'duty_id': idOf(duty['id'])}),
+                    ],
+                  ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
         if (letters.isEmpty)
           NoneYet(
             said('letters'),
-            said('lettersNone'),
+            '${said('lettersNone')}\n${said('lettersNote')}',
             act: prepare == null
                 ? null
                 : write(said(duties.isEmpty ? 'prepare' : 'prepareOther'), const {}),

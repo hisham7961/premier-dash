@@ -353,7 +353,9 @@ class _CarriedOut extends StatelessWidget {
                           // Where all of it is nought, the count over it has said so.
                           case final none
                       when none.isNotEmpty && none.length < counts.length + ways.length)
-                    words.strings('strategy.phone.account.none', {'what': words.list(none)}),
+                    words.strings('strategy.phone.account.none', {
+                      'what': words.list([none.first, ...none.skip(1).map(amidLine)]),
+                    }),
                 ])
                 case final said when said.isNotEmpty)
               ProseText(said),
@@ -487,16 +489,18 @@ class _HeldTrue extends StatelessWidget {
                 final value? => isolated(value),
                 null => null,
               },
-              about: words.line([
-                beside(words.strings, [
-                  for (final count in counts)
-                    words('account.count', {
-                      'what': words.named(count['name']),
-                      'n': words.count(count['count']),
-                    }),
+              about: byItsNumber(
+                words.line([
+                  beside(words.strings, [
+                    for (final count in counts)
+                      words('account.count', {
+                        'what': words.named(count['name']),
+                        'n': words.count(count['count']),
+                      }),
+                  ]),
+                  words.said(one['why_none']),
                 ]),
-                words.said(one['why_none']),
-              ]),
+              ),
               beneath: counts.isEmpty
                   ? null
                   : _Lights([
