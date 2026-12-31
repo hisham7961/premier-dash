@@ -2,6 +2,8 @@
 /// worked out; whether it is one of ours to follow is a person's answer.
 library;
 
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/strategy/look_repository.dart';
@@ -11,6 +13,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide Choice;
+import '../../../kit/kit.dart' as kit show Choice;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -29,6 +32,7 @@ import '../parts/statement.dart';
 import '../parts/the_rest.dart';
 import '../strategy_links.dart';
 import '../strategy_page.dart';
+import 'finds_drawn.dart';
 import 'look_words.dart';
 
 class FindsScreen extends StatefulWidget {
@@ -57,19 +61,39 @@ class _FindsScreenState extends State<FindsScreen> with NamedByItsList {
       name == 'search' ? 'q' : name: value,
   };
 
-  Future<Json> _ask(StrategyDesk desk, Map<String, String> filters, int page) {
-    _held = filters;
+  /// All that came so far of whoever is in view, by their number: what the lead draws, whatever the list under it is
+  /// narrowed to. Null until the first answer, and empty where that failed.
+  final _found = <String, Map<int, Json>>{};
 
-    return naming(
-      desk,
-      LookRepository(desk).finds({
-        for (final MapEntry(key: name, :value) in filters.entries)
-          name == 'q' ? 'search' : name: value,
-        if (_strength.isNotEmpty) 'strength': _strength,
-        'run_id': ?_runAt(desk),
-      }, page),
-    );
+  String _of(StrategyDesk desk) => '$desk ${_runAt(desk)}';
+
+  Future<Json> _ask(StrategyDesk desk, Map<String, String> filters, int page) async {
+    _held = filters;
+    final whose = _of(desk);
+    var answer = const <String, dynamic>{};
+    try {
+      return answer = await _read(desk, filters, page);
+    } finally {
+      if (mounted) {
+        setState(() {
+          final all = _found.putIfAbsent(whose, () => {});
+          for (final one in rowsOf(answer['data'])) {
+            all[idOf(one['id'])] = one;
+          }
+        });
+      }
+    }
   }
+
+  Future<Json> _read(StrategyDesk desk, Map<String, String> filters, int page) => naming(
+    desk,
+    LookRepository(desk).finds({
+      for (final MapEntry(key: name, :value) in filters.entries)
+        name == 'q' ? 'search' : name: value,
+      if (_strength.isNotEmpty) 'strength': _strength,
+      'run_id': ?_runAt(desk),
+    }, page),
+  );
 
   @override
   Widget build(BuildContext context) => StrategyPage(
@@ -88,32 +112,67 @@ class _FindsScreenState extends State<FindsScreen> with NamedByItsList {
       VoidCallback? to(String address) =>
           centerTap(context, address, auth: widget.auth, filters: widget.filters);
 
+      final may = widget.auth.user?.can(mayJudge) ?? false;
+      final whose = _of(subject.desk);
+      final came = _found[whose];
+      final found = came == null
+          ? const <Json>[]
+          : (came.values.toList()..sort((one, other) => idOf(other['id']) - idOf(one['id'])));
+      final waiting = [
+        for (final one in found)
+          if (saidTo(one) == Verdict.waits) one,
+      ]..sort((one, other) => (fitOf(other) ?? -1).compareTo(fitOf(one) ?? -1));
+      VoidCallback? open(Json one) => to('/strategy/finds/${one['id']}');
+      final tabs = strengths.isEmpty
+          ? null
+          : Wrap(
+              spacing: Space.two,
+              children: [
+                for (final (value, says) in [
+                  ('', tab(words('finds.all'), all)),
+                  for (final one in strengths)
+                    ('${one['code']}', tab(words.said(one) ?? '', one['count'])),
+                ])
+                  kit.Choice(
+                    says,
+                    isOn: value == _strength,
+                    onChange: (_) => value == _strength ? null : setState(() => _strength = value),
+                  ),
+              ],
+            );
+      Widget lead(Cuts? grip) =>
+          FoundByFit(found, total: max(all.toInt(), found.length), strength: _strength, grip: grip);
+
       return [
-        ProseText(words('finds.subtitle')),
-        if (widget.auth.user?.can(mayJudge) ?? false)
-          ActBar(
-            firm: false,
-            first: doesAtOnce(
-              words('finds.matchAgain'),
-              words('finds.matching'),
-              repository.matchAgain,
-            ),
+        if (came == null)
+          const LeadShape()
+        else if (found.isNotEmpty)
+          leading(
+            context,
+            lead,
+            waiting.isEmpty
+                ? null
+                : (grip) => BestThatWaits(
+                    waiting.first,
+                    others: waiting.length - 1,
+                    repository: repository,
+                    may: may,
+                    onOpen: open(waiting.first),
+                    onAnswered: (code) => setState(
+                      () => _found[whose]?[idOf(waiting.first['id'])] = {
+                        ...waiting.first,
+                        'decision': {'code': code},
+                      },
+                    ),
+                    grip: grip,
+                  ),
           ),
-        if (strengths.isNotEmpty)
-          CenterTabs(
-            value: _strength,
-            onChanged: (value) => setState(() => _strength = value),
-            tabs: [
-              ('', tab(words('finds.all'), all)),
-              for (final one in strengths)
-                ('${one['code']}', tab(words.said(one) ?? '', one['count'])),
-            ],
-          ),
+        ?tabs,
         if (run != null)
-          NoteBox(
-            lines: [words('finds.ofOneRun')],
-            action: FootButton(words('finds.ofAll'), () => setState(() => _run = null)),
-          ),
+          PartsBelow(spacing: 0, [
+            ProseText(words('finds.ofOneRun')),
+            WordLink(words('finds.ofAll'), onPressed: () => setState(() => _run = null)),
+          ]),
         CenterList(
           // Another strength is another question, asked with the rest as it was chosen.
           key: ValueKey('$_strength $run'),
@@ -133,7 +192,9 @@ class _FindsScreenState extends State<FindsScreen> with NamedByItsList {
               ('relevance', words('finds.best'), null),
             ], hint: words('finds.newest')),
           ],
-          row: (one) => _row(context, words, one, to('/strategy/finds/${one['id']}')),
+          row: (one) => FoundPlaces([one], strengths: strengths, to: open),
+          together: (rows, _) => FoundPlaces(rows, strengths: strengths, to: open),
+          counted: (_, total) => words.counted('finds.count', total),
           none: (filters, {required isNarrowed}) => nothingHere(
             words.strings,
             isNarrowed:
@@ -141,51 +202,29 @@ class _FindsScreenState extends State<FindsScreen> with NamedByItsList {
             otherwise: words('finds.none'),
           ),
         ),
-        for (final (address, name) in const [
-          ('/strategy/research', 'finds.toResearch'),
-          ('/strategy/exclusions', 'pages.exclusions'),
-        ])
-          if (to(address) case final open?) LinkLine(words(name), open),
+        Tile(
+          padding: Tile.room,
+          child: PartsBelow(spacing: Space.two, [
+            for (final (address, name) in const [
+              ('/strategy/research', 'finds.toResearch'),
+              ('/strategy/exclusions', 'pages.exclusions'),
+            ])
+              if (to(address) case final open?)
+                EntryRow(name: words(name), goesOn: true, onTap: open),
+            if (may)
+              ActBar(
+                firm: false,
+                first: doesAtOnce(
+                  words('finds.matchAgain'),
+                  words('finds.matching'),
+                  repository.matchAgain,
+                ),
+              ),
+          ]),
+        ),
       ];
     },
   );
-
-  RowTile _row(BuildContext context, LookWords words, Json one, VoidCallback? open) {
-    // Enough to know which one to open. The page of a find says all of it.
-    String? lines(String key, Object? said, int most) => switch (sentencesOf(words.strings, said)) {
-      [] => null,
-      final all => words('finds.$key', {'why': all.take(most).join(' ')}),
-    };
-
-    return RowTile(
-      title: words.name(one),
-      chips: [
-        ...stateChips(context, 'strength', one['strength']),
-        ...stateChips(context, 'decision', one['decision']),
-      ],
-      onTap: open,
-      lines: [
-        words.line([
-          words.said(one['kind']),
-          if (one['host'] != null) isolated('${one['host']}'),
-          words('finds.foundOn', {'day': words.day(one['found_on'])}),
-        ]),
-        // A fit that could not be worked out is no nought.
-        if (pointsText(words.strings, one['relevance']) case final value?)
-          words('finds.fit', {
-            'strength': words.said(one['strength']) ?? '',
-            'value': isolated(value),
-            'share': shareText(one['coverage']) ?? words.strings('strategy.parts.notKnown'),
-          })
-        else
-          words('finds.noFit'),
-        if (codeOf(one['strength']) == 'weak') words('finds.weak'),
-        lines('for', one['why'], 2),
-        lines('against', one['against'], 1),
-        if (one['is_exploratory'] == true) words('exploratory'),
-      ],
-    );
-  }
 }
 
 /// One thing that was found: how well it fits and what is missing for saying more, what its pages say with

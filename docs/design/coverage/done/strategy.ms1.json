@@ -85,6 +85,19 @@
       }
     }
   },
+  "phone:FindsScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What was found outside that is worth an answer?",
+      "leads": "Every find as a ball on the line from what does not fit to what fits altogether, full where somebody said yes, a ring where it waits, hatched where it was left out",
+      "why": "The paragraph and the button over the list are gone from the first window; the drawing leads, the best that waits is answered on lime with yes and no, a place found five times is one row that opens, and what speaks against all of a group is said once over it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:KnowPage": {
     "rethought": {
       "by": "ms1",
