@@ -14,11 +14,22 @@
  *   added      it was not there before
  */
 
+// The same few thousand words stand on every page, in every window and before every reader: each is made bare once.
+const bare = new Map();
+
 /** The bare words of a text, as two releases can be compared: no signs, no figures, one space. */
 export function flat(text) {
-    return (text ?? '').normalize('NFC').toLowerCase()
-        .replace(/[\u064b-\u0652\u0640\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '')
-        .replace(/[^\p{L}\p{N}%]+/gu, ' ').replace(/(?<!\p{L})\d+(?!\p{L})/gu, ' ').replace(/ +/g, ' ').trim();
+    const said = text ?? '';
+    let words = bare.get(said);
+    if (words === undefined) {
+        words = said.normalize('NFC').toLowerCase()
+            .replace(/[\u064b-\u0652\u0640\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+            .replace(/[^\p{L}\p{N}%]+/gu, ' ').replace(/(?<!\p{L})\d+(?!\p{L})/gu, ' ').replace(/ +/g, ' ').trim();
+        if (bare.size > 200000) bare.clear();
+        bare.set(said, words);
+    }
+
+    return words;
 }
 
 const PRESSED = new Set(['act', 'link']);
@@ -329,6 +340,12 @@ export function askedOf(before, after, forms = new Map(), around = []) {
     return found;
 }
 
+// A pattern is read once, and not again for everything it is held against: the reasons of a centre are thousands.
+const patterns = new Map();
+
+/** @param {string} source as it stands in a reason; none has a flag, so asking it changes nothing in it */
+export const patternOf = (source) => patterns.get(source) ?? patterns.set(source, new RegExp(source)).get(source);
+
 /**
  * Which of what was found has a reason that somebody wrote down.
  *
@@ -338,9 +355,10 @@ export function askedOf(before, after, forms = new Map(), around = []) {
 export function explained(found, page, reasons = []) {
     const open = {};
     const told = [];
+    const here = reasons.filter((each) => !each.page || patternOf(`^(?:${each.page})$`).test(page));
     for (const [kind, all] of Object.entries(found)) {
         open[kind] = all.filter((one) => {
-            const reason = reasons.find((each) => (!each.page || new RegExp(`^(?:${each.page})$`).test(page)) && new RegExp(each.what).test(one.what) && (!each.after || (one.by ?? []).some((way) => new RegExp(each.after).test(way))));
+            const reason = here.find((each) => patternOf(each.what).test(one.what) && (!each.after || (one.by ?? []).some((way) => patternOf(each.after).test(way))));
             if (reason) told.push({ ...one, found: kind, why: reason.why });
             return !reason;
         });
