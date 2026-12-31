@@ -68,7 +68,7 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 ## It is on no screen that is known (26)
 
 - Enterprise center (V7): `phonesheet:view_file._asking`, `phonesheet:view_filters.ChoiceCell`
-- Legal and compliance: `phonesheet:add_duty.addDuty`, `phonesheet:legal.lifecycle.open.action`, `phonesheet:legal.succession.add`, `phonesheet:legal.record.companies.link`, `phonesheet:legal.record.companies.undo`, `phonesheet:make`, `phonesheet:legal.decision.proof.body`, `phonesheet:legal.decision.led.title`, `phonesheet:LetterPart.ActRow`, `phonesheet:file`, `phonesheet:legal.owners.transfer.body`
+- Legal and compliance: `phonesheet:add_duty.addDuty`, `phonesheet:legal.lifecycle.open.action`, `phonesheet:legal.succession.add`, `phonesheet:legal.record.companies.link`, `phonesheet:legal.record.companies.undo`, `phonesheet:make`, `phonesheet:legal.decision.proof.body`, `phonesheet:legal.decision.led.title`, `phonesheet:LetterPart.Column`, `phonesheet:file`, `phonesheet:legal.owners.transfer.body`
 - Strategy: `phonesheet:statement_form.t`, `phonesheet:watch_forms.ofList`, `phonesheet:asked_acts.keepTyped`, `phonesheet:asking.saidIn`, `phonesheet:strategy.parts.decision.reason@decide`, `phonesheet:several_companies.chooseSeveral`
 - AI workforce and virtual office: `phonesheet:workforce.parts.stop.reason`, `phonesheet:leftOver`, `phonesheet:handTitle@hand_over`, `phonesheet:handTitle@hand_over~2`, `phonesheet:title@skills_field`, `phonesheet:meeting.parts.write`, `phonesheet:write_message.writeMessage`
 
