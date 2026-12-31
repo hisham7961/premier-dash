@@ -632,7 +632,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:ResearchRunScreen` | screen | screens/strategy/look/research_screens.dart | empty |
 | r···· | `phone:WatchlistsScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
 | r···· | `phone:WatchlistScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
-| ····· | `phone:WatchedScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused, waiting |
+| r···· | `phone:WatchedScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused, waiting |
 | r···· | `phone:CoverageScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused |
 | ····· | `phone:strategy/markets/ExpansionScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
 | ····· | `phone:EntryScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |

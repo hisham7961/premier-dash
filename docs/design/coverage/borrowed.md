@@ -4,20 +4,20 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 190 | 995 | 673 |
-| A flow in bands (`flow`) | 49 | 1546 | 1028 |
+| Ruled paper (`paper`) | 190 | 998 | 676 |
+| A flow in bands (`flow`) | 49 | 1550 | 1032 |
 | A heading that states the finding (`finding`) | 85 | 139 | 100 |
-| Any of the three | 324 | 1821 of 3790 | 1181 |
+| Any of the three | 324 | 1825 of 3792 | 1185 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (466 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (466 lines)
-- paper, `kit/rows.dart:158`: a line between one row and the next (267 lines)
-- paper, `screens/legal/searched_list.dart:762`: a line over each row (249 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (470 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (470 lines)
+- paper, `kit/rows.dart:158`: a line between one row and the next (268 lines)
+- paper, `screens/legal/searched_list.dart:762`: a line over each row (252 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (97 lines)
@@ -92,8 +92,8 @@ A place in a shared part goes from every surface at once.
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (466 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (466 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (470 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (470 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -751,7 +751,7 @@ Built of the new parts, and not finished:
 
 And 100 that wait for their redesign.
 
-## Strategy (274 of 393 lines)
+## Strategy (278 of 395 lines)
 
 Built of the new parts, and not finished:
 
@@ -839,6 +839,7 @@ Built of the new parts, and not finished:
 - `phone:ResearchRunScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:WatchlistsScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:WatchlistScreen`: paper ×2, flow ×2; first kit/rows.dart:158
+- `phone:WatchedScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:CoverageScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:BriefingScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:BriefingsScreen`: paper ×2; first kit/rows.dart:158
@@ -931,6 +932,8 @@ Built of the new parts, and not finished:
 - `phonepart:StoodMarks`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:ListBoard`: paper ×1, flow ×2; first screens/legal/searched_list.dart:762
 - `phonepart:strategy/look/ChangeRow`: paper ×1; first screens/legal/searched_list.dart:762
+- `phonepart:WatchedLead`: flow ×2, paper ×1; first kit/draw/drawing.dart:522
+- `phonepart:WhenWeLook`: flow ×2, paper ×1; first kit/draw/drawing.dart:522
 - `phonepart:EntryPaper`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phonepart:BriefWhole`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phonepart:BriefBody`: paper ×1, flow ×2; first kit/rows.dart:158
@@ -959,6 +962,7 @@ Built of the new parts, and not finished:
 - `phonepart:Beads`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:StoodMark`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:SeenLane`: flow ×2; first kit/draw/drawing.dart:522
+- `phonepart:SeenSteps`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:CenterList`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonepart:ProjectFigures`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phonepart:ProjectLevers`: flow ×2; first kit/draw/drawing.dart:522
