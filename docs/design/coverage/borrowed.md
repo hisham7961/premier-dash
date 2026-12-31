@@ -159,7 +159,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/enterprise/treasury/accounts_screen.dart:215`: "{n} that ended" (1 lines)
 - finding, `screens/exports_screen.dart:302`: "You have not exported anything yet." (1 lines)
 - finding, `screens/insights_screen.dart:197`: "Nothing found in what could be checked" (1 lines)
-- finding, `screens/legal/approvals_screen.dart:157`: "There are none of these" (1 lines)
+- finding, `screens/legal/approvals_screen.dart:158`: "There are none of these" (1 lines)
 - finding, `screens/legal/company_books.dart:502`: "{n} entries" (1 lines)
 - finding, `screens/legal/company_day_screen.dart:124`: "This day has not come yet" (1 lines)
 - finding, `screens/legal/company_day_screen.dart:182`: "Nothing is on record yet." (1 lines)
@@ -616,7 +616,7 @@ Built of the new parts, and not finished:
 - `phone:AdvisersScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:legal/AgreementScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:legal/AgreementsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
-- `phone:ApprovalsScreen`: finding ×1, paper ×1; first screens/legal/approvals_screen.dart:157
+- `phone:ApprovalsScreen`: finding ×1, paper ×1; first screens/legal/approvals_screen.dart:158
 - `phone:CalendarScreen`: paper ×2; first kit/rows.dart:167
 - `phone:legal/CaseScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:legal/CasesScreen`: paper ×1, flow ×2; first kit/rows.dart:167
