@@ -7,6 +7,7 @@ import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
 import 'draw/pattern.dart';
 import 'field.dart';
+import 'light.dart';
 import 'page/bento.dart';
 import 'sheet.dart';
 import 'signs.dart';
@@ -195,21 +196,32 @@ class _WaysListState extends State<WaysList> {
     builder: (context, room) {
       final asked = MediaQuery.textScalerOf(context).scale(_column);
       final many = (room.maxWidth / asked).floor().clamp(1, 4);
+      final lines = <List<Way>>[[]];
+      for (final way in ways) {
+        // The one whose purpose is told has the line to itself.
+        final isTold = way.isHere && widget.about != null;
+        if (lines.last.isNotEmpty && (isTold || lines.last.length == many)) lines.add([]);
+        lines.last.add(way);
+        if (isTold) lines.add([]);
+      }
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (var at = 0; at < ways.length; at += many)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Space.one,
-              children: [
-                for (var n = at; n < at + many; n++)
-                  Expanded(
-                    child: n < ways.length ? _row(context, ways[n]) : const SizedBox.shrink(),
-                  ),
-              ],
-            ),
+          for (final line in lines.where((line) => line.isNotEmpty))
+            if (line.length == 1 && line.single.isHere && widget.about != null)
+              _row(context, line.single)
+            else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.one,
+                children: [
+                  for (var n = 0; n < many; n++)
+                    Expanded(
+                      child: n < line.length ? _row(context, line[n]) : const SizedBox.shrink(),
+                    ),
+                ],
+              ),
         ],
       );
     },
@@ -223,7 +235,14 @@ class _WaysListState extends State<WaysList> {
     horizontalTitleGap: 10,
     contentPadding: const EdgeInsets.symmetric(horizontal: Space.two),
     leading: way.sign == null ? null : SignMark(way.sign!, hue: way.tint ?? way.hue, size: 34),
-    title: Text(way.name, style: way.within == null ? context.type.bodyMedium : null),
+    title: Text(
+      way.name,
+      style: way.within == null
+          ? context.type.bodyMedium?.copyWith(
+              color: way.isHere ? context.shades.onBone : context.shades.text,
+            )
+          : null,
+    ),
     subtitle: switch (way.isHere ? widget.about : way.within) {
       final words? => Text(
         words,
@@ -326,27 +345,33 @@ class _Block extends StatelessWidget {
   final List<Widget> Function(BuildContext context) child;
 
   @override
-  Widget build(BuildContext context) => Tile(
-    block: way.hue ?? way.tint,
-    padding: EdgeInsets.zero,
+  Widget build(BuildContext context) => Theme(
+    data: AppTheme.block((way.hue ?? way.tint)!(context.hues)),
     child: Builder(
-      builder: (context) => Stack(
-        children: [
-          if (way.center case final center?) Positioned.fill(child: CenterPattern(center)),
-          ListTile(
-            contentPadding: room,
-            minVerticalPadding: 0,
-            // The ring says where the reader is, and the colour stays that of the matter.
-            selectedTileColor: const Color(0x00000000),
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: apart,
-              children: child(context),
-            ),
-            selected: way.isHere,
-            onTap: way.onTap,
+      builder: (context) => Skinned(
+        skin: Skin.of(context, stuff: Stuff.block, hue: context.hues.block),
+        child: Ground(
+          // As high as the block beside it, and pressed over the whole of it.
+          child: Stack(
+            fit: StackFit.passthrough,
+            children: [
+              if (way.center case final center?) Positioned.fill(child: CenterPattern(center)),
+              ListTile(
+                contentPadding: room,
+                minVerticalPadding: 0,
+                // The ring says where the reader is, and the colour stays that of the matter.
+                selectedTileColor: const Color(0x00000000),
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: apart,
+                  children: child(context),
+                ),
+                selected: way.isHere,
+                onTap: way.onTap,
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     ),
   );
