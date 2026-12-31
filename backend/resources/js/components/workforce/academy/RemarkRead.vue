@@ -62,12 +62,14 @@ const isAnswered = computed(() => props.one.state.key !== 'open');
 </template>
 
 <style scoped>
-.remark { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); }
+/* What was said takes the width; whom it is about and what comes of it stand beside each other under it. */
+.remark { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--frame-gap); }
+.remark__said { grid-column: 1 / -1; }
 .remark :is(p, h2, h3, blockquote) { margin: 0; line-height: var(--leading-body); overflow-wrap: anywhere; }
 .remark__said { display: grid; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-4); font-size: var(--type-1); }
 .remark__said h2 { font-size: var(--type-2); font-weight: var(--weight-name); }
 .remark__said blockquote { font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); white-space: pre-line; }
-.remark__part { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-4) var(--space-5) var(--space-5); font-size: var(--type-1); }
+.remark__part { display: grid; justify-items: start; align-content: start; gap: var(--space-2); padding: var(--space-4) var(--space-5) var(--space-5); font-size: var(--type-1); }
 .remark__part h3 { font-size: var(--type-2); font-weight: var(--weight-name); }
 .remark__right { font-size: var(--type-3); white-space: pre-line; }
 /* Words in the other language keep their own direction and stand where the reading begins, not across the panel from their name. */
