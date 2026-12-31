@@ -342,7 +342,11 @@ class ListBoard extends StatelessWidget {
       title: lists.isEmpty ? null : words('watch.howLists'),
       child: Builder(
         builder: (context) => PartsBelow(spacing: Space.two, [
-          if (lists.isEmpty) Text(words('watch.noLists'), style: context.type.headlineSmall),
+          if (lists.isEmpty) ...[
+            ProseText(words('watch.noLists'), style: context.type.titleLarge),
+            // Under it nothing is listed as changed: this is why.
+            ProseText(words('watch.nothingFollowed'), style: context.type.bodySmall),
+          ],
           for (final one in lists)
             if (standsOfList(one) case final stands)
               EntryRow(

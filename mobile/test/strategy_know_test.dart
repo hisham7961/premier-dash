@@ -195,6 +195,47 @@ void main() {
       expect(screen.says('Rana Haddad'), isTrue);
     });
 
+    testWidgets('two sources that disagree both stand, and only what has evidence offers it', (
+      tester,
+    ) async {
+      final before = (centerAnswer('profile')['data'] as Map)['sections'] as Map;
+      final goal = (before['goals'] as List).single as Map;
+      Map<String, Object?> says(String name, String standing, List<int> evidence, String? place) =>
+          {
+            ...goal,
+            'value': {...goal['value'] as Map, 'name': name},
+            'standing': standing,
+            'evidence_ids': evidence,
+            'market': place,
+          };
+      final screen = await _open(
+        tester,
+        'strategy.knowledge',
+        answers: {
+          '$_at/profile': _changed('profile', {
+            'sections': {
+              ...before,
+              'goals': [
+                says('A shop in Salmiya', 'owner_stated', [15], null),
+                says('A shop in Hawally', 'conflicting', const [], 'KW'),
+              ],
+            },
+          }),
+        },
+      );
+      expect(screen.says('A shop in Salmiya'), isTrue);
+      expect(screen.says('A shop in Hawally'), isTrue);
+      expect(screen.says('Sources disagree'), isTrue);
+
+      await screen.tap('A shop in Hawally');
+      expect(screen.says('Kuwait'), isTrue);
+      expect(screen.lines, isNot(contains('What it rests on')));
+      await screen.tap('A shop in Salmiya');
+      expect(screen.times('What it rests on'), 1);
+      await screen.tap('What it rests on');
+      expect(screen.asked.last.query, containsPair('key', goal['key']));
+    });
+
     testWidgets('makes a version of what was shown, once, and says why it was refused', (
       tester,
     ) async {
@@ -425,6 +466,7 @@ void main() {
       };
       var screen = await _open(tester, 'strategy.brands', answers: {'$_at/brands': nothing});
       expect(screen.lines, contains('No brand was entered or found yet.'));
+      expect(screen.lines, contains('Start the onboarding'));
 
       screen = await _open(
         tester,

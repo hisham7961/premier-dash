@@ -288,6 +288,7 @@ class ActBar extends StatefulWidget {
     this.first,
     this.others = const [],
     this.firm = true,
+    this.isStep = false,
     this.isEven = false,
     this.isFolded = false,
   });
@@ -300,6 +301,9 @@ class ActBar extends StatefulWidget {
 
   /// It speaks for the page. One of many like it, a row's own, is quieter.
   final bool firm;
+
+  /// The first is the one step this page has, before anything stands on it: it takes the lime.
+  final bool isStep;
 
   /// The one the page is waiting for. Null where nothing is.
   final PageAct? first;
@@ -361,7 +365,9 @@ class _ActBarState extends State<ActBar> with Acts {
             runSpacing: 8,
             children: [
               if (widget.first case final one?)
-                if (widget.firm)
+                if (widget.isStep)
+                  Act(one.label, kind: ActKind.main, onPressed: busy ? null : () => _do(one))
+                else if (widget.firm)
                   FilledButton(
                     style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: padding),
                     onPressed: busy ? null : () => _do(one),

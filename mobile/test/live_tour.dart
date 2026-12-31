@@ -223,7 +223,7 @@ class _Tour {
       final [part, parts] = _share;
       final from = int.parse(_env['TOUR_FROM'] ?? '0');
       final isTold = _env['TOUR_SAYS'] == '1';
-      if (isTold) _teller.begin();
+      if (isTold) _teller.begin(stops);
 
       for (final (at, stop) in stops.indexed) {
         if (at < from || at % parts != part) continue;

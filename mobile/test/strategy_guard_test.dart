@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show RowTile;
+import 'package:premier_dashboard/ui/kit/kit.dart' show Columns, EntryRow, FoldRow;
 import 'package:premier_dashboard/ui/screens/strategy/guard/guardians_screens.dart'
     show SeverityCount;
 import 'package:premier_dashboard/ui/screens/strategy/guard/incident_screen.dart' show stepOf;
+import 'package:premier_dashboard/ui/screens/strategy/guard/remedies_part.dart' show WaysCompared;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
-import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
 
 import 'legal_screen.dart';
 import 'strategy_screen.dart';
@@ -387,7 +387,7 @@ void main() {
 
       expect(screen.lines, contains('Revenue is down 12.5%'));
       expect(screen.lines, contains('High'));
-      expect(screen.lines, contains('3 times, last on 5 Jul 2026'));
+      expect(screen.lines, contains('Found: 3 times, last on 5 Jul 2026'));
       expect(screen.says('It was raised on 5 Aug 2026 because nobody took it'), isTrue);
       expect(screen.lines, contains('Approval, step 3 of 6'));
       expect(screen.lines, contains('One more figure is not shown, because you may not see it.'));
@@ -414,11 +414,19 @@ void main() {
           },
         },
       );
-      final chart = tester.widget<TrendChart>(find.byType(TrendChart));
-      expect(chart.points[3]['value'], isNull);
-      expect(chart.partialFrom, 12);
-      expect(chart.currency, 'KWD');
+      final chart = tester.widget<Columns>(find.byType(Columns));
+      expect(chart.plots[3].value, isNull);
+      expect(
+        [
+          for (final (index, plot) in chart.plots.indexed)
+            if (plot.isPartial) index,
+        ],
+        [12],
+      );
+      expect(chart.measure.currency, 'KWD');
       expect(screen.lines, contains('October 2025: It was not read then.'));
+      await tester.tap(find.byTooltip('As a table'));
+      await screen.settle();
       expect(screen.says('48,200.000'), isTrue);
       expect(screen.says('The last month is not over'), isTrue);
     });
@@ -538,14 +546,17 @@ void main() {
         },
       );
 
+      // How it is watched and who sees it as well lie behind a line each.
+      await screen.tap('How it is watched');
+      await screen.tap('Also seen by');
       expect(screen.lines, contains('It is over by itself.'));
       expect(screen.lines, contains('What fees take rose'));
       expect(screen.lines, contains('One more guardian sees it on figures you may not see.'));
-      expect(screen.lines, contains('These days lie in a feast.'));
+      expect(screen.lines, contains('Could explain it\nThese days lie in a feast.'));
       expect(
         find.descendant(
-          of: find.ancestor(of: find.text('A season'), matching: find.byType(RowTile)),
-          matching: find.text('Now'),
+          of: find.ancestor(of: find.text('A season'), matching: find.byType(EntryRow)),
+          matching: find.text('to'),
         ),
         findsNothing,
       );
@@ -585,7 +596,11 @@ void main() {
           'POST $_at/remedies/3/choose': {'data': <String, dynamic>{}},
         },
       );
-      expect(besideOneAnother(tester), 4);
+      final ways = find.descendant(of: find.byType(WaysCompared), matching: find.byType(FoldRow));
+      expect(ways, findsNWidgets(4));
+      for (final way in tester.widgetList<FoldRow>(ways).toList()) {
+        await screen.tap(way.name);
+      }
       expect(screen.says('50,610.000'), isTrue);
       expect(screen.lines, contains('Quantity sold +5%'));
       // A cost is the word of whoever wrote it down, an old one is told as old, and the others are not known.
@@ -613,6 +628,14 @@ void main() {
           'PUT $_at/remedies/3/cost': {'data': <String, dynamic>{}},
         },
       );
+      for (final way
+          in tester
+              .widgetList<FoldRow>(
+                find.descendant(of: find.byType(WaysCompared), matching: find.byType(FoldRow)),
+              )
+              .toList()) {
+        await screen.tap(way.name);
+      }
       // Only where the server lets it be said: a way that went for its yes keeps the cost it was asked with.
       expect(screen.lines.where((line) => line == 'Write down the cost'), hasLength(1));
       expect(screen.lines, isNot(contains('Take the cost back')));
@@ -668,6 +691,7 @@ void main() {
           'DELETE $_at/remedies/3/cost': {'data': <String, dynamic>{}},
         },
       );
+      await screen.tap('Raise selling prices');
       expect(screen.says('450.000'), isTrue);
       expect(screen.lines, contains('Would be left of the gain:'));
       expect(screen.says('+120.000'), isTrue);
