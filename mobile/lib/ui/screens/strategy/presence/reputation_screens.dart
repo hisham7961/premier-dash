@@ -314,6 +314,7 @@ class MentionScreen extends StatelessWidget {
     }) => actAsking(
       t(label),
       title: t(title),
+      about: isolated('${one['title'] ?? one['host']}'),
       body: body,
       done: t(done),
       asks: (_) => asks,

@@ -68,6 +68,7 @@ class WatchForms {
           action: action,
           // What it is about decides; how it is watched, and what each of it is set to, stands on one line.
           usual: _usual,
+          waitsUnder: words.strings('strategy.look.watch.rules'),
           held: _held(list, choices),
           asks: (answers) =>
               _listAsks(answers, choices, isTheCenters: list?['is_the_centers'] == true),
