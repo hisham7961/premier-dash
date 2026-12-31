@@ -98,10 +98,36 @@ void main() {
       },
     );
 
-    for (final words in ['Waits for a second person', 'Lantern · Second generation', 'Holds']) {
+    for (final words in ['Waits for a second person', 'Second generation', '50%']) {
       expect(screen.says(words), isTrue, reason: words);
     }
-    expect(screen.says('Write a plan'), isFalse);
+    expect(
+      tester.getTopLeft(find.text('Waits for a second person')).dy,
+      lessThan(tester.getTopLeft(find.text('Plans as they were written')).dy),
+    );
+    // Compass has no plan, and whoever only reads is told so and presses nothing.
+    expect(find.bySemanticsLabel(RegExp('Compass.*Projects without a plan')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Write a plan')), findsNothing);
+  });
+
+  testWidgets('a project without a plan is pressed to write its first one', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => PlansScreen(auth: auth, filters: filters),
+      permissions: _acting,
+      answers: {
+        _plans: {
+          'data': [_plan(2)],
+          'meta': _meta(),
+        },
+      },
+    );
+
+    await tester.tap(find.bySemanticsLabel(RegExp('^Write a plan: .*Compass')));
+    await tester.pumpAndSettle();
+    expect(screen.says('Name of the plan'), isTrue);
+    // It is in the street, and chosen already in the sheet.
+    expect(find.text('Compass'), findsNWidgets(2));
   });
 
   testWidgets('one plan tells each step, and who saw an item at work says how', (tester) async {
@@ -135,7 +161,12 @@ void main() {
       },
     );
 
-    expect(screen.says('merged: shown · tested: not told'), isTrue);
+    expect(find.text('Nobody has said it was seen at work'), findsOneWidget);
+    await tester.tap(find.text('The first part').last);
+    await tester.pumpAndSettle();
+    expect(screen.says('Shown: merged'), isTrue);
+    expect(screen.says('Not told: tested'), isTrue);
+    expect(screen.says('change 12'), isTrue);
     await screen.tap('Say it was seen');
     await screen.enter('How it was seen', 'Opened it with a customer');
     await screen.send('Say it was seen');
