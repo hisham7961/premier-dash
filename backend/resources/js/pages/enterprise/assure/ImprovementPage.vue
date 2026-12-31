@@ -25,7 +25,7 @@ import UiIcon from '../../../components/UiIcon.vue';
 import WorthSaid from '../../../components/enterprise/assure/WorthSaid.vue';
 import WorthTable from '../../../components/enterprise/assure/WorthTable.vue';
 import { OUTCOME_TONES, besideNext, nextOf, roadOf } from '../../../lib/enterprise/improvements.js';
-import { calledBy, inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, asWritten, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
@@ -71,17 +71,17 @@ const judged = computed(() => (one.value.measure ? word('judgedLine', { figure: 
 const links = computed(() => one.value.links.map((its) => ({ key: its.id, name: its.name ? say(its.name) : word('hidden'), to: its.link, about: [word(`links.${its.kind}`)] })));
 const overlaps = computed(() => one.value.overlaps.map((its) => ({
     key: its.with.id, name: say(its.with.title), to: page(its.with.id), state: word(`overlapStates.${its.state}`), tone: its.state === 'asked' ? 'warning' : 'neutral',
-    about: [its.share ? word(its.is_later ? 'shareLater' : 'shareEarlier', { share: its.share }) : null, its.why ? word('whyLine', { text: its.why, name: its.by ?? word('somebody') }) : word(`seenBy.${its.seen_by}`)],
+    about: [its.share ? word(its.is_later ? 'shareLater' : 'shareEarlier', { share: its.share }) : null, its.why ? word('whyLine', { text: asWritten(its.why), name: asWritten(its.by ?? word('somebody')) }) : word(`seenBy.${its.seen_by}`)],
 })));
 const before = computed(() => one.value.before.map((its) => ({ key: its.id, name: say(its.title), to: page(its.id), quote: its.lesson, state: its.outcome ? word(`outcomes.${its.outcome}`) : null, tone: OUTCOME_TONES[its.outcome], about: [line([its.verified ? written(its.verified, { t, tn, locale: locale.value }) : null, day(its.ended_on)])] })));
-const steps = computed(() => one.value.steps.map((its, at) => ({ key: at, name: word(`steps.${its.what}`), quote: its.why, about: [word(its.by ? 'stepBy' : 'stepAlone', { name: its.by, when: formatDateTime(its.at, locale.value) })] })));
+const steps = computed(() => one.value.steps.map((its, at) => ({ key: at, name: word(`steps.${its.what}`), quote: its.why, about: [word(its.by ? 'stepBy' : 'stepAlone', { name: asWritten(its.by), when: formatDateTime(its.at, locale.value) })] })));
 const lesson = computed(() => one.value.lesson);
-const lessonSays = computed(() => line([word(`lessonStates.${lesson.value.state}`), lesson.value.by ? word('lessonBy', { name: lesson.value.by }) : null, lesson.value.read_by ? word('lessonRead', { name: lesson.value.read_by }) : null]));
+const lessonSays = computed(() => line([word(`lessonStates.${lesson.value.state}`), lesson.value.by ? amidLine(word('lessonBy', { name: asWritten(lesson.value.by) })) : null, lesson.value.read_by ? amidLine(word('lessonRead', { name: asWritten(lesson.value.read_by) })) : null]));
 const hasFound = computed(() => Boolean(one.value.found || one.value.done_note || one.value.options?.length));
 </script>
 
 <template>
-  <EnterprisePage :title="title" :whose="one ? title : null" :subtitle="one ? line([...new Set([word(`kinds.${one.kind}`), word(`causes.${one.cause}`)])]) : null">
+  <EnterprisePage :title="title" :whose="one ? title : null" :subtitle="one ? line([...new Set([word(`kinds.${one.kind}`), amidLine(word(`causes.${one.cause}`))])]) : null">
     <template v-if="one && more.length > 0" #actions>
       <DropMenu :label="calledBy(word('moreActs'), title)">
         <template #opener>{{ word('moreActs') }}<UiIcon name="down" :size="14" /></template>

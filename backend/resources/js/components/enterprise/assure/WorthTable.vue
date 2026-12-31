@@ -7,6 +7,7 @@
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import ViewFigure from '../ViewFigure.vue';
+import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -23,7 +24,7 @@ const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`enterprise.assure.${key}`, values);
 const day = (at) => formatDate(at, locale.value);
 const figure = (read) => (read?.value ? written(read.value, { t, tn, locale: locale.value }) : word('unread'));
-const ground = (one) => word(`grounds.${one.ground.by}`, one.ground.name ? { name: sentenceOf(one.ground.name, locale.value), before: figure(one.ground.before), after: figure(one.ground.after) } : {});
+const ground = (one) => word(`grounds.${one.ground.by}`, one.ground.name ? { name: asWritten(sentenceOf(one.ground.name, locale.value)), before: figure(one.ground.before), after: figure(one.ground.after) } : {});
 
 const columns = computed(() => [{ key: 'word', label: word('word'), primary: true }, ...(props.amounts ? [{ key: 'amount', label: word('amount'), sentence: true }] : []), { key: 'cost', label: word('cost'), numeric: true }, { key: 'net', label: word('net'), sentence: true }, { key: 'rests', label: word('restsOn'), sentence: true }]);
 const rows = computed(() => props.values.filter((one) => one.version).map((one, at) => ({ id: `${one.kind}-${one.version}-${at}`, one })));
@@ -33,7 +34,7 @@ const rows = computed(() => props.values.filter((one) => one.version).map((one, 
   <DataTable :columns="columns" :rows="rows" framed>
     <template #cell-word="{ row }">
       <span class="line">{{ word(`words.${row.one.kind}`) }}</span>
-      <span class="line quiet">{{ row.one.by ? word('writtenBy', { name: row.one.by, day: day(row.one.at) }) : word('readBy', { day: day(row.one.at) }) }}</span>
+      <span class="line quiet">{{ row.one.by ? word('writtenBy', { name: asWritten(row.one.by), day: day(row.one.at) }) : word('readBy', { day: day(row.one.at) }) }}</span>
     </template>
     <template #cell-amount="{ row }"><ViewFigure :metric="row.one.amount" /></template>
     <template #cell-cost="{ row }"><ViewFigure v-if="row.one.cost_said !== null" :metric="row.one.cost" /><span v-else class="quiet">{{ word('costUnknown') }}</span></template>
