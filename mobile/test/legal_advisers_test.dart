@@ -511,6 +511,44 @@ void main() {
     expect(page.lines, contains(en('legal.adviser.vouch.act')));
   });
 
+  testWidgets('a standing somebody here was shown is written down with every answer it needs', (
+    tester,
+  ) async {
+    final page = await adviserPage(tester, oneAdviser(), {
+      '/legal/jurisdictions': {
+        'data': const [
+          {'id': 1, 'code': 'KW', 'level': 'country', 'name': 'Kuwait', 'name_ar': 'الكويت'},
+        ],
+      },
+      'POST $_people/41/credentials': (201, {'data': adviser(), 'meta': const <String, Object?>{}}),
+    });
+    String t(String key) => en('legal.adviser.licence.$key');
+
+    await page.tap(t('record'));
+    await page.tap(en('legal.adviser.engage.field'));
+    await page.tap('Law');
+    await page.tap(t('place'));
+    await page.tap('Kuwait');
+    await page.enter(t('body'), 'The bar of the example');
+    await page.enter(t('numberLabel'), 'EX-7');
+    await page.tap(t('from'));
+    await page.tap('Take this day');
+    await page.enter(t('what'), 'The card itself.');
+    await page.tap(t('save'));
+
+    expect(
+      page.sent('POST', '$_people/41/credentials'),
+      allOf(
+        containsPair('discipline', 'law'),
+        containsPair('jurisdiction_id', isNotNull),
+        containsPair('body', 'The bar of the example'),
+        containsPair('number', 'EX-7'),
+        containsPair('valid_from', isNotNull),
+        containsPair('attested_on', 'The card itself.'),
+      ),
+    );
+  });
+
   testWidgets('whoever let them in reads why somebody else says it, and what ended the last word', (
     tester,
   ) async {
