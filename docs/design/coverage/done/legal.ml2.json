@@ -738,6 +738,17 @@
       "words": "A stem from the condition to what it brings, with the rate or the days as the largest thing; it reads as one sentence in both languages."
     }
   },
+  "phonepart:ContractRow": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A draft shows how far it has come as a way of three steps, a template of two: written, agreed, signed. Only what waits, came back or was agreed has a mark; what is missing in it stands before where it was made from."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:Course": {
     "judged": {
       "by": "judge-ml2",
@@ -1224,6 +1235,17 @@
       "by": "ml2",
       "on": "2026-12-31",
       "why": "Each part of a company answers in the shape of its own question: who it is by its name, the owners as one band, what ends first on a line of days, and of any other part a dot a record."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:ItsDraft._begin": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The sheet that begins a draft names the contract under its title, comes with that contract chosen, and asks for the template next; its two names may stay empty and say what is then taken."
     },
     "seen": {
       "by": "ml2",
