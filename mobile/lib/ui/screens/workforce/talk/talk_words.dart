@@ -12,6 +12,8 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/kit.dart' as kit show Choice;
+import '../../../kit/kit.dart' show LookOf, Space;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/choosing.dart' show Choice, Finder;
@@ -82,6 +84,33 @@ FormAsk momentAsk(String name, String label, {bool required = false, String? hin
     error: error,
   ),
   required: required,
+);
+
+/// What something is, out of a few that all stand in sight: the questions beneath follow from it.
+FormAsk kindAsk(String name, String label, List<(String, String)> kinds) => FormAsk.own(
+  name,
+  label,
+  (value, onChanged, error) => Builder(
+    builder: (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Text(label, style: context.type.labelLarge?.copyWith(color: context.shades.text2)),
+        Wrap(
+          spacing: Space.two,
+          runSpacing: Space.one,
+          children: [
+            for (final (key, words) in kinds)
+              Semantics(
+                inMutuallyExclusiveGroup: true,
+                child: kit.Choice(words, isOn: key == value, onChange: (_) => onChanged(key)),
+              ),
+          ],
+        ),
+      ],
+    ),
+  ),
+  required: true,
 );
 
 /// What [momentAsk] keeps, as the instant it is, and back.

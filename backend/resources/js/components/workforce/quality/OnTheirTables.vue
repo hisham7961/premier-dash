@@ -37,7 +37,7 @@ const free = computed(() => props.staff.filter(({ load }) => load.open === 0).ma
 </template>
 
 <style scoped>
-.tables { display: grid; flex: 1 1 auto; align-content: space-between; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); flex: 1 1 auto; align-content: space-between; column-gap: var(--space-5); row-gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .tables li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3); }
 .tables p, .tables__free { margin: 0 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-head); }
 .tables b { font-weight: var(--weight-name); }

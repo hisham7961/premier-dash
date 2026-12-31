@@ -1228,12 +1228,26 @@ void main() {
         _inOrder(page, [
           '2 still unsettled',
           'the taxable profit is unknown',
-          'Recorded for other periods:',
-          'The year 2001',
+          // Both sides of the books, each with what it comes to and the act that adds to it.
+          'Left out of the profit',
+          'Dividends received',
+          'Not answered',
+          'Record one left out',
           'Put back into the profit',
           'Donations',
           '1,250.000',
+          'Record one put',
+          'Recorded for other periods:',
+          'The year 2001',
+          // What its reader can answer here goes before what waits for a rule.
+          'Not settled',
+          'Dividends received',
+          'If it comes to nothing, record nought.',
+          'Record it',
+          'Put back into the profit',
+          'Donations',
           'Under: Donations. 50% of it counts.',
+          '1,250.000',
           'Entertainment',
           'No approved rule is named for it',
           'Nobody has put an amount to it',
@@ -1252,6 +1266,16 @@ void main() {
         );
         expect(none.says('Nothing recorded for this period'), isTrue);
         expect(none.says('Nothing is put back'), isTrue);
+
+        final reader = await open(
+          tester,
+          taxAdjustments(),
+          permissions: const ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'],
+        );
+        expect(reader.says('No approved rule is named for it'), isTrue);
+        for (final act in ['Record it', 'Record one', 'Take it out']) {
+          expect(reader.says(act), isFalse, reason: act);
+        }
       },
     );
 

@@ -219,6 +219,17 @@ void main() {
       expect(screen.asked.last.query, containsPair('stage', 'all'));
     });
 
+    testWidgets('stand by their priority until another order is asked for', (tester) async {
+      final screen = await _open(tester, 'strategy.opportunities', at: const {'view': 'list'});
+      expect(screen.asked.last.query['sort'], isNull);
+
+      await screen.tap('Order');
+      expect(screen.says('Highest priority'), isTrue);
+      expect(screen.lines, isNot(contains('Show all')));
+      await screen.tap('Newest');
+      expect(screen.asked.last.query, containsPair('sort', 'found'));
+    });
+
     testWidgets('are narrowed by what the link says', (tester) async {
       final screen = await _open(
         tester,

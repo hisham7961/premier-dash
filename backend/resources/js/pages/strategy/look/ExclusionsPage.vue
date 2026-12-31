@@ -11,6 +11,7 @@ import HeldOut from '../../../components/strategy/look/HeldOut.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import Passing from '../../../components/marks/Passing.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RowList from '../../../components/legal/RowList.vue';
@@ -92,7 +93,7 @@ const lifted = computed(() => rest.rows.value.filter((one) => one.lifted_at).map
           </Tile>
         </template>
         <template #beside="{ grips }">
-          <Tile :rank="mayWatch ? 'signal' : null" :title="word('what')" :wide="12" :grips="grips"><p class="note">{{ word('addNote') }}</p><div v-if="mayWatch"><UiButton variant="primary" :disabled="answer === null" @click="add">{{ word('add') }}</UiButton></div></Tile>
+          <Tile :rank="mayWatch ? 'signal' : null" :title="word('what')" :wide="12" :grips="grips"><p class="note">{{ word('addNote') }}</p><Passing class="ends" :kinds="[{ key: 'held', hue: 'graphite', count: held, look: 'cut' }]" /><div v-if="mayWatch"><UiButton variant="primary" :disabled="answer === null" @click="add">{{ word('add') }}</UiButton></div></Tile>
         </template>
         <!-- How many of each kind there are is seen as long as they are few. -->
         <template v-if="rows.length > 8" #default><Tile :title="word('holds')" hue="petrol" :wide="12"><div class="held"><b class="num">{{ formatNumber(held, { locale }) }}</b><ul><li v-for="one in counted" :key="one.key">{{ isolateFigures(t('strategy.look.run.each', { what: one.name, n: one.count })) }}</li></ul></div></Tile></template>
@@ -107,6 +108,9 @@ const lifted = computed(() => rest.rows.value.filter((one) => one.lifted_at).map
 <style scoped>
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .note { margin: 0 0 var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); }
+/* What is left out ends before the gate, a thread for each: in the ink of the block it is drawn on. */
+.ends { margin-block: auto; }
+.ends :deep(g) { --hue: var(--on, var(--text)); }
 .held { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin-block-start: auto; }
 .held b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .held ul { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); text-align: end; }

@@ -652,6 +652,35 @@ void main() {
       expect(reader.says('Note a count'), isFalse);
       expect(reader.lines, contains('9,000 KWD'));
     });
+
+    testWidgets('have a count kept for the day it was made', (tester) async {
+      final counted = (_of(centerAnswer('plans-one-scorecard')['data'])['lines'] as List)
+          .map(_of)
+          .firstWhere((line) => line['measure'] == 'counted');
+      final screen = await _open(
+        tester,
+        'strategy.plan',
+        at: at,
+        answers: {'POST $_at/plans/1/readings': centerAnswer('plans-one-scorecard')},
+      );
+      await _unfoldGoals(tester);
+      await screen.tap('Note a count');
+      await tester.enterText(find.byType(EditableText).first, '\u0665');
+      await screen.tap('Day');
+      await tester.tap(find.byTooltip('Switch to input'));
+      await screen.settle();
+      await tester.enterText(
+        find.descendant(of: find.byType(DatePickerDialog), matching: find.byType(TextField)),
+        '7/1/2026',
+      );
+      await screen.tap('Take this day');
+      await screen.tap('Note it');
+      expect(_sent(screen).single.body, {
+        'key_result': counted['key'],
+        'value': '5',
+        'on': '2026-07-01',
+      });
+    });
   });
 
   group('the work', () {

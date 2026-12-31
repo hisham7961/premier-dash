@@ -133,6 +133,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         key: _view,
         fetch: _fetch,
         emptyText: strings('notifications.empty'),
+        counts: (context, total) => strings.plural('notifications.counted', total),
         // Under what leads, and over the words for there being nothing: without it a quiet list reads as a quiet business.
         above: _waiting.isEmpty || _came.isNotEmpty
             ? null
