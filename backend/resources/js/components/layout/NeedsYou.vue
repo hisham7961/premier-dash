@@ -9,10 +9,10 @@
  *
  * A matter is NAMED by its `kind`, which is the heading; where it has a figure of its own that figure leads, and
  * whatever is left to say reads under it. A matter's sentence is never the heading and never carries the figure:
- * the owner settled that on 28 December. Nothing waiting is said in one line and takes no lime. `more` is the way
- * to all of them.
+ * the owner settled that on 28 December. Nothing waiting is said in one line and takes no lime; over the shoulder of what leads
+ * its name stands in the tongue, or the corner given away for it would stand empty. `more` is the way to all of them.
  */
-import { computed } from 'vue';
+import { computed, inject } from 'vue';
 import { RouterLink } from 'vue-router';
 import FigureText from '../ui/FigureText.vue';
 import Piece from './Piece.vue';
@@ -36,6 +36,9 @@ const props = defineProps({
 });
 
 const openable = useOpenable();
+const gripping = inject('gripping', null);
+/** What leads has given its corner away, and somebody has to stand in it. */
+const isTongue = computed(() => Boolean(gripping?.value && props.grips?.bs));
 const mayAct = useMayAct();
 /** A reader who may only look at this center has nothing to take here: the same words stand on graphite. */
 const ground = computed(() => (props.hue === 'lime' && !mayAct.value ? 'graphite' : props.hue));
@@ -62,6 +65,10 @@ const named = computed(() => { const title = first.value?.title ?? ''; return /^
         </div>
         <RoundWay v-if="grips && more && openable(more.to)" class="needs__way" :to="openable(more.to)" :label="more.label" on />
       </div>
+    </Piece>
+    <Piece v-else-if="isTongue" class="needs__first" :grips="grips">
+      <div class="needs__top"><h2 class="needs__name"><UiIcon name="done" :size="20" />{{ title }}</h2></div>
+      <div class="needs__under"><p class="needs__rests">{{ nothing }}</p></div>
     </Piece>
     <p v-else class="needs__nothing"><UiIcon name="done" :size="20" />{{ nothing }}</p>
     <Piece v-if="!grips && (others.length > 0 || (more && openable(more.to)))" class="needs__rest">
@@ -116,6 +123,7 @@ a.needs__row:hover .needs__rowName { text-decoration: underline; }
 .needs__more { margin: 0; font-size: var(--type-1); }
 .needs__more a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; color: var(--text); font-weight: var(--weight-name); text-decoration: none; }
 .needs__more a:hover { text-decoration: underline; }
+.needs__rests { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); color: var(--text); }
 @media (min-width: 1100px) {
     .needs { grid-column: span 3; }
     /* Beside what leads it is as tall as that: what it says stands at its foot, at the size of a name. */
@@ -132,5 +140,4 @@ a.needs__row:hover .needs__rowName { text-decoration: underline; }
 /* In the tongue: the head stands over the shoulder of what leads, and the rest keeps to its own side. */
 .gripping--step.is-gripping .needs--grips .needs__top { min-block-size: 82px; max-block-size: 82px; padding-block: 0; }
 .gripping--step.is-gripping .needs--grips .needs__under { margin-inline-start: var(--reach); }
-.gripping--step.is-gripping .needs--grips .needs__nothing { margin-inline-start: calc(var(--reach) + var(--frame-gap)); }
 </style>

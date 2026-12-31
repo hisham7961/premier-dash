@@ -109,9 +109,9 @@ const note = computed(() => [
     meta.value.findings_period && t('legal.taxRegister.findings.note', { from: day(meta.value.findings_period.from), to: day(meta.value.findings_period.to) }),
     !meta.value.reads_every_book && t('legal.taxRegister.findings.partial'),
 ].filter(Boolean));
-const nothing = computed(() => (found.value.findings === null
-    ? saidIn(meta.value.recorded_withheld_because, locale.value) ?? t('legal.taxRegister.findings.withheld')
-    : t(viewed.value ? 'legal.view.nothing' : 'legal.taxRegister.findings.none')));
+/** Nobody set the register beside Odoo: that is no good news, and its reason stands with the counts. */
+const uncompared = computed(() => (found.value.findings === null ? saidIn(meta.value.recorded_withheld_because, locale.value) ?? t('legal.taxRegister.findings.withheld') : null));
+const nothing = computed(() => t(viewed.value ? 'legal.view.nothing' : 'legal.taxRegister.findings.none'));
 /** After the first, which says why in full on the signal: the others with their reasons, a line each. */
 const others = computed(() => differences.value.slice(1));
 
@@ -144,15 +144,19 @@ const facts = computed(() => [
         </Sheet>
       </template>
       <template v-else>
-        <LeadArea form="step" :label="t('legal.taxRegister.lead')" :period="day(meta.as_of)" :statement="standing.word" :finding="standing.why">
+        <LeadArea form="step" :rows="uncompared && rows.length === 0 ? [150, 90] : undefined" :label="t('legal.taxRegister.lead')" :period="day(meta.as_of)" :statement="standing.word" :finding="standing.why">
           <RegistrationPlates v-if="rows.length > 0" :rows="rows" />
           <p v-if="file" class="act"><OpenableLink class="go" :to="file">{{ t('legal.taxRegister.record') }}</OpenableLink></p>
           <template #beside="{ grips }">
-            <NeedsYou :hue="auth.can('tax.manage_registrations') ? 'lime' : 'graphite'" :title="t('legal.taxRegister.findings.title')" :items="differences.slice(0, 1)" :nothing="nothing" :grips="grips">
+            <Tile v-if="uncompared" :title="t('legal.taxRegister.list')" hue="sky" :grips="grips">
+              <dl class="counts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt> <dd class="num">{{ fact.value }}</dd></div></dl>
+              <p class="why">{{ isolateFigures(uncompared) }}</p>
+            </Tile>
+            <NeedsYou v-else :hue="auth.can('tax.manage_registrations') ? 'lime' : 'graphite'" :title="t('legal.taxRegister.findings.title')" :items="differences.slice(0, 1)" :nothing="nothing" :grips="grips">
               <template #acts="{ item }"><router-link v-if="item.settings && settings" class="go" :to="settings">{{ t('legal.taxRegister.findings.settings') }}</router-link></template>
             </NeedsYou>
           </template>
-          <template #others>
+          <template v-if="!uncompared" #others>
             <Tile :title="t('legal.taxRegister.list')" hue="sky">
               <dl class="counts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt> <dd class="num">{{ fact.value }}</dd></div></dl>
               <ul v-if="others.length > 0" class="others">
@@ -175,5 +179,6 @@ const facts = computed(() => [
 .others { display: grid; gap: var(--space-3); margin: var(--space-4) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .others b { display: block; font-weight: var(--weight-name); }
 .counts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-7); margin: 0; font-size: var(--type-1); }
+.why { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .counts dd { margin: 0; font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 </style>
