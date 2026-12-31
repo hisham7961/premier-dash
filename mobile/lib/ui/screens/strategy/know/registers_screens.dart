@@ -14,6 +14,7 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../../kit/kit.dart';
+import '../parts/charts.dart';
 import '../parts/listing.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';

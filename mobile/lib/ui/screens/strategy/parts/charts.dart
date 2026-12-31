@@ -1558,3 +1558,173 @@ class _MonthsRun extends Painted {
     }
   }
 }
+
+/// What the last visit found at a place.
+enum Visit { open, shut, held, never }
+
+/// A place as a door: ajar where the last visit read it, crossed where nobody comes in.
+class Door extends StatelessWidget {
+  const Door(this.look, {super.key, this.width, required this.height});
+
+  const Door.small(this.look, {super.key}) : width = 18, height = 26;
+
+  final Visit look;
+  final double? width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      painter: _Door(look, context),
+      child: SizedBox(width: width, height: height),
+    ),
+  );
+}
+
+class _Door extends Painted {
+  _Door(this.look, super.context);
+
+  final Visit look;
+
+  @override
+  List<Object?> get drawn => [look];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final isSmall = size.height < 40;
+    final thick = isSmall ? 2.0 : 3.0;
+    final arch = Radius.circular(size.width / 2);
+    final foot = Radius.circular(isSmall ? 3 : Corner.mark);
+    final door = RRect.fromRectAndCorners(
+      Offset.zero & size,
+      topLeft: arch,
+      topRight: arch,
+      bottomLeft: foot,
+      bottomRight: foot,
+    );
+    void edge(Color color) => canvas.drawRRect(
+      door.deflate(thick / 2),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = thick,
+    );
+    switch (look) {
+      case Visit.open:
+        column(canvas, door, hue: hues.teal, hasBead: false);
+        // It stands ajar: what is behind it is bright.
+        canvas
+          ..save()
+          ..clipRRect(door)
+          ..drawPath(
+            Path()
+              ..moveTo(size.width, 0)
+              ..lineTo(size.width * 0.62, size.height * 0.14)
+              ..lineTo(size.width * 0.62, size.height * 0.9)
+              ..lineTo(size.width, size.height)
+              ..close(),
+            Paint()..color = hues.teal.lit.withValues(alpha: 0.55),
+          )
+          ..restore();
+      case Visit.shut:
+        canvas.drawRRect(door, Paint()..color = hues.coral.hue.withValues(alpha: 0.16));
+        edge(hues.coral.hue);
+        final cross = Paint()
+          ..color = hues.coral.hue
+          ..strokeWidth = thick
+          ..strokeCap = StrokeCap.round;
+        final reach = size.width * 0.22;
+        final middle = Offset(size.width / 2, size.height * 0.56);
+        canvas
+          ..drawLine(middle + Offset(-reach, -reach), middle + Offset(reach, reach), cross)
+          ..drawLine(middle + Offset(reach, -reach), middle + Offset(-reach, reach), cross);
+      case Visit.held:
+        canvas
+          ..save()
+          ..clipRRect(door)
+          ..drawRect(
+            Rect.fromLTRB(0, size.height / 2, size.width, size.height),
+            Paint()..color = hues.amber.hue,
+          )
+          ..restore();
+        edge(hues.amber.hue);
+      case Visit.never:
+        notYet(canvas, door);
+    }
+  }
+}
+
+/// From the first reading of a page to our last visit: a knot for each version, solid as long as it could be read,
+/// hatched where the last visits found nothing. Left to right in both languages.
+class PageCourse extends StatelessWidget {
+  const PageCourse({
+    super.key,
+    required this.versions,
+    required this.readTo,
+    required this.seenTo,
+    required this.says,
+  });
+
+  final List<DateTime> versions;
+  final DateTime readTo;
+  final DateTime seenTo;
+  final String says;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: says,
+    child: CustomPaint(
+      painter: _Course(versions, readTo, seenTo, context),
+      child: const SizedBox(height: 34, width: double.infinity),
+    ),
+  );
+}
+
+class _Course extends Painted {
+  _Course(this.versions, this.readTo, this.seenTo, super.context);
+
+  final List<DateTime> versions;
+  final DateTime readTo;
+  final DateTime seenTo;
+
+  @override
+  List<Object?> get drawn => [...versions, readTo, seenTo];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final from = versions.reduce((a, b) => a.isBefore(b) ? a : b);
+    final all = math.max(1, seenTo.difference(from).inHours);
+    const edge = 13.0;
+    double at(DateTime day) =>
+        edge + (size.width - edge * 2) * (day.difference(from).inHours / all).clamp(0, 1);
+    final middle = size.height / 2;
+    RRect run(double a, double b) => RRect.fromRectAndRadius(
+      Rect.fromLTRB(a, middle - 7, b, middle + 7),
+      const Radius.circular(Corner.pill),
+    );
+    final (first, read, seen) = (at(from), at(readTo), at(seenTo));
+    if (seen - read > 14) notYet(canvas, run(read - 7, seen + 7));
+    canvas.drawRRect(
+      run(first - 7, math.max(read, first) + 7),
+      Paint()
+        ..shader = LinearGradient(colors: [hues.teal.deep, hues.teal.hue])
+            .createShader(Rect.fromLTRB(first, 0, math.max(read, first + 1), size.height)),
+    );
+    for (final day in versions) {
+      canvas
+        ..drawCircle(Offset(at(day), middle), 12, Paint()..color = hues.teal.lit)
+        ..drawCircle(Offset(at(day), middle), 5, Paint()..color = hues.teal.deep);
+    }
+    // Our last visit.
+    canvas
+      ..drawCircle(Offset(seen, middle), 9, Paint()..color = shades.tile)
+      ..drawCircle(
+        Offset(seen, middle),
+        9,
+        Paint()
+          ..color = shades.text
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3,
+      );
+  }
+}

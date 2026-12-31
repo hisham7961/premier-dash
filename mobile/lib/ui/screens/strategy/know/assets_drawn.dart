@@ -11,14 +11,12 @@ import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
+import '../parts/charts.dart';
 import '../parts/said.dart';
 import '../parts/words.dart';
 import 'brands_drawn.dart';
 import 'know_parts.dart';
 import 'know_words.dart';
-
-/// What the last visit found at a place.
-enum Visit { open, shut, held, never }
 
 /// Null for a name and a word, which are no place.
 Visit? lookOf(Json one) => isAWord(one['kind'])
@@ -56,97 +54,6 @@ PageAct readItNow(KnowDesk desk, Json one) =>
 
       return desk.strings('strategy.know.assets.lookStarted');
     });
-
-class Door extends StatelessWidget {
-  const Door(this.look, {super.key, this.width, required this.height});
-
-  const Door.small(this.look, {super.key}) : width = 18, height = 26;
-
-  final Visit look;
-  final double? width;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: CustomPaint(
-      painter: _Door(look, context),
-      child: SizedBox(width: width, height: height),
-    ),
-  );
-}
-
-class _Door extends Painted {
-  _Door(this.look, super.context);
-
-  final Visit look;
-
-  @override
-  List<Object?> get drawn => [look];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final isSmall = size.height < 40;
-    final thick = isSmall ? 2.0 : 3.0;
-    final arch = Radius.circular(size.width / 2);
-    final foot = Radius.circular(isSmall ? 3 : Corner.mark);
-    final door = RRect.fromRectAndCorners(
-      Offset.zero & size,
-      topLeft: arch,
-      topRight: arch,
-      bottomLeft: foot,
-      bottomRight: foot,
-    );
-    void edge(Color color) => canvas.drawRRect(
-      door.deflate(thick / 2),
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = thick,
-    );
-    switch (look) {
-      case Visit.open:
-        column(canvas, door, hue: hues.teal, hasBead: false);
-        // It stands ajar: what is behind it is bright.
-        canvas
-          ..save()
-          ..clipRRect(door)
-          ..drawPath(
-            Path()
-              ..moveTo(size.width, 0)
-              ..lineTo(size.width * 0.62, size.height * 0.14)
-              ..lineTo(size.width * 0.62, size.height * 0.9)
-              ..lineTo(size.width, size.height)
-              ..close(),
-            Paint()..color = hues.teal.lit.withValues(alpha: 0.55),
-          )
-          ..restore();
-      case Visit.shut:
-        canvas.drawRRect(door, Paint()..color = hues.coral.hue.withValues(alpha: 0.16));
-        edge(hues.coral.hue);
-        final cross = Paint()
-          ..color = hues.coral.hue
-          ..strokeWidth = thick
-          ..strokeCap = StrokeCap.round;
-        final reach = size.width * 0.22;
-        final middle = Offset(size.width / 2, size.height * 0.56);
-        canvas
-          ..drawLine(middle + Offset(-reach, -reach), middle + Offset(reach, reach), cross)
-          ..drawLine(middle + Offset(reach, -reach), middle + Offset(-reach, reach), cross);
-      case Visit.held:
-        canvas
-          ..save()
-          ..clipRRect(door)
-          ..drawRect(
-            Rect.fromLTRB(0, size.height / 2, size.width, size.height),
-            Paint()..color = hues.amber.hue,
-          )
-          ..restore();
-        edge(hues.amber.hue);
-      case Visit.never:
-        notYet(canvas, door);
-    }
-  }
-}
 
 /// How many of our places the last visit could open, over a door for each of them.
 class DoorsLead extends StatelessWidget {

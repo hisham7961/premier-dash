@@ -17,6 +17,7 @@ import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../know/brands_drawn.dart' show leading;
 import '../know/know_words.dart';
+import '../parts/charts.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart' show AddressLine;
@@ -177,10 +178,13 @@ class SiteScreen extends StatelessWidget {
         children: [
           FoldRow(
             name: _t(context, 'site.rules'),
-            about: [
+            about: switch ([
               if (mapOf(one['kind'])['code'] != 'unknown') saidOf(strings, one['kind']),
               if (one['publisher'] case final String name) isolated(name),
-            ].nonNulls.join(strings.isArabic ? '، ' : ', '),
+            ].nonNulls.toList()) {
+              [] => null,
+              final said => said.join(strings.isArabic ? '، ' : ', '),
+            },
             within: (context) => _Rules(one),
           ),
           if (visits.isNotEmpty)
