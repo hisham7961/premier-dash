@@ -117,7 +117,7 @@ const notes = computed(() => [
         :metric="lead"
         :notes="said"
         :standing-title="party || !register.isReady.value ? t('legal.crossBorder.party.declaration') : null"
-        :stands-in="party && !party.is_confirmed ? 'lime' : null"
+        :stands-in="party && !party.is_confirmed && mayWrite ? 'lime' : null"
         :stands-high="flows.length > 0"
       >
         <template v-if="flows.length > 0" #default>

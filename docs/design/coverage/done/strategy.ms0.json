@@ -170,6 +170,65 @@
       "words": "Five key results on one black piece with the mark of where each should be by now; a press on the fourth opens its five figures in place, and two pharmacies out of thirty stand on amber as the farthest behind."
     }
   },
+  "phone:OpportunityScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "question": "How far is this opportunity, and what has to be done now?",
+      "leads": "Its name over the run of its twelve stages, and on lime the next step or the answer it waits for",
+      "why": "Five tabs hid what was to be done behind the picture of it; now the way and the act stand first and every part follows on the same page, folded."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ChanceHead": {
+        "words": "What it is, its twin or the one it was joined to and what stands in its way are read on black before anything can be pressed.",
+        "looked": "looked at while waiting, under way, just found and turned down, in both languages, light and dark"
+      },
+      "phonepart:ChancePriority": {
+        "words": "The score is a rose of its weighed parts, a part nobody knows is hatched, and the heaviest unknown one is read under it first.",
+        "looked": "looked at with a score and without one, also for a reader from whom part is withheld"
+      },
+      "phonepart:ChanceSides": {
+        "words": "Twelve sides somebody judged are a row of lights that opens, so what is supposed is told apart from what is known at once.",
+        "looked": "opened by the address with tab=picture, in Arabic light and English dark"
+      },
+      "phonepart:StageRun": {
+        "words": "Twelve steps in one bar say how far it came without a word, and the one where it stopped is coral.",
+        "looked": "in the lead of the opportunity, at 390, at 360 with large letters and at 1024"
+      }
+    }
+  },
+  "phone:PipelineScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "question": "Where do the opportunities stand, and which one is next?",
+      "leads": "Every stage on one thread, what was only found as a field of dots, with the first on the way on lime",
+      "why": "A board of columns shows one stage at a time on a phone; the thread shows all stages in one look and a press on one narrows the list."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ChanceRow": "The place in the order stands at the end of the row and how much is known under it, so no place is read without its share.",
+      "phonepart:ChanceRows": {
+        "words": "What nearly all rows share, that they have no place yet and why, is said once under them.",
+        "looked": "the list of the page, looked at in Arabic light and English dark at 390 and for the company with little"
+      },
+      "phonepart:ChancesOnTheWay": {
+        "words": "The stages run down one thread with their numbers, empty ones named in the foot instead of drawn as empty columns.",
+        "looked": "the lead of the page, looked at in Arabic light and English dark at 390"
+      },
+      "phonepart:NextOnTheWay": {
+        "words": "What comes first on the way grips into the lead with its next step, its day and who sees to it.",
+        "looked": "the lime piece of the page, looked at in Arabic light and English dark at 390"
+      }
+    }
+  },
   "phone:SessionScreen": {
     "rethought": {
       "by": "ms0",
@@ -324,6 +383,34 @@
       "on": "2026-12-31",
       "words": "The whole of what a yes binds is read on black and answered under it, with approve and refuse of one width; the sheet that refuses names the request and wants a reason. Whoever may not see it reads which right is missing."
     }
+  },
+  "phone:strategy/chances/PaperScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "question": "Does this paper hold what was asked of it, and what does it need?",
+      "leads": "The verdict in large words with each condition in its span and the money needed within the budget",
+      "why": "The verdict stood under tables of ways and cases; now it is read first and the figures behind it follow the way that is pressed."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:strategy/chances/PapersScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "question": "Which papers wait for an answer, and how long already?",
+      "leads": "The days of the longest wait, each paper as a sheet on one line of days",
+      "why": "A list of papers told the state of each and nothing about time; the wait is what makes one of them urgent, so it leads."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    },
+    "with": {}
   },
   "phone:strategy/cso/OfficerScreen": {
     "rethought": {
@@ -874,6 +961,28 @@
       "words": "Money, goals, risks and assumptions of an option come only when its row is opened, and what nobody wrote is one quiet line at its end."
     }
   },
+  "phonepart:EvidenceList": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "What speaks for it stands apart from what speaks against it, each with who said it, in the words they used and of which day."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FootBeside": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "The foot of a lead stays as high as the corner taken out of it, so no line above lies behind what grips in."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:Foremost": {
     "rethought": {
       "by": "ms0",
@@ -1259,6 +1368,105 @@
       "words": "A quiet line at the foot of a panel, such as that a target is wanted and a forecast worked out; it takes no box and no sign."
     }
   },
+  "phonepart:PaperKept": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "The evidence, the versions and the two files stand together at the end, the files side by side with the same weight."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PaperOutcome": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "Where something is still missing that comes before the verdict; each condition shows worst, best and what was asked on one bar."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PaperRows": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "What all papers of the list agree on is said once under them and not in every row."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PaperStanding": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "What the paper waits for, until when and with whom, with the one act that leads to the answer."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PaperTakes": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "Capacity, steps, law, tax, risks and measures are folds with a number or lights, so a paper of many parts stays short."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PaperToRead": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "The paper that waits longest grips in with its verdict and the money it needs, on lime only for whoever may answer."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PaperWays": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "The ways are rows and the pressed one brings up its cash, its figures from worst to best and what lies behind them."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PapersInTime": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "All papers lie on one run of days up to today, so the oldest wait is the longest line; a press holds one and reads it in the foot."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PlanSpan": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "The steps of a paper lie on one line of time with today marked, from left to right in both languages."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PointActs": {
     "rethought": {
       "by": "ms0",
@@ -1323,6 +1531,39 @@
       "words": "Seventeen small lights under the guards' part, coral first: it is seen that it presses before it is opened."
     }
   },
+  "phonepart:ProjectCash": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "The cash of the way that was pressed runs month by month, below nought in coral, with its lowest point named before the drawing."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ProjectLevers": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "What changes the result most is a part of its own now, so a paper can fold it away and the other pages keep it open."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:RegionNotes": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "That part of a record is not open to the reader is one line under what leads, so nothing withheld is taken for missing."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:RequestsToAnswer": {
     "rethought": {
       "by": "ms0",
@@ -1339,6 +1580,17 @@
       "words": "The mandate of the adviser, issue 4, stands first of seven on lime with who asked for it and when, and is opened to be read; nothing is approved from the list."
     }
   },
+  "phonepart:Rose": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "A score out of weighed parts shows in one look what carries it and what nobody knows; a finger holds a petal and it is read beneath."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:SessionLead": {
     "rethought": {
       "by": "ms0",
@@ -1353,6 +1605,17 @@
       "by": "judge-ms0",
       "on": "2026-12-30",
       "words": "Answer, sureness and options are one black piece with the question over it and the way to it in the corner."
+    }
+  },
+  "phonepart:StudyMark": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "A paper is drawn as a sheet with a turned corner in the hue of its state, a check on it once it is approved."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
     }
   },
   "phonepart:ViewBar": {
@@ -1465,6 +1728,17 @@
       "by": "judge-ms0",
       "on": "2026-12-30",
       "words": "The press sits in the lead of the briefs and opens one short sheet; without the right it is not there."
+    }
+  },
+  "phonepart:strategy/chances/PaperRow": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "One row for a paper in the list and on its opportunity: its state as a sheet, the money needed at the end."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
     }
   },
   "phonepart:strategy/office/WaitingCard": {

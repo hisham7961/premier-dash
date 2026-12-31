@@ -278,11 +278,15 @@ test('what every record of a check says is said once over them, and a finding ab
     const months = await opened(['2026-03', '2026-04'].map((reference, at) => line(at + 1, { ...note, kind: 'month', reference, date: `${reference}-30`, link: null })));
     assert.match(months, /What was found\nIn each of these: The ledger and the invoices differ for this month\./);
     assert.equal(times(months, note.note), 1);
-    assert.match(months, /\nMonth\nAmount\nFirst found\nMar 2026\n−40\.500/, 'the day a month ends on is not a second thing to read');
+    assert.match(months, /\nMonth\nAmount\nMar 2026\n−40\.500/, 'the day a month ends on is not a second thing to read');
+    assert.equal(times(months, 'First found: Dec 1, 2026, on every line.'), 1, 'one day for all of them is said once and takes no column');
+
+    const apart = await opened([line(1, note), line(2, { ...note, first_seen_at: '2026-12-09T02:10:00Z' })]);
+    assert.match(apart, /\nRecord\nDate\nAmount\nFirst found\n[\s\S]*\nDec 1, 2026\n[\s\S]*\nDec 9, 2026\n/, 'where the days differ each row says its own');
 
     const nameless = await opened([1, 2].map((id) => line(id, { ...note, kind: 'tax_setting', reference: '', date: null, amount: null, link: null })));
     assert.doesNotMatch(nameless, /In each of these|\nRecord\n/);
-    assert.match(nameless, /What was found\n[\s\S]*\nFinding\nFirst found\n/, 'the column does not say again what stands over the table');
+    assert.match(nameless, /What was found\n[\s\S]*\nFinding\n/, 'the column does not say again what stands over the table');
     assert.equal(times(nameless, note.note), 2, 'nothing else tells one row from the other');
 });
 

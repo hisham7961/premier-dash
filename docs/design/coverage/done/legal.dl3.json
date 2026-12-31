@@ -1734,10 +1734,16 @@
       "part:legal/rooms/WhoSaw": "A paper a line and a guest a column: looked, took a copy, or never opened it, read off the log of the room; a list by paper on a phone."
     },
     "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "Who it is for and how long it stays open lead, and who came in stands beside as dots out of the links given. An ended room says so in words, its unused days hatched, none of it drawn as lateness."
-    }
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Seen open, being put together, waiting for approval, ended early and not on record. The bar of its days shows today between the first and the last, ended early the rest is hatched; what was added later waits on lime with whom it reaches and until when. Who put the documents in is said once, and ending it, moving its last day and making a link name the room."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by the word for whether the room is open, under its name; how many days are left stands right below the word, and on a phone the two lines of the name come first."
+      }
+    ]
   },
   "web:legal.data-rooms": {
     "rethought": {
@@ -2247,10 +2253,16 @@
       "part:legal/crossBorder/PairRows": "What does not agree, a row for each pair with what is missing on which side."
     },
     "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "Our entries and theirs fill the width of the lead as one table, so the gap between the two is seen in the row it belongs to; who declared the party sits on the corner."
-    }
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Three entries disagree, over what each side recorded of sales, purchases and receipts with the difference in its own column; under it each entry with what is missing across. The declaration is lime only for whoever may confirm it and white for a reader, who also sees the party without its name."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The count of entries that do not agree is read of a party, so the name of the party and what ties it to us stand over it; on a phone that puts the count a line lower than the tour wants it."
+      }
+    ]
   },
   "web:legal.settings": {
     "rethought": {
