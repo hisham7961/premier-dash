@@ -335,3 +335,37 @@ test('amounts are told in the digits they need, and what a form holds becomes wh
     assert.equal(budgetSays({ scope: 'role', target: 'financial_analyst' }).target, 'financial_analyst');
     assert.deepEqual(divisionSays({ how: 'by_parts', part_7: '1', part_8: '2', from_on: '2027-03-15', because: 'x' }), { how: 'by_parts', from_on: '2027-03-15', because: 'x', parts: { 7: 1, 8: 2 } });
 });
+
+test('changing a budget begins with its amount, and whose it is stays unless somebody opens it', async () => {
+    const page = await open('/workforce/costs/budgets?office=21', { 'POST /costs/budgets/now': { data: {} } });
+    const office = page.all('button').find((one) => String(one.getAttribute?.('aria-expanded')) === 'false' && one.text().includes('The whole office'));
+    await page.fire(office, 'click');
+    await page.click('Change');
+    assert.match(page.text(), /Change this budget\s*The whole office\s*Now [\s\S]*7\.675[\s\S]*a month[\s\S]*For a month/);
+    assert.match(page.text(), /Written already: For \(The whole office\)/);
+    await page.fill('For a month', '9');
+    await page.fill('Why', 'More is read');
+    await page.click('Set');
+    const [{ body }] = sent(page, '/costs/budgets/now');
+    assert.equal(body.scope, 'office');
+    assert.equal(body.month_money, '9');
+    page.close();
+});
+
+test('a day stands once over its calls, and a month with nothing in it leads to the one before', async () => {
+    const page = await open('/workforce/costs/lines?office=21');
+    const days = page.all('time').filter((one) => /^\d{4}-\d\d-\d\d$/.test(one.getAttribute?.('datetime') ?? '')).map((one) => one.getAttribute('datetime'));
+    assert.ok(days.length > 0);
+    assert.equal(new Set(days).size, days.length, 'no day is said twice');
+    page.close();
+
+    const empty = await open('/workforce/costs/lines?office=21', { '/costs/entries': { ...entries(), data: [], meta: { ...entries().meta, total: 0 } } });
+    assert.match(empty.text(), /Nothing was paid for in this month/);
+    await empty.click('Show February 2027');
+    assert.equal(empty.where().query.month, '2027-02');
+    empty.close();
+
+    const held = await open('/workforce/costs/lines?office=21&state=held', { '/costs/entries': { ...entries(), data: [], meta: { ...entries().meta, total: 0 } } });
+    assert.match(held.text(), /No call of this kind was paid for in this month/);
+    held.close();
+});

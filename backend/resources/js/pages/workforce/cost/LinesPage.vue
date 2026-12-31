@@ -1,16 +1,16 @@
 <script setup>
 /*
  * What the office paid for in one month, call by call: the days of the month lead, each call on its day and as high as what it came to,
- * with those nobody has billed beside them. A row says for what and by whom; who was paid, what it took and its receipt open under it.
+ * with those nobody has billed beside them. Under each day stand its calls, a row for what and by whom; who was paid, what it took and its receipt open under it.
  * An amount that nobody has priced takes its bill in its row.
  */
 import { computed, ref } from 'vue';
 import CallsOfMonth from '../../../components/workforce/cost/CallsOfMonth.vue';
 import CostLine from '../../../components/workforce/cost/CostLine.vue';
 import CostTabs from '../../../components/workforce/cost/CostTabs.vue';
+import DaysOfCalls from '../../../components/workforce/cost/DaysOfCalls.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import MonthPicker from '../../../components/workforce/cost/MonthPicker.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import Register from '../../../components/layout/Register.vue';
@@ -20,8 +20,9 @@ import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
-import { comma } from '../../../lib/bilingual.js';
-import { WAYS, calledIn, digitsFor, written } from '../../../lib/workforce/cost.js';
+import { comma, inOneLine } from '../../../lib/bilingual.js';
+import { WAYS, calledIn, digitsFor, monthsOf, written } from '../../../lib/workforce/cost.js';
+import { formatBucket, formatDateTime } from '../../../lib/format.js';
 import { theUsual } from '../../../lib/sameForAll.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -56,6 +57,9 @@ const sourceSaid = computed(() => { const one = usualSource.value === null ? nul
 const near = ref([]);
 const nameOf = (row) => (row.order ? calledIn({ of: row.order.id, name: row.order.name, name_ar: row.order.name_ar }, 'order', t, locale.value) : t('workforce.cost.none.order'));
 const period = computed(() => list.meta.value?.period ?? null);
+const isNarrowed = computed(() => narrowed.value.length > 0 || Boolean(list.filters.value.state));
+/** The month before the one in view, where the office paid for anything by then: a new month begins with nothing in it. */
+const before = computed(() => { const months = period.value ? monthsOf(period.value) : []; const at = months.indexOf(period.value?.month); return at < 0 ? null : months[at + 1] ?? null; });
 /** How many have no bill is known where all of the month is in view. */
 const open = computed(() => {
     if (isComing.value && !list.filters.value.state) return { key: 'open', label: say('open'), held: null };
@@ -67,7 +71,7 @@ const open = computed(() => {
 
 const dialog = useDialog(() => list.resource.load());
 const bill = (row) => dialog.ask({
-    title: say('billTitle'), about: nameOf(row), body: [say(row.billed_at ? 'mendBody' : 'billBody'), mayBillLess.value ? null : say('less')].filter(Boolean).join(' '), action: say('billAct'), said: say('billed'),
+    title: say('billTitle'), about: nameOf(row), note: inOneLine([row.deployment && calledIn({ of: row.deployment.id, ...row.deployment }, 'deployment', t, locale.value), formatDateTime(row.at, locale.value, period.value.zone)], locale.value), body: [say(row.billed_at ? 'mendBody' : 'billBody'), mayBillLess.value ? null : say('less')].filter(Boolean).join(' '), action: say('billAct'), said: say('billed'),
     fields: [{ key: 'amount', type: 'number', label: say('billAmount'), hint: `${say(`states.${row.state}`)}: ${written(row.expected ?? row.amount, 'USD', locale.value, digits.value)}`, required: true }, { key: 'receipt', type: 'text', label: say('billReceipt'), required: true }],
     send: (body) => api.put(`/costs/entries/${row.id}/bill`, body),
 });
@@ -89,11 +93,11 @@ const bill = (row) => dialog.ask({
         <UiButton size="sm" @click="list.set(Object.fromEntries(NARROWS.map((name) => [name, ''])))">{{ say('all') }}</UiButton>
       </p>
       <ResourceState :resource="list.resource" :rows="8">
-        <NothingYet v-if="list.rows.value.length === 0" :text="say('none')" />
+        <NothingYet v-if="list.rows.value.length === 0" :text="say(isNarrowed ? 'noneSuch' : 'none')"><UiButton v-if="before && !isNarrowed" @click="list.set({ month: before })">{{ say('show', { month: formatBucket(`${before}-01`, 'month', locale, { long: true }) }) }}</UiButton></NothingYet>
         <template v-else>
-          <LineRows :label="t('workforce.cost.pages.lines')" two>
-            <CostLine v-for="row in list.rows.value" :key="row.id" :row="row" :digits="digits" :paid="paidTo(row)" :is-usual="isUsual(row)" :is-usual-source="usualSource !== null && row.source?.id === usualSource" :class="{ 'is-near': near.includes(row.id) }" @mouseenter="near = [row.id]" @mouseleave="near = []" :may-bill="mayBill" @bill="bill(row)" />
-          </LineRows>
+          <DaysOfCalls v-slot="{ row }" :rows="list.rows.value" :period="period" :near="near">
+            <CostLine :row="row" :zone="period.zone" :digits="digits" :paid="paidTo(row)" :is-usual="isUsual(row)" :is-usual-source="usualSource !== null && row.source?.id === usualSource" :class="{ 'is-near': near.includes(row.id) }" @mouseenter="near = [row.id]" @mouseleave="near = []" :may-bill="mayBill" @bill="bill(row)" />
+          </DaysOfCalls>
           <p v-if="usualSaid || sourceSaid" class="note">{{ [usualSaid, sourceSaid].filter(Boolean).join(' ') }}</p>
         </template>
       </ResourceState>

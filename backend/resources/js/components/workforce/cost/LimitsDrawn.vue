@@ -23,6 +23,8 @@ const props = defineProps({
 const { t, tn, locale } = useI18n();
 const say = (key, words) => t(`workforce.cost.limits.${key}`, words);
 
+/** In the first days of a month the word hangs over the bar and not beside it, where a small window has no room for it. */
+const EARLY = 20;
 const HUES = { near: 'amber', used_up: 'coral' };
 const isDrawn = (one) => one.window === 'month' && one.share !== null && one.begins_again !== null;
 const drawn = computed(() => props.limits.filter(isDrawn).map((one) => {
@@ -48,7 +50,7 @@ const left = (one) => writtenLimit(one, one.left, locale.value, tn);
           <p class="limits__name"><button v-if="$slots.more && one.opens" type="button" :aria-expanded="isOpen === one.key" :aria-controls="isOpen === one.key ? `${id}-${n}` : null" @click="isOpen = isOpen === one.key ? null : one.key"><UiIcon name="chevron" class="limits__sign mirror" :size="16" /><bdi>{{ inLocale(one, 'name', locale) }}</bdi></button><bdi v-else>{{ inLocale(one, 'name', locale) }}</bdi><small v-if="!one.isMoney">{{ t(`workforce.cost.units.${one.unit}`) }}</small></p>
           <span class="limits__bar">
             <span class="limits__track"><Stretch v-if="one.sure > 0" look="full" :hue="one.hue" :round="7" :style="{ inlineSize: `max(6px, ${one.sure}%)` }" /><Stretch v-if="one.open > 0" look="open" :hue="one.hue" :round="7" :style="{ inlineSize: `max(6px, ${one.open}%)` }" /></span>
-            <i v-if="month !== null" class="limits__now" :style="{ insetInlineStart: `${month}%` }"><b v-if="n === 0">{{ say('today') }}</b></i>
+            <i v-if="month !== null" class="limits__now" :style="{ insetInlineStart: `${month}%` }"><b v-if="n === 0" :class="{ 'is-early': month < EARLY }">{{ say('today') }}</b></i>
           </span>
           <p class="limits__left">
             <template v-if="one.state === 'used_up'"><b class="is-over">{{ say('overWord') }}</b></template>
@@ -84,6 +86,7 @@ const left = (one) => writtenLimit(one, one.left, locale.value, tn);
 .limits__track > * { flex: none; block-size: 100%; }
 .limits__now { position: absolute; inset-block: 0; inline-size: 2px; background: var(--text); font-style: normal; }
 .limits__now b { position: absolute; inset-block-end: 100%; inset-inline-end: -1px; padding: 0 var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); font-weight: var(--weight-name); white-space: nowrap; color: var(--page); background: var(--text); border-radius: var(--corner-small); border-end-end-radius: 0; }
+.limits__now b.is-early { inset-inline: -1px auto; border-end-end-radius: var(--corner-small); border-end-start-radius: 0; }
 .limits__left { display: grid; padding-block: var(--space-2); font-size: var(--type-2); font-variant-numeric: tabular-nums; }
 .limits__left b { font-weight: var(--weight-name); }
 .limits__left .is-near { color: var(--amber-ink); }

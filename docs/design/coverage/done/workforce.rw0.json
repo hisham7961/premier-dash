@@ -1,4 +1,17 @@
 {
+  "dialog:workforce.cost.budgets.changeThis": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The new amount is the first box, over it whose budget it is and what is left of the month. Whose it is had been asked first though it is already answered; it waits with the rest and is named there",
+      "question": "How much may this part of the office spend from now on, and why?",
+      "leads": "The new amount for a month, under what it allows now and what is left of it"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
   "part:marks/DotLine": {
     "rethought": {
       "by": "rw0",
@@ -15,6 +28,17 @@
       "by": "rw0",
       "on": "2026-12-31",
       "why": "The calls of a month were a table by date. They stand on their days now, as high as what they came to, hatched without a bill, and light their rows below"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/cost/DaysOfCalls": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "A date with its year stood in every row. The day is a figure as on a calendar beside its calls, under them in a hand, and is lit while the drawing points at it"
     },
     "seen": {
       "by": "rw0",
