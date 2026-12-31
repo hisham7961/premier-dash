@@ -66,6 +66,8 @@ RecordAct newVersion(Strings strings, Desk desk, Json subject, {Json? from}) => 
       from: from == null ? null : idOf(from['id']),
     ),
   ),
+  // Where nothing is written yet, beginning is what the page waits for.
+  primary: from == null,
 );
 
 /// Says how far a version has come where no step of its way does. One whose law could not be had, or
