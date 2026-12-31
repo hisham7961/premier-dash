@@ -22,7 +22,8 @@ What stands:
 To look at what the invented world does not have (a third look with two results, checks that may be set aside), the answer of `GET quality/reviews/12` was altered in the browser with a route of Playwright; nothing else reaches `TwoResults` and `asideTitle`.
 
 What is left:
+- RUN 53038079820 (31 December): settings, performance, performance.item, feedback, exercises, costs.lines, costs.budgets, as they stand now. Nobody has worked through its words.
 - RUN 53035178047 (31 December): workforce, office, lessons, lesson, approvals.one, work, work.item, employee, mine, tower, as they stand now. Nobody has worked through its words.
-- RUN 53032712794 (31 December): quality.item, results.item, approvals, people, skills, as they stand now. Nobody has worked through its words.
+- RUN 53032712794 (31 December): quality.item, results.item, approvals, people, skills, as they stand now. Listed once with `left.py workforce-d5fb164b`, no reason written yet: approvals (the pages of the list in a hand), people (the views and the office in the bar), quality.item and results.item (figures told fewer times). Its one fault is on skills: the box of the further filters lies over the tabs while it is open.
 - RUN 53029533045 (31 December, before all of the above but the first three points): rooms.versions, results.item, quality.item, work.item, work, employee, mine, performance, performance.item, approvals, settings, costs, costs.lines, feedback. Nobody has worked through its words; quality.item, results.item and approvals were changed since and are read in the run after it.
 - Not begun: what the frame takes at 390, and the pages named in the hand-in.
