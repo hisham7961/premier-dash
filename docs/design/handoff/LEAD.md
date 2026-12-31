@@ -39,7 +39,7 @@ Make the tree of the piece (`set/fresh.sh KEY`), then in it `git apply --3way do
 - Never more than eight workers at once in all, and at most four of them on the app: a standing app takes 2.3 GB, and the four processors are what everything waits for. About ten screens an hour with four lanes, a third more for judging and mending.
 - `set/await-any.sh RUN…` ends when any worker hands something in; `set/heard.py FOLDER --since N` reads it. After each: what is to be seen by every page goes into `LEFT.md` or the piece it belongs to, a lane is stopped before a piece that is to wait.
 - `set/whole.py` asks for the tests of the web and of the app over every new head on GitHub and names what fails.
-- A worker past 240k of context finishes the page in hand and hands over.
+- A worker past 340k of context finishes the page in hand and hands over (240k until 31 December: measured since, whoever begins anew carries 120k before the first change, an answer takes as long at 300k as at 150k, and the harness itself shortens at 360k). `set/where.py` says how much of their time workers wait for programs, `set/cpu.py` what the processors do meanwhile.
 - Reports to the owner are short and in Arabic. Nothing goes into `main`, nothing is deployed and no pull request is opened without the owner's word. No calculation, definition, right, company boundary, address or answer of the server changes, and no test is weakened, skipped or taken out. The repository is public: invented data only.
 
 ## Runs whose words nobody has worked through
