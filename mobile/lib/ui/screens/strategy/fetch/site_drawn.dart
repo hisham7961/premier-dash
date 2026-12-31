@@ -46,6 +46,20 @@ class _VisitsByDayState extends State<VisitsByDay> {
       if (one['at'] case final String at) found.putIfAbsent(at.substring(0, 10), () => []).add(one);
     }
     final keys = found.keys.toList()..sort();
+    if (keys.isEmpty) return const {};
+    // A few days keep those between them on which nobody came, so that the distance is seen.
+    final (first, last) = (
+      DateTime.parse('${keys.first}T00:00Z'),
+      DateTime.parse('${keys.last}T00:00Z'),
+    );
+    final span = last.difference(first).inDays + 1;
+    if (span <= _most) {
+      return {
+        for (var at = 0; at < span; at++)
+          if (first.add(Duration(days: at)).toIso8601String().substring(0, 10) case final key)
+            key: found[key] ?? const [],
+      };
+    }
 
     return {for (final key in keys.skip(math.max(0, keys.length - _most))) key: found[key]!};
   }
@@ -56,7 +70,7 @@ class _VisitsByDayState extends State<VisitsByDay> {
     final formats = formatsOf(context);
     final days = _days;
     if (days.isEmpty) return const SizedBox.shrink();
-    final chosen = days.containsKey(_day) ? _day! : days.keys.last;
+    final chosen = days[_day]?.isNotEmpty ?? false ? _day! : days.keys.last;
     final high = days.values.map((all) => all.length).reduce(math.max);
     String told(String day) {
       final counts = <String, int>{};
@@ -77,7 +91,7 @@ class _VisitsByDayState extends State<VisitsByDay> {
       children: [
         LayoutBuilder(
           builder: (context, box) {
-            final wide = math.min(box.maxWidth / days.length, 64.0);
+            final wide = box.maxWidth / math.max(days.length, 5);
             final stone = math.min(wide - 6, high > 4 ? 132 / high - 3 : 26.0).clamp(8.0, 26.0);
 
             // Time runs from left to right in both languages.
@@ -86,39 +100,51 @@ class _VisitsByDayState extends State<VisitsByDay> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 for (final day in days.keys)
-                  Semantics(
-                    button: true,
-                    selected: day == chosen,
-                    label: '${formats.date(day)}: ${told(day)}',
-                    excludeSemantics: true,
-                    child: InkWell(
-                      onTap: () => setState(() => _day = day),
-                      borderRadius: BorderRadius.circular(Corner.mark),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        child: SizedBox(
-                          width: wide,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            spacing: 3,
-                            children: [
-                              for (final one in days[day]!) _stone(context, one, stone),
-                              const SizedBox(height: 1),
-                              Container(
-                                width: wide - 6,
-                                height: 3,
-                                decoration: BoxDecoration(
-                                  color: day == chosen ? context.shades.text : context.shades.edge,
-                                  borderRadius: BorderRadius.circular(2),
+                  if (days[day]!.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: Container(
+                        width: wide - 6,
+                        height: 3,
+                        decoration: bead(context, context.hues.track),
+                      ),
+                    )
+                  else
+                    Semantics(
+                      button: true,
+                      selected: day == chosen,
+                      label: '${formats.date(day)}: ${told(day)}',
+                      excludeSemantics: true,
+                      child: InkWell(
+                        onTap: () => setState(() => _day = day),
+                        borderRadius: BorderRadius.circular(Corner.mark),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: SizedBox(
+                            width: wide,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              spacing: 3,
+                              children: [
+                                for (final one in days[day]!) _stone(context, one, stone, wide),
+                                const SizedBox(height: 1),
+                                Container(
+                                  width: wide - 6,
+                                  height: 3,
+                                  decoration: BoxDecoration(
+                                    color: day == chosen
+                                        ? context.shades.text
+                                        : context.shades.edge,
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
               ],
             );
           },
@@ -128,12 +154,12 @@ class _VisitsByDayState extends State<VisitsByDay> {
     );
   }
 
-  static Widget _stone(BuildContext context, Json one, double side) {
+  static Widget _stone(BuildContext context, Json one, double side, double wide) {
     final came = cameOf(mapOf(one['state'])['code']);
     final isAsked = came != Came.unasked;
 
     return Container(
-      width: math.max(side, 14),
+      width: math.max(side, wide * 0.6),
       height: isAsked ? side : side / 3,
       decoration: BoxDecoration(
         color: isAsked ? null : context.shades.text3,

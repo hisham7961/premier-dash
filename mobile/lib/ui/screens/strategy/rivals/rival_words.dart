@@ -12,6 +12,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/cross_border.dart' show percentText;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/kit.dart' show InHue;
 import '../../../widgets/figure_text.dart' show figureRun;
 import '../../../widgets/metrics.dart' show TrendChart;
 import '../../../widgets/primitives.dart';
@@ -167,6 +168,8 @@ class PriceLine extends StatelessWidget {
     num worth(PriceReading one) => shareOf(one.money['amount']) ?? 0;
     int order(PriceReading a, PriceReading b) => worth(a).compareTo(worth(b));
     final byPrice = [...readings]..sort(order);
+    // A price that never moved is one amount and two days: columns of one height would say it again.
+    final isLevel = amountOf(byPrice.first) == amountOf(byPrice.last);
 
     return PartsBelow(spacing: 6, [
       Text(isolated(title), style: Theme.of(context).textTheme.titleSmall),
@@ -175,28 +178,28 @@ class PriceLine extends StatelessWidget {
         ProseText(rivalSays(context, 'chart.tooShort'), style: small)
       else ...[
         ProseText(
-          rivalSays(
-            context,
-            amountOf(byPrice.first) == amountOf(byPrice.last) ? 'phone.level' : 'phone.line',
-            {
-              'first': amountOf(readings.first),
-              'from': dayOf(context, readings.first.day),
-              'last': amountOf(readings.last),
-              'to': dayOf(context, readings.last.day),
-              'low': amountOf(byPrice.first),
-              'high': amountOf(byPrice.last),
-            },
-          ),
+          rivalSays(context, isLevel ? 'phone.level' : 'phone.line', {
+            'first': amountOf(readings.first),
+            'from': dayOf(context, readings.first.day),
+            'last': amountOf(readings.last),
+            'to': dayOf(context, readings.last.day),
+            'low': amountOf(byPrice.first),
+            'high': amountOf(byPrice.last),
+          }),
         ),
-        ExcludeSemantics(
-          child: TrendChart(
-            points: points,
-            currency: readings.first.money['currency'] as String?,
-            decimals: (readings.first.money['decimals'] as num?)?.toInt(),
-            grain: 'month',
+        if (!isLevel)
+          ExcludeSemantics(
+            child: InHue(
+              (hues) => hues.sky,
+              child: TrendChart(
+                points: points,
+                currency: readings.first.money['currency'] as String?,
+                decimals: (readings.first.money['decimals'] as num?)?.toInt(),
+                grain: 'month',
+              ),
+            ),
           ),
-        ),
-        for (final line in [rivalSays(context, 'chart.byMonth'), ...method])
+        for (final line in [if (!isLevel) rivalSays(context, 'chart.byMonth'), ...method])
           ProseText(line, style: small),
       ],
     ]);

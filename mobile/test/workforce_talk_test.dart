@@ -572,9 +572,11 @@ void main() {
         );
 
         expect(screen.says('No language model is ready.'), isTrue);
+        expect(screen.says('Every report and its figures.'), isTrue);
+        expect(screen.says('Report as a file'), isTrue);
         expect(
-          screen.says('Every report and its figures. It needs this for: Report as a file.'),
-          isTrue,
+          find.bySemanticsLabel(RegExp('It needs this for: .*Report as a file')),
+          findsWidgets,
         );
         expect(screen.says('It has no voice of its own.'), isTrue);
         expect(find.text('Save'), findsNothing);

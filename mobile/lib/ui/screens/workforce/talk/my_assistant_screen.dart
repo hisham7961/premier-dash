@@ -6,24 +6,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/workforce/talk_repository.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
-import '../../legal/compliance_pieces.dart';
-import '../../legal/paper_pieces.dart' show LinkText;
-import '../../strategy/parts/words.dart' show countOf;
+import '../../legal/compliance_pieces.dart' show PageAct;
+import '../../strategy/parts/asked_acts.dart' show pressAct;
+import '../academy/led_list.dart' show LedPair;
 import '../memory/memory_words.dart' show anywhere;
-import '../parts/asking.dart';
 import '../parts/foot.dart';
-import '../parts/moments.dart';
-import '../parts/states.dart';
-import '../parts/who.dart';
 import '../workforce_page.dart';
+import 'assistant_parts.dart';
 import 'talk_with.dart';
 import 'talk_words.dart';
 
@@ -54,6 +50,7 @@ class _MyAssistantScreenState extends State<MyAssistantScreen> {
     page: 'workforce.assistant',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     foot: FootBar(_foot),
     regions: (context, office) {
       final talk = TalkRepository(office.desk);
@@ -77,6 +74,8 @@ class _MyAssistantScreenState extends State<MyAssistantScreen> {
 
     return SaysItsActs(
       _foot,
+      isMain: true,
+      says: _t(strings, 'noneThen'),
       acts: [
         if (mine['may_ask_for_one'] == true)
           pressAct(
@@ -85,14 +84,7 @@ class _MyAssistantScreenState extends State<MyAssistantScreen> {
             done: talkPhone(strings, 'done.ask'),
           ),
       ],
-      child: SectionCard(
-        title: _t(strings, 'none'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
-          children: [ProseText(_t(strings, 'noneBody')), ProseText(_t(strings, 'noneThen'))],
-        ),
-      ),
+      child: NoAssistantYet(says: mine['may_ask_for_one'] != true),
     );
   }
 }
@@ -163,11 +155,26 @@ class _MineState extends State<_Mine> {
     ];
     final isChanged = given.isNotEmpty || taken.isNotEmpty;
 
+    final assistant = mapOf(mine['assistant']);
+    final about = mapOrNull(mine['context']);
+    final (auth, filters) = (widget.its.auth, widget.its.filters);
+    void speak({int? conversation, String? first}) => speakWith(
+      context,
+      who: assistant,
+      about: about!,
+      auth: auth,
+      filters: filters,
+      conversation: conversation,
+      first: first,
+    ).ignore();
+    final waits = _waits();
+
     return AsksBeforeLeaving(
       changed: isChanged,
       child: SaysItsActs(
         widget.foot,
-        isQuiet: !isChanged,
+        isMain: isChanged,
+        says: isChanged ? _follows(strings, given, taken, named) : null,
         acts: [
           if (isChanged) ...[
             pressAct(
@@ -182,149 +189,86 @@ class _MineState extends State<_Mine> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.two,
           children: [
-            ..._speaking(context, strings),
-            _waits(context, strings),
-            _ticks(context, strings, named),
-            if (isChanged)
-              Semantics(
-                liveRegion: true,
-                child: NoteBox(
-                  tone: taken.isEmpty ? null : Urgency.warning,
-                  lines: [
-                    if (given.isNotEmpty)
-                      _t(strings, 'gives', {
-                        'names': together(strings, [for (final one in given) named(one)]),
-                      }),
-                    if (taken.isNotEmpty)
-                      _t(strings, 'takes', {
-                        'names': together(strings, [for (final one in taken) named(one)]),
-                      }),
-                    // A piece of work that stands on two of them is cancelled once, so these are told one by one.
-                    for (final one in taken)
-                      if (one['open_work'] case final num open when open > 0)
-                        strings.plural('workforce.talk.assistant.cancels', open.toInt(), {
-                          'name': named(one),
-                        }),
-                  ],
-                ),
+            LedPair(
+              isBeside: true,
+              above: (grip) => MyAssistant(
+                assistant,
+                isReady: about != null,
+                speaksFreely: mine['speaks_freely'] == true,
+                mayAsk: auth.user?.can('ai.use') ?? false,
+                isMain: waits.isEmpty,
+                speak: speak,
+                grip: grip,
               ),
-            if (mine['allowed_at'] != null)
-              QuietLine(_t(strings, 'since', {'when': momentOf(context, mine['allowed_at'])})),
-            SectionCard(
-              title: _t(strings, 'limits'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 6,
-                children: [
-                  for (final one in rowsOf(mine['limits']))
-                    if (saidOf(strings, one) case final line?) ProseText('• $line'),
-                  ProseText('• ${talkPhone(strings, 'voiceless')}'),
-                ],
+              below: (grip) => WaitsForMe(
+                waits,
+                open: (to) => anywhere(
+                  context,
+                  '$to${to.contains('?') ? '&' : '?'}office=${widget.talk.office}',
+                  auth: auth,
+                  filters: filters,
+                ),
+                grip: grip,
               ),
             ),
+            if (about != null && (auth.user?.can('ai.use') ?? false))
+              EarlierTalks(
+                about: about,
+                auth: auth,
+                open: (one) => speak(conversation: one),
+              ),
+            Sides([
+              MaySeeAndUse(
+                _offered,
+                ticked: _ticked,
+                since: mine['allowed_at'],
+                onTick: (permission, {required isOn}) => setState(() {
+                  _ticked = isOn ? {..._ticked, permission} : ({..._ticked}..remove(permission));
+                }),
+              ),
+              Aside(HoldsAlways(rowsOf(mine['limits']))),
+            ]),
           ],
         ),
       ),
     );
   }
 
-  /// Speaking with it, once it is at work. It says when it answers out of records and nothing else.
-  List<Widget> _speaking(BuildContext context, Strings strings) {
-    final assistant = mapOf(widget.mine['assistant']);
+  /// What saving brings about. A piece of work that stands on two of them is cancelled once, so these are told one by
+  /// one and never added up.
+  String _follows(
+    Strings strings,
+    List<Json> given,
+    List<Json> taken,
+    String Function(Json) named,
+  ) => [
+    if (given.isNotEmpty)
+      _t(strings, 'gives', {
+        'names': together(strings, [for (final one in given) named(one)]),
+      }),
+    if (taken.isNotEmpty)
+      _t(strings, 'takes', {
+        'names': together(strings, [for (final one in taken) named(one)]),
+      }),
+    for (final one in taken)
+      if (one['open_work'] case final num open when open > 0)
+        strings.plural('workforce.talk.assistant.cancels', open.toInt(), {'name': named(one)}),
+  ].join('\n');
 
-    return widget.mine['context'] == null
-        ? [
-            SectionCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 10,
-                children: [
-                  WhoLine(assistant, size: 44),
-                  if (assistant['state'] != null) StateMark(StateOf.deployment, assistant['state']),
-                  ProseText(_t(strings, 'notReady')),
-                ],
-              ),
-            ),
-          ]
-        : [
-            if (widget.mine['speaks_freely'] != true) NoteBox(lines: [_t(strings, 'records')]),
-            TalkWith(
-              numberOf(assistant['id']),
-              office: widget.office,
-              auth: widget.its.auth,
-              filters: widget.its.filters,
-              alone: true,
-            ),
-          ];
-  }
-
-  Widget _waits(BuildContext context, Strings strings) {
+  /// What waits, each kind with its way: those that are nought are left out.
+  List<(String, String, num)> _waits() {
     final waits = mapOf(widget.mine['waits']);
-    final all = [
-      ('asks_you', '/workforce/work', waits['asks_you']),
-      ('to_review', '/workforce/quality/reviews', waits['to_review']),
-      ('yours', '/workforce/work', waits['yours']),
-      ('stands_still', '/workforce/work', waits['stands_still']),
-      ('messages', '/workforce/messages?box=unread', mapOf(widget.mine['messages'])['unread']),
-      ('meetings', '/workforce/meetings', widget.mine['meetings']),
+
+    return [
+      for (final (key, to, many) in [
+        ('asks_you', '/workforce/work', waits['asks_you']),
+        ('to_review', '/workforce/quality/reviews', waits['to_review']),
+        ('yours', '/workforce/work', waits['yours']),
+        ('stands_still', '/workforce/work', waits['stands_still']),
+        ('messages', '/workforce/messages?box=unread', mapOf(widget.mine['messages'])['unread']),
+        ('meetings', '/workforce/meetings', widget.mine['meetings']),
+      ])
+        if (many case final num n when n > 0) (key, to, n),
     ];
-
-    return RowsCard(
-      title: _t(strings, 'waits.title'),
-      empty: _t(strings, 'waits.none'),
-      rows: [
-        for (final (key, to, many) in all)
-          if (many case final num n when n > 0)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Row(
-                spacing: 12,
-                children: [
-                  Expanded(
-                    child: LinkText(
-                      _t(strings, 'waits.$key'),
-                      onTap: anywhere(
-                        context,
-                        '$to${to.contains('?') ? '&' : '?'}office=${widget.talk.office}',
-                        auth: widget.its.auth,
-                        filters: widget.its.filters,
-                      ),
-                    ),
-                  ),
-                  Text(countOf(context, n), style: Theme.of(context).textTheme.titleSmall),
-                ],
-              ),
-            ),
-      ],
-    );
   }
-
-  Widget _ticks(BuildContext context, Strings strings, String Function(Json) named) => RowsCard(
-    title: _t(strings, 'allows'),
-    note: _t(strings, 'allowsNote'),
-    empty: _t(strings, 'nothingToAllow'),
-    rows: [
-      for (final one in _offered)
-        CheckboxListTile(
-          value: _ticked.contains(one['permission']),
-          controlAffinity: ListTileControlAffinity.leading,
-          isThreeLine: true,
-          title: ProseText(named(one)),
-          subtitle: ProseText(
-            [
-              ?inLanguage(strings, one['says'], one['says_ar']),
-              switch ([for (final its in rowsOf(one['opens'])) ?saidOf(strings, its)]) {
-                [] => _t(strings, 'readsOnly'),
-                final skills => _t(strings, 'usedFor', {'skills': together(strings, skills)}),
-              },
-            ].join(' '),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          onChanged: (isOn) => setState(() {
-            final permission = '${one['permission']}';
-            _ticked = isOn == true ? {..._ticked, permission} : ({..._ticked}..remove(permission));
-          }),
-        ),
-    ],
-  );
 }
