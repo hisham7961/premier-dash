@@ -1222,9 +1222,13 @@ class RivalItemScreen extends StatelessWidget {
               if (webAddress(one['address']) case final address?) AddressLine(address),
             ]),
           ),
+          if (reader.mayJudge)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: Space.three),
+              child: _EnteredOnTheWeb(),
+            ),
         ],
       ),
-      if (reader.mayJudge) const _EnteredOnTheWeb(),
     ];
   }
 

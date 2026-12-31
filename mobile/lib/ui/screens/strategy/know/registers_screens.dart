@@ -40,11 +40,15 @@ class _Register extends StatelessWidget {
     required this.row,
     this.together,
     this.onFirst,
+    this.notes = const [],
   });
 
   /// Told what the first page holds, for what leads the page is drawn of the same rows. Told of nothing where the
   /// list could not be read, which says so itself.
   final void Function(Json answer)? onFirst;
+
+  /// What is to be known of the whole register, in the line over its rows.
+  final List<String> notes;
   final KnowDesk desk;
   final String register;
   final String title;
@@ -97,6 +101,7 @@ class _Register extends StatelessWidget {
           ]),
           ...filters,
         ],
+        notes: (_) => notes,
         // How they are grouped leaves nothing out, and the state it opens on is nobody's choice.
         none: (filters, {required isNarrowed}) => t(
           desk.subject.isNarrowed ||
@@ -204,7 +209,6 @@ class _BrandsScreenState extends State<BrandsScreen> {
           }),
         ),
         if (_tab == 'offers') _offers(context, desk) else _brands(context, desk),
-        if (desk.words.mayWrite) const EnteredOnTheWeb(),
       ]),
     ],
   );
@@ -253,6 +257,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
       desk: desk,
       register: 'brands',
       said: 'brands',
+      notes: [if (desk.words.mayWrite) desk.strings('strategy.know.phone.onTheWeb')],
       title: t('tabs.brands'),
       start: _startOf('brands'),
       onFirst: _told,
@@ -315,6 +320,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
       key: const ValueKey('offers'),
       desk: desk,
       register: 'offers',
+      notes: [if (desk.words.mayWrite) desk.strings('strategy.know.phone.onTheWeb')],
       said: 'offers',
       title: strings('strategy.know.brands.tabs.offers'),
       start: _startOf('offers'),
@@ -492,8 +498,8 @@ class BrandScreen extends StatelessWidget {
             (t('books'), t(one['is_in_the_books'] == true ? 'inBooks' : 'notInBooks')),
             ..._decided(words, one),
           ],
+          foot: words.mayWrite ? const EnteredOnTheWeb() : null,
         ),
-        if (words.mayWrite) const EnteredOnTheWeb(),
       ];
     },
   );
@@ -636,8 +642,8 @@ class OfferScreen extends StatelessWidget {
             (t('books'), t(one['is_in_the_books'] == true ? 'inBooks' : 'notInBooks')),
             ..._decided(words, one),
           ],
+          foot: words.mayWrite ? const EnteredOnTheWeb() : null,
         ),
-        if (words.mayWrite) const EnteredOnTheWeb(),
       ];
     },
   );
@@ -688,6 +694,10 @@ class _AssetsScreenState extends State<AssetsScreen> {
             desk: desk,
             register: 'assets',
             said: 'assets',
+            notes: [
+              t('noPassword'),
+              if (words.mayWriteAssets) strings('strategy.know.phone.onTheWeb'),
+            ],
             title: t('title'),
             start: widget.at,
             onFirst: (answer) => mounted ? _listed.value = answer : null,
@@ -708,8 +718,6 @@ class _AssetsScreenState extends State<AssetsScreen> {
                 _grouped(context, words, rows, filters['by'] ?? _family, drawn),
             row: (one) => _row(context, desk, one),
           ),
-          ListNote(t('noPassword')),
-          if (words.mayWriteAssets) const EnteredOnTheWeb(),
         ]),
       ];
     },
@@ -918,8 +926,8 @@ class AssetScreen extends StatelessWidget {
             (t('groups.audience'), words.nameOf('audiences', one['audience'])),
             ..._decided(words, one),
           ],
+          foot: words.mayWriteAssets ? const EnteredOnTheWeb() : null,
         ),
-        if (words.mayWriteAssets) const EnteredOnTheWeb(),
       ];
     },
   );
