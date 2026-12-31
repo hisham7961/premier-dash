@@ -2279,6 +2279,11 @@
         "words": "Today and how I am told are two words in the bar over the page; today is the one that opens.",
         "looked": "2026-12-30, ds0, in a window of 1000, pressed How I am told on /strategy/briefing"
       }
+    },
+    "judged": {
+      "by": "judge-rs0",
+      "on": "2026-12-31",
+      "words": "The late deliveries head the brief and the sales of thirty days run under them, with 131 matters on the lime beside. A critical event put in stands coral over the lime at a desk and first of all on a phone; a day without a brief offers to write one over what waits; and a reader to whom the brief is closed gets the 25 matters first, on amber."
     }
   },
   "web:strategy.briefings": {
@@ -2420,7 +2425,12 @@
         "what": "old clothes",
         "why": "The page is led by an answer in sentences, for the meeting is six questions; how many matters wait stands beside it, and on a phone after it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-rs0",
+      "on": "2026-12-31",
+      "words": "Six questions stand beside the answer to the chosen one, two and two at 390, and nine further points lead into the brief. With every meeting ended the way in leads over the earlier ones, with none it has the window. Ending a meeting names the week it was about and says that it can be opened again."
+    }
   },
   "web:strategy.officer": {
     "rethought": {
@@ -2470,7 +2480,12 @@
         "what": "old clothes",
         "why": "The page is led by a question in words and by the ring under it at 390; its count of settled questions is the middle of the ring and no figure the page is opened for."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-rs0",
+      "on": "2026-12-31",
+      "words": "Fifteen of twenty-six petals are lit and the white one is the question being asked; what the company register says lies under it with yes and no. The ring opened another question by arrow key and Enter, and by a press at 390. Refusing the name brought two fields for it, all questions settled leads on to the changes, and an onlooker reads the same without a yes."
+    }
   },
   "web:strategy.plan": {
     "rethought": {
