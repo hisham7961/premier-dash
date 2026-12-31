@@ -225,8 +225,7 @@ String? _lines(List<String> words) => words.isEmpty ? null : words.join(' ');
 
 /// That it is sold here although nothing in force lets it be, or nothing where there is nothing to
 /// say.
-Widget? soldHere(BuildContext context, Json file) {
-  final strings = Strings.of(context);
+({String title, String why})? soldHere(Strings strings, Json file) {
   final trade = mapOf(file['trade']);
   if (trade['flag'] == null) return null;
 
@@ -234,11 +233,8 @@ Widget? soldHere(BuildContext context, Json file) {
   final country = trade['country'] == null ? here : soldTo(strings, trade['country']);
   final which = trade['flag'] == 'only_in_part' ? 'soldBeside' : 'soldUnder';
 
-  return NoteBox(
-    tone: Urgency.warning,
+  return (
     title: strings('legal.products.trade.$which', {'country': country}),
-    lines: [
-      strings('legal.products.trade.${which}Why', {'country': country, 'market': here}),
-    ],
+    why: strings('legal.products.trade.${which}Why', {'country': country, 'market': here}),
   );
 }
