@@ -153,6 +153,7 @@ class _ChangeListState extends State<ChangeList> {
         title: '',
         start: widget.start,
         notes: (_) => [t('note')],
+        firstStep: widget.rival == null ? (context) => _toRivals(context, reader) : null,
         ask: _ask,
         filters: [
           FormAsk.choice(
@@ -210,6 +211,15 @@ class _ChangeListState extends State<ChangeList> {
   }
 }
 
+/// Before anything changed at them, the way to whom the company follows: all of it begins there.
+Widget? _toRivals(BuildContext context, RivalReader reader) => switch (reader.tap(
+  context,
+  '/strategy/competitors',
+)) {
+  final open? => Act(rivalSays(context, 'pages.competitors'), kind: ActKind.main, onPressed: open),
+  null => null,
+};
+
 /// What may follow. Four kinds with four words, and a fifth for what is not known enough yet: each stands under
 /// its own word with what it means, and they are never told in one voice. On a page of its own what is expected
 /// first leads, and the first that is only watched waits for somebody.
@@ -230,6 +240,7 @@ class OutlookList extends StatelessWidget {
         // Beside its lead the list has no second name.
         title: rival == null ? '' : t('title'),
         start: start,
+        firstStep: rival == null ? (context) => _toRivals(context, reader) : null,
         ask: (filters, page) => reader.repository.outlooks(filters, page, rival: rival),
         opening: Opening(
           'state',
@@ -418,6 +429,7 @@ class _AnswerList extends StatelessWidget {
     return CenterList(
       title: '',
       start: start,
+      firstStep: (context) => _toRivals(context, reader),
       ask: reader.repository.answers,
       filters: [
         FormAsk.choice(
