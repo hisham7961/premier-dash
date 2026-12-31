@@ -81,22 +81,8 @@ class NeedsSomebody extends StatelessWidget {
           children: [
             BesideGrip(
               grip,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: Space.two,
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        officeSay(strings, 'needs.title'),
-                        style: context.type.titleMedium,
-                      ),
-                    ),
-                  ),
-                  Text(countOf(context, people.length), style: FigureSize.high.style(context)),
-                ],
-              ),
+              // How many they are is said where all of them are asked for.
+              child: Headline(officeSay(strings, 'needs.title')),
             ),
             for (final (said, some) in alike(
               people.take(shown),
