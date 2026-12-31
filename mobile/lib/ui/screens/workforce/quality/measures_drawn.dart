@@ -44,6 +44,10 @@ class MeasuresLead extends StatelessWidget {
               if (one['key'] != first?['key'] && isUnwanted(one) != wanted) one,
         ];
         final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+        final said =
+            '${fewerSaid(strings, measures)}'
+                    '${leftOutSaid(strings, now['left_out'], 'measures.leftOut')}'
+                .trim();
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,13 +74,12 @@ class MeasuresLead extends StatelessWidget {
                   );
                 },
               ),
-            Text(
-              '${daysSaid(context, now['from'], now['until'])}.'
-              '${fewerSaid(strings, measures)}'
-              '${leftOutSaid(strings, now['left_out'], 'measures.leftOut')}',
-              style: quiet,
+            // What was left out goes over the whole piece, the days stand beside the corner that is taken out.
+            if (said.isNotEmpty) Text(said, style: quiet),
+            AboveGrip(
+              grip,
+              child: Text('${daysSaid(context, now['from'], now['until'])}.', style: quiet),
             ),
-            if (grip != null) const SizedBox(height: Space.five),
           ],
         );
       },
