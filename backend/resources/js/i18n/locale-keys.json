@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37669,
+    "count": 37670,
     "web_count": 34285,
-    "handset_count": 24073,
+    "handset_count": 24074,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -15399,6 +15399,7 @@
         "legal.frame.fileChoose",
         "legal.frame.history",
         "legal.frame.inArabic",
+        "legal.frame.inEach",
         "legal.frame.inEnglish",
         "legal.frame.mayWait",
         "legal.frame.moreFilters",
