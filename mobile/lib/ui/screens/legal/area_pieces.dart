@@ -249,6 +249,8 @@ class CalmLine extends StatelessWidget {
     about: liesIn(Strings.of(context), names),
     figureText: formatsOf(context).count(rows.length),
     isOpen: isOpen,
+    // Open, each name stands on its own row.
+    isAboutKept: false,
     within: (context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
   );
 }

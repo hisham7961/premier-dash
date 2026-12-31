@@ -399,11 +399,13 @@ class _LoadedSheetState<T> extends State<LoadedSheet<T>> with Acts {
   @override
   void initState() {
     super.initState();
-    act(() async {
-      final read = await widget.load();
-      if (mounted) setState(() => _value = read);
-    });
+    _ask();
   }
+
+  void _ask() => act(() async {
+    final read = await widget.load();
+    if (mounted) setState(() => _value = read);
+  });
 
   @override
   Widget build(BuildContext context) => switch (_value) {
@@ -412,7 +414,16 @@ class _LoadedSheetState<T> extends State<LoadedSheet<T>> with Acts {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
       child: refusals.isEmpty
           ? const PanelSkeleton(rows: 2, panel: false, scrollable: false)
-          : RefusalNote(refusals),
+          // As high as what it says, with the way on under the thumb.
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.four,
+              children: [
+                RefusalNote(refusals),
+                Again(Strings.of(context)('app.retry'), onPressed: _ask),
+              ],
+            ),
     ),
   };
 }
