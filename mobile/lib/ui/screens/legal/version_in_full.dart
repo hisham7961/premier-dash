@@ -2,6 +2,8 @@
 /// trying it out.
 library;
 
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
@@ -101,7 +103,7 @@ class VersionInFull extends StatelessWidget {
           desk: desk,
           run: mapOrNull(detail['tried_out']),
           act: acts.mayWrite && _rules.isNotEmpty
-              ? ActRow([acts.tryOut(again: true)], done: done)
+              ? ActRow([acts.tryOut(again: mapOrNull(detail['tried_out']) != null)], done: done)
               : null,
         ),
         if (subject['test_only'] != true && _rules.isNotEmpty)
@@ -380,15 +382,20 @@ class _Changes extends StatelessWidget {
         if (mapOf(row['change'])['code'] != 'same') row,
     ];
     final same = changes.length - moved.length;
+    final alike = _alike(moved);
 
     return RowPanel(
       title: strings('legal.law.whatChanges'),
       about: '${strings('legal.law.heldAgainst')} ${named(other['version_label'])}',
-      foot: (moved.isNotEmpty && same > 0) || onChoose != null
+      foot: (moved.isNotEmpty && same > 0) || alike.isNotEmpty || onChoose != null
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: Space.two,
               children: [
+                if (alike.isNotEmpty) ...[
+                  Text(strings('legal.law.inEveryChanged'), style: context.type.titleSmall),
+                  DifferenceLines(alike),
+                ],
                 if (moved.isNotEmpty && same > 0)
                   ProseText(
                     strings.plural('legal.law.sameRules', same),
@@ -401,13 +408,34 @@ class _Changes extends StatelessWidget {
           : null,
       children: [
         if (moved.isEmpty) Blank(room: Room.row, title: strings('legal.law.saysTheSame')),
-        for (final row in moved) _row(context, strings, row),
+        for (final row in moved) _row(context, strings, row, alike),
       ],
     );
   }
 
-  Widget _row(BuildContext context, Strings strings, Json row) {
+  /// What differs in the same way in every rule that says something else than before. It is told once, under them.
+  static List<Json> _alike(List<Json> moved) {
+    final told = [
+      for (final row in moved)
+        if (rowsOf(row['differs']) case final lines when lines.isNotEmpty) lines,
+    ];
+
+    return told.length < 2
+        ? const []
+        : [
+            for (final line in told.first)
+              if (told.every((lines) => lines.any((one) => _isSame(one, line)))) line,
+          ];
+  }
+
+  static bool _isSame(Json one, Json other) => jsonEncode(one) == jsonEncode(other);
+
+  Widget _row(BuildContext context, Strings strings, Json row, List<Json> alike) {
     final open = intoRule(context, desk, row['version_id'] ?? row['was_version_id']);
+    final own = [
+      for (final line in rowsOf(row['differs']))
+        if (!alike.any((one) => _isSame(one, line))) line,
+    ];
 
     return EntryRow(
       name: isolated(titleIn(strings, row) ?? ''),
@@ -417,11 +445,11 @@ class _Changes extends StatelessWidget {
         news: mapOf(row['change'])['code'] == 'removed' ? News.watch : News.calm,
         isQuiet: true,
       ),
-      beneath: rowsOf(row['differs']).isEmpty
+      beneath: own.isEmpty
           ? null
           : Padding(
               padding: const EdgeInsets.only(top: Space.two),
-              child: DifferenceLines(row['differs']),
+              child: DifferenceLines(own),
             ),
       goesOn: open != null,
       onTap: open,
