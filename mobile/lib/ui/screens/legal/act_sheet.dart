@@ -422,6 +422,8 @@ enum _NameGoes { inside, onEdge, above }
 /// In the field a name longer than it would be cut. On its edge there is a third more room. One that is longer still, and
 /// any for somebody whose text is large, is written over the field, on as many lines as it takes.
 _NameGoes _nameGoes(BuildContext context, String label, double room) {
+  if (context.dependOnInheritedWidgetOfExactType<_NamesOver>() != null) return _NameGoes.above;
+
   final scaler = MediaQuery.textScalerOf(context);
   final line = TextPainter(
     text: TextSpan(text: label, style: Theme.of(context).textTheme.bodyLarge),
@@ -435,6 +437,43 @@ _NameGoes _nameGoes(BuildContext context, String label, double room) {
   if (width <= room - 84) return _NameGoes.inside;
 
   return scaler.scale(16) < 18 && width * 0.75 <= room - 48 ? _NameGoes.onEdge : _NameGoes.above;
+}
+
+/// Everything in it has its name over its field.
+class _NamesOver extends InheritedWidget {
+  const _NamesOver({required super.child});
+
+  @override
+  bool updateShouldNotify(_NamesOver old) => false;
+}
+
+/// Fields of one question on one line, each `(name, share of the line, field)`. Where one of them has no room for its
+/// name, all of them stand under theirs: their boxes keep one line.
+class FieldsBeside extends StatelessWidget {
+  const FieldsBeside(this.fields, {super.key});
+
+  final List<(String, int, Widget)> fields;
+
+  static const _between = Space.two;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final shares = fields.fold(0, (sum, one) => sum + one.$2);
+      final free = room.maxWidth - _between * (fields.length - 1);
+      final line = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: _between,
+        children: [for (final (_, share, field) in fields) Expanded(flex: share, child: field)],
+      );
+
+      return fields.any(
+            (one) => _nameGoes(context, one.$1, free * one.$2 / shares) == _NameGoes.above,
+          )
+          ? _NamesOver(child: line)
+          : line;
+    },
+  );
 }
 
 /// A field under its name. The field itself still says it to somebody who listens, and pressing the
