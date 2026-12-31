@@ -148,8 +148,8 @@ class ChangeRow extends StatelessWidget {
             ProseText(
               together(strings, [
                 saidOf(strings, change['kind']),
-                concerns(strings, change['entities_concerned']),
-                heldBy(strings, change),
+                amidLine(concerns(strings, change['entities_concerned'])),
+                amidLine(heldBy(strings, change)),
               ]),
               style: small,
             ),
@@ -218,7 +218,7 @@ class ChangeInFull extends StatelessWidget {
             ProseText(
               together(strings, [
                 saidOf(strings, change['kind']),
-                concerns(strings, change['entities_concerned']),
+                amidLine(concerns(strings, change['entities_concerned'])),
               ]),
               style: small,
             ),
@@ -495,14 +495,18 @@ RecordAct? bringText(Desk desk, Strings strings, Json source) {
           FormAsk.own(
             'as',
             strings('legal.source.bringAs'),
-            (value, onChanged, _) => Pick(
+            (value, onChanged, _) => Semantics(
+              container: true,
               label: strings('legal.source.bringAs'),
-              value: '$value',
-              choices: [
-                ('file', strings('legal.source.aFile')),
-                ('words', strings('legal.source.theWords')),
-              ],
-              onChanged: onChanged,
+              child: Segments(
+                choices: [
+                  ('file', strings('legal.source.aFile')),
+                  ('words', strings('legal.source.theWords')),
+                ],
+                chosen: '$value',
+                onChoose: onChanged,
+                isWide: true,
+              ),
             ),
           ),
           if (answers['as'] == 'words')
@@ -513,7 +517,7 @@ RecordAct? bringText(Desk desk, Strings strings, Json source) {
               strings('legal.source.text'),
               kinds,
               hint: strings('legal.source.fileKinds', {
-                'kinds': isolated(formatsOf(context).list(kinds)),
+                'kinds': formatsOf(context).list([for (final kind in kinds) isolated(kind)]),
               }),
               required: true,
             ),
@@ -541,37 +545,6 @@ Future<void> afterBringing(BuildContext context, Desk desk, Object answer) async
   if (change != null) {
     await openPage<void>(context, ChangeScreen(desk: desk, id: idOf(change)));
   }
-}
-
-/// One of a few things, all of them in sight.
-class Pick extends StatelessWidget {
-  const Pick({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.choices,
-    required this.onChanged,
-  });
-
-  /// What is being chosen, for somebody who listens.
-  final String label;
-  final String value;
-  final List<(String, String)> choices;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    label: label,
-    child: Wrap(
-      spacing: 8,
-      runSpacing: 6,
-      children: [
-        for (final (key, words) in choices)
-          ChoiceChip(label: Text(words), selected: key == value, onSelected: (_) => onChanged(key)),
-      ],
-    ),
-  );
 }
 
 /// The words of one text, opened to be read: a copy the server keeps, or a text on record.

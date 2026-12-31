@@ -124,6 +124,46 @@
       "phonepart:StepMark": "New: the number of a step is the same mark in the line of days and in the row that tells of the step"
     }
   },
+  "phone:PortalPartScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What was asked, answered, written, handed over or recorded between us so far?",
+      "leads": "Each list by its own shape: the waiting question, the answer that came, the talk, the papers of the business, the dots of the days",
+      "why": "Five equal lists of grey rows became five drawings of what they hold, sorted by whose turn it is; the adding act moved from a floating button under the thumb"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:PortalPartScreen.strings": "No choice stands on it any more; each list is sorted into named pieces",
+      "phonesheet:PortalPartScreen._press": {
+        "words": "Asking, writing and bringing in open from the bar under the thumb",
+        "looked": "pressed by the tests of legal_portal_test, not looked at"
+      }
+    }
+  },
+  "phone:PortalScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What does the business want of me, by when, and what may I see here?",
+      "leads": "The first question on lime: how many days are left, its words, and the way to the answer",
+      "why": "The list of questions became one piece that is answered, the house grips into it with all that was asked along the days, pages given by name joined the open pages, and terms, licence and scope are folded at the foot"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:PortalScreen.ListenableBuilder": "The choice of the house stands over the lead, only for whoever has several engagements",
+      "phonesheet:Start.t": {
+        "words": "Asking the business opens from the piece of what was asked for",
+        "looked": "opened by its test in legal_portal_test, as it was"
+      }
+    }
+  },
   "phone:ProductFileScreen": {
     "rethought": {
       "by": "ml4",
