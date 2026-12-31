@@ -139,15 +139,14 @@ void main() {
     expect(
       page.reads([
         'Example planner',
-        'Somebody who works here',
         'Following the ledger',
-        'No last day',
+        'Somebody who works here\nNo last day',
       ]),
       isTrue,
     );
-    expect(page.reads(['Owners', 'Example owner (you)']), isTrue);
+    expect(page.reads(['Owners', '1', 'Example owner (you)']), isTrue);
     // A line each, so that a name in the other alphabet is not broken by the ones beside it.
-    expect(page.reads(['Example Trading', 'Example clerk', 'Example reviewer']), isTrue);
+    expect(page.reads(['Example Trading', '2', 'Example clerk', 'Example reviewer']), isTrue);
     for (final unsaid in ['Not recorded', 'no permission', 'more compan', 'ended']) {
       expect(page.says(unsaid), isFalse, reason: unsaid);
     }
@@ -185,7 +184,9 @@ void main() {
       }),
     );
 
-    expect(page.reads(['What it is for: Not recorded', 'Last day: 31 Jan 2027']), isTrue);
+    expect(page.says('What it is for: Not recorded'), isTrue);
+    expect(page.says('Last day: 31 Jan 2027'), isTrue);
+    expect(page.reads(['The first leave to end', 'Example planner', '31 Jan 2027']), isTrue);
     expect(page.says('Has no permission for the legal pages yet'), isTrue);
     expect(page.reads(['Owners', 'Nobody']), isTrue);
     expect(page.says('2 more companies let people in. They are not among yours'), isTrue);
@@ -194,7 +195,11 @@ void main() {
     await page.tap('2 that have ended');
     expect(page.says('Ran out on 1 Dec 2026'), isTrue);
     expect(
-      page.reads(['Taken back by Example owner on 17 Dec 2026, 19:00', 'The budget is agreed.']),
+      page.reads([
+        'Taken back by Example owner on 17 Dec 2026, 19:00',
+        'Example planner',
+        'The budget is agreed.',
+      ]),
       isTrue,
     );
   });

@@ -17,9 +17,7 @@ import '../../../models/duties.dart' show periodName;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
-import '../../widgets/figures.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -30,7 +28,6 @@ import 'legal_links.dart';
 import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart';
 import 'searched_list.dart' show bringIntoView;
-import 'source_pieces.dart' show Pick;
 
 /// What a file can hold, and what writing it takes besides filing the file itself.
 const _held = <String, String>{
@@ -178,18 +175,6 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: Space.two,
                 children: [
-                  RecordHead(
-                    key: _top,
-                    title: _desk.entityName(Strings.of(context)),
-                    lines: [_t('subtitle')],
-                  ),
-                  if (_offered.length > 1)
-                    Pick(
-                      label: _t('title'),
-                      value: holds,
-                      choices: [for (final kind in _offered) (kind, _t('holds.$kind'))],
-                      onChanged: (kind) => busy ? null : _choose(null, holds: kind),
-                    ),
                   AsyncSection<_Asked>(
                     key: _needs[holds],
                     load: _ask,
@@ -198,10 +183,15 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: Space.two,
                       children: [
-                        ?_done(holds),
-                        _choosing(asked),
-                        if (_looked case final looked?) ..._found(holds, looked, asked),
-                        FileNeeds(holds: holds, needs: asked.needs),
+                        KeyedSubtree(key: _top, child: _leads(holds, asked)),
+                        if (_looked case final looked?) ..._rows(holds, looked, asked),
+                        if (_looked != null || _taken != null)
+                          Tile(title: _t('another'), child: _field(asked)),
+                        FileNeeds(
+                          holds: holds,
+                          needs: asked.needs,
+                          isOpen: _looked == null && _taken == null,
+                        ),
                       ],
                     ),
                   ),
@@ -211,35 +201,125 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
     );
   }
 
-  Widget _choosing(_Asked asked) => SectionCard(
-    title: _t(_looked == null && _taken == null ? 'choose' : 'another'),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        AbsorbPointer(
-          absorbing: busy,
-          child: FileField(
-            label: _t('file'),
-            value: _file,
-            kinds: _formats,
-            hint: _t('fileHint', {
-              'n': formatsOf(context).count(countOf(asked.needs['most_rows'])),
-            }),
-            onChanged: _choose,
-          ),
-        ),
-        if (refusals.isNotEmpty) RefusalNote(refusals),
-      ],
+  Widget _field(_Asked asked) => AbsorbPointer(
+    absorbing: busy,
+    child: FileField(
+      label: _t('file'),
+      value: _file,
+      kinds: _formats,
+      hint: _t('fileHint', {'n': formatsOf(context).count(countOf(asked.needs['most_rows']))}),
+      onChanged: _choose,
     ),
   );
 
+  /// Where the file is on its way of three steps, and what this one asks or answers. What a column holds that nobody here
+  /// can tell is asked beside it.
+  Widget _leads(String holds, _Asked asked) {
+    final (looked, taken) = (_looked, _taken);
+    Widget lead([Cuts? grip]) => Semantics(
+      key: _answer,
+      liveRegion: looked != null || taken != null,
+      child: Tile(
+        rank: Rank.lead,
+        grip: grip,
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              NameText(
+                _desk.entityName(Strings.of(context)),
+                style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+              ),
+              _way(context),
+              if (_offered.length > 1)
+                Segments<String>(
+                  isWide: true,
+                  choices: [for (final kind in _offered) (kind, _t('holds.$kind'))],
+                  chosen: holds,
+                  onChoose: (kind) => busy ? null : _choose(null, holds: kind),
+                ),
+              if (looked != null)
+                ..._found(context, holds, looked, isGripped: grip != null)
+              else if (taken != null)
+                ..._done(context, holds, taken)
+              else ...[
+                Text(_t('subtitle'), style: _large(context)),
+                _field(asked),
+              ],
+              if (refusals.isNotEmpty) RefusalNote(refusals),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final columns = rowsOf(looked?['columns']);
+    if (columns.isEmpty) return lead();
+    Widget ask([Cuts? grip]) => FileColumns(
+      columns: columns,
+      needs: asked.needs,
+      told: _told,
+      grip: grip,
+      onTold: busy ? null : (letter, holds) => setState(() => _told = {..._told, letter: holds}),
+    );
+
+    return Gripping.isFor(context)
+        ? Gripping(above: lead, below: ask)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [lead(), ask()],
+          );
+  }
+
+  static TextStyle? _large(BuildContext context) =>
+      context.type.headlineMedium?.copyWith(fontSize: TypeStep.four, height: 1.35);
+
+  /// Chosen, looked at, taken in.
+  Widget _way(BuildContext context) {
+    final at = _taken != null
+        ? 3
+        : _looked != null
+        ? 2
+        : _file != null
+        ? 1
+        : 0;
+    final steps = [_t('steps.choose'), _t('steps.look'), _t('steps.take')];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
+      children: [
+        WayMarks([
+          for (var n = 0; n < 3; n++)
+            n < at
+                ? 'done'
+                : n == at
+                ? 'now'
+                : 'open',
+        ]),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final (n, words) in steps.indexed)
+              Expanded(
+                child: Text(
+                  words,
+                  style: context.type.bodySmall?.copyWith(
+                    color: n == at ? context.shades.text : context.shades.text3,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   // ─── Once it was taken in ───
 
-  Widget? _done(String holds) {
-    final taken = _taken;
-    if (taken == null) return null;
-
+  List<Widget> _done(BuildContext context, String holds, Json taken) {
     final (auth, filters) = (_desk.auth, _desk.filters);
     final paper = mapOrNull(taken['document'])?['id'];
     final entity = _desk.entityId;
@@ -251,86 +331,110 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
         _t('openDuties'): '/legal/status?entity=$entity',
     };
 
-    return Semantics(
-      key: _answer,
-      liveRegion: true,
-      child: LeadFigure(
-        label: _t('done'),
-        verdict: Strings.of(context)
-            .plural('legal.fromFile.taken', countOf(mapOf(taken['counts'])['new'])),
-        answer: [
-          ProseText(_t('takenBody.$holds'), style: Theme.of(context).textTheme.bodyMedium),
-          for (final MapEntry(key: words, value: address) in ways.entries)
-            if (legalLink(context, address, auth: auth, filters: filters) case final open?)
-              LinkText(words, onTap: open),
-        ],
+    return [
+      Headline(_t('done')),
+      Text(
+        Strings.of(context).plural('legal.fromFile.taken', countOf(mapOf(taken['counts'])['new'])),
+        style: _large(context),
       ),
-    );
+      ProseText(_t('takenBody.$holds'), style: context.type.bodyMedium),
+      for (final MapEntry(key: words, value: address) in ways.entries)
+        if (legalLink(context, address, auth: auth, filters: filters) case final open?)
+          EntryRow(name: words, goesOn: true, onTap: open),
+    ];
   }
 
   // ─── What the file says ───
 
-  List<Widget> _found(String holds, Json looked, _Asked asked) {
+  List<Json> _wrongIn(Json looked) => [
+    ...WrongLine.byLine(rowsOf(looked['problems'])),
+    for (final row in rowsOf(looked['rows']))
+      if (rowsOf(row['problems']) case final all when all.isNotEmpty)
+        {'line': row['line'], 'problems': all},
+  ];
+
+  /// What will come of the file, a dot for each of its rows by what it is.
+  List<Widget> _found(BuildContext context, String holds, Json looked, {required bool isGripped}) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final counts = mapOf(looked['counts']);
-    final read = rowsOf(looked['rows']);
-    final wrong = [
-      ...WrongLine.byLine(rowsOf(looked['problems'])),
-      for (final row in read)
-        if (rowsOf(row['problems']) case final all when all.isNotEmpty)
-          {'line': row['line'], 'problems': all},
-    ];
+    final wrong = _wrongIn(looked);
     final isAsking = wrong.any((row) => rowsOf(row['problems']).any(FileColumns.settles));
     final (fresh, refused) = (countOf(counts['new']), countOf(counts['refused']));
+    final kinds = <(String, int, HueStep Function(Spectrum))>[
+      for (final (words, n, hue) in <(String, int, HueStep Function(Spectrum))>[
+        (_t('state.new'), fresh, (hues) => hues.teal),
+        (_t('state.already_here'), countOf(counts['already_here']), (hues) => hues.mute),
+        (_t('wrong'), refused, (hues) => hues.coral),
+      ])
+        if (n > 0) (words, n, hue),
+    ];
 
     return [
-      Semantics(
-        key: _answer,
-        liveRegion: true,
-        child: LeadFigure(
-          label: _t('found'),
-          verdict: rowsOf(looked['problems']).isNotEmpty
-              ? _t('notRead')
-              : refused > 0
-              ? strings.plural('legal.fromFile.refused', refused)
-              : fresh > 0
-              ? strings.plural('legal.fromFile.willAdd', fresh)
-              : _t('nothingNew'),
-          answer: [
-            if (wrong.isNotEmpty || looked['may_be_taken_in'] == true)
-              ProseText(
-                _t(
-                  isAsking
-                      ? 'columns.body'
-                      : wrong.isNotEmpty
-                      ? 'whole'
-                      : 'takeBody.$holds',
-                ),
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-          ],
-          scope: [
-            Fact(_t('file'), isolated('${looked['file_name']}')),
-            for (final (words, count) in [
-              (_t('rows'), countOf(counts['read'])),
-              (_t('state.new'), fresh),
-              (_t('state.already_here'), countOf(counts['already_here'])),
-              (_t('wrong'), refused),
-            ])
-              if (count > 0) Fact(words, formats.count(count)),
-          ],
-        ),
+      Headline(_t('found'), about: isolated('${looked['file_name']}')),
+      Text(
+        rowsOf(looked['problems']).isNotEmpty
+            ? _t('notRead')
+            : refused > 0
+            ? strings.plural('legal.fromFile.refused', refused)
+            : fresh > 0
+            ? strings.plural('legal.fromFile.willAdd', fresh)
+            : _t('nothingNew'),
+        style: _large(context),
       ),
-      if (rowsOf(looked['columns']) case final columns when columns.isNotEmpty)
-        FileColumns(
-          columns: columns,
-          needs: asked.needs,
-          told: _told,
-          onTold: busy
-              ? null
-              : (letter, holds) => setState(() => _told = {..._told, letter: holds}),
+      if (wrong.isNotEmpty || looked['may_be_taken_in'] == true)
+        FractionallySizedBox(
+          widthFactor: isGripped && kinds.isEmpty ? 0.46 : 1,
+          alignment: AlignmentDirectional.centerStart,
+          child: ProseText(
+            _t(
+              isAsking
+                  ? 'columns.body'
+                  : wrong.isNotEmpty
+                  ? 'whole'
+                  : 'takeBody.$holds',
+            ),
+            style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+          ),
         ),
+      if (kinds.isNotEmpty) ...[
+        CountDots(
+          kinds,
+          says: formats.list([for (final (words, n, _) in kinds) '$words ${formats.count(n)}']),
+        ),
+        FractionallySizedBox(
+          widthFactor: isGripped ? 0.46 : 1,
+          alignment: AlignmentDirectional.centerStart,
+          child: Wrap(
+            spacing: Space.four,
+            runSpacing: Space.one,
+            children: [
+              if (countOf(counts['read']) case final read when read > 0)
+                Text('${_t('rows')} ${formats.count(read)}', style: context.type.bodySmall),
+              for (final (words, n, hue) in kinds)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: Space.one,
+                  children: [
+                    HueMark(hue),
+                    Flexible(
+                      child: Text('$words ${formats.count(n)}', style: context.type.bodySmall),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ],
+    ];
+  }
+
+  /// What is wrong with it, line by line, and the records it would become.
+  List<Widget> _rows(String holds, Json looked, _Asked asked) {
+    final read = rowsOf(looked['rows']);
+    final wrong = _wrongIn(looked);
+
+    return [
       if (wrong.isNotEmpty)
         FileRows(
           key: ObjectKey((looked, 'wrong')),

@@ -6,22 +6,21 @@
 /// said in place of a count, and what stands alone on the other side is not said to agree.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/cross_border_repository.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/cross_border.dart';
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show FirstFew, StateChip;
 import 'dated_records.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
@@ -76,7 +75,6 @@ class RelatedPartyScreen extends StatelessWidget {
   List<Widget> _regions(BuildContext context, Json compared) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final acts = PartyActs(context, auth, entity);
     final mayPair = auth.may('legal.manage_obligations');
     final meta = mapOf(compared['meta']);
@@ -115,6 +113,7 @@ class RelatedPartyScreen extends StatelessWidget {
     final unread = open && sum('to_look_at') + agreeing == 0
         ? gaps.where((gap) => gap['is_silent'] == true).firstOrNull
         : null;
+    bool isMissing(Json gap) => !open || flows.any((flow) => flow['${gap['side']}'] == null);
     final bookless = withoutBooks(meta);
     final lead = switch ((open, unread)) {
       (true, final gap?) => Metric.from({
@@ -130,92 +129,111 @@ class RelatedPartyScreen extends StatelessWidget {
     Widget pairOf(Json row) =>
         _Pair(row, open: open, among: entries, acts: acts, party: id, mayPair: mayPair);
 
-    return [
-      RecordHead(
-        title: partyName(strings, party),
-        lines: [period.label(strings)],
-        quiet: party?['name'] == null,
-      ),
-      LeadFigure(
-        label: said(open ? 'lead' : 'leadClosed'),
-        metric: lead,
-        kind: MetricKind.count,
-        scope: [
-          for (final line in [
-            if (open && agreeing > 0) strings.plural('legal.crossBorder.ledger.agree', agreeing),
-            if (open && other['purpose'] != null)
-              strings('legal.crossBorder.ledger.linkedFor', {'purpose': named(other['purpose'])}),
-            for (final gap in gaps)
-              if (gap != unread) inLanguage(strings, gap['text'], gap['text_ar']) ?? '',
-            inLanguage(strings, meta['note'], meta['note_ar']) ?? '',
-          ])
-            if (line.isNotEmpty) ProseText(line, style: small),
-        ],
-      ),
-      if (flows.isEmpty && lead.isAvailable)
-        Card(child: NothingYet(said(open ? 'nobody' : 'nobodyHere'))),
-      if (flows.isNotEmpty)
-        Panel(
-          title: said(open ? 'sideBySide' : 'oneSide'),
-          rows: [
-            for (final flow in flows)
-              _Totals(
-                flow,
-                open: open,
-                amounts: meta['amounts_withheld'] != true,
-                several: (side) => _booksOf(flows, side) > 1,
-              ),
-          ],
-          foot: switch ([
-            for (final flow in flows)
-              if ((flow['total'] as num) > rowsOf(flow['rows']).length)
-                strings('legal.crossBorder.ledger.shown', {
-                  'kind': strings('legal.crossBorder.ledger.flow.${flow['flow']}'),
-                  'n': formats.count(rowsOf(flow['rows']).length),
-                  'total': formats.count(flow['total'] as num),
-                }),
-            if (bookless == null) ?ofItsBooks(strings, meta),
-            if (meta['amounts_withheld'] == true) strings('legal.shared.amountsWithheld'),
-          ]) {
-            [] => null,
-            final notes => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 6,
-              children: [for (final note in notes) ProseText(note, style: small)],
-            ),
-          },
-        ),
-      if (wrong.isNotEmpty)
-        FirstFew(
-          count: wrong.length,
-          most: 8,
-          builder: (context, shown, more) => Panel(
-            title: said('toLookAt'),
-            rows: [for (final row in wrong.take(shown)) pairOf(row)],
-            foot: more.firstOrNull,
+    Widget list(List<Json> rows) => ShortList(first: 4, [for (final row in rows) pairOf(row)]);
+
+    Widget compare([Cuts? grip]) => _Compared(
+      party: party,
+      period: period.label(strings),
+      figure: lead,
+      label: said(open ? 'lead' : 'leadClosed'),
+      kinds: [
+        if (open && lead.isAvailable) ...[
+          (said('differ'), sum('to_look_at'), (hues) => hues.coral),
+          (said('same'), agreeing, (hues) => hues.teal),
+          (
+            said('alone'),
+            math.max(0, sum('total') - sum('to_look_at') - agreeing),
+            (hues) => hues.mute,
           ),
-        ),
-      if (right.isNotEmpty || alone.isNotEmpty)
-        FoldedParts([
-          for (final (words, rows) in [(open ? 'matched' : 'is', right), ('notCompared', alone)])
-            if (rows.isNotEmpty)
-              (
-                title: strings.plural('legal.crossBorder.ledger.$words', rows.length),
-                said: null,
-                children: [
-                  FirstFew(
-                    count: rows.length,
-                    most: 12,
-                    builder: (context, shown, more) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [for (final row in rows.take(shown)) pairOf(row), ...more],
-                    ),
-                  ),
-                ],
-              ),
-        ]),
-      if (party != null) ...[_facts(context, party, acts), _declaration(context, party, acts)],
+        ],
+      ],
+      lines: [
+        if (open && agreeing > 0) strings.plural('legal.crossBorder.ledger.agree', agreeing),
+        if (open && other['purpose'] != null)
+          strings('legal.crossBorder.ledger.linkedFor', {'purpose': named(other['purpose'])}),
+        // Why nothing stands against it is part of the answer.
+        for (final gap in gaps)
+          if (gap != unread && isMissing(gap)) ?inLanguage(strings, gap['text'], gap['text_ar']),
+      ],
+      grip: grip,
+    );
+    Widget ledgers([Cuts? grip]) => _Ledgers(
+      flows,
+      open: open,
+      amounts: meta['amounts_withheld'] != true,
+      nobody: lead.isAvailable ? said(open ? 'nobody' : 'nobodyHere') : null,
+      grip: grip,
+    );
+    final restsOn = [
+      for (final line in [
+        for (final gap in gaps)
+          if (gap != unread && !isMissing(gap)) inLanguage(strings, gap['text'], gap['text_ar']),
+        for (final flow in flows)
+          if ((flow['total'] as num) > rowsOf(flow['rows']).length)
+            strings('legal.crossBorder.ledger.shown', {
+              'kind': strings('legal.crossBorder.ledger.flow.${flow['flow']}'),
+              'n': formats.count(rowsOf(flow['rows']).length),
+              'total': formats.count(flow['total'] as num),
+            }),
+        if (bookless == null && flows.isNotEmpty) ofItsBooks(strings, meta),
+        inLanguage(strings, meta['note'], meta['note_ar']),
+      ])
+        if (line != null && line.isNotEmpty) line,
     ];
+    final hasLedgers = flows.isNotEmpty || lead.isAvailable;
+
+    return [
+      if (!hasLedgers)
+        compare()
+      else if (Gripping.isFor(context))
+        Gripping(above: compare, below: ledgers)
+      else ...[
+        compare(),
+        ledgers(),
+      ],
+      if (restsOn.isNotEmpty)
+        StateLine([Caution(title: said('restsOn'), points: restsOn, news: News.calm)]),
+      if (wrong.isNotEmpty) RowPanel(title: said('toLookAt'), children: [list(wrong)]),
+      if (right.isNotEmpty || alone.isNotEmpty)
+        RowPanel(
+          children: [
+            for (final (words, rows) in [(open ? 'matched' : 'is', right), ('notCompared', alone)])
+              if (rows.isNotEmpty)
+                FoldRow(
+                  name: strings.plural('legal.crossBorder.ledger.$words', rows.length),
+                  within: (_) => list(rows),
+                ),
+          ],
+        ),
+      if (party != null) ...[_declaration(context, party, acts), _facts(context, party, acts)],
+    ];
+  }
+
+  /// What is on record of the party, each with how far it can be relied on and what can be done to it.
+  Widget _stated(
+    BuildContext context,
+    Json record, {
+    required String says,
+    String? note,
+    List<RecordAct> acts = const [],
+  }) {
+    final strings = Strings.of(context);
+    final (:quiet, :news) = reliedOn(strings, record);
+    final line = together(strings, [
+      ?quiet,
+      if (periodOf(context, record) case final period when period.isNotEmpty)
+        quiet == null ? period : amidLine(period),
+    ]);
+
+    return EntryRow(
+      name: says,
+      about: [
+        line,
+        if (note != null && note.isNotEmpty) note,
+      ].where((one) => one.isNotEmpty).join('\n'),
+      state: news,
+      beneath: acts.isEmpty ? null : ActRow(acts),
+    );
   }
 
   Widget _facts(BuildContext context, Json party, PartyActs acts) {
@@ -223,59 +241,144 @@ class RelatedPartyScreen extends StatelessWidget {
     final mayWrite = auth.may('legal.manage_entities');
     final facts = rowsOf(party['facts']);
 
-    return Panel(
+    return RowPanel(
       title: strings('legal.crossBorder.party.facts'),
-      note: facts.isEmpty ? null : strings('legal.crossBorder.party.factsNote'),
-      rows: [
-        if (facts.isEmpty) NothingYet(strings('legal.crossBorder.party.noFacts')),
+      about: facts.isEmpty ? null : strings('legal.crossBorder.party.factsNote'),
+      foot: mayWrite ? ActRow([acts.learn(id)]) : null,
+      children: [
+        if (facts.isEmpty)
+          ProseText(strings('legal.crossBorder.party.noFacts'), style: context.type.bodyMedium),
         for (final fact in facts)
-          PanelRow(
-            children: [
-              DatedRecord(
-                fact,
-                says: partyFactText(strings, fact),
-                note: fact['withheld'] == true
-                    ? strings('legal.shared.withheld')
-                    : named(fact['source_note']),
-                acts: [
-                  if (mayWrite) ...[
-                    if (fact['is_confirmed'] != true) acts.confirmFact(id, fact),
-                    if (fact['effective_to'] == null) acts.endFact(id, fact),
-                  ],
-                ],
-              ),
+          _stated(
+            context,
+            fact,
+            says: partyFactText(strings, fact),
+            note: fact['withheld'] == true
+                ? strings('legal.shared.withheld')
+                : fact['source_note'] == null
+                ? null
+                : named(fact['source_note']),
+            acts: [
+              if (mayWrite) ...[
+                if (fact['is_confirmed'] != true) acts.confirmFact(id, fact),
+                if (fact['effective_to'] == null) acts.endFact(id, fact),
+              ],
             ],
           ),
       ],
-      foot: mayWrite ? ActRow([acts.learn(id)]) : null,
     );
   }
 
+  /// Why it is a related party. On the signal while nobody checked it and this reader may.
   Widget _declaration(BuildContext context, Json party, PartyActs acts) {
     final strings = Strings.of(context);
+    final mayWrite = auth.may('legal.manage_entities');
+    final waits = mayWrite && party['is_confirmed'] != true;
+    final note = party['basis_note'] ?? party['source_note'];
 
-    return Panel(
+    return Tile(
+      rank: waits ? Rank.signal : Rank.usual,
       title: strings('legal.crossBorder.party.declaration'),
-      rows: [
-        PanelRow(
-          children: [
-            DatedRecord(
-              party,
-              says: strings('legal.crossBorder.party.basis.${party['basis']}'),
-              note: named(party['basis_note'] ?? party['source_note']),
-              acts: [
-                if (auth.may('legal.manage_entities')) ...[
-                  if (party['is_confirmed'] != true) acts.confirm(party),
-                  acts.declare(party),
-                  if (party['effective_to'] == null) acts.end(party),
-                ],
-              ],
-            ),
+      child: Builder(
+        builder: (context) => _stated(
+          context,
+          party,
+          says: strings('legal.crossBorder.party.basis.${party['basis']}'),
+          note: note == null ? null : named(note),
+          acts: [
+            if (mayWrite) ...[
+              if (waits) acts.confirm(party).leading,
+              acts.declare(party),
+              if (party['effective_to'] == null) acts.end(party),
+            ],
           ],
         ),
-      ],
+      ),
     );
   }
+}
+
+/// The party, how many entries of the two ledgers do not agree, and a dot for each entry by how it stands.
+class _Compared extends StatelessWidget {
+  const _Compared({
+    required this.party,
+    required this.period,
+    required this.figure,
+    required this.label,
+    required this.kinds,
+    required this.lines,
+    this.grip,
+  });
+
+  final Json? party;
+  final String period;
+  final Metric figure;
+  final String label;
+  final List<(String, int, HueStep Function(Spectrum))> kinds;
+  final List<String> lines;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final formats = formatsOf(context);
+        final quiet = context.type.bodySmall?.copyWith(color: context.shades.text3);
+        final there = [
+          for (final kind in kinds)
+            if (kind.$2 > 0) kind,
+        ];
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Headline(partyName(strings, party), about: period),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(label, style: context.type.bodyMedium?.copyWith(color: context.shades.text2)),
+                if (figure.isAvailable)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Digits(figure.decimal, style: FigureSize.hero.style(context)),
+                  )
+                else
+                  Text(
+                    figure.refusalText(
+                          strings.isArabic,
+                          strings.or,
+                          strings('metric.unavailable'),
+                        ) ??
+                        strings('metric.unavailable'),
+                    style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.four),
+                  ),
+              ],
+            ),
+            if (there.length > 1)
+              CountDots(
+                there,
+                says: formats.list([
+                  for (final (name, n, _) in there) '$name: ${formats.count(n)}',
+                ]),
+              ),
+            if (there.length > 1)
+              DrawingKey([for (final (name, _, hue) in there) (name, hue(context.hues).hue)]),
+            FractionallySizedBox(
+              widthFactor: grip == null ? 1 : 0.46,
+              alignment: AlignmentDirectional.centerStart,
+              child: lines.isEmpty
+                  ? const SizedBox(height: Space.five)
+                  : ProseText(lines.join('\n'), style: quiet),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }
 
 /// How many sets of books one side is kept in. Each has to be named where there is more than one.
@@ -284,82 +387,124 @@ int _booksOf(List<Json> flows, String side) => {
     for (final one in rowsOf(flow[side])) mapOf(one['odoo_connection'])['id'],
 }.length;
 
-/// One kind of movement: what each side holds of it, and the difference between them.
-class _Totals extends StatelessWidget {
-  const _Totals(this.flow, {required this.open, required this.amounts, required this.several});
+/// What each side holds of every kind of movement, the two over each other on one scale, and the difference between them.
+class _Ledgers extends StatelessWidget {
+  const _Ledgers(
+    this.flows, {
+    required this.open,
+    required this.amounts,
+    required this.nobody,
+    this.grip,
+  });
 
-  final Json flow;
+  final List<Json> flows;
   final bool open;
 
   /// Whether this reader may see what the entries came to. Without that there is no difference to
   /// state either, and the page has said so once.
   final bool amounts;
-  final bool Function(String side) several;
+
+  /// Said where neither side names the other.
+  final String? nobody;
+  final Cuts? grip;
+
+  static double _long(Json one) =>
+      double.tryParse('${figureOf(one['recorded'])?.decimal}')?.abs() ?? 0;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
-
-    List<Widget> side(String which) {
-      final who = strings('legal.crossBorder.ledger.$which');
-      final totals = rowsOf(flow[which]);
-
-      return [
-        if (totals.isEmpty)
-          FigureRow(
-            start: Text(who, style: small),
-            // A side that names nobody is not a side with nothing.
-            end: Text(
-              flow[which] == null
-                  ? strings('legal.crossBorder.supply.notSaid')
-                  : strings('legal.crossBorder.ledger.nothing'),
-              style: small,
-            ),
-          ),
-        for (final one in totals)
-          FigureRow(
-            start: ProseText(
-              several(which) ? '$who (${named(mapOf(one['odoo_connection'])['name'])})' : who,
-              style: small,
-            ),
-            end: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                if (figureOf(one['recorded']) case final recorded?) MetricText(recorded),
-                Text(
-                  strings.plural('legal.crossBorder.ledger.is', (one['count'] as num).toInt()),
-                  style: small,
-                ),
-              ],
-            ),
-          ),
-      ];
+    String said(String key) => strings('legal.crossBorder.ledger.$key');
+    // Two amounts are held against each other only in one currency.
+    final most = <String, double>{};
+    for (final flow in flows) {
+      for (final one in [...rowsOf(flow['ours']), ...rowsOf(flow['theirs'])]) {
+        most['${one['currency']}'] = math.max(most['${one['currency']}'] ?? 0, _long(one));
+      }
     }
 
-    return PanelRow(
-      children: [
-        Text(
-          strings('legal.crossBorder.ledger.flow.${flow['flow']}'),
-          style: theme.textTheme.bodyLarge,
+    return Tile(
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.five,
+          children: [
+            BesideGrip(grip, child: Headline(said(open ? 'sideBySide' : 'oneSide'))),
+            if (!amounts)
+              ProseText(
+                strings('legal.shared.amountsWithheld'),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+              ),
+            if (flows.isEmpty && nobody != null) ProseText(nobody!, style: context.type.bodyMedium),
+            for (final flow in flows)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  Text(said('flow.${flow['flow']}'), style: context.type.titleSmall),
+                  ..._side(context, flow, 'ours', most, (hues) => hues.teal),
+                  if (open) ..._side(context, flow, 'theirs', most, (hues) => hues.sky),
+                  for (final one in amounts ? rowsOf(flow['differences']) : const <Json>[])
+                    NameAndFigure(
+                      least: 0,
+                      way: Directionality.of(context),
+                      children: [
+                        Text(said('difference'), style: context.type.bodyMedium),
+                        Figure(Metric.from(mapOf(one['difference']))),
+                      ],
+                    ),
+                ],
+              ),
+          ],
         ),
-        ...side('ours'),
-        if (open) ...side('theirs'),
-        for (final one in amounts ? rowsOf(flow['differences']) : const <Json>[])
-          FigureRow(
-            start: Text(
-              strings('legal.crossBorder.ledger.difference'),
-              style: small?.copyWith(fontWeight: FontWeight.w500),
-            ),
-            end: MetricText(
-              Metric.from(mapOf(one['difference'])),
-              style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-            ),
-          ),
+      ),
+    );
+  }
+
+  List<Widget> _side(
+    BuildContext context,
+    Json flow,
+    String which,
+    Map<String, double> most,
+    HueStep Function(Spectrum) hue,
+  ) {
+    final strings = Strings.of(context);
+    final who = strings('legal.crossBorder.ledger.$which');
+    final several = _booksOf(flows, which) > 1;
+    Widget line(String name, String says) => NameAndFigure(
+      least: 0,
+      way: Directionality.of(context),
+      children: [
+        Text(name, style: context.type.bodySmall),
+        Text(says, style: context.type.bodySmall?.copyWith(color: context.shades.text3)),
       ],
     );
+
+    return [
+      // A side that names nobody is not a side with nothing.
+      if (rowsOf(flow[which]).isEmpty)
+        line(
+          who,
+          flow[which] == null
+              ? strings('legal.crossBorder.supply.notSaid')
+              : strings('legal.crossBorder.ledger.nothing'),
+        ),
+      for (final one in rowsOf(flow[which]))
+        if ((
+              several ? '$who (${named(mapOf(one['odoo_connection'])['name'])})' : who,
+              strings.plural('legal.crossBorder.ledger.is', (one['count'] as num).toInt()),
+            )
+            case (final name, final count))
+          switch (figureOf(one['recorded'])) {
+            null => line(name, count),
+            final recorded => Bars(
+              [Bar(name, recorded.decimal, about: count, news: hue(context.hues).hue)],
+              most: most['${one['currency']}'],
+              measure: Measure(currency: recorded.currency, decimals: recorded.decimals),
+            ),
+          },
+    ];
   }
 }
 
@@ -387,8 +532,6 @@ class _Pair extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
     final (here, there) = row['ours'] == null ? ('theirs', 'ours') : ('ours', 'theirs');
     final ends = row[there] != null
         ? const <Json>[]
@@ -397,74 +540,61 @@ class _Pair extends StatelessWidget {
               if (one['flow'] == row['flow'] && one[here] == null && one[there] != null) one,
           ];
 
-    return PanelRow(
-      children: [
-        Text(
-          strings('legal.crossBorder.ledger.flow.${row['flow']}'),
-          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-        ),
-        for (final side in ['ours', if (open) 'theirs']) ..._side(context, side),
-        for (final why in listOf(row['why']))
-          ProseText(
-            strings('legal.crossBorder.ledger.why.$why'),
-            style: theme.textTheme.bodyMedium,
-          ),
-        if (row['basis'] != null)
-          Text(strings('legal.crossBorder.ledger.basis.${row['basis']}'), style: small),
-        if (mayPair)
-          ActRow([
-            if (ends.isNotEmpty) acts.pair(party, row, ends),
-            if (row['link_id'] != null) acts.unpair(party, row),
-          ]),
-      ],
-    );
-  }
-
-  /// Whose it is and what it came to on one line, so that the two amounts stand one over the other,
-  /// and under it which entry it is.
-  List<Widget> _side(BuildContext context, String side) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final entry = mapOrNull(row[side]);
-    final which = entry == null
+    final entry = mapOf(row[here]);
+    final opposite = mapOrNull(row[there]);
+    String side(String which) => strings('legal.crossBorder.ledger.$which');
+    Widget? draft(Json? of) => of == null || of['state'] == 'posted'
         ? null
-        : ProseText(
-            together(strings, [
-              isolated('${entry['name']}'),
-              formatsOf(context).date('${entry['on']}'),
-            ]),
-            style: theme.textTheme.bodyMedium,
-          );
-    final amount = switch (figureOf(entry?['amount'])) {
-      final amount? => MetricText(amount),
-      null => const SizedBox.shrink(),
-    };
+        : NewsMark(side('state.${of['state']}'), news: News.watch);
 
-    return [
-      if (open)
-        FigureRow(
-          start: Text(strings('legal.crossBorder.ledger.$side'), style: theme.textTheme.bodySmall),
-          end: entry == null
-              ? Text(
-                  // Without a reason against it the other side was never looked in.
-                  strings(
-                    listOf(row['why']).isEmpty
-                        ? 'legal.crossBorder.supply.notSaid'
-                        : 'legal.crossBorder.ledger.notThere',
-                  ),
-                  style: theme.textTheme.bodyMedium,
-                )
-              : amount,
-        ),
-      if (which != null) open ? which : FigureRow(start: which, end: amount),
-      if (entry != null && entry['state'] != 'posted')
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: StateChip(
-            strings('legal.crossBorder.ledger.state.${entry['state']}'),
-            Signal.warning,
-          ),
-        ),
-    ];
+    return EntryRow(
+      name: isolated('${entry['name']}'),
+      figure: switch (figureOf(entry['amount'])) {
+        final amount? => Figure(amount),
+        null => null,
+      },
+      about: together(strings, [
+        side('flow.${row['flow']}'),
+        if (here == 'theirs') amidLine(side('theirs')),
+        formatsOf(context).date('${entry['on']}'),
+      ]),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          ?draft(entry),
+          if (open)
+            NameAndFigure(
+              least: 0,
+              way: Directionality.of(context),
+              children: [
+                ProseText(
+                  opposite == null
+                      // Without a reason against it the other side was never looked in.
+                      ? '${side(there)}: ${amidLine(strings(listOf(row['why']).isEmpty ? 'legal.crossBorder.supply.notSaid' : 'legal.crossBorder.ledger.notThere'))}'
+                      : '${side(there)}: ${together(strings, [isolated('${opposite['name']}'), formatsOf(context).date('${opposite['on']}')])}',
+                  style: context.type.bodySmall,
+                ),
+                switch (figureOf(opposite?['amount'])) {
+                  final amount? => Figure(amount, size: FigureSize.dense),
+                  null => const SizedBox.shrink(),
+                },
+              ],
+            ),
+          ?draft(opposite),
+          for (final why in listOf(row['why'])) NewsMark(side('why.$why'), news: News.critical),
+          if (row['basis'] != null)
+            Text(
+              side('basis.${row['basis']}'),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+            ),
+          if (mayPair && (ends.isNotEmpty || row['link_id'] != null))
+            ActRow([
+              if (ends.isNotEmpty) acts.pair(party, row, ends),
+              if (row['link_id'] != null) acts.unpair(party, row),
+            ]),
+        ],
+      ),
+    );
   }
 }

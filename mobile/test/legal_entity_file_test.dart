@@ -677,8 +677,13 @@ void main() {
     expect(page.says('Each piece then waits for somebody to accept it'), isTrue);
     // What proves it stands under the name of the duty, with the day and the reference. The row opens there.
     page.inOrder(['The records in it', 'Renew an invented permit', 'Filing receipt']);
-    await page.tap('Filing receipt, due on 1 Mar 2027, EXAMPLE-R-1');
-    page.inOrder(['The records in it', 'due on 1 Mar 2027', 'Met', '20 Nov 2026']);
+    await page.tap('Renew an invented permit');
+    page.inOrder([
+      'The records in it',
+      'Filing receipt, due on 1 Mar 2027, EXAMPLE-R-1',
+      'Met',
+      '20 Nov 2026',
+    ]);
 
     await page.send('Take the file in');
     expect(page.sent(_evidence), {'file': 'records.csv', 'file_sha256': _digest});
