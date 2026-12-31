@@ -58,7 +58,7 @@ class AttachmentBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: 40,
+            height: 48,
             child: Row(
               children: [
                 Expanded(

@@ -445,6 +445,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light(),
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
           localizationsDelegates: const [
             Strings.delegate,
             ...GlobalMaterialLocalizations.delegates,
@@ -465,6 +467,9 @@ void main() {
           ),
         ),
       );
+
+      // The words come a moment after the frame that asks for them.
+      await tester.pumpAndSettle();
 
       expect(find.textContaining('A question can be about'), findsOneWidget);
       // Only the one it carries can be pressed: put back, there is room for another.

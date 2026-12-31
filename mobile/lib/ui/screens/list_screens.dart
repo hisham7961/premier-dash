@@ -1362,6 +1362,7 @@ class _OwedLead extends StatelessWidget {
       beside: beside,
       load: () => auth.analytics.finance(filters.query),
       refused: (context) => lead(const {}),
+      missedSays: strings('state.error'),
       failed: (context, missed) => lead(const {}, missed: missed),
       builder: (context, found) => lead(
         mapOf(mapOf(mapOf(found?['data'] ?? found)['working_capital'])['receivables_ageing']),
