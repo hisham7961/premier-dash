@@ -117,7 +117,7 @@ const arrange = () => run(async () => {
 /* The number of the version, as large as the block has room. */
 .stands__number { margin-block: auto calc(-1 * var(--space-4)); padding-block-start: var(--space-3); font-size: calc(var(--type-7) * 1.9); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
 .stands__nobody { display: grid; justify-items: start; gap: var(--space-4); margin-block-start: auto; font-size: var(--type-4); line-height: var(--leading-head); }
-.stands__bring { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-5); border-radius: var(--corner-pill); font-size: var(--type-1); text-decoration: none; color: var(--bone); background: var(--hq-on-day); }
+.stands__bring { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-5); border-radius: var(--corner-pill); font-size: var(--type-1); text-decoration: none; color: var(--hq-day-a); background: var(--hq-on-day); }
 .nosets { margin: 0; padding: var(--space-2) var(--space-5) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .stands__draft { display: grid; gap: var(--space-3); }
 .stands__draft--open { padding: var(--space-5); border-radius: var(--corner-tile); font-size: var(--type-2); line-height: var(--leading-read); font-weight: var(--weight-name); background: var(--hq-need); color: var(--hq-on-need); }

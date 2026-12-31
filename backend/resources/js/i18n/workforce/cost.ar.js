@@ -34,7 +34,7 @@ export default {
         title: 'الحدود السارية', none: 'لا يوجد حد سارٍ.',
         left: 'بقي {amount} حتى {day}.', eachRun: 'هذا أقصى ما يأخذه كل تشغيل.', near: 'استُخدم أكثر من أربعة أخماسه.',
         overBy: 'يُفتح من جديد في {day}.', leftOver: 'بقي {amount}.', usedUp: 'لم يبق منه شيء.', notShown: 'لها حدود خاصة بها، تظهر لمن يحق له قراءة تلك المهمة.',
-        today: 'اليوم', opensAgain: 'تُفتح من جديد في {day}', overWord: 'نفد', leftWord: 'بقي {amount}', ofAll: 'من {limit}', hatched: 'المخطَّط تقديري', nearest: 'الأقرب إلى نفاده', leftUntil: 'باقية حتى {day}', change: 'النظر في الميزانية',
+        today: 'اليوم', opensAgain: 'تُفتح من جديد في {day}', overWord: 'نفد', leftWord: 'بقي {amount}', ofAll: 'من {limit}', hatched: 'المخطَّط تقديري', nearest: 'الأقرب إلى نفاده', whatIsLeft: 'ما بقي', untouched: 'لم يُستخدم منه شيء بعد.', leftUntil: 'باقية حتى {day}', change: 'النظر في الميزانية',
         others: 'قد يكون للموظف الذكي أو للمهمة حدود خاصة أيضاً، وتظهر في صفحتها.',
     },
     windows: { month: 'في الشهر', day: 'في اليوم', run: 'للتشغيل الواحد' },
