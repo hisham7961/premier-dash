@@ -18,6 +18,10 @@ String? codedOf(Strings strings, Object? coded) => sentenceOf(strings, mapOf(cod
 String? dayOf(BuildContext context, Object? day) =>
     day is String ? formatsOf(context).date(day) : null;
 
+/// The same in a row of a list: without the year that everybody knows.
+String? dayInRow(BuildContext context, Object? day) =>
+    day is String ? formatsOf(context).dayInList(day) : null;
+
 String countOf(BuildContext context, Object? count) => switch (shareOf(count)) {
   final value? => formatsOf(context).count(value),
   null => Strings.of(context)('strategy.parts.notKnown'),
