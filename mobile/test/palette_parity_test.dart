@@ -13,6 +13,7 @@ import 'dart:math' show pow;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show News;
 
 /// The source of both surfaces, from the repository this package sits in.
 File get source {
@@ -86,6 +87,10 @@ void main() {
           ('brand', by.brand, 'bone'),
           ('chartTooltipBackground', by.chartTooltipBackground, 'bone'),
           ('chartTooltipText', by.chartTooltipText, 'on-bone'),
+          // The marks of the kit take theirs by the news they tell.
+          ('the mark of good news', News.good.of(of), 'good'),
+          ('the mark of a warning', News.watch.of(of), 'watch'),
+          ('the mark of a failure', News.critical.of(of), 'critical'),
         ]) {
           expect(color, drawn(of)[token], reason: '$name: $meaning is $token');
         }
