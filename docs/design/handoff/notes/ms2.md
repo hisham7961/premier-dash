@@ -48,6 +48,10 @@
 
 `/strategy/markets/3` is Oman (most is known), `/1` has one number, `/4` is only suggested, `/22` was set aside. Years are seen with `SHOT_GIVE=markets/3/series=tools/screens/fixtures/strategy/markets-one-series.json` (whole path).
 
+**Next:** PresenceScreen, then SiteScreen (`presence/site_screens.dart`; nothing of them is changed yet). RUN 53056694017 holds the nine pages of the markets and the partners; nobody has read its words.
+
+**Thought for the presence, not built:** the site home answers "does a stranger find us, and what is wrong there": our sites and channels with whether each can be seen lead, the gravest open findings by severity wait beside them; score, posts to look at and advice to decide are three rows that lead on. A site: how often it answered over its days leads (`availability.days` came folded as a list), what is wrong on it waits, then speed, its pages, and those of competitors; `?tab=answers|pages|beside` has to go on working. `FindingList` is used by both and is ours.
+
 **For the reasons of MarketScreen** (no walk was read yet): "Number to show" gave way to pressing a number; "There is no number to show yet" is not said where no years came; "Write something down" stands on the piece of the next step, or under the numbers while a market waits for its answer; the facts of an offer and "Look into the warehouse" open under its row; "Why it is on the list" and the facts of the market are in "About this market"; "Markets within it" is a fold; what is open for several offers stands once under them.
 
 **How to look:** `xserve.sh ms2 PORT`, `phone.sh ms2 PORT`. The first day: `XDB=pd_second` with `SHOT_TOKENS=/tmp/premier-v4/tmp/design/tokens-first.json` at the start of `phone.sh` (in `pd_first` the page does not open). Words: `lib/l10n/strategy/markets.dart` is kept by hand; the keys of the web are taken from `resources/js/i18n/strategy/markets.{en,ar}.js`, those of the phone alone begin with `phone.`.
