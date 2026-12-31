@@ -25,6 +25,10 @@ String gravity(BuildContext context, String severity) =>
 String? moment(BuildContext context, Object? at) =>
     at is String ? formatsOf(context).dateTime(at) : null;
 
+/// The same in a row of a list, without the year everybody knows.
+String? momentInRow(BuildContext context, Object? at) =>
+    at is String ? formatsOf(context).momentInList(at) : null;
+
 String? dayOf(BuildContext context, Object? on) =>
     on is String ? formatsOf(context).date(on) : null;
 

@@ -164,24 +164,18 @@ class SupplyActs {
     return true;
   }
 
-  /// [about] names in the window the supply it is of.
-  RecordAct confirm(Json record, {bool proposed = false, String? about}) => RecordActs(strings)
-      .confirm(
-        (body) => _read(api.confirmRecord(idOf(record['id']), body)),
-        proposed: proposed,
-        about: about,
-      );
+  RecordAct confirm(Json record, {bool proposed = false}) => RecordActs(strings)
+      .confirm((body) => _read(api.confirmRecord(idOf(record['id']), body)), proposed: proposed);
 
-  RecordAct refuse(Json record, {String? about}) =>
-      RecordActs(strings)
-          .refuse(record, (body) => _read(api.endRecord(idOf(record['id']), body)), about: about);
+  RecordAct refuse(Json record) =>
+      RecordActs(strings).refuse(record, (body) => _read(api.endRecord(idOf(record['id']), body)));
 
   /// [product] is `{product_id, name, classification}`.
   RecordAct classify(Json product) => RecordAct.asking(
     strings('legal.crossBorder.supply.classify'),
     () => AskSheet(
       title: strings('legal.crossBorder.kinds.classifyTitle'),
-      about: named(product['name']),
+      body: named(product['name']),
       action: strings('app.save'),
       held: {
         'effective_from': today,
@@ -205,8 +199,7 @@ class SupplyActs {
     ),
   );
 
-  RecordAct confirmKind(Json classification, {String? about}) => RecordActs(strings).confirm(
-    (body) => _read(api.confirmClassification(idOf(classification['id']), body)),
-    about: about,
-  );
+  RecordAct confirmKind(Json classification) =>
+      RecordActs(strings)
+          .confirm((body) => _read(api.confirmClassification(idOf(classification['id']), body)));
 }

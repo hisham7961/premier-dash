@@ -78,7 +78,6 @@ class ProductReportScreen extends StatelessWidget {
 
         return AskSheet(
           title: said('correct'),
-          about: strings('legal.products.reports.one', {'reference': named(report['reference'])}),
           body: said('correctIntro'),
           action: strings('app.save'),
           held: {

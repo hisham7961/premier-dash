@@ -8,7 +8,6 @@ import '../../theme/app_theme.dart';
 import '../widgets/office_time.dart' show OfficeTime;
 import '../widgets/primitives.dart' show ProseText;
 import 'act.dart';
-import 'mark.dart' show bead;
 import 'rows.dart';
 import 'signs.dart';
 import 'tile.dart';
@@ -155,12 +154,7 @@ class ChoiceRow extends StatelessWidget {
     this.isOfSeveral = false,
     required this.isChosen,
     required this.onTap,
-    this.isRinged = false,
   });
-
-  /// It carries an empty ring while it is not the one: on a page or in a form nothing else says that it can be chosen,
-  /// where a sheet of choices says it by itself.
-  final bool isRinged;
 
   final String name;
   final String? about;
@@ -224,19 +218,7 @@ class ChoiceRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (isChosen && !isOfSeveral)
-                    Icon(Signs.check, size: 20, color: shades.onBone)
-                  else if (isRinged && !isChosen)
-                    Container(
-                      width: 20,
-                      height: 20,
-                      decoration: bead(
-                        context,
-                        null,
-                        edge: onTap == null ? shades.edge : null,
-                        width: 1.5,
-                      ),
-                    ),
+                  if (isChosen && !isOfSeveral) Icon(Signs.check, size: 20, color: shades.onBone),
                 ],
               ),
             ),
@@ -269,7 +251,6 @@ class Choices<T> extends StatelessWidget {
             name,
             about: about,
             isChosen: value == chosen,
-            isRinged: true,
             onTap: onChoose == null
                 ? null
                 : () {

@@ -286,7 +286,8 @@ class _RivalScreenState extends State<RivalScreen> {
         NoteBox(lines: [t('noFit')])
       else ...[
         ScoreCard(
-          title: t('fit'),
+          // The line it opened from has the same name.
+          title: '',
           score: {...fit, 'blockers': const <Object?>[]},
           partName: (key) =>
               codedOf(
@@ -508,7 +509,8 @@ class _Who extends StatelessWidget {
     );
 
     return SectionCard(
-      title: t('who'),
+      // The line it opened from has the same name.
+      title: '',
       child: PartsBelow(spacing: 0, [
         FactRow(t('kind'), value: codedOf(strings, kind)),
         if (isSaid)
@@ -707,7 +709,8 @@ class _Pages extends StatelessWidget {
     }
 
     return RowsCard(
-      title: t('title'),
+      // The line it opened from has the same name.
+      title: '',
       note: t('note'),
       empty: t('none'),
       most: 8,

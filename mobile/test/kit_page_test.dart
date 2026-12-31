@@ -269,6 +269,34 @@ void main() {
     });
   }
 
+  testWidgets('a list beside the lead is not begun again when a piece comes before it', (
+    tester,
+  ) async {
+    final comes = ValueNotifier(false);
+    addTearDown(comes.dispose);
+    var begun = 0;
+    await _show(
+      tester,
+      size: const Size(1024, 768),
+      Scaffold(
+        body: SingleChildScrollView(
+          child: ValueListenableBuilder(
+            valueListenable: comes,
+            builder: (context, isThere, _) => Sides.led([
+              const SizedBox(height: 80),
+              if (isThere) const SizedBox(height: 40, key: Key('picks')),
+              _Begun(key: const Key('list'), onBegin: () => begun++),
+            ]),
+          ),
+        ),
+      ),
+    );
+    comes.value = true;
+    await tester.pump();
+    expect(find.byKey(const Key('picks')), findsOneWidget);
+    expect(begun, 1);
+  });
+
   testWidgets('a register builds the rows that are in sight', (tester) async {
     await _show(tester, wholePages['register']!(false));
     expect(find.text('INV/2026/1200'), findsOneWidget);
@@ -314,4 +342,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('964,402'), findsOneWidget);
   });
+}
+
+/// Says when it begins, as a list does that asks for its rows then.
+class _Begun extends StatefulWidget {
+  const _Begun({super.key, required this.onBegin});
+
+  final VoidCallback onBegin;
+
+  @override
+  State<_Begun> createState() => _BegunState();
+}
+
+class _BegunState extends State<_Begun> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onBegin();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(height: 40);
 }
