@@ -18,19 +18,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 243 | 129 | 0 |
+| Phone sheets | 0 | 242 | 129 | 0 |
 | Phone pickers | 0 | 8 | 5 | 0 |
-| Parts | 1719 | 973 | 1834 | 5 |
+| Parts | 1719 | 974 | 1835 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3495 | 1794 | 3641 | 41 |
+| All | 3495 | 1794 | 3642 | 41 |
 
 7 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 37 | 18 | 18 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 49 | 172 | 183 |
+| Dashboard and analysis (`dashboard`) | 36 | 49 | 173 | 184 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
@@ -40,7 +40,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 9 | 2 | 17 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 23 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
-| Legal and compliance (`legal`) | 579 | 293 | 776 | 813 |
+| Legal and compliance (`legal`) | 579 | 292 | 776 | 813 |
 | Strategy (`strategy`) | 77 | 135 | 191 | 325 |
 | AI workforce and virtual office (`workforce`) | 72 | 110 | 169 | 267 |
 | Enterprise center (V7) (`enterprise`) | 226 | 72 | 184 | 249 |
@@ -809,7 +809,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `file:LegalCorrespondence.evidence` | file | `/api/v1/legal/entities/{entity}/correspondence/{correspondence}/evidence/{document}/download` |  |
 | rs··j | `file:LegalDocument.download` | file | `/api/v1/legal/entities/{entity}/documents/{document}/download` |  |
 | rs··j | `file:LegalTransferPricing.export` | file | `/api/v1/legal/entities/{entity}/transfer-pricing/{workpaper}/export` |  |
-| rs··· | `file:FilingDocument.download` | file | `/api/v1/legal/filings/documents/{document}/download` |  |
+| rs··j | `file:FilingDocument.download` | file | `/api/v1/legal/filings/documents/{document}/download` |  |
 | rs··j | `file:PackVersion.file` | file | `/api/v1/legal/packs/{pack}/versions/{version}/file` |  |
 | rs··j | `file:AdviserPortal.download` | file | `/api/v1/legal/portal/entities/{entity}/documents/{document}/download` |  |
 | rs··j | `file:AdviserAssigned.report` | file | `/api/v1/legal/portal/entities/{entity}/reports/{report}/file` |  |
@@ -897,7 +897,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `file:Paper.export` | file | `/api/v1/strategy/companies/{entity}/opportunities/papers/{paper}/versions/{version}/export` |  |
 | rs··j | `file:Channel.exports` | file | `/api/v1/strategy/companies/{entity}/presence/channels/{place}/exports` |  |
 | rs··j | `file:Channel.bring` | file | `/api/v1/strategy/companies/{entity}/presence/channels/{place}/exports` |  |
-| rs··· | `file:Portfolio.export` | file | `/api/v1/strategy/group/export` |  |
+| rs··j | `file:Portfolio.export` | file | `/api/v1/strategy/group/export` |  |
 
 ## AI workforce and virtual office (72 lines, 0 surfaces within them)
 
@@ -923,7 +923,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···· | `web:workforce.costs.lines` | T3 Register | `/workforce/costs/lines` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.costs.load` | T3 Register | `/workforce/costs/load` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.quality.reviews` | T3 Register | `/workforce/quality/reviews` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:workforce.quality.rules` | T3 Register | `/workforce/quality/rules` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.quality.rules` | T3 Register | `/workforce/quality/rules` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.performance.advice` | T3 Register | `/workforce/performance/advice` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.employee.look` | T3 Register | `/workforce/employees/:deployment/look` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.employee` | T5 Record | `/workforce/employees/:deployment` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -940,7 +940,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.projects.item` | T5 Record | `/workforce/projects/:project` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.approvals.one` | T5 Record | `/workforce/approvals/:approval` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.performance.item` | T5 Record | `/workforce/performance/:deployment` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:workforce.settings` | T9 Settings | `/workforce/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.settings` | T9 Settings | `/workforce/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.office` | T14 Virtual office | `/workforce/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.organisation` | T13 Structure | `/workforce/organisation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.employees` | T3 Register | `/workforce/employees` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -970,8 +970,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.approvals` | T4 Work queue | `/workforce/approvals` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.governance` | T3 Register | `/workforce/governance` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | r···j | `web:workforce.emergency` | T4 Work queue | `/workforce/emergency` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:workforce.trail` | T12 Calendar and timeline | `/workforce/trail` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:workforce.quality` | T2 Analysis | `/workforce/quality` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.trail` | T12 Calendar and timeline | `/workforce/trail` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:workforce.quality` | T2 Analysis | `/workforce/quality` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.performance` | T2 Analysis | `/workforce/performance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.models` | T3 Register | `/workforce/models` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r··kj | `web:workforce` | T14 Virtual office | `/workforce`, not reached: it led to workforce.office | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1195,8 +1195,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:ViewFilters` | filter | components/enterprise/ViewFilters.vue, on 9 pages |  |
 | rs··j | `steps:WhatItAsks` | steps | components/enterprise/connect/WhatItAsks.vue, on 2 pages |  |
 | rs··· | `steps:PromiseDrawing` | steps | components/enterprise/terms/PromiseDrawing.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `file:Diagnosis.file` | file | `/api/v1/enterprise/companies/{entity}/accounts/{account}/diagnosis/file` |  |
 | rs··j | `file:File.template` | file | `/api/v1/enterprise/companies/{entity}/files/kinds/{kind}/template` |  |
 | rs··j | `file:View.file` | file | `/api/v1/enterprise/views/{view}/file` |  |
@@ -1275,7 +1275,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:settings.enableTwoFactor`, `dialog:settings.regenerate`*, `dialog:settings.secondFactor.offTitle`*, `dialog:auth.changePassword`*, `dialog:settings.federated.removeOf`*, `dialog:settings.revokeOf`, `dialog:settings.revokeAll` | dialog | in it | |
 | | `part:access/AuthenticatorSetup`*, `part:access/QrPicture`*, `part:access/RecoveryCodes`*, `part:access/SecondFactor`, `part:access/SignedInDevices`, `part:access/TwoGates`*, `part:access/WordsAndTheme` | part | in it | |
 | rs··j | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
-| rs··· | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
+| rs··j | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
 ## Between the centers (458 lines, 0 surfaces within them)
 
@@ -1332,7 +1332,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ·s·k· | `tabs:MessagesPage.box@MessagesPage` | tabs | pages/workforce/talk/MessagesPage.vue, on 4 pages |  |
 | ·s·k· | `tabs:MessagesPage.box@MessagesPage~2` | tabs | pages/workforce/talk/MessagesPage.vue, on 4 pages |  |
 | rs·kj | `tabs:WorkPage.shown` | tabs | pages/workforce/work/WorkPage.vue, on 3 pages |  |
-| rs··· | `dialog:app.leaving.title` | dialog | components/LeaveSheet.vue, not reached: it is no part of a page |  |
+| rs··j | `dialog:app.leaving.title` | dialog | components/LeaveSheet.vue, not reached: it is no part of a page |  |
 | rs··j | `dialog:reauth.title` | dialog | components/ReauthDialog.vue |  |
 | rs··j | `dialog:CenterNavSheet` | dialog | components/center/CenterNavSheet.vue |  |
 | rs·kj | `dialog:CenterSwitch` | dialog | components/center/CenterSwitch.vue, on 3 pages |  |
@@ -1596,11 +1596,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·k· | `dialog:workforce.memory.common.formTitle` | dialog | pages/workforce/memory/PublicKnowledgePage.vue, on 3 pages |  |
 | rs·k· | `dialog:PublicKnowledgePage.act` | question | pages/workforce/memory/PublicKnowledgePage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:workforce.quality.review.asideTitle` | dialog | pages/workforce/quality/ReviewPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| rs·k· | `dialog:workforce.quality.rules.changeTitle` | dialog | pages/workforce/quality/RulesPage.vue, on 3 pages |  |
-| rs·k· | `dialog:SettingsPage.turnCenter` | dialog | pages/workforce/shell/SettingsPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| rs·k· | `dialog:SettingsPage.turn` | dialog | pages/workforce/shell/SettingsPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| rs·k· | `dialog:workforce.shell.settings.openFor` | question | pages/workforce/shell/SettingsPage.vue, on 3 pages |  |
-| rs·k· | `dialog:workforce.shell.settings.openGroup` | dialog | pages/workforce/shell/SettingsPage.vue, on 3 pages |  |
+| rs·kj | `dialog:workforce.quality.rules.changeTitle` | dialog | pages/workforce/quality/RulesPage.vue, on 3 pages |  |
+| rs·kj | `dialog:SettingsPage.turnCenter` | dialog | pages/workforce/shell/SettingsPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| rs·kj | `dialog:SettingsPage.turn` | dialog | pages/workforce/shell/SettingsPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| rs·kj | `dialog:workforce.shell.settings.openFor` | question | pages/workforce/shell/SettingsPage.vue, on 3 pages |  |
+| rs·kj | `dialog:workforce.shell.settings.openGroup` | dialog | pages/workforce/shell/SettingsPage.vue, on 3 pages |  |
 | rs··j | `dialog:workforce.studio.change.title@StudioPage` | dialog | pages/workforce/studio/StudioPage.vue, on 3 pages |  |
 | rs··j | `dialog:workforce.studio.change.title@StudioPage~2` | question | pages/workforce/studio/StudioPage.vue, on 3 pages |  |
 | rs··j | `dialog:workforce.studio.templates.rename` | dialog | pages/workforce/studio/TemplatePage.vue, on 3 pages |  |
@@ -1716,7 +1716,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·kj | `form:AskPage` | form | pages/workforce/chief/AskPage.vue, on 3 pages |  |
 | rs·kj | `filter:ProjectsPage` | filter | pages/workforce/chief/ProjectsPage.vue, on 3 pages |  |
 | rs·kj | `filter:ApprovalsPage` | filter | pages/workforce/gov/ApprovalsPage.vue, on 3 pages |  |
-| rs·k· | `filter:TrailPage` | filter | pages/workforce/gov/TrailPage.vue, on 3 pages |  |
+| rs·kj | `filter:TrailPage` | filter | pages/workforce/gov/TrailPage.vue, on 3 pages |  |
 | rs·kj | `panel:OfficePage` | panel | pages/workforce/office/OfficePage.vue, on 3 pages |  |
 | rs·k· | `filter:SchedulesPage` | filter | pages/workforce/ops/SchedulesPage.vue, on 3 pages |  |
 | rs·kj | `filter:EmployeesPage` | filter | pages/workforce/people/EmployeesPage.vue, on 3 pages |  |
