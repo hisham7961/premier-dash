@@ -203,6 +203,7 @@ class _Area extends StatelessWidget {
         if (!tool)
           // Its dates are drawn in the piece that says whether it applies, so both come together.
           AsyncSection<Json>(
+            called: Strings.of(context)('legal.compliance.appliesHere'),
             load: () => desk.repository.due(area: key, view: view),
             rows: 6,
             panel: true,
@@ -393,6 +394,7 @@ class _Asked extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
+    called: Strings.of(context)('legal.compliance.asked'),
     load: () => desk.repository.requirements(area: '${area['key']}', withEnded: true, view: view),
     builder: (context, answer) {
       final strings = Strings.of(context);

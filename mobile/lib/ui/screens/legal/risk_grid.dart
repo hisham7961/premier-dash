@@ -1,5 +1,5 @@
-/// Open risks counted by how bad and how likely: a grid to read at a glance, and the same figures as
-/// a list beneath it.
+/// Open risks counted by how bad and how likely: a grid to read at a glance on the black piece, what its marks mean, and
+/// the same figures as a list for whoever cannot read the grid or whose letters are too large for it.
 ///
 /// The count is printed in every cell, and the shade only repeats it. A cell nothing was recorded in
 /// stays blank, because a nought there would say that somebody looked and found nothing.
@@ -12,11 +12,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/mark.dart' show bead;
-import '../../widgets/primitives.dart';
+import '../../kit/kit.dart';
 import 'act_sheet.dart';
-import 'paper_pieces.dart';
+import 'area_pieces.dart';
+import 'law_pieces.dart' show IfAny;
+import '../../widgets/primitives.dart';
 
 class RiskGrid extends StatelessWidget {
   const RiskGrid(this.grid, {super.key, required this.onOpen});
@@ -33,36 +33,64 @@ class RiskGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    final list = _CellList(grid, onOpen: onOpen);
-    final note = inLanguage(strings, grid['note'], grid['note_ar']);
-    final large = MediaQuery.textScalerOf(context).scale(10) > 10 * _widest;
-    const inside = EdgeInsets.fromLTRB(16, 14, 16, 14);
 
-    return Panel(
-      title: strings('legal.risk.heat'),
-      rows: [
-        if (rowsOf(grid['cells']).isEmpty)
-          Padding(
-            padding: inside,
-            child: Text(strings('legal.risk.noneRecorded'), style: small),
-          )
-        else if (large)
-          Padding(padding: inside, child: list)
-        else ...[
-          Padding(
-            padding: inside,
-            child: _Cells(grid, onOpen: onOpen),
+    if (rowsOf(grid['cells']).isEmpty) return SmallWords([strings('legal.risk.noneRecorded')]);
+    if (MediaQuery.textScalerOf(context).scale(10) > 10 * _widest) {
+      return RiskCells(grid, onOpen: onOpen, first: 3);
+    }
+
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: strings('legal.risk.heat'),
+      child: _Cells(grid, onOpen: onOpen),
+    );
+  }
+}
+
+/// What a mark of the grid stands for, and how many there are. What can be asked for on its own is pressed here.
+class GridKey extends StatelessWidget {
+  const GridKey(this.words, this.count, {super.key, this.isLate = false, this.onTap});
+
+  final String words;
+  final String count;
+  final bool isLate;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: Space.two,
+      children: [
+        SizedBox.square(
+          dimension: 14,
+          child: DecoratedBox(
+            decoration: bead(
+              context,
+              null,
+              corner: Corner.mark,
+              edge: isLate ? context.hues.coral.hue : context.shades.text3,
+              width: isLate ? 2 : 1,
+            ),
           ),
-          FoldedPart(
-            title: strings('legal.risk.asTable'),
-            children: [
-              list,
-              if (note != null) ...[const SizedBox(height: 8), ProseText(note, style: small)],
-            ],
-          ),
-        ],
+        ),
+        Flexible(child: Text(words, style: context.type.bodySmall)),
+        Text(count, style: context.type.titleSmall),
+        if (onTap != null) Icon(Signs.onward, size: 16, color: context.shades.text2),
       ],
+    );
+    if (onTap == null) {
+      return ConstrainedBox(constraints: const BoxConstraints(minHeight: 32), child: line);
+    }
+
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Corner.inner),
+        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: line),
+      ),
     );
   }
 }
@@ -81,8 +109,7 @@ class _Cells extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
+    final quiet = context.type.bodySmall;
     final cells = {
       for (final cell in rowsOf(grid['cells'])) ('${cell['severity']}', '${cell['axis']}'): cell,
     };
@@ -114,20 +141,20 @@ class _Cells extends StatelessWidget {
           strings('legal.risk.likelihood.$likelihood'),
           proposed > 0 ? strings.plural('legal.risk.heatProposed', proposed) : '$count',
           ?remark,
-        ].join(', '),
+        ].join(strings.isArabic ? '، ' : ', '),
         excludeSemantics: true,
         child: _Square(
           shade: proposed > 0 ? 0 : (count / most * 3).ceil().clamp(1, 3),
           count: formatsOf(context).count(proposed > 0 ? proposed : count),
-          remark: remark,
+          isLate: late > 0,
           onTap: () => onOpen(mapOf(cell['filter'])),
         ),
       );
     }
 
-    final table = Table(
+    return Table(
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      columnWidths: const {0: FixedColumnWidth(62)},
+      columnWidths: const {0: IntrinsicColumnWidth()},
       children: [
         TableRow(
           children: [
@@ -136,11 +163,11 @@ class _Cells extends StatelessWidget {
               TableCell(
                 verticalAlignment: TableCellVerticalAlignment.bottom,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(1, 0, 1, 6),
+                  padding: const EdgeInsets.only(bottom: Space.one),
                   child: Text(
                     strings('legal.risk.likelihood.$likelihood'),
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.labelSmall?.copyWith(color: colors.muted, height: 1.25),
+                    style: quiet,
                   ),
                 ),
               ),
@@ -149,107 +176,62 @@ class _Cells extends StatelessWidget {
         for (final severity in down)
           TableRow(
             children: [
-              Text(
-                strings('legal.risk.severity.$severity'),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.text,
-                  fontWeight: FontWeight.w500,
-                ),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: Space.two),
+                child: Text(strings('legal.risk.severity.$severity'), style: quiet),
               ),
               for (final likelihood in across) square(severity, likelihood),
             ],
           ),
       ],
     );
-    if (!cells.values.any(_onlyProposed)) return table;
-
-    // The word for it is wider than a cell, so the outline is explained beneath.
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
-      children: [
-        table,
-        Row(
-          spacing: 8,
-          children: [
-            SizedBox.square(
-              dimension: 16,
-              child: DecoratedBox(
-                decoration: bead(context, null, corner: Corner.mark, edge: colors.muted),
-              ),
-            ),
-            Expanded(
-              child: Text(strings('legal.risk.proposals'), style: theme.textTheme.bodySmall),
-            ),
-          ],
-        ),
-      ],
-    );
   }
 }
 
+/// One to three from few to many, nought for a cell that holds only proposals, and null for one nothing was recorded in.
 class _Square extends StatelessWidget {
-  const _Square({required this.shade, this.count, this.remark, this.onTap});
+  const _Square({required this.shade, this.count, this.isLate = false, this.onTap});
 
-  /// One to three from few to many, nought for a cell that holds only proposals, and null for one
-  /// nothing was recorded in.
   final int? shade;
   final String? count;
-  final String? remark;
+
+  /// One of them is past the day the law gives.
+  final bool isLate;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final (ground, ink) = switch (shade) {
-      1 => (colors.heat[0], colors.text),
-      2 => (colors.heat[1], colors.text),
-      // The page's own ground as the ink: white on the deep step by day, dark on the pale one by night.
-      3 => (colors.heat[3], theme.colorScheme.surfaceContainer),
-      0 => (Colors.transparent, colors.muted),
-      _ => (colors.subtle.withValues(alpha: 0.08), colors.text),
+    final sky = context.hues.sky;
+    final ground = Ground.raised(context);
+    final (color, ink) = switch (shade) {
+      1 => (Color.lerp(ground, sky.hue, 0.24)!, context.shades.text),
+      2 => (Color.lerp(ground, sky.hue, 0.5)!, context.shades.text),
+      3 => (sky.hue, sky.on),
+      0 => (Colors.transparent, context.shades.text2),
+      _ => (Ground.raised(context).withValues(alpha: 0.6), context.shades.text),
     };
 
     return Padding(
-      padding: const EdgeInsets.all(1.5),
+      padding: const EdgeInsets.all(2),
       child: Material(
-        color: ground,
+        color: color,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Corner.mark),
-          side: shade == 0 ? BorderSide(color: colors.muted) : BorderSide.none,
+          borderRadius: BorderRadius.circular(Corner.inner),
+          side: isLate
+              ? BorderSide(color: context.hues.coral.hue, width: 2)
+              : shade == 0
+              ? BorderSide(color: context.shades.text3)
+              : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 50),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (count case final figure?)
-                    Text(
-                      figure,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: ink,
-                        fontWeight: FontWeight.w500,
-                        height: 1.2,
-                      ),
-                    ),
-                  if (remark case final words?)
-                    Text(
-                      words,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: ink,
-                        fontWeight: FontWeight.w500,
-                        height: 1.2,
-                      ),
-                    ),
-                ],
-              ),
+          child: SizedBox(
+            height: 44,
+            child: Center(
+              child: count == null
+                  ? null
+                  : Text(count!, style: context.type.titleMedium?.copyWith(color: ink)),
             ),
           ),
         ),
@@ -259,8 +241,11 @@ class _Square extends StatelessWidget {
 }
 
 /// Every cell that counted something, on a line of its own.
-class _CellList extends StatelessWidget {
-  const _CellList(this.grid, {required this.onOpen});
+class RiskCells extends StatelessWidget {
+  const RiskCells(this.grid, {super.key, required this.onOpen, this.first});
+
+  /// How many stand before somebody asks for the rest, where it stands before something else.
+  final int? first;
 
   final Json grid;
   final ValueChanged<Json> onOpen;
@@ -280,8 +265,6 @@ class _CellList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final formats = formatsOf(context);
     final order = [for (final one in listOf(grid['severities'])) '$one'];
     final cells = rowsOf(grid['cells'])
       ..sort(
@@ -291,39 +274,19 @@ class _CellList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (index, cell) in cells.indexed) ...[
-          if (index > 0) const Divider(),
-          Semantics(
-            button: true,
-            child: InkWell(
+        ShortList(first: first ?? cells.length, [
+          for (final cell in cells)
+            EntryRow(
+              name: [
+                strings('legal.risk.severity.${cell['severity']}'),
+                strings('legal.risk.likelihood.${cell['axis']}'),
+              ].join(' / '),
+              about: together(strings, _parts(strings, cell)).ifAny,
+              figureText: formatsOf(context).count(_number(cell, 'count')),
               onTap: () => onOpen(mapOf(cell['filter'])),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 2,
-                  children: [
-                    FigureRow(
-                      start: Text(
-                        [
-                          strings('legal.risk.severity.${cell['severity']}'),
-                          strings('legal.risk.likelihood.${cell['axis']}'),
-                        ].join(' / '),
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                      end: Text(
-                        formats.count(_number(cell, 'count')),
-                        style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-                      ),
-                    ),
-                    if (_parts(strings, cell) case final parts when parts.isNotEmpty)
-                      Text(together(strings, parts), style: theme.textTheme.bodySmall),
-                  ],
-                ),
-              ),
             ),
-          ),
-        ],
+        ]),
+        if (first == null) SmallWords([inLanguage(strings, grid['note'], grid['note_ar'])]),
       ],
     );
   }

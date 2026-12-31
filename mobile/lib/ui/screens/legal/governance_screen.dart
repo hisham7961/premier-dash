@@ -54,16 +54,19 @@ class GovernanceScreen extends StatelessWidget {
         CompanyLine(desk.company),
         AsyncSection<List<Json>>(
           rows: 4,
+          called: Strings.of(context)('legal.governance.register'),
           load: desk.record.decisions,
           builder: (context, acts) => _Decisions(forms, acts, onWritten: written),
         ),
         AsyncSection<Json>(
           rows: 2,
+          called: Strings.of(context)('legal.governance.standing'),
           load: desk.record.standing,
           builder: (context, standing) => _Standing(standing, isPlanned: desk.isPlanned),
         ),
         AsyncSection<Json>(
           rows: 2,
+          called: Strings.of(context)('legal.owners.title'),
           load: desk.record.ownership,
           builder: (context, register) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -76,6 +79,7 @@ class GovernanceScreen extends StatelessWidget {
         ),
         SignersPanel(forms, onWritten: written),
         AsyncSection<(List<Json>, Json)>(
+          called: Strings.of(context)('legal.governance.licences'),
           rows: 2,
           load: () async {
             final (facts, kinds) = (desk.record.facts(), desk.record.kinds());

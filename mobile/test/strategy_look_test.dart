@@ -491,6 +491,23 @@ void main() {
       expect(screen.lines, contains('All (4)'));
     });
 
+    testWidgets('the best that waits is answered where it stands, and only by who may', (
+      tester,
+    ) async {
+      var screen = await _open(
+        tester,
+        'finds',
+        answers: {'POST $_at/finds/1/confirm': centerAnswer('finds-one')},
+      );
+      expect(screen.lines, contains('Waits for your answer'));
+      await screen.tap('Confirm');
+      expect(screen.sent, ['POST $_at/finds/1/confirm']);
+
+      screen = await _open(tester, 'finds', permissions: const ['strategy.view']);
+      expect(screen.lines, isNot(contains('Confirm')));
+      expect(screen.lines, isNot(contains('Refuse')));
+    });
+
     testWidgets('a strength is asked for with the rest as it was chosen', (tester) async {
       final screen = await _open(tester, 'finds', at: const {'decision': 'suggested'});
       expect(screen.lastQuery('$_at/finds'), {'decision': 'suggested', 'page': '1'});

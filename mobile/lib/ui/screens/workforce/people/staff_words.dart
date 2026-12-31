@@ -43,7 +43,9 @@ String staffOf(Strings strings, Json department) {
         strings.plural('workforce.phone.people.organisation.$kind', many),
   ];
 
-  return said.isEmpty ? peopleSay(strings, 'organisation.nobody') : together(strings, said);
+  return said.isEmpty
+      ? peopleSay(strings, 'organisation.nobody')
+      : together(strings, [said.first, for (final more in said.skip(1)) amidLine(more)]);
 }
 
 /// Why an employee is where it is, in the reader's language.
@@ -68,7 +70,17 @@ typedef UsualEmployee = ({Object? state, Object? level});
 
 /// One employee of a list: who, what it does here and is at now, and what differs from the others.
 class EmployeeRow extends StatelessWidget {
-  const EmployeeRow(this.employee, {super.key, this.onTap, this.usual, this.doing});
+  const EmployeeRow(
+    this.employee, {
+    super.key,
+    this.onTap,
+    this.usual,
+    this.doing,
+    this.isOfDepartment = false,
+  });
+
+  /// The page is that of their department, which no row says again.
+  final bool isOfDepartment;
 
   final Json employee;
   final VoidCallback? onTap;
@@ -103,7 +115,7 @@ class EmployeeRow extends StatelessWidget {
       lines: [
         together(strings, [
           // A person and an AI employee are told apart by a word wherever they stand.
-          ?who?.about(strings),
+          ?who?.about(strings, withDepartment: !isOfDepartment),
           if (kind != 'dedicated') kindTold(strings, employee),
         ]),
         if (doing case final work?) '${peopleSay(strings, 'employees.now')}: ${isolated(work)}',
@@ -195,7 +207,10 @@ String partTold(Strings strings, Object? part) =>
     : '';
 
 class ColleagueRow extends StatelessWidget {
-  const ColleagueRow(this.colleague, {super.key, this.onTap});
+  const ColleagueRow(this.colleague, {super.key, this.onTap, this.isOfDepartment = false});
+
+  /// The page is that of their department, which no row says again.
+  final bool isOfDepartment;
 
   final Json colleague;
   final VoidCallback? onTap;
@@ -213,7 +228,7 @@ class ColleagueRow extends StatelessWidget {
       lines: [
         together(strings, [
           // A person and an AI employee are told apart by a word wherever they stand.
-          ?who?.about(strings),
+          ?who?.about(strings, withDepartment: !isOfDepartment),
           partTold(strings, colleague['part']),
         ]),
       ],
