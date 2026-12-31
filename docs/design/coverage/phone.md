@@ -908,13 +908,13 @@ Counts of everything are in `web.md`.
 | | `phonepart:RightOfAccount`*, `phonepart:StorageOfAccount`*, `phonepart:WordsNobodyKnows`* | part | in it | |
 | r···· | `phone:CatalogueScreen` | screen | screens/enterprise/connect/catalogue_screen.dart | empty |
 | | `phonepart:SocketRow`*, `phonepart:SocketKey`* | part | in it | |
-| r···· | `phone:ConnectScreen` | screen | screens/enterprise/connect/connect_screen.dart, not reached: no address and no press led to it | empty |
+| r···j | `phone:ConnectScreen` | screen | screens/enterprise/connect/connect_screen.dart, not reached: no address and no press led to it | empty |
 | r···· | `phone:HoldersScreen` | screen | screens/enterprise/connect/holders_screen.dart | empty |
 | | `phonesheet:enterprise.center.holders.shownN` | sheet | in it | |
 | | `phonepart:RightMark`* | part | in it | |
 | r···· | `phone:HostsScreen` | screen | screens/enterprise/connect/hosts_screen.dart | empty, refused, waiting |
 | r···· | `phone:KeepingScreen` | screen | screens/enterprise/connect/keeping_screen.dart | empty, sending, refused |
-| r···· | `phone:ProviderScreen` | screen | screens/enterprise/connect/provider_screen.dart | empty, waiting |
+| r···j | `phone:ProviderScreen` | screen | screens/enterprise/connect/provider_screen.dart | empty, waiting |
 | | `phonepart:HowFarBack`* | part | in it | |
 | r···· | `phone:SeenPage` | screen | screens/enterprise/connect/seen_page.dart, not reached: no address and no press led to it | empty, refused |
 | r···· | `phone:enterprise/connect/SourceScreen` | screen | screens/enterprise/connect/source_screen.dart, not reached: no address and no press led to it | empty, refused |
