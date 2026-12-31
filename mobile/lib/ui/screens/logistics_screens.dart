@@ -610,6 +610,7 @@ class _StockScreenState extends State<StockScreen> {
           onTap: () => openSheet<void>(
             context,
             title: strings('stock.allWarehouses'),
+            fits: _warehouses.length < 8,
             builder: (sheet) => Choices<int>(
               choices: [
                 (0, strings('stock.allWarehouses'), null),

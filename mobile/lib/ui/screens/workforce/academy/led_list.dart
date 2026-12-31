@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart' hide Choice;
+import '../../../widgets/choice_menu.dart';
 import '../../../widgets/states.dart';
 import '../../legal/searched_list.dart' show PagedRows;
 import 'academy_words.dart';
@@ -38,11 +39,12 @@ class LedList extends StatefulWidget {
   final Future<Json> Function(Map<String, String> narrowed, int page) ask;
 
   /// The whole list, given the rows that are here, the choices of the academy, what the server said beside them, and
-  /// the line that belongs over the rows after what leads.
+  /// the line that belongs over the rows after what leads. The line is told how many stand over it already, so that it
+  /// says how many more there are and never a count its own rows do not reach.
   final Widget Function(
     BuildContext context,
     List<Json> rows,
-    ({Json choices, Json meta, Widget line}) about,
+    ({Json choices, Json meta, Widget Function(int above) line}) about,
   )
   draw;
 
@@ -107,39 +109,36 @@ class _LedListState extends State<LedList> {
     _asked = Object();
   });
 
-  Future<void> _choose(({String key, String name, String choices, String? start}) pick, Json here) {
+  Future<void> _choose(
+    ({String key, String name, String choices, String? start}) pick,
+    Json here,
+  ) async {
     final strings = Strings.of(context);
-
-    return openSheet<void>(
+    final chosen = await showChoiceSheet<String>(
       context,
       title: pick.name,
-      builder: (sheet) => Choices<String>(
-        choices: [
-          ('', strings('legal.view.everything'), null),
-          ...choicesOf(strings, here[pick.choices]),
-        ],
-        chosen: _narrowed[pick.key] ?? '',
-        onChoose: (value) {
-          Navigator.of(sheet).pop();
-          _set(pick.key, value.isEmpty ? null : value);
-        },
-      ),
+      value: _narrowed[pick.key] ?? '',
+      choices: [
+        ('', strings('legal.view.everything'), null),
+        ...choicesOf(strings, here[pick.choices]),
+      ],
     );
+    if (chosen != null && mounted) _set(pick.key, chosen.isEmpty ? null : chosen);
   }
 
-  Widget _line(Json choices, Json answer, int shown) {
+  Widget _line(Json choices, Json answer, int shown, {int above = 0}) {
     final strings = Strings.of(context);
     final meta = mapOf(answer['meta']);
-    final total = countIn(meta['total']);
+    final total = countIn(meta['total']) - above;
     String? chosen(String key, String of) => wordOf(
       strings,
       rowsOf(choices[of]).where((one) => one['key'] == _narrowed[key]).firstOrNull,
     );
 
     return RegisterLine(
-      shown: shown,
+      shown: shown - above,
       total: total,
-      counts: total == 0 ? null : strings.plural('list.count', total),
+      counts: total <= 0 ? null : strings.plural(above == 0 ? 'list.count' : 'search.more', total),
       picks: [
         for (final pick in _picks)
           ScopePick(
@@ -195,7 +194,7 @@ class _LedListState extends State<LedList> {
         together: (rows) => widget.draw(context, rows, (
           choices: choices,
           meta: meta,
-          line: _line(choices, answer, rows.length),
+          line: (above) => _line(choices, answer, rows.length, above: above),
         )),
       );
     },
