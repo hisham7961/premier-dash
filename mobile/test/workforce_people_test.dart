@@ -826,8 +826,19 @@ void main() {
     });
 
     testWidgets('who left stand behind one press, and are asked for only then', (tester) async {
-      final screen = await open(tester, 'people');
-      expect(screen.asked.where((one) => '$one'.contains('former')), isEmpty);
+      final screen = await open(
+        tester,
+        'people',
+        answers: {
+          '$_office/people': (Asked one) async => {
+            'data': {
+              'may': <String>[],
+              'people': [if (one.query['former'] == null) colleagueRow()],
+            },
+          },
+        },
+      );
+      expect(screen.asked.where((one) => one.query['former'] != null), isEmpty);
       await screen.tap('Former');
       expect(screen.says('Nobody has left this office.'), isTrue);
     });
