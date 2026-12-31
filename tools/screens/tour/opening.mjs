@@ -370,6 +370,14 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
 
                 return /<([^>]+)>.*intercepts pointer events/.exec(failed ?? '')?.[1] ?? null;
             };
+            /** Closes, by its own button, what stands beside the page and keeps no place there. False where nothing does. */
+            const shutBeside = () => page.evaluate(() => {
+                const beside = [...document.querySelectorAll('aside')].filter((el) => el.checkVisibility() && getComputedStyle(el).position === 'fixed');
+                const shut = beside.flatMap((el) => [...el.querySelectorAll('button[aria-label]')]).find((el) => /^(Close|إغلاق)$/.test(el.getAttribute('aria-label')));
+                shut?.click();
+
+                return Boolean(shut);
+            }).catch(() => false);
 
             for (let count = 0; count < MOST_PRESSES; count++) {
                 const next = await mark();
@@ -384,6 +392,8 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
                 let before = await stand(page);
                 let askedBefore = asked.size;
                 let over = await click();
+                // What an earlier press opened beside the page lies over it until it is closed: whoever wants what is beneath closes it.
+                if (over && before.dialogs === 0 && await shutBeside() && await mark(next)) [before, askedBefore, over] = [await stand(page), asked.size, await click()];
                 if (over && before.dialogs === 0) {
                     // What an earlier press opened may lie over the page. Whoever comes to it anew has nothing in the way.
                     await beginAnew();

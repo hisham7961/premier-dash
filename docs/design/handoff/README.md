@@ -4,7 +4,7 @@
 
 Read `../OWNER_DIRECTIVE.md` (the owner's words, the last ones at its end), then `../SYSTEM.md` (binding) and `../COVERAGE.md` (when a surface is done, and how it is proven). What is done is counted by nobody by hand: `node docs/design/coverage.mjs` writes the register from the source and from `../coverage/done`.
 
-## Where it stands (30 December 2026, 23:30 UTC)
+## Where it stands (31 December 2026, 00:10 UTC)
 
 The whole pipeline ran green over `cb296e5b` (run 52623336772, all fifteen jobs) and, as a milestone, over `ef80424a` (run
 52657638921: two small things it named are put right and proven since). Nothing is in `main` and nothing is deployed.
@@ -34,13 +34,13 @@ a page") and `BRIEF.md`:
 | Piece | Pages | Stands |
 |---|---|---|
 | foundation (frame, drawings, registers, forms, office, phone kit) | | finished; what the judges name for all pages is mended in it as it comes |
-| `dc0` `de0` `df0` `dg0` `dl0` `dl1` `dl2` `dl3` `dl4` `dn1` `dn2` `ds0` `ds1` `dt0` `dw0` `dw1` `ma0` | the first round | finished, judged by others, closed; what is left of each stands in `LEFT.md` |
-| `ds2` markets, partners, the group | 29 | judged three times and mended; at its last judge |
+| `dc0` `de0` `df0` `dg0` `dl0` `dl1` `dl2` `dl3` `dl4` `dn1` `dn2` `ds0` `ds1` `ds2` `dt0` `dw0` `dw1` `ma0` | the first round | finished, judged by others, closed; what is left of each stands in `LEFT.md` |
 | `dp0` what all pages share, papers and letters | | judged and mended; being closed |
-| `ml2` rules, sources and what would happen if, `mw1` the academy and the studio, `ms0` the front rooms of the strategy, all in the app | 29 25 28 | built; `mw1` has passed its judges and goes to its last mend, `ml2` and `ms0` are being judged |
+| `ml2` rules, sources and what would happen if, `mw1` the academy and the studio, `ms0` the front rooms of the strategy, all in the app | 29 25 28 | built; `mw1` is at its last judge, ten screens of `ms0` and twenty of `ml2` have passed theirs, nine of `ml2` go back to be thought anew |
 | `dw2` costs, quality and memory of the workforce, `dn3` what people write about the connected companies, `ml3` borders and industries in the app | 26 29 30 | being built |
 | `mb0` `mc0` `ml0` `ml1` `ml4` `ms1` `ms2` `mw0` `mw2` `mn0` `mn1` | | not begun; `pieces/KEY.md`; `set/waves.py` holds how each is cut |
-| `rh0` `rl0` `rs0` `rw0` `rn0` `rp0` what is left of each centre once its pieces are closed | | not begun; `LEFT.md` holds the list of each, `pieces/_rest.md` how it is worked; `rh0` and `rl0` can begin |
+| `rl0` what is left of the law | | being built |
+| `rh0` `rs0` `rw0` `rn0` `rp0` what is left of each other centre once its pieces are closed | | not begun; `LEFT.md` holds the list of each, `pieces/_rest.md` how it is worked; `rs0` can begin, `rh0` once `dp0` is closed |
 
 `notes/KEY.md` is what each of them wrote down as they worked: what stands, what is left, what was settled, and how they look
 at a page quickly. Whoever takes a piece up reads it first, and keeps it current. `node set/mine.mjs KEY` (from the root of a
