@@ -108,12 +108,14 @@ void main() {
       '900.000',
       'Guarantee',
       'Invented rent',
-      'Invented letter 7',
       'No last day',
       'Every movement is explained.',
     ]) {
       expect(screen.says(words), isTrue, reason: words);
     }
+    // The paper it rests on is known under its row.
+    await screen.tap('Guarantee');
+    expect(screen.says('Invented letter 7'), isTrue);
   });
 
   testWidgets('an account of which nothing was told shows no nought', (tester) async {
@@ -137,6 +139,7 @@ void main() {
         'POST $_at/restrictions/8/end': {'data': _mark},
       },
     );
+    await screen.tap('Guarantee');
     await screen.tap('End it');
     await screen.enter('Why', 'The bank gave it back');
     await screen.send('End it');
