@@ -276,6 +276,19 @@ void main() {
       expect(asked.last.queryParameters['range'], 'last_90_days');
     });
 
+    testWidgets('the orders of the period are narrowed to those that have not come', (tester) async {
+      await open(tester, PurchaseOrdersScreen(auth: auth, filters: filters));
+      await tester.tap(find.widgetWithText(FilterChip, 'Ordered, not yet received'));
+      await tester.pumpAndSettle();
+
+      final asked = client.matching('/purchase-orders').where(
+        (one) => one.queryParameters.containsKey('range'),
+      );
+      expect(asked, hasLength(2));
+      expect(asked.last.queryParameters['receipt_status'], 'pending');
+      expect(asked.last.queryParameters['page'], '1');
+    });
+
     testWidgets('the purchase orders start again at page one', (tester) async {
       await open(tester, PurchaseOrdersScreen(auth: auth, filters: filters));
       // What has not come is of any day and is asked beside the register, by what of it has arrived and never by the days.

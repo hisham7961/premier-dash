@@ -10,6 +10,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "81 late, and at once of which kind: three bands with the late part in coral and its number in it. The one late for 417 days leads to its paper, and the usual state of a row says nothing while a late one says its days."
     }
   },
   "phone:PurchaseOrderDetailScreen": {
@@ -23,6 +28,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Each line of the order is a tank filled as far as it arrived, so the one with 9 of 50 is seen before a word is read; it stands on lime with the days it is late. Lines and totals follow in the currency of the order, said once."
     }
   },
   "phone:PurchaseOrdersScreen": {
@@ -36,6 +46,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "What has not come stands as beads on the day it was expected, up to today, and the order 804 days late is asked about first. The orders of the period can be narrowed to those that have not come again, beside the two views that are of any day."
     }
   },
   "phone:SupplierDetailScreen": {
@@ -49,6 +64,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Two pillars, what is owed and what is still to come, answer what lies between the two of us; nine open orders and the number to copy grip in. Age of the debt and the three bars of the period, ordered, billed, paid, come after."
     }
   },
   "phone:SuppliersScreen": {
@@ -62,6 +82,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "One bar for each supplier runs from a middle: ordered to one side in amber, owed to the other in coral, and the two names above it change which side orders the rows. That an order is a commitment and no money spent stands in the foot."
     }
   },
   "phonesheet:deliveries.allKinds": {
@@ -75,6 +100,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Four kinds, all of them first, in a sheet no higher than they are; the bands over the rows stay as they were counted."
     }
   },
   "phonesheet:list.view@purchase_orders_screen": {
@@ -88,6 +118,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Three views of what was bought, and each says under its name whether it is of the chosen days or of any day, which is what sets them apart."
     }
   }
 }
