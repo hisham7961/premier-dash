@@ -177,6 +177,8 @@ void main() {
       expect(screen.lines, contains('A review waits for a decision'));
       expect(screen.lines, contains('1 piece of work is late'));
       expect(screen.says('12,000.000 BHD'), isTrue);
+      // What leads and the list begin with the same page, and it is asked for once.
+      expect(screen.asked.where((one) => one.path == '$_at/plans'), hasLength(1));
     });
 
     testWidgets('say that a budget is withheld, and never that there is none', (tester) async {
