@@ -198,7 +198,11 @@ class RiskScreen extends StatelessWidget {
     final acts = [
       if (one.mayEstimate && one.waits != RiskWait.amount) one.estimates(strings),
       if (one.mayFine)
-        FineActs(context, desk).record(one.risk['id'] as int, cases: one.heardIn(strings)),
+        FineActs(
+          context,
+          desk,
+          about: riskTitle(strings, one.risk),
+        ).record(one.risk['id'] as int, cases: one.heardIn(strings)),
     ];
     if (worked.isEmpty && other == null && acts.isEmpty) return null;
 

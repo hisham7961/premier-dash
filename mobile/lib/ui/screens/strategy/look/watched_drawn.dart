@@ -196,7 +196,12 @@ class WatchedRow extends StatelessWidget {
       name: isolated('${item['name']}'),
       state: tellsState ? stateNews(context, 'stands', item['stands'], usual: 'fresh') : null,
       about: [
-        words.line([words.said(item['kind']), if (withList) words.name(item['list'])]),
+        words.line([
+          words.said(item['kind']),
+          if (withList) words.name(item['list']),
+          if (words.momentInRow(item['changed_at']) case final changed?)
+            words('item.changed', {'when': changed}),
+        ]),
         words.line([
           words.seen(item, inRow: true),
           if (stood.isLookedAt) words.next(item, inRow: true),

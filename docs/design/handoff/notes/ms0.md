@@ -276,3 +276,22 @@
 - StrategySettingsScreen was opened (the switch of a company asks its question, with sentence and reason); its nine lines have no reason yet.
 - AccountabilityScreen: seven lines about Retire. An earlier note says it was pressed; whoever writes the reason opens it first (`TAP='Ask for the numbers|Retire'`).
 - `phone.sh draw` does not send: an act that writes ends in "could not be done", which says nothing of the act.
+
+**The open lines of 18:16, second half** (31 December, night)
+
+- PlanScreen, BriefingScreen, BriefingsScreen, BriefScreen, PipelineScreen, WarRoomScreen, StrategySettingsScreen, AccountabilityScreen, HealthScreen, PapersScreen: laid beside the release before, or opened at the place each line names; nothing is lost and `still.mjs` names nothing, but for `gone page` of PlanScreen with large letters (the tour's, from an old proof). SessionScreen has only the list of the companies left (the shared reason).
+- "Retire" of an approved lesson was opened: the sheet names the lesson now, says what follows and asks for the note.
+- Changed on the way: the row of a rhythm that is told has the sign that it opens (`HowToldPart`); the list of the briefs says days without the year (`momentInRow` of `parts/told.dart`); points and messages of a brief count with the words of their number (`…pointsFew`, `…leftOutFew`, `…waysFew`).
+- The state of PlansScreen ("الحالة: الحالة") is mended in `ScopePick` and goes with the next proof; it has no reason.
+- Not begun: OnboardingScreen (9), TowerScreen (6), AnalysisScreen (4). For the tower open "غير معروف بعد" after seven days and look for the rivals with their last reading.
+- `TAP='tip:WORDS'` of `phone.sh` presses a round button by what it is called. After `phone.sh KEY PORT` wait for its last line: a draw before that ends the app.
+- **After it the lead wrote (19:05) that the list of 18:16 is void:** the walk of the app pressed too little. The reasons written above were held against the page by hand, but "names nothing" is no proof that a page is whole; the new comparison (`both.sh ms0 strategy '^(PAGES)$'`) says that. Write no more reasons over proofs begun before 19:05. KEPT at the hand-in: BriefingScreen, BriefingsScreen, BriefScreen, AccountabilityScreen.
+
+**The last four pages, and the tablet** (31 December, after 19:05)
+
+- `both.sh` walked AccountabilityScreen, AnalysesScreen, AnalysisScreen, BriefingScreen, BriefingsScreen, OnboardingScreen and TowerScreen of both releases. Nothing is lost; every line has its reason but three of BriefingScreen: "less figure 2026-12-30 عن" and the task given out of a brief, which the walk did not send. That request is held by `strategy_office_test` (`POST briefs/9/tasks`), the one that takes a lesson out of use by `strategy_board_test`. BriefScreen was not walked (no way to it was found): the proof of all pages says it.
+- `both.sh` hands `AWAY` to `still.mjs`, which does not read it (its folder is written into its line 6) and so compares the old proofs. Asked with a copy that reads `process.env.AWAY`. For whoever keeps the tools.
+- AnalysesScreen: what the method under the finger answers is said at once; where none is in use the page says how the first one is begun.
+- On a tablet the lists of PlansScreen, PipelineScreen, DecisionsScreen, WarRoomScreen, BriefingsScreen, PapersScreen and AnalysesScreen stand beside what leads (`hasSides: true`, `Sides([lead, Aside(list)])`); on a phone nothing moved. StrategySettingsScreen and ObjectivesScreen still keep to the narrow column in the middle.
+- A list asks for its next page as the reader nears its end; "Load more" stands there only where a page did not come.
+- Open: "Worked out …" on the tower runs over four lines in Arabic beside the grip, with the year said three times.

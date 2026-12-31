@@ -110,3 +110,9 @@
 - The tests of the law in the app that changed after `08b07c30f` were read: words for words, the new ones say more; none lets more through.
 - The seven lines `mine.mjs` still calls "a look" are judged; their marks of the old clothes come from the register's older proof, `marks.mjs` names none on `calendar`.
 - `entity` in its next proof: the five links are behind the press at 390, which wants one narrow reason if it names them.
+
+**Judged once more (31 December, 19:50):** `reviews`, `documents`, `monitoring`, `governance`, `audit.check`, `closing.period`, `enterprise.agreement`, `dashboards`, each beside the release before, in both languages and grounds, with their windows, as `reader`, and for a planned company. The reasons of `jurisdiction`, `engagement`, `cases`, `controls.record` and `enterprise.agreement` were held against the open page. Mended:
+- `audit.check`: open findings are of every run, what was looked at is of the last one alone; they were drawn as a share of it (30 of 336, with papers of a time that run did not read). They are a dot each now (`DotCount`), and what was looked at is said once, by the last run.
+- `reviews`: the two counts share their rows (`subgrid`). `PromiseDrawing`: all columns stand on one ground, however long the words under them; a fee is said `عن كل طرد`, as the terms of the contract say it.
+- `ActRegister`, `DocumentRows`: where a title is withheld the kind stands in its place, and that it is withheld under it.
+- The reason for correcting a place names the two bodies that were pressed, and no longer every PATCH.

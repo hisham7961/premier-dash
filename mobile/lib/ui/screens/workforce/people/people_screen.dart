@@ -255,15 +255,6 @@ class _WallState extends State<_Wall> with Acts {
                 },
               ),
             if (widget.people.isEmpty) ?next,
-            // Whose word it is that somebody is there. It keeps to its side of what grips in.
-            if (widget.people.isNotEmpty)
-              Padding(
-                padding: EdgeInsetsDirectional.only(end: widget.grip?.bottomEnd?.width ?? 0),
-                child: Text(
-                  strings('workforce.phone.people.people.note'),
-                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-                ),
-              ),
             if (refusals.isNotEmpty) RefusalNote(refusals),
           ],
         );

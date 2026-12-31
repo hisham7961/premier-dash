@@ -370,7 +370,7 @@ class _Ways extends StatelessWidget {
       spacing: Space.two,
       children: [
         Text(
-          strings('strategy.phone.brief.ways', {'n': countOf(context, sent.length)}),
+          strings.plural('strategy.phone.brief.ways', sent.length),
           style: context.type.bodySmall?.copyWith(color: context.shades.text2),
         ),
         for (final MapEntry(key: way, value: outcomes) in went.entries) ...[

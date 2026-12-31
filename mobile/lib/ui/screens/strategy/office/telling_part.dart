@@ -247,6 +247,7 @@ class _RhythmState extends State<_Rhythm> with Acts {
                   name: name,
                   about: isOn ? _when : null,
                   lead: PointLight(isOn ? hue ?? context.hues.teal : null),
+                  goesOn: isOn,
                   // One that is told of is changed by its row, one that is not is turned on by it.
                   onTap: busy
                       ? null
