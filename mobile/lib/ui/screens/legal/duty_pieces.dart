@@ -48,6 +48,8 @@ class ConfirmedFindings extends StatelessWidget {
     required this.link,
     this.named = false,
     this.grip,
+    this.today,
+    this.asked = const {},
   });
 
   /// The corner taken out of its foot, where the share under it grips in. What is said of that share stands beside it.
@@ -62,6 +64,17 @@ class ConfirmedFindings extends StatelessWidget {
   /// Name the entity on each line, where the answer covers more than one.
   final bool named;
 
+  /// The day the answer is of, `2026-12-31`. With it the first one leads with how long ago its day was.
+  final String? today;
+
+  /// What this reader is asked to do about one of them, by the address of its record.
+  final Map<String, List<String>> asked;
+
+  /// The address of the record behind one of them.
+  static String addressOf(Json item) =>
+      '/legal/${item['kind'] == 'risk' ? 'risks' : 'status'}/${item['id']}'
+      '?entity=${mapOf(item['legal_entity'])['id']}';
+
   @override
   Widget build(BuildContext context) {
     final count = (found['count'] as num?)?.toInt() ?? 0;
@@ -72,85 +85,113 @@ class ConfirmedFindings extends StatelessWidget {
 
     // What is known to be wrong is the block of coral of the page. Where nothing is, there is none.
     return Tile(
-      padding: EdgeInsets.zero,
       grip: grip,
       block: (hues) => hues.coral,
-      child: Builder(builder: (context) => _within(context, strings, items, count)),
-    );
-  }
-
-  Widget _within(BuildContext context, Strings strings, List<Json> items, int count) {
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 3,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: Space.two,
-                children: [
-                  const Icon(Signs.alert, size: 20),
-                  Expanded(child: Headline(strings('legal.duty.confirmed'))),
-                ],
-              ),
-              if (grip == null)
-                Text(strings('legal.duty.confirmedNote'), style: theme.textTheme.bodySmall),
-            ],
-          ),
-        ),
-        for (final item in items) _line(context, strings, item),
-        if (count > items.length) ...[
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-            child: Text(
-              strings.plural('legal.duty.confirmedMore', count - items.length),
-              style: theme.textTheme.bodySmall,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            Row(
+              spacing: Space.two,
+              children: [
+                const Icon(Signs.alert, size: 20),
+                Expanded(child: Headline(strings('legal.duty.confirmed'))),
+              ],
             ),
-          ),
-        ],
-        if (grip?.bottomEnd case final notch?)
-          Container(
-            constraints: BoxConstraints(minHeight: notch.height),
-            alignment: AlignmentDirectional.centerStart,
-            padding: EdgeInsetsDirectional.fromSTEB(18, Space.two, notch.width + 6, 14),
-            child: Text(strings('legal.duty.confirmedNote'), style: theme.textTheme.bodySmall),
-          ),
-      ],
+            if (grip == null)
+              ProseText(strings('legal.duty.confirmedNote'), style: context.type.bodySmall),
+            for (final (at, item) in items.indexed) _one(context, strings, item, leads: at == 0),
+            if (count > items.length)
+              Text(
+                strings.plural('legal.duty.confirmedMore', count - items.length),
+                style: context.type.bodySmall,
+              ),
+            if (grip != null)
+              AboveGrip(
+                grip,
+                child: ProseText(
+                  strings('legal.duty.confirmedNote'),
+                  style: context.type.bodySmall,
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _line(BuildContext context, Strings strings, Json item) {
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
+  /// One of them: what it is, whose, and why it is held to be so. The first leads with how long ago its day was, for that is
+  /// what grows while nobody does anything.
+  Widget _one(BuildContext context, Strings strings, Json item, {required bool leads}) {
+    final small = context.type.bodySmall;
     final risk = item['kind'] == 'risk';
     final entity = mapOf(item['legal_entity']);
     final place = nameOf(strings, item['place']);
-    final where = risk ? place : placeAndPeriod(strings, place, item['period_key']);
-    final page = risk ? 'risks' : 'status';
+    final due = item['due_on'] as String?;
+    final address = addressOf(item);
+    final open = link(address);
+    final far = switch ((due, today)) {
+      (final day?, final now?) when leads => howFar(strings, daysBetween(now, day)),
+      _ => null,
+    };
 
-    return PanelRow(
-      onTap: link('/legal/$page/${item['id']}?entity=${entity['id']}'),
-      children: [
-        // A risk's own words can name people, so it is called what it is and read where they may be.
-        Text(
-          risk
-              ? strings('legal.duty.confirmedRisk')
-              : isolated(saidOf(strings, item['title']) ?? ''),
-          style: theme.textTheme.titleMedium,
-        ),
-        if (named) Text(isolated(nameOf(strings, entity) ?? ''), style: small),
-        if (where != null) ProseText(where, style: small),
-        if (saidOf(strings, item['because']) case final why?) ProseText(why, style: small),
-        if (item['due_on'] case final String due)
-          LabelledDay(strings('legal.duty.due'), due, tone: Urgency.danger),
-      ],
+    return RowTouch(
+      onTap: open,
+      padding: EdgeInsets.only(top: leads ? 0 : Space.two, bottom: Space.one),
+      child: Row(
+        spacing: Space.two,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 2,
+              children: [
+                if (far != null)
+                  MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.25,
+                    child: Text(far, style: FigureSize.high.style(context)),
+                  ),
+                // A risk's own words can name people, so it is called what it is and read where they may be.
+                Text(
+                  risk
+                      ? strings('legal.duty.confirmedRisk')
+                      : isolated(saidOf(strings, item['title']) ?? ''),
+                  style: leads ? context.type.titleMedium : context.type.titleSmall,
+                ),
+                ProseText(
+                  together(strings, [
+                    if (named) isolated(nameOf(strings, entity) ?? ''),
+                    risk ? place : placeAndPeriod(strings, place, item['period_key']),
+                  ]),
+                  style: small,
+                ),
+                if (saidOf(strings, item['because']) case final why?) ProseText(why, style: small),
+                if (due != null) LabelledDay(strings('legal.duty.due'), due),
+                if (asked[address] case final words? when words.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.one),
+                    child: Row(
+                      spacing: Space.two,
+                      children: [
+                        const Icon(Signs.flag, size: 16),
+                        Expanded(
+                          child: ProseText(
+                            together(strings, [
+                              for (final (at, one) in words.indexed) at == 0 ? one : amidLine(one),
+                            ]),
+                            style: context.type.titleSmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (open != null) const Icon(Signs.onward, size: 18),
+        ],
+      ),
     );
   }
 }

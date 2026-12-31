@@ -2211,6 +2211,8 @@ const Map<String, String> _en = {
   'legal.frame.notHereYet':
       'What this needs is still on its way to the page. Press again in a moment.',
   'legal.frame.notCounted': 'Not known',
+  'legal.frame.withNothing': 'Nothing on record here',
+  'legal.frame.openCompany': 'Open its own list',
   'legal.frame.turnedOffFor':
       '{n} companies are left out, because this part is turned off for them.',
   'legal.frame.turnedOffForOne': 'One company is left out, because this part is turned off for it.',
@@ -17575,6 +17577,8 @@ const Map<String, String> _ar = {
   'legal.frame.eachCompanyNote': 'تُحتسب كل شركة وحدها، ولا رقم يجمعها كلها.',
   'legal.frame.notHereYet': 'ما يحتاجه هذا الزر لم يصل إلى الصفحة بعد. اضغط مرة أخرى بعد لحظة.',
   'legal.frame.notCounted': 'غير معروف',
+  'legal.frame.withNothing': 'لا شيء مسجّل فيها',
+  'legal.frame.openCompany': 'فتح قائمتها وحدها',
   'legal.frame.turnedOffFor': 'استُبعدت {n} شركة لأن هذا القسم متوقف لها.',
   'legal.frame.turnedOffForOne': 'استُبعدت شركة واحدة لأن هذا القسم متوقف لها.',
   'legal.frame.turnedOffForTwo': 'استُبعدت شركتان لأن هذا القسم متوقف لهما.',
