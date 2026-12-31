@@ -5,14 +5,11 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/money.dart';
-import '../../../../models/compliance.dart' show Signal;
-import '../../../../models/forecast.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice, EntryRow;
 import '../../../kit/kit.dart' as kit;
-import '../../../widgets/forecast.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -20,6 +17,7 @@ import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show today;
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../know/brands_drawn.dart' show leading;
+import '../parts/charts.dart' show PricesSeen;
 import '../parts/coded.dart';
 import '../parts/decide.dart';
 import '../parts/former.dart';
@@ -27,10 +25,10 @@ import '../parts/listing.dart';
 import '../parts/project.dart' show placesOfCurrency;
 import '../parts/said.dart';
 import '../parts/standing_of.dart' show LawCard;
-import '../parts/statement.dart' show AddressLine, webAddress;
 import 'entry_parts.dart';
 import '../parts/words.dart' show PartsBelow;
 import 'market_desk.dart';
+import 'market_drawn.dart';
 import 'markets_drawn.dart';
 import 'offer_stock.dart';
 
@@ -313,191 +311,131 @@ class MarketScreen extends StatelessWidget {
     page: 'strategy.market',
     auth: auth,
     filters: filters,
-    load: (repository) => repository.market(id),
-    parts: (context, desk, one) => [
-      _head(context, desk, one),
-      _numbers(context, desk, one),
-      if (_measures(desk, one) case final measures when measures.isNotEmpty)
-        _Series(desk, market: id, measures: measures),
-      _words(context, desk),
-      SectionCard(
-        title: desk.t('market.hasToHold'),
-        subtitle: desk.t('market.hasToHoldNote'),
-        child: listOf(one['has_to_hold']).isEmpty
-            ? ProseText(desk.t('market.nothingToHold'))
-            : SaidLines(one['has_to_hold']),
-      ),
-      LawCard(
-        mapOf(one['law']),
-        title: desk.t('market.law'),
-        opens: (link) => link == null ? null : desk.tap(context, link),
-      ),
-      _Offers(desk, market: id),
-      RowsCard(
-        title: desk.t('market.entries'),
-        empty: desk.t('market.noEntries'),
-        rows: [for (final entry in rowsOf(one['entries'])) EntryRow(desk, entry)],
-        foot: [if (desk.mayPrepare) OnTheWeb(desk.t('phone.papersOnTheWeb'))],
-      ),
-      if (rowsOf(one['parts']) case final parts when parts.isNotEmpty)
-        RowsCard(
-          title: desk.t('market.parts'),
-          rows: [for (final part in parts) _other(context, desk, part)],
-        ),
-      _about(context, desk, one),
-    ],
-  );
+    load: (repository) async {
+      final one = await repository.market(id);
+      final first = numbersLead(one) || wordOf(one['state']) == 'followed'
+          ? firstMeasure(one)
+          : null;
 
-  /// What was counted in more than one way is one measure.
-  static List<(String, String, String?)> _measures(MarketDesk desk, Json one) => [
-    for (final MapEntry(:key, :value) in {
-      for (final number in rowsOf(one['numbers'])) wordOf(number['measure']): number['measure'],
-    }.entries)
-      (key, desk.label(value) ?? key, null),
-  ];
+      return {
+        ...one,
+        // The years of the number that leads come with the page, so that nothing on it moves once it stands. Where they
+        // do not come their own place asks for them again and says so.
+        if (first != null)
+          'years': await repository
+              .series(id, first)
+              .then<Json?>((years) => years, onError: (Object _) => null),
+      };
+    },
+    parts: (context, desk, one) {
+      final state = wordOf(one['state']);
+      final isFollowed = !const ['suggested', 'set_aside', 'gone'].contains(state);
+      final isCountry = wordOf(one['kind']) == 'country';
+      final years = mapOrNull(one['years']);
 
-  Widget _other(BuildContext context, MarketDesk desk, Json market) => RowTile(
-    title: isolated(desk.name(market)),
-    lines: [desk.label(market['kind'])],
-    onTap: desk.tap(context, '/strategy/markets/${market['id']}'),
-  );
+      return [
+        Sides.led([
+          leading(
+            context,
+            (grip) => MarketLead(one, desk: desk, years: years, grip: grip),
+            (grip) => MarketNext(
+              one,
+              desk: desk,
+              years: years,
+              grip: grip,
+              write: desk.mayJudge ? _write(desk) : null,
+              follow: desk.mayFollow && state != 'followed' ? followMarket(desk, one) : null,
+              others: [
+                if (desk.mayFollow) ...[
+                  // Where the company sells already is not for this page to leave.
+                  if (state != 'set_aside' && !(isCountry && wordOf(one['relation']) == 'present'))
+                    setMarketAside(desk, one),
+                  if (isCountry && state != 'set_aside')
+                    PageAct(desk.t('market.readOfficial'), (_) async {
+                      final answer = await desk.repository.readOfficial(id);
 
-  Widget _head(BuildContext context, MarketDesk desk, Json one) {
-    final (state, kind) = (wordOf(one['state']), wordOf(one['kind']));
-
-    return SectionCard(
-      title: isolated(desk.name(one)),
-      subtitle: desk.label(one['relation']),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
+                      return sentenceOf(desk.strings, answer['said']) ?? desk.t('market.isRead');
+                    }),
+                ],
+              ],
+              gaps: desk.tap(context, '/strategy/gaps?of=$id'),
+            ),
+          ),
+          // A market that waits for its answer has that beside the lead, and here what the other two would have said there.
+          if (!isFollowed)
+            Tile(
+              title: desk.t(numbersLead(one) ? 'market.hasToHold' : 'numbers.title'),
+              child: PartsBelow(spacing: Space.three, [
+                numbersLead(one) ? ToHold(one, desk: desk) : NumbersRead(one, desk: desk),
+                if (desk.mayJudge) ActBar(firm: false, first: _write(desk)),
+              ]),
+            ),
+          LawCard(
+            mapOf(one['law']),
+            title: desk.t('market.law'),
+            opens: (link) => link == null ? null : desk.tap(context, link),
+          ),
+          _Offers(desk, market: id),
+          RowPanel(
+            title: desk.t('market.entries'),
+            foot: desk.mayPrepare ? OnTheWeb(desk.t('phone.papersOnTheWeb')) : null,
             children: [
-              desk.state(one['state']),
-              if (leftOutText(desk, one) case final words?) StateChip(words, Signal.warning),
+              if (rowsOf(one['entries']).isEmpty) ProseText(desk.t('market.noEntries')),
+              for (final entry in rowsOf(one['entries'])) EntryRow(desk, entry),
             ],
           ),
-          SaidLines(one['because'], title: desk.t('market.because')),
-          if (desk.mayFollow)
-            ActBar(
-              first: state == 'followed' ? null : followMarket(desk, one),
-              others: [
-                // Where the company sells already is not for this page to leave.
-                if (state != 'set_aside' &&
-                    !(kind == 'country' && wordOf(one['relation']) == 'present'))
-                  setMarketAside(desk, one),
-                if (kind == 'country' && state != 'set_aside')
-                  PageAct(desk.t('market.readOfficial'), (_) async {
-                    final answer = await desk.repository.readOfficial(id);
-
-                    return sentenceOf(desk.strings, answer['said']) ?? desk.t('market.isRead');
-                  }),
-              ],
-            ),
-          if (desk.tap(context, '/strategy/gaps?of=$id') case final open?)
-            LinkLine(desk.many('market.gaps', countOfNumber(one['gaps'])), open),
-        ],
-      ),
-    );
-  }
-
-  /// A row for each source: two that disagree both stand here, and neither is chosen.
-  Widget _numbers(BuildContext context, MarketDesk desk, Json one) => RowsCard(
-    title: desk.t('numbers.title'),
-    note: desk.t('numbers.subtitle'),
-    empty: desk.t('numbers.none'),
-    most: 12,
-    rows: [
-      for (final number in rowsOf(one['numbers']))
-        for (final fact in rowsOf(number['facts'])) _number(context, desk, number, fact),
-    ],
-    foot: [
-      if (one['withheld'] == true)
-        ProseText(
-          desk.strings('strategy.parts.region.withheld'),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      if (desk.mayJudge) OnTheWeb(desk.t('phone.numbersOnTheWeb')),
-    ],
+          _words(context, desk),
+          _about(context, desk, one),
+        ]),
+      ];
+    },
   );
 
-  Widget _number(BuildContext context, MarketDesk desk, Json number, Json fact) {
-    final measure = desk.label(number['measure']) ?? '';
+  Widget _other(BuildContext context, MarketDesk desk, Json market, {String? how}) => kit.EntryRow(
+    name: isolated(desk.name(market)),
+    about: desk.formats.facts([?how, desk.label(market['kind'])]),
+    onTap: desk.tap(context, '/strategy/markets/${market['id']}'),
+    goesOn: true,
+  );
 
-    return RowTile(
-      title: measure,
-      figure: Text(
-        desk.number(fact) ?? desk.notKnown,
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
-      chips: [
-        desk.basis(fact['basis']),
-        if (number['sources_disagree'] == true) StateChip(desk.t('disagree'), Signal.danger),
-      ],
-      lines: [
-        desk.about(fact) ?? desk.t('numbers.noTime'),
-        if (fact['offer_key'] case final key?) isolated(desk.offer(key)),
-        if (fact['definition'] case final String what) isolated(what),
-        desk.formats.facts([
-          desk.whose(fact) ?? desk.t('numbers.noSource'),
-          desk.t(fact['is_official'] == true ? 'numbers.readOn' : 'numbers.seenOn', {
-            'day': desk.day(fact['seen_on']),
-          }),
-        ]),
-      ],
-      children: [
-        if (webAddress(fact['address']) case final address?) AddressLine(address),
-        LinkLine(
-          desk.strings('strategy.parts.evidence.open'),
-          () => desk.showWhatFor(context, id, fact, measure),
-        ),
-      ],
-    );
-  }
-
-  Widget _words(BuildContext context, MarketDesk desk) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 10,
-    children: [
-      CenterList(
-        title: desk.t('words.title'),
-        start: {'topic': ?start['said.topic']},
-        filters: [FormAsk.choice('topic', desk.t('words.topic'), desk.options('topics'))],
-        ask: (filters, page) => desk.repository.words(id, filters, page),
-        none: (_, {required isNarrowed}) => desk.t(isNarrowed ? 'words.noneOfThis' : 'words.none'),
-        notes: (answer) => [
-          if (mapOf(answer['meta'])['withheld'] == true)
-            desk.strings('strategy.parts.region.withheld'),
-        ],
-        row: (fact) {
-          final topic = desk.label(fact['topic']) ?? '';
-          final names = desk.names(listOf(fact['names']));
-
-          return RowTile(
-            title: names ?? topic,
-            chips: [desk.basis(fact['basis'])],
-            lines: [
-              desk.formats.facts([
-                if (names != null) topic,
-                desk.whose(fact),
-                desk.t('words.seen', {'day': desk.day(fact['seen_on'])}),
-              ]),
-            ],
-            children: [
-              if (fact['text'] case final String text) QuoteText(text),
-              LinkLine(
-                desk.strings('strategy.parts.evidence.open'),
-                () => desk.showWhatFor(context, id, fact, names ?? topic),
-              ),
-            ],
-          );
-        },
-      ),
-      if (desk.mayJudge) ActBar(firm: false, first: _write(desk)),
+  /// What people there said and what was seen, each with who said it and when.
+  Widget _words(BuildContext context, MarketDesk desk) => CenterList(
+    title: desk.t('words.title'),
+    start: {'topic': ?start['said.topic']},
+    filters: [FormAsk.choice('topic', desk.t('words.topic'), desk.options('topics'))],
+    ask: (filters, page) => desk.repository.words(id, filters, page),
+    none: (_, {required isNarrowed}) => desk.t(isNarrowed ? 'words.noneOfThis' : 'words.none'),
+    notes: (answer) => [
+      if (mapOf(answer['meta'])['withheld'] == true) desk.strings('strategy.parts.region.withheld'),
     ],
+    row: (fact) {
+      final topic = desk.label(fact['topic']) ?? '';
+      final names = desk.names(listOf(fact['names']));
+
+      // The rows of a list stand on a panel that gives them no room of its own.
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.four),
+        child: kit.EntryRow(
+          name: names ?? topic,
+          about: desk.formats.facts([
+            if (names != null) topic,
+            desk.whose(fact),
+            amidLine(desk.label(fact['basis'])),
+            amidLine(desk.t('words.seen', {'day': desk.day(fact['seen_on'])})),
+          ]),
+          beneath: PartsBelow(spacing: Space.one, [
+            if (fact['text'] case final String text) QuoteText(text),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink.on(
+                desk.strings('strategy.parts.evidence.open'),
+                onPressed: () => desk.showWhatFor(context, id, fact, names ?? topic),
+              ),
+            ),
+          ]),
+        ),
+      );
+    },
   );
 
   /// Something heard or seen, written down between two meetings. A number is entered on the web.
@@ -552,6 +490,7 @@ class MarketScreen extends StatelessWidget {
 
   Widget _about(BuildContext context, MarketDesk desk, Json one) {
     final (place, official) = (mapOrNull(one['place']), mapOf(one['official']));
+    final isFollowed = !const ['suggested', 'set_aside', 'gone'].contains(wordOf(one['state']));
     final facts = <(String, String?)>[
       ('form.kind', desk.label(one['kind'])),
       ('form.about', one['about'] == null ? null : named(one['about'])),
@@ -582,27 +521,35 @@ class MarketScreen extends StatelessWidget {
       ),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
+    final known = [
+      for (final (label, value) in facts)
+        if (value != null && value.isNotEmpty)
+          (label.startsWith('strategy.') ? desk.strings(label) : desk.t(label), value as Object),
+    ];
+
+    return RowPanel(
       children: [
         if (mapOrNull(one['parent']) case final parent?)
-          RowsCard(title: desk.t('form.parent'), rows: [_other(context, desk, parent)]),
-        SectionCard(
-          title: desk.t('market.about'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (label, value) in facts)
-                if (value != null && value.isNotEmpty)
-                  FactRow(
-                    label.startsWith('strategy.') ? desk.strings(label) : desk.t(label),
-                    value: value,
-                  ),
-              SaidLines(official['reason'], isQuiet: true),
-              FormerAnswers(one['answered_before']),
-            ],
+          _other(context, desk, parent, how: desk.t('form.parent')),
+        if (rowsOf(one['parts']) case final parts when parts.isNotEmpty)
+          FoldRow(
+            name: desk.t('market.parts'),
+            about: desk.names([for (final part in parts) desk.name(part)]),
+            figureText: desk.count(parts.length),
+            isAboutKept: false,
+            within: (context) =>
+                PartsBelow(spacing: 0, [for (final part in parts) _other(context, desk, part)]),
           ),
+        FoldRow(
+          name: desk.t('market.about'),
+          about: isFollowed ? sentencesOf(desk.strings, one['because']).firstOrNull : null,
+          isAboutKept: false,
+          within: (_) => PartsBelow(spacing: Space.three, [
+            if (isFollowed) SaidLines(one['because'], title: desk.t('market.because')),
+            Pairs(known),
+            SaidLines(official['reason'], isQuiet: true),
+            FormerAnswers(one['answered_before']),
+          ]),
         ),
       ],
     );
@@ -628,172 +575,6 @@ FormAsk paperAsk(MarketDesk desk, {bool required = true}) => FormAsk.own(
   required: required,
 );
 
-/// One measure over its years, a picture for each source. Two sources are never joined into one line.
-class _Series extends StatefulWidget {
-  const _Series(this.desk, {required this.market, required this.measures});
-
-  final MarketDesk desk;
-  final int market;
-  final List<(String, String, String?)> measures;
-
-  @override
-  State<_Series> createState() => _SeriesState();
-}
-
-class _SeriesState extends State<_Series> {
-  /// How many of the years that were measured stand open beneath a picture.
-  static const _years = 6;
-  static const _telling = ['population', 'economy_growth', 'market_growth'];
-
-  String? _chosen;
-
-  String get _measure {
-    final all = [for (final (key, _, _) in widget.measures) key];
-
-    return all.contains(_chosen) ? _chosen! : _telling.where(all.contains).firstOrNull ?? all.first;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final desk = widget.desk;
-    final measure = _measure;
-
-    return SectionCard(
-      title: desk.t('series.title'),
-      subtitle: desk.t('series.subtitle'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          const SizedBox.shrink(),
-          ChoiceField(
-            label: desk.t('series.measure'),
-            value: measure,
-            choices: widget.measures,
-            required: true,
-            onChanged: (chosen) => setState(() => _chosen = chosen),
-          ),
-          AsyncSection<Json>(
-            key: ValueKey(measure),
-            load: () => desk.repository.series(widget.market, measure),
-            builder: (context, series) {
-              final lines = rowsOf(series['lines']);
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 18,
-                children: [
-                  if (lines.isEmpty) ProseText(desk.t('series.none')),
-                  for (final line in lines) _line(context, line, series['unit']),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _line(BuildContext context, Json line, Object? unit) {
-    final desk = widget.desk;
-    final small = Theme.of(context).textTheme.bodySmall;
-    final source = isolated(line['source_name'] as String? ?? desk.t('series.noSource'));
-    final outlook = mapOf(line['outlook']);
-    final history = [
-      for (final point in rowsOf(outlook['history']))
-        if (point['value'] != null) point,
-    ];
-    final projection = mapOrNull(outlook['projection']);
-    String said(Json point) =>
-        desk.number({'value': point['value'], 'unit': unit, 'currency': line['currency']})!;
-    final ahead = [
-      for (final point in rowsOf(outlook['points']))
-        if (point['value'] != null) point,
-    ];
-    String? spanned(Json point) => point['lower'] == null || point['upper'] == null
-        ? null
-        : desk.number({
-            'value': point['lower'],
-            'value_to': point['upper'],
-            'unit': unit,
-            'currency': line['currency'],
-          });
-    String year(Json point) => named(desk.formats.bucket(point['bucket'] as String?, 'year'));
-    final measured = [
-      ...rowsOf(outlook['history'])
-          .skipWhile((point) => point['value'] == null)
-          .toList()
-          .reversed
-          .skipWhile((point) => point['value'] == null),
-    ];
-    Widget told(Json point) => FigureRow(
-      start: ProseText(year(point)),
-      end: ProseText(point['value'] == null ? desk.notKnown : said(point)),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
-      children: [
-        ProseText(source, style: Theme.of(context).textTheme.titleSmall),
-        if (line['definition'] case final String what) ProseText(isolated(what), style: small),
-        if (history.length < 2) ...[
-          if (history.isNotEmpty) ProseText(desk.says(year(history.single), said(history.single))),
-          ProseText(desk.t('phone.oneYear'), style: small),
-        ] else ...[
-          ProseText(
-            desk.t('phone.seriesSays', {
-              'from': said(history.first),
-              'start': year(history.first),
-              'to': said(history.last),
-              'end': year(history.last),
-            }),
-          ),
-          ForecastChart(
-            forecast: Forecast.from({
-              'data': outlook,
-              'meta': const {'grain': 'year'},
-            }),
-          ),
-          // The picture has no room for its figures, so its years are written out, the newest first and
-          // the ones long past in a fold. A year between them that nobody measured says so.
-          for (final point in measured.take(_years)) told(point),
-          if (measured.length > _years)
-            Folded(
-              bare: true,
-              title: desk.t('phone.earlierYears', {'n': desk.count(measured.length - _years)}),
-              children: [for (final point in measured.skip(_years)) told(point)],
-            ),
-          if (listOf(outlook['points']).isNotEmpty)
-            ProseText(desk.t('series.estimated'), style: small),
-          for (final point in ahead)
-            FigureRow(
-              start: ProseText(year(point)),
-              end: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  ProseText(said(point), style: Theme.of(context).textTheme.titleSmall),
-                  if (spanned(point) case final span?) ProseText(span, style: small),
-                ],
-              ),
-            ),
-          if (ahead.isNotEmpty && ahead.every((point) => spanned(point) == null))
-            ProseText(desk.t('phone.noRange'), style: small),
-          ProseText(desk.t('series.own'), style: small),
-          if (projection != null)
-            if (inLanguage(
-                  desk.strings,
-                  projection[projection['available'] == true ? 'methodology' : 'reason'],
-                  projection[projection['available'] == true ? 'methodology_ar' : 'reason_ar'],
-                )
-                case final how?)
-              ProseText(how, style: small),
-        ],
-      ],
-    );
-  }
-}
-
 /// Each offer of the company, held against what was seen in the market.
 class _Offers extends StatelessWidget {
   const _Offers(this.desk, {required this.market});
@@ -818,11 +599,18 @@ class _Offers extends StatelessWidget {
     builder: (context, answer) {
       final meta = mapOf(answer['meta']);
       final offers = rowsOf(answer['data']);
-      // What is open for every one of them is said once, below them.
-      Set<String> openOf(Json one) => {...sentencesOf(desk.strings, one['open'])};
-      final openForAll = offers.length < 2
-          ? const <String>{}
-          : offers.map(openOf).reduce((one, other) => one.intersection(other));
+      // What is open for several of them is said once, below them, with whom it is open for.
+      final open = <String, List<Json>>{};
+      for (final one in offers) {
+        for (final line in sentencesOf(desk.strings, one['open'])) {
+          (open[line] ??= []).add(mapOf(one['offer']));
+        }
+      }
+      final shared = {
+        for (final MapEntry(:key, :value) in open.entries)
+          if (value.length > 1) key: value,
+      };
+      final isForAll = shared.values.every((some) => some.length == offers.length);
       final room = [
         for (final one in rowsOf(meta['capacity']))
           ?switch (one['value']) {
@@ -834,38 +622,60 @@ class _Offers extends StatelessWidget {
           },
       ];
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          RowsCard(
-            title: _t('title'),
-            note: _t('subtitle'),
-            empty: _t('none'),
-            rows: [for (final one in offers) _offer(one, openForAll)],
-            foot: [if (desk.mayPrepare) OnTheWeb(desk.t('phone.pricesOnTheWeb'))],
-          ),
-          if (openForAll.isNotEmpty) NoteBox(title: _t('openForAll'), lines: openForAll.toList()),
-          SectionCard(
-            title: _t('room'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 6,
-              children: [
-                for (final words in room) ProseText(isolated(words)),
-                if (room.isEmpty)
-                  sentenceOf(desk.strings, meta['capacity_is_open']) == null
-                      ? ProseText(desk.notKnown)
-                      : SaidLines(meta['capacity_is_open']),
+      // The channels of the place are the same for nearly every offer: said once where they are.
+      String? same(String key) =>
+          switch ({for (final one in offers) desk.names(listOf(mapOf(one['channels'])[key]))}) {
+            final all when all.length == 1 => all.single,
+            _ => null,
+          };
+      final channels = {
+        for (final key in const ['both', 'not_ours']) key: ?same(key),
+      };
+
+      return RowPanel(
+        title: _t('title'),
+        about: _t('subtitle'),
+        foot: PartsBelow(spacing: Space.three, [
+          if (shared.isNotEmpty)
+            PartsBelow(spacing: Space.one, [
+              Text(_t(isForAll ? 'openForAll' : 'open'), style: context.type.titleSmall),
+              for (final MapEntry(key: line, value: some) in shared.entries) ...[
+                ProseText(line),
+                if (some.length < offers.length)
+                  ProseText(
+                    desk.names([for (final offer in some) desk.name(offer)]) ?? '',
+                    style: context.type.bodySmall,
+                  ),
               ],
+            ]),
+          PartsBelow(spacing: Space.one, [
+            Text(_t('room'), style: context.type.titleSmall),
+            for (final words in room) ProseText(isolated(words)),
+            if (room.isEmpty)
+              ProseText(sentenceOf(desk.strings, meta['capacity_is_open']) ?? desk.notKnown),
+          ]),
+          if (desk.mayPrepare) OnTheWeb(desk.t('phone.pricesOnTheWeb')),
+        ]),
+        children: [
+          if (offers.isEmpty) ProseText(_t('none')),
+          if (channels.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.three),
+              child: Pairs([
+                for (final MapEntry(:key, :value) in channels.entries)
+                  (_t(key == 'both' ? 'both' : 'notOurs'), value),
+              ]),
             ),
-          ),
+          for (final one in offers)
+            _offer(context, one, shared.keys.toSet(), channels.keys.toSet()),
         ],
       );
     },
   );
 
-  Widget _offer(Json one, Set<String> openForAll) {
+  /// What we ask for it, on the stretch between the lowest and the highest price that was seen there; the rest of what is
+  /// known of it opens under it.
+  Widget _offer(BuildContext context, Json one, Set<String> saidBelow, Set<String> saidOnce) {
     final prices = mapOrNull(one['prices']);
     final ours = mapOrNull(one['ours']);
     final problems = rowsOf(one['problems']);
@@ -911,22 +721,57 @@ class _Offers extends StatelessWidget {
                   }),
               ]),
       ),
-      ('both', desk.names(listOf(channels['both']))),
-      ('notOurs', desk.names(listOf(channels['not_ours']))),
+      ('both', saidOnce.contains('both') ? null : desk.names(listOf(channels['both']))),
+      ('notOurs', saidOnce.contains('not_ours') ? null : desk.names(listOf(channels['not_ours']))),
     ];
 
-    return RowTile(
-      title: isolated(desk.name(one['offer'])),
-      chips: [if (desk.label(ours?['stands']) case final words?) StateChip(words, Signal.info)],
-      children: [
-        for (final (label, value) in facts)
-          if (value != null) FactRow(_t(label), value: value),
-        SaidLines([
-          for (final line in listOf(one['open']))
-            if (!openForAll.contains(sentenceOf(desk.strings, line))) line,
-        ], title: _t('open')),
+    final open = [
+      for (final line in sentencesOf(desk.strings, one['open']))
+        if (!saidBelow.contains(line)) line,
+    ];
+    final (low, high) = (_known(prices?['low']), _known(prices?['high']));
+    final isHere = mapOf(ours)['currency'] == mapOf(prices)['currency'];
+    final here = _known(isHere ? mapOf(ours)['amount'] : mapOf(ours)['there']);
+
+    final about = [
+      desk.formats.facts([
+        desk.label(ours?['stands']),
+        if (!isHere && here != null)
+          _t('there', {
+            'amount': desk.amount(
+              here.roundTo(placesOfCurrency(prices?['currency'])),
+              prices?['currency'],
+            ),
+          }),
+      ]),
+      ...open,
+    ].where((line) => line.isNotEmpty);
+
+    return FoldRow(
+      name: isolated(desk.name(one['offer'])),
+      about: about.isEmpty ? null : about.join('\n'),
+      figureText: ours == null ? null : money(ours, 'amount'),
+      beneath: low == null || high == null
+          ? null
+          : PricesSeen(
+              low: low,
+              high: high,
+              middle: _known(prices?['middle']),
+              ours: here,
+              ends: (money(prices!, 'low') ?? '', money(prices, 'high') ?? ''),
+              says: _t('band', {
+                for (final at in const ['low', 'middle', 'high']) at: money(prices, at),
+              }),
+            ),
+      within: (_) => PartsBelow(spacing: Space.three, [
+        Pairs([
+          for (final (label, value) in facts)
+            if (value != null) (_t(label), value),
+        ]),
         OfferStock(desk, market: market, offer: mapOf(one['offer'])),
-      ],
+      ]),
     );
   }
+
+  static Decimal? _known(Object? amount) => Decimal.tryParse('${amount ?? ''}');
 }
