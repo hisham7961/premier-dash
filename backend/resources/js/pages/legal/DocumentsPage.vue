@@ -112,7 +112,11 @@ const hasAny = computed(() => meta.value !== null && (every.value ? meta.value.c
 
 const view = computed(() => viewOf(VIEWS, filters.value));
 const narrowed = computed(() => list.narrowed() > 0);
+/** What has ended and what waits to be checked have a count of their own in the head, lit while chosen: the head keeps the count of them all beside it. */
+const isBeside = computed(() => [first.value, second.value].some((one) => one && one.key === view.value && one.held === meta.value?.total));
+const held = computed(() => (isBeside.value ? meta.value.summary.total : meta.value?.total ?? null));
 const heading = computed(() => {
+    if (isBeside.value) return t('legal.document.all');
     if (view.value) return viewName(view.value);
 
     return t(narrowed.value ? 'legal.document.found' : 'legal.document.all');
@@ -170,7 +174,7 @@ function added(document) {
     <Register
       :label="t('legal.document.title')"
       :noun="heading"
-      :held="meta?.total ?? null"
+      :held="held"
       :notes="notes"
       :exception="first"
       :coming="isComing"
