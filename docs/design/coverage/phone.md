@@ -648,7 +648,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:BriefingScreen` | screen | screens/strategy/office/briefing_screen.dart | empty, refused, waiting |
 | | `phonesheet:briefing.grave` | sheet | in it | |
 | | `phonepart:HowToldPart`* | part | in it | |
-| r···j | `phone:BriefingsScreen` | screen | screens/strategy/office/briefings_screens.dart | refused |
+| r···j | `phone:BriefingsScreen` | screen | screens/strategy/office/briefings_screens.dart | empty, refused |
 | r···j | `phone:BriefScreen` | screen | screens/strategy/office/briefings_screens.dart |  |
 | r···j | `phone:strategy/office/OfficeScreen` | screen | screens/strategy/office/meeting_screen.dart | empty, sending, refused, waiting |
 | | `phonesheet:Reports._add` | sheet | in it | |
