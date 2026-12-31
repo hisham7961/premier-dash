@@ -87,6 +87,8 @@ Future<void> _handedOver(BuildContext page, Strings strings, List<Json> left) as
 PageAct handOverAct(Strings strings, StaffRepository staff, Json all, {required int id}) {
   String t(String key, [Map<String, Object?>? args]) => peopleSay(strings, 'person.$key', args);
   bool has(String key) => (all[key] as num? ?? 0) > 0;
+  // How much goes over with each answer, said where it is given.
+  String much(String key) => strings.plural('workforce.phone.people.person.orders', idOf(all[key]));
 
   return PageAct.asking(t('handOver'), (page) async {
     final others = await whoTakesOver(strings, staff, butNot: whoIs(all['who']) ?? '');
@@ -98,12 +100,26 @@ PageAct handOverAct(Strings strings, StaffRepository staff, Json all, {required 
         title: t('handTitle', {'name': namedIn(strings, all['who'])}),
         body: t('handBody'),
         action: t('handAct'),
+        mayWait: const {'open'},
         asks: (_) => [
-          if (has('in_hand')) FormAsk.choice('to', t('to'), everybody, required: true),
+          if (has('in_hand'))
+            FormAsk.choice('to', t('to'), everybody, hint: much('in_hand'), required: true),
           if (has('answered_for'))
-            FormAsk.choice('answers', t('answers'), others.people, required: true),
+            FormAsk.choice(
+              'answers',
+              t('answers'),
+              others.people,
+              hint: much('answered_for'),
+              required: true,
+            ),
           if (has('to_review'))
-            FormAsk.choice('reviews', t('reviewsIt'), everybody, required: true),
+            FormAsk.choice(
+              'reviews',
+              t('reviewsIt'),
+              everybody,
+              hint: much('to_review'),
+              required: true,
+            ),
           FormAsk.words('done', t('done'), required: true, lines: 3),
           FormAsk.words('open', t('open'), lines: 3),
         ],

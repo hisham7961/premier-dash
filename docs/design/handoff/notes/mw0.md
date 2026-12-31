@@ -58,3 +58,14 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - To look: departments 2 (led), 1 (nobody leads), 10 (under another), 5 (another under it), 24 (nobody works there) and 25 (closed), of which 24 and 25 were added by hand to `pd_mw0`; `AS=workforce_colleague` for a reader who may do nothing (it says REFUSED for an address of the frame and draws all the same); `TAP='سلطان'` goes into a team.
 - Not seen in a picture: the office without any department (a test holds its words), and more than eight in one department.
 - The page of an employee asks for what was measured only by a number it can read in the answer, and stands whole without it: six tests of `workforce_talk_test.dart` hold that.
+
+**PeopleScreen and PersonScreen** stand (31 December).
+
+- PeopleScreen is a wall of faces under the word they said (`_Wall` in `people_screen.dart`). Whoever may take somebody in finds the place after the last on lime; a colleague finds their own word on lime (`standAct`, the same act as on their own page: same address, right and questions). With both, taking in is an outline.
+- Who left is a `FoldedPart` (`legal/paper_pieces.dart`), which asks only once it is opened. `Folded` of `compliance_pieces.dart` keeps its state and asks at once.
+- `people/person_parts.dart`: `PersonLead`, `AroundThem` (everybody once, under all they are to this person; up to three as lines, more as `Portraits`), `MaySayYes`.
+- `WhoFace(hue: context.hues.orchid)` paints the letters of a person where the piece is about them.
+- `hand_over.dart`: the sheet of a person says how much goes over with each answer. Not looked at: what stayed after it (`leftOver`) and the handing over an advice fills in (`handTitle@hand_over~2`), nor `MoveSheet`; they have no words in the register.
+- To look: `/workforce/people` (also `AS=workforce_colleague`), `/workforce/people/34` (leads many), 35, 36 (nothing in hand), 37 (`AS=workforce_colleague`: oneself), 3 (no part here). In `pd_mw0` three of them have said how they stand by hand (`workforce_people`, `standing_at`); with that null for all it is said once over the wall. Somebody who left: `until_on` in the past.
+
+**CallMeetingScreen and MeetingScreen** are not begun. Meetings 1 to 3 are in the example. Calling one may take `SentenceField` and the faces of `WhomPiece` from `work/give_parts.dart`; today it is two steps of form fields with a fold.
