@@ -1,7 +1,8 @@
 <script setup>
 /*
  * One review: the result as it speaks for itself, and gripping into it the verdict, to be given or given, so that what is read and
- * what is said of it are in one window; its checks stand at the foot of the result. Then why it is looked at, what is not known, and the parts of the result.
+ * what is said of it are in one window. What a verdict needs stands with the result until it is given: its checks and what is not known.
+ * Afterwards the checks are the first of what is told of the review. The parts of the result follow, one at a time.
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
@@ -44,11 +45,13 @@ const leading = computed(() => figures.value.known[0] ?? null);
 /** A result of words alone, with no figure and no drawing, leaves room for the names of its checks. */
 const isPlain = computed(() => leading.value === null && drawnOf(result.value, leading.value) === null);
 const untold = computed(() => untoldIn(result.value, figures.value.unknown, locale.value, t('workforce.work.result.asOf')));
+/** A reason or two stand beside the result; more of them take the width under it, in columns. */
+const isLongUntold = computed(() => untold.value.length > 2);
 
 const dialog = useDialog(() => asked.load());
 const read = useWhatWasRead(() => review.value?.lock_version, () => asked.load());
 const setAside = () => dialog.ask(read.asked({
-    title: word('asideTitle'), body: word('asideBody'), action: word('asideAct'), said: word('asideDone'),
+    title: word('asideTitle'), about: review.value.order.title ?? word('noTitle'), body: word('asideBody'), action: word('asideAct'), said: word('asideDone'),
     fields: [
         { key: 'checks', type: 'several', label: word('asideWhich'), options: review.value.checks.filter(({ key }) => review.value.may_be_set_aside.includes(key)).map((one) => ({ value: one.key, label: inLocale(one, 'name', locale.value) })), required: true },
         { key: 'why', type: 'long', label: word('asideWhy'), hint: word('asideHint'), required: true },
@@ -62,23 +65,24 @@ const setAside = () => dialog.ask(read.asked({
   <WorkforcePage :title="review?.order.title ?? t('workforce.quality.pages.review')" :subtitle="review ? saidIn(review.kind, locale) : null">
     <RecordState :resource="asked" :title="word('notThere')" :body="word('notThereBody')">
       <div v-if="review" class="parts">
-        <Gripping form="step" stacked :beside-first="Boolean(review.verdict)" :rows="[224, 200]" :class="{ given: review.verdict }">
+        <Gripping form="step" stacked :beside-first="Boolean(review.verdict)" :rows="[224, 200]" :class="review.verdict ? 'given' : 'asked'">
           <template #lead="{ grips }">
             <Tile rank="lead" :wide="12" :title="isolateFigures(word('result', { n: formatNumber(review.result.number, { locale }) }))" :grips="grips">
               <ResultOpens :result="result" :leading="leading" :lines="linesOf(result, figures.known)" :drawn="drawnOf(result, leading)" />
-              <ChecksPart :review="review" :named="isPlain && !review.verdict" @set-aside="setAside" />
+              <ChecksPart v-if="!review.verdict" :review="review" :named="isPlain" @set-aside="setAside" />
             </Tile>
           </template>
           <template #beside="{ grips }"><VerdictPart :review="review" :grips="grips" @given="asked.load()" /></template>
+          <Tile v-if="untold.length > 0 && !isLongUntold" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
           <Tile :title="word('about')">
-            <ReviewSaid rest :review="review" />
+            <!-- Once the verdict is given its checks are part of how it came about, and the result keeps its own piece. -->
+            <ChecksPart v-if="review.verdict" :review="review" @set-aside="setAside" />
+            <ReviewSaid rest :review="review" :class="{ after: review.verdict }" />
             <FoldedPart v-if="review.before.length > 0" :label="isolateFigures(tn('workforce.quality.review.before', review.before.length))"><ReviewList :reviews="review.before" /></FoldedPart>
           </Tile>
-          <!-- A verdict that was given is short, so what is not known has its place under what is told of the review. -->
-          <Tile v-if="untold.length > 0 && review.verdict" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
         </Gripping>
         <WorkforceRegion v-if="review.kind.code === 'third_look'" :title="t('workforce.quality.two.title')" :subtitle="t('workforce.quality.two.how')"><TwoResults :review="review" /></WorkforceRegion>
-        <Tile v-if="untold.length > 0 && !review.verdict" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
+        <Tile v-if="isLongUntold" class="untold-wide" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
         <ResultRest :result="result" :figures="figures.known" :leading="leading" />
       </div>
     </RecordState>
@@ -89,6 +93,10 @@ const setAside = () => dialog.ask(read.asked({
 <style scoped>
 .parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .parts > * { grid-column: auto; }
+.after { margin-block-start: var(--space-4); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
+.untold-wide :deep(.untold) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 /* A verdict that was given is as high as what it says, and what is told of the review takes the rest. */
-.parts > .given.is-gripping { grid-template-rows: auto 1fr; }
+.parts > .is-gripping { grid-template-rows: auto 1fr; }
+/* What is said of a result is written beside it, in as much room as the result leaves. */
+.parts > .asked.is-gripping :deep(textarea) { min-block-size: 208px; }
 </style>

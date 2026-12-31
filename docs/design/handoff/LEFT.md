@@ -112,7 +112,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - `workforce.approvals`: 57 of 62 waiting requests stand in a fold at its head now. Read in 52959847952 that the ways to requests 391 and 392 are there again, and see to the call to `offices/1/now`. `workforce.settings` was asked for again in 53029533045.
 - `dw1`: `/admin/errors` and the academy's exercises keep the version in one sentence; nothing else is open.
 - `dw0` (at work): some 120 lines of `results.item`, 32 of `work.item`, 60 of `work`, 70 of `employee` and ten of `mine` in the comparison want a look and a reason; the windows of promote, move, transfer and retire in the other corners.
-- The building of `/workforce` with its rooms lit on the first day. `workforce.quality.item` is 4,920 px long at 1440. `MonthsPart`: a chart in a box with its table under it.
+- The building of `/workforce` with its rooms lit on the first day.
 - `workforce/people/PeoplePage` for the band (`RegisterNarrow`).
 - `workforce.costs.lines`, `cost/CallsOfMonth` and `ops/WeekOfIt` have no judge yet.
 - `/workforce/costs/budgets` and `/workforce/costs/load` at 390 in the dark: axe named the contrast once, while the page came; held against the last run.

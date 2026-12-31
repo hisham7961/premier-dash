@@ -21,6 +21,17 @@
       "on": "2026-12-31"
     }
   },
+  "part:workforce/quality/ResultInWhole": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The other result as its own page tells it, first figure, reasons and parts, so that two of them are weighed by one shape; it opens inside the comparison and leaves the page where it was."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
   "part:workforce/quality/ReviewList": {
     "rethought": {
       "by": "rw0",
@@ -43,11 +54,48 @@
       "on": "2026-12-31"
     }
   },
+  "part:workforce/quality/TwoResults": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "Two results that contradict each other as rows with both values side by side and the day they hold for, then whose the other one is; the other in whole is folded, for the difference is the question and not the second reading."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
   "part:workforce/quality/WayOfResult": {
     "rethought": {
       "by": "rw0",
       "on": "2026-12-31",
       "why": "The checks are dots that can be counted and only the one that holds with a remark is written out; those that hold or do not apply are folded with their number"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "tabs:ResultPart.table.id": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The tables of one part by their names, in place of a heading over each: the figures of the part stay above while the table under them changes.",
+      "question": "Which of the tables behind these figures do I want?",
+      "leads": "The first table of the part, right under its figures"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "tabs:ResultRest.shown.key": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "Every part of a result by its name on one bar; a press shows its figures, table and sources in the same piece, and four parts no longer make a page of four windows.",
+      "question": "Which part of this result do I want to read?",
+      "leads": "The name of the first part, chosen, over its figures"
     },
     "seen": {
       "by": "rw0",

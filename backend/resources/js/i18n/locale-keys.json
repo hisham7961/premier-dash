@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37526,
-    "web_count": 34247,
+    "count": 37527,
+    "web_count": 34248,
     "handset_count": 23587,
     "keys": [
         "abc.bandCount",
@@ -37415,6 +37415,7 @@
         "workforce.work.result.sourceKind.strategy_research_run",
         "workforce.work.result.sources",
         "workforce.work.result.stands",
+        "workforce.work.result.tables",
         "workforce.work.result.toWork",
         "workforce.work.result.unknown",
         "workforce.work.result.unknownValue",

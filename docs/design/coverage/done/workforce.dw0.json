@@ -736,27 +736,28 @@
   },
   "web:workforce.quality.item": {
     "rethought": {
-      "by": "dw2",
+      "by": "rw0",
       "on": "2026-12-31",
       "question": "May this result count, and if somebody has said so already: what did they say and why?",
-      "leads": "The result as it speaks for itself, its first figure large on ink with its checks as dots at its foot",
-      "why": "The verdict stood under 4,900 px of result; it grips into the result now, on lime with its form where it is this reader's, else as the largest word in the hue of what was said, with what was found. The table of figures became figures in their parts, the notices fold behind their count, and what is not known stands once by its reason."
+      "leads": "The result on ink with its first figure and one drawing of its rows; the verdict grips into it, on lime with its form while it is this reader's, else as the largest word",
+      "why": "A long result stood 5,970 px tall in a review, every part and table under the other: its parts share one piece and are read one at a time, a table of them too. While a verdict is awaited the checks stand with the result; once given they join what is told of the review. One or two reasons for what is not known stand beside the result, more of them in columns under it."
     },
     "seen": {
-      "by": "dw2",
+      "by": "rw0",
       "on": "2026-12-31"
-    },
-    "judged": {
-      "by": "judge-dw2",
-      "on": "2026-12-31",
-      "words": "On review 9 the form of the verdict takes the lime beside a result that says in one line how the models do, with six dots for its checks and the one remark in words; the five kinds of work stand open at 390. On a review that was given Accepted is the largest word, on teal, beside the figure it was said about, and on a phone it comes before its result"
     },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "On a phone a review that was given is led by its verdict, a word, and the figure of the result comes under it"
       }
-    ]
+    ],
+    "with": {
+      "dialog:workforce.quality.review.asideTitle": {
+        "words": "The checks that may be set aside, ticked, then the reason; it names the piece of work under its title and says that nothing leaves the platform by it",
+        "looked": "Set checks aside, Arabic, dark, 1440, on review 12 with the answer altered in the browser: no review of the invented world has a check that fails"
+      }
+    }
   },
   "web:workforce.results": {
     "rethought": {
