@@ -10,6 +10,14 @@
 
 **Stands as well:** KnowPage, KnowledgeScreen with its three parts, FactScreen, VersionScreen of the profile (`know/knowledge_screen.dart`, `know/fact_screen.dart`, `know/profile_parts.dart`, drawn in `know/known_drawn.dart`).
 
+**Stands as well:** SourcesScreen of the strategy (`fetch/sources_screens.dart`), ExclusionsScreen (`look/finds_screens.dart`); drawn by `WebWays` and `Barred` in `parts/charts.dart`.
+
+**Settled for the ways to the web and what is left out**
+- The ways are one drawing (`WebWays`): those that cost nothing first, the ready ones run together into the pages and sites. The finger chooses one, the line over it opens its row below (`ReadsUnder` in `parts/reads_under.dart`, the same for the profile).
+- What stops the web is said in this order: the server reads nothing, reading is on hold, a way is not ready. Lime only where this reader can act on it here, coral otherwise.
+- A site has a `Door` like our places: ajar read, crossed where the last visit failed, half where it is paused or excluded.
+- What the profile leaves out stands apart from what somebody left out with a reason; where nobody did, it leads.
+
 **Settled for what is known of the company**
 - A statement is a `Stone` in the hue of who says so (`wordOf`, `hueOfWord` in `parts/charts.dart`): teal the records, violet the company, sky seen outside, grey hatched concluded, amber hatched disputed or not known. An outline until somebody confirmed it.
 - The parts of a profile and of a version are `Piles`; the finger names one, and the line under them leads to its words (`_Reads`).
@@ -44,6 +52,6 @@
 
 **Handed over:** the words of 52973775811, 52969433156 and 52975833770 are worked through; the reasons are in `docs/design/coverage/known/strategy.ms1.json`. 52985620181 runs, nobody has read its words yet: AssetsScreen, AssetScreen, SiteScreen of the sources, ReadPageScreen, KnowPage, KnowledgeScreen, FactScreen, VersionScreen of the profile.
 
-**Not yet:** SourcesScreen and ExclusionsScreen are not begun. The sheet of the reason (`askWhy`) does not name under its title what is refused; `FactsCard` and `ChangeHistory` stand as they were. The rows of what was seen (`_Sightings`) and of our answers (`_AnswerList`) are still `RowTile`; `EffectFigures` still swipes its cases (`CompareCards`).
+**Not yet:** every page of the piece is built; the words of the proofs that run are to be worked through. The sheet of the reason (`askWhy`) does not name under its title what is refused; `FactsCard` and `ChangeHistory` stand as they were. The rows of what was seen (`_Sightings`) and of our answers (`_AnswerList`) are still `RowTile`; `EffectFigures` still swipes its cases (`CompareCards`).
 
-**To look at:** `/strategy/knowledge`, `?tab=waiting`, `?tab=waiting&state=conflicts`, `?tab=version`, `?fact=33` (waits), `?fact=1` (holds), `?version=2`; `/strategy/portfolio/compare?entities=1%2C2%2C3%2C4` (a comma ends a page for `drawn.sh`; `&span=own&from=2026-12-01&to=2027-01-31` is refused), `/strategy/competitors`, `/strategy/competitors/2`, `/strategy/competitors/1?tab=items&item=5` (a match nobody checked), `/strategy/comparisons?offer=offer:1`, `/strategy/changes?change=16`, `/strategy/changes?view=answers&response=2`.
+**To look at:** `/strategy/sources`, `/strategy/exclusions` (also `AS=onlooker`), `/strategy/knowledge`, `?tab=waiting`, `?tab=waiting&state=conflicts`, `?tab=version`, `?fact=33` (waits), `?fact=1` (holds), `?version=2`; `/strategy/portfolio/compare?entities=1%2C2%2C3%2C4` (a comma ends a page for `drawn.sh`; `&span=own&from=2026-12-01&to=2027-01-31` is refused), `/strategy/competitors`, `/strategy/competitors/2`, `/strategy/competitors/1?tab=items&item=5` (a match nobody checked), `/strategy/comparisons?offer=offer:1`, `/strategy/changes?change=16`, `/strategy/changes?view=answers&response=2`.

@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37391,
+    "count": 37392,
     "web_count": 34230,
-    "handset_count": 23217,
+    "handset_count": 23221,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -28982,6 +28982,7 @@
         "strategy.phone.decision.way",
         "strategy.phone.fetch.course",
         "strategy.phone.fetch.doubt",
+        "strategy.phone.fetch.readWay",
         "strategy.phone.fetch.said",
         "strategy.phone.fetch.seen",
         "strategy.phone.fetch.since",

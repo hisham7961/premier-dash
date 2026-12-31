@@ -7,18 +7,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../data/strategy/look_repository.dart';
 import '../../../../data/strategy/strategy_desk.dart';
 import '../../../../l10n/countries.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/choosing.dart';
 import '../../legal/compliance_pieces.dart';
 import '../know/know_parts.dart' show FactsCard;
+import '../know/brands_drawn.dart' show leading;
+import '../parts/charts.dart';
+import '../parts/lights.dart' show LargeSentence;
 import '../parts/listing.dart';
+import '../parts/words.dart' show PartsBelow;
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/score.dart';
@@ -556,7 +559,7 @@ class ExclusionsScreen extends StatelessWidget {
         AsyncSection<Json>(
           load: repository.exclusions,
           rows: 5,
-          panel: true,
+          shape: const LeadShape(),
           builder: (context, answer) => WithTheRest(
             answer: answer,
             first: _of(answer),
@@ -582,15 +585,57 @@ class ExclusionsScreen extends StatelessWidget {
   ) {
     final words = LookWords(context);
     final may = auth.user?.can(mayWatch) ?? false;
+    final strings = words.strings;
     final lifted = all.where((one) => one['lifted_at'] != null).toList();
+    final barred = all.where((one) => one['lifted_at'] == null);
+    final told = barred.where((one) => one['from'] == 'research').toList();
+    final ofProfile = barred.where((one) => one['from'] != 'research').toList();
     final toProfile = centerTap(context, '/strategy/knowledge', auth: auth, filters: filters);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        ProseText(words('exclusions.subtitle')),
-        if (may)
+    Widget lead(Cuts? grip) => Tile(
+      rank: Rank.lead,
+      grip: grip,
+      title: words('exclusions.title'),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.four, [
+          if (barred.isEmpty) LargeSentence(words('exclusions.none')),
+          for (final one in told.take(_inSight)) _told(context, words, repository, one, may: may),
+          if (grip != null) AboveGrip(grip),
+        ]),
+      ),
+    );
+
+    // The profile gives no reason for each: that it rules them out is said once, with the way there. It leads where
+    // nobody left out anything else.
+    Widget profile(Cuts? grip, {Rank rank = Rank.usual}) => Tile(
+      rank: rank,
+      grip: grip,
+      title: words('exclusions.ofTheProfile'),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.three, [
+          for (final one in ofProfile)
+            Barred(isolated('${one['name']}'), kind: words.said(one['kind']) ?? ''),
+          if (toProfile != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink.on(words('exclusions.toProfile'), onPressed: toProfile),
+            ),
+          if (grip != null) AboveGrip(grip),
+        ]),
+      ),
+    );
+
+    Widget adding(Cuts? grip) => Tile(
+      rank: Rank.signal,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.three, [
+          BesideGrip(
+            grip,
+            child: Text(words('sections.exclusions'), style: context.type.titleSmall),
+          ),
+          ProseText(words('exclusions.subtitle'), style: context.type.titleMedium),
           ActBar(
             first: asksFirst(
               words('exclusions.add'),
@@ -602,7 +647,7 @@ class ExclusionsScreen extends StatelessWidget {
                 FormAsk.choice(
                   'kind',
                   words('kind'),
-                  choicesOf(words.strings, mapOf(answer['data'])['kinds']),
+                  choicesOf(strings, mapOf(answer['data'])['kinds']),
                   required: true,
                 ),
                 FormAsk.words(
@@ -616,66 +661,103 @@ class ExclusionsScreen extends StatelessWidget {
               send: repository.leaveOut,
             ),
           ),
-        RowsCard(
-          title: words('exclusions.title'),
-          empty: words('exclusions.none'),
-          most: 25,
-          rows: [
-            for (final one in all.where((one) => one['lifted_at'] == null))
-              RowTile(
-                title: isolated('${one['name']}'),
-                chips: [if (words.said(one['kind']) case final kind?) StateChip(kind, Signal.none)],
-                lines: [
-                  one['because'] == null
-                      ? words('exclusions.ofTheProfile')
-                      : isolated('${one['because']}'),
-                  _byOn(words, one['added_by'], one['added_on']),
-                ],
-                children: [
-                  if (one['from'] != 'research') ...[
-                    if (toProfile != null) LinkLine(words('exclusions.toProfile'), toProfile),
-                  ] else if (may)
-                    ActBar(
-                      firm: false,
-                      first: doesAtOnce(
-                        words('exclusions.lift'),
-                        words('exclusions.lifted', {'name': isolated('${one['name']}')}),
-                        () => repository.letIn(idOf(one['id'])),
-                      ),
-                    ),
-                ],
-              ),
+        ]),
+      ),
+    );
+
+    return PartsBelow([
+      leading(
+        context,
+        told.isEmpty && ofProfile.isNotEmpty ? (grip) => profile(grip, rank: Rank.lead) : lead,
+        may ? adding : null,
+      ),
+      if (told.length > _inSight)
+        Tile(
+          child: Builder(
+            builder: (context) => PartsBelow(spacing: Space.four, [
+              for (final one in told.skip(_inSight))
+                _told(context, words, repository, one, may: may),
+            ]),
+          ),
+        ),
+      if (ofProfile.isNotEmpty && told.isNotEmpty) profile(null),
+      if (lifted.isNotEmpty)
+        RowPanel(
+          children: [
+            FoldRow(
+              name: words('exclusions.liftedOnes', {
+                'n': words.count(mapOf(answer['meta'])['lifted'] ?? lifted.length),
+              }),
+              within: (context) => PartsBelow([
+                for (final one in lifted)
+                  EntryRow(
+                    name: isolated('${one['name']}'),
+                    about: [
+                      words.line([
+                        words.said(one['kind']),
+                        if (one['because'] != null) isolated('${one['because']}'),
+                      ]),
+                      mapOrNull(one['lifted_by']) == null
+                          ? words('exclusions.liftedOn', {'day': words.day(one['lifted_at'])})
+                          : words('exclusions.liftedBy', {
+                              'name': words.name(one['lifted_by']),
+                              'day': words.day(one['lifted_at']),
+                            }),
+                    ].nonNulls.join('\n'),
+                  ),
+              ]),
+            ),
           ],
         ),
-        if (lifted.isNotEmpty)
-          Folded(
-            title: words('exclusions.liftedOnes', {
-              'n': words.count(mapOf(answer['meta'])['lifted'] ?? lifted.length),
-            }),
-            flush: true,
-            children: [
-              for (final one in lifted)
-                RowTile(
-                  title: isolated('${one['name']}'),
-                  quiet: true,
-                  lines: [
-                    words.line([
-                      words.said(one['kind']),
-                      if (one['because'] != null) isolated('${one['because']}'),
-                    ]),
-                    mapOrNull(one['lifted_by']) == null
-                        ? words('exclusions.liftedOn', {'day': words.day(one['lifted_at'])})
-                        : words('exclusions.liftedBy', {
-                            'name': words.name(one['lifted_by']),
-                            'day': words.day(one['lifted_at']),
-                          }),
-                  ],
-                ),
-            ],
-          ),
-        ...rest,
-      ],
-    );
+      ...rest,
+    ]);
+  }
+
+  /// As many as leave the act of the page in the first window.
+  static const int _inSight = 3;
+
+  /// One that somebody left out: its name behind the bar, why in their own words, and the way back in.
+  Widget _told(
+    BuildContext context,
+    LookWords words,
+    LookRepository repository,
+    Json one, {
+    required bool may,
+  }) {
+    final said = PartsBelow(spacing: 0, [
+      if (one['because'] != null) ProseText(isolated('${one['because']}')),
+      if (_byOn(words, one['added_by'], one['added_on']) case final by?)
+        Text(by, style: context.type.bodySmall),
+    ]);
+    final act = may
+        ? ActBar(
+            firm: false,
+            first: doesAtOnce(
+              words('exclusions.lift'),
+              words('exclusions.lifted', {'name': isolated('${one['name']}')}),
+              () => repository.letIn(idOf(one['id'])),
+            ),
+          )
+        : null;
+    final isLarge = MediaQuery.textScalerOf(context).scale(1) > 1.2;
+
+    return PartsBelow(spacing: Space.two, [
+      Barred(isolated('${one['name']}'), kind: words.said(one['kind']) ?? ''),
+      if (act == null || isLarge) ...[
+        said,
+        ?act,
+      ] else
+        Row(
+          spacing: Space.three,
+          children: [
+            Expanded(child: said),
+            SizedBox(
+              width: 144,
+              child: Align(alignment: AlignmentDirectional.centerEnd, child: act),
+            ),
+          ],
+        ),
+    ]);
   }
 
   static String? _byOn(LookWords words, Object? by, Object? on) => mapOrNull(by) == null
