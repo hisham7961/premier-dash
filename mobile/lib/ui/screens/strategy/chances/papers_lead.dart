@@ -17,7 +17,7 @@ import '../parts/coded.dart';
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
 import 'chance_desk.dart';
-import 'paper_lead.dart' show FootBeside;
+import 'paper_lead.dart' show FootBeside, byItsNumber;
 
 /// Waiting for a yes is azure, approved teal, written on after its approval amber. A draft is an outline.
 HueStep? hueOfPaper(Object? review, Spectrum hues) => switch (wordOf(review)) {
@@ -142,7 +142,9 @@ class _PapersInTimeState extends State<PapersInTime> {
                           for (final state in const ['waiting', 'draft', 'approved'])
                             if (widget.papers.where((one) => wordOf(one['review']) == state).length
                                 case final count when count > 0)
-                              '${_desk.t('papers.states.$state')} ${isolated(_desk.count(count))}',
+                              byItsNumber(
+                                '${_desk.t('papers.states.$state')} ${isolated(_desk.count(count))}',
+                              ),
                         ])
                       : beside(_desk.strings, [
                           isolated('${held['name']}'),

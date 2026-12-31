@@ -199,6 +199,11 @@
         "words": "Twelve steps in one bar say how far it came without a word, and the one where it stopped is coral.",
         "looked": "in the lead of the opportunity, at 390, at 360 with large letters and at 1024"
       }
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Name, twelve stages as one run, and the stage ahead or the request to answer on lime with yes and no of one size; the rose says what is not known. Seen just found, waiting, put off and turned down, with the sheets of refusing and of who and when."
     }
   },
   "phone:PipelineScreen": {
@@ -227,6 +232,11 @@
         "words": "What comes first on the way grips into the lead with its next step, its day and who sees to it.",
         "looked": "the lime piece of the page, looked at in Arabic light and English dark at 390"
       }
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "The thread of stages with the 92 found as a field of dots answers at once where everything stands; the one that waits grips in on lime, a stage pressed narrows the rows. Seen at 390, 360 large, 1024, with one company that has only finds, and the sheet to write one down."
     }
   },
   "phone:SessionScreen": {
@@ -423,7 +433,12 @@
       "by": "ms0",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "The verdict in words, the value against what was asked and the money against the budget stand before anything else; ways, cash, months and law follow, folds opened and read down to the last."
+    }
   },
   "phone:strategy/chances/PapersScreen": {
     "rethought": {
@@ -437,7 +452,12 @@
       "by": "ms0",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "How long the oldest paper lies unanswered leads, each paper on its day up to today, and that one is read and answered from the lime. Seen with four papers, with none, large letters and on the tablet."
+    }
   },
   "phone:strategy/cso/OfficerScreen": {
     "rethought": {
@@ -1096,6 +1116,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "The two lines at the foot of a lead keep clear of the piece that grips in, in both directions, and take the whole width where nothing grips."
     }
   },
   "phonepart:Foremost": {
@@ -1273,6 +1298,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "A lesson waits in amber under its own words; open it says who wrote it and on what day, with approve and retire under it."
     }
   },
   "phonepart:LinesOverTime": {
@@ -1316,6 +1346,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Products between share and growth and rivals between dear and cheap: names stay beside their balls, a ring for a stand-in; both axes have their names now, also with large letters in Arabic."
     }
   },
   "phonepart:MoneyOfEach": {
@@ -1471,6 +1506,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Who told the figure and how, and that a move after a decision proves nothing, stand quietly under ring and ball of the outcome."
     }
   },
   "phonepart:OutcomeLane": {
@@ -1514,6 +1554,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "What it rests on and its versions are two folds, PDF and Excel two even buttons, and what the figures are not is said once under them."
     }
   },
   "phonepart:PaperOutcome": {
@@ -1525,6 +1570,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "What was asked is met, said large with its reason under it, over the name of the paper and its opportunity."
     }
   },
   "phonepart:PaperRows": {
@@ -1536,6 +1586,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "The money and the verdict most papers share are said once under the rows, so four rows no longer repeat 9,000.000 KWD."
     }
   },
   "phonepart:PaperStanding": {
@@ -1547,6 +1602,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "It waits for your answer, how long the version holds, who answers for it and when it was written, with one act that leads to where it is answered."
     }
   },
   "phonepart:PaperTakes": {
@@ -1558,6 +1618,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Capacity, steps, law, tax, risks and when to stop are one panel of folds with their counts and lights; the law opens on its 27 places."
     }
   },
   "phonepart:PaperToRead": {
@@ -1569,6 +1634,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "The oldest that waits with verdict, money needed at once and Read and answer; the only lime of its page."
     }
   },
   "phonepart:PaperWays": {
@@ -1580,6 +1650,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Doing nothing stands as an outline beside the chosen way in teal with its cash at the end; the way that is pressed brings its own months and figures."
     }
   },
   "phonepart:PapersInTime": {
@@ -1591,6 +1666,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Four sheets on lanes up to the line of today: the one that waits drags azure, the draft a hatched trail, the approved none; left to right in Arabic too."
     }
   },
   "phonepart:PartsBelow": {
@@ -1699,6 +1779,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "The cash steps from coral under nought to violet above it, hatched as an estimate; the month held is read with three places and its currency now."
     }
   },
   "phonepart:ProjectFigures": {
@@ -1710,6 +1795,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Each figure as planned at the end of its row and from the worse to the better case under it; equal ends are not said twice, an unknown says why."
     }
   },
   "phonepart:ProjectLevers": {
@@ -1781,6 +1871,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Ten weighed parts as petals, the unknown hatched to full length, the score in the middle only where there is one; the heaviest unknown is read under it."
     }
   },
   "phonepart:SaidLines": {
@@ -1830,6 +1925,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "A sheet with a folded corner, filled when it waits, ticked when approved, an outline as a draft; told apart at 24 points without its colour."
     }
   },
   "phonepart:SureSteps": {
@@ -1975,6 +2075,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "A folded sheet in the hue of its state, name and state beside it, the opportunity and the version under them; the money only where it differs from most."
     }
   },
   "phonepart:strategy/group/NothingYet": {
@@ -2100,7 +2205,12 @@
       "by": "ms0",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "The state of the papers as four rows, Show everything in black with its tick; one press chooses and closes."
+    }
   },
   "phonesheet:LookFirst.due": {
     "rethought": {
