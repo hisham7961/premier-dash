@@ -12,7 +12,7 @@ import { asked, fills, keyOf, newIn, READS } from './says.mjs';
 /** How often one page is pressed, how long it may take in all, and how deep a way may lead. */
 export const MOST = { presses: 90, minutes: 4, deep: 4 };
 /** The same for the second record of a kind: its page was pressed through with the first. */
-export const AGAIN = { presses: 30, minutes: 2, deep: 3 };
+export const AGAIN = { presses: 60, minutes: 3, deep: 3 };
 
 /** What only goes back to where one came from. */
 const BACK = /^(?:×|✕|(?:Close|Cancel|Back|إغلاق|إلغاء|رجوع|تراجع)(?: .{0,12})?)$/i;
