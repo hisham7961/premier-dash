@@ -148,6 +148,7 @@ const leave = (one) => props.actions.act(`${named(one)}-left`, () => answer(one,
 /* The clauses lie on the sheet itself. */
 .read { padding-block: 0; background: none; }
 .quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.read + .quiet { margin-block-start: var(--space-4); }
 .line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .settled { margin-block-start: var(--space-2); }
 .link { font-size: var(--type-1); color: var(--text); text-decoration-line: underline; }

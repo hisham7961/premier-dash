@@ -13,6 +13,7 @@ import UiInput from '../../UiInput.vue';
 import UiSelect from '../../UiSelect.vue';
 import { eventsOf } from '../../../lib/letterSteps.js';
 import { filed, isProof, noProof, provenBy } from '../../../lib/letterPapers.js';
+import { subjectOf } from '../../../lib/legalWords.js';
 import { legal as api } from '../../../api/endpoints.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
 import { useLetterActs } from './useLetterActs.js';
@@ -26,12 +27,14 @@ const props = defineProps({
 });
 const emit = defineEmits(['close', 'changed']);
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const words = useLegalVocabulary();
 const { busy, refusals, run, forget, here } = useLetterActs(props, emit);
 
 const options = computed(() => eventsOf(props.letter).map((to) => ({ value: to, label: t(`legal.letter.move.to.${to}`) })));
 const to = ref('');
+/** What we do to it ourselves, where nothing else is open: the window and its button are called as the press that opened it. */
+const act = computed(() => (!props.sending && options.value.length === 1 && ['closed', 'withdrawn'].includes(options.value[0].value) ? options.value[0].label : null));
 const note = ref('');
 const proof = ref(noProof());
 
@@ -68,8 +71,9 @@ async function save() {
 <template>
   <ActDialog
     :open="open"
-    :title="t(sending ? 'legal.letter.send.record' : 'legal.letter.move.title')"
-    :action="t('legal.letter.move.save')"
+    :title="act ?? t(sending ? 'legal.letter.send.record' : 'legal.letter.move.title')"
+    :action="act ?? t('legal.letter.move.save')"
+    :about="subjectOf(letter, locale)"
     :body="body"
     :busy="busy"
     :refusals="refusals"
@@ -80,7 +84,7 @@ async function save() {
     <UiField v-if="!sending && options.length > 1" :label="t('legal.letter.move.what')" for-id="move-to">
       <UiSelect id="move-to" v-model="to" :options="options" />
     </UiField>
-    <p v-else-if="!sending" class="only">{{ options[0]?.label }}</p>
+    <p v-else-if="!sending && !act" class="only">{{ options[0]?.label }}</p>
     <ProofFields v-if="external" v-model="proof" :entity="letter.legal_entity_id" />
     <UiField :label="t('legal.letter.move.note')" for-id="move-note">
       <UiInput id="move-note" v-model="note" dir="auto" />
