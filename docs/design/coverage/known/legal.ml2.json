@@ -1280,6 +1280,36 @@
       "page": "^PackScreen$",
       "what": "^قاعدة واحدة$|^1 \"النسخة Trial\"$|^2026\\.01 \"قواعد خاصة بنشاط بعينه في الكويت مثال\"$",
       "why": "A reader who may write nothing has no list of versions where there is one alone: its name heads its piece or stands on the black one, and its rules stand under it by name, so the one rule is not counted besides."
+    },
+    {
+      "page": "^IndustryCoverageScreen$",
+      "what": "^\"[^\"]* لكل منشأة لم يُبحث أي نشاط\"",
+      "why": "Places of which no activity was looked into are a list under that name, each with its rules for every establishment. Such a row opened thirteen activities that all said Not looked into, so it opens nothing now."
+    },
+    {
+      "page": "^IndustryCoverageScreen$",
+      "what": "^ما بُحث منها$",
+      "why": "The heading over all places is gone: those with rules about an activity stand on the black piece, and the others under No activity looked into."
+    },
+    {
+      "page": "^WhyScreen$",
+      "what": "^(ما تفعله|ما وُجد)$",
+      "why": "What a policy does stands at the end of its row, and what was found under it, each without a name over it."
+    },
+    {
+      "page": "^WhyScreen$",
+      "what": "^تنبّه$",
+      "why": "Warns stands at the end of the row of the policy, which is one press now and is heard as one: the policy, and that it warns."
+    },
+    {
+      "page": "^WhyScreen$",
+      "what": "^هذه العملية$",
+      "why": "Where the policy asks for nothing in particular, Any is said once over all of them and what stands under it is of this operation; the words This operation were over each value."
+    },
+    {
+      "page": "^WhyScreen$",
+      "what": "السجلات التي قُرئت تسجيل ناقص",
+      "why": "The records that were read is the heading of their piece and no part of the first row any more; the row names the record and what it says, and opens the same duty."
     }
   ],
   "renamed": [
