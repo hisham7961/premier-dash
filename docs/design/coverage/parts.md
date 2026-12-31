@@ -661,7 +661,7 @@ A part that only one page uses stands in the line of that page.
 | rs··· | `phonepart:WorkTurn` | part | screens/legal/work_rows.dart, on 5 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:WorkInTurn` | part | screens/legal/work_rows.dart, on 2 pages, not reached: no press led to it |  |
 
-## Strategy (197 lines, 0 surfaces within them)
+## Strategy (198 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -696,7 +696,8 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:PaperOutcome` | part | screens/strategy/chances/paper_lead.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:PaperStanding` | part | screens/strategy/chances/paper_lead.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:FootBeside` | part | screens/strategy/chances/paper_lead.dart, on 5 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:PaperWays` | part | screens/strategy/chances/paper_parts.dart, on 2 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:PaperWays` | part | screens/strategy/chances/paper_parts.dart, on 2 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:PaperBehind` | part | screens/strategy/chances/paper_parts.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:PaperTakes` | part | screens/strategy/chances/paper_parts.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:PaperKept` | part | screens/strategy/chances/paper_parts.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:PapersInTime` | part | screens/strategy/chances/papers_lead.dart, on 2 pages, not reached: no press led to it |  |
