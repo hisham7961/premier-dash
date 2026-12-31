@@ -74,7 +74,7 @@ export default {
         until: 'حتى {date}', hours: 'من {from}:00 إلى {to}:00', askedBy: 'طلبها {name} في {date}', decidedBy: 'قرّر فيها {name} في {date}',
         onlyFor: 'لـ {source} فقط', maxAge: 'نسخ عمرها حتى {count} يوماً',
         limit: '{unit}: بحد أقصى {most} {window}', tokens: 'وحدات النص', paid: 'تدفع مقابل {sources}', inUsd: '{amount} بسعر يوم {date}',
-        states: { waiting: 'تنتظر ردًّا', in_force: 'سارية', refused: 'مرفوضة', withdrawn: 'سُحبت', replaced: 'حلّت محلها أخرى', ended: 'انتهت' },
+        states: { waiting: 'تنتظر ردّاً', in_force: 'سارية', refused: 'مرفوضة', withdrawn: 'سُحبت', replaced: 'حلّت محلها أخرى', ended: 'انتهت' },
         approve: 'اعتماد', refuse: 'رفض', takeBack: 'سحب الطلب', end: 'إنهاء هذه الميزانية',
         approveTitle: 'اعتماد هذه الميزانية؟', approveBody: 'تُدفع بعدها مصادرها حتى هذه المبالغ. وتلزم كلمة المرور.',
         refuseTitle: 'رفض هذه الميزانية؟', refuseBody: 'لا يتغيّر شيء في البحث الجاري.',
@@ -93,7 +93,7 @@ export default {
         pagesMonth: 'الصفحات في الشهر', searchesMonth: 'عمليات البحث في الشهر', tokensMonth: 'وحدات النص في الشهر', emptyIsFree: 'اتركه فارغاً للحد المشترك.',
         whenUsedUp: 'عند نفادها', until: 'آخر يوم', fromHour: 'من الساعة فقط', untilHour: 'حتى الساعة فقط', because: 'سبب الحاجة إليها',
     },
-    beside: { title: 'جنباً إلى جنب', spent: 'المُنفق هذا الشهر', left: 'المتبقي', pages: 'الصفحات هذا الشهر', paused: 'متوقف مؤقتاً', waiting: 'ميزانية تنتظر ردًّا', works: 'يعمل', freeOnly: 'مجاني فقط', note: 'لكل شركة ميزانيتها، ولا تُجمع معاً.' },
+    beside: { title: 'جنباً إلى جنب', spent: 'المُنفق هذا الشهر', left: 'المتبقي', pages: 'الصفحات هذا الشهر', paused: 'متوقف مؤقتاً', waiting: 'ميزانية تنتظر ردّاً', works: 'يعمل', freeOnly: 'مجاني فقط', note: 'لكل شركة ميزانيتها، ولا تُجمع معاً.' },
     everybody: {
         limits: 'حدود القراءة المجانية لكل الشركات', limitsNote: 'ما يحق لكل شركة أن تقرأه مجاناً، ما لم تحدد ميزانيتها غير ذلك.', ceilingsNote: 'ما يحق لعدة شركات أن تنفقه أو تقرأه معاً في الشهر.', change: 'تغيير الحدود', changed: 'أصبحت الحدود سارية.', most: 'الحد الأقصى',
         ceilings: 'السقوف المشتركة', noCeiling: 'لا يوجد سقف على عدة شركات.', add: 'إضافة سقف', edit: 'تعديل', saved: 'حُفظ السقف.', formTitle: 'سقف على عدة شركات', save: 'حفظ السقف',

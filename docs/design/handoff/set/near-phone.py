@@ -13,6 +13,9 @@ if args: changed=[os.path.relpath(p,root) for a in args for p in ([a] if os.path
 else: changed=sorted(set(git('diff','--name-only',git('merge-base','HEAD','claude/premier-design-system')[0])+git('ls-files','--others','--exclude-standard')))
 changed=[c for c in changed if c.startswith('mobile/') and c.endswith('.dart') and '/l10n/' not in c and os.path.exists(f'{root}/{c}')]
 tests={t[len(M)+1:]:open(t,encoding='utf8').read() for t in sorted(glob.glob(M+'/test/**/*_test.dart',recursive=True))}
+# A test that opens a page by its address names no class of it: it is found by the word both files are called by (company_books.dart, legal_books_test.dart).
+COMMON=set('screen screens piece part panel sheet legal strategy workforce enterprise company companie form word act lead page list model test shared kit row view'.split())
+own_words=lambda f: {w for w in (x.rstrip('s') for x in re.split(r'[_.]',os.path.basename(f)) if x!='dart') if len(w)>3 and w not in COMMON}
 run={}
 for c in changed:
     f=c[7:]; base=os.path.basename(f)
@@ -22,7 +25,9 @@ for c in changed:
         names=re.findall(r'(?m)^(?:final |abstract |sealed |base )*(?:class|enum|extension|mixin|typedef) (\w+)|^(?:Widget|Future<\S+>|void|String\??|bool|int|double|Color|List<\S+>) (\w+)\(',open(f'{root}/{c}',encoding='utf8').read())
         names=[a or b for a,b in names]; names=[n for n in names if not n.startswith('_')]
         takes=[t for t,s in tests.items() if '/'+base in s or any(re.search(r'\b%s\b'%re.escape(n),s) for n in names)]
-    own=[t for t in takes if base[:-5].replace('_screen','') in t]
+    kin=[t for t in tests if own_words(t)&own_words(base)]
+    if len(kin)<=6: takes=sorted(set(takes)|set(kin))
+    own=[t for t in takes if base[:-5].replace('_screen','') in t or t in kin]
     if len(takes)>MANY: print(f'{f} is in {len(takes)} tests: {len(own)} of its own are run here, the others on GitHub'); takes=own
     elif not takes: print(f'no test speaks of {f}')
     for t in takes: run.setdefault(t,[]).append(base)
