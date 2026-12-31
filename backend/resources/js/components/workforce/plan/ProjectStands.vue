@@ -90,7 +90,7 @@ const said = computed(() => ['verdict', 'outcome'].filter((key) => props.project
 .now p { margin: 0; overflow-wrap: anywhere; }
 .now strong { display: block; font-weight: var(--weight-name); }
 .now__state { font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); }
-.now__state :deep(.chip) { padding: 0; min-height: 0; border: 0; background: none; color: inherit; font: inherit; }
+.now__state :deep(.chip) { white-space: normal; padding: 0; min-height: 0; border: 0; background: none; color: inherit; font: inherit; }
 .now__state :deep(.state__why) { color: inherit; font-weight: var(--weight-text); }
 .now__steps { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2) var(--space-4); }
 .now__link { justify-self: start; display: inline-flex; align-items: center; min-height: 40px; color: inherit; font-weight: var(--weight-name); }

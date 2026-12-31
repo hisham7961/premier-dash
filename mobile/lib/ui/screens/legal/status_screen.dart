@@ -604,7 +604,7 @@ class _Met extends StatelessWidget {
               runSpacing: Space.two,
               children: [
                 for (final status in kinds)
-                  _Standing(
+                  LeadPress(
                     word(status),
                     formats.count(_of(status)),
                     hue: status == 'unknown' ? null : (hues) => _hueOf(status, hues),
@@ -626,55 +626,6 @@ class _Met extends StatelessWidget {
       ),
     );
   }
-}
-
-/// One standing on the black piece: the mark its dots have, its word and how many there are.
-class _Standing extends StatelessWidget {
-  const _Standing(this.words, this.count, {required this.hue, required this.onTap});
-
-  final String words;
-  final String count;
-
-  /// None where nobody can tell: a ring, as among the dots.
-  final HueStep Function(Spectrum hues)? hue;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: Material(
-      color: Ground.raised(context),
-      borderRadius: BorderRadius.circular(Corner.pill),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: Space.two),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: Space.two,
-              children: [
-                Container(
-                  width: 11,
-                  height: 11,
-                  decoration: bead(
-                    context,
-                    hue?.call(context.hues).hue,
-                    edge: hue == null ? context.shades.text2 : null,
-                    width: 1.5,
-                  ),
-                ),
-                Flexible(child: Text(words, style: context.type.bodyMedium)),
-                Text(count, style: context.type.titleSmall),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 /// The duty whose day is the nearest: how far it is, what it is, and the way to it.

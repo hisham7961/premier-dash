@@ -109,6 +109,108 @@ class LeadsOn extends StatelessWidget {
   );
 }
 
+/// One part of what the black piece counts, pressed there: the mark it has in the drawing, its word and how many it holds.
+class LeadPress extends StatelessWidget {
+  const LeadPress(
+    this.words,
+    this.count, {
+    super.key,
+    required this.hue,
+    required this.onTap,
+    this.isChosen = false,
+    this.isUpright = false,
+  });
+
+  final String words;
+  final String count;
+
+  /// None where nobody can tell: a ring, as among the dots.
+  final HueStep Function(Spectrum hues)? hue;
+  final VoidCallback onTap;
+  final bool isChosen;
+
+  /// The word under its count, where a few of them share the line.
+  final bool isUpright;
+
+  /// Up to four in one line, each as wide as the next; under each other where the letters are large.
+  static Widget line(BuildContext context, List<LeadPress> each) =>
+      MediaQuery.textScalerOf(context).scale(1) > 1.3 || each.length > 4
+      ? Wrap(
+          spacing: Space.two,
+          runSpacing: Space.two,
+          children: [for (final one in each) one._laid(isUpright: false)],
+        )
+      : IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [for (final one in each) Expanded(child: one._laid(isUpright: true))],
+          ),
+        );
+
+  LeadPress _laid({required bool isUpright}) =>
+      LeadPress(words, count, hue: hue, onTap: onTap, isChosen: isChosen, isUpright: isUpright);
+
+  @override
+  Widget build(BuildContext context) {
+    final mark = Container(
+      width: 11,
+      height: 11,
+      decoration: bead(
+        context,
+        hue?.call(context.hues).hue,
+        edge: hue == null ? context.shades.text2 : null,
+        width: 1.5,
+      ),
+    );
+
+    return Semantics(
+      button: true,
+      selected: isChosen,
+      child: Material(
+        color: Ground.raised(context),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(isUpright ? Corner.inner : Corner.pill),
+          side: isChosen ? BorderSide(color: context.shades.text, width: 1.5) : BorderSide.none,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: Space.two),
+              child: isUpright
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          spacing: Space.two,
+                          children: [
+                            mark,
+                            Flexible(child: Text(count, style: context.type.titleSmall)),
+                          ],
+                        ),
+                        Text(words, style: context.type.bodySmall),
+                      ],
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: Space.two,
+                      children: [
+                        mark,
+                        Flexible(child: Text(words, style: context.type.bodyMedium)),
+                        Text(count, style: context.type.titleSmall),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Quiet lines under each other. What is empty is left out.
 class SmallWords extends StatelessWidget {
   const SmallWords(this.lines, {super.key});
@@ -157,4 +259,33 @@ Object? sharedState(List<Json> rows, Object? Function(Json row) of) {
   final states = {for (final row in rows) of(row)};
 
   return rows.length > 1 && states.length == 1 ? states.single : null;
+}
+
+/// How many there are, large, and beside it the same as dots, so that both take one line of the window. Where the letters
+/// are large the dots stand under the figure.
+class FigureBeside extends StatelessWidget {
+  const FigureBeside(this.count, this.dots, {super.key});
+
+  final int count;
+  final Widget dots;
+
+  @override
+  Widget build(BuildContext context) {
+    final figure = LeadCount(count);
+
+    return MediaQuery.textScalerOf(context).scale(1) > 1.3
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [figure, dots],
+          )
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            spacing: Space.five,
+            children: [
+              figure,
+              Expanded(child: dots),
+            ],
+          );
+  }
 }

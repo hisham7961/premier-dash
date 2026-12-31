@@ -686,12 +686,13 @@ void main() {
       'Kuwait: Health licence',
       'Not on file',
       'Example licence rule',
+      // The period stands over the bars that are drawn of it.
+      'Sales are the confirmed orders from 23 Dec 2025 to 22 Dec 2026.',
       'Example Gauze',
-      'Number 1 of 5 by sales, 38.76% of them',
-      'Next order around 1 Feb 2027',
+      // Why it stands there is one text under its name, a reason to a line.
+      'Number 1 of 5 by sales, 38.76% of them\nNext order around 1 Feb 2027',
       'Incomplete',
       'Valid until 31 Mar 2026',
-      'Sales are the confirmed orders from 23 Dec 2025 to 22 Dec 2026.',
       'Sold or running low, without a market file',
       'What a market asks of them is not known.',
       'Example Balm',
