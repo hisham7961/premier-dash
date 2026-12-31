@@ -12631,6 +12631,7 @@ const Map<String, String> _en = {
   'legal.products.one.code': 'Code {code}',
   'legal.products.one.markets': 'Markets',
   'legal.products.one.marketsNone': 'No market file yet, so this product is not recorded anywhere. That is not permission to sell it.',
+  'legal.products.one.openAnother': 'Open another market file',
   'legal.products.one.openFile': 'Open a market file',
   'legal.products.one.openFileIntro':
       'One file for each market, entity and role. The product stays in Odoo and is not copied.',
@@ -28944,6 +28945,7 @@ const Map<String, String> _ar = {
   'legal.products.one.markets': 'الأسواق',
   'legal.products.one.marketsNone':
       'لا يوجد ملف سوق بعد، فالمنتج غير مدوَّن في أي مكان، وليس ذلك إذناً ببيعه.',
+  'legal.products.one.openAnother': 'فتح ملف سوق آخر',
   'legal.products.one.openFile': 'فتح ملف سوق',
   'legal.products.one.openFileIntro': 'ملف واحد لكل سوق وكيان ودور. يبقى المنتج في أودو ولا يُنسخ.',
   'legal.products.one.composition': 'التركيبة',

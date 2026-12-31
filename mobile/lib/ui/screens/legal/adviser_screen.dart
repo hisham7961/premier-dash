@@ -49,6 +49,9 @@ class AdviserScreen extends StatelessWidget {
         final next = _missingIn(adviser);
         final below = _next(context, adviser, next);
 
+        // Two pieces lead where something is missing: what the adviser works on then stands beside them, not under.
+        final along = _along(context, adviser, recordsHere: next != _Step.licence);
+
         return [
           Sides([
             ...gripped(
@@ -56,9 +59,10 @@ class AdviserScreen extends StatelessWidget {
               above: (grip) => _signs(context, adviser, next, grip),
               below: below,
             ),
-            _along(context, adviser, recordsHere: next != _Step.licence),
+            below == null ? along : Aside(along),
             if (hasOpened(adviser) && next != _Step.confirmed)
-              Aside(_confirmation(context, adviser, null, isNext: false)),
+              if (_confirmation(context, adviser, null, isNext: false) case final confirmed)
+                below == null ? Aside(confirmed) : confirmed,
             Aside(_account(context, adviser)),
           ]),
         ];
