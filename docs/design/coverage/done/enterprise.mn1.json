@@ -13,6 +13,26 @@
     },
     "with": {}
   },
+  "phone:HangsOnScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Which of the things we need hurts first when it is gone, and what holds then?",
+      "leads": "the shortest time the company can go without a thing, over a line of time from an hour to a year for those missed first",
+      "why": "One long list of nine lines a thing became a drawing and rows. The time without each is drawn on one scale, coral where nothing holds; what the center asks about, or the first thing nothing holds for, grips in on lime with its answer. The things stand by how much they matter, which is said once as the name of the piece, and what is known of one opens under its row with its plan, its risk and its acts."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "exceptions": [],
+    "with": {
+      "phonepart:HoursWithout": {
+        "words": "the time without each on one line from an hour to a year, the body as large as what goes through it, a ring where nobody said how much",
+        "looked": "drawn on the phone, its four soonest at first and all of them after a press"
+      }
+    }
+  },
   "phone:ImprovementScreen": {
     "rethought": {
       "by": "mn1",
@@ -39,6 +59,36 @@
       "question": "How much is missing, and does anybody follow it?",
       "leads": "The difference, large, over the sum that was expected: what is there solid azure, what is missing hatched coral",
       "why": "Eleven rows of labels became the figure with its bar and two pairs; who follows it, whom it waits for or until when nothing is late grips in as one sentence with its act; where it was seen and what it rests on were two pieces and are one"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:PriceRulesScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What did we say of our prices, where does it hold, and does one of it wait for somebody?",
+      "leads": "the rules in force, a lane for each store: its least prices as dots, how far a price may differ along one line",
+      "why": "Three lists by state became two pieces by matter, least prices in money and shares a price may differ by, each with the act that says one more at its foot. The rule that waits grips into the lead on lime with its reason and the way to its approval; the store is narrowed by a press on its lane; why, who and the end of a rule lie under its row, those that are over in one fold."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:StoresOfRules": {
+        "words": "every rule in force set out by the store it is about, full where it holds and an outline where it is only asked for",
+        "looked": "drawn on the phone with rules given by hand, a lane pressed and let go"
+      }
+    }
+  },
+  "phonepart:Stretches": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "Lengths on one line, whole, hatched or an outline with marks across, so that money said, read and confirmed and hours a plan takes are told apart by one drawing in the whole centre."
     },
     "seen": {
       "by": "mn1",

@@ -68,6 +68,7 @@ void main() {
     for (final words in ['Waits for a second person', 'Every article', 'Rose soap']) {
       expect(screen.says(words), isTrue, reason: words);
     }
+    await screen.tap('Rose soap');
     await screen.tap('End it');
     await screen.send('End it');
     expect(screen.asked.where((one) => one.method == 'POST'), hasLength(1));
@@ -84,7 +85,7 @@ void main() {
       },
     );
 
-    await screen.tap('Another price on purpose');
+    await screen.tap('Say why a price differs');
     await screen.enter('Up to this much of the price', '10');
     await screen.tap('Reason');
     await screen.tap('Cost');
@@ -113,6 +114,6 @@ void main() {
 
     expect(screen.says('Rose soap'), isTrue);
     expect(screen.says('End it'), isFalse);
-    expect(screen.says('Another price on purpose'), isFalse);
+    expect(screen.says('Say why a price differs'), isFalse);
   });
 }

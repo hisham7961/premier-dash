@@ -899,7 +899,7 @@ void main() {
       inOrder(page, const [
         'Documents it was judged by',
         'A document is needed to call it met.',
-        'Look again on',
+        'Next review',
       ]);
       expect(page.times('A document is needed to call it met.'), 1, reason: 'and nowhere else');
 

@@ -49,6 +49,7 @@ const MARKS = {
     AgreedWay: { steps: [{ key: 'in', name: 'In', says: 'It begins with', look: 'edge' }, { key: 'made', name: LONG, says: null, look: 'left' }, { key: 'lost', name: 'Lost', says: null, look: 'over' }], between: ['work', null], times: [{ key: 'all', from: 0, to: 2, says: '24 hours' }], label },
     Skyline: { floors: [{ key: 'written', name: 'Written' }, { key: 'seen', name: 'Seen' }], houses: [{ key: 1, name: 'CART-1', says: `CART-1 ${LONG}. Done`, weight: 30, floors: ['full', 'open'] }, { key: 2, name: LONG, says: LONG, weight: 1, floors: ['unknown'] }, { key: 3, name: 'c', says: 'c', weight: 0, floors: [] }], label },
     WayAround: { from: 48, broad: 11 },
+    DotLine: { count: 31, added: 2, most: 40 },
     DayThreads: { days: [{ day: '2026-12-01', at: 0, middle: 25 }, { day: '2026-12-03', at: 4, middle: 75, isSeen: true }] },
     HeldMark: { look: 'ahead' }, DoorMark: { state: 'on', isDouble: true }, OpenRing: { open: 18 }, StandMark: { code: 'fresh' }, VisitMark: { look: 'held' }, Seal: { held: 3, begun: 1, of: 8, label },
 };

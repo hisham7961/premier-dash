@@ -83,11 +83,14 @@ def more(piece_):
         ('the frame, the way in, the assistant and the notices', ''),
         ('sales, customers, stock, supply and forecasts', ''),
     ])
-    piece('mc0', 'settings', 8532, 'the app: the settings and the closing of the books (29 screens; centres `settings` and `closing`, each with its own files)', phone=True, say=P('mc0'), parts=[
+    piece('mc0', 'settings', 8532, 'the app: the settings (15 screens)', phone=True, say=P('mc0'), parts=[
         ('SettingsScreen, UsersScreen, UserFormScreen, PersonPermissionsScreen, SetPasswordScreen, OdooAccountsScreen, AccountSyncScreen | DataQualityScreen, ErrorsScreen, AlertRulesScreen, BrandsScreen, ComparisonScreen, FilesSetAsideScreen, RecoveriesScreen, RecoveryScreen', ''),
-        ('ClosingScreen, ClosingPeriodScreen, ClosingPeopleScreen, ClosingFindingScreen, ClosingCleanChecksScreen, AuditScreen, AuditPage | AuditYearScreen, AuditCheckScreen, AuditComparisonScreen, AuditDutiesScreen, AuditFindingScreen, OwnFindingScreen, AuditRecordPage', ''),
     ], judge=[
         ('SettingsScreen, UsersScreen, UserFormScreen, PersonPermissionsScreen, SetPasswordScreen, OdooAccountsScreen, AccountSyncScreen, DataQualityScreen, ErrorsScreen, AlertRulesScreen, BrandsScreen, ComparisonScreen, FilesSetAsideScreen, RecoveriesScreen, RecoveryScreen', ''),
+    ])
+    piece('mc1', 'closing', 8547, 'the app: the closing of the books (14 screens)', phone=True, say=P('mc1'), parts=[
+        ('ClosingScreen, ClosingPeriodScreen, ClosingPeopleScreen, ClosingFindingScreen, ClosingCleanChecksScreen, AuditScreen, AuditPage | AuditYearScreen, AuditCheckScreen, AuditComparisonScreen, AuditDutiesScreen, AuditFindingScreen, OwnFindingScreen, AuditRecordPage', ''),
+    ], judge=[
         ('ClosingScreen, ClosingPeriodScreen, ClosingPeopleScreen, ClosingFindingScreen, ClosingCleanChecksScreen, AuditScreen, AuditPage, AuditYearScreen, AuditCheckScreen, AuditComparisonScreen, AuditDutiesScreen, AuditFindingScreen, OwnFindingScreen, AuditRecordPage', ''),
     ])
     piece('ml0', 'legal', 8533, 'the app: the front rooms of the law, its risks and its cases (27 screens)', phone=True, say=P('ml0') + 'The web of these pages is of `dl0`.', parts=[
@@ -140,11 +143,14 @@ def more(piece_):
         ('RivalsScreen, RivalScreen, RivalItemScreen, RivalAnswerScreen, RivalChangesScreen, CompareScreen, EffectScreen, BrandsScreen, BrandScreen, OfferScreen, AssetsScreen, AssetScreen, SiteScreen, ReadPageScreen', ''),
         ('KnowPage, KnowledgeScreen, FactScreen, VersionScreen, SourcesScreen, ExclusionsScreen, FindsScreen, FindScreen, ResearchScreen, ResearchRunScreen, CoverageScreen, WatchedScreen, WatchlistScreen, WatchlistsScreen', ''),
     ])
-    piece('ms2', 'strategy', 8540, 'the app: markets, presence, the group and what goes wrong (33 screens)', phone=True, say=P('ms2') + 'The web of these pages is of `ds1` (presence) and `ds2` (the rest).', parts=[
+    piece('ms2', 'strategy', 8540, 'the app: markets and presence (16 screens)', phone=True, say=P('ms2') + 'The web of these pages is of `ds1` (presence) and `ds2` (the rest).', parts=[
         ('MarketsScreen, MarketScreen, MarketListsPage, MarketRecordPage, EntryScreen, ExpansionScreen, GapsScreen, GapScreen | PartnersScreen, PartnerScreen, PresenceScreen, SiteScreen | ChannelsScreen, ChannelScreen, BrandScoreScreen, ReputationScreen', ''),
-        ('MentionScreen, FindingScreen, AdviceScreen, OneAdviceScreen | PortfolioScreen, PortfolioRecordsScreen, PortfolioRecordScreen, CompareScreen, CapitalScreen, CapitalOptionsScreen, CapitalOptionScreen, ForecastsScreen | GuardiansScreen, GuardianScreen, IncidentsScreen, IncidentScreen, RemediesScreen', ''),
     ], judge=[
         ('MarketsScreen, MarketScreen, MarketListsPage, MarketRecordPage, EntryScreen, ExpansionScreen, GapsScreen, GapScreen, PartnersScreen, PartnerScreen, PresenceScreen, SiteScreen, ChannelsScreen, ChannelScreen, BrandScoreScreen, ReputationScreen', ''),
+    ])
+    piece('ms3', 'strategy', 8546, 'the app: what is said of us, the group and what goes wrong (17 screens, three of them built)', phone=True, say=P('ms3') + 'The web of these pages is of `ds1` (what is said) and `ds2` (the rest).', parts=[
+        ('MentionScreen, FindingScreen, AdviceScreen, OneAdviceScreen | PortfolioScreen, PortfolioRecordsScreen, PortfolioRecordScreen, CompareScreen, ForecastsScreen | CapitalScreen, CapitalOptionsScreen, CapitalOptionScreen, IncidentsScreen, RemediesScreen', ''),
+    ], judge=[
         ('MentionScreen, FindingScreen, AdviceScreen, OneAdviceScreen, PortfolioScreen, PortfolioRecordsScreen, PortfolioRecordScreen, CompareScreen, CapitalScreen, CapitalOptionsScreen, CapitalOptionScreen, ForecastsScreen, GuardiansScreen, GuardianScreen, IncidentsScreen, IncidentScreen, RemediesScreen', ''),
     ])
     piece('mw0', 'workforce', 8541, 'the app: the office of the AI employees, who works on what (30 screens)', phone=True, say=P('mw0') + 'The web of these pages is of `dw0`. OfficeScreen and the building keep their design.', parts=[
