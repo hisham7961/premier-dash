@@ -41,3 +41,5 @@
 - Not looked at: an answer that fails, the first day of a house, a version whose words were taken away. No `both.sh` was walked.
 
 **Next:** `ExperimentScreen`, `ExperimentsScreen`, `ThemesScreen`, `ProcessesScreen` are as they were. The invented world has no experiment and `ex.mjs`, `th.mjs`, `ps.mjs` of `dn3` are gone with the machine: answers by hand are written first (`ExperimentResource.php` has the shape). The web settled: the span of a difference around nought (teal more, coral less, solid by chance, hatched only observed, outline too few people), `awaitsOf` in `lib/enterprise/experiments.js` for what stands in the way before the next step; themes with one row for a text and all its forms; processes as the way agreed with its times as brackets. `Stretches` can draw the span.
+
+RUN 53036923918 (asked 31 December): the seven pages before and the two of the procedures. Not read yet.
