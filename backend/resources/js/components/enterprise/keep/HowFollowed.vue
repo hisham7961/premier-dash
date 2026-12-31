@@ -6,7 +6,7 @@
 import { computed } from 'vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import OpenableName from '../../OpenableName.vue';
-import { fillOf } from '../../charts/looks.js';
+import Stretch from '../../marks/Stretch.vue';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { inOneLine } from '../../../lib/bilingual.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -31,7 +31,7 @@ const notes = computed(() => [
 <template>
   <div class="followed" :class="{ 'has-cases': followed.otherwise.length > 0 }">
     <div>
-      <div class="followed__band" aria-hidden="true"><i v-for="one in counts.filter(({ count }) => count > 0)" :key="one.key" :class="`hue-${one.hue}`" :style="{ flexGrow: one.share }"><svg width="100%" height="100%"><rect width="100%" height="100%" :fill="one.isOpen ? fillOf('hatch', one.hue) : 'var(--hue)'" /></svg></i></div>
+      <div class="followed__band" aria-hidden="true"><i v-for="one in counts.filter(({ count }) => count > 0)" :key="one.key" :class="`hue-${one.hue}`" :style="{ flexGrow: one.share }"><Stretch :look="one.isOpen ? 'open' : 'full'" :hue="one.hue" :round="0" /></i></div>
       <dl class="followed__counts"><div v-for="one in counts" :key="one.key" :class="[`hue-${one.hue}`, { 'is-none': one.count === 0 }]"><dt>{{ say(one.title) }}</dt><dd>{{ number(one.count) }}</dd></div></dl>
       <p v-for="note in notes" :key="note">{{ note }}</p>
     </div>
@@ -55,7 +55,7 @@ const notes = computed(() => [
 .followed p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 .followed__band { display: flex; gap: var(--space-1); block-size: 56px; }
 .followed__band i { flex: 1 1 0; min-inline-size: 6px; overflow: hidden; border-radius: var(--corner-mark); }
-.followed__band svg { display: block; }
+.followed__band svg { block-size: 100%; }
 .followed__counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); margin: var(--space-4) 0; }
 .followed__counts div { display: grid; align-content: space-between; }
 .followed__counts dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }

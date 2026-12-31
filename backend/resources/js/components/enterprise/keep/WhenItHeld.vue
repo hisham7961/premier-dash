@@ -67,8 +67,6 @@ const rows = computed(() => props.versions.map((one) => {
 .when button { justify-self: start; padding: 0; font: inherit; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); text-align: start; color: inherit; background: none; border: 0; cursor: pointer; }
 /* All of the line is pressed, and its name is what it is called. */
 .when button::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: var(--corner-inner); }
-.when button:focus-visible { outline: none; }
-.when button:focus-visible::after { outline: 2px solid var(--signal-ink); }
 .when__bar { position: relative; block-size: 22px; margin-block: var(--space-1); background: var(--up); border-radius: var(--corner-mark); }
 .when li.is-shown .when__bar { background: none; }
 .when__bar svg { position: absolute; inset-block: 0; block-size: 100%; }

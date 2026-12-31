@@ -284,6 +284,20 @@
       "on": "2026-12-30"
     }
   },
+  "part:marks/WayAround": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "How many of the cases went past this step?",
+      "leads": "A coral way beside the teal road, as broad as the share of the cases that took it.",
+      "why": "The count of a step that was left out stood in a list under the page; drawn at the step itself it is seen before it is read."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "steps:PromiseDrawing": {
     "rethought": {
       "by": "dn3",

@@ -47,6 +47,7 @@ Stands (part 5 of 6, first half): `agreements` (stairs of what still holds), `ag
 Stands (part 6 of 6): `procedure` (the steps as one road, as broad as the cases that followed it), `procedure.new` and `procedure.writing` (the page as it will be read, or what the new version would change, beside the form). No page of the centre is without a line.
 
 - Settled: a road is full teal where a source tells of its cases, hatched where none does, an outline where the version does not hold; a way around a step is coral (`RoadOfSteps`). Steps held against those in force are drawn by `StepsAgainst` for plans and procedures alike, worked out by `lib/enterprise/written.js`. What a text says that its steps say already is not said again (`besideItsSteps`).
+- The way around a step is a shared drawing (`marks/WayAround`).
 - Settled: what held when is a bar for each version, full until today and hatched after it; pressed, the page shows that day (`WhenItHeld`).
 - Shared: a field of rows with `startsEmpty` lets its only row be taken out again (`RowsField`).
 - `links.test.mjs`: `ProcedurePage` left the list of pages that do not ask, for it asks now.
