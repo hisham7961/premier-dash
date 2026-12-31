@@ -740,6 +740,13 @@
       "words": "Operations with the same outcome share a lane, so six warnings are one line with six names and the policy behind them; one of a single operation goes straight to why, one of several unfolds."
     }
   },
+  "phonepart:ApprovalChip": {
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "Decision 19 opened in Arabic light and English dark: the request it led to carries one quiet word at the end of its row, waiting, beside its name and day; coloured only where it was granted, refused or no longer fits what was decided."
+    }
+  },
   "phonepart:AtTheGate": {
     "rethought": {
       "by": "ml2",
