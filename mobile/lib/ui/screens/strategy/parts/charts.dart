@@ -2417,3 +2417,209 @@ class _VerdictMark extends Painted {
     }
   }
 }
+
+/// The last searches in the order of their days, each a pile of what it found with their number under it. One that found
+/// nothing is an empty ring, and one that has not come to its end is hatched. The finger chooses one.
+class RunPiles extends StatelessWidget {
+  const RunPiles(
+    this.runs, {
+    super.key,
+    required this.counts,
+    required this.ends,
+    required this.says,
+    required this.onChoose,
+    this.chosen,
+  });
+
+  /// How many each found, and whether it is over. The oldest first.
+  final List<(int, bool)> runs;
+  final List<String> counts;
+
+  /// The first and the last day.
+  final (String, String) ends;
+  final String says;
+  final int? chosen;
+  final ValueChanged<int> onChoose;
+
+  static const int most = 6;
+  static const double _ball = 22;
+  static const double _step = 25;
+
+  @override
+  Widget build(BuildContext context) {
+    final high = runs.fold(1, (all, one) => math.max(all, math.min(one.$1, most))).clamp(3, most);
+    final scale = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4);
+    final (figure, foot) = (scale.scale(TypeStep.three) * 1.4, scale.scale(TypeStep.zero) * 1.5);
+
+    return Semantics(
+      label: says,
+      image: true,
+      child: LayoutBuilder(
+        builder: (context, room) {
+          void at(Offset place) {
+            final to = (place.dx / room.maxWidth * runs.length).floor().clamp(0, runs.length - 1);
+            if (to != chosen) onChoose(to);
+          }
+
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (press) => at(press.localPosition),
+            onHorizontalDragUpdate: (move) => at(move.localPosition),
+            child: CustomPaint(
+              size: Size(room.maxWidth, high * _step + figure + foot + Space.four),
+              painter: _RunPiles(this, figure, foot, context),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _RunPiles extends Painted {
+  _RunPiles(this.of, this.figure, this.foot, super.context);
+
+  final RunPiles of;
+  final double figure;
+  final double foot;
+
+  @override
+  List<Object?> get drawn => [
+    of.chosen,
+    of.ends,
+    ...of.counts,
+    for (final (finds, isOver) in of.runs) ...[finds, isOver],
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final step = size.width / of.runs.length;
+    final ground = size.height - foot - figure - Space.one;
+    for (final (index, (finds, isOver)) in of.runs.indexed) {
+      final middle = index * step + step / 2;
+      final isChosen = index == of.chosen;
+      if (isChosen) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTRB(
+              middle - math.min(step / 2, 24),
+              0,
+              middle + math.min(step / 2, 24),
+              size.height - foot,
+            ),
+            const Radius.circular(Corner.inner / 2),
+          ),
+          Paint()..color = hues.track,
+        );
+      }
+      const radius = RunPiles._ball / 2;
+      final isMore = finds > RunPiles.most;
+      for (var at = 0; at < math.max(1, isMore ? RunPiles.most - 1 : finds); at++) {
+        final place = Offset(middle, ground - radius - 2 - at * RunPiles._step);
+        final round = Rect.fromCircle(center: place, radius: radius);
+        if (!isOver) {
+          notYet(
+            canvas,
+            RRect.fromRectAndRadius(round, const Radius.circular(radius)),
+            color: hues.amber.hue,
+          );
+        } else if (finds == 0) {
+          canvas.drawCircle(
+            place,
+            radius - 1.5,
+            Paint()
+              ..color = shades.text3
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2,
+          );
+        } else {
+          canvas.drawCircle(place, radius, Paint()..shader = hues.sky.run().createShader(round));
+        }
+      }
+      if (isMore) {
+        for (final aside in const [-1, 0, 1]) {
+          canvas.drawCircle(
+            Offset(middle + aside * 6, ground - (RunPiles.most - 0.5) * RunPiles._step),
+            1.8,
+            Paint()..color = shades.text2,
+          );
+        }
+      }
+      final said = TextPainter(
+        text: TextSpan(
+          text: of.counts[index],
+          style: type.copyWith(
+            fontSize: TypeStep.three,
+            color: isChosen ? shades.text : shades.text2,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      )..layout();
+      said.paint(canvas, Offset(middle - said.width / 2, ground + Space.one));
+    }
+    final under = size.height - foot + Space.one;
+    words(canvas, of.ends.$1, Offset(0, under), align: TextAlign.left);
+    if (of.runs.length > 1) {
+      words(canvas, of.ends.$2, Offset(size.width, under), align: TextAlign.right);
+    }
+  }
+}
+
+/// What became of one step, or how well one find fits: full in its hue, hatched where it did not happen or was left out,
+/// an outline where its turn is still to come.
+enum Bead { done, amiss, ahead }
+
+/// A bead for each of what is counted, from where the reader begins and on into the next line.
+class Beads extends StatelessWidget {
+  const Beads(this.all, {super.key});
+
+  final List<(HueStep?, Bead)> all;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Wrap(
+      spacing: Space.two,
+      runSpacing: Space.two,
+      children: [
+        for (final (hue, bead) in all)
+          CustomPaint(size: const Size.square(20), painter: _Bead(hue, bead, context)),
+      ],
+    ),
+  );
+}
+
+class _Bead extends Painted {
+  _Bead(this.hue, this.bead, super.context);
+
+  final HueStep? hue;
+  final Bead bead;
+
+  @override
+  List<Object?> get drawn => [hue, bead];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (middle, radius) = (size.center(Offset.zero), size.width / 2);
+    final area = Offset.zero & size;
+    switch (bead) {
+      case Bead.done:
+        canvas.drawCircle(middle, radius, Paint()..shader = (hue ?? own).run().createShader(area));
+      case Bead.amiss:
+        notYet(
+          canvas,
+          RRect.fromRectAndRadius(area, Radius.circular(radius)),
+          color: hue?.hue ?? shades.text3,
+        );
+      case Bead.ahead:
+        canvas.drawCircle(
+          middle,
+          radius - 1,
+          Paint()
+            ..color = shades.text3
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+    }
+  }
+}
