@@ -433,7 +433,7 @@ class _Company extends StatelessWidget {
     final line = tax['category'];
     final proven = inLanguage(strings, tax['classification_label'], tax['classification_label_ar']);
 
-    return EntryRow(
+    final row = EntryRow(
       name: '${tax['name'] ?? ''}',
       state: line == null ? NewsMark(said('unassigned'), news: News.watch) : null,
       about: [
@@ -451,6 +451,13 @@ class _Company extends StatelessWidget {
       goesOn: _mayDivide,
       onTap: _mayDivide ? () => _ask(context, _lineForm(strings, tax)) : null,
     );
+
+    // The row is the press that decides, also once a line was given: whoever hears the page is told so.
+    return _mayDivide
+        ? MergeSemantics(
+            child: Semantics(button: true, label: said('assign'), child: row),
+          )
+        : row;
   }
 
   Widget _settingsForm(Strings strings) {

@@ -14,7 +14,6 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../kit/kit.dart';
-import '../../widgets/figures.dart' show ExplainNotes;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -144,7 +143,6 @@ class _Alternatives extends StatelessWidget {
             child: Builder(builder: (_) => SmallWords(restsOn.toList())),
           ),
         ),
-      if (offered.isNotEmpty) Aside(ExplainNotes([?note])),
     ]);
   }
 }
@@ -181,6 +179,8 @@ class _Lead extends StatelessWidget {
                 offered.length,
                 of: strings('legal.taxWork.alternatives.some', {'n': ''}).trim(),
               ),
+              // It is said of the whole page, so it stands in sight under what leads.
+              SmallWords([note]),
               for (final one in offered)
                 if (rowsOf(one['conditions']) case final reads when reads.isNotEmpty)
                   Column(
