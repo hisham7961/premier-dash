@@ -34,9 +34,12 @@ String turnOf(BuildContext context, Json row) {
 /// "Nothing found" is said only of a look that finished. What it could not see is said beside what
 /// it found, because the two must never read alike.
 class LookResult extends StatelessWidget {
-  const LookResult(this.look, {super.key, this.brief = false});
+  const LookResult(this.look, {super.key, this.brief = false, this.isNewSaid = false});
 
   final Json look;
+
+  /// All of what stands around it is new and that is said once over it, so no line repeats it.
+  final bool isNewSaid;
 
   /// The findings and the gaps are listed in full elsewhere.
   final bool brief;
@@ -58,7 +61,7 @@ class LookResult extends StatelessWidget {
           NewsMark(saidOf(strings, look['state']) ?? ''),
         if (!brief)
           for (final finding in rowsOf(look['findings'])) ...[
-            ProseText(findingLine(strings, finding), style: small),
+            _Counted(finding, isNewSaid: isNewSaid),
             for (final said in saidOfEach(strings, finding)) ProseText(said, style: small),
           ],
         if (isOneSentence(look)) ProseText(emptyHanded(strings, look), style: small),
@@ -67,6 +70,45 @@ class LookResult extends StatelessWidget {
         if (!brief && gaps > 0)
           NewsMark(strings.plural('legal.monitoring.couldNotSee', gaps), news: News.watch),
       ],
+    );
+  }
+}
+
+/// What was found in a few words, with how many at the end of the line and under it how many of them are new.
+class _Counted extends StatelessWidget {
+  const _Counted(this.finding, {required this.isNewSaid});
+
+  final Json finding;
+  final bool isNewSaid;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final small = context.type.bodySmall;
+    final fresh = (finding['how_many_new'] as num?)?.toInt() ?? 0;
+    final news = switch (fresh) {
+      0 => null,
+      _ when isWhollyNew(finding) => isNewSaid ? null : strings('legal.monitoring.allNew'),
+      _ => strings('legal.monitoring.newOfThem', {'new': formatsOf(context).count(fresh)}),
+    };
+
+    return MergeSemantics(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Space.three,
+        children: [
+          Expanded(
+            child: ProseText(
+              [saidOf(strings, finding['what']) ?? '', ?news].join('\n'),
+              style: small,
+            ),
+          ),
+          Text(
+            formatsOf(context).count((finding['how_many'] as num?)?.toInt() ?? 0),
+            style: small?.copyWith(color: context.shades.text, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
     );
   }
 }
