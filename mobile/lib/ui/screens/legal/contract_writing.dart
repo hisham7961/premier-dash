@@ -11,8 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/contract_texts.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'contract_pieces.dart';
@@ -40,7 +39,41 @@ class _ContractWritingScreenState extends State<ContractWritingScreen> with Acts
   /// Watched by the button and by leaving, so that typing redraws neither the page nor the fields.
   final _changed = ValueNotifier(false);
 
+  /// The clause that is being written. The others stand above and beneath it as rows.
+  late ClauseDraft _now = _clauses.where(_wants).firstOrNull ?? _clauses.first;
+
+  /// Something was missing in it when it was opened. It stays on lime while that is typed.
+  late bool _isAwaited = _wants(_now);
+
+  /// Turned with every letter, for what tells of all clauses without drawing their fields again.
+  final _typed = ValueNotifier(0);
+
   Json get _text => widget.open.text;
+
+  List<String> _wordsOf(ClauseDraft clause) => [
+    for (final language in writtenIn(_strings, _text['language']))
+      language == 'ar' ? clause.textAr : clause.text,
+  ];
+
+  Set<String> _openIn(ClauseDraft clause) => {
+    for (final words in _wordsOf(clause))
+      for (final piece in atOpenPlaces(words))
+        if (piece.open) piece.words,
+  };
+
+  bool _isUnwritten(ClauseDraft clause) => _wordsOf(clause).every((words) => words.trim().isEmpty);
+
+  /// Nothing is written in it yet, or a place of it is still open. A template leaves its places open on purpose.
+  bool _wants(ClauseDraft clause) =>
+      _isUnwritten(clause) || (widget.open.isDraft && _openIn(clause).isNotEmpty);
+
+  late Strings _strings;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _strings = Strings.of(context);
+  }
 
   @override
   void initState() {
@@ -52,13 +85,17 @@ class _ContractWritingScreenState extends State<ContractWritingScreen> with Acts
   @override
   void dispose() {
     _changed.dispose();
+    _typed.dispose();
     super.dispose();
   }
 
   String _w(String key, [Map<String, Object?>? args]) =>
       Strings.of(context)('legal.contractText.writing.$key', args);
 
-  void _look() => _changed.value = clausesOut(_clauses) != _opened;
+  void _look() {
+    _changed.value = clausesOut(_clauses) != _opened;
+    _typed.value++;
+  }
 
   /// A change to more than the words of one field.
   void _arrange(VoidCallback change) {
@@ -69,8 +106,17 @@ class _ContractWritingScreenState extends State<ContractWritingScreen> with Acts
   void _add() {
     final added = ClauseDraft();
     _arrange(() => _clauses.add(added));
+    _goTo(added);
+  }
+
+  /// Opens a clause, and brings its beginning into sight.
+  void _goTo(ClauseDraft clause) {
+    setState(() {
+      _now = clause;
+      _isAwaited = _wants(clause);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final card = GlobalObjectKey(added).currentContext;
+      final card = GlobalObjectKey(clause).currentContext;
       if (card == null || !card.mounted) return;
       Scrollable.ensureVisible(
         card,
@@ -145,6 +191,7 @@ class _ContractWritingScreenState extends State<ContractWritingScreen> with Acts
     final strings = Strings.of(context);
     final theme = Theme.of(context);
     final rules = _rules(strings);
+    final at = _clauses.indexOf(_now);
 
     return ValueListenableBuilder(
       valueListenable: _changed,
@@ -172,25 +219,105 @@ class _ContractWritingScreenState extends State<ContractWritingScreen> with Acts
             ),
           ),
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: [
-              for (final note in _notes(strings))
-                ProseText(note, style: theme.textTheme.bodyMedium),
-              for (final (at, clause) in _clauses.indexed)
-                KeyedSubtree(key: GlobalObjectKey(clause), child: _card(at, clause, rules)),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                onPressed: _add,
-                child: Text(_w('add')),
-              ),
-            ],
-          ),
+        body: PageBody(
+          pieces: [
+            ValueListenableBuilder(
+              valueListenable: _typed,
+              builder: (context, _, _) => _allOfIt(context),
+            ),
+            if (at > 0) _rows(0, at),
+            KeyedSubtree(key: GlobalObjectKey(_now), child: _card(at, _now, rules)),
+            if (at < _clauses.length - 1) _rows(at + 1, _clauses.length),
+            Act(_w('add'), sign: Signs.add, onPressed: _add),
+          ],
         ),
       ),
+    );
+  }
+
+  /// The whole contract before its clauses: a mark for each, what is still open in them, and what a change does.
+  Widget _allOfIt(BuildContext context) {
+    final strings = Strings.of(context);
+    final open = {
+      if (widget.open.isDraft)
+        for (final clause in _clauses) ..._openIn(clause),
+    };
+    final title = titleOf(strings, _text);
+
+    return Tile(
+      rank: Rank.lead,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            Semantics(
+              header: true,
+              child: NameText(
+                title == null ? strings('legal.document.nameWithheld') : named(title),
+                style: context.type.headlineLarge,
+              ),
+            ),
+            AskedMarks([
+              for (final clause in _clauses)
+                _isUnwritten(clause)
+                    ? Asked.short
+                    : _wants(clause)
+                    ? Asked.unchecked
+                    : Asked.held,
+            ], isLead: true),
+            if (open.isNotEmpty)
+              ProseText(
+                strings('legal.contractText.says.open', {
+                  'places': formatsOf(
+                    context,
+                  ).list([for (final place in open) named(place.substring(1, place.length - 1))]),
+                }),
+                style: context.type.titleMedium,
+              ),
+            for (final note in _notes(strings))
+              ProseText(
+                note,
+                style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The clauses that are not being written, each by its heading and how it begins.
+  Widget _rows(int from, int to) => RowPanel(
+    children: [
+      for (var at = from; at < to; at++)
+        if (_clauses[at] case final clause) _row(at, clause),
+    ],
+  );
+
+  Widget _row(int at, ClauseDraft clause) {
+    final strings = _strings;
+    final isArabic = writtenIn(strings, _text['language']).first == 'ar';
+    final heading = (isArabic ? clause.headingAr : clause.heading).trim();
+    final words = (isArabic ? clause.textAr : clause.text).trim();
+    final number = formatsOf(context).count(at + 1);
+
+    return EntryRow(
+      name: heading.isEmpty ? _w('clause', {'n': number}) : '$number. $heading',
+      about: words.isEmpty
+          ? null
+          : words.length > 90
+          ? '${words.characters.take(90)}…'
+          : words,
+      state: _isUnwritten(clause)
+          ? NewsMark(strings('legal.contractText.clause.notWritten'), news: News.watch)
+          : widget.open.isDraft && _openIn(clause).isNotEmpty
+          ? NewsMark(
+              strings.plural('legal.contractText.openCount', _openIn(clause).length),
+              news: News.watch,
+            )
+          : null,
+      goesOn: true,
+      onTap: () => _goTo(clause),
     );
   }
 
@@ -210,19 +337,19 @@ class _ContractWritingScreenState extends State<ContractWritingScreen> with Acts
         ? _w(word)
         : '${_w(word)} (${strings('legal.frame.${language == 'ar' ? 'inArabic' : 'inEnglish'}')})';
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-        child: Column(
+    return Tile(
+      rank: _isAwaited ? Rank.signal : Rank.usual,
+      child: Builder(
+        builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
+          spacing: Space.three,
           children: [
             Row(
               children: [
                 Expanded(
                   child: Semantics(
                     header: true,
-                    child: ProseText(name, style: Theme.of(context).textTheme.titleMedium),
+                    child: Text(name, style: context.type.headlineSmall),
                   ),
                 ),
                 if (last > 0)
@@ -232,7 +359,10 @@ class _ContractWritingScreenState extends State<ContractWritingScreen> with Acts
                     itemBuilder: (_) => [
                       if (at > 0) item('up', () => shift(-1)),
                       if (at < last) item('down', () => shift(1)),
-                      item('remove', () => _arrange(() => _clauses.removeAt(at))),
+                      item('remove', () {
+                        _arrange(() => _clauses.removeAt(at));
+                        _goTo(_clauses[at < last ? at : last - 1]);
+                      }),
                     ],
                   )
                 else
@@ -268,6 +398,7 @@ class _ContractWritingScreenState extends State<ContractWritingScreen> with Acts
                 hint: clause.rule == null ? _w('noRule') : null,
                 onChanged: (rule) => _arrange(() => clause.rule = rule),
               ),
+            if (at < last) Act(_w('next'), isWide: true, onPressed: () => _goTo(_clauses[at + 1])),
           ],
         ),
       ),
