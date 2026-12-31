@@ -8,7 +8,7 @@ import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
@@ -33,11 +33,10 @@ class FactValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
     final fact = this.fact ?? const <String, dynamic>{};
     final figure = mapOrNull(fact['figure']);
     final metric = Metric.from(figure?['metric']);
-    final strong = theme.bodyLarge?.copyWith(fontWeight: FontWeight.w500);
+    final strong = context.type.titleSmall;
 
     final (Widget value, bool isKnown) = switch (fact) {
       _ when figure != null => (
@@ -53,14 +52,14 @@ class FactValue extends StatelessWidget {
         true,
       ),
       {'text': final String typed} when typed.isNotEmpty => (
-        Text(isolated(typed), style: theme.bodyMedium),
+        Text(isolated(typed), style: context.type.bodyMedium),
         true,
       ),
       _ when sentenceOf(strings, fact['said']) != null => (SaidLines(fact['said']), true),
       _ => (
         Text(
           strings('strategy.parts.notKnown'),
-          style: theme.bodyMedium?.copyWith(color: PremierColors.of(context).muted),
+          style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
         ),
         false,
       ),
@@ -72,20 +71,25 @@ class FactValue extends StatelessWidget {
           ];
     final coverage = shareOf(fact['coverage']);
 
+    // How it is known, from when, and how much of it, on one line where they fit.
+    final beside = [
+      // Said once: that nobody knows it, and not again as what it rests on.
+      if (fact['standing'] case final String standing when isKnown || standing != 'unknown')
+        StandingChip(standing),
+      if (fact['as_of'] != null || fact['stale'] != null && fact['stale'] != false)
+        Freshness(asOf: fact['as_of'] as String?, stale: fact['stale']),
+      // Only where something is missing: a line under every fact that all is known would hide the one
+      // that is not.
+      if (coverage != null && coverage < 100) Coverage(coverage, isPlain: true),
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 4,
+      spacing: Space.one,
       children: [
         value,
         SaidLines(reasons, isQuiet: true),
-        // Said once: that nobody knows it, and not again as what it rests on.
-        if (fact['standing'] case final String standing when isKnown || standing != 'unknown')
-          StandingChip(standing),
-        if (fact['as_of'] != null || fact['stale'] != null && fact['stale'] != false)
-          Freshness(asOf: fact['as_of'] as String?, stale: fact['stale']),
-        // Only where something is missing: a line under every fact that all is known would hide the one
-        // that is not.
-        if (coverage != null && coverage < 100) Coverage(coverage, isPlain: true),
+        if (beside.isNotEmpty) Wrap(spacing: Space.three, runSpacing: 2, children: beside),
       ],
     );
   }

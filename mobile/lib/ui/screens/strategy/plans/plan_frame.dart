@@ -117,13 +117,6 @@ HueStep? _hueOfStep(Object? state, Spectrum hues) => switch (state) {
   _ => null,
 };
 
-HueStep? _hueOfLaw(Object? state, Spectrum hues) => switch (state) {
-  'clear' => hues.teal,
-  'blocked' => hues.coral,
-  'partly_known' => hues.amber,
-  _ => null,
-};
-
 /// What the version rests on: what it takes for granted, what could go wrong, what is still open, what went into the draft,
 /// and what the law says of each place. Each is a row that opens.
 class PlanGrounds extends StatelessWidget {
@@ -182,7 +175,7 @@ class PlanGrounds extends StatelessWidget {
             name: Strings.of(context)('strategy.phone.plan.lawOf', {
               'place': placeCalled(context, country),
             }),
-            lead: PointLight(_hueOfLaw(mapOf(standing)['state'], context.hues)),
+            lead: PointLight(hueOfLaw(mapOf(standing)['state'], context.hues)),
             about: Strings.of(context)(
               'strategy.parts.law.states.${mapOf(standing)['state'] ?? 'not_researched'}',
             ),
@@ -191,7 +184,11 @@ class PlanGrounds extends StatelessWidget {
               spacing: Space.two,
               children: [
                 PageNote(_t(context, 'lawNote')),
-                LawCard(mapOf(standing), opens: (link) => desk.tap(context, link)),
+                LawCard(
+                  mapOf(standing),
+                  isInItsRow: true,
+                  opens: (link) => desk.tap(context, link),
+                ),
               ],
             ),
           ),

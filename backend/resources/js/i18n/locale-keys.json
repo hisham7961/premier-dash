@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37223,
+    "count": 37220,
     "web_count": 34225,
-    "handset_count": 22998,
+    "handset_count": 22995,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -28635,10 +28635,7 @@
         "strategy.parts.chart.unplaced.other",
         "strategy.parts.chart.unplacedOne",
         "strategy.parts.compare.agreed",
-        "strategy.parts.compare.at",
         "strategy.parts.compare.line",
-        "strategy.parts.compare.next",
-        "strategy.parts.compare.previous",
         "strategy.parts.compare.same",
         "strategy.parts.compare.silent",
         "strategy.parts.compare.unknown",
