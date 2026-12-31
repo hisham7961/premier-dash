@@ -88,9 +88,8 @@ class _Summary extends StatelessWidget {
           context,
           above: (grip) => _endings(context, grip),
           below: (grip) => _open(context, grip),
+          beneath: [_onFile(context), makers],
         ),
-        _onFile(context),
-        makers,
       ],
     );
   }
@@ -242,6 +241,12 @@ class _Summary extends StatelessWidget {
               ],
             ),
             if (kinds.isNotEmpty) ...[
+              // A product may have several files: the dots are files, and their count is not the one above them.
+              Text(
+                '${strings('legal.products.one.filesOpen')}: '
+                '${isolated(formats.count(kinds.fold<int>(0, (sum, one) => sum + one.$2)))}',
+                style: context.type.titleSmall,
+              ),
               CountDots(kinds, says: strings('legal.products.one.filesOpen')),
               DrawingKey([
                 for (final (name, count, hue) in kinds)

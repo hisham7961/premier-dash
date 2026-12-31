@@ -146,7 +146,7 @@ class CountedWays extends StatelessWidget {
                       spacing: Space.two,
                       children: [
                         Text(
-                          isolated(formatsOf(context).count(one.count)),
+                          formatsOf(context).count(one.count),
                           style: FigureSize.high.style(context),
                         ),
                         const Icon(Signs.onward, size: 18),
