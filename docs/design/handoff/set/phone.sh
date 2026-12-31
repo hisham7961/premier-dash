@@ -7,11 +7,13 @@
 # phone.sh KEY stop                          ends it. End it before you hand in: it holds two gigabytes.
 # The pictures lie in /tmp/premier-v4/tmp/phone/KEY/pictures. SHOT_TOKENS names other tokens, FORGET=yes begins again from nothing (new assets, a new package).
 S=/tmp/premier-v4; own=$S/tmp/phone/$1; ask=$own/ask.json; export PATH=$PATH:/opt/flutter/bin; mkdir -p "$own/pictures"
+# Up is what lives and has not lost what it draws in.
+is_up() { [ -s "$own/pid" ] && kill -0 "$(cat "$own/pid")" 2>/dev/null && ! tail -c 400 "$own/log" 2>/dev/null | grep -qaE "Lost connection to device|Application finished"; }
 stop() { [ -s "$own/pid" ] && kill "$(cat "$own/pid")" 2>/dev/null; [ -s "$own/group" ] && { sleep 0.5; kill -- -"$(cat "$own/group")" 2>/dev/null; }; rm -f "$own/pid" "$own/group"; }
 case ${2:-} in
   stop) stop; exit 0;;
   draw)
-    [ -s "$own/pid" ] && kill -0 "$(cat "$own/pid")" 2>/dev/null || { echo "it is not up: phone.sh $1 PORT"; exit 1; }
+    is_up || { stop; echo "it is not up: phone.sh $1 PORT"; exit 1; }
     exec 8> "$own/lock"; flock -w 180 8 || { echo "somebody else has been drawing for three minutes; ask again"; exit 75; }
     key=$1; pages=$3; shift 3; corners=ar-dark-390; [[ ${1:-} == *=* || -z ${1:-} ]] || { corners=$1; shift; }
     python3 - "$ask" "$own/pictures" "$pages" "$corners" "$@" <<'P'
@@ -31,12 +33,13 @@ P
         if grep -qE "Error: |Hot restart failed|Some tests failed|Lost connection|Application finished" <<< "$now" && { grep -qE "Restarted application in|Hot restart failed|Lost connection|Application finished" <<< "$now" || [ $i -gt 300 ]; }; then
           grep -vE '^(Syncing|Performing|Restarted|DREW|$)' <<< "$now" | head -40 | cut -c1-240; cat "$ask.said" 2>/dev/null; exit 1
         fi
-        [ $(( i % 60 )) = 0 ] && [ -z "$now" ] && kill -USR2 "$(cat "$own/pid")"
+        # Asked again only after twenty seconds of silence: a second question while the first is being answered ends the app.
+        [ $(( i % 200 )) = 0 ] && [ -z "$now" ] && kill -USR2 "$(cat "$own/pid")"
       fi
       sleep 0.1
     done; echo "nothing came in ninety seconds: $own/log"; tail -5 "$own/log" | cut -c1-240; exit 1;;
   tests)
-    [ -s "$own/pid" ] && kill -0 "$(cat "$own/pid")" 2>/dev/null || { echo "it is not up: phone.sh $1 PORT"; exit 3; }
+    is_up || { stop; echo "it is not up: phone.sh $1 PORT"; exit 3; }
     tr '\0' ' ' < /proc/$(cat "$own/pid")/cmdline | grep -qF "$own/main.dart" || { echo "it came up before tests could run in it: phone.sh $1 PORT once more, and they can"; exit 3; }
     exec 8> "$own/lock"; flock -w 180 8 || { echo "somebody else has been drawing for three minutes; ask again"; exit 75; }
     key=$1; shift 2; echo '{"TESTS":"yes"}' > "$ask"; python3 $S/tools/phonemain.py "$key" "$@"
@@ -55,6 +58,8 @@ P
     exec 7> $S/tmp/machine/start.lock; flock -w 400 7 || { echo "other apps have been coming up for six minutes; ask again"; exit 75; }
     # Asked for twice (a first call that was cut off waits here too), the one that came up meanwhile goes.
     stop
+    # A log of its own: the one that goes still writes its last words into the file it had.
+    rm -f "$own/log"
     setsid nohup flutter run --no-pub --show-test-device -d flutter-tester --pid-file "$own/pid" -t "$own/main.dart" > "$own/log" 2>&1 < /dev/null 7>&- &
     echo $! > "$own/group"
     for i in $(seq 600); do [ -f "$ask.done" ] && { echo "the app of wt/$1 is up over 127.0.0.1:$2"; exit 0; }; kill -0 "$(cat "$own/group")" 2>/dev/null || break; sleep 0.5; done
