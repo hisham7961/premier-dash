@@ -58,6 +58,11 @@
     },
     "with": {
       "phonepart:WayThere": "The numbers before the titles and the words Done, Now, Waits and Later over groups became one cable: plugged, lit, with a clock, in outline; a finger reads each step, and at rest it tells where the way ends."
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Steps two, four and six of seven on one cable, done ones teal and plugged, the one in hand on lime with its single press; the last step says what reading will do. In large letters the pieces stand under each other, on a tablet the steps already done lie beside."
     }
   },
   "phone:EventsScreen": {
@@ -147,6 +152,11 @@
     },
     "with": {
       "phonepart:HowFarBack": "Two lines of words under each kind of data became one bar per kind on the same days, all ending at today on the right in both languages."
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "An invented shop and Google Ads: each kind of data a bar that ends today, 60, 365 and 1,100 days, its length at the end of the line now; Begin on lime with the promise that nothing is asked of the provider, then where the right is given step by step."
     }
   },
   "phone:SeenPage": {
