@@ -1,0 +1,24 @@
+{
+  "phonepart:ReadingLane": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "How a source is read is one lane of days, from its last reading to today with a post where the next is due, so a reading that is late is seen to run past it."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:RoadMark": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A bead before a name is the one that lies on its thread in the drawing above, so the row and its road are found in each other."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  }
+}

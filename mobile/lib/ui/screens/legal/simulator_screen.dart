@@ -185,17 +185,21 @@ class _ScenariosState extends State<_Scenarios> with Acts {
       spacing: Space.two,
       children: [
         if (widget.scenarios.isEmpty)
-          Blank(
-            room: Room.page,
-            title: strings('legal.scenario.none'),
-            body: strings(
-              _can('legal.manage_entities')
-                  ? 'legal.scenario.noneNote'
-                  : 'legal.scenario.noneShared',
+          Tile(
+            rank: Rank.lead,
+            child: Blank(
+              sign: Signs.fork,
+              room: Room.tile,
+              title: strings('legal.scenario.none'),
+              body: strings(
+                _can('legal.manage_entities')
+                    ? 'legal.scenario.noneNote'
+                    : 'legal.scenario.noneShared',
+              ),
+              act: _can('legal.manage_entities')
+                  ? Act(strings('legal.scenario.start'), kind: ActKind.main, onPressed: start)
+                  : null,
             ),
-            act: _can('legal.manage_entities')
-                ? Act(strings('legal.scenario.start'), kind: ActKind.main, onPressed: start)
-                : null,
           )
         else
           Sides([
