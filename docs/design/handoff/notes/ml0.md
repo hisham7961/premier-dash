@@ -92,4 +92,4 @@ For whoever has the server: the Arabic for evidence that stands says that it pro
 - Not seen: a company that is planned, nobody has gone through it, nothing in the country chosen, rules that stopped, a duty a person added.
 **Not begun:** CustomReportScreen, FoundPagesScreen (`?part=found`), PlainPage (`market_pieces.dart`), CenterSettingsScreen.
 Pictures of several states in one go: a loop over `phone.sh ml0 draw … NAME=a1- TAP=…`, then `sheet.py`. The answers are read with `curl` and a token of `tokens.json` from `/api/v1/legal/…`.
-**KEPT now** (31 December): the five above and ActivityScreen, LawSearchScreen; the next hand-over of one screen asks for all of them.
+**Proof 52999787418** (31 December): RisksScreen, OfficerRunScreen, RiskScreen, legal/CasesScreen, legal/CaseScreen, ActivityScreen, LawSearchScreen, CompanyLawSearchScreen, WhatAppliesScreen; not read yet. Nothing is KEPT any more.
