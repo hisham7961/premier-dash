@@ -12,7 +12,7 @@ import 'package:premier_dashboard/models/json.dart' show mapOf;
 import 'package:premier_dashboard/ui/screens/legal/compliance_links.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_record_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_requirement_screen.dart';
-import 'package:premier_dashboard/ui/screens/legal/compliance_workflows.dart';
+import 'package:premier_dashboard/ui/screens/legal/compliance_run_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
 import 'compliance_answers.dart';
