@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # loud.sh CMD… — whatever keeps a processor busy or asks the database (tests, builds, pictures, analysis) goes through here.
 # While somebody holds the machine quiet it does not begin: it says so and ends with 75. Go on reading and writing, and
-# come again later. At most three of them go at once.
+# come again later. At most three of them go at once, and no further one where the memory is spent.
 S=/tmp/premier-v4/tmp/machine; mkdir -p $S/loud
 # Whoever builds a piece of the redesign is told here what the lead has to say, once: it is the one way to reach them.
 key=$(printf '%s %s' "$PWD" "$*" | grep -oE '(wt|scratchpad)/[dm][a-z][0-9]' | head -1 | cut -d/ -f2)
@@ -15,10 +15,12 @@ case "$*" in "flutter analyze"*|"dart analyze"*) of=grep; most=2;; *) of='grep -
 for i in $(seq 1 50); do
   if [ -f $S/QUIET ]; then echo "THE MACHINE IS HELD QUIET ($(cat $S/QUIET)). Nothing was run. Go on reading and writing; try again in some minutes."; exit 75; fi
   for f in $S/loud/*; do [ -e "$f" ] && ! kill -0 "$(basename "$f")" 2>/dev/null && rm -f "$f"; done
-  if [ "$(cat $S/loud/* 2>/dev/null | $of -E '(flutter|dart) analyze' | wc -l)" -lt "$most" ]; then echo "$(date -u +%H:%M) $(basename "$PWD") $*" | cut -c1-120 > $S/loud/$$; trap 'rm -f '$S/loud/$$ EXIT
+  # A compiler of the app takes a gigabyte and a half: where less than two are free, whatever is running comes to its end first.
+  free=$(awk '/^MemAvailable/{print int($2/1024)}' /proc/meminfo)
+  if [ "$(cat $S/loud/* 2>/dev/null | $of -E '(flutter|dart) analyze' | wc -l)" -lt "$most" ] && { [ "$free" -gt "${ROOM:-2000}" ] || [ -z "$(ls $S/loud 2>/dev/null)" ]; }; then echo "$(date -u +%H:%M) $(basename "$PWD") $*" | cut -c1-120 > $S/loud/$$; trap 'rm -f '$S/loud/$$ EXIT
     # Tests of the server begin on a copy that has every table: two seconds instead of forty.
     case "$*" in *"artisan test "*|*"bin/phpunit "*) case "${DB_DATABASE:-}" in pd_*) [ -f artisan ] && bash /tmp/premier-v4/tools/ready.sh "$DB_DATABASE" >/dev/null 2>&1 && set -- "$@" --bootstrap /tmp/premier-v4/tools/ready.php;; esac;; esac
     "$@"; exit $?; fi
   sleep 10
 done
-echo "three heavy things have been running for eight minutes: $(cat $S/loud/* | tr '\n' ';') Nothing was run; try again."; exit 75
+echo "other heavy things have been running for eight minutes ($free MB are free): $(cat $S/loud/* | tr '\n' ';') Nothing was run; try again."; exit 75
