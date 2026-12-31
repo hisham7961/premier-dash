@@ -725,6 +725,7 @@ class RowTile extends StatelessWidget {
     this.acts = const [],
     this.quiet = false,
     this.isAligned = false,
+    this.isAtEdge = false,
   }) : assert(onTap == null || acts.length == 0);
 
   final String title;
@@ -757,6 +758,9 @@ class RowTile extends StatelessWidget {
   /// is measured alike.
   final bool isAligned;
 
+  /// The piece it lies in has its room at both sides already, and what stands over it begins at the same edge.
+  final bool isAtEdge;
+
   static const _mark = 18.0;
   static const _beforeMark = 4.0;
 
@@ -771,9 +775,11 @@ class RowTile extends StatelessWidget {
 
     final body = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
-        18,
+        isAtEdge ? 0 : 18,
         12,
-        acts.isNotEmpty
+        isAtEdge
+            ? 0
+            : acts.isNotEmpty
             ? 6
             : onTap != null || action != null
             ? 12

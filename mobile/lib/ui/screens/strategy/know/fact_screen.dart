@@ -561,11 +561,7 @@ class _FactScreenState extends State<FactScreen> {
       RecordSection(
         key: ValueKey(_id),
         load: () => desk.repository.one('facts', _id),
-        builder: (context, one) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.two,
-          children: _record(context, desk, one),
-        ),
+        builder: (context, one) => Sides.led(_record(context, desk, one)),
       ),
     ],
   );

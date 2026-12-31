@@ -4,27 +4,31 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/formats.dart' show Formats;
 import '../../../../data/workforce/gov_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show pickAsk, picked;
-import '../../legal/paper_pieces.dart' show QuoteText;
+import '../../legal/paper_pieces.dart' show FoldedParts;
 import '../../strategy/parts/words.dart' show countOf;
+import '../academy/led_list.dart' show LedPair;
 import '../closed_office.dart' show listOfActs;
 import '../parts/asking.dart';
+import '../parts/faced_row.dart' show usualOf;
 import '../parts/moments.dart';
 import '../parts/said_mark.dart';
 import '../parts/who.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
 import 'gov_words.dart';
+import 'governance_parts.dart';
 
 const _classes = ['public', 'internal', 'confidential', 'restricted'];
 
@@ -37,6 +41,7 @@ class GovernanceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.governance',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, office) {
@@ -74,54 +79,109 @@ class GovernanceScreen extends StatelessWidget {
     );
     final ended = rowsOf(now['policies_before']);
 
+    final rules = rowsOf(now['policies']);
+    final (usual, by) = (
+      usualOf([for (final one in rules) _Policy.reach(strings, one)]),
+      usualOf([for (final one in rules) _Policy.setBy(context, one)]),
+    );
+    Widget waits(Cuts? grip) => Tile(
+      block: (hues) => hues.amber,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            BesideGrip(grip, child: Headline(t('policies'))),
+            if (rules.isEmpty) Text(t('policiesNone'), style: context.type.bodyMedium),
+            for (final one in rules)
+              _Policy(one, onEnd: _end(context, gov, one), usual: usual, usualBy: by),
+            Text(
+              [
+                if ([?usual, ?by] case final said when said.isNotEmpty)
+                  '${strings('workforce.ops.list.mostAre')} ${said.join(strings.isArabic ? '، ' : ', ')}.',
+                t('policiesNote'),
+              ].join(' '),
+              style: context.type.bodySmall,
+            ),
+            if (may.contains('set_policy')) ActBar(first: _setPolicy(context, gov)),
+          ],
+        ),
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        _Levels(now, tap: tap),
-        RowsCard(
-          title: t('policies'),
-          note: t('policiesNote'),
-          empty: t('policiesNone'),
-          most: 6,
-          rows: [
-            for (final one in rowsOf(now['policies'])) _Policy(one, onEnd: _end(context, gov, one)),
-          ],
-          foot: [
-            if (may.contains('set_policy')) ActBar(first: _setPolicy(context, gov), firm: false),
-          ],
+        LedPair(
+          isBeside: true,
+          above: (grip) => LevelsToStandOn(now, tap: tap, grip: grip),
+          below: waits,
         ),
-        RowsCard(
-          title: t('grants'),
-          note: t('grantsNote'),
-          empty: t('grantsNone'),
-          most: 6,
-          rows: [for (final one in lent) GrantRow(one, gov: gov, tap: tap)],
-          foot: [
-            if (may.contains('ask_grant')) ActBar(first: _askGrant(context, gov), firm: false),
-          ],
-        ),
-        if (ended.isNotEmpty || before.isNotEmpty)
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
+        Tile(
+          block: lent.isEmpty ? null : (hues) => hues.orchid,
+          child: Builder(
+            builder: (context) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.four,
               children: [
-                if (ended.isNotEmpty)
-                  Folded(
-                    title: t('policiesBefore'),
-                    flush: true,
-                    children: [for (final one in ended) _Policy(one)],
-                  ),
-                if (before.isNotEmpty)
-                  Folded(
-                    title: t('grantsBefore'),
-                    flush: true,
-                    children: [for (final one in before) GrantRow(one, gov: gov, tap: tap)],
-                  ),
+                Headline(t('grants')),
+                if (lent.isEmpty) Text(t('grantsNone'), style: context.type.bodyMedium),
+                for (final one in lent) GrantRow(one, gov: gov, tap: tap),
+                Text(t('grantsNote'), style: context.type.bodySmall),
+                if (may.contains('ask_grant')) ActBar(first: _askGrant(context, gov), firm: false),
               ],
             ),
           ),
+        ),
+        Tile(
+          child: Builder(
+            builder: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.three,
+              children: [
+                Headline(govSay(strings, 'levels.never')),
+                Wrap(
+                  spacing: Space.four,
+                  runSpacing: Space.one,
+                  children: [
+                    for (final one in rowsOf(now['never']))
+                      Text(nameIn(strings, one) ?? '', style: context.type.titleSmall),
+                  ],
+                ),
+                Text(govSay(strings, 'levels.neverNote'), style: context.type.bodySmall),
+              ],
+            ),
+          ),
+        ),
+        if (ended.isNotEmpty || before.isNotEmpty)
+          FoldedParts([
+            if (ended.isNotEmpty)
+              (
+                title: t('policiesBefore'),
+                said: null,
+                children: [
+                  for (final one in ended)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Space.four),
+                      child: _Policy(one),
+                    ),
+                ],
+              ),
+            if (before.isNotEmpty)
+              (
+                title: t('grantsBefore'),
+                said: null,
+                children: [
+                  for (final one in before)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Space.four),
+                      child: GrantRow(one, gov: gov, tap: tap),
+                    ),
+                ],
+              ),
+          ]),
       ],
     );
   }
@@ -267,131 +327,64 @@ class GovernanceScreen extends StatelessWidget {
   }
 }
 
-/// The levels, each with the acts it adds, and what no employee does at any of them.
-class _Levels extends StatelessWidget {
-  const _Levels(this.now, {required this.tap});
-
-  final Json now;
-  final VoidCallback? Function(String link) tap;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    String t(String key, [Map<String, Object?>? args]) => govSay(strings, 'levels.$key', args);
-    final acts = rowsOf(now['acts']);
-    final onlyAsked = [
-      for (final act in acts)
-        if (act['by_itself_from'] == null) act,
-    ];
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 4,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(t('title'), style: Theme.of(context).textTheme.titleMedium),
-                ),
-                QuietLine(t('note')),
-              ],
-            ),
-          ),
-          for (final one in rowsOf(now['levels']))
-            Folded(
-              title: '${isolated('${one['level']}')}. ${nameIn(strings, one) ?? ''}',
-              subtitle: ProseText(
-                inLanguage(strings, one['says'], one['says_ar']) ?? '',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              children: [
-                for (final (label, key) in const [('asked', 'from'), ('itself', 'by_itself_from')])
-                  if ([
-                        for (final act in acts)
-                          if (act[key] == one['level']) act,
-                      ]
-                      case final many when many.isNotEmpty)
-                    FactRow(t(label), value: namesIn(context, many)),
-                const SizedBox(height: 6),
-                Text(t('who'), style: Theme.of(context).textTheme.bodySmall),
-                if (rowsOf(one['employees']).isEmpty) ProseText(t('nobody')),
-                for (final who in rowsOf(one['employees']))
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: WhoLine(who, size: 32, onTap: tap('/workforce/employees/${who['id']}')),
-                  ),
-              ],
-            ),
-          if (onlyAsked.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-              child: QuietLine(t('onlyAsked', {'acts': namesIn(context, onlyAsked)})),
-            ),
-          Folded(
-            title: t('never'),
-            subtitle: ProseText(t('neverNote'), style: Theme.of(context).textTheme.bodySmall),
-            children: [
-              for (final one in rowsOf(now['never']))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: ProseText(nameIn(strings, one) ?? ''),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// One rule: what it is about, what holds, for whom, why and by whom.
 class _Policy extends StatelessWidget {
-  const _Policy(this.policy, {this.onEnd});
+  const _Policy(this.policy, {this.onEnd, this.usual, this.usualBy});
 
   final Json policy;
   final PageAct? onEnd;
 
+  /// What most of the rules reach, and who set them, said once under them.
+  final String? usual;
+  final String? usualBy;
+
+  static String _t(Strings strings, String key, [Map<String, Object?>? args]) =>
+      govSay(strings, 'policy.$key', args);
+
+  static String _signed(BuildContext context, String key, Object? by, Object? at) {
+    final strings = Strings.of(context);
+
+    return _t(strings, key, {
+      'name': by == null ? _t(strings, 'nobody') : signedBy(strings, by),
+      'day': dayOf(context, at),
+    });
+  }
+
+  static String reach(Strings strings, Json policy) => policy['department'] == null
+      ? _t(strings, 'everywhere')
+      : _t(strings, 'department', {'name': isolated(nameIn(strings, policy['department']) ?? '')});
+
+  static String setBy(BuildContext context, Json policy) =>
+      _signed(context, 'setBy', policy['set_by'], policy['set_at']);
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    String t(String key, [Map<String, Object?>? args]) => govSay(strings, 'policy.$key', args);
-    String signed(String key, Object? by, Object? at) => t(key, {
-      'name': by == null ? t('nobody') : signedBy(strings, by),
-      'day': dayOf(context, at),
-    });
+    final (where, by) = (reach(strings, policy), setBy(context, policy));
 
-    return RowTile(
-      title: '${nameIn(strings, policy['act']) ?? ''}: ${nameIn(strings, policy['rule']) ?? ''}',
+    return RuleRow(
+      act: nameIn(strings, policy['act']) ?? '',
+      rule: nameIn(strings, policy['rule']) ?? '',
+      isForbidden: mapOf(policy['rule'])['key'] == 'forbid',
+      because: [policy['because'], policy['ended_because']],
+      onEnd: onEnd,
       lines: [
-        policy['department'] == null
-            ? t('everywhere')
-            : t('department', {'name': isolated(nameIn(strings, policy['department']) ?? '')}),
+        if (where != usual) where,
         if (policy['brand'] case final brand?)
           switch (nameIn(strings, brand)) {
-            final name? when name.isNotEmpty => t('brand', {'name': isolated(name)}),
-            _ => t('aBrand'),
+            final name? when name.isNotEmpty => _t(strings, 'brand', {'name': isolated(name)}),
+            _ => _t(strings, 'aBrand'),
           },
         if (policy['activity'] case final activity?)
-          t('activity', {'name': nameIn(strings, activity) ?? ''}),
+          _t(strings, 'activity', {'name': nameIn(strings, activity) ?? ''}),
         if (policy['data'] case final data?)
-          t('data', {
+          _t(strings, 'data', {
             'data':
                 nameIn(strings, data) ??
                 strings.or('workforce.gov.classes.$data', isolated('$data')),
           }),
-        signed('setBy', policy['set_by'], policy['set_at']),
-        if (policy['ended_at'] case final at?) signed('endedBy', policy['ended_by'], at),
-      ],
-      children: [
-        for (final key in const ['because', 'ended_because'])
-          if (policy[key] case final String words when words.isNotEmpty) QuoteText(words),
-        if (onEnd case final act?) ActBar(first: act, firm: false),
+        if (by != usualBy) by,
+        if (policy['ended_at'] case final at?) _signed(context, 'endedBy', policy['ended_by'], at),
       ],
     );
   }
@@ -417,34 +410,71 @@ class GrantRow extends StatelessWidget {
     });
     final acts = _acts(context, state);
 
-    return RowTile(
-      title: isolated(nameIn(strings, grant['employee']) ?? ''),
-      chips: [markOf(strings, 'grant', state)],
-      lines: [
-        namesIn(context, grant['permissions']),
-        rowsOf(grant['acts']).isEmpty
-            ? t('anyAct')
-            : t('acts', {'acts': namesIn(context, grant['acts'])}),
-        if (rowsOf(grant['fields']).isNotEmpty)
-          t('fields', {'fields': namesIn(context, grant['fields'])}),
-        if (grant['ends_at'] case final at?)
-          t(stands ? 'until' : 'wasUntil', {'when': momentOf(context, at)}),
-        signed(
-          grant['asked_by_itself'] == true ? 'askedItself' : 'askedBy',
-          grant['asked_by'],
-          grant['asked_at'],
-        ),
-        if (grant['given_at'] case final at?) signed('givenBy', grant['given_by'], at),
-        if (grant['ended_at'] case final at?) signed('endedBy', grant['ended_by'], at),
-      ],
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+    // Days of the calendar, as the web counts them.
+    final ends = DateTime.tryParse('${grant['ends_at']}');
+    DateTime day(DateTime at) => DateUtils.dateOnly(Formats.toBusiness(at));
+    final left = ends == null ? null : day(ends).difference(day(DateTime.now())).inDays;
+    final open = tap('/workforce/employees/${mapOf(grant['employee'])['id']}');
+    Widget way(String link, String words) => switch (tap(link)) {
+      final press? => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: WordLink.on(words, onPressed: press),
+      ),
+      null => const SizedBox.shrink(),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
       children: [
-        for (final key in const ['purpose', 'because', 'ended_because'])
-          if (grant[key] case final String words when words.isNotEmpty) QuoteText(words),
-        if (grant['order_id'] case final order?)
-          if (tap('/workforce/work/$order') case final open?) LinkLine(t('toWork'), open),
+        WhoLine(mapOf(grant['employee']), size: 44, onTap: open),
+        Text(namesIn(context, grant['permissions']), style: context.type.titleMedium),
+        Because(grant['purpose']),
+        if (stands) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.one),
+            child: TimeLeft(from: grant['given_at'], until: grant['ends_at']),
+          ),
+          if (state == 'in_force' && left != null && left >= 0)
+            Text(
+              left == 0
+                  ? t('lastDay')
+                  : strings.plural('workforce.gov.grant.left', left, {'n': countOf(context, left)}),
+              style: context.type.titleSmall,
+            ),
+        ],
+        if (state != 'in_force') markOf(strings, 'grant', state),
+        if (grant['ends_at'] case final at?)
+          Text(t(stands ? 'until' : 'wasUntil', {'when': momentOf(context, at)}), style: quiet),
+        FoldRow(
+          name: t('details'),
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.one,
+            children: [
+              for (final key in const ['because', 'ended_because']) Because(grant[key]),
+              for (final line in [
+                rowsOf(grant['acts']).isEmpty
+                    ? t('anyAct')
+                    : t('acts', {'acts': namesIn(context, grant['acts'])}),
+                if (rowsOf(grant['fields']).isNotEmpty)
+                  t('fields', {'fields': namesIn(context, grant['fields'])}),
+                signed(
+                  grant['asked_by_itself'] == true ? 'askedItself' : 'askedBy',
+                  grant['asked_by'],
+                  grant['asked_at'],
+                ),
+                if (grant['given_at'] case final at?) signed('givenBy', grant['given_by'], at),
+                if (grant['ended_at'] case final at?) signed('endedBy', grant['ended_by'], at),
+              ])
+                Text(line, style: context.type.bodySmall),
+              if (grant['order_id'] case final order?) way('/workforce/work/$order', t('toWork')),
+            ],
+          ),
+        ),
         if (grant['approval_id'] case final approval? when state == 'asked')
-          if (tap('/workforce/approvals/$approval') case final open?)
-            LinkLine(t('toApproval'), open),
+          way('/workforce/approvals/$approval', t('toApproval')),
         if (acts.isNotEmpty) ActBar(first: acts.first, others: acts.sublist(1), firm: false),
       ],
     );
