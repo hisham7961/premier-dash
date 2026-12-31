@@ -184,6 +184,28 @@ test('a period in which nothing moved waits to be asked for, and one with a figu
     }
 });
 
+test('a period that only a scenario moves keeps its row where the scenario is laid in', async () => {
+    const still = { inflow: money('0.000'), outflow: money('0.000'), closing: money('800.000') };
+    const row = (day, from, to) => ({ ...bucket, ...still, bucket: day, opening_with_assumptions: from, closing_with_assumptions: to });
+    const buckets = [
+        row('2027-01-09', money('800.000'), money('800.000')),
+        row('2027-01-16', money('800.000'), money('-751.902')),
+        row('2027-01-23', money('-751.902'), unavailable('missing_rate', 'No exchange rate for that day.', 'لا سعر صرف لذلك اليوم.')),
+        { ...row('2027-01-30', money('-751.902'), money('-751.902')), outflow: money('100.000') },
+    ];
+    const laid = (scenario) => { const all = statement(scenario); return { ...all, data: { ...all.data, buckets } }; };
+    const page = await openPage('/cash-flow?scenario=3', { answers: { ...answers(plan()), '/analytics/cash-flow': ({ query }) => laid(query.get('legal_scenario') ? plan() : null) } });
+    try {
+        const days = () => { const text = page.all('table').find((one) => one.text().startsWith('Bucket\n')).text(); return ['Jan 9,', 'Jan 16,', 'Jan 23,', 'Jan 30,'].map((day) => text.includes(day)); };
+        assert.deepEqual(days(), [false, true, true, true], 'where the balance with it falls is what the scenario was laid in for');
+
+        await page.click('Take it off');
+        assert.deepEqual(days(), [false, false, false, true], 'without it nothing moves there');
+    } finally {
+        page.close();
+    }
+});
+
 test('the tax a statement counts is listed by period, with what a return says apart from what the rules work out', async () => {
     const page = await openPage('/cash-flow', { answers: { ...answers(), '/analytics/cash-flow': withTaxes(TAXES) } });
     try {
