@@ -9,6 +9,7 @@ import BooksSection from './BooksSection.vue';
 import Desk from '../Desk.vue';
 import FactSection from './FactSection.vue';
 import Gripping from '../../layout/Gripping.vue';
+import PageComing from '../../layout/PageComing.vue';
 import MonthsSection from './MonthsSection.vue';
 import StatementsSection from './StatementsSection.vue';
 import Stretch from '../../marks/Stretch.vue';
@@ -57,14 +58,20 @@ const accounts = computed(() => {
 
     return kind ? (facts.data.value?.data ?? []).filter(({ fact_key: key, state }) => key === 'bank_account' && state === 'in_force').map((fact) => factRow(fact, kind, words.value)) : [];
 });
+const bank = computed(() => nameOf(catalogue.factKinds.bank_account, locale.value) ?? '');
+/** One line of the year then says so, and no piece stands there for it. */
+const hasNoAccount = computed(() => facts.data.value !== null && accounts.value.length === 0);
+/** Whether the year stands alone or beside its accounts is known once both have answered, and until then one piece keeps their place. */
+const isComing = computed(() => (calendar.data.value === null && !calendar.blocked.value) || (facts.data.value === null && ['idle', 'loading'].includes(facts.state.value)));
 /** What is on record about the places it answers to, beside its own year and not in place of it. */
 const there = computed(() => (calendar.data.value?.meta.years_of_places ?? []).map((year) => ({ id: year.id, says: textOf(year, locale.value) })));
 </script>
 
 <template>
-  <Gripping form="step" :rows="[170, 150]">
+  <PageComing v-if="isComing" state="loading" form="lead" :rows="[347]" />
+  <Gripping v-else form="step" :rows="[170, 150]">
     <template #lead="{ grips }">
-      <Tile rank="lead" :title="t('legal.folder.yearNow')" :wide="12" :grips="grips" :loading="!calendar.blocked.value && calendar.data.value === null">
+      <Tile rank="lead" :title="t('legal.folder.yearNow')" :wide="12" :grips="grips">
         <template v-if="year">
           <p class="year__name big"><bdi>{{ year.name }}</bdi></p>
           <p class="year__span">{{ isolateFigures(formatDateRange(year.from, year.to, locale)) }}</p>
@@ -74,12 +81,12 @@ const there = computed(() => (calendar.data.value?.meta.years_of_places ?? []).m
         </template>
         <p v-else-if="says" class="year__why">{{ isolateFigures(says) }}</p>
         <p v-for="one in there" :key="one.id" class="year__there">{{ one.says }}</p>
+        <p v-if="hasNoAccount" class="year__there">{{ bank }}: {{ t('legal.record.none') }}</p>
       </Tile>
     </template>
-    <template #beside="{ grips }">
-      <Tile hue="azure" :title="nameOf(catalogue.factKinds.bank_account, locale) ?? ''" :wide="12" :grips="grips">
-        <ul v-if="accounts.length > 0" class="banks"><li v-for="one in accounts" :key="one.key"><b><bdi>{{ one.name }}</bdi></b><span v-if="one.aside">{{ isolateFigures(one.aside) }}</span></li></ul>
-        <p v-else class="year__there">{{ t('legal.record.none') }}</p>
+    <template v-if="accounts.length > 0" #beside="{ grips }">
+      <Tile hue="azure" :title="bank" :wide="12" :grips="grips">
+        <ul class="banks"><li v-for="one in accounts" :key="one.key"><b><bdi>{{ one.name }}</bdi></b><span v-if="one.aside">{{ isolateFigures(one.aside) }}</span></li></ul>
       </Tile>
     </template>
     <FactSection kind="accounting_source" />
