@@ -8,12 +8,6 @@
     },
     {
       "page": "CashFlowScreen",
-      "what": ".",
-      "after": "يوماً|^\\S*30|المؤكَّد|المتوقَّع|متفائل|متحفِّظ|تطبيق|^30 days|Confirmed|Expected|Optimistic|Conservative|Apply",
-      "why": "The span, what is counted and the case are asked together in one sheet, and what a week holds opens from its own row. The same plan is asked with the same three answers; only the order the presses come in is another."
-    },
-    {
-      "page": "CashFlowScreen",
       "what": "الختامي مع الافتراضات|تكلفة مفترَضة|With assumptions|Assumed cost",
       "why": "What a planned amount does to a balance stands in the week it falls into, once that week is opened, and beside the plan itself; it is not written over every week."
     },
@@ -49,12 +43,6 @@
       "why": "What a planned amount does to a balance stands in the week it falls into; what these amounts are is said once; how old the copy is stands once on the page."
     },
     {
-      "page": "CashFlowScreen",
-      "what": ".",
-      "after": "^خطّط لمبلغ$|^Plan an amount$",
-      "why": "The sheet that plans an amount is the one it was: the way it goes, the day, the amount, the tax it settles, with the same words and checks. The walk comes to it after other rows of the page now, and does not press each of its choices again."
-    },
-    {
       "page": "^CashFlowScreen$",
       "what": "AED",
       "after": "^الشركات المعروضة",
@@ -84,6 +72,16 @@
       "page": "^PaymentsScreen$",
       "what": "^POST /analytics/query$|^GET /(?:customers/payment-behaviour|analytics/metrics|analytics/dimensions)\\?companies\\[\\]=1",
       "why": "Asked by the places of the bar that stand built behind the page; they ask now once the reader comes to them."
+    },
+    {
+      "page": "^CashFlowScreen$",
+      "what": "^GET /analytics/cash-flow\\?(?:basis=(?:confirmed|expected)&)?companies\\[\\]=1&horizon=90&range=last_30_days(?:&scenario=(?:optimistic|base|conservative))?&tax=excluding, by a press$",
+      "why": "The span, what is counted and the case stand in one sheet, and each of the seven choices asks at once with the same names as before; the walk pressed them there one after another, so that some were asked together with the span or the case chosen before."
+    },
+    {
+      "page": "^CashFlowScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"يتحقق في\"|^\"خطّط لمبلغ\"",
+      "why": "The figures of thirty days change under the sheet they are chosen in, where the walk does not read them: the page says the day of its lowest cash for days as for weeks, and planning an amount stands on it once whatever is chosen."
     }
   ]
 }
