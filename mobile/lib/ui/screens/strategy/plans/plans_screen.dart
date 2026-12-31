@@ -19,6 +19,7 @@ import '../../planning_decisions.dart' show typedIn;
 import '../parts/asked_acts.dart';
 import '../office/brief_points.dart' show PointLight;
 import '../parts/listing.dart';
+import '../parts/nothing_yet.dart';
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
 import '../strategy_page.dart';
@@ -59,6 +60,9 @@ class _PlansScreenState extends State<PlansScreen> {
   /// What leads and the list under it both begin with the first page of all plans.
   final _firstPage = FirstPage();
 
+  /// The company has no plan at all: one piece says so and begins the first, in place of an empty list.
+  bool _hasNone = false;
+
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.plans',
@@ -87,33 +91,47 @@ class _PlansScreenState extends State<PlansScreen> {
           // What leads is the whole company's, however the list under it is narrowed.
           AsyncSection<Json>(
             shape: const LeadShape(),
-            load: () => _firstPage.of(company, desk.repository.plans, const {}, 1),
-            builder: (context, answer) => PlansLead(rowsOf(answer['data']), desk: desk),
+            load: () async {
+              final answer = await _firstPage.of(company, desk.repository.plans, const {}, 1);
+              final hasNone =
+                  rowsOf(answer['data']).isEmpty && mapOf(answer['meta'])['withheld'] != true;
+              if (mounted && hasNone != _hasNone) setState(() => _hasNone = hasNone);
+
+              return answer;
+            },
+            builder: (context, answer) => _hasNone
+                ? NothingYet(
+                    _t(context, 'none'),
+                    more: desk.mayPrepare ? _t(context, 'beginOnTheWeb') : null,
+                    begins: desk.mayPrepare ? _question(context, desk) : null,
+                  )
+                : PlansLead(rowsOf(answer['data']), desk: desk),
           ),
-        CenterList(
-          title: _t(context, 'title'),
-          ask: (filters, page) => _firstPage.of(company, desk.repository.plans, filters, page),
-          search: _t(context, 'search'),
-          start: {if (planStates.contains(state)) 'state': state!, 'q': ?widget.at['words']},
-          filters: [
-            FormAsk.choice('state', _t(context, 'state'), [
-              for (final one in planStates) (one, _t(context, 'states.$one'), null),
-            ]),
-          ],
-          none: (_, {required isNarrowed}) => _t(context, isNarrowed ? 'noneFound' : 'none'),
-          head: (rows, _) => rows.length < 2
-              ? const SizedBox.shrink()
-              : Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: WordLink.on(
-                    _t(context, 'compare'),
-                    onPressed: () => _choose(context, rows),
+        if (!_hasNone)
+          CenterList(
+            title: _t(context, 'title'),
+            ask: (filters, page) => _firstPage.of(company, desk.repository.plans, filters, page),
+            search: _t(context, 'search'),
+            start: {if (planStates.contains(state)) 'state': state!, 'q': ?widget.at['words']},
+            filters: [
+              FormAsk.choice('state', _t(context, 'state'), [
+                for (final one in planStates) (one, _t(context, 'states.$one'), null),
+              ]),
+            ],
+            none: (_, {required isNarrowed}) => _t(context, isNarrowed ? 'noneFound' : 'none'),
+            head: (rows, _) => rows.length < 2
+                ? const SizedBox.shrink()
+                : Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: WordLink.on(
+                      _t(context, 'compare'),
+                      onPressed: () => _choose(context, rows),
+                    ),
                   ),
-                ),
-          row: (one) => PlanRow(one, desk: desk),
-          together: (rows, _) => PlansInTime(rows, desk: desk),
-        ),
-        if (desk.mayPrepare)
+            row: (one) => PlanRow(one, desk: desk),
+            together: (rows, _) => PlansInTime(rows, desk: desk),
+          ),
+        if (desk.mayPrepare && !_hasNone)
           Tile(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
