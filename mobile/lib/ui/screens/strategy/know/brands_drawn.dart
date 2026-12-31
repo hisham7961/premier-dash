@@ -173,9 +173,8 @@ class UnprovenRoles extends StatelessWidget {
         builder: (context) => PartsBelow(spacing: Space.one, [
           BesideGrip(
             grip,
-            // Of all of them it is one sentence: how many there are stands in the lead.
             child: isEvery
-                ? Text(phoneSays(strings, 'unprovenAll'), style: context.type.titleMedium)
+                ? Text(strings('strategy.know.brand.notProven'), style: context.type.titleSmall)
                 : NameAndFigure(
                     least: 120,
                     way: Directionality.of(context),
@@ -188,6 +187,8 @@ class UnprovenRoles extends StatelessWidget {
                     ],
                   ),
           ),
+          // Of all of them it is one sentence: how many there are stands in the lead.
+          if (isEvery) Text(phoneSays(strings, 'unprovenAll'), style: context.type.titleLarge),
           for (final one in all.take(_atOnce)) row(one),
           if (all.length > _atOnce)
             FoldRow(
