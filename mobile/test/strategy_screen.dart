@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/kit/segments.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
@@ -37,6 +38,14 @@ Map<String, dynamic> strategyCompanies({
     ],
   },
 };
+
+/// How many stand beside one another: the name of each is in sight over the cards, the first of them chosen.
+int besideOneAnother(WidgetTester tester) {
+  final names = tester.widget<Segments<int>>(find.byType(Segments<int>).first);
+  expect(names.chosen, 0);
+
+  return names.choices.length;
+}
 
 /// What the server answered when the pictures were taken: `centerAnswer('facts-one')`. A test that needs
 /// another state changes what it is about and leaves the shape as it is.

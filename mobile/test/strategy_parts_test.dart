@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/segments.dart';
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/compare.dart';
@@ -267,8 +268,16 @@ void main() {
       );
       expect(says(tester, 'What speaks for it'), isTrue);
       expect(says(tester, 'What speaks against it'), isTrue);
+      // How it is known, its figure, what was written there and that it is old are seen before anything is opened.
+      expect(says(tester, 'Seen on a public page, shop.example.test'), isTrue);
       expect(says(tester, '4.500 KWD'), isTrue);
       expect(says(tester, 'Now only 4.500'), isTrue);
+      expect(says(tester, 'out of date'), isTrue);
+      expect(says(tester, 'corrected since'), isTrue);
+      await tester.tap(find.textContaining('The price is on the page.'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Net sales'));
+      await tester.pumpAndSettle();
       expect(says(tester, 'The page names no size.'), isTrue);
       expect(find.text('https://shop.example.test/cream'), findsOneWidget);
       expect(says(tester, 'out of date'), isTrue);
@@ -430,9 +439,11 @@ void main() {
         ],
       }, opens: (link) => link == null ? null : () => opened++),
     );
-    expect(says(tester, 'Costs that are known'), isTrue);
+    await tester.tap(find.text('Costs that are known'));
+    await tester.pumpAndSettle();
     expect(says(tester, 'Nobody asked for a price.'), isTrue);
-    expect(says(tester, 'Where it is written down'), isTrue);
+    await tester.tap(find.text('Where it is written down'));
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining('A rule'));
     expect(opened, 0);
     await tester.tap(find.textContaining('Trade licence'));
@@ -548,7 +559,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('things compared are swiped or stepped through, one card each', (tester) async {
+  testWidgets('things compared are swiped or stepped to by name, one card each', (tester) async {
     await draw(
       tester,
       CompareCards(
@@ -558,15 +569,23 @@ void main() {
         ],
       ),
     );
-    expect(says(tester, '1 of 3'), isTrue);
+    String inView() => tester
+        .widgetList<Segments<int>>(find.byType(Segments<int>))
+        .map((one) => one.choices.firstWhere((choice) => choice.$1 == one.chosen).$2)
+        .single;
+    // The name of every one is in sight from the start.
+    for (final name in ['First', 'Second', 'Third']) {
+      expect(says(tester, name), isTrue);
+    }
+    expect(inView(), contains('First'));
 
-    await tester.fling(find.byType(CompareCards), const Offset(-200, 0), 800);
+    await tester.fling(find.text('Price').first, const Offset(-200, 0), 800);
     await tester.pumpAndSettle();
-    expect(says(tester, '2 of 3'), isTrue);
+    expect(inView(), contains('Second'));
 
-    await tester.tap(find.byTooltip('The next one'));
+    await tester.tap(find.textContaining('Third').first);
     await tester.pumpAndSettle();
-    expect(says(tester, '3 of 3'), isTrue);
+    expect(inView(), contains('Third'));
   });
 
   for (final (name, scale, width) in [('ordinary', 1.0, 360.0), ('large', 2.0, 320.0)]) {

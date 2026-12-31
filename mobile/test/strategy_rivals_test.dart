@@ -370,7 +370,7 @@ void main() {
         answers: {'$_at/rival-comparisons': answer},
       );
       expect(screen.times('Nothing that matches it is known at: '), 1);
-      expect(screen.lines, contains('1 of 2'));
+      expect(besideOneAnother(tester), 2);
     });
 
     testWidgets('a price nobody stated gives its reason and no nought', (tester) async {
