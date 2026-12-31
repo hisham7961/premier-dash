@@ -18,3 +18,5 @@
 - `TwoFactorScreen` stands on `Door` and is not thought anew.
 - The lines of the parts of the kit that are counted under `shared` (`CompanyChip` and others) are not written here.
 - The lock is drawn only as refused: the pictures have no reader of fingers that waits.
+
+Handed over: RUN 52967061111 (ShellScreen, LockScreen, LoginScreen). Not read yet.
