@@ -5,16 +5,16 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 174 | 974 | 770 |
-| A flow in bands (`flow`) | 63 | 2347 | 1727 |
+| A flow in bands (`flow`) | 63 | 2348 | 1729 |
 | A heading that states the finding (`finding`) | 90 | 160 | 123 |
-| Any of the three | 327 | 2427 of 3904 | 1762 |
+| Any of the three | 327 | 2428 of 3905 | 1764 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1275 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1275 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1276 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1276 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - paper, `kit/rows.dart:178`: a line between one row and the next (411 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
@@ -94,8 +94,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/border.dart:166`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1275 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1275 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1276 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1276 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -194,7 +194,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/searched_list.dart:602`: "{shown} of {total}" (6 lines)
 - finding, `screens/legal/sources_screen.dart:172`: "No source is on record yet" (1 lines)
 - finding, `screens/legal/thresholds_screen.dart:222`: "Limits this business is not held against" (1 lines)
-- finding, `screens/purchase_orders_screen.dart:881`: "Your role does not include supplier pricing." (2 lines)
+- finding, `screens/purchase_orders_screen.dart:883`: "Your role does not include supplier pricing." (2 lines)
 - finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:751`: "This report cannot be answered yet" (1 lines)
 - finding, `screens/strategy/board/war_room_screens.dart:205`: "Questions the board has heard" (2 lines)
@@ -504,7 +504,7 @@ Built of the new parts, and not finished:
 - `part:records/PurchaseOrderRecord`: paper ×1, flow ×1; first components/records/Sums.vue:56
 - `phone:DeliveriesScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:PurchaseOrdersScreen`: flow ×2; first kit/draw/drawing.dart:528
-- `phone:PurchaseOrderDetailScreen`: finding ×1, paper ×1, flow ×2; first screens/purchase_orders_screen.dart:881
+- `phone:PurchaseOrderDetailScreen`: finding ×1, paper ×1, flow ×2; first screens/purchase_orders_screen.dart:883
 - `phone:SuppliersScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:SupplierDetailScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phonesheet:deliveries.allKinds`: flow ×2; first kit/draw/drawing.dart:528
@@ -1574,7 +1574,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Enterprise center (V7) (196 of 279 lines)
+## Enterprise center (V7) (197 of 280 lines)
 
 Built of the new parts, and not finished:
 
@@ -1656,6 +1656,7 @@ Built of the new parts, and not finished:
 - `phone:EventScreen`: flow ×3, paper ×1; first screens/enterprise/hub/event_way.dart:135
 - `phone:EventsScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:FollowsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:enterprise/hub/MessagesScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:HangsOnScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:enterprise/keep/PlanScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:enterprise/keep/PlansScreen`: paper ×1, flow ×2; first kit/rows.dart:178
@@ -1699,6 +1700,7 @@ Built of the new parts, and not finished:
 - `phonepart:WayThere`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WhatItAsks`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:enterprise/connect/WhatPasses`: flow ×4; first screens/enterprise/connect/what_passes.dart:186
+- `phonepart:RowsByDay`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WhatItSays`: flow ×4; first screens/enterprise/keep/road_of_steps.dart:232
 - `phonepart:RoadOfSteps`: flow ×4; first screens/enterprise/keep/road_of_steps.dart:232
 - `phonepart:QuestionInHand`: flow ×2; first kit/draw/drawing.dart:528
@@ -1731,7 +1733,7 @@ Built of the new parts, and not finished:
 - `phonepart:ToldBlocks`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:AgainstIt`: flow ×2; first kit/draw/drawing.dart:528
 
-And 44 that wait for their redesign.
+And 43 that wait for their redesign.
 
 ## Settings and administration (42 of 53 lines)
 
@@ -1953,7 +1955,7 @@ Built of the new parts, and not finished:
 - `part:strategy/guard/GuardianQuestions`: paper ×1; first components/strategy/guard/GuardianQuestions.vue:91
 - `part:strategy/guard/IncidentFirst`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/guard/IncidentLead`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
-- `part:strategy/guard/WatchLanes`: paper ×1; first components/strategy/guard/WatchLanes.vue:106
+- `part:strategy/guard/WatchLanes`: paper ×1; first components/strategy/guard/WatchLanes.vue:107
 - `part:strategy/know/AssetRecord`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/know/BroughtTables`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/know/DecideChosen`: finding ×1; first components/strategy/know/DecideChosen.vue:28

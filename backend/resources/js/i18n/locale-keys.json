@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37667,
+    "count": 37669,
     "web_count": 34285,
-    "handset_count": 24071,
+    "handset_count": 24073,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -22048,6 +22048,7 @@
         "orders.noneToInvoice",
         "orders.number",
         "orders.oldestFirst",
+        "orders.openQuotes",
         "orders.ownCurrency",
         "orders.pickRow",
         "orders.product",
@@ -22056,6 +22057,7 @@
         "orders.relatedInvoices",
         "orders.relatedShipments",
         "orders.salesperson",
+        "orders.showDrafts",
         "orders.showThem",
         "orders.state",
         "orders.states.cancel",

@@ -58,6 +58,11 @@
     },
     "with": {
       "phonepart:WayThere": "The numbers before the titles and the words Done, Now, Waits and Later over groups became one cable: plugged, lit, with a clock, in outline; a finger reads each step, and at rest it tells where the way ends."
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Steps two, four and six of seven on one cable, done ones teal and plugged, the one in hand on lime with its single press; the last step says what reading will do. In large letters the pieces stand under each other, on a tablet the steps already done lie beside."
     }
   },
   "phone:EventScreen": {
@@ -189,6 +194,11 @@
     },
     "with": {
       "phonepart:HowFarBack": "Two lines of words under each kind of data became one bar per kind on the same days, all ending at today on the right in both languages."
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "An invented shop and Google Ads: each kind of data a bar that ends today, 60, 365 and 1,100 days, its length at the end of the line now; Begin on lime with the promise that nothing is asked of the provider, then where the right is given step by step."
     }
   },
   "phone:SeenPage": {
@@ -227,6 +237,44 @@
       "question": "Until when is what this source tells complete, and when is it read next?",
       "leads": "The moment up to which every kind that is read is complete, over the days of each kind on one line of time",
       "why": "The four facts that stood first are folded under the source itself with their values said. The kinds moved into the black piece under the moment they are all complete up to; the next reading, or what stands in its way, grips in on teal or amber, and a source that comes by file leads to the files. Readings and what was not taken in share one switch with its count, where two long lists lay on the bare ground."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:enterprise/hub/MessagesScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Do the providers still tell us by themselves, and is anything they tell lost on the way?",
+      "leads": "How many messages came, on threads that run through the days to the door of each source, whole where it lets in and broken where not",
+      "why": "Boxes of addresses and boxes of messages under each other became one black drawing in which each source is a thread with its messages on it; what is in the way grips into it with the step that ends it, and the messages stand under their days, their usual outcome and source said once at the foot"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ThreadsAtDoors": {
+        "words": "All sources share the same days, so that a silence is seen as long as it was; the finger on one thread reads that day over all of them",
+        "looked": "mn2, with given answers for companies 1 and 5 (SHOT_GIVE), no message and none set aside as well"
+      },
+      "phonepart:DoorLane": {
+        "words": "State, last message and what is wrong stay in sight over the thread; what it tells of, the secret before and the acts open under it, where a menu of three dots held them",
+        "looked": "mn2, opened by key:door.9 at 360 with letters at 1.5, and its pause by the word"
+      },
+      "phonepart:NextAtDoors": {
+        "words": "What a reader had to find in the rows is said in its order: a secret that is missing, what was set aside, what was turned away, who went quiet; lime only where this reader can have it worked off",
+        "looked": "mn2, lime with two set aside, amber with a secret that waits, teal with nothing in the way; key:messages.aside pressed"
+      }
+    }
+  },
+  "phonepart:RowsByDay": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "Events and messages are read the same way, so one piece sets both under their days, and what more than half of the rows agree on is said at its foot in place of in every row"
     },
     "seen": {
       "by": "mn2",

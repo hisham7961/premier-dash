@@ -27,18 +27,90 @@ bool isUnsettled(Json event) => rowsOf(event['turns']).any(
 /// The events of one day, in the order they stand in.
 typedef EventsOfDay = ({String day, String iso, List<Json> events});
 
-/// [events] under their days, by the clock of the business.
-List<EventsOfDay> byDay(BuildContext context, List<Json> events) {
+/// [events] under their days, by the clock of the business. [at] names the moment each of them has.
+List<EventsOfDay> byDay(BuildContext context, List<Json> events, {String at = 'occurred_at'}) {
   final formats = formatsOf(context);
   final days = <String, List<Json>>{};
   for (final one in events) {
-    (days[formats.dayInList('${one['occurred_at']}')] ??= []).add(one);
+    (days[formats.dayInList('${one[at]}')] ??= []).add(one);
   }
 
   return [
     for (final MapEntry(key: day, value: all) in days.entries)
-      (day: day, iso: '${all.first['occurred_at']}', events: all),
+      (day: day, iso: '${all.first[at]}', events: all),
   ];
+}
+
+/// What more than half of [all] say, and a list says once at its foot. Null where they differ.
+String? usualOf(Iterable<String> all) {
+  final counts = <String, int>{};
+  for (final one in all) {
+    counts[one] = (counts[one] ?? 0) + 1;
+  }
+
+  return counts.entries
+      .where((one) => one.value > 1 && one.value * 2 > all.length)
+      .firstOrNull
+      ?.key;
+}
+
+/// What came, in one piece: each day over its rows, and at the foot what most of the rows agree on.
+class RowsByDay extends StatelessWidget {
+  const RowsByDay(
+    this.all, {
+    super.key,
+    required this.row,
+    required this.usual,
+    this.line,
+    this.at = 'occurred_at',
+  });
+
+  final List<Json> all;
+  final Widget Function(Json one) row;
+
+  /// What is agreed on, each with its label. One without a value is left out.
+  final List<(String label, String? value)> usual;
+
+  /// What the list is narrowed by, and how many it holds.
+  final Widget? line;
+
+  /// The name of the moment each of them has.
+  final String at;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final said = [
+      for (final (label, value) in usual)
+        if (value != null) strings('enterprise.ground.usualRow', {'label': label, 'value': value}),
+    ];
+
+    return Tile(
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ?line,
+            for (final day in byDay(context, all, at: at)) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: Space.three),
+                child: Text(
+                  day.day,
+                  style: context.type.labelMedium?.copyWith(color: context.shades.text2),
+                ),
+              ),
+              for (final one in day.events) row(one),
+            ],
+            if (said.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.two),
+                child: Text(said.join('\n'), style: context.type.bodySmall),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// A column of dots for each day on which something happened, the latest at the right. The finger reads whose they were.
