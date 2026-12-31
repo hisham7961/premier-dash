@@ -61,6 +61,7 @@ class CrossBorderScreen extends StatelessWidget {
           entity: subject.entityId,
           home: countryName(strings, subject.entity['country_code']),
           period: subject.period,
+          earlier: subject.earlier,
         ),
       ],
     );
@@ -75,6 +76,7 @@ class _Supplies extends StatelessWidget {
     required this.entity,
     required this.home,
     required this.period,
+    required this.earlier,
   });
 
   final AuthController auth;
@@ -82,6 +84,9 @@ class _Supplies extends StatelessWidget {
   final int entity;
   final String? home;
   final FilingPeriod period;
+
+  /// Where to look next when the period has nothing: a quarter that has just begun has no document yet.
+  final FilingPeriod? earlier;
 
   bool get _mayWrite => auth.may('legal.manage_obligations');
 
@@ -215,6 +220,15 @@ class _Supplies extends StatelessWidget {
             ] else if (every == 0) ...[
               ProseText(strings('legal.crossBorder.supply.none'), style: context.type.titleMedium),
               SmallWords([covered, ofItsBooks(strings, meta)]),
+              if (earlier case final one?)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Act(
+                    strings('legal.frame.showPeriod', {'period': one.label(strings)}),
+                    kind: ActKind.main,
+                    onPressed: () => filters.legal.choosePeriod(one.key),
+                  ),
+                ),
             ] else ...[
               Wrap(
                 spacing: Space.three,

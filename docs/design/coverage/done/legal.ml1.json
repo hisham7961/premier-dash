@@ -227,6 +227,32 @@
       "on": "2026-12-31"
     }
   },
+  "phone:TaxWorkingScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "What did we work out then, and does it still come out the same?",
+      "leads": "The figure it was kept with over its drawing; the workpaper on lime, or on coral which figures no longer agree",
+      "why": "Doing it again was a small line under the figure: where it differs it is a piece of its own now and names the lines that moved. The entity, the books and who kept it left the black piece for the end of the page."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:TaxWorkingsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "How was this tax worked out, and may I hold on to it as it stands?",
+      "leads": "What the tax comes to, over the steps that make it or so many of a hundred where one rate does it all; keeping it is the act on lime",
+      "why": "The two boxes of choice became one line of picks, the statement of equal lines became parts with their total at the head and their steps by size, and what comes to nothing is folded. A total nobody knows leads with the lines that hold it up, and where nothing can be worked out the kept workings grip into the reason."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:ThresholdsScreen": {
     "rethought": {
       "by": "ml1",
@@ -319,6 +345,17 @@
       "by": "ml1",
       "on": "2026-12-31",
       "why": "The rate leads the line at the size of a figure with the rule beside it, over it where letters are large; a rule nobody could answer for carries a mark, one that applies says it quietly."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WorkingAnswer": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "New, in place of the bare figure on both pages: the result with its way there as steps, one rate as dots of a hundred, or the open lines hatched among the settled ones where the total is not known."
     },
     "seen": {
       "by": "ml1",

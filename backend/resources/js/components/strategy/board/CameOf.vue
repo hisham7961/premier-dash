@@ -51,19 +51,19 @@ const drawn = computed(() => props.outcomes.map((one) => {
 .came { display: grid; gap: var(--space-6); margin: auto 0; padding: 0; list-style: none; }
 .came li { display: grid; gap: var(--space-3); min-width: 0; --mark: var(--teal-hue); }
 .came .is-worse { --mark: var(--coral-hue); }
-.came__name { display: grid; justify-items: start; gap: 2px; margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.came__name { display: grid; justify-items: start; gap: var(--space-1); margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .came__name span, .came__beside { margin: 0; font-size: var(--type-1); font-weight: var(--weight-text); line-height: var(--leading-body); color: var(--text-3); }
-.came__lane { direction: ltr; position: relative; display: block; block-size: 48px; border-radius: 24px; background: var(--ring-rest); }
+.came__lane { direction: ltr; position: relative; display: block; block-size: 48px; border-radius: var(--corner-pill); background: var(--ring-rest); }
 .came__lane.is-unread { background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 8px); }
 .came__lane s { position: absolute; inset-block: 0; background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 6px); }
 .came__lane i { position: absolute; inset-block-start: 50%; border-radius: var(--corner-pill); }
 .came__way { block-size: 10px; transform: translateY(-50%); background: var(--mark); }
-.came__lane .came__way { border-radius: 5px; }
+.came__lane .came__way { border-radius: var(--corner-pill); }
 .came__ring { inline-size: 30px; block-size: 30px; transform: translate(-50%, -50%); background: var(--tile); box-shadow: inset 0 0 0 4px var(--text-2); }
 .came__ball { inline-size: 42px; block-size: 42px; transform: translate(-50%, -50%); background: var(--mark); }
 .came dl { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-6); margin: 0; }
 .came dt { font-size: var(--type-1); color: var(--text-3); }
-.came dd { margin: 2px 0 0; font-size: var(--type-2); font-weight: var(--weight-figure); }
+.came dd { margin: var(--space-1) 0 0; font-size: var(--type-2); font-weight: var(--weight-figure); }
 .came .came__real dd { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 /* One alone is told as large as the piece it stands in. */
 .came li:only-child { gap: var(--space-4); }

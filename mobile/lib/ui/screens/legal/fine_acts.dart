@@ -247,8 +247,9 @@ class FineActs {
     quiet: true,
   );
 
-  /// A payment that was made, new or among the legal costs already.
-  RecordAct pay(int risk, Json standing) => RecordAct.asking(
+  /// A payment that was made, new or among the legal costs already. [left] is what is still to pay,
+  /// said where the amount is written.
+  RecordAct pay(int risk, Json standing, {Object? left}) => RecordAct.asking(
     _said('pay'),
     () => _offered(risk, (offer) {
       final listed = [
@@ -286,6 +287,7 @@ class FineActs {
                 'label': _said('paidAmount'),
                 'currency': standing['currency'],
               }),
+              hint: left == null ? null : '${_said('left')}: ${amountIn(strings, left)}',
               number: true,
               required: true,
             ),

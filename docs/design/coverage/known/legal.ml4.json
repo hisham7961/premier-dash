@@ -478,6 +478,48 @@
       "page": "^PortalPartScreen$",
       "what": "^\"(إقرار ضريبة المبيعات|النسبة على البضائع المبيعة) .* is |to /legal/ReviewScreen was called",
       "why": "Questions that wait for the adviser lead on lime and on black with the days left in large words and the act that answers; the word waiting for you is said by that."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^(ساري|سارية)$|^\".* سارية .*، حالة واحدة\" is \".*without \"سارية\"|^the link to /RuleVersionScreen was called \".* سارية ",
+      "why": "In force is the usual state of a rule and no word in each row any more: the head of the subject says since when its version is in force, over the rules it holds."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^(أين وصل|النسخ)$",
+      "why": "The two headings only. How far a version has come is the line that says how many steps of the way are done and opens them, and the versions are the line of days in the lead, with a row for each earlier one under it."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^\"(الملكية الأجنبية|الأنشطة المسموح بها|الإقامة) الكويت .*\" is \"الكويت\" now",
+      "why": "The subject is a row of the board in the lead now: its name stands over the answers of the places, and a press on the row opens the subject as before."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^\"(الملكية الأجنبية فوق الحدّ|الأنشطة المسموح بها متاح|الإقامة متاحة|متطلبات التدقيق لا يستدعيه الحجم)\"",
+      "after": "الأماكن المقارَنة",
+      "why": "With one place chosen as well the subject is a row of the board in the lead: its name over the answer of that place, and the press opens the subject."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^[\\d.]+ KWD \"هل يمكن ذلك هناك\" stands under another name: \"كم يكلّف\"",
+      "why": "An amount stands in the piece What it costs, under the name of its subject; the group it stood in before was named by the question whether it can be done."
+    },
+    {
+      "page": "^ExpansionSubjectScreen$",
+      "what": "^(الملكية الأجنبية|فوق الحدّ|ضمن المسموح|نسبة # المقصودة تتجاوز حدّ # ، فيلزم شريك محلي أو نوع آخر من الشركات\\.|للمالك الأجنبي أن يملك حتى # دون ترخيص بما يزيد \\(مثال\\)\\.|الملكية الأجنبية الكاملة مسموح بها، فنسبة # المقصودة مقبولة\\.|للمالك الأجنبي أن يملك شركة المنطقة الحرة كاملة \\(مثال\\)\\.)$|^17 \"Example fee schedule page\"|^\\d+% \"(نسبة المقصودة تتجاوز حدّ|للمالك الأجنبي أن يملك حتى|الملكية الأجنبية الكاملة مسموح بها)",
+      "why": "The walk opened the subject of import and export here, for the subjects stand in another order in the study. Foreign ownership was opened by hand: each place with its bar, its answer and the sentence it rests on stands there."
+    },
+    {
+      "page": "^ExpansionSubjectScreen$",
+      "what": "^الملكية الأجنبية، الكويت\\. وما تكتبه يُستخدم في كل دراسة لهذا المكان\\.$|النسبة التي يقف عندها الحدّ|هل للأجنبي أن يملك الشركة؟|^\"(نعم، كاملة|نعم، حتى نسبة معيّنة|لا|لم يُحسم)\"",
+      "after": "^تصحيح هذا",
+      "why": "These fields are asked for foreign ownership alone, and the walk opened another subject. The form was opened from foreign ownership by hand, with the choice and the share filled in, and sent."
+    },
+    {
+      "page": "^legal/ProductsScreen$",
+      "what": "^\"بلاغات ضرر مفتوحة ",
+      "why": "The open reports of harm are the second figure of the piece Open now under the lead, with its count in front of its name, and lead to the reports."
     }
   ]
 }

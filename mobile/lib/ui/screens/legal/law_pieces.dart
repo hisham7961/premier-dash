@@ -100,25 +100,6 @@ VoidCallback? intoPlace(BuildContext context, Desk desk, Object? id) =>
 Future<void> openRule(BuildContext context, Desk desk, Object? version) =>
     openPage<void>(context, RuleVersionScreen(desk: desk, id: idOf(version)));
 
-/// Words that this pack is made up, or that a model wrote the rule, with what follows from it.
-class Caution extends StatelessWidget {
-  const Caution(this.words, this.meaning, {super.key, this.tone});
-
-  final String words;
-  final String meaning;
-  final Color? tone;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 4,
-    children: [
-      StatusChip(words, tone: tone ?? PremierColors.of(context).info),
-      ProseText(meaning, style: Theme.of(context).textTheme.bodySmall),
-    ],
-  );
-}
-
 /// The steps of a version to force, each with who took it and when.
 class StepsTaken extends StatelessWidget {
   const StepsTaken(this.steps, {super.key});
