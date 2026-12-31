@@ -27,14 +27,14 @@ Counts of everything are in `web.md`.
 | rs··· | `phoneform:login_screen` | form | screens/login_screen.dart, on 2 pages |  |
 | rs··· | `phoneform:way_back_screens` | form | screens/way_back_screens.dart, on 2 pages |  |
 
-## Dashboard and analysis (34 lines, 32 surfaces within them)
+## Dashboard and analysis (34 lines, 31 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | r···j | `phone:ConcentrationScreen` | screen | screens/concentration_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | | `phonepart:Carry`* | part | in it | |
 | r···j | `phone:DashboardScreen` | screen | screens/dashboard_screen.dart | loading, error, forbidden, offline, old, empty, refused, waiting |
-| | `phonepart:Capsules`*, `phonepart:River`* | part | in it | |
+| | `phonepart:River`* | part | in it | |
 | ····j | `phone:DashboardsScreen` | screen | screens/dashboards_screen.dart | loading, error, forbidden, offline, old, empty, sending, refused |
 | | `phonesheet:builder.dashboard`, `phonesheet:builder.addTitle` | sheet | in it | |
 | | `phonepart:WidgetCard`*, `phonepart:PartOfAView`*, `phonepart:LegalBrief`*, `phonepart:TowerInShort`* | part | in it | |
@@ -68,9 +68,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:SubscriptionsScreen` | screen | screens/subscriptions_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | r···j | `phone:TargetsScreen` | screen | screens/targets_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | rs··j | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | empty, refused |
-| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 238 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 238 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 238 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 241 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 241 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 241 pages, not reached: no press led to it |  |
 | rs··· | `phonesheet:list.view@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | rs··· | `phonesheet:stock.sortBy@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
@@ -84,17 +84,16 @@ Counts of everything are in `web.md`.
 | rswkj | `phonesheet:TargetsScreen._create` | gone | screens/targets_screen.dart |  |
 | rswkj | `phonesheet:TargetsScreen._edit` | gone | screens/targets_screen.dart |  |
 
-## Forecasts and planning (4 lines, 3 surfaces within them)
+## Forecasts and planning (4 lines, 5 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `phone:screens/BudgetsScreen` | screen | screens/budgets_screen.dart | loading, error, forbidden, offline, old, empty |
-| | `phonepart:PanelReveal` | part | in it | |
-| ····· | `phone:OutlookScreen` | screen | screens/outlook_screen.dart | loading, error, forbidden, offline, old, empty |
-| ····· | `phone:ReorderScreen` | screen | screens/reorder_screen.dart | loading, error, forbidden, offline, old, empty |
+| r···· | `phone:screens/BudgetsScreen` | screen | screens/budgets_screen.dart | loading, error, forbidden, offline, old, empty |
+| r···· | `phone:OutlookScreen` | screen | screens/outlook_screen.dart | loading, error, forbidden, offline, old, empty |
+| r···· | `phone:ReorderScreen` | screen | screens/reorder_screen.dart | loading, error, forbidden, offline, old, empty, waiting |
 | | `phonepart:BuyingDecision` | part | in it | |
 | ····· | `phone:WhatIfScreen` | screen | screens/what_if_screen.dart | empty |
-| | `phonepart:BusinessQuestions` | part | in it | |
+| | `phonepart:BusinessQuestions`, `phonepart:MetricTile`, `phonepart:MetricGrid`, `phonepart:FigureFade` | part | in it | |
 
 ## Finance (15 lines, 17 surfaces within them)
 
@@ -695,7 +694,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:PortfolioScreen.told` | sheet | screens/strategy/group/portfolio_screen.dart, on 2 pages |  |
 | rs··· | `phonesheet:makeTitle` | sheet | screens/strategy/know/knowledge_screen.dart, on 2 pages |  |
 | rs··· | `phonesheet:statement_form.t` | sheet | screens/strategy/know/statement_form.dart, not reached: it is on no screen that is known |  |
-| rs··· | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 234 pages |  |
+| rs··· | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 237 pages |  |
 | rs··· | `phonesheet:watch_forms.ofList` | sheet | screens/strategy/look/watch_forms.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:choose` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
 | ····· | `phonesheet:Comparison.RowTile` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |

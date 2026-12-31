@@ -4,19 +4,19 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 190 | 973 | 636 |
-| A flow in bands (`flow`) | 49 | 1522 | 992 |
+| Ruled paper (`paper`) | 190 | 976 | 639 |
+| A flow in bands (`flow`) | 49 | 1524 | 996 |
 | A heading that states the finding (`finding`) | 85 | 140 | 101 |
-| Any of the three | 324 | 1789 of 3752 | 1128 |
+| Any of the three | 324 | 1791 of 3751 | 1132 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (445 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (445 lines)
-- paper, `kit/rows.dart:158`: a line between one row and the next (244 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (447 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (447 lines)
+- paper, `kit/rows.dart:158`: a line between one row and the next (247 lines)
 - paper, `screens/legal/searched_list.dart:762`: a line over each row (235 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
@@ -92,8 +92,8 @@ A place in a shared part goes from every surface at once.
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (445 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (445 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (447 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (447 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -210,7 +210,7 @@ Built of the new parts, and not finished:
 
 And 2 that wait for their redesign.
 
-## Dashboard and analysis (79 of 196 lines)
+## Dashboard and analysis (80 of 197 lines)
 
 Built of the new parts, and not finished:
 
@@ -266,6 +266,7 @@ Built of the new parts, and not finished:
 - `phonepart:ShareDots`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:CountDots`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:Pillars`: flow ×2; first kit/draw/drawing.dart:522
+- `phonepart:Capsules`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:DaysAround`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:WeekShares`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:FlowDown`: flow ×4; first kit/draw/flow.dart:210
@@ -295,7 +296,7 @@ Built of the new parts, and not finished:
 
 And 1 that wait for their redesign.
 
-## Forecasts and planning (7 of 11 lines)
+## Forecasts and planning (8 of 11 lines)
 
 Built of the new parts, and not finished:
 
@@ -303,8 +304,11 @@ Built of the new parts, and not finished:
 - `web:budgets`: paper ×3, flow ×1; first components/layout/LeadArea.vue:150
 - `web:what-if`: paper ×3, flow ×3; first components/layout/LeadArea.vue:150
 - `web:reorder`: flow ×1; first components/ui/FirstShape.vue:43
+- `phone:screens/BudgetsScreen`: paper ×1, flow ×2; first kit/rows.dart:158
+- `phone:OutlookScreen`: paper ×1, flow ×2; first kit/rows.dart:158
+- `phone:ReorderScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 
-And 3 that wait for their redesign.
+And 1 that wait for their redesign.
 
 ## Finance (46 of 78 lines)
 
@@ -1146,7 +1150,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (618 of 1460 lines)
+## Between the centers (618 of 1458 lines)
 
 Built of the new parts, and not finished:
 
