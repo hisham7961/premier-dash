@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36879,
-    "web_count": 33951,
-    "handset_count": 22808,
+    "count": 36878,
+    "web_count": 33950,
+    "handset_count": 22811,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -16523,7 +16523,6 @@
         "legal.letter.write.down",
         "legal.letter.write.gap",
         "legal.letter.write.kind",
-        "legal.letter.write.leave",
         "legal.letter.write.noRules",
         "legal.letter.write.open",
         "legal.letter.write.passage",

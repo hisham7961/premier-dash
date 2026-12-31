@@ -124,12 +124,7 @@ class _StepFormState extends State<StepForm> {
 
   Future<void> _leave() async {
     if (!widget.isChanged) return Navigator.of(context).pop();
-    final strings = Strings.of(context);
-    final leaves = await askSure(
-      context,
-      title: strings('legal.letter.write.leave'),
-      act: strings('legal.letter.write.discard'),
-    );
+    final leaves = await askToLeave(context);
     if (leaves && mounted) Navigator.of(context).pop();
   }
 
