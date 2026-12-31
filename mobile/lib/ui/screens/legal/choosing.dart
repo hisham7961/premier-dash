@@ -234,6 +234,7 @@ class AskSheet extends StatelessWidget {
     required this.send,
     this.asks = _nothing,
     this.body,
+    this.about,
     this.held = const {},
     this.oneOf = const [],
     this.danger = false,
@@ -245,6 +246,9 @@ class AskSheet extends StatelessWidget {
 
   final String title;
   final String? body;
+
+  /// Whom or what it is about, by name, under the title.
+  final String? about;
   final String action;
   final List<FormAsk> Function(Json answers) asks;
 
@@ -264,6 +268,7 @@ class AskSheet extends StatelessWidget {
   Widget build(BuildContext context) => FormSheet(
     title: title,
     body: body,
+    about: about,
     action: action,
     held: held,
     danger: danger,

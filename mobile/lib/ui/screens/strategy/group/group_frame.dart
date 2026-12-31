@@ -10,7 +10,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
-import '../../../kit/said.dart' show Blank, Room;
+import '../../../kit/kit.dart' show Blank, Caution, News, Room, Segments, StateLine;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show refusalsOf;
 import '../../legal/compliance_pieces.dart';
@@ -101,8 +101,12 @@ class GroupBody extends StatefulWidget {
     required this.subject,
     required this.parts,
     this.current,
+    this.saysWho = true,
   });
 
+  /// Whether the companies in view and those left out stand over the page. A page whose first piece names them
+  /// sets [InViewLine] under it instead.
+  final bool saysWho;
   final AuthController auth;
   final FiltersController filters;
   final StrategySubject subject;
@@ -133,11 +137,12 @@ class _GroupBodyState extends State<GroupBody> {
       spacing: Space.two,
       children: [
         if (widget.current case final current?) _Sisters(desk, current: current),
-        ValueListenableBuilder<Json?>(
-          valueListenable: _scope,
-          builder: (context, scope, _) =>
-              scope == null ? const SizedBox.shrink() : _InView(desk, scope),
-        ),
+        if (widget.saysWho)
+          ValueListenableBuilder<Json?>(
+            valueListenable: _scope,
+            builder: (context, scope, _) =>
+                scope == null ? const SizedBox.shrink() : _InView(desk, scope),
+          ),
         ...widget.parts(context, desk),
       ],
     );
@@ -185,23 +190,49 @@ class _Sisters extends StatelessWidget {
     return Semantics(
       container: true,
       label: told(context, 'tabs.label'),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        children: [
+      child: Segments<String>(
+        choices: [
           for (final MapEntry(key: name, value: tap) in open.entries)
             // One that is not theirs is not offered.
-            if (name == current || tap != null)
-              ChoiceChip(
-                label: ProseText(told(context, 'tabs.$name')),
-                selected: name == current,
-                showCheckmark: false,
-                onSelected: (_) => tap?.call(),
-              ),
+            if (name == current || tap != null) (name, told(context, 'tabs.$name')),
         ],
+        chosen: current,
+        onChoose: (name) => open[name]?.call(),
       ),
     );
   }
+}
+
+/// Who was asked for and is not in it, and what holds for all its figures, in one line that opens: under the piece
+/// that names those who are in it.
+class InViewLine extends StatelessWidget {
+  const InViewLine(this.desk, {super.key, this.also = const []});
+
+  final GroupDesk desk;
+
+  /// What else is to be known of how they are set beside each other.
+  final List<String> also;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<Json?>(
+    valueListenable: desk._scope,
+    builder: (context, scope, _) {
+      final strings = Strings.of(context);
+      final out = [for (final one in rowsOf(scope?['left_out'])) ?sentenceOf(strings, one['said'])];
+      final how = [...also, for (final one in rowsOf(scope?['said'])) ?sentenceOf(strings, one)];
+
+      return StateLine([
+        if (out.isNotEmpty)
+          Caution(
+            title: strings.plural('strategy.phone.group.leftOut', out.length),
+            points: out,
+            news: News.calm,
+          ),
+        if (how.isNotEmpty)
+          Caution(title: told(context, 'phone.method'), points: how, news: News.calm),
+      ]);
+    },
+  );
 }
 
 class _InView extends StatelessWidget {

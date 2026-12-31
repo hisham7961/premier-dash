@@ -248,6 +248,15 @@ test('the workload says who has room and why something waits', async () => {
     empty.close();
 });
 
+test('a group that spent nothing begins with its first budget and may still say how it divides', async () => {
+    const shares = DIVISION.shares.map((one) => ({ ...one, amount: '0.000000' }));
+    const page = await openPage(`/workforce/costs?office=${GROUP}`, { answers: costAnswers(GROUP, { '/costs': { data: { ...nothingYet().data, may: ['ask', 'divide'], division: { ...DIVISION, rule: null, shares, undivided: '0.000000', total: '0.000000' } } } }) });
+    for (const said of [/Nothing is paid for in this office/, /The costs of this office are not divided/, /Rosalie Trading/, /Gulf Harbour/]) assert.match(page.text(), said);
+    assert.doesNotMatch(page.text(), /0\.00/, 'no row of noughts');
+    assert.ok(page.all('button').some((one) => /Change the division/.test(one.text())));
+    page.close();
+});
+
 test('a group sees its division, and changes it from a day on', async () => {
     const answers = { ...costAnswers(GROUP, { '/costs': overview({ division: { ...DIVISION, ahead: [{ ...DIVISION.rule, how: 'equal', from_on: '2027-04-01' }] }, may: ['divide'] }), 'POST /costs/division': overview() }) };
     const page = await openPage(`/workforce/costs?office=${GROUP}`, { answers });

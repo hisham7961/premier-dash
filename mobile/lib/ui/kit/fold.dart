@@ -27,6 +27,7 @@ class FoldRow extends StatefulWidget {
     this.beneath,
     required this.within,
     this.isOpen = false,
+    this.isBeneathKept = true,
   });
 
   final String name;
@@ -39,6 +40,9 @@ class FoldRow extends StatefulWidget {
 
   /// Over the whole line, open or not: a bar.
   final Widget? beneath;
+
+  /// False where what opens says the same as the bar and the figure at length, and takes their place.
+  final bool isBeneathKept;
 
   /// What opens under it.
   final WidgetBuilder within;
@@ -54,34 +58,38 @@ class _FoldRowState extends State<FoldRow> {
   late bool _isOpen = widget.isOpen;
 
   @override
-  Widget build(BuildContext context) => Unfold(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Semantics(
-          expanded: _isOpen,
-          child: EntryRow(
-            name: widget.name,
-            about: widget.about,
-            state: widget.state,
-            figure: widget.figure,
-            figureText: widget.figureText,
-            under: widget.under,
-            lead: widget.lead,
-            beneath: widget.beneath,
-            way: _isOpen ? Signs.up : Signs.down,
-            onTap: () => setState(() => _isOpen = !_isOpen),
+  Widget build(BuildContext context) {
+    final isTold = _isOpen && !widget.isBeneathKept;
+
+    return Unfold(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(
+            expanded: _isOpen,
+            child: EntryRow(
+              name: widget.name,
+              about: widget.about,
+              state: widget.state,
+              figure: isTold ? null : widget.figure,
+              figureText: isTold ? null : widget.figureText,
+              under: widget.under,
+              lead: widget.lead,
+              beneath: isTold ? null : widget.beneath,
+              way: _isOpen ? Signs.up : Signs.down,
+              onTap: () => setState(() => _isOpen = !_isOpen),
+            ),
           ),
-        ),
-        if (_isOpen)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.four),
-            child: Builder(builder: widget.within),
-          ),
-      ],
-    ),
-  );
+          if (_isOpen)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.four),
+              child: Builder(builder: widget.within),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The first few of many, and one press for all of them.
