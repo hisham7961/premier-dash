@@ -125,6 +125,10 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
   /// period's — under the heading of the current one. `mounted` does not answer this.
   int _generation = 0;
 
+  /// Whether the server ever answered here. A register that was closed from the first has nothing to narrow; one that
+  /// was closed by what was picked keeps its picks, for they are the way out.
+  bool _hasAnswered = false;
+
   /// How the last attempt to begin the list again ended, where its former rows are still there.
   LoadState? _notRefreshed;
 
@@ -227,6 +231,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
         _total = result.total;
         _meta = result.meta;
         _state = _items.isEmpty ? LoadState.empty : LoadState.ready;
+        _hasAnswered = true;
         _notRefreshed = null;
         _replacing = false;
       });
@@ -367,7 +372,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
               Builder(builder: (context) => stands(context, const [], 0, null)),
               const SizedBox(height: CutCorner.gap),
             ],
-            head,
+            if (_state != LoadState.forbidden || _hasAnswered) head,
             if (_state == LoadState.empty) ?widget.above,
             const SizedBox(height: Space.six),
             StateBlock(

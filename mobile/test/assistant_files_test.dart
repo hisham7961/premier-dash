@@ -23,6 +23,7 @@ import 'package:premier_dashboard/models/assistant.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/kit/signs.dart';
+import 'package:premier_dashboard/ui/screens/assistant_files.dart';
 import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -430,6 +431,47 @@ void main() {
       expect(find.textContaining('tries to give the assistant instructions'), findsOneWidget);
       // And the scan, said plainly rather than left to be inferred from a blank.
       expect(find.textContaining('no machine-readable text'), findsOneWidget);
+    });
+
+    testWidgets('a question that carries as many files as it may says so in the sheet', (
+      tester,
+    ) async {
+      final files = (_fixture('ai-conversation-files-en')['data']['attachments'] as List)
+          .map((node) => Attachment.from((node as Map).cast<String, dynamic>()))
+          .toList();
+      final taken = files.firstWhere((file) => file.readable);
+      final asked = <int>[];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          localizationsDelegates: const [
+            Strings.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: AttachmentSheet(
+                files: files,
+                carried: {taken.id},
+                limits: AttachmentLimits.none,
+                onToggle: (file) => asked.add(file.id),
+                onRemove: (_) async {},
+                onShare: (_) async {},
+                isFull: true,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.textContaining('A question can be about'), findsOneWidget);
+      // Only the one it carries can be pressed: put back, there is room for another.
+      final ticks = tester.widgetList<CheckboxListTile>(find.byType(CheckboxListTile));
+      expect(ticks.where((one) => one.onChanged != null).single.value, isTrue);
+      await tester.tap(find.text(taken.name));
+      expect(asked, [taken.id]);
     });
 
     testWidgets('no paperclip when the server takes no files', (tester) async {
