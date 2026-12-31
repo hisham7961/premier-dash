@@ -12,7 +12,11 @@
       "on": "2026-12-31"
     },
     "with": {
-      "phonepart:AccountCard": "It was the whole card of an account; now it is its row in the books, which opens to the sentence on both sums and to what may be done"
+      "phonepart:AccountCard": "It was the whole card of an account; now it is its row in the books, which opens to the sentence on both sums and to what may be done",
+      "phonepart:AccountsFree": {
+        "words": "Every account on one black piece with its length: free in azure, held back hatched in amber, below nought coral; an estimate is hatched too",
+        "looked": "it stands when the page opens"
+      }
     }
   },
   "phone:BeginImprovementScreen": {
