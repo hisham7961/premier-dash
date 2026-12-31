@@ -5,6 +5,7 @@
 #                             PAGES as 'legal:^legal\.(risk|risks)$', 'phone/legal:^Risk', 'sales customers', several with a space between
 #   proof.sh --wait RUN       waits up to nine minutes for it and fetches what came; ends with 75 while it goes on (a run takes 15 to 30)
 #   proof.sh --join KEY       hands over without a proof
+#   proof.sh --kept KEY       asks now for the pages of KEY that were kept: fewer than eight screens of the app (four pages of the web) wait for the next hand-over (kept.py)
 # Its last line is PROOF.SH HAS ENDED (n), whatever became of it: 0 handed over, 3 or 4 something to put right, 75 try again later. Whoever lets it run beside other work looks for that line.
 # What comes lies in /tmp/premier-v4/tmp/design/away: pictures in after-design[-phone]/CENTER/pictures and before[-phone]/pictures, and
 # whole.md, faults.md, clothes.md and the sheets in found/PART. After writing reasons into known/ look again without opening anything:
@@ -20,6 +21,18 @@ if [ "${1:-}" = --wait ]; then
     sleep 30
   done
   gh api "$R/actions/runs/$2/jobs?per_page=100" --jq '.jobs[]|select(.name|startswith("Proof"))|[.status,.conclusion,.name]|@tsv'; echo "It goes on. Ask again later."; exit 75
+fi
+ask() {
+  since=$(date -u +%Y-%m-%dT%H:%M:%SZ); REF=claude/optimistic-ramanujan-uwm3kg
+  gh api -X POST $R/actions/workflows/ci.yml/dispatches -f ref=$REF -f 'inputs[only]=proof' -f "inputs[pages]=$pages" || exit 2
+  # A run is called by what was asked, so nobody waits for another's.
+  for i in $(seq 20); do sleep 5; run=$(PAGES="proof $pages" gh api "$R/actions/runs?branch=$REF&event=workflow_dispatch&per_page=30" --jq "[.workflow_runs[]|select(.created_at>=\"$since\" and .display_title[0:90]==env.PAGES[0:90])][0].id // empty"); [ -n "$run" ] && break; done
+  mkdir -p $S/tmp/design; echo "$(date -u +%H:%M) $key $run $pages" >> $S/tmp/design/proofs.txt
+  echo "RUN ${run:-not found: look with gh api $R/actions/runs}  $pages"
+}
+if [ "${1:-}" = --kept ]; then
+  key=$2; pages=$(python3 $T/kept.py "$key" --now); [ -n "$pages" ] || { echo "Nothing of $key is kept: every page that was handed over has its proof."; exit 0; }
+  ask; exit 0
 fi
 only=; [ "${1:-}" = --join ] && { only=yes; shift; }
 key=$1; pages=${2:-}; W=$S/wt/$key
@@ -94,9 +107,5 @@ HELD=1 bash $T/dship.sh 9>&- || { ended=$?; [ $ended = 3 ] && exit 3; exit 4; }
 exec 9>&-
 [ -n "$only" ] && exit 0
 node $T/asked.mjs "$pages" || { echo "It is joined and pushed, and nothing is being proven: put these names right and run this again (a page of the web is called CENTER.name, a page of the app by its class, with its folder where two have the same class)."; exit 5; }
-since=$(date -u +%Y-%m-%dT%H:%M:%SZ); REF=claude/optimistic-ramanujan-uwm3kg
-gh api -X POST $R/actions/workflows/ci.yml/dispatches -f ref=$REF -f 'inputs[only]=proof' -f "inputs[pages]=$pages" || exit 2
-# A run is called by what was asked, so nobody waits for another's.
-for i in $(seq 20); do sleep 5; run=$(PAGES="proof $pages" gh api "$R/actions/runs?branch=$REF&event=workflow_dispatch&per_page=30" --jq "[.workflow_runs[]|select(.created_at>=\"$since\" and .display_title[0:90]==env.PAGES[0:90])][0].id // empty"); [ -n "$run" ] && break; done
-echo "$(date -u +%H:%M) $key $run $pages" >> $S/tmp/design/proofs.txt
-echo "RUN ${run:-not found: look with gh api $R/actions/runs}"
+pages=$(python3 $T/kept.py "$key" "$pages"); [ -n "$pages" ] || exit 0
+ask

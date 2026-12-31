@@ -69,6 +69,8 @@ Five to eight pages that stand and are committed are handed over together; it sa
 bash /tmp/premier-v4/tools/proof.sh KEY 'CENTER:^(legal\.risks|legal\.risk)$'      # 'phone/CENTER:^(RisksScreen|RiskScreen)$' for the app; two minutes; prints RUN
 ```
 
+**Few pages are joined and kept, not proven at once**: GitHub has some eight machines for four of ours, and each takes as long to make itself ready for one page as for ten. `proof.sh` says `KEPT` until eight screens of the app or four pages of the web have gathered, and asks for all of them with the hand-over that fills it; `proof.sh --kept KEY` asks at once, and whoever judges or closes the piece begins with that. In `runs` of a hand-in stands KEPT with the names. Your own look at the page, beside the release before, and the nearest tests are what a page stands on until then.
+
 Go on with the next pages; the answer takes 20 to 60 minutes. Whoever has the piece after you reads it, or you do when it is there: `bash /tmp/premier-v4/tools/told.sh RUN` fetches the words (`told.sh RUN PART…` those of your parts alone, where a run holds the pages of many), then
 
 ```bash
