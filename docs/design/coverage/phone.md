@@ -610,9 +610,9 @@ Counts of everything are in `web.md`.
 | ····· | `phone:PortfolioRecordScreen` | screen | screens/strategy/group/records_screens.dart | empty |
 | ····· | `phone:ForecastsScreen` | screen | screens/strategy/guard/forecasts_screen.dart | empty, waiting |
 | | `phonepart:FiguresOf` | part | in it | |
-| ····· | `phone:GuardiansScreen` | screen | screens/strategy/guard/guardians_screens.dart | empty, waiting |
-| ····· | `phone:GuardianScreen` | screen | screens/strategy/guard/guardians_screens.dart | empty, waiting |
-| ····· | `phone:IncidentScreen` | screen | screens/strategy/guard/incident_screen.dart | empty, refused, waiting |
+| r···· | `phone:GuardiansScreen` | screen | screens/strategy/guard/guardians_screens.dart | empty, waiting |
+| r···· | `phone:GuardianScreen` | screen | screens/strategy/guard/guardians_screens.dart | empty, waiting |
+| r···· | `phone:IncidentScreen` | screen | screens/strategy/guard/incident_screen.dart | empty, refused, waiting |
 | | `phonepart:RemedyWork`, `phonepart:WaysCompared`, `phonepart:HangsOnPlans` | part | in it | |
 | ····· | `phone:IncidentsScreen` | screen | screens/strategy/guard/incidents_screen.dart |  |
 | ····· | `phone:RemediesScreen` | screen | screens/strategy/guard/incidents_screen.dart | refused |

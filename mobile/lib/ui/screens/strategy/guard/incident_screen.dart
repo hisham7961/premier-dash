@@ -117,10 +117,9 @@ class _Incident extends StatelessWidget {
   Json? get _came => !_isLive || _waits != 'rest'
       ? null
       : ([
-              for (final way in _chosen)
-                if (way['state'] == 'measured' && way['result'] is Map) way,
-            ]..sort((a, b) => '${a['measure_on']}'.compareTo('${b['measure_on']}')))
-            .lastOrNull;
+          for (final way in _chosen)
+            if (way['state'] == 'measured' && way['result'] is Map) way,
+        ]..sort((a, b) => '${a['measure_on']}'.compareTo('${b['measure_on']}'))).lastOrNull;
 
   @override
   Widget build(BuildContext context) {
