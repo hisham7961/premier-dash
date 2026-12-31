@@ -1,23 +1,25 @@
-/// What contradicts, those that touch a figure first, and what changed at a source: both wait for somebody to look.
+/// What waits for somebody to look at it: what the sources told otherwise than usual, along its days, and the records that contradict each other. The first of
+/// them is answered where it stands.
 library;
+
+import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/enterprise/trust_repository.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/choice_menu.dart' show showChoiceSheet;
+import '../../../widgets/primitives.dart' show ProseText, isolated;
 import '../../../widgets/states.dart';
-import '../../legal/act_sheet.dart' show FormAsk;
-import '../../legal/company_words.dart' show dayIn;
-import '../../legal/compliance_pieces.dart';
-import '../../strategy/parts/asked_acts.dart';
+import '../../legal/act_sheet.dart' show Acts, FormAsk, formatsOf;
 import '../../strategy/parts/listing.dart' show CenterList;
 import '../enterprise_links.dart';
 import '../enterprise_page.dart';
+import 'changes.dart';
 import 'trust_words.dart';
 
 class QuestionsScreen extends StatefulWidget {
@@ -38,8 +40,71 @@ class QuestionsScreen extends StatefulWidget {
   State<QuestionsScreen> createState() => _QuestionsScreenState();
 }
 
-class _QuestionsScreenState extends State<QuestionsScreen> {
+class _QuestionsScreenState extends State<QuestionsScreen> with Acts {
+  late bool _isSettled = widget.start['state'] == 'settled';
   List<Json> _datasets = const [];
+
+  /// The contradictions as they were told without a choice among them. What stands first is known only once they are.
+  Json? _conflicts;
+  var _known = Completer<void>();
+
+  /// What changed as it was told last, and its further pages, read on demand.
+  Json? _told;
+  final _more = <Json>[];
+  var _page = 1;
+
+  void _choose(bool isSettled) => setState(() {
+    _isSettled = isSettled;
+    _conflicts = _told = null;
+    _known = Completer<void>();
+    _more.clear();
+    _page = 1;
+  });
+
+  Future<Json> _contradictions(
+    TrustRepository trust,
+    Map<String, String> narrowed,
+    int page,
+  ) async {
+    final known = _known;
+    try {
+      final answer = await trust.conflicts({...narrowed, if (_isSettled) 'state': 'settled'}, page);
+      if (mounted) {
+        setState(() {
+          _datasets = rowsOf(mapOf(answer['meta'])['datasets']);
+          if (narrowed.isEmpty && page == 1) _conflicts = answer;
+        });
+      }
+
+      return answer;
+    } finally {
+      if (!known.isCompleted) known.complete();
+    }
+  }
+
+  Future<Json> _drifts(TrustRepository trust) async {
+    final known = _known;
+    final told = await trust.drifts(isSettled: _isSettled);
+    await known.future;
+    if (mounted) {
+      setState(() {
+        _told = told;
+        _more.clear();
+        _page = 1;
+      });
+    }
+
+    return told;
+  }
+
+  Future<void> _readOn(TrustRepository trust) => act(() async {
+    final told = await trust.drifts(isSettled: _isSettled, page: _page + 1);
+    if (!mounted) return;
+    setState(() {
+      _page += 1;
+      _more.addAll(rowsOf(told['data']));
+    });
+  });
 
   @override
   Widget build(BuildContext context) => EnterprisePage(
@@ -50,101 +115,258 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
       final strings = Strings.of(context);
       final trust = TrustRepository(subject.desk);
       String t(String key, [Map<String, Object?>? args]) => trustSay(strings, key, args);
+      VoidCallback? opens(Json one) => enterpriseLink(
+        context,
+        '/enterprise/questions/conflicts/${one['id']}?entity=${subject.companies.single['id']}',
+        auth: widget.auth,
+        filters: widget.filters,
+      );
+      final conflict = _isSettled
+          ? null
+          : rowsOf(_conflicts?['data']).where((one) => one['state'] == 'open').firstOrNull;
 
       return [
-        ProseText(t('questionsSay')),
-        CenterList(
-          title: t('conflicts'),
-          start: widget.start,
-          filters: [
-            FormAsk.choice('state', t('state'), [('settled', t('settled'), null)]),
-            FormAsk.choice('dataset', t('what'), [
-              for (final one in _datasets) ('${one['key']}', wordsOf(strings, one['title']), null),
-            ]),
-          ],
-          ask: (narrowed, page) async {
-            final answer = await trust.conflicts(narrowed, page);
-            if (mounted) {
-              setState(() => _datasets = rowsOf(mapOf(answer['meta'])['datasets']));
-            }
-
-            return answer;
-          },
-          none: (_, {required isNarrowed}) => t(isNarrowed ? 'noneFits' : 'noConflicts'),
-          row: (one) => RowTile(
-            title: t('of', {
-              'what': wordsOf(strings, one['dataset_title']),
-              'key': isolated('${one['key']}'),
-            }),
-            chips: [
-              StateChip(
-                wordsOf(strings, one['state_title']),
-                one['state'] == 'open' && one['is_material'] == true ? Signal.warning : Signal.none,
-              ),
-            ],
-            lines: [
-              wordsOf(strings, one['kind_title']),
-              one['other_source'] == null || one['other_source'] == one['source']
-                  ? t('within', {'one': isolated('${one['source']}')})
-                  : t('between', {
-                      'one': isolated('${one['source']}'),
-                      'other': isolated('${one['other_source']}'),
-                    }),
-              if (one['day'] != null) t('onDay', {'day': dayIn(strings, one['day'])}),
-              wordsOf(strings, one['weight']),
-            ],
-            onTap: enterpriseLink(
-              context,
-              '/enterprise/questions/conflicts/${one['id']}?entity=${subject.companies.single['id']}',
-              auth: widget.auth,
-              filters: widget.filters,
-            ),
-          ),
-        ),
         AsyncSection<Json>(
-          key: ValueKey('${subject.desk}drifts'),
-          rows: 3,
-          load: trust.drifts,
-          builder: (context, told) {
-            final found = rowsOf(told['data']);
-            final mayLook = mapOf(told['meta'])['may_decide'] == true;
+          key: ValueKey('${subject.desk}drifts$_isSettled'),
+          rows: 6,
+          panel: true,
+          called: t('drifts'),
+          load: () => _drifts(trust),
+          builder: (context, told) => _changes(context, trust, told, conflict, opens),
+        ),
+        CenterList(
+          key: ValueKey('${subject.desk}conflicts$_isSettled'),
+          title: '',
+          start: widget.start,
+          isLed: true,
+          isNarrowed: _isSettled,
+          firstStep: (_) => null,
+          filters: [
+            if (_datasets.length > 1 || widget.start['dataset'] != null)
+              FormAsk.choice('dataset', t('what'), [
+                for (final one in _datasets)
+                  ('${one['key']}', wordsOf(strings, one['title']), null),
+              ]),
+          ],
+          ask: (narrowed, page) => _contradictions(trust, narrowed, page),
+          none: (_, {required isNarrowed}) => t(isNarrowed ? 'noneFits' : 'noConflicts'),
+          leads: (context, rows, about) {
+            final rest = [
+              for (final one in rows)
+                if (one['id'] != conflict?['id']) one,
+            ];
+            if (rest.isEmpty && about.filters.isEmpty) return const SizedBox.shrink();
 
-            return RowsCard(
-              title: t('drifts'),
-              empty: t('noDrifts'),
-              rows: [
-                for (final one in found)
-                  RowTile(
-                    title: wordsOf(strings, one['says']),
-                    chips: [StateChip(wordsOf(strings, one['state_title']), Signal.warning)],
-                    lines: [
-                      '${isolated('${one['source']}')} · ${wordsOf(strings, one['dataset_title'])}',
-                      t('since', {'day': dayIn(strings, one['day'])}),
-                      restsOnIt(strings, rowsOf(one['touches'])),
-                      wordsOf(strings, one['mend']),
-                    ],
-                    children: [
-                      if (mayLook && one['may_look'] == true)
-                        ActBar(
-                          others: [
-                            askAct(
-                              t('lookedAt'),
-                              title: t('lookTitle'),
-                              body: t('lookMeans'),
-                              asks: () async =>
-                                  (_) => [noteAsk('why', t('why'), hint: t('whyHint'))],
-                              send: (answers) => trust.looked(one['id'], '${answers['why']}'),
-                              done: t('kept'),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                if (_datasets.length > 1 || idOf(about.meta['last_page'] ?? 1) > 1)
+                  about.line(above: rows.length - rest.length),
+                RowPanel(
+                  title: t('conflicts'),
+                  children: [
+                    for (final one in rest)
+                      EntryRow(
+                        name: conflictName(strings, one),
+                        about: [
+                          conflictAbout(context, one),
+                          wordsOf(strings, one['weight']),
+                          if (_isSettled) wordsOf(strings, one['state_title']),
+                        ].join('\n'),
+                        goesOn: true,
+                        onTap: opens(one),
+                      ),
+                  ],
+                ),
               ],
             );
           },
+          row: (_) => const SizedBox.shrink(),
         ),
+        if (_told case final told?) _bySource(context, trust, told),
       ];
     },
   );
+
+  /// What waits, or what was settled: of the changes and of the contradictions alike.
+  Widget _which(BuildContext context) {
+    final strings = Strings.of(context);
+    String said(bool isSettled) => trustSay(strings, isSettled ? 'settled' : 'waiting');
+
+    return ScopePick(
+      label: trustSay(strings, 'state'),
+      value: said(_isSettled),
+      onTap: () async {
+        final chosen = await showChoiceSheet<bool>(
+          context,
+          title: trustSay(strings, 'state'),
+          value: _isSettled,
+          choices: [
+            for (final one in const [false, true]) (one, said(one), null),
+          ],
+        );
+        if (chosen != null && chosen != _isSettled) _choose(chosen);
+      },
+    );
+  }
+
+  Widget _changes(
+    BuildContext context,
+    TrustRepository trust,
+    Json told,
+    Json? conflict,
+    VoidCallback? Function(Json one) opens,
+  ) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => trustSay(strings, key, args);
+    final meta = mapOf(told['meta']);
+    final found = [...rowsOf(told['data']), ..._more];
+    final groups = ToldBy.all(found);
+    final mayDecide = meta['may_decide'] == true;
+    final total = meta['total'] is int ? idOf(meta['total']) : found.length;
+    final many = mapOf(_conflicts?['meta'])['total'];
+    final first = _isSettled ? null : found.where((one) => one['may_look'] == true).firstOrNull;
+
+    Widget lead(Cuts? grip) => ChangesLead(
+      groups,
+      total: total,
+      conflicts: many is int ? many : null,
+      isSettled: _isSettled,
+      grip: grip,
+    );
+    Widget? hand(Cuts? grip) => conflict != null
+        ? _ConflictInHand(conflict, mayDecide: mayDecide, open: opens(conflict), grip: grip)
+        : first != null
+        ? ChangeInHand(first, trust: trust, mayDecide: mayDecide, grip: grip)
+        : null;
+
+    if (found.isEmpty) {
+      return hand(null) ??
+          Blank(
+            title: t(_isSettled ? 'noneFits' : 'nothingWaits'),
+            body: _isSettled || many != 0 ? null : '${t('noConflicts')} ${t('noDrifts')}',
+            act: _isSettled ? null : Act(t('seeSettled'), onPressed: () => _choose(true)),
+          );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (found.isEmpty)
+          ?hand(null)
+        else if (hand(null) == null)
+          lead(null)
+        else if (Gripping.isFor(context))
+          Gripping(above: lead, below: (grip) => hand(grip)!)
+        else ...[
+          lead(null),
+          hand(null)!,
+        ],
+      ],
+    );
+  }
+
+  /// All of them by their source, under what is to be answered first.
+  Widget _bySource(BuildContext context, TrustRepository trust, Json told) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => trustSay(strings, key, args);
+    final meta = mapOf(told['meta']);
+    final found = [...rowsOf(told['data']), ..._more];
+    final total = meta['total'] is int ? idOf(meta['total']) : found.length;
+    if (_isClear(found)) return const SizedBox.shrink();
+
+    return SourceChanges(
+      ToldBy.all(found),
+      trust: trust,
+      mayDecide: meta['may_decide'] == true,
+      beside: _which(context),
+      isWhole: found.length >= total,
+      none: t(_isSettled ? 'noneFits' : 'noDrifts'),
+      foot: found.length >= total
+          ? null
+          : busy || refused != null
+          ? MoreRows(
+              isReading: busy,
+              says: busy ? null : refusals.join('\n'),
+              onAgain: () => _readOn(trust),
+            )
+          : Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink(
+                t('andMore', {'n': '${total - found.length}'}),
+                onPressed: () => _readOn(trust),
+              ),
+            ),
+    );
+  }
+
+  /// Neither kind has anything, and nothing is chosen that could hide it.
+  bool _isClear(List<Json> found) =>
+      !_isSettled && found.isEmpty && mapOf(_conflicts?['meta'])['total'] == 0;
+}
+
+/// The contradiction to answer first: which record, who says it, which figures it holds up, and the way to both sides of
+/// it, where the answer is given.
+class _ConflictInHand extends StatelessWidget {
+  const _ConflictInHand(this.conflict, {required this.mayDecide, required this.open, this.grip});
+
+  final Json conflict;
+  final bool mayDecide;
+  final VoidCallback? open;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      rank: mayDecide ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(trustSay(strings, 'lookFirst'))),
+            ProseText(conflictName(strings, conflict), style: FigureSize.head.words(context)),
+            ProseText(conflictAbout(context, conflict), style: context.type.bodyMedium),
+            ProseText(wordsOf(strings, conflict['weight']), style: context.type.bodyMedium),
+            if (open != null)
+              Act(
+                trustSay(strings, mayDecide ? 'answerIt' : 'openIt'),
+                kind: mayDecide ? ActKind.main : ActKind.usual,
+                onPressed: open,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Of what a contradiction is and its number there.
+String conflictName(Strings strings, Json one) => trustSay(strings, 'of', {
+  'what': wordsOf(strings, one['dataset_title']),
+  'key': isolated('${one['key']}'),
+});
+
+/// What kind of contradiction, between whom, and of which day.
+String conflictAbout(BuildContext context, Json one) {
+  final strings = Strings.of(context);
+  final other = one['other_source'];
+
+  return [
+    wordsOf(strings, one['kind_title']),
+    together(strings, [
+      other == null || other == one['source']
+          ? trustSay(strings, 'within', {'one': isolated('${one['source']}')})
+          : trustSay(strings, 'between', {
+              'one': isolated('${one['source']}'),
+              'other': isolated('$other'),
+            }),
+      if (one['day'] != null) isolated(formatsOf(context).dayInList('${one['day']}')),
+    ]),
+  ].join('\n');
 }
