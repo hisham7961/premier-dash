@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37605,
-    "web_count": 34273,
+    "count": 37607,
+    "web_count": 34275,
     "handset_count": 23879,
     "keys": [
         "abc.bandCount",
@@ -25776,6 +25776,7 @@
         "strategy.group.compare.beforeDays",
         "strategy.group.compare.between",
         "strategy.group.compare.caption",
+        "strategy.group.compare.chooseDays",
         "strategy.group.compare.days",
         "strategy.group.compare.did",
         "strategy.group.compare.doubted",
@@ -25793,6 +25794,7 @@
         "strategy.group.compare.figures.payables",
         "strategy.group.compare.figures.receivables",
         "strategy.group.compare.firstOf",
+        "strategy.group.compare.forEach",
         "strategy.group.compare.from",
         "strategy.group.compare.holds",
         "strategy.group.compare.howFar",
