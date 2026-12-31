@@ -1532,7 +1532,7 @@ class _MonthsRun extends Painted {
           index * step + (step + wide) / 2,
           math.max(nought, to),
         ),
-        const Radius.circular(4),
+        const Radius.circular(Corner.mark),
       );
       if (index >= were.length) {
         notYet(canvas, area, color: own.hue);
