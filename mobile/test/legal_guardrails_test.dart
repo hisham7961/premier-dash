@@ -176,7 +176,11 @@ void main() {
             'escalated': true,
           }),
           waiting(
-            {'id': 5, 'what': both('Financial summary', 'الملخص المالي')},
+            {
+              'id': 5,
+              'what': both('Financial summary', 'الملخص المالي'),
+              'actor': {'id': 7, 'name': 'Example buyer'},
+            },
             {'release': false, 'override': false, 'correct': false, 'own': true},
           ),
           waiting({
@@ -194,11 +198,17 @@ void main() {
     expect(page.times('A schedule'), 1, reason: 'another entity’s is not in this one’s list');
     expect(page.says('Was due to go to more people at 19 Dec 2026, 03:04.'), isTrue);
     expect(
-      page.reads(['Receivables ageing', 'Since 18 Dec 2026, 14:38\nPut in front of more people.']),
+      page.reads([
+        'Receivables ageing',
+        'Example clerk\nSince 18 Dec 2026, 14:38\nPut in front of more people.',
+      ]),
       isTrue,
     );
     expect(
-      page.reads(['Financial summary', 'Since 18 Dec 2026, 14:38\nSomebody else has to answer']),
+      page.reads([
+        'Financial summary',
+        'Example buyer\nSince 18 Dec 2026, 14:38\nSomebody else has to answer',
+      ]),
       isTrue,
     );
     expect(

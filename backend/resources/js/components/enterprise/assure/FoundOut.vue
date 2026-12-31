@@ -2,6 +2,7 @@
 /* What was found behind it, the ways that were weighed with the one that was recommended first and whole, and what was done of it. */
 import { computed } from 'vue';
 import UiIcon from '../../UiIcon.vue';
+import { asWritten, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -15,7 +16,7 @@ const options = computed(() => (props.one.options ?? []).map((its, at) => ({ ...
   <div class="found">
     <div v-if="one.found || one.done_note" class="found__part">
       <p v-if="one.found" class="found__says"><bdi>{{ one.found }}</bdi></p>
-      <template v-if="one.done_note"><h3>{{ word('says') }}</h3><p><bdi>{{ one.done_note }}</bdi></p><p v-if="one.done_on" class="found__quiet">{{ [one.done_by, formatDate(one.done_on, locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ') }}</p></template>
+      <template v-if="one.done_note"><h3>{{ word('says') }}</h3><p><bdi>{{ one.done_note }}</bdi></p><p v-if="one.done_on" class="found__quiet">{{ inOneLine([asWritten(one.done_by), formatDate(one.done_on, locale)], locale) }}</p></template>
     </div>
     <ul v-if="options.length > 0" :aria-label="word('options')">
       <li v-for="its in options" :key="its.at" :class="{ 'is-chosen': its.isChosen }">

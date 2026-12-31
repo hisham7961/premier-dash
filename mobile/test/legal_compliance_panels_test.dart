@@ -459,8 +459,10 @@ void main() {
       inOrder(page, const ['Controls that worked when last tested', 'No control is fully']);
       expect(page.says('0%'), isFalse, reason: 'nothing measured is not nothing working');
       expect(page.says('1 is not fully described, and counts neither as'), isTrue);
-      expect(page.lines, contains('Not fully described'));
+      expect(page.lines.expand((line) => line.split('\n')), contains('Not fully described'));
       expect(page.says('Still missing: Who is responsible for it.'), isTrue);
+      // What it answers for lies under its line, which opens there.
+      await page.tap('Two people release a payment');
       expect(page.says('a risk whose title is withheld'), isTrue);
     });
 
@@ -491,9 +493,7 @@ void main() {
         },
       );
 
-      // The fault's own, which stands over the control's.
-      await tester.tap(find.text('Actions').first);
-      await another.settle();
+      // It stands on the fault itself, over the list of the controls.
       await another.tap('Close the fault');
       await another.tap('Save');
       expect(writesOf(another), isEmpty, reason: 'not without proof');
@@ -607,7 +607,9 @@ void main() {
       expect(page.says('59 invoices were read.'), isTrue);
       expect(page.says('1 linked company is not verified, and its invoices are left out.'), isTrue);
       inOrder(page, const ['Tax number of the buyer', 'Empty: 22', 'Invoice number']);
-      expect(page.says('Required: Not known, Empty: 0'), isTrue);
+      // What no invoice lacks is one line of names, and each says there whether a rule asks for it.
+      await page.tap('Empty: 0');
+      expect(page.says('Required: Not known'), isTrue);
       expect(page.says('The first 1 of 22.'), isTrue);
       expect(
         page.lines.where((line) => RegExp('cleared|accepted|submitted').hasMatch(line)),

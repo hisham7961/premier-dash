@@ -1,0 +1,14 @@
+{
+  "reasons": [
+    {
+      "page": "^(LoginScreen|TwoFactorScreen)$",
+      "what": "كل أرقام شركاتك في مكان واحد|Every figure from your companies",
+      "why": "It praised the product to somebody who has it. The door greets the reader and says whose house it is, as the door of the web does."
+    },
+    {
+      "page": "^ShellScreen$",
+      "what": "^المزيد$|^More$",
+      "why": "The sheet is the map of the whole house now and is named so; the place in the bar that opens it keeps its name."
+    }
+  ]
+}

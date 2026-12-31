@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
 import 'head.dart' show HeadBar;
 import 'light.dart';
@@ -375,7 +376,12 @@ class PlaceKey extends StatelessWidget {
       container: true,
       button: true,
       selected: isChosen,
-      label: [place.name, ?says].join('\n'),
+      label: [
+        place.name,
+        ?says,
+        // The dot on the sign says it to whoever sees it.
+        if (place.count > 0) Strings.of(context).plural('nav.waiting', place.count),
+      ].join('\n'),
       onTap: onTap,
       child: Tooltip(
         message: place.name,
@@ -399,6 +405,48 @@ class PlaceKey extends StatelessWidget {
   }
 }
 
+/// The mark of a company: its first letter on its own colour, by which it is known in every list before its name is read.
+/// Without a colour it stands for several of them together.
+class WhoseMark extends StatelessWidget {
+  const WhoseMark(this.name, {super.key, this.colour, this.size = 42});
+
+  final String name;
+  final Color? colour;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = colour ?? context.shades.bone;
+    final light = fill.computeLuminance();
+    // The darker or the lighter of the two, whichever is told apart better on it.
+    final ink = colour == null
+        ? context.shades.onBone
+        : 1.05 / (light + 0.05) > (light + 0.05) / 0.05
+        ? const Color(0xFFFFFFFF)
+        : const Color(0xFF000000);
+
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(size * 0.35)),
+        child: colour == null
+            ? Icon(Signs.layers, size: size * 0.5, color: ink)
+            : Text(
+                name.characters.take(1).toString().toUpperCase(),
+                textScaler: TextScaler.noScaling,
+                style: context.type.titleLarge?.copyWith(
+                  height: 1.1,
+                  fontSize: size * 0.46,
+                  color: ink,
+                ),
+              ),
+      ),
+    );
+  }
+}
+
 /// Whose figures these are, at the head of a place of the app and at the foot of the rail. A press opens the choice, a
 /// stroke along the line takes the next one, and both are felt.
 class WhoseKey extends StatefulWidget {
@@ -415,7 +463,11 @@ class WhoseKey extends StatefulWidget {
     this.isWide = false,
     this.about,
     this.title,
+    this.colour,
   });
+
+  /// The company's own colour, on its mark. Without it several stand here together.
+  final Color? colour;
 
   /// Quiet under it: the days it is shown for.
   final String? about;
@@ -524,26 +576,6 @@ class _WhoseKeyState extends State<WhoseKey> {
     );
   }
 
-  Widget _letter(BuildContext context, double size) => DecoratedBox(
-    decoration: Skin.of(
-      context,
-      stuff: Stuff.block,
-      hue: context.hues.violet,
-      isLifted: false,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size * 0.35)),
-    ),
-    child: SizedBox.square(
-      dimension: size,
-      child: Center(
-        child: Text(
-          widget.name.characters.take(1).toString().toUpperCase(),
-          textScaler: TextScaler.noScaling,
-          style: context.type.titleLarge?.copyWith(height: 1.1, color: context.hues.violet.on),
-        ),
-      ),
-    ),
-  );
-
   Widget _atTheHead(BuildContext context, Shades shades) {
     final quiet = context.type.bodySmall?.copyWith(height: 1.3, color: shades.text2);
     final about = widget.about?.replaceAll(' ', '\u00A0');
@@ -570,7 +602,7 @@ class _WhoseKeyState extends State<WhoseKey> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _letter(context, 42),
+            WhoseMark(widget.name, colour: widget.colour),
             const SizedBox(width: 10),
             Flexible(
               child: Column(
@@ -607,7 +639,7 @@ class _WhoseKeyState extends State<WhoseKey> {
         mainAxisSize: MainAxisSize.min,
         spacing: 6,
         children: [
-          _letter(context, 44),
+          WhoseMark(widget.name, colour: widget.colour, size: 44),
           SizedBox(
             width: double.infinity,
             child: NameText(

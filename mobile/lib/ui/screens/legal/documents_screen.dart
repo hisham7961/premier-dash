@@ -12,6 +12,7 @@ import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../kit/kit.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'contract_beginning.dart';
@@ -113,39 +114,29 @@ class _BeingWritten extends StatelessWidget {
     final strings = Strings.of(context);
     void show(Widget page) => openAndReturn(context, page);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PanelRow(
-            onTap: () => show(ContractTextsScreen(auth: desk.auth, filters: desk.filters)),
-            children: [
-              Text(
-                strings('legal.contractText.title'),
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-            ],
-          ),
-          // What is written belongs to one company, so nothing is begun while every one is read.
-          if (desk.mayFile && !desk.every) ...[
-            const Divider(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: ActRow([
-                RecordAct(strings('legal.contractText.begin.draft'), () async {
-                  final made = await showSheet<Json>(context, draftSheet(strings, desk));
-                  if (made != null && context.mounted) {
-                    show(ContractTextScreen(desk: desk, id: idOf(made['id'])));
-                  }
+    // What is written belongs to one company, so nothing is begun while every one is read.
+    final begins = desk.mayFile && !desk.every;
 
-                  return null;
-                }),
-              ], done: (_) async {}),
-            ),
-          ],
-        ],
-      ),
+    return RowPanel(
+      foot: begins
+          ? ActRow([
+              RecordAct(strings('legal.contractText.begin.draft'), () async {
+                final made = await showSheet<Json>(context, draftSheet(strings, desk));
+                if (made != null && context.mounted) {
+                  show(ContractTextScreen(desk: desk, id: idOf(made['id'])));
+                }
+
+                return null;
+              }),
+            ], done: (_) async {})
+          : null,
+      children: [
+        EntryRow(
+          name: strings('legal.contractText.title'),
+          goesOn: true,
+          onTap: () => show(ContractTextsScreen(auth: desk.auth, filters: desk.filters)),
+        ),
+      ],
     );
   }
 }
@@ -224,22 +215,20 @@ class _RegisterState extends State<_Register> {
           widget.desk.papers.documents({...widget.view, ...filters}, page: page),
       views: _views,
       viewName: view,
-      lead: [
-        if (every)
-          EachCompany(
-            meta,
-            desk: widget.desk,
-            figures: [
-              for (final (name, count, tone) in _counts)
-                (label: view(name), count: (counts) => counts[count], tone: tone),
-            ],
-          ),
-      ],
-      figures: [
-        if (!every)
-          for (final (name, count, tone) in _counts)
-            (view: name, count: summary[count], tone: tone),
-      ],
+      lead: (context, show) => every
+          ? [
+              EachCompany(
+                meta,
+                desk: widget.desk,
+                figures: [
+                  for (final (name, count, tone) in _counts)
+                    (label: view(name), count: (counts) => counts[count], tone: tone),
+                ],
+                without: strings('legal.document.without'),
+                drawn: (counts) => _InUse(counts, view: view),
+              ),
+            ]
+          : _lead(context, summary, view, show),
       filters: [
         FormAsk.choice('classification', strings('legal.document.kind'), words.kinds(strings)),
         FormAsk.choice(
@@ -271,8 +260,9 @@ class _RegisterState extends State<_Register> {
         _ => null,
       },
       together: const {'expiry': 'authoritative_expiry'},
-      row: (row) => PaperRow(
+      row: (row, among) => PaperRow(
         row,
+        usual: usualOf(strings, words, among),
         words: words,
         company: widget.desk.whose(strings, row),
         onTap: row['withheld'] == true ? null : () => _open(row),
@@ -282,6 +272,8 @@ class _RegisterState extends State<_Register> {
         final waiting = rows.where((row) => row['scan_state'] == 'waiting').length;
 
         return [
+          if (usualOf(strings, words, rows) case final said when said.isNotEmpty)
+            strings('legal.document.allOfThem', {'what': together(strings, said)}),
           if (meta['parties_visible'] == false && rows.any((row) => row['masked'] == true))
             strings('legal.document.namesWithheldWhy'),
           ...leftOut(strings, 'legal.document', meta),
@@ -289,6 +281,134 @@ class _RegisterState extends State<_Register> {
           if (waiting > 0) strings.plural('legal.document.scanWaits', waiting),
         ];
       },
+    );
+  }
+
+  /// How many papers are in use, a dot each, and what they want besides; and gripping into it what comes first: how many
+  /// somebody has to check, or how many have ended.
+  List<Widget> _lead(
+    BuildContext context,
+    Json summary,
+    String Function(String) view,
+    ValueChanged<String> show,
+  ) {
+    ViewCount figure(String name) {
+      final (_, count, tone) = _counts.firstWhere((one) => one.$1 == name);
+
+      return (view: name, count: summary[count], tone: tone);
+    }
+
+    final toCheck = countIn(summary['awaiting_review']);
+    // One matter grips into the piece that leads. What it says is in none of the presses.
+    final beneath = toCheck > 0
+        ? 'to_check'
+        : ['lapsed', 'lapsing'].where((name) => countIn(figure(name).count) > 0).firstOrNull;
+
+    Widget above([Cuts? grip]) => Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (countIn(summary['current']) > 0) ...[
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: WordLink.on(view('current'), onPressed: () => show('current')),
+              ),
+              Text(
+                formatsOf(context).count(countIn(summary['current'])),
+                style: FigureSize.lead.style(context),
+              ),
+              _InUse(summary, view: view),
+            ] else
+              Text(view('current'), style: context.type.titleSmall),
+            if ([
+              'lapsed',
+              'lapsing',
+              'on_hold',
+            ].any((name) => name != beneath && countIn(figure(name).count) > 0))
+              ViewPresses(
+                [
+                  for (final name in const ['lapsed', 'lapsing', 'on_hold'])
+                    if (name != beneath) figure(name),
+                ],
+                named: view,
+                onShow: show,
+              ),
+            if (grip != null) AboveGrip(grip),
+          ],
+        ),
+      ),
+    );
+
+    Widget below([Cuts? grip]) => Tile(
+      rank: beneath == 'to_check' && widget.desk.mayFile ? Rank.signal : Rank.usual,
+      block: switch (beneath) {
+        'lapsed' => (hues) => hues.coral,
+        'lapsing' => (hues) => hues.amber,
+        _ => null,
+      },
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(view(beneath!))),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    formatsOf(context).count(countIn(figure(beneath).count)),
+                    style: FigureSize.lead.style(context),
+                  ),
+                ),
+                Act(
+                  Strings.of(context)('legal.document.showThese'),
+                  // Lime is for a step this reader can take.
+                  kind: beneath == 'to_check' && !widget.desk.mayFile
+                      ? ActKind.usual
+                      : ActKind.main,
+                  onPressed: () => show(beneath),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return beneath == null
+        ? [above()]
+        : Gripping.isFor(context)
+        ? [Gripping(above: above, below: below)]
+        : [above(), below()];
+  }
+}
+
+/// The papers in use, a dot each: those somebody still has to check, and those that stand as they are.
+class _InUse extends StatelessWidget {
+  const _InUse(this.counts, {required this.view});
+
+  final Json counts;
+  final String Function(String view) view;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final (all, open) = (countIn(counts['current']), countIn(counts['awaiting_review']));
+
+    return CountDots(
+      [
+        (view('to_check'), open, (hues) => hues.amber),
+        (view('current'), all - open, (hues) => hues.teal),
+      ],
+      says: together(strings, [
+        '${view('current')}: ${formatsOf(context).count(all)}',
+        '${view('to_check')}: ${formatsOf(context).count(open)}',
+      ]),
     );
   }
 }

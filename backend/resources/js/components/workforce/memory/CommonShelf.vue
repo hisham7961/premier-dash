@@ -79,7 +79,7 @@ const isOut = ({ state }) => state !== 'approved' && state !== 'proposed';
 .shelf li:nth-child(3n + 2) button { inline-size: 94%; }
 .shelf li:nth-child(3n) button { inline-size: 97%; margin-inline-start: 2%; }
 .shelf small { font-size: var(--type-0); font-weight: 400; }
-.shelf button::after { content: ''; position: absolute; inset-block: 0; inset-inline-end: 8px; inline-size: 3px; background: currentcolor; opacity: 0.35; }
+.shelf button::after { content: ''; position: absolute; inset-block: 0; inset-inline: auto 8px; inline-size: 3px; background: currentcolor; opacity: 0.35; }
 .shelf .is-over::after { inline-size: 12px; opacity: 0.6; background: repeating-linear-gradient(135deg, currentcolor 0 2px, transparent 2px 5px); }
 .shelf .is-over { padding-inline-end: var(--space-6); }
 .shelf .is-out { color: var(--text); background: var(--up); }
@@ -89,6 +89,9 @@ const isOut = ({ state }) => state !== 'approved' && state !== 'proposed';
 .shelf button:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 [dir='rtl'] .shelf { --way: -1; }
 @media (max-width: 720px) {
+    .shelf { gap: var(--space-4); }
+    .shelf__counts li { display: flex; align-items: center; gap: var(--space-3); font-size: var(--type-5); }
+    .shelf__counts span:last-child { margin: 0; }
     .shelf__all { grid-template-columns: minmax(0, 1fr); }
     .shelf__all:not(.is-one) .is-bare { display: none; }
 }

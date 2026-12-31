@@ -6,29 +6,26 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'letter_words.dart';
-import 'paper_pieces.dart';
 
 /// Our own letters wait for nobody, and one answered or closed has stopped waiting.
 bool isSettled(Json letter) =>
     const {'not_ours', 'closed', 'answered'}.contains(mapOf(letter['deadline'])['position']);
 
-class SeverityChip extends StatelessWidget {
-  const SeverityChip(this.severity, {super.key, required this.words});
+/// How grave what a letter says is, as a mark.
+NewsMark severityMark(Strings strings, LetterWords words, Object? severity) => NewsMark(
+  words.severity(strings, severity),
+  news: switch (LetterWords.loud(severity)) {
+    Urgency.danger => News.critical,
+    Urgency.warning => News.watch,
+    _ => News.calm,
+  },
+);
 
-  final Object? severity;
-  final LetterWords words;
-
-  @override
-  Widget build(BuildContext context) => StatusChip(
-    words.severity(Strings.of(context), severity),
-    tone: toneColor(context, LetterWords.loud(severity)),
-  );
-}
-
+/// One letter of a list: its subject with how far off its answer is, and beneath it whom it is from and what it is.
 class LetterRow extends StatelessWidget {
   const LetterRow(this.row, {super.key, required this.words, required this.onTap, this.company});
 
@@ -44,18 +41,12 @@ class LetterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
+    final formats = formatsOf(context);
 
     if (row['withheld'] == true) {
-      return PanelRow(
-        children: [
-          ProseText(
-            inLanguage(strings, row['reason'], row['reason_ar']) ?? '',
-            style: theme.textTheme.bodyMedium,
-          ),
-          if (company case final whose?) WhoseLine(whose),
-        ],
+      return EntryRow(
+        name: inLanguage(strings, row['reason'], row['reason_ar']) ?? '',
+        about: company,
       );
     }
 
@@ -63,58 +54,58 @@ class LetterRow extends StatelessWidget {
     final deadline = mapOf(row['deadline']);
     final places = listOf(row['matched_in']);
     final settled = isSettled(row);
+    final answer = answerBy(strings, deadline, soon: words.soon);
     final state = deadline['position'] == 'answered'
-        ? answerBy(strings, deadline, soon: words.soon).text
+        ? answer.text
         : words.state(strings, row['state']);
+    // How far off an answer is stands at the end, or the day alone while nobody has confirmed it. That it is not
+    // confirmed is a sentence, and stands under the name.
+    final day = settled || deadline['on'] == null ? null : formats.date('${deadline['on']}');
+    final isCounted = day != null && daysTo(deadline['days_remaining']) != null;
 
-    return PanelRow(
-      onTap: onTap,
-      children: [
-        Text(
-          subject == null ? strings('legal.letter.subjectWithheld') : isolated(subject),
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: subject == null ? PremierColors.of(context).muted : null,
-          ),
-        ),
-        if (company case final whose?) WhoseLine(whose),
-        ProseText(
-          together(strings, [
-            words.kind(strings, row['classification']),
-            if (isOurs(row)) strings('legal.letter.direction.outgoing'),
-            // What became of a letter still waiting is that it waits, which the day beneath says.
-            if (settled) state,
-          ]),
-          style: small,
-        ),
-        for (final line in [
-          nameOf(strings, row['authority']),
-          if (row['masked'] != true) row['authority_reference'],
-        ].nonNulls)
-          Text(named(line), style: small),
+    return EntryRow(
+      name: subject == null ? strings('legal.letter.subjectWithheld') : isolated(subject),
+      about: [
+        ?company,
+        together(strings, [
+          words.kind(strings, row['classification']),
+          if (isOurs(row)) strings('legal.letter.direction.outgoing'),
+          // What became of a letter still waiting is that it waits, which its day says.
+          if (settled) state,
+        ]),
+        if ([
+              nameOf(strings, row['authority']),
+              if (row['masked'] != true) row['authority_reference'],
+            ].nonNulls
+            case final from when from.isNotEmpty)
+          together(strings, [for (final one in from) named(one)]),
         if (places.isNotEmpty)
-          ProseText(
-            strings('legal.document.matched', {
-              'places': formatsOf(context)
-                  .list([for (final place in places) strings('legal.letter.matchedIn.$place')]),
-            }),
-            style: small,
-          ),
-        if (!settled)
-          Wrap(
-            spacing: 12,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (deadline['on'] != null)
-                Text(
-                  isolated(formatsOf(context).date('${deadline['on']}')),
-                  style: theme.textTheme.bodyMedium,
-                ),
-              SaidText(answerBy(strings, deadline, soon: words.soon)),
-              if (row['severity'] != null) SeverityChip(row['severity'], words: words),
-            ],
-          ),
-      ],
+          strings('legal.document.matched', {
+            'places': formats.list([
+              for (final place in places) strings('legal.letter.matchedIn.$place'),
+            ]),
+          }),
+      ].join('\n'),
+      figure: day == null
+          ? null
+          : Text(
+              isCounted ? answer.text : day,
+              textAlign: TextAlign.end,
+              style: EntryRow.figureStyle(context)
+                  ?.copyWith(color: isCounted ? toneColor(context, answer.tone) : null),
+            ),
+      under: isCounted ? day : null,
+      beneath: settled || (isCounted && row['severity'] == null)
+          ? null
+          : Wrap(
+              spacing: Space.three,
+              runSpacing: Space.one,
+              children: [
+                if (!isCounted) NewsMark(answer.text, news: News.watch),
+                if (row['severity'] != null) severityMark(strings, words, row['severity']),
+              ],
+            ),
+      onTap: onTap,
     );
   }
 }

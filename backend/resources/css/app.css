@@ -212,7 +212,7 @@ a:hover { text-decoration-color: currentColor; }
 /*
  * A finger meets a link, a button and a summary over the height of a touch, however low its words are: a name in a row, a way
  * under a figure. Nothing on the page moves by it, and any rule of a part stands over this one. A name whose field is the whole
- * row (`::after` over a row that is positioned) says `position: static`.
+ * row (`::after` over a row that is positioned) says `position: static`, and so does a mark of a part drawn there that stands in its line.
  */
 @media (pointer: coarse) {
     :where(main a[href]:not(svg a), main button, main summary) { position: relative; }

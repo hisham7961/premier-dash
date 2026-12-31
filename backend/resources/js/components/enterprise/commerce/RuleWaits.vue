@@ -8,7 +8,7 @@ import ApprovalsLink from '../ApprovalsLink.vue';
 import Tile from '../../layout/Tile.vue';
 import ViewFigure from '../ViewFigure.vue';
 import { formatDate } from '../../../lib/format.js';
-import { inOneLine } from '../../../lib/bilingual.js';
+import { asWritten, inOneLine } from '../../../lib/bilingual.js';
 import { onSignal } from '../../../lib/signal.js';
 import { useApprovalsWay } from '../../../composables/useApprovalsWay.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -29,7 +29,7 @@ const where = computed(() => one.value && inOneLine([one.value.article?.name ?? 
       <p v-if="!first" class="waits__day">{{ formatDate(one.until, locale) }}</p>
       <p class="waits__rule"><template v-if="one.amount">{{ word('notBelow') }} <ViewFigure :metric="one.amount" /></template><template v-else>{{ word('upTo', { percent: one.percent }) }}</template></p>
       <p><bdi>{{ where }}</bdi></p>
-      <p v-if="first"><bdi>{{ word('proposedBy', { name: one.proposed_by, day: formatDate(one.proposed_at, locale) }) }}</bdi></p>
+      <p v-if="first"><bdi>{{ word('proposedBy', { name: asWritten(one.proposed_by), day: formatDate(one.proposed_at, locale) }) }}</bdi></p>
       <div v-if="first" class="waits__foot"><ApprovalsLink v-if="waiting.some((its) => its.approval_id)" act /><span v-if="waiting.length > 1">{{ tn('enterprise.commerce.moreWait', waiting.length - 1) }}</span></div>
     </template>
     <p v-else class="waits__rule">{{ word('noneWaits') }}</p>

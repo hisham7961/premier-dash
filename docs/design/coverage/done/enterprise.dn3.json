@@ -49,6 +49,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "The same questions in the same order as the plan was written in, each with what was said, and the name of the experiment under the heading. It is long and scrolls under a foot that stays, with Save and Cancel always in reach, in the dark as well."
     }
   },
   "dialog:enterprise.marketing.write.title": {
@@ -62,6 +67,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "It begins with what one wants to know and only then asks for a name; what would show it is asked before any result, with the reason beside it. Who is left out opens how it was decided and how many. It is saved as a draft, and the foot says that no platform hears of it."
     }
   },
   "dialog:enterprise.terms.changeTitle": {
@@ -179,6 +189,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "Opened from the piece of the plan and only while it is a draft: every field holds its earlier answer, and the fields for who was left out stand open where chance decided. Nothing is asked twice, and the press says Save and no more."
     }
   },
   "dialog:useExperimentActs.step@useExperimentActs": {
@@ -192,6 +207,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "It has begun, it is over, bring it before the board: a small window with the name of the experiment, one sentence on what holds from then on, and a press that repeats the act. Only the end asks for something, its last day, and today or the planned day stands in it already."
     }
   },
   "dialog:useExperimentActs.step@useExperimentActs~2": {
@@ -205,6 +225,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "What was counted, group after group: who they were, how many, how many of them did it, the two numbers beside each other on a wide screen and in a column in a hand. Then what it does not show, which is asked for, and what follows, which is not. The foot says that groups of unlike size may be compared."
     }
   },
   "part:enterprise/keep/SaysAgainst": {
@@ -249,6 +274,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "Days gone are solid, days to come hatched, a post marks today with its name, and the two dates stand at the ends. Time runs from the left in both languages as the house has it. One without a last day stays open at the end, and one ended early keeps its planned rest hatched."
     }
   },
   "part:enterprise/marketing/NextOfTrial": {
@@ -260,6 +290,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "The step an experiment waits for today, as a sentence and one press: it has begun, it is over, enter what was counted, bring it before the board. Lime for whoever may take it, graphite without a press for a reader. In the list it names the experiment as a way to it, on its own page it does not repeat the name."
     }
   },
   "part:enterprise/marketing/SpanOfDifference": {
@@ -271,6 +306,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "The width of the span is how unsure the figure is, and the line of no difference is one for all lanes: a span that touches it is hatched grey, one that lies clear of it is coral or teal by its side. The estimate is a white post inside. In the list the lanes stand under each other with their names; the ends are named in words, less and more."
     }
   },
   "part:marks/Threads": {
@@ -282,6 +322,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "Names on one side, measures on the other, and a curve from each name to its measure. Ten that hang on one place read as a fan, one that was moved as a thread by itself, and a measure nobody uses is a ring without a thread. In a hand there are no curves: each measure has its names under it as presses. A name pressed says who said so and why."
     }
   },
   "part:marks/WayAround": {
@@ -514,6 +559,11 @@
         "words": "One stream for each cost, as strands where it is shared and as wide as the shares written down, broken while it waits",
         "looked": "Seen as it is and with every state through changed answers, 1440 and 390"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "Each cost runs in a stream to whoever bears it: whole to a project, parted into as many strands as share it, hatched while it waits. The waiting rule is on lime with why and who proposed it; the list says in one line that in force is the usual state, and every ending names its rule. Both forms seen, dark and light."
     }
   },
   "web:enterprise.creative_themes": {
@@ -534,6 +584,11 @@
         "words": "The words as dots in the hue each keeps in the rows, pressed to keep the list to them",
         "looked": "Seen on the page as it is and with six and eight words through changed answers, light and dark, 1440 and 390"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "Fourteen rows of one text became two rows with the forms each ran in, and over them the words of the company as dots, those without a word as rings. The text most of them share is on lime, and one press gives its creatives a word with every one ticked and free to be left out. With no word given yet the count and the rings stand beside each other over the whole width."
     }
   },
   "web:enterprise.experiment": {
@@ -559,6 +614,11 @@
         "words": "The two groups as bars on one scale with the people they were counted of, in place of a table of four columns",
         "looked": "dn3 opened an experiment that was read, by a changed answer"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "The question leads, then what was found in words, the figure, and its span against nought in coral, teal or hatched where it may be nothing. The two groups stand beside it by their rates, the plan under it. Before it is read the same place shows its days with today marked. A span with two negative ends reads in order in Arabic, from the first to the second."
     }
   },
   "web:enterprise.experiments": {
@@ -578,7 +638,12 @@
         "what": "old clothes",
         "why": "The page is led by a drawing of spans and not by one figure; before the first is read by a question along its days."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "Every experiment that was read is a span around one line of no difference, so less, more and no difference are told apart by where they lie and not by a word; what is ended and unread leads on lime, what runs shows its days on sky. The empty page says once what to write, what is then kept, and that nothing is changed from here."
+    }
   },
   "web:enterprise.improvement": {
     "rethought": {
@@ -613,6 +678,11 @@
         "words": "Only a word that was said has a row, with who said it under it; the days they share are said once in the heading and the amounts are left to the drawing",
         "looked": "dn3 read it with one, two and five words and with what was said before"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "One worth over every word that was said of it, each on the same scale: promised hatched, measured teal, verified solid violet, a loss coral under nought. What to do next is on lime with its press, the road names who brought it to each station and when, and only figures somebody gave are rows. Seen from discovered to verified, lost, dropped and as a reader, at 390, 768 and 1440; a cost of nought is one short sentence, and Latin names keep their place before an Arabic day."
     }
   },
   "web:enterprise.improvement.new": {
@@ -632,6 +702,11 @@
         "words": "The form and its effect in one: name, cause, days and the least and most typed so far stand on the black piece while they are written",
         "looked": "dn3 typed 400 and 900 in English dark at 1440, and sent it empty in Arabic at 390"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "The form asks in the order it is thought: what was seen, what is behind it, which days, what it may be worth. Beside it stands the entry as the ledger will have it and fills while one types; the worth is asked for only after the card that says it can be given. In a hand the press stays at the foot with the entry folded over it."
     }
   },
   "web:enterprise.leak": {
@@ -660,6 +735,11 @@
         "words": "One band says expected, there and missing at once; where too much was taken the hatched end is what is over",
         "looked": "dn3 saw it missing, partly back, over, settled and not known"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "One bar holds the whole question: what arrived is solid, what is missing hatched in coral, and under it how much came back against the most that was suspected. Nobody follows it is lime with two presses; followed, explained, waiting, settled and let go each have their own colour and sentence. Its area is marked in the row of the center though its address begins otherwise. Seen in seven states, letting go asks in coral and names the second person."
     }
   },
   "web:enterprise.plan": {
@@ -771,6 +851,11 @@
         "words": "Lanes of stores with dots and shares on one scale; what is only asked for is a ring at the end of a broken line, and a press narrows the list",
         "looked": "dn3 looked at three stores in both languages at 1440 and 390"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "The stores stand under each other with a dot for every least price and a line for how far a price may differ, so the store with the loosest rule is seen before a word is read; what waits is dotted. The waiting rule is on lime, the one that ends next on graphite with its day. In a hand the dots keep their heading. Where nothing was said yet both proposals and the way to the audit stand in the empty page."
     }
   },
   "web:enterprise.procedure": {
@@ -893,6 +978,11 @@
         "words": "Each thought with how it is tried and its two sides, its acts called by its name",
         "looked": "Open, answered and none, 1440 and 390"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "A process is its way from the first step to the last, and the time agreed for a stretch is a bracket under exactly that stretch, hatched while it is only proposed. What comes first is on lime: an answer, an agreement, or a thought nobody tried. Every other process is at the foot, those with nothing written as names to press. The page comes at the height it keeps."
     }
   },
   "web:enterprise.project_plan": {
@@ -993,7 +1083,12 @@
         "what": "old clothes",
         "why": "In a hand the answer is by what each bill is divided, in words: the measures lead as names with their bills under them, and the first figure, a weight of the score, stands in the second piece."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "Ten kinds of bills hang on threads from the measure they are shared out by, so a rule that moved one thread is seen among nine that did not. The four weights of a supplier are columns on teal with one floor, whatever the length of their names. What was counted stands face to face with the books and the difference between them, and a share such as LIGHT 25% keeps together in both languages."
+    }
   },
   "web:enterprise.things_we_need": {
     "rethought": {

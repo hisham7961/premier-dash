@@ -26,12 +26,13 @@ const most = computed(() => Math.max(...props.parts.map(({ weight }) => weight ?
 </template>
 
 <style scoped>
-.weights { flex: 1 1 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
-.weights li { display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
-.weights__room { flex: 1 1 auto; display: flex; align-items: end; min-block-size: 112px; padding-block-start: var(--space-6); }
+.weights { flex: 1 1 auto; display: grid; grid-template: minmax(0, 1fr) auto / repeat(4, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+/* The longest name sets the floor of all four, for columns of one weight stand equally high. */
+.weights li { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; min-inline-size: 0; }
+.weights__room { display: flex; align-items: end; min-block-size: 112px; padding-block-start: var(--space-6); }
 .weights__column { position: relative; flex: 1 1 auto; min-block-size: 3px; }
 .weights__n { position: absolute; inset-block-end: calc(100% + var(--space-1)); inset-inline-start: 0; font-size: var(--type-3); font-weight: var(--weight-figure); white-space: nowrap; }
 .weights__bar { block-size: 100%; }
 .weights__bar.stretch--full { --hue: currentColor; }
-.weights__name { min-block-size: calc(2 * var(--type-0) * var(--leading-head)); font-size: var(--type-0); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.weights__name { font-size: var(--type-0); line-height: var(--leading-head); overflow-wrap: anywhere; }
 </style>

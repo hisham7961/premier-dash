@@ -14,11 +14,11 @@ import Network from './charts/Network.vue';
 const props = defineProps({
     /** `[{ key, title, nodes: [{ key, … }] }]`, in the order they are read in. */
     columns: { type: Array, required: true },
-    /** Pairs of keys: the second waits for the first. */
+    /** Pairs of keys: the second waits for the first. Or `{ from, to, weight?, isAside? }` as `charts/Network.vue` takes them. */
     edges: { type: Array, default: () => [] },
     label: { type: String, required: true },
 });
-const links = computed(() => props.edges.map(([from, to]) => ({ from, to })));
+const links = computed(() => props.edges.map((edge) => (Array.isArray(edge) ? { from: edge[0], to: edge[1] } : edge)));
 </script>
 
 <template>

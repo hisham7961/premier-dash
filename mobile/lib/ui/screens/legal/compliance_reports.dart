@@ -12,16 +12,18 @@ import '../../../models/exports.dart';
 import '../../../models/forecast.dart' show ForecastCandidate;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/signs.dart';
+import '../../kit/kit.dart';
+import '../../widgets/choice_menu.dart' show showChoiceSheet;
 import '../../widgets/figures.dart';
 import '../../widgets/file_needs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart';
 import 'compliance_budget.dart';
 import 'compliance_form.dart';
 import 'compliance_pieces.dart';
+import 'law_pieces.dart' show IfAny;
 
 /// A report built from what is on file: which question, narrowed how, in which columns. The same
 /// choices make the file, so nobody opens a spreadsheet that says more or less than the page did.
@@ -119,17 +121,17 @@ class _ReportsPanelState extends State<ReportsPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
         children: [
-          if (widget.only == null && kept.isNotEmpty)
-            RowsCard(
-              title: strings('legal.compliance.report.saved'),
-              rows: [for (final one in kept) _kept(context, one)],
-            ),
           AsyncSection<Json>(
             key: _answer,
             load: () => widget.desk.repository.report(_dataset, _question, most: _most),
             rows: 5,
             builder: (context, answer) => _report(context, known, answer),
           ),
+          if (widget.only == null && kept.isNotEmpty)
+            RowsCard(
+              title: strings('legal.compliance.report.saved'),
+              rows: [for (final one in kept) _kept(context, one)],
+            ),
           if (_dataset == 'evidence' &&
               (known['may_package'] == true || known['package_needs'] != null))
             RowsCard(
@@ -205,7 +207,6 @@ class _ReportsPanelState extends State<ReportsPanel> {
 
   Widget _report(BuildContext context, Json known, Json answer) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final data = mapOf(answer['data']);
     final meta = mapOf(answer['meta']);
     final reports = rowsOf(known['reports']);
@@ -220,60 +221,85 @@ class _ReportsPanelState extends State<ReportsPanel> {
           strings.plural('legal.compliance.report.$why', count),
     ];
 
-    return RowsCard(
-      title: said(strings, report),
-      note: said(strings, report, 'about'),
-      empty: strings('legal.compliance.report.none'),
-      head: [
-        if (_waited case final file? when file.format != 'zip') _WaitedFile(file),
-        if (widget.only == null)
-          ChoiceField(
-            label: strings('legal.compliance.report.which'),
-            value: _dataset,
-            required: true,
-            choices: [
-              for (final one in reports)
-                ('${one['key']}', said(strings, one), said(strings, one, 'about')),
-            ],
-            onChanged: (dataset) => _ask(() {
-              _dataset = dataset ?? _dataset;
-              final next = reports.firstWhere((one) => one['key'] == _dataset);
-              // Another question has other columns and states, and may know no country and no papers.
-              _narrowed = {
-                for (final kept in ['module', 'from', 'to', 'others', ..._ofItsOwn(next)])
-                  kept: _narrowed[kept],
-              };
-              _most = _step;
-            }),
+    final acts = _acts(strings, known, report);
+    final lines = listOf(data['rows']);
+    final summary = _summary(strings, known, report);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        PartLead(
+          title: said(strings, report),
+          answer: LeadWord(
+            total == 0
+                ? formatsOf(context).count(total)
+                : strings.plural('legal.compliance.report.lines', total),
           ),
-        PressField(
-          label: strings('filters.title'),
-          value: _summary(strings, known, report),
-          icon: Signs.tune,
-          onTap: () => _narrow(context, known, report),
-          onClear: _narrowed.values.every((one) => one == null || (one is List && one.isEmpty))
-              ? null
-              : () => _ask(() => _narrowed = const {}),
+          beneath: [
+            SmallWords([said(strings, report, 'about')]),
+            if (_waited case final file? when file.format != 'zip') _WaitedFile(file),
+            ScopeLine([
+              if (widget.only == null)
+                ScopePick(
+                  label: strings('legal.compliance.report.which'),
+                  value: said(strings, report),
+                  onTap: () => _which(context, reports),
+                ),
+              ScopePick(
+                label: strings('filters.title'),
+                value: summary ?? strings('filters.title'),
+                sign: Signs.tune,
+                onTap: () => _narrow(context, known, report),
+                onClear:
+                    _narrowed.values.every((one) => one == null || (one is List && one.isEmpty))
+                    ? null
+                    : () => _ask(() => _narrowed = const {}),
+              ),
+            ]),
+            if (acts.isNotEmpty) ActBar(others: acts),
+          ],
         ),
-        if (_acts(strings, known, report) case final acts when acts.isNotEmpty)
-          ActBar(others: acts),
-        if (total > 0)
-          ProseText(strings.plural('legal.compliance.report.lines', total), style: small),
-      ],
-      rows: [
-        for (final cells in listOf(data['rows']))
-          _ReportRow(columns: columns, cells: listOf(cells)),
-      ],
-      foot: [
-        ...restOf(
-          context,
-          shown: listOf(data['rows']).length,
-          total: total,
-          onMore: () => _ask(() => _most += _step),
+        RowPanel(
+          children: [
+            if (lines.isEmpty)
+              ProseText(strings('legal.compliance.report.none'), style: context.type.bodyMedium),
+            for (final cells in lines) _ReportRow(columns: columns, cells: listOf(cells)),
+            ...restOf(
+              context,
+              shown: lines.length,
+              total: total,
+              onMore: () => _ask(() => _most += _step),
+            ),
+            if (leftOut.isNotEmpty) SmallWords(leftOut),
+          ],
         ),
-        for (final words in leftOut) ProseText(words, style: small),
       ],
     );
+  }
+
+  /// Another question has other columns and states, and may know no country and no papers.
+  Future<void> _which(BuildContext context, List<Json> reports) async {
+    final strings = Strings.of(context);
+    final dataset = await showChoiceSheet<String>(
+      context,
+      title: strings('legal.compliance.report.which'),
+      value: _dataset,
+      choices: [
+        for (final one in reports)
+          ('${one['key']}', said(strings, one), said(strings, one, 'about')),
+      ],
+    );
+    if (dataset == null || !mounted) return;
+    _ask(() {
+      _dataset = dataset;
+      final next = reports.firstWhere((one) => one['key'] == _dataset);
+      _narrowed = {
+        for (final kept in ['module', 'from', 'to', 'others', ..._ofItsOwn(next)])
+          kept: _narrowed[kept],
+      };
+      _most = _step;
+    });
   }
 
   /// What only some reports can be narrowed by.
@@ -521,18 +547,16 @@ class _ReportRow extends StatelessWidget {
         if (key != name) ?facts[key]?.$2,
     ];
 
-    return Folded(
-      title: facts[name]?.$2 ?? strings('legal.compliance.form.notRecorded'),
-      subtitle: told.isEmpty
-          ? null
-          : ProseText(
-              together(strings, told.take(3).toList()),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-      children: [
-        for (final MapEntry(:key, value: (label, words)) in facts.entries)
-          if (key != name) FactRow(label, value: words),
-      ],
+    return FoldRow(
+      name: facts[name]?.$2 ?? strings('legal.compliance.form.notRecorded'),
+      about: together(strings, told.take(3).toList()).ifAny,
+      within: (context) => Padding(
+        padding: const EdgeInsets.only(bottom: Space.three),
+        child: Pairs([
+          for (final MapEntry(:key, value: (label, words)) in facts.entries)
+            if (key != name) (label, words),
+        ]),
+      ),
     );
   }
 
@@ -590,7 +614,6 @@ class _CostPanelState extends State<CostPanel> {
 
   Widget _figures(BuildContext context, Json answer) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final data = mapOf(answer['data']);
     final meta = mapOf(answer['meta']);
     String word(String key, [Map<String, Object?>? args]) =>
@@ -609,50 +632,75 @@ class _CostPanelState extends State<CostPanel> {
     bool used(ForecastCandidate one) => one.method == forecast.meta['method'];
     final tried = [...considered.where(used), ...considered.where((one) => !used(one))];
 
+    final incurred = Metric.from(data['incurred']);
+    final owed = Metric.from(data['committed']);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        LeadFigure(
-          label: word('incurred'),
-          metric: Metric.from(data['incurred']),
-          scope: [
-            ProseText(
-              word('since', {'date': formatsOf(context).date('${mapOf(data['window'])['from']}')}),
-              style: small,
-            ),
-            ProseText(word('apart'), style: small),
-          ],
-        ),
-        FigureStrip(
-          basis: true,
-          figures: [
-            StripFigure(word('committed'), Metric.from(data['committed'])),
-            StripFigure(word('forecast', {'months': meta['horizon_months']}), forecast),
-          ],
-        ),
-        if (tried.isNotEmpty)
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Folded(
-              title: strings('outlook.considered'),
-              flush: true,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: ProseText(strings('outlook.consideredNote'), style: small),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: FigureRow(
-                    start: Text(strings('outlook.method'), style: small),
-                    end: Text(strings('outlook.mae'), style: small),
-                  ),
-                ),
-                for (final one in tried) _method(context, one, forecast),
-              ],
+        ...gripped(
+          context,
+          above: (grip) => PartLead(
+            title: word('incurred'),
+            grip: grip,
+            answer: Figure(incurred, size: FigureSize.lead),
+            beneath: [
+              SmallWords([
+                incurred.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
+                word('apart'),
+              ]),
+            ],
+            foot: word('since', {
+              'date': formatsOf(context).date('${mapOf(data['window'])['from']}'),
+            }),
+          ),
+          // Owed is to be watched; spent and owed are never added.
+          below: (grip) => Tile(
+            block: (hues) => hues.amber,
+            grip: grip,
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.three,
+                children: [
+                  BesideGrip(grip, child: Headline(word('committed'))),
+                  Figure(owed, size: FigureSize.high),
+                  if (!owed.isAvailable)
+                    SmallWords([
+                      owed.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
+                    ]),
+                ],
+              ),
             ),
           ),
+        ),
+        RowPanel(
+          children: [
+            EntryRow(
+              name: word('forecast', {'months': meta['horizon_months']}),
+              figure: Figure(forecast),
+              about: [
+                for (final note in figureNotes([('', forecast)], strings, basis: true)) note.text,
+              ].join('\n').ifAny,
+            ),
+            if (tried.isNotEmpty)
+              FoldRow(
+                name: strings('outlook.considered'),
+                about: strings('outlook.consideredNote'),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FigureRow(
+                      start: Text(strings('outlook.method'), style: context.type.bodySmall),
+                      end: Text(strings('outlook.mae'), style: context.type.bodySmall),
+                    ),
+                    for (final one in tried) _method(context, one, forecast),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -662,21 +710,21 @@ class _CostPanelState extends State<CostPanel> {
     final strings = Strings.of(context);
     final wrongBy = one.accuracy?.mae;
 
-    return RowTile(
-      title: one.name(strings.isArabic),
+    return EntryRow(
+      name: one.name(strings.isArabic),
       figure: wrongBy == null
           ? null
           : MoneyText(
               wrongBy,
               currency: forecast.currency,
               decimals: forecast.decimals,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
+              style: context.type.titleSmall,
             ),
-      lines: [
+      about: [
         if (one.method == forecast.meta['method']) strings('legal.compliance.cost.methodUsed'),
         if (wrongBy == null)
           one.accuracy?.reasonText(strings.isArabic) ?? strings('outlook.notScored'),
-      ],
+      ].join('\n').ifAny,
     );
   }
 

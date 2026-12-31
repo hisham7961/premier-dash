@@ -30,6 +30,17 @@ test('an unknown state says so in both languages, with no "try again" to press',
     }
 });
 
+test('in one line a refusal, a lost connection and nothing at all each have their own mark', async () => {
+    const { default: UiIcon } = await import('./UiIcon.vue');
+    const markOf = (html) => /<svg[\s\S]*?<\/svg>/.exec(html)?.[0].replace(/<svg[^>]*>/, '');
+
+    for (const [state, name] of [['forbidden', 'locked'], ['offline', 'offline'], ['empty', 'nothing']]) {
+        const mark = markOf(await renderToString(createSSRApp({ render: () => h(UiIcon, { name, size: 16 }) })));
+        assert.ok(mark, name);
+        assert.equal(markOf(await drawn({ state, depth: 'line' }, 'en')), mark, state);
+    }
+});
+
 test('a page that is waited for is named so, and a record that is not here says that and why', async () => {
     for (const [locale, words] of [['en', en], ['ar', ar]]) {
         assert.ok((await drawn({ state: 'loading', page: true }, locale)).includes(`>${words.states.loading}</h1>`), locale);

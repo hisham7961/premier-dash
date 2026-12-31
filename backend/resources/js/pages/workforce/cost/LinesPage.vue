@@ -1,7 +1,7 @@
 <script setup>
 /*
  * What the office paid for in one month, call by call: the days of the month lead, each call on its day and as high as what it came to,
- * with those nobody has billed gripping into them. A row says for what and by whom; who was paid, what it took and its receipt open under it.
+ * with those nobody has billed beside them. A row says for what and by whom; who was paid, what it took and its receipt open under it.
  * An amount that nobody has priced takes its bill in its row.
  */
 import { computed, ref } from 'vue';
@@ -77,7 +77,7 @@ const bill = (row) => dialog.ask({
   <WorkforcePage parted :title="t('workforce.cost.pages.lines')" :subtitle="say('subtitle')">
     <MonthPicker v-if="list.meta.value || isComing" bar :period="list.meta.value?.period ?? null" @choose="(month) => list.set({ month })" />
     <CostTabs />
-    <Register :label="t('workforce.cost.pages.lines')" :noun="say('noun')" :held="list.meta.value?.total ?? null" opening="across" :coming="isComing" :stands="348" :exception="open" @lens="(state) => list.set({ state })">
+    <Register :label="t('workforce.cost.pages.lines')" :noun="say('noun')" :held="list.meta.value?.total ?? null" opening="beside" :coming="isComing" :stands="230" :exception="open" @lens="(state) => list.set({ state })">
       <template v-if="period && list.rows.value.length > 0" #drawing><CallsOfMonth v-model:near="near" :rows="list.rows.value" :period="period" :named="nameOf" /></template>
       <template v-if="isComing || list.rows.value.length > 0 || list.filters.value.state" #bar>
         <FilterBar>
@@ -91,7 +91,7 @@ const bill = (row) => dialog.ask({
       <ResourceState :resource="list.resource" :rows="8">
         <NothingYet v-if="list.rows.value.length === 0" :text="say('none')" />
         <template v-else>
-          <LineRows :label="t('workforce.cost.pages.lines')">
+          <LineRows :label="t('workforce.cost.pages.lines')" two>
             <CostLine v-for="row in list.rows.value" :key="row.id" :row="row" :digits="digits" :paid="paidTo(row)" :is-usual="isUsual(row)" :is-usual-source="usualSource !== null && row.source?.id === usualSource" :class="{ 'is-near': near.includes(row.id) }" @mouseenter="near = [row.id]" @mouseleave="near = []" :may-bill="mayBill" @bill="bill(row)" />
           </LineRows>
           <p v-if="usualSaid || sourceSaid" class="note">{{ [usualSaid, sourceSaid].filter(Boolean).join(' ') }}</p>

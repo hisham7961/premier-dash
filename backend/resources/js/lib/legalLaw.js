@@ -76,6 +76,7 @@ export const stepsOf = (path, { t, locale }) => path.steps.map((step) => ({
     state: { done: 'done', now: 'now', open: 'unknown' }[step.state] ?? 'ahead',
     when: step.state === 'done' && step.at ? formatDateTime(step.at, locale) : null,
     stateName: step.state === 'now' ? t('legal.law.now') : null,
+    spoken: t(step.state === 'done' ? 'legal.frame.done' : 'legal.frame.notDone'),
     note: step.state === 'done' ? step.by && asWritten(step.by) : step.state === 'open' ? said(step.note, locale) : null,
 }));
 

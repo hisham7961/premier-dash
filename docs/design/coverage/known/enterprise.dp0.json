@@ -35,6 +35,101 @@
       "page": "^enterprise\\.excellence$",
       "what": "^Two seats of the service desk that nobody has opened since the spring، وParcels that come back",
       "why": "The remark names the one improvement it does not hold for and says of all others that they fall between two figures; every improvement stands by its name in the table over it, with both its figures"
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "^(المرحلة|Stage)$",
+      "why": "The stage was a word in a list of facts. It is the way under the head now, How far it came: all seven stages in their order with the one it stands at marked, its day and whoever took it there."
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "^(ما يعود به|What it brings|السبب|Cause)$",
+      "why": "What it brings and its cause stand together in one line under the title without their labels, as in: A saving, Paid for and not used."
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "^(الأيام التي يُحسب لها|Days it counts for)$",
+      "why": "The days stand in the head of what the worth rests on, as in: What it rests on, for Nov 2 to Dec 31."
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "\"(Days it counts for|من إلى)\"",
+      "why": "The days it counts for are told once, in the head of what the worth rests on, where the list of facts and the row of the table each said them."
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "^(لم يُذكر بعد|Not said yet|منفّذ|مقيس|متحقق منه|Carried out|Measured|Verified)$",
+      "why": "Of the five names for the same money only those somebody gave a figure for have a row. The four others were rows of dashes; which stage comes next is read on the way over the table."
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "the table \"(قيمته|What it is worth)\" had \\d+ rows and has \\d+",
+      "why": "Only what somebody gave a figure for has a row; the rows left out held dashes and the words Not said yet."
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "\"(ما حدث|What happened)\" is \"",
+      "why": "The fold says beside its name how many steps there were and since when, so that it need not be opened to know."
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "^(المال نفسه في تحسين آخر|The same money in another one|ما يشترك فيه اثنان يُحسب مرة واحدة في كل مجموع\\.|What two of them share counts once in every sum\\.)$",
+      "why": "This improvement shares money with no other. The act that compares it stands beside what it hangs on, and the list with its rule comes with the first one it is compared with."
+    },
+    {
+      "page": "^enterprise\\.improvement(\\.new)?$",
+      "what": "\"(Areas|Commerce Intelligence|Payment and Treasury Intelligence|Supply Chain and Logistics Intelligence|SaaS and Technology Intelligence)\" to /enterprise",
+      "why": "Opened by hand in English at 1440: Areas at the head of the row holds all nine areas with these addresses, and those the row has no room for stand under More beside it."
+    },
+    {
+      "page": "^enterprise\\.improvement\\.new$",
+      "what": "\"(ما يعود به \\*|أستطيع تقدير قيمته|What it brings \\*|I can say what it may be worth)\" \\(choice\\)",
+      "why": "Both are asked with their answers lying open as cards, a saving, more income or money that is missing, and not yet or I can say it, where a list had to be opened."
+    },
+    {
+      "page": "^enterprise\\.improvement\\.new$",
+      "what": "^(الخسارة تبدأ بعلامة ناقص\\.|اتركها فارغة إن لم يعرفها أحد\\. التكلفة الفارغة ليست صفراً\\.|ما زال مطلوباً: على الأقل وعلى الأكثر\\.)$|\"(على الأقل \\*|على الأكثر \\*|التكلفة|العملة \\*)\" \\(text\\)",
+      "why": "They were pressed by hand: with I can say it chosen, at least, at most and the cost stand open with the same hints, and the currency can be added under them with KWD named as what holds without it."
+    },
+    {
+      "page": "^enterprise\\.improvement\\.new$",
+      "what": "^(اذكر ما يمكن أن يتحسن\\. إذا كان هناك من يتابع|Say what could be better\\. If somebody already follows)",
+      "why": "The sentence stands beside the form over the act. On a phone that piece is the bar at the foot, and it is read when the bar is opened."
+    },
+    {
+      "page": "^enterprise\\.improvement\\.new$",
+      "what": "was called \"Settings and links\" and is \"Open the settings\"",
+      "why": "The settings of the center are reached by the same address from the piece that opens under Areas; the link says what pressing it does."
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "^(معتمد|Approved)$",
+      "why": "Nobody has approved a figure for this improvement, so the word has no row among the values. It stands on the way under the head as a stage still ahead."
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "the column \"(المبلغ|Amount)\" of the table \"(قيمته|What it is worth)\"",
+      "why": "The amounts lead the page, each word for the worth drawn on one scale with its figure. The table under them holds what each rests on; what was said earlier keeps its amounts in a column of its own."
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "\"(Settings and links)\" and is \"Open the settings\"",
+      "why": "Same address in the piece under Areas, where the words tell that pressing leads to the settings of the center."
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "^(ما فُتح أولاً يُحسب كاملاً\\.|يبقى للقراءة ولا يُحسب في أي مكان\\.)$|^\"?(اتركه|Drop it)\"?$|\"العملة \\*\" \\(text\\)",
+      "why": "Pressed by hand: that it is the same as another one, and dropping it, stand under More at the head of the page and open their questions with these sentences. In Recommend the currency can be added, with KWD named as what holds without it."
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "(GET|POST) /enterprise/companies/\\d+/improvements/(choices|\\d+/(ask|judged-by|found|look|overlap|links|hand|drop))\\?",
+      "why": "Each act was opened, filled in and sent by hand at 1440 in English, with the answer held back: send for approval, bring it to the board, choose the figure, what was found, look into it, compare, the same as another, add a record, hand it over and drop it all asked this address with the same body. In this window the tour did not come to them."
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "PUT /companies/selection with the companies that were pressed",
+      "why": "The company is chosen in the field of the bar at the top, one for the whole center, which this page shares with every page of it; the tour pressed it on the others."
     }
   ]
 }

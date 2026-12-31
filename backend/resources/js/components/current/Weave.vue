@@ -109,8 +109,10 @@ const quiet = (one) => (near.value !== null ? one.key !== near.value : nearState
 .weave--listed { display: grid; gap: var(--space-2); }
 .weave summary { display: grid; grid-template-columns: 2.6em 5.5em minmax(0, 1fr) auto; align-items: center; gap: var(--space-1); min-block-size: 44px; font-size: var(--type-1); cursor: pointer; list-style: none; }
 .weave summary::before { display: none; }
-.weave summary::after { content: ''; inline-size: 8px; block-size: 8px; margin-inline: auto 6px; border-inline-end: 1.8px solid var(--text-3); border-block-end: 1.8px solid var(--text-3); rotate: 45deg; }
+.weave summary::after { content: ''; position: static; inline-size: 8px; block-size: 8px; margin-inline: auto 6px; border-inline-end: 1.8px solid var(--text-3); border-block-end: 1.8px solid var(--text-3); rotate: 45deg; }
 .weave [open] > summary::after { rotate: 225deg; }
+.weave summary:dir(rtl)::after { rotate: -45deg; }
+.weave [open] > summary:dir(rtl)::after { rotate: 135deg; }
 .weave__pills { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .weave summary b { font-size: var(--type-4); line-height: var(--leading-tight); color: var(--ink-of); }
 .weave summary > span { min-inline-size: 0; font-weight: var(--weight-name); }

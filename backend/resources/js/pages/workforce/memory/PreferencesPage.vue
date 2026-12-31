@@ -88,7 +88,7 @@ const number = (n) => formatNumber(n, { locale: locale.value });
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" :wide="7" :rows="[180, 200]" @retry="again" /></template>
       <Gripping v-if="meta" form="step" :wide="7" :rows="[180, 200]">
         <template #lead="{ grips }">
-          <WishesKept :wishes="wishes" :room="all.length > 0 ? room : null" :grips="grips" @change="dialog.ask(form($event))" @remove="remove"><UiButton variant="primary" @click="add()">{{ word('add') }}</UiButton></WishesKept>
+          <WishesKept :wishes="wishes" :room="all.length > 0 ? room : null" :unsaid="unsaid.length" :grips="grips" @change="dialog.ask(form($event))" @remove="remove"><UiButton variant="primary" @click="add()">{{ word('add') }}</UiButton></WishesKept>
         </template>
         <template v-if="!isFull && !isLong" #beside="{ grips }"><WishesOpen :kinds="toSay" :is-open="unsaid.length > 0" :grips="grips" @say="add" /></template>
         <WishesOpen v-if="!isFull && isLong" :kinds="toSay" :is-open="unsaid.length > 0" @say="add" />
