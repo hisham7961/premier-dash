@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37579,
-    "web_count": 34273,
-    "handset_count": 23696,
+    "count": 37580,
+    "web_count": 34274,
+    "handset_count": 23697,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -18344,6 +18344,7 @@
         "legal.products.one.addIngredient",
         "legal.products.one.batch",
         "legal.products.one.batches",
+        "legal.products.one.batchesHold",
         "legal.products.one.claim",
         "legal.products.one.claims",
         "legal.products.one.claimsNone",
