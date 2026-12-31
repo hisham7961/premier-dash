@@ -21,9 +21,8 @@ const lines = computed(() => linesOf(props.term, props.fields).map((line) => ({ 
 </template>
 
 <style scoped>
-.numbers { display: grid; gap: var(--space-2); margin: 0; }
-.numbers > div { display: grid; grid-template-columns: minmax(8rem, 2fr) 3fr; gap: var(--space-1) var(--space-4); padding-block-end: var(--space-2); border-block-end: 1px solid var(--border); }
-.numbers > div:last-child { border: 0; padding: 0; }
+.numbers { display: grid; gap: var(--space-3); margin: 0; }
+.numbers > div { display: grid; grid-template-columns: minmax(8rem, 2fr) 3fr; gap: var(--space-1) var(--space-4); }
 .numbers__mark { display: inline-flex; margin-inline-start: var(--space-2); color: var(--amber-ink); vertical-align: middle; }
 dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 dd { grid-column: 2; margin: 0; font-size: var(--type-2); font-weight: var(--weight-word); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

@@ -36,6 +36,10 @@ String _phone(BuildContext context, String key, [Map<String, Object?>? args]) =>
 String? _at(BuildContext context, Object? moment) =>
     moment is String ? formatsOf(context).dateTime(moment) : null;
 
+/// The same in a row of a list: without the year that everybody knows.
+String? _atInRow(BuildContext context, Object? moment) =>
+    moment is String ? formatsOf(context).momentInList(moment) : null;
+
 String? _day(BuildContext context, Object? on) => on is String ? formatsOf(context).date(on) : null;
 
 String _count(BuildContext context, Object? number) => switch (shareOf(number)) {
@@ -239,7 +243,7 @@ class SiteScreen extends StatelessWidget {
       about: [
         if (page['title'] != null) isolated('${page['address']}'),
         if (cameOf(state) != Came.read) ?saidOf(strings, page['reason']),
-        if (_at(context, page['visited_at']) case final date?)
+        if (_atInRow(context, page['visited_at']) case final date?)
           _t(context, 'site.visitedAt', {'date': date}),
       ].join('\n'),
       goesOn: tap != null,

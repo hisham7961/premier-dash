@@ -212,8 +212,8 @@
     },
     "judged": {
       "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "One band of eighteen, six and one says what applies, what nobody can say and what is exempt, and every place below carries the same band in its own length. The six unknown grip in on amber by company. One press cuts the list by company or activity."
+      "on": "2026-12-31",
+      "words": "18 of 25 duties over one band, the six nobody can decide on amber with the two companies to ask; by place, by company, by activity, and narrowed to the Emirates by the pill at the head, where it says 5 of 6. Large letters part the pair, a tablet puts the cut beside it."
     }
   },
   "phone:GuardrailDecisionScreen": {
@@ -583,8 +583,8 @@
     },
     "judged": {
       "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "Whose words, since when and who compared them take a low black piece, and the words lie on one sheet in the direction they were written. It has no drawing and wants none: a text is there to be read."
+      "on": "2026-12-31",
+      "words": "The six articles of the changed sales tax law at 390 and with large letters at 360, and a short text beside them: whose it is and its day on black, each article found by its bold name, set from the left in English under an Arabic page. Nothing cut, nothing broken inside a word."
     }
   },
   "phone:WhyScreen": {
@@ -607,8 +607,8 @@
     },
     "judged": {
       "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "An operation that nobody tried yet: would be refused, its bar ending at the coral post, then the one policy that speaks for it, the records it was read from with severity and rule, and what was compared folded under two names. It answers from the lane it was opened from."
+      "on": "2026-12-31",
+      "words": "Moving a closing period would be refused and a file would wait for a person: one large word over the bar that meets its gate, coral or violet, what puts it right under it, then the policy and the first three of 26 records. Dark, large letters and the tablet in two columns seen."
     }
   },
   "phone:WriteRuleScreen": {
@@ -641,8 +641,8 @@
     },
     "judged": {
       "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "The rule stands above and changes while its steps are answered; a condition is a line with pencil and cross, and the bar at the foot leads back to the whole. Looked at on version 132, the whole read through in both languages and the step of whom it reaches in Arabic."
+      "on": "2026-12-31",
+      "words": "A new rule of pack 64 and the correcting of rule 132, Arabic and English, both grounds: the clause fills in on black over six steps, a correction opens where it is read through with every part one press away. The empty step says again that it looks at nothing yet and that a rule for everybody needs nothing there."
     }
   },
   "phone:legal/GovernanceScreen": {
@@ -873,6 +873,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "On the filings of company 1: 62 days ago on coral behind 30 October, in 30 days on amber behind 30 January, and a return already handed in with its day alone."
     }
   },
   "phonepart:DifferenceLines": {
@@ -1338,6 +1343,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "Under rule 132, five of ten steps done: the fold opens on written, rests on an accepted text, compared with the original, a row each with a tick, and who and when where somebody did it."
     }
   },
   "phonepart:TryPolicy": {
