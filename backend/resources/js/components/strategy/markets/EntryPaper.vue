@@ -14,6 +14,7 @@ import { BASIS_TONES, labelOf, spanWords } from '../../../lib/strategy/markets.j
 import { formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { known } from '../../charts/scale.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -28,9 +29,12 @@ const word = (key, values) => t(`strategy.markets.entry.${key}`, values);
 const top = (currency) => Math.max(1, ...props.version.plan.lines.filter((line) => line.currency === currency).flatMap(({ amounts }) => Object.values(amounts ?? {}).map((amount) => Math.abs(known(amount) ?? 0))));
 const span = computed(() => Math.max(1, props.version.figures.months, ...props.version.plan.lines.map(({ amounts }) => Math.max(0, ...Object.keys(amounts ?? {}).map(Number)) + 1)));
 
+/** In a hand a line is its name, its amount, its months and how it is known; where it is from is read once it is opened. */
+const narrow = useNarrow('row');
 const columns = computed(() => [
     { key: 'name', label: word('line'), primary: true, prose: true }, { key: 'months', label: t('strategy.markets.entry.cash') },
-    { key: 'amount', label: word('amount'), prose: true }, { key: 'basis', label: t('strategy.markets.numbers.basis'), prose: true },
+    { key: 'amount', label: word('amount'), prose: true, figure: true }, { key: 'basis', label: t('strategy.markets.numbers.basis'), prose: !narrow.value, beside: true },
+    ...(narrow.value ? [{ key: 'source', label: t('strategy.markets.numbers.source'), prose: true }] : []),
 ]);
 const rows = computed(() => props.version.plan.lines.map((line) => ({ ...line, id: line.key, about: formatFacts([labelOf(props.version.what_for[line.key], locale.value), t(`strategy.parts.project.kinds.${line.kind}`)], locale.value), amount: spanWords(line, { t, locale: locale.value }) })));
 /** One case alone is a short list, and its lines stand beside it. */
@@ -46,7 +50,8 @@ const isOne = computed(() => Object.values(props.version.figures.cases).filter(B
         <template #cell-name="{ row }"><span class="line"><bdi>{{ row.name }}</bdi><small>{{ row.about }}</small></span></template>
         <template #cell-months="{ row }"><LineMonths :amounts="row.amounts" :months="span" :top="top(row.currency)" :hue="row.kind === 'revenue' ? 'violet' : 'coral'" /></template>
         <template #cell-amount="{ row }">{{ isolateFigures(row.amount) }}</template>
-        <template #cell-basis="{ row }"><span class="line line--basis"><StatusChip :tone="BASIS_TONES[row.basis]" :label="t(`strategy.parts.project.bases.${row.basis}`)" /><small>{{ t('strategy.markets.numbers.source') }}: <bdi>{{ row.source ?? word('noSource') }}</bdi></small></span></template>
+        <template #cell-basis="{ row }"><span class="line line--basis"><StatusChip :tone="BASIS_TONES[row.basis]" :label="t(`strategy.parts.project.bases.${row.basis}`)" /><small v-if="!narrow">{{ t('strategy.markets.numbers.source') }}: <bdi>{{ row.source ?? word('noSource') }}</bdi></small></span></template>
+        <template #cell-source="{ row }"><bdi>{{ row.source ?? word('noSource') }}</bdi></template>
       </DataTable>
     </CenterRegion>
     <CenterRegion v-if="$slots.near" :title="word('stops')" :subtitle="word('stopsNote')"><EntryStops :version="version" :offer-name="offerName" /></CenterRegion>
