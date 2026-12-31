@@ -100,7 +100,7 @@ AccountScreen _account(AuthController auth, FiltersController filters, Map<Strin
 ConnectScreen _connect(AuthController auth, FiltersController filters, Map<String, String> at) =>
     ConnectScreen(numberIn(at, 'account') ?? 0, auth: auth, filters: filters);
 SourceScreen _source(AuthController auth, FiltersController filters, Map<String, String> at) =>
-    SourceScreen(numberIn(at, 'source') ?? 0, auth: auth, filters: filters);
+    SourceScreen(numberIn(at, 'source') ?? 0, auth: auth, filters: filters, part: at['part']);
 HostsScreen _hosts(AuthController auth, FiltersController filters, Map<String, String> at) =>
     HostsScreen(auth: auth, filters: filters);
 StopsScreen _stops(AuthController auth, FiltersController filters, Map<String, String> at) =>
