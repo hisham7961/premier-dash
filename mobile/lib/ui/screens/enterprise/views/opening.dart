@@ -14,10 +14,11 @@ import '../../../../models/metric.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
+import 'course.dart';
 import 'figures.dart';
 import 'opening_of.dart';
 import 'table.dart' show cellSaid;
-import 'view_block.dart' show aroundTile;
+import 'view_block.dart' show aroundTile, figureRows;
 import 'view_scope.dart';
 
 class ViewOpening extends StatelessWidget {
@@ -132,7 +133,19 @@ class ViewOpening extends StatelessWidget {
           spacing: Space.one,
           children: around,
         ),
-      if (opening.alike.isNotEmpty)
+      if (opening.course case final course?) ...[
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            Text(course.title.of(strings), style: context.type.titleSmall),
+            if (course.says?.of(strings) case final says?)
+              ProseText(says, style: context.type.bodySmall),
+            CoursePart(course),
+            ...courseFoot(context, course),
+          ],
+        ),
+      ] else if (opening.alike.isNotEmpty)
         _OnOneScale([lead, ...opening.alike])
       else if (share != null && share >= 0 && share <= 100)
         InHue(
@@ -551,21 +564,7 @@ class OtherFigures extends StatelessWidget {
         if (rows.isNotEmpty || (names.isNotEmpty && opening.lead != null))
           RowPanel(
             children: [
-              for (final one in rows)
-                EntryRow(
-                  name: one.title.of(strings),
-                  figure: ViewFigure(one.value),
-                  beneath: switch (aroundTile(context, one)) {
-                    [] => null,
-                    final around => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: Space.one,
-                      children: around,
-                    ),
-                  },
-                  goesOn: context.opens(one.link) != null,
-                  onTap: context.opens(one.link),
-                ),
+              ...figureRows(context, rows),
               if (names.isNotEmpty && opening.lead != null)
                 FoldRow(
                   name: strings('metric.unavailable'),
