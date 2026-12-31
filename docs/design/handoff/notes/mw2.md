@@ -1,6 +1,6 @@
 # mw2: costs, quality, memory, projects and schedules in the app
 
-**CostScreen** stands (31 December). So do **BudgetsScreen, CostLinesScreen and LoadScreen** (31 December, evening). ProjectsScreen, ProjectScreen and every other page of the piece have their old layout.
+**CostScreen** stands (31 December). So do **BudgetsScreen, CostLinesScreen and LoadScreen** (31 December, evening). **ProjectsScreen and ProjectScreen** stand as well (31 December, night). Every other page of the piece has its old layout.
 
 - `cost/cost_drawings.dart`: `PartsBar` and `PartsKey` (charged full, estimated hatched, held an outline, in coral), `LimitBar` (a bar with today on it, `isOnBlock` on a colour), `NearestLimit` (the block that grips), `monthGone`, `hueOfLimit`. BudgetsScreen: the bar of a budget in force is `LimitLines`; `limitSaid` writes an amount in the digits of its limit.
 - `LimitLines(isNamed: true)` leaves out whose limit it is, right under the name of a budget alone. BudgetsScreen uses it so.
@@ -22,3 +22,10 @@ What the web settled for the next ones: `costs.budgets` opens on the budget that
 - Not seen in a picture: a budget waiting for a reader who may not approve, two that wait, an office with no budget, a month with nothing, several pages of calls, tasks that wait for money on LoadScreen, the window of approval (a tap of `drawn.sh` on Approve opened nothing; the tests open it), the window of the bill.
 - The compiler of the app is killed when `flutter analyze` runs beside it: `phone.sh mw2 stop` first. Corners take the size of text: `en-light-360-1.5`.
 - To look: `/workforce/costs/budgets?office=1`, `/workforce/costs/lines?office=1`, `/workforce/costs/load?office=1`.
+
+**Projects** (31 December, night)
+- `plan/projects_way.dart`: `ProjectsAlong` (discs over the places of the way, a press narrows; lines instead from 1.2 times the text), `ProjectWay` (one project on it, `isOnBlock` on a colour), `hueOfProject`, `stepsOfProject`, `withoutOfProject`. `plan/project_lead.dart`: `WhereItStands`, lime where the first act is one the project waits for. The acts stay in the `FootBar`.
+- `plan_parts.dart` is new for PlanVersionScreen and AskScreen too: `PlanSteps` (black thread of faces), `PlanShown`, `QuestionHere` (lime). On AskScreen `correct` keeps What was understood before the parts. Neither of these two pages was thought anew or looked at.
+- Meant for the comparison, no reason is written yet: "Colleague" and "AI employee" after a name (the face says it), "waits for a person" among the reasons (where the mark stands), the usual title Projects over the list, the numbers before the parts, the department of each, "goes on without" at a part (once in What is missing), the row of the chief (at The result; in What was asked where there are no parts), what bounds a plan and will not happen (fold Cost and limits), what a result rests on (fold), Versions and What happened (folds).
+- Not seen in a picture: the windows of the acts (a tap of `phone.sh draw` on Approve brought none; the tests open refuse and accept), the open folds, another version beside a plan in force, a project held up or decided elsewhere, a closed result, the first day (`pd_first`), PlanVersionScreen.
+- To look: `/workforce/projects?office=1`, `&state=over`; projects 1 (over), 3 (to decide), 4 (under way), 5 (to approve), 8 (asks). `drawn.sh` cuts each picture at 1220: the whole ones lie in `tmp/phone/mw2/pictures`.
