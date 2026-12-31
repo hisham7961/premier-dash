@@ -80,6 +80,19 @@
       "on": "2026-12-31"
     }
   },
+  "phone:EstimateSheet": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What would an approved rule charge for this?",
+      "leads": "The risk it is worked out for, by name, then the day it was due, since that day decides which rules are offered",
+      "why": "It names the risk under its title, for the row it was opened from lies under the sheet; the day stands before the rule, and only what the chosen rule needs is asked after it, with the terms of the rule read out before the amount."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:EverybodysWorkScreen": {
     "rethought": {
       "by": "ml0",
@@ -255,6 +268,35 @@
       "phonepart:StagesOnWay": "Three stages on one line, the one the page is about the largest"
     }
   },
+  "phone:RiskScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What can this one cost us, by when is it answered, and what do I do about it now?",
+      "leads": "The penalty in the largest figures, over the days from the one it was found to the last one somebody means to answer it by, coral from the legal day on",
+      "why": "The amount, the legal day and who has it were a figure over five label and value rows with four buttons; they are one black piece with a lane of days. What waits (a fine to decide, a closing, a confirmation, the task held up, the missing evidence) grips into it on lime with its act. Severity and likelihood came out of a fold as one place on a grid. The bar at the foot is gone, its act stands in the lime piece."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RiskLead": {
+        "words": "black over lime, coral for whoever may only read, teal once it is over",
+        "looked": "ml0, risks 1, 2 and 7, one with a fine that waits and a closed one by answers given by hand"
+      },
+      "phonepart:RiskPlace": {
+        "words": "what is wrong in its own words, then the one lit square of twenty with severity, likelihood and certainty beside it",
+        "looked": "ml0, seen on risks 1, 2, 7 and as a reader without the names"
+      },
+      "phonepart:RiskFine": {
+        "words": "each decision with its amount at the end and only a state that is not the usual; the one this reader decides stands on lime instead",
+        "looked": "ml0, by an answer given by hand with a decision that waits, one that stands and a payment"
+      },
+      "phonepart:RiskEvidence": "source, fingerprint and who filed it are said once under the pieces where all agree, on a piece where it differs",
+      "phonepart:BrokenRule": "the rule with its answer in one line, which opens on its conditions and the day they were read; without a rule it is one row"
+    }
+  },
   "phone:RisksScreen": {
     "rethought": {
       "by": "ml0",
@@ -393,6 +435,17 @@
       "by": "ml0",
       "on": "2026-12-31",
       "why": "The old table became rows: a company has its name, the one count read over all of them as dots or on one scale, and what presses in a word and a shape; its other counts and the way to its own list open under it. In a window the companies stand beside each other with all of it. Those with nothing are one line of names."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FineDecision": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "A decision was a title, a chip and up to seven lines; it is a row with the amount at its end, the day to pay by beneath, and who recorded and agreed in quiet lines, on the risk and on the case alike"
     },
     "seen": {
       "by": "ml0",
