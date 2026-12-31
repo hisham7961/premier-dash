@@ -256,6 +256,37 @@
       }
     }
   },
+  "phone:legal/OfficerScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "When does the legal officer work for this company, and what has it put before me?",
+      "leads": "When it works in large words on black, its hour standing over the other hours of the day; on lime the suggestion that waits, with its answer under the thumb",
+      "why": "Suggestions stood below the employees in a menu of four lists with every one of 27 written out; now one stands at a time and grips into the piece that says when it works. The four lists are folds below, runs are one row each with what they read, made and moved, and what it may do says how much of it is allowed here. Without leave the lime piece asks for it."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:OfficerHours": {
+        "words": "A day as 24 marks from left to right, the hour it works at tall; seven marks where it works once a week.",
+        "looked": "Seen daily at six under company 1; the weekly one was not seen"
+      },
+      "phonepart:OperationLine": {
+        "words": "One thing it may or may not do, inside the two folds, with a word only where it is not allowed here or never done.",
+        "looked": "Opened by pressing the two folds under the runs"
+      },
+      "phonepart:SuggestionsInTurn": {
+        "words": "The waiting ones one after another: what, what to do, take it up or decline, then the ways to its matter and its run; one named by a link comes first.",
+        "looked": "Seen under company 1 with 27 waiting, and its sheet of taking up"
+      },
+      "phonepart:SuggestionLists": {
+        "words": "Waiting, taken up, declined and not needed any more as four folds, each asked for when it is opened, each row opening on its act and note.",
+        "looked": "Opened on those that wait"
+      }
+    }
+  },
   "phone:legal/WorkspaceScreen": {
     "rethought": {
       "by": "ml0",
