@@ -204,6 +204,8 @@ Every section but the first is one piece of the last round; its designer reads t
   - `LegalPage` lays "What this page needs from outside" and "Its figures come from the books of …" on the bare ground at the foot of CrossBorderScreen, AdvisersScreen, the data rooms and the cost forecast; they belong in a piece.
   - A `Divider` still stands between rows in `center_parts`, `audit_pieces`, `pricing_file_screen`, `tax_held_back`, `market_pieces`, `legal_basis`, `answer_offer`.
   - Look on every page for an earlier value or a planned day that is dropped once there is a newer one: the two true losses of `ms1` were of that kind (mended).
+- 94 lines of old shared parts of the law's screens stand open in the register since `ml0` closed: `rp0` says of each what replaced it.
+- Two drawings of one grid take their order from one list: the grid of a risk was mirrored against the grid of all risks (mended by `ml0`); `hangs_on_screen.dart:589` keeps a list of its own, not looked at.
 
 ## Register
 
