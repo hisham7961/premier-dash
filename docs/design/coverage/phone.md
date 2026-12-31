@@ -305,7 +305,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:ContractTextScreen` | screen | screens/legal/contract_text_screen.dart | empty, refused, waiting |
 | | `phonesheet:Clause._askModel` | sheet | in it | |
 | | `phonepart:ContractWords`, `phonepart:RecordNote`* | part | in it | |
-| r···· | `phone:ContractTextsScreen` | screen | screens/legal/contract_texts_screen.dart | empty, refused, waiting |
+| r···j | `phone:ContractTextsScreen` | screen | screens/legal/contract_texts_screen.dart | empty, refused, waiting |
 | | `phonesheet:ContractTextsScreen._begin` | sheet | in it | |
 | r···· | `phone:ContractWritingScreen` | screen | screens/legal/contract_writing.dart, not reached: no address and no press led to it | empty, sending, refused, waiting |
 | r···j | `phone:ControlTowerScreen` | screen | screens/legal/control_tower_screen.dart | empty |
@@ -339,7 +339,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:EngagementScreen` | screen | screens/legal/engagement_screen.dart | empty |
 | | `phonepart:AssignedPart` | part | in it | |
 | r···· | `phone:EntitiesComparedScreen` | screen | screens/legal/entities_compared_screen.dart | empty, sending, refused |
-| r···· | `phone:EntitiesScreen` | screen | screens/legal/entities_screen.dart | empty |
+| r···j | `phone:EntitiesScreen` | screen | screens/legal/entities_screen.dart | empty |
 | | `phonepart:CompanyOverview`* | part | in it | |
 | r···· | `phone:EntityAccessScreen` | screen | screens/legal/entity_access_screen.dart | empty |
 | | `phonesheet:title@adviser_acts`*, `phonesheet:title@adviser_acts~2`* | sheet | in it | |
