@@ -66,8 +66,12 @@ class _FilingStairsState extends State<FilingStairs> {
               child: Text(
                 nameOf(n),
                 style: context.type.labelMedium?.copyWith(
-                  color: steps[n] == StepAt.open ? context.shades.text3 : context.shades.text,
-                  fontWeight: canRead && n == read ? FontWeight.w700 : null,
+                  // Where a step is read under the drawing, its name is the bright one.
+                  color: canRead
+                      ? (n == read ? context.shades.text : context.shades.text2)
+                      : steps[n] == StepAt.open
+                      ? context.shades.text3
+                      : context.shades.text,
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 2,
