@@ -28,6 +28,6 @@
 - The windows of published forms and taxonomies, of a change, of a policy, of `presence.conclude` and `pricing.draft`, `books.hand.*`, `books.complete.*`, `books.months.takeBack`, `dividend.payment.back` were opened: each names what it is about.
 - The proof 52869511329 is worked through: ten reasons in `known/legal.rl0.json`, nothing lost.
 
-**Handed over:** HANDED
+**Handed over:** RUN 52946812614, twelve specifications, its words not yet read: workspace, officer, reviews, legalHistory, cases; approvals, calendar, inbox, inbox.everybody; otherTaxes, taxReconciliation, taxPosition, supply-kinds; filing.forms, .form, .taxonomies, .taxonomy, .layout; audit, audit.year, audit.comparison, closing.people (their center in the register is `closing`); entity; decision, entity-day, entities, entity-access, entity-file; expansion, expansionStudy, product-recall, product-report, presence, pricing-file; records and requirements of controls and technology; their modules; change, rule.write, guardrail-policy, guardrail-policy-write, sources, scenario; data-room, agreement, letter, document, documents.
 
 **Left:** `LEFT.md`; the words of the proofs handed over; the judge of the eleven parts `mine.mjs rl0` names and of `workspace`, `risks`, `officer`, `entity-day`. What `mine.mjs` calls "a look" on approvals, calendar, cases, inbox, everybody, history and reviews are marks counted on 28 December: a proof takes them away.

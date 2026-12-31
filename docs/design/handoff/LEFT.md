@@ -72,10 +72,11 @@ Every section but the first is one piece of the last round; its designer reads t
 - `dl1`: first figure of the filing pages up to 940 px down in a hand. They are led by a day, a word or a drawing: where the proof says `late`, their line gets the exception.
 - `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay.
 - `dl2`: `part:legal/compliance/ReadInItsPaper` and `part:legal/LeftOut` were judged by nobody, for no invented record shows them. Eight reasons of `known/legal.dl2.json` say `"what": "."`: each names the press after which it holds, and stays until the proof names the lines themselves.
-- `product-recall` and `product-report` send letters, corrections and recalls: pressed to their end once. `LegalTrail` was not seen on a record of the strategy or of the companies' centre since the kind of a record stands beside the way back.
+- `product-recall` and `product-report` send letters, corrections and recalls: pressed to their end once. `LegalTrail` with the kind of a record beside the way back was measured at 390 on one decision of the strategy (one line, nothing wider than the page), and not on a record of the companies' centre.
 - A record of a company opened without `?entity` is asked for under the entity in view (`/legal/governance/1`, `/legal/documents/1`, `/legal/cross-border/transfer-pricing/1`) and answers 404 there, as in the release before.
 - The answers of the full assistant were not seen since `AskingTalk` changed: it is off in the invented world.
 - `/legal/entities/ID/money` of a company without a bank account: the azure block "Bank accounts" says "None recorded" and is half empty.
+- The empty ground of the pieces (`room.mjs`) was measured on eight pages of the law; the walk over all of them broke off before it wrote. The azure block of `/legal/portal` ("What waits") was 49 % empty and stays so.
 
 ## The strategy (`rs0`)
 
