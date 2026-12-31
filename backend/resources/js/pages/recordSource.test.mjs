@@ -200,6 +200,16 @@ for (const page of Object.keys(SUBJECTS)) {
     });
 }
 
+/* The five records that are parts of their own say all of this only where their page draws them, with the record it read. */
+for (const [name, held] of Object.entries({ Order: 'order', Invoice: 'invoice', Payment: 'payment', PurchaseOrder: 'order', Delivery: 'shipment' })) {
+    test(`${name}DetailPage.vue draws the one part of its record`, () => {
+        const source = readFileSync(join(PAGES, `${name}DetailPage.vue`), 'utf8');
+
+        assert.match(source, new RegExp(`import ${name}Record from '../components/records/${name}Record\\.vue'`));
+        assert.match(source, new RegExp(`<${name}Record v-else :${held}="${held}" />`), `${name}DetailPage.vue shows nothing of the record it read`);
+    });
+}
+
 /*
  * The company label is chosen by a ternary, so the literal-key scan in `i18n.test.mjs` cannot
  * see either half of it. Both are named here, in both languages, or the facts block would read

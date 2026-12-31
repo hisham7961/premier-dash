@@ -121,6 +121,12 @@ test('a request is decided by whoever may, and read by everybody else', async ()
     // A request that waits is the usual case in a list of requests: what is said is how much hangs on it and what to do.
     assert.match(await told('ApprovalRow', { approval }), /Sensitive[\s\S]*Decide/);
     assert.match(await told('ApprovalRow', { approval: { ...approval, status: 'rejected' } }), /Turned down/);
+    // To say nothing means that it waits, so every other state has its word.
+    const { pending, ...others } = en.states.approval;
+    assert.ok(pending && Object.keys(others).length > 1);
+    for (const [status, word] of Object.entries(others)) assert.ok((await told('ApprovalRow', { approval: { ...approval, status } })).includes(word), `${status} is told as if it waited`);
+    const waiting = await told('ApprovalRow', { approval: { ...approval, may_decide: false } });
+    for (const word of Object.values(others)) assert.ok(!waiting.includes(word), `one that waits is told as "${word}"`);
     assert.doesNotMatch(await told('ApprovalRow', { approval: { ...approval, may_decide: false } }), /Decide\b/);
     assert.doesNotMatch(await told('ApprovalRow', { approval: { ...approval, status: 'rejected' } }), /Decide\b/);
     assert.match(await told('ApprovalRow', { approval: { ...approval, may_decide: false, kind: 'Set or raise a budget', why_not: 'You prepared this yourself.' } }), /Set or raise a budget[\s\S]*You prepared this yourself\./);

@@ -46,6 +46,8 @@ test('the list narrows by what is chosen, keeps it in its address, and tells a l
     all(page, /هامش الربح لشهر نوفمبر/, /مخزون الفروع.*Accepted/, /Sent back/);
     await page.click('Waiting');
     assert.equal(page.asked.some(({ path, query }) => path === `${HERE}/quality/reviews` && query.get('state') === 'waiting' && !query.get('reviewer')), true);
+    // The drawing and one's own work ask for the most there is at once. What is left is the list itself.
+    assert.equal(askedOf(page, '/quality/reviews').filter(({ per_page: size }) => size !== '50').at(-1).state, 'waiting');
     page.close();
 
     const none = await open('/workforce/quality/reviews', { [`${HERE}/quality/reviews`]: reviews([]) });
