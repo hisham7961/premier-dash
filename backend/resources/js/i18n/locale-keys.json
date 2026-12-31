@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37576,
+    "count": 37578,
     "web_count": 34273,
-    "handset_count": 23693,
+    "handset_count": 23695,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -3015,6 +3015,7 @@
         "assistant.filesFlaggedOne",
         "assistant.filesFull",
         "assistant.filesHint",
+        "assistant.filesHintOne",
         "assistant.filesManage",
         "assistant.filesMore.one",
         "assistant.filesMore.other",
@@ -3091,6 +3092,7 @@
         "assistant.title",
         "assistant.titleWithheld",
         "assistant.tooManyCarried",
+        "assistant.tooManyCarriedOne",
         "assistant.transcribed",
         "assistant.transcribedOther",
         "assistant.transcribing",
