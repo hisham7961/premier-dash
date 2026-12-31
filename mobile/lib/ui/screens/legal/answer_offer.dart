@@ -148,9 +148,11 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts, AutomaticKeepAlive
       children: [
         const Divider(height: 1),
         const SizedBox(height: Space.three),
-        if (_drafted == null)
-          Text(strings(isWork ? 'assistant.offer.asWork' : 'assistant.offer.kicker'), style: quiet)
-        else
+        // One that this reader may not make is not said to be made for them: its name stands with the reason alone.
+        if (_drafted == null) ...[
+          if (offer['can_make'] != false)
+            Text(strings(isWork ? 'assistant.offer.asWork' : 'assistant.offer.kicker'), style: quiet),
+        ] else
           NewsMark(
             strings(isWork ? 'assistant.offer.given' : 'assistant.offer.drafted'),
             news: News.good,

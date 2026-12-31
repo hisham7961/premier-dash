@@ -445,7 +445,7 @@ void main() {
       // 'Revenue (orders)', not 'Revenue': the figure names the basis it is measured on,
       // and this sentence is the only place on the panel that repeats which figure was ranked.
       expect(
-        find.textContaining('Showing 10 of 63 by Revenue (orders), Highest first'),
+        find.textContaining('Showing 10 of 63 by revenue (orders), highest first'),
         findsOneWidget,
       );
       expect(find.textContaining('The whole period is ranked'), findsOneWidget);
