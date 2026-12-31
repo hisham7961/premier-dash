@@ -232,7 +232,7 @@ class PaperFile extends PaperPart {
       children: [
         for (final sentence in sentences)
           Padding(padding: const EdgeInsets.only(bottom: 6), child: line(sentence)),
-        if (paperChips(context, paper) case final chips when chips.isNotEmpty)
+        if (paperMarks(Strings.of(context), paper) case final chips when chips.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Wrap(spacing: 6, runSpacing: 6, children: chips),

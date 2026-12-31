@@ -28,7 +28,7 @@ import StateBlock from '../../../components/StateBlock.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { DIVIDING, SHARE, asSaid, billsOf, isStoreNow, storesOf, weightsOf } from '../../../lib/enterprise/supplyRules.js';
-import { calledBy, comma, inOneLine } from '../../../lib/bilingual.js';
+import { asWritten, calledBy, comma, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { onSignal } from '../../../lib/signal.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -63,12 +63,12 @@ const nameOf = (one) => {
 /** What a rule says, in parts: for which consignments, by what, and its figures. */
 const saysOf = (one) => [
     one.kind.value === DIVIDING ? [one.consignment ? word('consignment', { name: one.consignment }) : word('everyConsignment'), word('sharedBy', { what: say(one.by.title) })].join(' · ') : null,
-    one.shares.length > 0 ? one.shares.map(({ article, part: its }) => word('is', { what: article, n: `${its}%` })).join(' · ') : null,
+    one.shares.length > 0 ? one.shares.map(({ article, part: its }) => asWritten(word('is', { what: article, n: `${its}%` }))).join(' · ') : null,
     one.says.length > 0 ? one.says.map((its) => word('is', { what: say(its.title), n: count(its.is) })).join(' · ') : null,
 ].filter(Boolean);
 const whoOf = (one) => [
-    word(one.approval_id || one.kind.value !== 'store' ? 'proposedBy' : 'saidBy', { name: one.proposed_by, day: day(one.proposed_at) }),
-    one.decided_by && one.kind.value !== 'store' ? word('decidedBy', { name: one.decided_by, day: day(one.decided_at) }) : null, one.version > 1 ? word('version', { n: one.version }) : null,
+    word(one.approval_id || one.kind.value !== 'store' ? 'proposedBy' : 'saidBy', { name: asWritten(one.proposed_by), day: day(one.proposed_at) }),
+    one.decided_by && one.kind.value !== 'store' ? word('decidedBy', { name: asWritten(one.decided_by), day: day(one.decided_at) }) : null, one.version > 1 ? word('version', { n: one.version }) : null,
 ].filter(Boolean).join(' · ');
 
 /* As it stands today. */
@@ -206,7 +206,7 @@ const look = (one) => dialog.ask({
           <Tile v-if="wants === 'answer'" v-bind="onSignal(isMine)" class="wants" :title="word('waiting')" :wide="12" :grips="grips">
             <p class="wants__name"><bdi>{{ nameOf(asked[0]) }}</bdi></p>
             <p v-for="line in saysOf(asked[0])" :key="line">{{ line }}</p>
-            <p>{{ word('proposedBy', { name: asked[0].proposed_by, day: day(asked[0].proposed_at) }) }}</p>
+            <p>{{ word('proposedBy', { name: asWritten(asked[0].proposed_by), day: day(asked[0].proposed_at) }) }}</p>
             <div class="acts"><ApprovalsLink act /><UiButton v-if="asked.length > 1" variant="ghost" @click="on = 'proposed'">{{ word('moreWait', { n: formatNumber(asked.length - 1, { locale }) }) }}</UiButton></div>
           </Tile>
           <Tile v-else-if="wants === 'look'" v-bind="onSignal(isMine)" class="wants" :title="word('nobodyLooked')" :wide="12" :grips="grips">

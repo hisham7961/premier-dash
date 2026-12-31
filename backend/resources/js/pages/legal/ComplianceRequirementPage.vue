@@ -8,6 +8,7 @@
  * document on its own changes nothing.
  */
 import { computed, ref, watch } from 'vue';
+import DotCount from '../../components/layout/DotCount.vue';
 import DeclaredForm from '../../components/legal/compliance/DeclaredForm.vue';
 import EvidenceList from '../../components/legal/compliance/EvidenceList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -89,7 +90,7 @@ const patch = (payload) => api.reviseRequirement(entityId.value, id.value, paylo
 
 const assess = () => actions.ask({
     title: t('legal.compliance.requirement.assess'),
-    note: t('legal.compliance.requirement.assessNote'),
+    note: asked.value.assessments.length > 0 ? t('legal.compliance.requirement.assessNote') : null,
     fields: assessmentFields(t, words.value, { restsOnPolicy: Boolean(asked.value.source.policy) }),
     save: (values) => api.assess(entityId.value, id.value, values),
 });
@@ -165,11 +166,13 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
         <template v-if="wantsLook || due !== null" #beside="{ grips }">
           <Tile v-if="wantsLook" rank="signal" :title="t('legal.compliance.requirement.assessments')" :grips="grips">
             <p v-if="asked.assessments.length === 0" class="note note--first">{{ t('legal.compliance.requirement.notAssessed') }}</p>
-            <p class="note">{{ t('legal.compliance.requirement.assessNote') }}</p>
+            <p v-else class="note">{{ t('legal.compliance.requirement.assessNote') }}</p>
             <p class="do"><UiButton size="sm" variant="primary" @click="assess">{{ t('legal.compliance.requirement.assess') }}</UiButton></p>
           </Tile>
           <Tile v-else :hue="due < 0 ? 'coral' : 'amber'" :title="t('legal.compliance.requirement.dueOn')" :grips="grips">
             <p class="far">{{ isolateFigures(far(due)) }}</p><p class="note">{{ formatDate(asked.due_on, locale) }}</p><p v-if="asked.due_is_set_by_law" class="note">{{ t('legal.compliance.due.setByLaw') }}</p>
+            <!-- With the row to itself: a dot for each day that is left, as long as somebody could count them. -->
+            <DotCount v-if="due > 1 && due <= 92" class="ahead" :count="due" />
           </Tile>
         </template>
         <template v-if="wantsLook" #default>
@@ -234,6 +237,7 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
 .note--first { margin-block-end: var(--space-2); }
 .far { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); color: var(--text); }
+.ahead { margin-block-start: auto; padding-block-start: var(--space-4); }
 .detail { margin: 0; max-inline-size: 46rem; font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; color: var(--text); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
 .written :deep(.tile__body) { display: grid; align-content: start; gap: var(--space-3); }

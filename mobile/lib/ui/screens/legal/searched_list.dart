@@ -10,7 +10,6 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../kit/kit.dart' hide Figure;
-import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -50,6 +49,66 @@ void bringIntoView(GlobalKey key) => WidgetsBinding.instance.addPostFrameCallbac
 /// A figure over the list, and the view it opens.
 typedef ViewCount = ({String view, Object? count, Urgency? tone});
 
+/// How many a view holds, or none.
+int countIn(Object? count) => (count as num?)?.toInt() ?? 0;
+
+/// The parts of a list on the piece that leads it, all of them in sight, each with its count: a press shows
+/// exactly the rows it counted. One that holds nothing leads nowhere and is not offered.
+class ViewPresses extends StatelessWidget {
+  const ViewPresses(this.views, {super.key, required this.named, required this.onShow});
+
+  final List<ViewCount> views;
+  final String Function(String view) named;
+  final ValueChanged<String> onShow;
+
+  @override
+  Widget build(BuildContext context) {
+    final holding = views.where((one) => countIn(one.count) > 0).toList();
+    if (holding.isEmpty) return const SizedBox.shrink();
+
+    return Wrap(
+      spacing: Space.two,
+      runSpacing: Space.two,
+      children: [
+        for (final one in holding)
+          Semantics(
+            button: true,
+            child: Material(
+              color: Ground.raised(context),
+              borderRadius: BorderRadius.circular(Corner.pill),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => onShow(one.view),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Space.four,
+                      vertical: Space.two,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: Space.two,
+                      children: [
+                        if (one.tone case final tone?)
+                          HueMark((hues) => tone == Urgency.danger ? hues.coral : hues.amber),
+                        Flexible(child: Text(named(one.view), style: context.type.bodyMedium)),
+                        Text(
+                          formatsOf(context).count(countIn(one.count)),
+                          style: context.type.titleSmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class SearchedList extends StatefulWidget {
   const SearchedList({
     super.key,
@@ -58,13 +117,13 @@ class SearchedList extends StatefulWidget {
     required this.ask,
     required this.views,
     required this.viewName,
-    required this.figures,
+    required this.lead,
     required this.filters,
     required this.said,
     required this.row,
     required this.notes,
     this.together = const {},
-    this.lead = const [],
+    this.parts = const [],
   });
 
   /// Where its words are: `legal.document` or `legal.letter`.
@@ -78,8 +137,11 @@ class SearchedList extends StatefulWidget {
   final Map<String, Map<String, String>> views;
   final String Function(String view) viewName;
 
-  /// None where the list is of several companies, each of which has its own in [lead].
-  final List<ViewCount> figures;
+  /// Over the register: what the server says of all of it. A figure there shows its own rows.
+  final List<Widget> Function(BuildContext context, ValueChanged<String> show) lead;
+
+  /// Its parts with their counts, in the head of the register, where the piece that leads has no room for them.
+  final List<ViewCount> parts;
 
   /// What it can be narrowed by besides words, as a sheet asks for it.
   final List<FormAsk> filters;
@@ -90,9 +152,8 @@ class SearchedList extends StatefulWidget {
   /// The filter that has to go when another one does.
   final Map<String, String> together;
 
-  /// Over the figures.
-  final List<Widget> lead;
-  final Widget Function(Json row) row;
+  /// One row, among all that stand there: what every one of them agrees on is left to [notes].
+  final Widget Function(Json row, List<Json> among) row;
   final List<String> Function(Json meta, List<Json> rows) notes;
 
   @override
@@ -110,8 +171,8 @@ class _SearchedListState extends State<SearchedList> {
     },
   );
 
-  void _show(Map<String, String> filters) {
-    _narrow(filters);
+  void _show(String view) {
+    _narrow(widget.views[view]!);
     bringIntoView(_list);
   }
 
@@ -123,12 +184,19 @@ class _SearchedListState extends State<SearchedList> {
         title: strings('filters.title'),
         action: strings('filters.apply'),
         held: _filters,
+        // The kind and whom it is from are what a paper is looked for by. The rest opens, and stands open once chosen.
+        mayWait: {for (final ask in widget.filters.skip(3)) ask.name},
+        waitsUnder: strings('legal.frame.moreFilters'),
         send: (answers) async => answers,
         asks: (_) => widget.filters,
       ),
     );
     if (answers != null && mounted) {
-      _narrow({for (final MapEntry(key: name, :value) in answers.entries) name: '${value ?? ''}'});
+      _narrow({
+        // What is looked for stands in a pick of its own, and the sheet does not take it away.
+        'q': _filters['q'] ?? '',
+        for (final MapEntry(key: name, :value) in answers.entries) name: '${value ?? ''}',
+      });
     }
   }
 
@@ -142,64 +210,80 @@ class _SearchedListState extends State<SearchedList> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final view = viewOf(widget.views, _filters);
-
-    StripFigure figure(ViewCount one) {
-      final metric = counted(one.count);
-
-      return StripFigure(
-        widget.viewName(one.view),
-        metric,
-        kind: MetricKind.count,
-        tone: toneColor(context, one.tone),
-        onTap: metric.decimal?.isZero ?? true ? null : () => _show(widget.views[one.view]!),
-      );
-    }
+    final picks = [
+      FindPick(
+        term: _filters['q'] ?? '',
+        says: strings('${widget.named}.searchHint'),
+        onFind: (words) => _narrow({..._filters, 'q': words}),
+      ),
+      for (final MapEntry(key: name, value: words) in _said(view).entries)
+        ScopePick(
+          label: words,
+          value: words,
+          onTap: _more,
+          onClear: () => _narrow({..._filters, name: '', ?widget.together[name]: ''}),
+        ),
+      ScopePick(
+        label: strings('filters.title'),
+        value: strings('filters.title'),
+        sign: Signs.tune,
+        onTap: _more,
+      ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
       children: [
-        for (final part in widget.lead) ...[part, const SizedBox(height: 14)],
-        if (widget.figures.isNotEmpty) ...[
-          FigureStrip(figures: [for (final one in widget.figures) figure(one)]),
-          const SizedBox(height: 16),
-        ],
-        SearchField(
-          label: strings('legal.document.search'),
-          hint: strings('${widget.named}.searchHint'),
-          value: _filters['q'] ?? '',
-          onChanged: (words) => _narrow({..._filters, 'q': words}),
-        ),
-        const SizedBox(height: 10),
-        NarrowedBy(
-          said: _said(view),
-          onMore: _more,
-          onDrop: (name) => _narrow({..._filters, name: '', ?widget.together[name]: ''}),
-        ),
-        const SizedBox(height: 14),
-        FoundList(
+        ...widget.lead(context, _show),
+        RowPanel(
           key: _list,
           title: view != null
               ? widget.viewName(view)
               : strings('${widget.named}.${_filters.isEmpty ? 'all' : 'found'}'),
-          onAll: _filters.isEmpty ? null : () => _narrow(const {}),
-          all: strings('${widget.named}.showAll'),
-          child: AsyncSection<Json>(
-            key: ValueKey(_filters.toString()),
-            initial: _filters.isEmpty ? widget.first : null,
-            load: () => widget.ask(_filters, 1),
-            rows: 4,
-            builder: (context, answer) => PagedRows(
-              first: answer,
-              page: (page) => widget.ask(_filters, page),
-              row: widget.row,
-              notes: (rows) => widget.notes(mapOf(answer['meta']), rows),
-              empty: StateBlock(
-                state: LoadState.empty,
-                title: strings('${widget.named}.noMatchTitle'),
-                body: strings('${widget.named}.noMatchBody'),
+          beside: _filters.isEmpty
+              ? null
+              : WordLink(strings('${widget.named}.showAll'), onPressed: () => _narrow(const {})),
+          children: [
+            const SizedBox(height: Space.three),
+            if (widget.parts.any((one) => countIn(one.count) > 0)) ...[
+              ViewPresses(widget.parts, named: widget.viewName, onShow: _show),
+              const SizedBox(height: Space.three),
+            ],
+            // The choices stand whatever becomes of the rows: whoever narrowed them to nothing widens them here.
+            ScopeLine(picks),
+            AsyncSection<Json>(
+              key: ValueKey(_filters.toString()),
+              initial: _filters.isEmpty ? widget.first : null,
+              load: () => widget.ask(_filters, 1),
+              rows: 4,
+              builder: (context, answer) => PagedRows(
+                first: answer,
+                page: (page) => widget.ask(_filters, page),
+                line: (rows) => RegisterLine(
+                  shown: rows.length,
+                  total: countIn(mapOf(answer['meta'])['total']),
+                  counts: rows.isEmpty
+                      ? null
+                      : strings.plural('list.count', countIn(mapOf(answer['meta'])['total'])),
+                ),
+                row: (_) => const SizedBox.shrink(),
+                together: (rows) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final row in rows) widget.row(row, rows)],
+                ),
+                notes: (rows) => widget.notes(mapOf(answer['meta']), rows),
+                empty: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.four),
+                  child: StateBlock(
+                    state: LoadState.empty,
+                    title: strings('${widget.named}.noMatchTitle'),
+                    body: strings('${widget.named}.noMatchBody'),
+                  ),
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ],
     );

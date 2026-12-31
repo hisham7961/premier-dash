@@ -51,7 +51,10 @@ Every section but the first is one piece of the last round; its designer reads t
 - A drawing whose marks open by a press is one stop of the tab key, and the arrow keys go from mark to mark, each called by its words: `marks/Arches` and `marks/Reflection` show how (a listbox and its options). At 390 a mark that opens is 24 px at least, or only those with something to open stand there (`ReviewDays`). Every other drawing with marks that open is looked at once.
 - Words that stand back take the third ink and never an opacity (`ReviewList` does): `CallsOfMonth`, `HoursOfDay` fade by opacity, which is right for dots alone.
 - A list at 390 whose drawing waits behind a press leaves its black head half empty: what the drawing answers is said in the head in one line (`/workforce/quality/reviews`). A part that opens `across` leaves the room beside its count free.
-- `/legal/monitoring` (one line for each day of the looks in order) and `/cash-flow` (a period in which a figure is not known keeps its row) were mended with their checks on 31 December and read as text only: somebody looks at both in a browser.
+- A sentence that may begin with a negative figure goes through `sentenceIn(text, locale)`: the mark before an Arabic minus gives a `bdi` or `dir=auto` its direction and turns the sentence round. `keep/FactsOf` and the other lists of facts do it themselves. A Latin name typed by somebody that stands in an Arabic sentence before a date is given as `asWritten(name)`; `word()` could fence every name it is handed.
+- `PageComing` fills in 208 for a second row its page gives as nought: a page with `rows=[n]` over a `Gripping` of `[n, 0]` moves when it comes (`enterprise.processes` did).
+- `marks/Stations` says the state of each station in words only where its page gives `stateName` or `spoken`: every page that uses it is looked at once (`legal/pack` has them).
+- What every row of a table shares, a day or a person, is said once under it (`legal.audit.check`, `legal.data-room`, each with lines of its own): that belongs into the shared table.
 
 ## Home, finance, trade and settings (`rh0`)
 
@@ -74,6 +77,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The law (`rl0`)
 
+- All its pages have passed (31 December); eight want one look after what their shared parts became: `approvals calendar cases inbox inbox.everybody legalHistory reviews workspace`. Unread: 52958384190, 52959175985, 52953341949; in 52946812614 without a reason `expansionStudy` 106, `cases` and `reviews` 44, `presence`, `expansion` and `product-recall` 13, `filing.form` 9, and single ones of `entity-day sources change letter documents`.
 - `dl3`, `dl1`, `dl4`: every page stands and wants its last proof; what was asked for is in `notes/rl0.md` ("Handed over"). Read against the release before by hand on 31 December (every register, in English, all words of the page): what was missing is said in other words or joined, and nothing was lost.
 - `dl1`: first figure of the filing pages up to 940 px down in a hand. They are led by a day, a word or a drawing: where the proof says `late`, their line gets the exception.
 - `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay.
@@ -99,6 +103,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The workforce (`rw0`)
 
+- `workforce.approvals`: 57 of 62 waiting requests stand in a fold at its head now. Read in 52959847952 that the ways to requests 391 and 392 are there again, and see to the call to `offices/1/now`. `workforce.settings` in 52946569958 was seen on the page and its lines were not worked through.
 - Named by `unnamed.py` on 31 December: turning an office on or off (`shell/SettingsPage`) does not say in its window which office.
 - `dw1`: `/admin/errors` and the academy's exercises keep the version in one sentence; nothing else is open.
 - `dw1`: `workforce.rooms.versions` opens with a form for two versions; the arrangement in force should lead, drawn, and the comparison follow it.
@@ -112,6 +117,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The connected companies (`rn0`)
 
+- Sent back by the second judge of `dp0` (31 December): `enterprise.commerce` says a day where "As of" and "Last read" said the hour (English, 390), and a returned nought is gone once a channel is chosen (Arabic, 1440). The hour stands there again, or a reason seen by hand. Its ten last pages (`dn3`) have passed; their proof after the mends is 52958711516.
 - Named by `unnamed.py` and `leak.mjs` on 31 December: the window of `/enterprise/connect/keeping` that forgets does not say what is forgotten; a class falls on a part in `connect/StreamList` (`.quiet` on `DaysLine`) and `dashboard/PartOfAView` (`.part` on `ViewBlock`).
 - `dn1`: two reasons with `^.+$` after "a row" and the one for `GET '/enterprise/views'` in `known/enterprise.dn1.json` name nothing: out, then `still.mjs enterprise PAGE` one page at a time. `excellence.value`: what is left after the cost leads, drawn from the amount and its cost, the range and its note once. `excellence.beside` and `tower.companies`: whoever may compare finds the act on the piece that says two are to be chosen. `commerce.leaks` with nothing found: one sentence with the kinds that were looked at. `technology.work`, `technology.projects`: the dots or the band grow with their piece. `marketing.campaigns` at 390: a number at each dot, its name under the sheet. `part:WaitedFile` wants pictures of a file that waits, is written, is ready and has stopped.
 - `dn2`: every line has its words, its look and its judge, and wants the last proof; run 52847391896 and the second half of 52830375261 (`conflict`, `money`) are not read. What a version of a connector says of itself, and the name of a bank movement read from a file, are words of the server.

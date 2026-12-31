@@ -108,6 +108,52 @@
       }
     }
   },
+  "phone:CorrespondenceScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "How long do we have to answer the next letter, and which letters have no day yet?",
+      "leads": "The days late or left on the next answer in large, the letter it is about, and all days of the other answers on one line from today",
+      "why": "The day of the next answer, its letter and the days that follow are one black piece; the letters whose day nobody settled grip into it on lime with the first of them, for without that day nothing is counted. The five counts became the parts of the list and stand in its head beside search and choices, so the answer and what waits share the first window."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:Inbox.record": {
+        "words": "What shows that the letter came is asked first, then whom it is from and its subject; number and day of issue open with a switch",
+        "looked": "Opened by its button in Arabic on the dark ground"
+      },
+      "phonepart:LetterRow": {
+        "words": "A letter is its subject with how far off its answer is at the end of the line, and beneath it the kind, whom it is from and its number; a day nobody confirmed stands without a count and says so",
+        "looked": "Seen in the rows of company 1 in both languages"
+      }
+    }
+  },
+  "phone:DocumentsScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which papers does this company keep, and what do they want of me?",
+      "leads": "The papers in use as one figure with a dot for each, amber where somebody still has to check what was read, and how many wait for that gripping in on lime",
+      "why": "Five boxes of dots, a search field and a button filled the window before the first paper. The papers in use are now one drawing, what ended, ends soon or is held is pressed under it, what is to be checked has its button, and the first rows stand in sight with their own search and choices."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:BeingWritten.RowPanel": {
+        "words": "The way to the contracts nobody has signed is one row with the act that begins one under it, at the foot of the list, because they are not on file",
+        "looked": "Drawn at the foot of company 3 in both languages"
+      },
+      "phonesheet:Register.add": {
+        "words": "The file alone is asked for, since its kind and its days are read from it; whoever wants to write them opens the rest",
+        "looked": "Opened by its button in Arabic on the dark ground"
+      }
+    }
+  },
   "phone:EntitiesComparedScreen": {
     "rethought": {
       "by": "ml3",
@@ -370,6 +416,17 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    }
+  },
+  "phonepart:SearchedList": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "why": "The list has one head: its name with the way back to all of it, its parts with their counts, the search and what narrows it as picks, then how many are shown. Filters after the third open under one line, and what every row agrees on is said once below."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
     }
   },
   "phonepart:SignersPanel": {

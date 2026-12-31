@@ -8,7 +8,7 @@ import ListNotes from '../../legal/ListNotes.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import ViewFigure from '../ViewFigure.vue';
-import { calledBy, directionOf, inOneLine } from '../../../lib/bilingual.js';
+import { asWritten, calledBy, directionOf, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -23,7 +23,7 @@ const line = (parts) => inOneLine(parts.filter(Boolean), locale.value);
 const rows = computed(() => props.rules.map((one) => ({
     key: one.id, one, name: one.article?.name ?? word('everyArticle'), state: say(one.state.title), tone: one.state.value === 'proposed' ? 'warning' : 'neutral',
     where: line([one.store?.name ?? word('everyStore'), say(one.reason.title), one.until ? word('untilDay', { day: day(one.until) }) : null]),
-    who: line([word('proposedBy', { name: one.proposed_by, day: day(one.proposed_at) }), one.decided_by ? word('decidedBy', { name: one.decided_by, day: day(one.decided_at) }) : null, one.version > 1 ? word('version', { n: one.version }) : null]),
+    who: line([word('proposedBy', { name: asWritten(one.proposed_by), day: day(one.proposed_at) }), one.decided_by ? word('decidedBy', { name: asWritten(one.decided_by), day: day(one.decided_at) }) : null, one.version > 1 ? word('version', { n: one.version }) : null]),
 })));
 const isMixed = computed(() => props.rules.some((one) => one.state.value === 'holds') && props.rules.some((one) => one.state.value !== 'holds'));
 </script>

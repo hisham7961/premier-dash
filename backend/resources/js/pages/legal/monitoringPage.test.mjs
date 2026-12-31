@@ -43,6 +43,31 @@ test('the page counts the subjects where something was found, and says which loo
     inOrder(text, 'Annual audit', 'Did not finish', 'Financial readiness', 'Missing invoices', 'Nothing found', 'Changes in the law', 'Not looked at yet', 'Sales');
 });
 
+test('where the looks are of different days each says its own day, what is in order as well, and none the day of the next one', async () => {
+    const calm = (subject, day) => subjectRow(subject, { last: lookAt({ subject, started_at: `${day}T15:00:00+00:00` }) });
+    const rows = [
+        subjectRow('annual_audit', { cadence: 'annual', last: lookAt({ subject: 'annual_audit', state: 'failed', started_at: '2026-12-15T15:00:00+00:00' }) }),
+        subjectRow('missing_invoices', { cadence: 'weekly', last: lookAt({ findings: [found()] }) }),
+        calm('financial_readiness', '2026-12-01'), calm('regulatory_changes', '2026-12-22'), calm('sales', '2026-12-22'),
+    ];
+    const text = await read(subjects(rows));
+
+    assert.match(text, /Annual audit\s*Every year, Dec 15, 2026\nDid not finish/);
+    assert.match(text, /Missing invoices\s*Every week, Dec 22, 2026\n/);
+    assert.match(text, /\nNothing found, Dec 22, 2026\nChanges in the law\nSales\nNothing found, Dec 0?1, 2026\nFinancial readiness\n/);
+    assert.doesNotMatch(text, /Subjects where something was found Last look/, 'no one day is that of them all');
+
+    const alike = await read(subjects([calm('regulatory_changes', '2026-12-22'), calm('sales', '2026-12-22')]));
+    assert.match(alike, /Subjects where something was found Last look, Dec 22, 2026\n/);
+    assert.match(alike, /\nNothing found ?2\nChanges in the law\nSales\n/, 'a day they share is said once, over them');
+
+    // Two days are enough for each to need its own, in either language.
+    const two = subjects([rows[0], ...rows.slice(3)]);
+    assert.match(await read(two), /Annual audit\s*Every year, Dec 15, 2026\nDid not finish[\s\S]*\nNothing found, Dec 22, 2026\nChanges in the law\nSales\n/);
+    const arabic = await read(two, { locale: 'ar', look: (page) => assert.deepEqual(page.driftingFigures(), []) });
+    assert.match(arabic, /التدقيق السنوي\s*كل سنة، 15 ديسمبر 2026\nلم يكتمل[\s\S]*\nلم يُعثر على شيء، 22 ديسمبر 2026\nتغييرات القانون\nالمبيعات\n/);
+});
+
 test('nothing found is said only of a look that finished, and never without what it could not see', async () => {
     const text = await read(subjects([
         subjectRow('regulatory_changes', { last: lookAt({ subject: 'regulatory_changes', state: 'failed' }) }),

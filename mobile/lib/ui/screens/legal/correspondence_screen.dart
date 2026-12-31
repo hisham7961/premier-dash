@@ -5,6 +5,8 @@
 /// recorded by a person, and the page says so where it speaks of mailboxes.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
@@ -12,8 +14,7 @@ import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart' hide Figure;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -163,18 +164,14 @@ class _InboxState extends State<_Inbox> {
       named: 'legal.letter',
       first: widget.first,
       ask: (filters, page) => widget.desk.papers.letters({...widget.view, ...filters}, page: page),
-      lead: [
-        _lead(meta, mapOrNull(meta['next_to_answer'])),
-        if (every)
-          EachCompany(
-            meta,
-            desk: widget.desk,
-            figures: [
-              for (final (name, count, tone) in _counts)
-                (label: view(name), count: (counts) => counts[count], tone: tone),
-            ],
-          ),
+      parts: [
+        if (!every)
+          for (final (name, count, tone) in _counts)
+            // What stands on lime is counted there.
+            if (name != 'open_day' || !widget.desk.mayFile)
+              (view: name, count: summary[count], tone: tone),
       ],
+      lead: (context, show) => _lead(context, meta, view, show),
       // What each figure asks for. The server counts the same letters.
       views: {
         'unanswered': const {'unanswered': '1'},
@@ -184,11 +181,6 @@ class _InboxState extends State<_Inbox> {
         'replies': const {'in_preparation': '1'},
       },
       viewName: view,
-      figures: [
-        if (!every)
-          for (final (name, count, tone) in _counts)
-            (view: name, count: summary[count], tone: tone),
-      ],
       filters: [
         FormAsk.choice('classification', strings('legal.letter.kind'), words.kinds(strings)),
         FormAsk.choice(
@@ -222,7 +214,7 @@ class _InboxState extends State<_Inbox> {
         _ => null,
       },
       together: const {'deadline': 'due_within_days'},
-      row: (row) => LetterRow(
+      row: (row, _) => LetterRow(
         row,
         words: words,
         company: widget.desk.whose(strings, row),
@@ -236,66 +228,210 @@ class _InboxState extends State<_Inbox> {
     );
   }
 
-  /// The letter to answer next, by the day somebody confirmed for it. Where no letter has one, how
-  /// many are waiting, and that nobody has settled their days. Over several companies that is said
-  /// without a number, because each has its own beneath.
-  Widget _lead(Json meta, Json? next) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
+  /// The letter to answer next, by the day somebody confirmed for it, on the days of the other answers; and gripping
+  /// into it what keeps the rest from being counted: the letters whose day nobody has settled.
+  List<Widget> _lead(
+    BuildContext context,
+    Json meta,
+    String Function(String) view,
+    ValueChanged<String> show,
+  ) {
+    final summary = mapOf(meta['summary']);
+    final next = mapOrNull(meta['next_to_answer']);
     final every = widget.desk.every;
-    final days = daysTo(mapOf(next?['deadline'])['days_remaining']);
-    String w(String key, [Map<String, Object?>? args]) => strings('legal.letter.$key', args);
+    final open = every ? 0 : countIn(summary['deadline_not_settled']);
+    final first = [
+      for (final row in rowsOf(widget.first['data']))
+        if (row['withheld'] != true && !isSettled(row) && _waitsForItsDay(row)) row,
+    ].firstOrNull;
+    final grips = open > 0 && widget.desk.mayFile;
 
-    if ((next == null || days == null) && every) {
-      return LeadFigure(
-        label: w('lead.waiting'),
-        statement: w(anyHas(meta, 'unanswered') ? 'lead.noDay' : 'lead.nothing'),
-      );
-    }
-    if (next == null || days == null) {
-      final waiting = (mapOf(meta['summary'])['unanswered'] as num?)?.toInt() ?? 0;
-
-      return LeadFigure(
-        label: w('lead.waiting'),
-        metric: counted(waiting),
-        kind: MetricKind.count,
-        statement: waiting == 0 ? w('lead.nothing') : null,
-        answer: [if (waiting > 0) ProseText(w('lead.noDay'), style: theme.textTheme.bodyMedium)],
-      );
-    }
-
-    return LeadFigure(
-      label: w(days < 0 ? 'lead.late' : 'lead.left'),
-      metric: counted(days.abs()),
-      kind: MetricKind.count,
-      answer: [
-        Column(
+    Widget above([Cuts? grip]) => Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [..._next(context, meta, next), if (grip != null) AboveGrip(grip)],
+        ),
+      ),
+    );
+
+    Widget below([Cuts? grip]) => Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
           children: [
-            LinkText(
-              named(subjectOf(strings, next) ?? w('subjectWithheld')),
-              onTap: () => _open(next),
-            ),
-            if (every) WhoseLine(companyOf(strings, next)),
-            if (nameOf(strings, next['authority']) case final authority?)
-              Text(named(authority), style: theme.textTheme.bodyMedium),
-            Wrap(
-              spacing: 12,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                ProseText(
-                  w('deadline.by', {
-                    'date': formatsOf(context).date('${mapOf(next['deadline'])['on']}'),
-                  }),
-                  style: theme.textTheme.bodyMedium,
+            BesideGrip(grip, child: Headline(view('open_day'))),
+            Text(formatsOf(context).count(open), style: FigureSize.high.style(context)),
+            if (first != null)
+              EntryRow(
+                name: isolated(
+                  subjectOf(Strings.of(context), first) ??
+                      Strings.of(context)('legal.letter.subjectWithheld'),
                 ),
-                if (next['severity'] != null) SeverityChip(next['severity'], words: widget.words),
-              ],
+                about: answerBy(
+                  Strings.of(context),
+                  mapOf(first['deadline']),
+                  soon: widget.words.soon,
+                ).text,
+                goesOn: true,
+                onTap: () => _open(first),
+              ),
+            Act(
+              Strings.of(context)('legal.letter.showThese'),
+              kind: ActKind.main,
+              isWide: true,
+              onPressed: () => show('open_day'),
             ),
           ],
         ),
+      ),
+    );
+
+    return [
+      if (!grips)
+        above()
+      else if (Gripping.isFor(context))
+        Gripping(above: above, below: below)
+      else ...[
+        above(),
+        below(),
       ],
+      if (every)
+        EachCompany(
+          meta,
+          desk: widget.desk,
+          figures: [
+            for (final (name, count, tone) in _counts)
+              (label: view(name), count: (counts) => counts[count], tone: tone),
+          ],
+          rank: Rank.usual,
+          without: Strings.of(context)('legal.letter.without'),
+          drawn: (counts) => _Waiting(counts, view: view),
+        ),
+    ];
+  }
+
+  static bool _waitsForItsDay(Json letter) => const {
+    'unconfirmed',
+    'not_counted',
+    'not_read',
+    'none_found',
+  }.contains(mapOf(letter['deadline'])['position']);
+
+  /// How long there is to answer the next letter, and which one it is. Where no letter has a day, how many wait, and
+  /// that nobody has settled their days: over several companies without a number, for each has its own beneath.
+  List<Widget> _next(BuildContext context, Json meta, Json? next) {
+    final strings = Strings.of(context);
+    final every = widget.desk.every;
+    final days = daysTo(mapOf(next?['deadline'])['days_remaining']);
+    String w(String key, [Map<String, Object?>? args]) => strings('legal.letter.$key', args);
+    Widget said(String words) => ProseText(words, style: context.type.titleMedium);
+
+    if (next == null || days == null) {
+      final waiting = countIn(mapOf(meta['summary'])['unanswered']);
+      final waits = every ? anyHas(meta, 'unanswered') : waiting > 0;
+
+      return [
+        Headline(w('lead.waiting')),
+        if (!every && waits)
+          Text(formatsOf(context).count(waiting), style: FigureSize.lead.style(context)),
+        said(w(waits ? 'lead.noDay' : 'lead.nothing')),
+      ];
+    }
+
+    return [
+      Headline(w(days < 0 ? 'lead.late' : 'lead.left')),
+      Text(
+        formatsOf(context).count(days.abs()),
+        style: FigureSize.lead
+            .style(context)
+            .copyWith(color: days < 0 ? context.hues.coral.lit : null),
+      ),
+      EntryRow(
+        name: isolated(subjectOf(strings, next) ?? w('subjectWithheld')),
+        about: [
+          if (every) companyOf(strings, next),
+          together(strings, [
+            if (nameOf(strings, next['authority']) case final authority?) named(authority),
+            amidLine(
+              w('deadline.by', {
+                'date': isolated(formatsOf(context).date('${mapOf(next['deadline'])['on']}')),
+              }),
+            ),
+          ]),
+        ].join('\n'),
+        state: next['severity'] == null
+            ? null
+            : severityMark(strings, widget.words, next['severity']),
+        goesOn: true,
+        onTap: () => _open(next),
+      ),
+      if (_answers(context) case final each when each.length > 1) _days(context, each),
+    ];
+  }
+
+  /// The letters of the first page that have a day and wait for an answer.
+  List<DueDay> _answers(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return [
+      for (final row in rowsOf(widget.first['data']))
+        if (row['withheld'] != true && !isSettled(row))
+          if (daysTo(mapOf(row['deadline'])['days_remaining']) case final days?)
+            DueDay(
+              isolated(subjectOf(strings, row) ?? strings('legal.letter.subjectWithheld')),
+              days,
+              says: answerBy(strings, mapOf(row['deadline']), soon: widget.words.soon).text,
+            ),
+    ];
+  }
+
+  Widget _days(BuildContext context, List<DueDay> each) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final now = DateTime.now();
+    String on(int days) => formats.date(now.add(Duration(days: days)).toIso8601String());
+
+    return DueDays(
+      each,
+      says: strings('legal.letter.deadline.title'),
+      today: strings('legal.shared.today'),
+      starts: on,
+      ends: on,
+      leads: false,
+    );
+  }
+}
+
+/// The letters nobody has answered, a dot each: late, due soon, with more time, and as rings those whose day nobody
+/// has settled.
+class _Waiting extends StatelessWidget {
+  const _Waiting(this.counts, {required this.view});
+
+  final Json counts;
+  final String Function(String view) view;
+
+  @override
+  Widget build(BuildContext context) {
+    int of(String name) => countIn(counts[name]);
+    final (late, soon, open) = (of('overdue'), of('due_soon'), of('deadline_not_settled'));
+    final all = of('unanswered');
+
+    return CountDots(
+      [
+        (view('overdue'), late, (hues) => hues.coral),
+        (view('due_soon'), soon, (hues) => hues.amber),
+        (view('open_day'), open, (hues) => hues.amber),
+        (view('unanswered'), math.max(0, all - late - soon - open), (hues) => hues.teal),
+      ],
+      unsure: const {2},
+      says: '${view('unanswered')}: ${formatsOf(context).count(all)}',
     );
   }
 }
@@ -343,19 +479,18 @@ class _MailboxesState extends State<_Mailboxes> {
           for (final row in rows)
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 2,
               children: [
-                Text(named(row['company']), style: theme.textTheme.labelLarge),
-                if (row['masked'] != true)
-                  Text(named(row['address']), style: theme.textTheme.bodyMedium),
-                ProseText(
-                  row['withdrawn_at'] != null
-                      ? w('withdrawn', {'when': day(row['withdrawn_at'])})
-                      : w('waiting', {
-                          'who': named(row['authorised_by']),
-                          'when': day(row['authorised_at']),
-                        }),
-                  style: theme.textTheme.bodySmall,
+                EntryRow(
+                  name: isolated('${row['company']}'),
+                  about: [
+                    if (row['masked'] != true) named(row['address']),
+                    row['withdrawn_at'] != null
+                        ? w('withdrawn', {'when': day(row['withdrawn_at'])})
+                        : w('waiting', {
+                            'who': named(row['authorised_by']),
+                            'when': day(row['authorised_at']),
+                          }),
+                  ].join('\n'),
                 ),
                 if (may && row['withdrawn_at'] == null)
                   ActRow([

@@ -24,6 +24,220 @@
       "page": "^enterprise.creative_themes$",
       "what": "the table \"(موضوع المواد الإعلانية|What creatives are about)\" had \\d+ rows and has \\d+|the column \"(Format|الشكل|الصيغة)\" of the table",
       "why": "A text is one row with all its forms under its name, where every form had a row and a column of its own."
+    },
+    {
+      "page": "^enterprise.cost_rules$",
+      "what": "^(سارٍ|Holds)$",
+      "why": "A rule that is in force says nothing beside its name; the line over the list says once that this is the usual state, and only what waits or has ended says so."
+    },
+    {
+      "page": "^enterprise.cost_rules$",
+      "what": "^\"إنهاء\"",
+      "why": "The press of each rule is called by what it ends and by the rule it ends, so that three presses are three names; it asks again before anything is ended."
+    },
+    {
+      "page": "^enterprise.cost_rules$",
+      "what": "^POST /enterprise/companies/1/cost-rules",
+      "why": "The two proposals changed places in the page, and the tour fills the first it comes to: whose a cost is, where it was the sharing of common costs. Both forms and what they send are the same."
+    },
+    {
+      "page": "^enterprise.creative_themes$",
+      "what": "^GET /enterprise/companies/1/creative-themes",
+      "why": "The page asks for the texts without a theme beside the list, for the piece on lime that names the text most of them share."
+    },
+    {
+      "page": "^enterprise.creative_themes$",
+      "what": "^(غير محدد|Not said)$",
+      "why": "Where a word was given to some creatives of a text the others are a ring beside the words; where nobody gave one yet the page says it once, over the dots of all of them."
+    },
+    {
+      "page": "^enterprise.creative_themes$",
+      "what": "^(كل المواد|All creatives)$|does not offer \"(كل المواد|All creatives)\"",
+      "why": "The choice is the first of the two filters over the list: all of them, or those without a theme."
+    },
+    {
+      "page": "^enterprise.creative_themes$",
+      "what": "^the column \"(المادة|الحساب|الموضوع)\" of the table",
+      "why": "A text is a row: its name leads, and under it stand the account and the forms it ran in; its words are dots at the end of the row."
+    },
+    {
+      "page": "^enterprise.creative_themes$",
+      "what": "^\"الموضوع\" \\(choice\\)",
+      "why": "The choice stands over the list as two filters, and the field beside them finds a theme by its word."
+    },
+    {
+      "page": "^enterprise.creative_themes$",
+      "what": "^\"Cedarline Medical Supplies\" is",
+      "why": "The companies shown are chosen in the bar of the center; the tour took a record of that name in the search for the choice."
+    },
+    {
+      "page": "^enterprise.creative_themes$",
+      "what": "^PUT /companies/selection",
+      "why": "The companies shown are chosen in the bar, and are kept by the same request; the tour pressed a record of the same name in its place."
+    },
+    {
+      "page": "^enterprise.creative_themes$",
+      "what": "^PUT /enterprise/companies/1/creative-themes",
+      "why": "A theme is given to a text, so the request names all its creatives that are ticked, account by account. One of them alone can still be ticked."
+    },
+    {
+      "page": "^enterprise.experiments$",
+      "what": "^(لم يُجرَّب شيء بعد|Nothing was tried yet)",
+      "why": "The first sentence is the heading of the empty page and the second stands under it, with the press that writes the first experiment."
+    },
+    {
+      "page": "^enterprise.experiments$",
+      "what": "^(ما الذي جُرّب في الإعلان|What was tried in advertising)",
+      "why": "On the empty page it stands as what will be kept here, and that nothing is changed from here; where there are experiments it is what the page is for, behind its mark."
+    },
+    {
+      "page": "^enterprise.experiments$",
+      "what": "^\"Cedarline Medical Supplies\" is",
+      "why": "The companies shown are chosen in the bar of the center, and the search found a record of the same name before them."
+    },
+    {
+      "page": "^enterprise.experiments$",
+      "what": "^PUT /companies/selection",
+      "why": "The choice of companies stands in the bar and sends the same; the tour came to a record of that name first."
+    },
+    {
+      "page": "^enterprise.improvement$",
+      "what": "^(المرحلة|Stage)$",
+      "why": "How far it came is the road of its stations, with the day and the name of whoever brought it there; the one it stands at is marked."
+    },
+    {
+      "page": "^enterprise.improvement$",
+      "what": "^(ما يعود به|What it brings)$",
+      "why": "What it brings opens the line under the title, before its cause: a saving, more income, money that is missing."
+    },
+    {
+      "page": "^enterprise.improvement$",
+      "what": "^(السبب|Cause)$",
+      "why": "The cause stands in the line under the title, behind what it brings."
+    },
+    {
+      "page": "^enterprise.improvement$",
+      "what": "^(الأيام التي يُحسب لها|Days it counts for)$|^2026-(12-28|11-18) \"|^2026-11-18 \"",
+      "why": "The days it counts for stand beside the heading of what it rests on, over the figures that are reckoned for them."
+    },
+    {
+      "page": "^enterprise.improvement$",
+      "what": "^(لم يُذكر بعد|Not said yet|منفّذ|مقيس|متحقق منه|معتمد|Measured|Approved|Carried out|Verified)$|^the table \"(قيمته|What it is worth)\" had 5 rows",
+      "why": "Only the figures somebody gave are rows. What is not known yet is seen on the road, as the stations it has not come to, where four rows said that nothing was said."
+    },
+    {
+      "page": "^enterprise.improvement$",
+      "what": "^\"(ما حدث|What happened)\" is",
+      "why": "The press that opens the steps says how many there are and since when."
+    },
+    {
+      "page": "^enterprise.improvement$",
+      "what": "^(المال نفسه في تحسين آخر|ما يشترك فيه اثنان|What two of them share|The same money in another)",
+      "why": "Where no other improvement was found to touch the same money there is no piece for it; the press that compares with another one stands in what it hangs on, and the sentence comes with the first overlap."
+    },
+    {
+      "page": "^enterprise.improvement.new$",
+      "what": "^\"(ما يعود به \\*|What it brings \\*|أستطيع تقدير قيمته|I can say what it may be worth)\" \\(choice\\)",
+      "why": "The choice is a row of cards that are all read before one is pressed, in the part about what it is worth."
+    },
+    {
+      "page": "^enterprise.improvement.new$",
+      "what": ".",
+      "after": "^(ابدأ به|Begin it)$",
+      "why": "The figures come once it is said that they can be given: least, most, cost and currency open under that card with their hints, and the form asks for them then."
+    },
+    {
+      "page": "^enterprise.improvement.new$",
+      "what": "^(اذكر ما يمكن أن يتحسن|Say what could be better)",
+      "why": "In a hand it stands in what will be written in the ledger, which is folded over the press at the foot; on a wide screen it stands beside the form."
+    },
+    {
+      "page": "^enterprise.price_rules$",
+      "what": "^(أدنى سعر يباع به الصنف|The least an article is sold for)",
+      "why": "Where nothing was said about prices the empty page says what holds until then and what the audit does; the sentence stands beside the count of the rules as soon as there is one."
+    },
+    {
+      "page": "^enterprise.price_rules$",
+      "what": "^POST /enterprise/companies/1/price-rules",
+      "why": "The form is the same and sends the same: kind, store, percent, reason, day and why, held by hand. The tour opened it and did not go on to its press."
+    },
+    {
+      "page": "^enterprise.processes$",
+      "what": "^(حدّد كيف ينبغي أن تسير العملية|Say how a process is meant to go)",
+      "why": "What the page is for stands behind the mark at the end of the row of its pages, and is heard with that mark."
+    },
+    {
+      "page": "^enterprise.processes$",
+      "what": "^(الخطوات هي ما تُظهره سجلاتكم|The steps are those your own records show|يُحتسب الهدف من أول يوم له|A target counts from its first day on)",
+      "why": "Each stands in the piece it explains, what is agreed or what it should come to, and that piece comes with the first thing written in it."
+    },
+    {
+      "page": "^enterprise.processes$",
+      "what": "^(لا يوجد هدف|No target|لا توجد فرضية مفتوحة|No open thought|ما قد يكون وراء ذلك|What could be behind it|النتيجة المطلوبة|What it should come to|فرضية، وطريقة اختبارها|A thought, how it is tried)",
+      "why": "Where nothing at all was written of a process one sentence on lime says that it has neither a target nor a thought, beside the three presses that begin them; each part comes with its first entry."
+    },
+    {
+      "page": "^enterprise.processes$",
+      "what": "^الخطوات مأخوذة من سجل",
+      "after": "^العملية$",
+      "why": "It stands with what is agreed of a process that is told by a record, and for one without an agreement the piece on lime says that it is described and not judged."
+    },
+    {
+      "page": "^enterprise.processes$",
+      "what": ".",
+      "after": "^اقتراح المتفق عليه$",
+      "why": "What is seldom said is folded in the same form under what can be added: the steps that may be left out, what passes between two steps, the teams and the cost of a month, with their hints and presses."
+    },
+    {
+      "page": "^enterprise.improvement$",
+      "what": "^the column \"(المبلغ|Amount)\" of the table",
+      "why": "The amount before its cost is the row of the drawing over everything, with its figure at the end; the table of what it rests on keeps the cost and what is left after it."
+    },
+    {
+      "page": "^enterprise.improvement$",
+      "what": "^2026-12-02 \"",
+      "why": "The days it counts for stand beside the heading of what it rests on, over the figures that are reckoned for them."
+    },
+    {
+      "page": "^enterprise.improvement$",
+      "what": "^ما فُتح أولاً يُحسب كاملاً",
+      "why": "The hint stands under the share, and the share is asked for where a part of the money is the same; the tour chose that nothing of it is."
+    },
+    {
+      "page": "^enterprise.improvement$",
+      "what": "^(يبقى للقراءة ولا يُحسب في أي مكان|\"اتركه\")",
+      "why": "To drop it stands in the menu of the title with the other presses that are seldom needed; its form says the same, asks why and sends the same."
+    },
+    {
+      "page": "^enterprise.improvement$",
+      "what": "^\"العملة \\*\" \\(text\\)",
+      "after": "^أوصِ$",
+      "why": "The currency is folded in the form under what can be added, and its line says which one holds."
+    },
+    {
+      "page": "^enterprise.improvement$",
+      "what": "^(GET|POST) /enterprise/companies/5/improvements/",
+      "why": "The same is asked and sent by the same presses; the name of the company beside it is the one the tour had chosen in the frame before."
+    },
+    {
+      "page": "^enterprise.improvement$",
+      "what": "^PUT /companies/selection",
+      "why": "The choice of companies stands in the bar and sends the same."
+    },
+    {
+      "page": "^enterprise.processes$",
+      "what": "^\\d \"حذف السطر\"|^\"إلى\"",
+      "why": "The lines of what passes between two steps and of the teams are folded in the form under what can be added, each with its own fields and its press to take it away."
+    },
+    {
+      "page": "^enterprise.processes$",
+      "what": "^PUT /companies/selection",
+      "why": "The choice of companies stands in the bar and sends the same."
+    },
+    {
+      "page": "^enterprise.processes$",
+      "what": "^POST /enterprise/companies/1/operations/processes",
+      "why": "The form sends the same parts; what is folded and was not filled by the tour goes empty, as it goes where nobody fills it."
     }
   ]
 }

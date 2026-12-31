@@ -103,3 +103,11 @@ Fifty-four parts, dialogs and drawings were looked at by somebody who had not bu
 - Judged on 31 December: all 29 lines of `dp0`. The first day was looked at in both houses on twelve pages. In the second house the server of the pages must begin with an empty cache (`php artisan cache:clear`), or every centre says it is off.
 - `dev.sh KEY PORT stop` ends the servers of that key on every port, the one under `phone.sh` too.
 - Still without a reason in `enterprise.commerce`: the hours of "As of" and "Last read" that are a day now, and returned nought after the channel.
+
+**The judge of the shared parts** (31 December, evening).
+
+- A mark that a part draws as `::after` of a link, a button or a summary states its own `position`: under a finger the rule for the touch field makes every such mark absolute, and the chevrons of `Weave` flew off. `underAFinger.test.mjs` holds it.
+- `NeedsYou` beside a lead with nothing waiting stands in the corner the lead gives away. Where nothing stands beside it, that nothing waits is a line with a tick and no piece (`ApprovalsPage`, `CompanyTower`, `ControlTowerPage` of the law).
+- `workforce.approvals` listed five of 62 that wait for the reader; the others were to be looked for among all 200. They stand in a fold under the head now.
+- `StepGraph` takes `{ from, to, weight, isAside }`: the ways of a process are as thick as they were often gone, broken and amber where nobody planned them, and one that led back runs under the steps. The world holds no process: the page was fed `tests/Fixtures/enterprise/blocks/paths.json`.
+- Proof 52946569958: `enterprise.improvement` and its form were gone through by hand, every act but the recommendation sent with the answer held back; reasons in `known/enterprise.dp0.json`.

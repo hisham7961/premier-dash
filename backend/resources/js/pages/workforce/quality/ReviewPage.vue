@@ -60,7 +60,7 @@ const setAside = () => dialog.ask(read.asked({
   <WorkforcePage :title="review?.order.title ?? t('workforce.quality.pages.review')" :subtitle="review ? saidIn(review.kind, locale) : null">
     <RecordState :resource="asked" :title="word('notThere')" :body="word('notThereBody')">
       <div v-if="review" class="parts">
-        <Gripping form="step" stacked :rows="[224, 200]">
+        <Gripping form="step" stacked :rows="[224, 200]" :class="{ given: review.verdict }">
           <template #lead="{ grips }">
             <Tile rank="lead" :wide="12" :title="isolateFigures(word('result', { n: formatNumber(review.result.number, { locale }) }))" :grips="grips">
               <ResultOpens :result="result" :leading="leading" :lines="linesOf(result, figures.known)" :drawn="drawnOf(result, leading)" />
@@ -68,12 +68,16 @@ const setAside = () => dialog.ask(read.asked({
             </Tile>
           </template>
           <template #beside="{ grips }"><VerdictPart :review="review" :grips="grips" @given="asked.load()" /></template>
-          <Tile :title="word('about')"><ReviewSaid rest :review="review" /></Tile>
+          <Tile :title="word('about')">
+            <ReviewSaid rest :review="review" />
+            <FoldedPart v-if="review.before.length > 0" :label="isolateFigures(tn('workforce.quality.review.before', review.before.length))"><ReviewList :reviews="review.before" /></FoldedPart>
+          </Tile>
+          <!-- A verdict that was given is short, so what is not known has its place under what is told of the review. -->
+          <Tile v-if="untold.length > 0 && review.verdict" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
         </Gripping>
         <WorkforceRegion v-if="review.kind.code === 'third_look'" :title="t('workforce.quality.two.title')" :subtitle="t('workforce.quality.two.how')"><TwoResults :review="review" /></WorkforceRegion>
-        <Tile v-if="untold.length > 0" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
+        <Tile v-if="untold.length > 0 && !review.verdict" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
         <ResultRest :result="result" :figures="figures.known" :leading="leading" />
-        <FoldedPart v-if="review.before.length > 0" :label="isolateFigures(tn('workforce.quality.review.before', review.before.length))"><ReviewList :reviews="review.before" /></FoldedPart>
       </div>
     </RecordState>
     <LegalDialog :dialog="dialog" />
@@ -83,4 +87,6 @@ const setAside = () => dialog.ask(read.asked({
 <style scoped>
 .parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .parts > * { grid-column: auto; }
+/* A verdict that was given is as high as what it says, and what is told of the review takes the rest. */
+.parts > .given.is-gripping { grid-template-rows: auto 1fr; }
 </style>

@@ -13,6 +13,7 @@ import 'dart:math' show pow;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show News;
 
 /// The source of both surfaces, from the repository this package sits in.
 File get source {
@@ -70,6 +71,31 @@ void main() {
         );
       });
     });
+
+    test(
+      'what is well, what harms and what is chosen each have the colour of that name, $name',
+      () {
+        // The screens draw with these names, so two of them changed round would tell a failure as a success.
+        for (final (meaning, color, token) in [
+          ('text', by.text, 'text'),
+          ('muted', by.muted, 'text-2'),
+          ('subtle', by.subtle, 'text-3'),
+          ('positive', by.positive, 'good'),
+          ('negative', by.negative, 'critical'),
+          ('warning', by.warning, 'watch'),
+          ('info', by.info, 'text-2'),
+          ('brand', by.brand, 'bone'),
+          ('chartTooltipBackground', by.chartTooltipBackground, 'bone'),
+          ('chartTooltipText', by.chartTooltipText, 'on-bone'),
+          // The marks of the kit take theirs by the news they tell.
+          ('the mark of good news', News.good.of(of), 'good'),
+          ('the mark of a warning', News.watch.of(of), 'watch'),
+          ('the mark of a failure', News.critical.of(of), 'critical'),
+        ]) {
+          expect(color, drawn(of)[token], reason: '$name: $meaning is $token');
+        }
+      },
+    );
 
     test('every tone that is read clears 4.5:1 on each ground it stands on, $name', () {
       for (final (ground, behind) in [

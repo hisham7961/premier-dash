@@ -12,10 +12,12 @@ import '../../../../models/cross_border.dart' show percentText;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../parts/coded.dart';
 import '../parts/said.dart';
+import '../parts/words.dart' show beside;
 import '../strategy_links.dart';
 
 /// The way from the first sign to what was learned. Three others end it before that.
@@ -150,80 +152,132 @@ class ChanceDesk extends CodedWords {
         );
 }
 
-/// An opportunity in a list or under its stage: its place in the order with what is known, what stands in
-/// the way, and what comes next.
+/// An opportunity in a list: what it is, what comes next, and at the end its place in the order with how much is known.
+/// Why it has no place is said here only where the list does not say it for all of them.
 class ChanceRow extends StatelessWidget {
-  const ChanceRow(this.desk, this.one, {super.key, this.withStage = false});
+  const ChanceRow(this.desk, this.one, {super.key, this.hasStage = true, this.usual});
 
   final ChanceDesk desk;
   final Json one;
-  final bool withStage;
+  final bool hasStage;
+
+  /// What the list says once under its rows of those that have no place.
+  final String? usual;
 
   @override
   Widget build(BuildContext context) {
     String t(String key, [Map<String, Object?>? args]) => desk.t('pipeline.$key', args);
     final (owner, step, on) = (mapOrNull(one['owner']), one['next_step'], one['next_step_on']);
+    final score = mapOf(one['score']);
+    final points = pointsText(desk.strings, score['value']);
+    final whyNone = sentenceOf(desk.strings, score['why_none']);
+    // What was only just found is so in most rows, and that nobody has it goes without saying.
+    final isFound = wordOf(one['stage']) == journey.first;
+    final blockers = sentencesOf(desk.strings, one['blockers']);
+    String plain(String words) => words.replaceFirst(RegExp(r'\.$'), '');
 
-    return RowTile(
-      title: isolated(desk.title(one)),
-      chips: [if (withStage) desk.chip(one['stage'])],
-      lines: [
-        desk.formats.facts([
-          desk.label(one['type']),
-          desk.country(one['country']),
+    final ahead = [
+      if (one['deferred_until'] case final until?) plain(t('deferred', {'day': desk.day(until)})),
+      if (step != null)
+        plain(
+          t(on == null ? 'next' : 'nextOn', {'step': named(plain('$step')), 'day': desk.day(on)}),
+        ),
+      if (owner != null)
+        plain(t('of', {'name': named(owner['name'])}))
+      else if (!isFound)
+        plain(t('nobody')),
+    ];
+
+    return EntryRow(
+      name: isolated(desk.title(one)),
+      about: beside(desk.strings, [
+        for (final (at, words) in [
+          if (hasStage && !isFound) ?desk.label(one['stage']),
+          ?desk.label(one['type']),
+          // A name keeps its capital.
+          if (desk.country(one['country']) case final country?) isolated(country),
           if (one['reopened'] == true) t('reopened'),
-        ]),
-        desk.priority(mapOf(one['score'])),
-        for (final line in sentencesOf(desk.strings, one['blockers']))
-          t('inTheWay', {'what': line}),
-        // Of what was only just found, that nobody has it goes without saying.
-        if (owner != null)
-          t('of', {'name': named(owner['name'])})
-        else if (mapOf(one['stage'])['value'] != 'discover')
-          t('nobody'),
-        if (step != null)
-          t(on == null ? 'next' : 'nextOn', {'step': named(step), 'day': desk.day(on)}),
-        if (one['deferred_until'] case final until?) t('deferred', {'day': desk.day(until)}),
-      ],
+          // Of those that have no place, one that is not as most are says why, or how far it is known.
+          if (points == null && usual == null)
+            whyNone ?? desk.t('priority.none')
+          else if (points == null && whyNone != usual)
+            score['coverage'] == null
+                ? whyNone ?? desk.t('priority.none')
+                : t('known', {'share': shareText(score['coverage']) ?? desk.notKnown}),
+        ].indexed)
+          at == 0 ? words : amidLine(words),
+      ]),
+      figureText: points,
+      under: points == null
+          ? null
+          : t('known', {'share': shareText(score['coverage']) ?? desk.notKnown}),
+      beneath: blockers.isEmpty && ahead.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (ahead.isNotEmpty)
+                  ProseText(
+                    beside(desk.strings, [
+                      for (final (at, words) in ahead.indexed) at == 0 ? words : amidLine(words),
+                    ]),
+                    style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                  ),
+                for (final line in blockers)
+                  ProseText(
+                    t('inTheWay', {'what': line}),
+                    style: context.type.bodySmall?.copyWith(color: context.shades.critical),
+                  ),
+              ],
+            ),
+      goesOn: true,
       onTap: desk.tap(context, '/strategy/pipeline/${one['id']}'),
     );
   }
 }
 
-/// A paper in a list: whether what was asked is met, what it lacks, how much money it needs at once, and
-/// whether its newest version was read.
-class PaperRow extends StatelessWidget {
-  const PaperRow(this.desk, this.one, {super.key, this.ofOne = false});
+/// The opportunities that are here, and once under them why most of them have no place in the order.
+class ChanceRows extends StatelessWidget {
+  const ChanceRows(this.rows, {super.key, required this.desk, required this.hasStages});
 
+  final List<Json> rows;
   final ChanceDesk desk;
-  final Json one;
-
-  /// They are all about the opportunity in view, which is not named again.
-  final bool ofOne;
+  final bool hasStages;
 
   @override
   Widget build(BuildContext context) {
-    String t(String key, [Map<String, Object?>? args]) => desk.t('papers.$key', args);
-    final (verdict, gaps) = (mapOrNull(one['verdict']), mapOf(one['gaps']));
-    final lacking = rowsOf(gaps['rows']).length;
+    final whys = <String, int>{};
+    for (final one in rows) {
+      final score = mapOf(one['score']);
+      if (score['value'] != null) continue;
+      if (sentenceOf(desk.strings, score['why_none']) case final why?) {
+        whys[why] = (whys[why] ?? 0) + 1;
+      }
+    }
+    final usual = whys.entries
+        .where((one) => one.value > 1)
+        .fold<MapEntry<String, int>?>(
+          null,
+          (most, one) => most == null || one.value > most.value ? one : most,
+        );
 
-    return RowTile(
-      title: isolated('${one['name']}'),
-      chips: [
-        if (verdict != null) desk.chip(verdict),
-        if (one['review'] != null) desk.chip(one['review']),
-      ],
-      lines: [
-        if (!ofOne && one['opportunity'] != null) isolated(desk.title(one['opportunity'])),
-        if (lacking > 0) desk.many('papers.lacks', lacking),
-        if (gaps['withheld'] == true) desk.strings('strategy.parts.region.withheld'),
-        desk.says(t('columns.needed'), desk.sum(one['needed']) ?? t('notWorkedOut')),
-        if (((one['round'] as num?) ?? 1) > 1) t('round', {'n': desk.count(one['round'])}),
-        if (one['written_on'] case final String at)
-          t('writtenAs', {'n': desk.count(one['version']), 'when': desk.time(at)}),
-        if (one['out_of_date'] != null) sentenceOf(desk.strings, one['out_of_date']),
-      ],
-      onTap: desk.tap(context, '/strategy/papers/${one['id']}'),
+    return Tile(
+      padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.two),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final one in rows)
+            ChanceRow(desk, one, key: ValueKey(one['id']), hasStage: hasStages, usual: usual?.key),
+          if (usual != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.two),
+              child: ProseText(
+                desk.t('pipeline.usualScore', {'what': usual.key}),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

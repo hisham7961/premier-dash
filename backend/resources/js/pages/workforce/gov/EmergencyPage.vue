@@ -40,6 +40,8 @@ const standing = computed(() => now.value.standing.map((one) => (one.office_id =
 /** Whoever may put nothing to rest reads what rests alone. */
 const mayStop = computed(() => now.value.may.length > 0 || mayAll.value);
 const besideOf = computed(() => (mayStop.value ? 'beside' : 'default'));
+/** Whoever may lift none of them reads once, under all of them, that somebody else does. */
+const liftedByOthers = computed(() => standing.value.length > 1 && standing.value.every((one) => one.may.length === 0 && one.office_id !== null && !one.lifting_takes_a_reason));
 const isUnderWay = () => now.value?.standing.some(({ state }) => state === 'stopping') ?? false;
 useWhileUnderWay(isUnderWay, () => read.again());
 
@@ -88,7 +90,8 @@ function turn(one) {
           <template #[besideOf]="{ grips = {} } = {}">
             <Tile v-if="standing.length > 0" hue="amber" :title="word('standing')" :grips="grips">
               <p class="rests__n"><FigureText :metric="{ state: 'ok', value: String(standing.length) }" kind="count" /></p>
-              <ul class="rows"><HoldRow v-for="one in standing" :key="one.id" :hold="one" short @lift="lift(one)" /></ul>
+              <ul class="rows" :class="{ 'rows--beside': !mayStop }"><HoldRow v-for="one in standing" :key="one.id" :hold="one" short :lifter-said="liftedByOthers" @lift="lift(one)" /></ul>
+              <p v-if="liftedByOthers" class="rests__others">{{ t('workforce.gov.hold.liftedByOthers') }}</p>
             </Tile>
             <Tile v-else hue="teal" :title="word('standing')" :grips="grips"><p class="rests__none">{{ word('nothingRests') }}</p></Tile>
           </template>
@@ -106,6 +109,10 @@ function turn(one) {
 .parts { display: flex; flex-direction: column; gap: var(--space-4); }
 .parts > * { min-width: 0; }
 .rows { margin: 0; padding: 0; list-style: none; }
+/* Without the stair beside it the piece is as wide as the page, and what rests stands beside each other. */
+.rows--beside { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 var(--space-6); margin-block-start: var(--space-3); }
+.rows--beside > :deep(*) { border-block-start: 1px solid currentColor; }
+.rests__others { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .rests__n { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
 .rests__none { margin: auto 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); }
 </style>

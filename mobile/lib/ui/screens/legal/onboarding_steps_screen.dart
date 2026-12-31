@@ -464,15 +464,11 @@ class _Mark extends StatelessWidget {
               width: 30,
               height: 30,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: ground,
-                shape: BoxShape.circle,
-                border: ground != null
-                    ? null
-                    : Border.all(
-                        color: state == 'later' ? hues.amber.hue : shades.text3,
-                        width: 1.5,
-                      ),
+              decoration: bead(
+                context,
+                ground,
+                edge: state == 'later' ? hues.amber.hue : null,
+                width: 1.5,
               ),
               child: state == 'done' && !isOpen
                   ? Icon(Signs.check, size: 16, color: ink)

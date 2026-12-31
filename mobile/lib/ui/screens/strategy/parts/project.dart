@@ -115,17 +115,10 @@ class ProjectFigures extends StatelessWidget {
               ),
           ],
         ),
-        SectionCard(child: SaidLines(_notes(strings), isQuiet: true)),
+        SectionCard(child: SaidLines(notesOfProject(strings, figures), isQuiet: true)),
         if (levers.isNotEmpty)
           SectionCard(
-            child: Folded(
-              bare: true,
-              title: t('sensitivity'),
-              children: [
-                ProseText(t('sensitivityNote'), style: Theme.of(context).textTheme.bodySmall),
-                for (final lever in levers) _lever(context, strings, lever),
-              ],
-            ),
+            child: Folded(bare: true, title: t('sensitivity'), children: [ProjectLevers(figures)]),
           ),
       ],
     );
@@ -150,35 +143,57 @@ class ProjectFigures extends StatelessWidget {
       ].join('\n'),
     );
   }
+}
 
-  List<String> _notes(Strings strings) {
-    final formats = Formats(strings.locale.languageCode);
-    String t(String key, [Map<String, Object?>? args]) =>
-        strings('strategy.parts.project.$key', args);
-    final rate = mapOrNull(figures['discount_rate']);
-    final rates = rowsOf(figures['rates']);
+/// What the figures of a plan rest on, sentence by sentence.
+List<String> notesOfProject(Strings strings, Json figures) {
+  final formats = Formats(strings.locale.languageCode);
+  String t(String key, [Map<String, Object?>? args]) =>
+      strings('strategy.parts.project.$key', args);
+  final rate = mapOrNull(figures['discount_rate']);
+  final rates = rowsOf(figures['rates']);
 
-    return [
-      if (figures['months'] case final num months)
-        strings.plural('strategy.parts.project.runs', months.toInt(), {
-          'from': isolated(formats.bucket(figures['starts_on'] as String?, 'month')),
-        }),
-      if (mapOf(figures['rests_on']).isNotEmpty)
-        t('rests', {'of': restsText(strings, figures['rests_on'])}),
-      rate == null
-          ? t('noRate')
-          : t('rate', {
-              'percent': percentText(rate['percent']),
-              'source': rate['source'] == null ? t('noSource') : named(rate['source']),
-            }),
-      if (rates.isNotEmpty)
-        t('ratesOf', {
-          'day': isolated(formats.date('${rates.first['on'] ?? figures['starts_on']}')),
-        }),
-      for (final one in rowsOf(figures['counts_as_nought']))
-        ?inLanguage(strings, one['said'], one['said_ar']),
-      if (figures['cases_in_order'] == false) t('notInOrder'),
-    ];
+  return [
+    if (figures['months'] case final num months)
+      strings.plural('strategy.parts.project.runs', months.toInt(), {
+        'from': isolated(formats.bucket(figures['starts_on'] as String?, 'month')),
+      }),
+    if (mapOf(figures['rests_on']).isNotEmpty)
+      t('rests', {'of': restsText(strings, figures['rests_on'])}),
+    rate == null
+        ? t('noRate')
+        : t('rate', {
+            'percent': percentText(rate['percent']),
+            'source': rate['source'] == null ? t('noSource') : named(rate['source']),
+          }),
+    if (rates.isNotEmpty)
+      t('ratesOf', {'day': isolated(formats.date('${rates.first['on'] ?? figures['starts_on']}'))}),
+    for (final one in rowsOf(figures['counts_as_nought']))
+      ?inLanguage(strings, one['said'], one['said_ar']),
+    if (figures['cases_in_order'] == false) t('notInOrder'),
+  ];
+}
+
+/// What would change the outcome most: each thing alone, a step at a time, and where nothing is left.
+class ProjectLevers extends StatelessWidget {
+  const ProjectLevers(this.figures, {super.key});
+
+  final Json figures;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ProseText(
+          strings('strategy.parts.project.sensitivityNote'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        for (final lever in rowsOf(figures['sensitivity'])) _lever(context, strings, lever),
+      ],
+    );
   }
 
   Widget _lever(BuildContext context, Strings strings, Json lever) {

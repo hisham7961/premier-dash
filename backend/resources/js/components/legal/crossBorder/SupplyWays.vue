@@ -63,7 +63,9 @@ const saysFrom = ({ look }) => (look === 'unknown' ? null : t(`legal.crossBorder
 .ways__one { display: grid; grid-template-columns: minmax(8rem, 3fr) minmax(0, 4fr) minmax(8rem, 3fr); margin: 0; }
 .ways dt { color: inherit; opacity: 0.85; }
 .ways dd { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.ways__end, .ways__key i { --place: var(--sky-fill); --word: var(--sky-on); --rim: var(--sky); }
+.ways__end { --place: var(--sky-fill); --word: var(--sky-on); --rim: var(--sky); }
+/* Full or an outline is who says it. The hue is the place's own, so the key takes none. */
+.ways__key i { --place: var(--text-2); --rim: var(--text-2); }
 .ways__end { grid-row: 1; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); color: var(--word); background: var(--place); }
 .ways__end--0 { grid-column: 1; }
 .ways__end--1 { grid-column: 3; }

@@ -79,7 +79,7 @@ const isOut = ({ state }) => state !== 'approved' && state !== 'proposed';
 .shelf li:nth-child(3n + 2) button { inline-size: 94%; }
 .shelf li:nth-child(3n) button { inline-size: 97%; margin-inline-start: 2%; }
 .shelf small { font-size: var(--type-0); font-weight: 400; }
-.shelf button::after { content: ''; position: absolute; inset-block: 0; inset-inline-end: 8px; inline-size: 3px; background: currentcolor; opacity: 0.35; }
+.shelf button::after { content: ''; position: absolute; inset-block: 0; inset-inline: auto 8px; inline-size: 3px; background: currentcolor; opacity: 0.35; }
 .shelf .is-over::after { inline-size: 12px; opacity: 0.6; background: repeating-linear-gradient(135deg, currentcolor 0 2px, transparent 2px 5px); }
 .shelf .is-over { padding-inline-end: var(--space-6); }
 .shelf .is-out { color: var(--text); background: var(--up); }
