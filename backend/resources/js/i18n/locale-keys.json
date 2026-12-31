@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37443,
-    "web_count": 34235,
+    "count": 37444,
+    "web_count": 34236,
     "handset_count": 23347,
     "keys": [
         "abc.bandCount",
@@ -11468,6 +11468,7 @@
         "legal.closing.why.holding.one",
         "legal.closing.why.holding.other",
         "legal.closing.why.holdingOne",
+        "legal.closing.why.holds",
         "legal.closing.why.invalidated",
         "legal.closing.why.overtaken",
         "legal.closing.why.ready",

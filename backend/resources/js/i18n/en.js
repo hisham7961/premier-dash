@@ -2351,6 +2351,7 @@ export default {
                 review_invalidated: 'The review no longer stands',
             },
             why: {
+                holds: 'What is holding it',
                 holding: { one: '1 thing is holding it.', other: '{n} things are holding it.' },
                 ready: 'Nothing is holding it. The next step is a review.',
                 reviewed: '{name} reviewed it on {date}. What remains is the final approval.',

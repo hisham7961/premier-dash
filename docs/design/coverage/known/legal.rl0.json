@@ -154,7 +154,7 @@
     },
     {
       "page": "^legal\\.calendar$",
-      "what": "^(\\d+ records have no date yet|One record has no date yet|سجل واحد بلا موعد بعد|سجلان بلا موعد بعد|\\d+ سجل(ات|اً)? بلا موعد بعد)$",
+      "what": "^((\\d+|#) records have no date yet|One record has no date yet|سجل واحد بلا موعد بعد|سجلان بلا موعد بعد|(\\d+|#) سجل(ات|اً)? بلا موعد بعد)$",
       "why": "How many have no day is the figure of the piece \"No date yet\" beside the lead, with a ring for each; it was said twice in one window."
     },
     {
@@ -392,6 +392,21 @@
       "page": "^legal\\.cases$",
       "what": "^العناوين والأوصاف محجوبة، فقد تذكر أشخاصاً",
       "why": "It is said to this reader where there are cases whose names are withheld; with no case on record nothing is."
+    },
+    {
+      "page": "^legal\\.calendar$",
+      "what": "^لا مواعيد من # إلى #$|^2\\d{3}-\\d\\d-\\d\\d \"موعدان من إلى\"$",
+      "why": "The sentence with the count and both days stands over the months as before (3 days, read for another company on 31 December); the tour chose another company in the bar, with another number of days."
+    },
+    {
+      "page": "^legal\\.entity$",
+      "what": "^POST /ai/conversations/ask\\?",
+      "why": "The question put to the assistant carries the period, the tax and the currency that are chosen in the bar at that moment; the tour had pressed other choices before it asked."
+    },
+    {
+      "page": "^legal\\.taxWorkings$",
+      "what": "^هذه الشركة ليست على أودو، والقيد في دفاترها لا يذكر |^(4|2026) \"الربع\"$",
+      "why": "Why a figure is not known is said for the tax that is chosen, in the words of the server for that tax (seen for withholding on 31 December); the quarter is said once, in the choice at the head."
     }
   ],
   "renamed": [
