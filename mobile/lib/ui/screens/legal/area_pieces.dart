@@ -91,8 +91,12 @@ class LeadCount extends StatelessWidget {
 
 /// Words that lead on, their first letter on the edge the page is read from and not where the ground of a button begins.
 class LeadsOn extends StatelessWidget {
-  const LeadsOn(this.words, this.onPressed, {super.key});
+  const LeadsOn(this.words, this.onPressed, {super.key}) : _goes = true;
 
+  /// The same where more of it comes to stand in its place, and no other page.
+  const LeadsOn.more(this.words, this.onPressed, {super.key}) : _goes = false;
+
+  final bool _goes;
   final String words;
   final VoidCallback? onPressed;
 
@@ -104,7 +108,9 @@ class LeadsOn extends StatelessWidget {
         Directionality.of(context) == TextDirection.rtl ? Space.three : -Space.three,
         0,
       ),
-      child: WordLink.on(words, onPressed: onPressed),
+      child: _goes
+          ? WordLink.on(words, onPressed: onPressed)
+          : WordLink(words, onPressed: onPressed),
     ),
   );
 }

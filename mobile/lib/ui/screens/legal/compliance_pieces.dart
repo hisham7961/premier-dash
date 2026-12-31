@@ -170,7 +170,9 @@ Color? signalColor(BuildContext context, Signal signal) {
 }
 
 /// How much of a news a state of this center is.
-News newsOf(Object? state) => switch (signalOf(state)) {
+News newsOf(Object? state) => newsOfSignal(signalOf(state));
+
+News newsOfSignal(Signal signal) => switch (signal) {
   Signal.positive => News.good,
   Signal.danger => News.critical,
   Signal.warning => News.watch,
