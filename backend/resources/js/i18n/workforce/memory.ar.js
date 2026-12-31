@@ -102,7 +102,7 @@ export default {
 
     reads: {
         subtitle: 'كل مرة اطُّلع فيها على شيء من الذاكرة أو قيل لأحد، ولمن.', none: 'لم يُقرأ شيء بعد.', only: 'المعروض ما يخص عنصراً واحداً فقط.', purpose: 'الغرض', everyPurpose: 'كل الأغراض', employee: 'عن طريق', everyEmployee: 'الجميع',
-        at: 'الوقت', by: 'الشخص', about: 'السؤال', items: 'ما قيل', through: 'عن طريق {name}', noQuestion: 'بلا كلمات', purposes: { recall: 'استُخدم في عمل', search: 'بحث', opened: 'فتح', preview: 'معاينة' }, closed: { one: 'عنصر غير متاح لك', two: 'عنصران غير متاحين لك', few: '{n} عناصر غير متاحة لك', many: '{n} عنصراً غير متاح لك', other: '{n} عنصر غير متاح لك' }, records: { one: 'سجل واحد', two: 'سجلّان', few: '{n} سجلات', many: '{n} سجلاً', other: '{n} سجل' }, nothing: 'لا شيء',
+        at: 'الوقت', by: 'الشخص', about: 'السؤال', items: 'ما قيل', through: 'عن طريق {name}', again: { one: 'مرة منذ {at}', two: 'مرتين منذ {at}', few: '{n} مرات منذ {at}', many: '{n} مرة منذ {at}', other: '{n} مرة منذ {at}' }, noQuestion: 'بلا كلمات', purposes: { recall: 'استُخدم في عمل', search: 'بحث', opened: 'فتح', preview: 'معاينة' }, closed: { one: 'عنصر غير متاح لك', two: 'عنصران غير متاحين لك', few: '{n} عناصر غير متاحة لك', many: '{n} عنصراً غير متاح لك', other: '{n} عنصر غير متاح لك' }, records: { one: 'سجل واحد', two: 'سجلّان', few: '{n} سجلات', many: '{n} سجلاً', other: '{n} سجل' }, nothing: 'لا شيء',
     },
 
     terms: {
