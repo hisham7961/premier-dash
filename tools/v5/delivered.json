@@ -5077,7 +5077,7 @@
   "evidence": "mobile/lib/ui/screens/strategy/, mobile/lib/ui/screens/strategy/cso/officer_screen.dart, mobile/lib/ui/screens/strategy/cso/workspace_screen.dart, mobile/lib/ui/screens/assistant_screen.dart, mobile/lib/ui/screens/legal/answer_offer.dart, mobile/lib/l10n/strategy/words.dart, mobile/test/strategy_still_to_come.dart, mobile/test/strategy_officer_test.dart, docs/v5/NAVIGATION_AND_PARITY.md",
   "tests": [
    "in Arabic and in large text everything is said and nothing runs over",
-   "things compared are swiped or stepped through, one card each",
+   "things compared are swiped or stepped to by name, one card each",
    "a picture is a sentence and a list for whoever cannot see it",
    "every page reads from right to left, narrow, with large text and in the dark",
    "has the pages of the web, in its order, or says why one stays there",
