@@ -68,9 +68,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:SubscriptionsScreen` | screen | screens/subscriptions_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | r···j | `phone:TargetsScreen` | screen | screens/targets_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | rs··j | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | empty, refused |
-| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 297 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 297 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 297 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 298 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 298 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 298 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:list.view@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:stock.sortBy@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
@@ -704,7 +704,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:PortfolioScreen.told` | sheet | screens/strategy/group/portfolio_screen.dart, on 2 pages |  |
 | rs··j | `phonesheet:makeTitle` | sheet | screens/strategy/know/knowledge_screen.dart, on 2 pages |  |
 | rs··j | `phonesheet:statement_form.t` | sheet | screens/strategy/know/statement_form.dart, not reached: it is on no screen that is known |  |
-| rs··j | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 287 pages |  |
+| rs··j | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 288 pages |  |
 | rs··j | `phonesheet:watch_forms.ofList` | sheet | screens/strategy/look/watch_forms.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:choose` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
 | ····· | `phonesheet:Comparison.RowTile` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
@@ -880,7 +880,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:_Sheet` | gone | screens/workforce/office/office_plan.dart |  |
 | ····· | `phonesheet:CountsCard.SignMark` | gone | screens/workforce/office/office_pieces.dart |  |
 
-## Enterprise center (V7) (62 lines, 26 surfaces within them)
+## Enterprise center (V7) (62 lines, 38 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -921,9 +921,12 @@ Counts of everything are in `web.md`.
 | | `phonepart:DoorTile`* | part | in it | |
 | r···· | `phone:HangsOnScreen` | screen | screens/enterprise/keep/hangs_on_screen.dart | empty |
 | | `phonepart:HoursWithout`* | part | in it | |
-| ····· | `phone:enterprise/keep/PlanScreen` | screen | screens/enterprise/keep/plan_screen.dart, not reached: no address and no press led to it | empty, waiting |
-| ····· | `phone:enterprise/keep/PlansScreen` | screen | screens/enterprise/keep/plans_screen.dart | empty |
+| r···· | `phone:enterprise/keep/PlanScreen` | screen | screens/enterprise/keep/plan_screen.dart, not reached: no address and no press led to it | empty, waiting |
+| | `phonepart:FirstHours`*, `phonepart:WhatIsDone`*, `phonepart:WhoIsCalled`*, `phonepart:WhatItChanges`*, `phonepart:Trials`*, `phonepart:VersionsBefore`* | part | in it | |
+| r···· | `phone:enterprise/keep/PlansScreen` | screen | screens/enterprise/keep/plans_screen.dart | empty |
+| | `phonepart:BackInTime`*, `phonepart:BackInTimeKey`*, `phonepart:HowSoon`*, `phonepart:WantedPlan`* | part | in it | |
 | ····· | `phone:ProcedureScreen` | screen | screens/enterprise/keep/procedure_screen.dart, not reached: no address and no press led to it | empty, waiting |
+| | `phonepart:StepsOf`*, `phonepart:OtherVersions`* | part | in it | |
 | ····· | `phone:WriteProcedureScreen` | screen | screens/enterprise/keep/write_procedure_screen.dart |  |
 | ····· | `phone:MatchScreen` | screen | screens/enterprise/links/match_screen.dart | empty |
 | ····· | `phone:MatchesScreen` | screen | screens/enterprise/links/matches_screen.dart | empty |
