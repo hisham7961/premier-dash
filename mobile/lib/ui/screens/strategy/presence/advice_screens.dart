@@ -5,24 +5,28 @@ library;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../widgets/figure_text.dart' show isolateFiguresInProse;
 import '../../../../core/formats.dart';
 import '../../../../l10n/countries.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../parts/asking.dart';
 import '../parts/former.dart';
+import '../know/brands_drawn.dart' show leading;
 import '../parts/law_link.dart';
+import '../parts/lights.dart';
 import '../parts/listing.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../strategy_page.dart';
-import 'finding_pieces.dart';
+import 'advice_drawn.dart';
 import 'presence_words.dart';
 
 class AdviceScreen extends StatefulWidget {
@@ -45,10 +49,10 @@ class _AdviceScreenState extends State<AdviceScreen> {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.presenceAdvice',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
-      final strings = Strings.of(context);
       final reader = PresenceReader(auth: widget.auth, filters: widget.filters, subject: subject);
       final start = _link.of(subject);
       final place = _isOfAll ? null : int.tryParse(start['place'] ?? '');
@@ -56,15 +60,9 @@ class _AdviceScreenState extends State<AdviceScreen> {
           presenceSays(context, 'advice.$key', args);
 
       return [
-        ListNote(t('subtitle')),
-        if (place != null)
-          NoteBox(
-            lines: [t('ofOneSite')],
-            action: LinkLine(t('ofAll'), () => setState(() => _isOfAll = true)),
-          ),
         CenterList(
           key: ValueKey(place),
-          title: t('title'),
+          title: '',
           start: {'state': 'live', ...start},
           opening: Opening('state', value: 'live', all: 'all', said: t('live')),
           ask: (filters, page) => reader.repository.advice({
@@ -98,22 +96,91 @@ class _AdviceScreenState extends State<AdviceScreen> {
               place == null && filters.length == 1 && filters['state'] == 'live'
               ? t('none')
               : presenceSays(context, 'findings.noneSo'),
-          row: (one) => RowTile(
-            title: sentenceOf(strings, one['said']) ?? '',
-            chips: [codedChip(context, one['state'], signalOfState)],
-            lines: [
-              '${t('priority', {'n': countOf(context, one['priority'])})}. '
-                  '${t('effort', {'effort': codedOf(strings, one['effort'])})}',
-              sentenceOf(strings, one['supposed_effect']),
-              if (one['asks_the_law'] == true) presenceSays(context, 'asksLaw'),
-              ?namesOf(context, calledOf(strings, one['offers'], one['called'])),
-            ],
-            onTap: reader.tap(context, '/strategy/presence-advice?advice=${one['id']}'),
-          ),
+          notes: (_) => [t('subtitle')],
+          act: place == null
+              ? null
+              : Wrap(
+                  spacing: Space.three,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(t('ofOneSite'), style: context.type.bodySmall),
+                    WordLink(t('ofAll'), onPressed: () => setState(() => _isOfAll = true)),
+                  ],
+                ),
+          row: (one) => _row(context, reader, one),
+          leads: (context, rows, about) => _pieces(context, reader, rows, about.line()),
         ),
       ];
     },
   );
+
+  static VoidCallback? _open(BuildContext context, PresenceReader reader, Json one) =>
+      reader.tap(context, '/strategy/presence-advice?advice=${one['id']}');
+
+  /// The field of all that are here, the first nobody has taken up gripping into it, then what is under way and the rest by
+  /// how much it weighs.
+  Widget _pieces(BuildContext context, PresenceReader reader, List<Json> rows, Widget line) {
+    if (rows.isEmpty) return line;
+    List<Json> of(String state) => [
+      for (final one in rows)
+        if (stateOfAdvice(one) == state) one,
+    ];
+    final proposed = of('proposed');
+    final first = proposed.firstOrNull;
+    final taken = of('taken');
+    final rest = [
+      for (final one in rows)
+        if (one != first && !taken.contains(one)) one,
+    ];
+    final priorities = {for (final one in rest) (shareOf(one['priority']) ?? 0).toInt()}.toList()
+      ..sort();
+    Widget panel(String title, List<Json> some) =>
+        RowPanel(title: title, children: [for (final one in some) _row(context, reader, one)]);
+
+    return Sides.led([
+      leading(
+        context,
+        (grip) => AdviceField(rows, grip: grip, open: (one) => _open(context, reader, one)),
+        first == null
+            ? null
+            : (grip) => BeginWith(
+                first,
+                grip: grip,
+                isAsked: reader.mayPrepare,
+                open: _open(context, reader, first),
+              ),
+      ),
+      PartsBelow(spacing: Space.two, [
+        line,
+        if (taken.isNotEmpty) panel(presenceSays(context, 'advice.taken'), taken),
+        for (final priority in priorities)
+          panel(presenceSays(context, 'advice.priority', {'n': countOf(context, priority)}), [
+            for (final one in rest)
+              if (shareOf(one['priority']) == priority) one,
+          ]),
+      ]),
+    ]);
+  }
+
+  /// What to do and what it takes. Whether somebody has taken it up is in the ball before it, and any other state in a word.
+  Widget _row(BuildContext context, PresenceReader reader, Json one) {
+    final strings = Strings.of(context);
+    final open = _open(context, reader, one);
+    final isOver = !const {'proposed', 'taken'}.contains(stateOfAdvice(one));
+
+    return EntryRow(
+      lead: AdviceMark(one),
+      name: _said(strings, one),
+      about: beside(strings, [
+        if (isOver) codedOf(strings, one['state']),
+        codedOf(strings, one['effort']),
+        if (one['asks_the_law'] == true) presenceSays(context, 'asksLaw'),
+        namesOf(context, calledOf(strings, one['offers'], one['called'])),
+      ]),
+      goesOn: open != null,
+      onTap: open,
+    );
+  }
 }
 
 /// One piece of advice: why, what is supposed to come of it, how somebody would see whether it did, its steps,
@@ -128,6 +195,7 @@ class OneAdviceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.presenceAdvice',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -139,9 +207,16 @@ class OneAdviceScreen extends StatelessWidget {
           builder: (context, answer) {
             final one = mapOf(answer['data']);
 
-            return PartsBelow([
-              _head(context, reader, one),
-              _steps(context, reader, one, mapOf(answer['meta'])['called']),
+            return Sides.led([
+              leading(
+                context,
+                (grip) => _head(context, reader, one, grip),
+                (grip) => _steps(context, reader, one, grip),
+              ),
+              _aim(context, reader, one, mapOf(answer['meta'])['called']),
+              _work(context, reader, one),
+              _draft(context, reader, mapOrNull(one['draft'])),
+              ..._behind(context, reader, one),
               if (one['asks_the_law'] == true || one['law_link'] != null)
                 LawQuestion(
                   link: one['law_link'] as String?,
@@ -150,9 +225,6 @@ class OneAdviceScreen extends StatelessWidget {
                       ? (link) => reader.repository.keepLaw('advice', id, link)
                       : null,
                 ),
-              _draft(context, reader, mapOrNull(one['draft'])),
-              ..._behind(context, reader, one),
-              _work(context, reader, one),
             ]);
           },
         ),
@@ -160,10 +232,63 @@ class OneAdviceScreen extends StatelessWidget {
     },
   );
 
-  Widget _head(BuildContext context, PresenceReader reader, Json one) {
+  static const _way = ['proposed', 'taken', 'done'];
+
+  /// What to do, how far it has come, and why.
+  Widget _head(BuildContext context, PresenceReader reader, Json one, Cuts? grip) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) =>
         presenceSays(context, 'advice.$key', args);
+    final at = _way.indexOf(stateOfAdvice(one));
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.three, [
+          Text(
+            beside(strings, [
+              t('priority', {'n': countOf(context, one['priority'])}),
+              codedOf(strings, one['effort']),
+            ]),
+            style: context.type.titleSmall,
+          ),
+          Semantics(
+            header: true,
+            child: LargeSentence(
+              sentenceOf(strings, one['said']) ?? strings('strategy.parts.notKnown'),
+              style: context.type.headlineSmall,
+            ),
+          ),
+          if (at < 0)
+            codedChip(context, one['state'], signalOfState)
+          else
+            AdviceWay(
+              [
+                for (final (index, step) in _way.indexed)
+                  index == at ? codedOf(strings, one['state']) ?? t(step) : t(step),
+              ],
+              at: at,
+              area: one['area'],
+            ),
+          DecidedNote(one),
+          if (one['because'] case final String why) QuoteText(why),
+          FormerAnswers(one['answered_before']),
+          AboveGrip(
+            grip,
+            child: PartsBelow(spacing: Space.two, [
+              SaidLines(one['why'], title: t('why')),
+              if (mapOrNull(one['confidence']) case final sure?) ConfidenceNote(sure),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _answer(BuildContext context, PresenceReader reader, Json one) {
+    final strings = Strings.of(context);
+    String t(String key) => presenceSays(context, 'advice.$key');
     PageAct take(String label) => _move(context, reader, 'taken', label, 'isTaken');
     final drop = actAsking(
       t('drop'),
@@ -179,34 +304,12 @@ class OneAdviceScreen extends StatelessWidget {
       },
     );
 
-    return SectionCard(
-      child: PartsBelow(spacing: 8, [
-        Semantics(
-          header: true,
-          child: ProseText(
-            sentenceOf(strings, one['said']) ?? strings('strategy.parts.notKnown'),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-        Wrap(children: [codedChip(context, one['state'], signalOfState)]),
-        ProseText(t('priority', {'n': countOf(context, one['priority'])})),
-        DecidedNote(one),
-        if (one['because'] case final String why) QuoteText(why),
-        FormerAnswers(one['answered_before']),
-        SaidLines(one['why'], title: t('why')),
-        if (mapOrNull(one['confidence']) case final sure?) ConfidenceNote(sure),
-        if (reader.mayPrepare)
-          switch (mapOf(one['state'])['value']) {
-            'proposed' => ActBar(first: take('take'), others: [drop]),
-            'taken' => ActBar(
-              first: _move(context, reader, 'done', 'doneAct', 'isDone'),
-              others: [drop],
-            ),
-            'done' || 'dropped' => ActBar(firm: false, first: take('takeAgain')),
-            _ => const SizedBox.shrink(),
-          },
-      ]),
-    );
+    return switch (stateOfAdvice(one)) {
+      'proposed' => ActBar(first: take('take'), others: [drop]),
+      'taken' => ActBar(first: _move(context, reader, 'done', 'doneAct', 'isDone'), others: [drop]),
+      'done' || 'dropped' => ActBar(firm: false, first: take('takeAgain')),
+      _ => const SizedBox.shrink(),
+    };
   }
 
   PageAct _move(BuildContext context, PresenceReader reader, String to, String label, String done) {
@@ -219,7 +322,42 @@ class OneAdviceScreen extends StatelessWidget {
     });
   }
 
-  Widget _steps(BuildContext context, PresenceReader reader, Json one, Object? called) {
+  /// The steps one after the other, with the answer under them. On the signal while it is open and this reader may move it.
+  Widget _steps(BuildContext context, PresenceReader reader, Json one, Cuts? grip) {
+    final strings = Strings.of(context);
+    final isLive = const {'proposed', 'taken'}.contains(stateOfAdvice(one));
+
+    return Tile(
+      rank: isLive && reader.mayPrepare ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.three, [
+          BesideGrip(
+            grip,
+            child: Text(presenceSays(context, 'advice.steps'), style: context.type.titleSmall),
+          ),
+          for (final (at, step) in sentencesOf(strings, one['steps']).indexed)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.three,
+              children: [
+                Text(countOf(context, at + 1), style: context.type.headlineSmall),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: Space.one),
+                    child: ProseText(step, style: context.type.titleMedium),
+                  ),
+                ),
+              ],
+            ),
+          if (reader.mayPrepare) _answer(context, reader, one),
+        ]),
+      ),
+    );
+  }
+
+  /// What is supposed to come of it, how somebody would see whether it did, and what it is about.
+  Widget _aim(BuildContext context, PresenceReader reader, Json one, Object? called) {
     final strings = Strings.of(context);
     String t(String key) => presenceSays(context, 'advice.$key');
     final place = mapOrNull(one['place']);
@@ -232,21 +370,24 @@ class OneAdviceScreen extends StatelessWidget {
                 ? '/strategy/presence/${place['id']}'
                 : '/strategy/channels?channel=${place['id']}',
           );
+    final effect = sentenceOf(strings, one['supposed_effect']);
 
-    return SectionCard(
-      title: t('steps'),
-      child: PartsBelow(spacing: 8, [
-        for (final (at, step) in sentencesOf(strings, one['steps']).indexed)
-          ProseText('${isolated('${at + 1}.')} $step'),
-        Facts([(t('effect'), sentenceOf(strings, one['supposed_effect']))]),
-        ProseText(t('effectNote'), style: Theme.of(context).textTheme.bodySmall),
-        Facts([
-          (t('effortIs'), codedOf(strings, one['effort'])),
-          (t('measure'), sentenceOf(strings, one['how_to_measure'])),
-          (t('products'), namesOf(context, calledOf(strings, one['offers'], called))),
-          if (open == null && place != null) (t('for'), host),
+    return Tile(
+      title: t('effect'),
+      about: t('effectNote'),
+      child: PartsBelow(spacing: Space.three, [
+        if (effect != null) ProseText(effect, style: context.type.titleMedium),
+        Pairs([
+          if (sentenceOf(strings, one['how_to_measure']) case final how?) (t('measure'), how),
+          if (namesOf(context, calledOf(strings, one['offers'], called)) case final names?)
+            (t('products'), names),
+          if (place != null && open == null) (t('for'), host),
         ]),
-        if (open != null) LinkLine('${t('for')}: $host', open),
+        if (open != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: WordLink.on('${t('for')}: $host', onPressed: open),
+          ),
       ]),
     );
   }
@@ -308,9 +449,9 @@ class OneAdviceScreen extends StatelessWidget {
         ),
     ];
 
-    return SectionCard(
+    return Tile(
       title: t('draft'),
-      subtitle: t('draftSubtitle'),
+      about: t('draftSubtitle'),
       child: PartsBelow(spacing: 8, [
         if (draft == null)
           ProseText(t('noDraft'))
@@ -334,13 +475,27 @@ class OneAdviceScreen extends StatelessWidget {
         : reader.tap(context, '/strategy/reputation?mention=${one['mention_id']}');
 
     return [
-      if (findings.isNotEmpty)
-        RowsCard(
+      if (findings.isNotEmpty || mention != null)
+        RowPanel(
           title: t('findings'),
-          most: 5,
-          rows: [for (final row in findings) findingTile(context, reader, row)],
+          children: [
+            for (final row in findings)
+              if (reader.tap(context, row['link'] as String?) case final open)
+                EntryRow(
+                  lead: PointLight(hueOfGravity(row['severity'], context.hues)),
+                  name: _said(Strings.of(context), row),
+                  about: beside(Strings.of(context), [
+                    presenceSays(context, 'severities.${row['severity']}'),
+                    codedOf(Strings.of(context), row['nature']),
+                    if (mapOf(row['state'])['value'] != 'open')
+                      codedOf(Strings.of(context), row['state']),
+                  ]),
+                  goesOn: open != null,
+                  onTap: open,
+                ),
+            if (mention != null) EntryRow(name: t('toMention'), goesOn: true, onTap: mention),
+          ],
         ),
-      if (mention != null) LinkLine(t('toMention'), mention),
     ];
   }
 
@@ -349,34 +504,34 @@ class OneAdviceScreen extends StatelessWidget {
         presenceSays(context, 'advice.$key', args);
     final isLive = const {'proposed', 'taken'}.contains(mapOf(one['state'])['value']);
 
-    return RowsCard(
+    final tasks = rowsOf(one['tasks']);
+
+    return RowPanel(
       title: t('work'),
-      empty: t('noWork'),
-      rows: [
-        for (final task in rowsOf(one['tasks']))
-          RowTile(
-            title: isolated('${task['title']}'),
-            lines: [
-              task['assigned_to'] == null
-                  ? t('unheld')
-                  : t('holds', {'name': isolated('${task['assigned_to']}')}),
-              if (dayOf(context, task['target_on']) case final day?) t('due', {'day': day}),
-            ],
-            onTap: reader.tap(context, '/legal/inbox?task=${task['id']}'),
-          ),
-      ],
-      foot: [
-        if (reader.mayPrepare && isLive)
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: ActBar(
+      foot: reader.mayPrepare && isLive
+          ? ActBar(
               firm: false,
               first: PageAct.asking(t('give'), (page) async {
                 final people = await reader.repository.people(id);
                 if (page.mounted) await _give(page, reader, people).form!(page);
               }),
+            )
+          : null,
+      children: [
+        if (tasks.isEmpty) ProseText(t('noWork')),
+        for (final task in tasks)
+          if (reader.tap(context, '/legal/inbox?task=${task['id']}') case final open)
+            EntryRow(
+              name: isolated('${task['title']}'),
+              about: beside(Strings.of(context), [
+                task['assigned_to'] == null
+                    ? t('unheld')
+                    : t('holds', {'name': isolated('${task['assigned_to']}')}),
+                if (dayInRow(context, task['target_on']) case final day?) t('due', {'day': day}),
+              ]),
+              goesOn: open != null,
+              onTap: open,
             ),
-          ),
       ],
     );
   }
@@ -404,4 +559,11 @@ class OneAdviceScreen extends StatelessWidget {
       },
     );
   }
+}
+
+/// A sentence as the name of a row: its figures keep their order in an Arabic one.
+String _said(Strings strings, Json one) {
+  final said = sentenceOf(strings, one['said']) ?? '';
+
+  return strings.isArabic ? isolateFiguresInProse(said) : said;
 }
