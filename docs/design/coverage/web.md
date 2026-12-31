@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 247 | 130 | 0 |
 | Phone pickers | 0 | 8 | 5 | 0 |
-| Parts | 1693 | 967 | 1824 | 5 |
+| Parts | 1698 | 967 | 1829 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3465 | 1793 | 3632 | 41 |
+| All | 3470 | 1793 | 3637 | 41 |
 
 7 that the release before had and this one has not.
 
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 72 | 114 | 169 | 268 |
 | Enterprise center (V7) (`enterprise`) | 221 | 72 | 166 | 247 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 459 | 3 | 990 | 1453 |
+| Between the centers (`shared`) | 459 | 3 | 995 | 1458 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -291,9 +291,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···j | `web:assistant` | T11 Conversation | `/assistant` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| ····j | `web:assistant` | T11 Conversation | `/assistant` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:assistant.fileRemove`, `dialog:assistant.delete`* | question | in it | |
-| | `form:AssistantPage@AssistantPage` | form | in it | |
+| | `form:AssistantPage` | form | in it | |
 | | `part:assistant/EarlierTalks`, `part:assistant/FilesAsked`*, `part:assistant/ThinkingStream`* | part | in it | |
 | r···j | `web:notifications` | T4 Work queue | `/notifications` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:NotificationsPage.only` | tabs | in it | |
@@ -967,7 +967,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.look` | T3 Register | `/workforce/my-look` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.costs` | T2 Analysis | `/workforce/costs` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.approvals` | T4 Work queue | `/workforce/approvals` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:workforce.governance` | T3 Register | `/workforce/governance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.governance` | T3 Register | `/workforce/governance` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | r···j | `web:workforce.emergency` | T4 Work queue | `/workforce/emergency` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.trail` | T12 Calendar and timeline | `/workforce/trail` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.quality` | T2 Analysis | `/workforce/quality` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1307,7 +1307,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·kj | `tabs:VersionsPage.floor` | tabs | pages/workforce/arrange/VersionsPage.vue, on 3 pages |  |
 | rs·kj | `tabs:ProjectsPage.isOver` | tabs | pages/workforce/chief/ProjectsPage.vue, on 3 pages |  |
 | ·s·k· | `tabs:MemoryPage.part` | tabs | pages/workforce/memory/MemoryPage.vue, on 3 pages |  |
-| ·s·k· | `tabs:PublicKnowledgePage.state` | tabs | pages/workforce/memory/PublicKnowledgePage.vue, on 3 pages |  |
+| rs·k· | `tabs:PublicKnowledgePage.state` | tabs | pages/workforce/memory/PublicKnowledgePage.vue, on 3 pages |  |
 | rs·k· | `tabs:HealthPage.whose` | tabs | pages/workforce/ops/HealthPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·k· | `tabs:SchedulesPage.tab` | tabs | pages/workforce/ops/SchedulesPage.vue, on 3 pages |  |
 | rs·kj | `tabs:TowerPage.view` | tabs | pages/workforce/ops/TowerPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
@@ -1456,14 +1456,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:strategy.group.write.tieTitle` | dialog | composables/useGroupForms.js, on 5 pages, not reached: no press led to it |  |
 | rs··j | `dialog:strategy.group.write.untieTitle` | dialog | composables/useGroupForms.js, on 5 pages, not reached: no press led to it |  |
 | rs··j | `dialog:strategy.guard.ways.chooseTitle` | dialog | composables/useIncidentActs.js, on 2 pages |  |
-| ·s·k· | `dialog:workforce.memory.act.addTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
-| ·s·k· | `dialog:workforce.memory.act.approveTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
-| ·s·k· | `dialog:workforce.memory.act.refuseTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
-| ·s·k· | `dialog:workforce.memory.act.correctTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
-| ·s·k· | `dialog:workforce.memory.act.endTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
-| ·s·k· | `dialog:workforce.memory.act.forgetTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
-| ·s·k· | `dialog:workforce.memory.act.holdTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
-| ·s·k· | `dialog:workforce.memory.act.releaseTitle` | question | composables/useKnowledgeActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| rs·k· | `dialog:workforce.memory.act.addTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
+| rs·k· | `dialog:workforce.memory.act.approveTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
+| rs·k· | `dialog:workforce.memory.act.refuseTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
+| rs·k· | `dialog:workforce.memory.act.correctTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
+| rs·k· | `dialog:workforce.memory.act.endTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
+| rs·k· | `dialog:workforce.memory.act.forgetTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
+| rs·k· | `dialog:workforce.memory.act.holdTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
+| rs·k· | `dialog:workforce.memory.act.releaseTitle` | question | composables/useKnowledgeActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `dialog:workforce.academy.lessons.act.changeTitle` | dialog | composables/useLessonActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `dialog:workforce.academy.lessons.act.reviewTitle` | dialog | composables/useLessonActs.js, on 4 pages |  |
 | rs·kj | `dialog:workforce.academy.lessons.act.proposeTitle` | dialog | composables/useLessonActs.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
@@ -1579,10 +1579,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·kj | `dialog:ApprovalPage.act` | dialog | pages/workforce/gov/ApprovalPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···kj | `dialog:workforce.gov.emergency.liftTitle` | dialog | pages/workforce/gov/EmergencyPage.vue, on 3 pages |  |
 | ···k· | `dialog:workforce.gov.emergency.turnOnTitle` | dialog | pages/workforce/gov/EmergencyPage.vue, on 3 pages |  |
-| ·s·k· | `dialog:workforce.memory.preferences.changeTitle` | dialog | pages/workforce/memory/PreferencesPage.vue, on 3 pages |  |
-| ·s·k· | `dialog:workforce.memory.preferences.removeTitle` | question | pages/workforce/memory/PreferencesPage.vue, on 3 pages |  |
-| ·s·k· | `dialog:workforce.memory.common.formTitle` | dialog | pages/workforce/memory/PublicKnowledgePage.vue, on 3 pages |  |
-| ·s·k· | `dialog:PublicKnowledgePage.act` | question | pages/workforce/memory/PublicKnowledgePage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| rs·k· | `dialog:workforce.memory.preferences.changeTitle` | dialog | pages/workforce/memory/PreferencesPage.vue, on 3 pages |  |
+| rs·k· | `dialog:workforce.memory.preferences.removeTitle` | question | pages/workforce/memory/PreferencesPage.vue, on 3 pages |  |
+| rs·k· | `dialog:workforce.memory.common.formTitle` | dialog | pages/workforce/memory/PublicKnowledgePage.vue, on 3 pages |  |
+| rs·k· | `dialog:PublicKnowledgePage.act` | question | pages/workforce/memory/PublicKnowledgePage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:workforce.quality.review.asideTitle` | dialog | pages/workforce/quality/ReviewPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·k· | `dialog:workforce.quality.rules.changeTitle` | dialog | pages/workforce/quality/RulesPage.vue, on 3 pages |  |
 | rs·k· | `dialog:SettingsPage.turnCenter` | dialog | pages/workforce/shell/SettingsPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
@@ -1609,7 +1609,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 20 pages |  |
 | rs··j | `filter:RowsAndReading` | filter | components/enterprise/blocks/RowsAndReading.vue, on 12 pages |  |
 | rs··j | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
-| rs··j | `panel:Sheet` | panel | components/layout/Sheet.vue, on 234 pages |  |
+| rs··j | `panel:Sheet` | panel | components/layout/Sheet.vue, on 232 pages |  |
 | rs··j | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
 | rs··j | `panel:ActForm` | panel | components/legal/ActForm.vue, on 253 pages |  |
 | rs··j | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
@@ -1622,7 +1622,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:ViewPicker` | filter | components/legal/ViewPicker.vue, on 137 pages |  |
 | ···k· | `filter:DocumentChoice` | filter | components/legal/documents/DocumentChoice.vue, on 5 pages |  |
 | rs·k· | `filter:FilePicker` | filter | components/legal/documents/FilePicker.vue, on 7 pages |  |
-| rs··j | `steps:Stations` | steps | components/marks/Stations.vue, on 21 pages |  |
+| rs··j | `steps:Stations` | steps | components/marks/Stations.vue, on 22 pages |  |
 | rs··j | `form:SavedViews` | form | components/strategy/SavedViews.vue |  |
 | rs··j | `steps:StageBar` | steps | components/strategy/StageBar.vue, on 5 pages |  |
 | rs·kj | `filter:DecisionList` | filter | components/strategy/board/DecisionList.vue, on 2 pages |  |
@@ -1686,6 +1686,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:RoleChoice` | filter | components/workforce/studio/RoleChoice.vue, on 3 pages |  |
 | rs··j | `filter:SkillsEditor` | filter | components/workforce/studio/SkillsEditor.vue, on 5 pages |  |
 | rs··j | `form:StepForm@StepForm~2` | form | components/workforce/studio/StepForm.vue, on 5 pages |  |
+| ···k· | `form:WhatItMaySee` | form | components/workforce/talk/WhatItMaySee.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `form:WritePoint` | form | components/workforce/talk/WritePoint.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `form:AnswerForm` | form | components/workforce/work/AnswerForm.vue, on 3 pages |  |
 | rs·kj | `steps:RunSteps` | steps | components/workforce/work/RunSteps.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
@@ -1717,7 +1718,6 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `panel:PreviewPage` | panel | pages/workforce/studio/PreviewPage.vue, on 3 pages |  |
 | rs··j | `panel:TemplatePage` | panel | pages/workforce/studio/TemplatePage.vue, on 3 pages |  |
 | rs··j | `panel:VersionPage` | panel | pages/workforce/studio/VersionPage.vue, on 3 pages |  |
-| ···k· | `form:AssistantPage@AssistantPage~2` | form | pages/workforce/talk/AssistantPage.vue, on 3 pages |  |
 | rs·kj | `filter:ResultsPage` | filter | pages/workforce/work/ResultsPage.vue, on 3 pages |  |
 | rs··j | `paper:csv` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |
 | rs··j | `paper:xlsx` | paper | backend/app/Domain/Reporting/ReportWriter.php | Arabic, English, many rows, nothing in it |

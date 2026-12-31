@@ -118,3 +118,13 @@ The run of this part is 52867873769.
 **Left.** No reason is written yet for what moved in `quality`, `models`, `performance.advice`, `memory`, `memoryItem`, `preferences`, `publicKnowledge` and `governance`; the answers of 52862220943, 52856827936 and 52850622980 are there (`told.sh`), read by nobody. Words of the register are still missing for the parts, tabs, filters and forms of `memory` (`mine.mjs dw2` names them), for the shell of the centre (`OfficeBar`, `OfficeSheet`, `KeptViews`, `ClosedOffice`, `HeldNote`, `WorkforceNav`, `WorkforceCenter`) and for `assistant`, which nobody has thought anew.
 
 The run of the seventh part is 52872238339 (`governance`).
+
+## 31 December, eighth part: `assistant`; `emergency`, `trail`, `settings` stood already
+
+**Stands now.** `assistant`: its face on black and the talk beside it (`talk/AssistantTalk`; `TalkWith bare` is the talk without a ground of its own), what waits on lime (`talk/WaitsForMe`), what holds always under it, and across the page the permissions on threads to the skills that need them (`talk/WhatItMaySee`). Not at work yet: the five stations of its approval stand in the place of the talk. Without one: `StateBlock`. `emergency`, `trail` and `settings` were looked at in both languages, both grounds and at 390 and left as dw0 and dp0 built them.
+
+**Where things went.** The banner that no language model is ready is the foot of the lead. Save and Undo come once something was changed, with what it does, at the foot of the window. "It needs this for" is the thread where there is room, and words at 390 and for whoever hears the page. Department and title are the head of the lead.
+
+**How to look.** `pd_dw2` has two assistants asked for by hand: the owner's (`d70`, set to work in the database) and that of `workforce_counsel` (a draft); `workforce_manager` has none. The world of the proof has none at all, so it sees the empty state alone. Many waits, nothing waits, nothing to allow, paused, in review, three pieces of open work and a failed answer were seen with invented answers put in by the browser.
+
+**Left.** The proofs named under "Left" of the seventh part are still read by nobody, and the words for the parts of `memory` and the shell of the centre are still missing. `settings` says "On" under every office although all of them are.
