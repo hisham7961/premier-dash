@@ -4188,7 +4188,8 @@ const Map<String, String> _en = {
   'legal.portal.tabs.papers': 'Documents',
   'legal.portal.tabs.reports': 'Reports',
   'legal.portal.reports.take': 'Take these lines with you',
-  'legal.portal.reports.takeNote': 'The file holds every line of the report, narrowed as it is here.',
+  'legal.portal.reports.takeNote':
+      'The file holds every line of the report, narrowed as it is here.',
   'legal.portal.reports.behind': 'The day has passed',
   'legal.portal.reports.ahead': 'Still ahead',
   'legal.portal.reports.further': 'Further down',
