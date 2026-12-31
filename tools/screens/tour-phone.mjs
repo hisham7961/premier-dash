@@ -88,7 +88,7 @@ const STILL_TO_COME = new Set(/workforceStillToCome = <String>\{([^}]*)\}/.exec(
 
 /* ── The phone's own words, and its pages ──────────────────────────────────────────────── */
 
-/** The two dictionaries of the app, read from its source: names and sentences between quotes, one after the other. */
+/** The dictionaries in a file of the app's source, by language: names and sentences between quotes, one after the other. */
 function dictionariesOf(source) {
     const read = (from) => {
         const words = {};
@@ -106,7 +106,10 @@ function dictionariesOf(source) {
         return words;
     };
 
-    return Object.fromEntries(['ar', 'en'].map((language) => [language, read(source.indexOf(`const Map<String, String> _${language} = {`))]));
+    const both = { ar: {}, en: {} };
+    for (const { index, 1: language } of source.matchAll(/^const Map<String, String> \w*(ar|en) = \{/gim)) Object.assign(both[language.toLowerCase()], read(index));
+
+    return both;
 }
 
 /** Every page and every form of the app, by the name of its class, with the file it is in. */
@@ -341,7 +344,9 @@ async function tour() {
     // A page that was only looked at is still to be pressed.
     const before = SAYS && flags['go-on'] ? toldIn(out).filter(({ look }) => !look || flags['go-on'] === 'all' || flags.press === 'none' || look === flags.press) : [];
     const wordsOf = (language) => join(LOOKS, `words-${language}.json`);
-    for (const [language, words] of Object.entries(ownWords)) writeFileSync(wordsOf(language), JSON.stringify([...new Set(Object.values(words))]));
+    // A center has a dictionary of its own beside that of the whole app, and its words are the app's all the same: an act is known by them, and so is a form.
+    const every = readdirSync(join(MOBILE, 'lib/l10n'), { recursive: true }).filter((file) => file.endsWith('.dart')).map((file) => dictionariesOf(readFileSync(join(MOBILE, 'lib/l10n', file), 'utf8')));
+    for (const language of Object.keys(ownWords)) writeFileSync(wordsOf(language), JSON.stringify([...new Set(every.flatMap((one) => Object.values(one[language])))]));
 
     const jobs = [];
     const add = async (reader) => {
