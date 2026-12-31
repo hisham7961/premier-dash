@@ -46,7 +46,7 @@
       },
       "phonepart:PlaceBar": {
         "words": "Four places and the map in a black bar over the foot of the page; the open one is lime. A dot stands on the map while matters wait in the legal center, and whoever hears the page is told how many.",
-        "looked": "mb0 drew it with every place at 390 and at 360 with large letters"
+        "looked": "mb0 drew it over Home at 390 with the dot on the map; navigation_test.dart holds its names at one and a half times the size"
       },
       "phonepart:AskDisc": {
         "words": "The assistant is a round button of its own beside the places and in the rail, so that a question is never behind the map; without the right to ask it is not there.",
