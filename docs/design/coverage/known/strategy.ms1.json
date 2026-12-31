@@ -385,6 +385,17 @@
       "page": "AssetScreen",
       "what": "^POST /strategy/companies/\\d+/assets/decisions\\?companies\\[\\]=\\d+ sends \\{\"because\":\"[^\"]*\",\"ids\":\\[6\\],\"what\":\"archive\"\\} and sent ",
       "why": "The same request about another address: the first that nobody can open leads the list of our places, so the tour opens number 6 and archives it, where it opened number 7 before. What is sent is the reason, the number and 'archive', as it was."
+    },
+    {
+      "page": "strategy/fetch/SiteScreen",
+      "what": "^PUT /strategy/center/sources/pause\\?companies\\[\\]=1$",
+      "why": "'Stop all reading' is an act of the list of the sources, asked there on the way to this page the last time; the page of one site never had it. It stands on the sources as before and asks the same, and a site has its own Pause under Actions."
+    },
+    {
+      "page": "strategy/fetch/SourcesScreen",
+      "after": "^(السبب|Reason)$",
+      "what": "^\"(السبب )?(شروطه لا تسمح بذلك|طلب الموقع ذلك|ما ينشره لا يوثق به|قد يكون ضاراً|لا حاجة إليه|قيد المراجعة)\" \\(button\\)$",
+      "why": "All six reasons for closing a site stand under Reason in 'Close a site', in the same order (opened in this app and in the release before, beside each other); the walk pressed Reason there and went on without opening the choice this time."
     }
   ]
 }
