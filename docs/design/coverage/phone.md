@@ -230,7 +230,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:FileSheet.build` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:FileSheet.ActSheet` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 
-## Legal and compliance (206 lines, 255 surfaces within them)
+## Legal and compliance (206 lines, 256 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -367,8 +367,8 @@ Counts of everything are in `web.md`.
 | ····· | `phone:FilingReportsScreen` | screen | screens/legal/filing_reports_screen.dart | empty |
 | ····· | `phone:FilingScreen` | screen | screens/legal/filing_screen.dart | empty, sending, waiting |
 | | `phonetabs:Parts.build@filing_screen` | filter | in it | |
-| ····· | `phone:FilingsScreen` | screen | screens/legal/filings_screen.dart | empty, refused |
-| | `phonetabs:Register.said` | filter | in it | |
+| r···· | `phone:FilingsScreen` | screen | screens/legal/filings_screen.dart | empty, refused |
+| | `phonepart:FilingStairs`*, `phonepart:FilingMarks`* | part | in it | |
 | ····· | `phone:PickSheet` | sheet | screens/legal/form_asks.dart, not reached: its screen was not opened | empty |
 | | `phonesheet:form_asks.Function`, `phonesheet:PickField.PressField@form_asks`, `phonesheet:legal.form.add` | sheet | in it | |
 | | `phonepart:AmountField`, `phonepart:RowsField` | part | in it | |
