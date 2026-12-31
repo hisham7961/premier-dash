@@ -9,6 +9,8 @@
 /// tell red from green, or who is reading a screenshot, gets the same answer.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
@@ -100,72 +102,125 @@ class SegmentCard extends StatelessWidget {
     final window = (body['window'] as Map?)?.cast<String, dynamic>() ?? const {};
     final evidence = customer.evidence;
 
-    return SectionCard(
+    final measured = [
+      (
+        strings('segments.recency'),
+        Text(
+          strings.plural('payment.days', evidence.daysSinceOrder, {
+            'count': formats.count(evidence.daysSinceOrder),
+          }),
+        ),
+        customer.recency,
+        evidence.recencyBand,
+      ),
+      (
+        strings('segments.frequency'),
+        Text(formats.count(evidence.orders)),
+        customer.frequency,
+        evidence.frequencyBand,
+      ),
+      (
+        strings('segments.monetary'),
+        // The one figure here with no column to name its currency, so it carries it.
+        MoneyText(
+          evidence.revenue,
+          currency: evidence.currency,
+          decimals: moneyDecimals([evidence.currencyDecimals]),
+        ),
+        customer.monetary,
+        evidence.monetaryBand,
+      ),
+    ];
+
+    return Tile(
       title: strings('segments.standing'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            customer.labelText(arabic),
-            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w500),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            customer.ruleText(arabic),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.muted,
-              fontSize: TypeStep.zero,
-            ),
-          ),
-          const SizedBox(height: 12),
-          _Fact(
-            label: strings('segments.recency'),
-            value: strings.plural('payment.days', evidence.daysSinceOrder, {
-              'count': formats.count(evidence.daysSinceOrder),
-            }),
-            notes: [
-              strings('segments.score', {'score': '${customer.recency}'}),
-              bandText(strings, formats, evidence.recencyBand),
+      block: SegmentBars.hueOf(customer.segment),
+      child: Builder(
+        builder: (context) {
+          final small = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(customer.labelText(arabic), style: context.type.headlineMedium),
+              Text(customer.ruleText(arabic), style: small),
+              const SizedBox(height: Space.three),
+              for (final (name, value, score, band) in measured)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.two),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.one,
+                    children: [
+                      Row(
+                        spacing: Space.three,
+                        children: [
+                          Expanded(child: Text(name, style: context.type.titleSmall)),
+                          DefaultTextStyle.merge(
+                            style: context.type.titleSmall?.copyWith(fontFeatures: tabular),
+                            child: value,
+                          ),
+                        ],
+                      ),
+                      Row(
+                        spacing: Space.three,
+                        children: [
+                          _FiveDots(score),
+                          Expanded(
+                            child: Text(
+                              '${strings('segments.score', {'score': '$score'})}${arabic ? '، ' : ', '}${bandText(strings, formats, band)}',
+                              textAlign: TextAlign.end,
+                              style: small,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: Space.two),
+              Text(
+                strings('segments.windowNote', {
+                  'start': formats.date(window['start'] as String?),
+                  'end': formats.date(window['end'] as String?),
+                }),
+                style: small,
+              ),
+              Text(strings('segments.caveat'), style: small),
             ],
-          ),
-          _Fact(
-            label: strings('segments.frequency'),
-            value: formats.count(evidence.orders),
-            notes: [
-              strings('segments.score', {'score': '${customer.frequency}'}),
-              bandText(strings, formats, evidence.frequencyBand),
-            ],
-          ),
-          _Fact(
-            label: strings('segments.monetary'),
-            // The one figure here with no column to name its currency, so it carries it.
-            money: MoneyText(
-              evidence.revenue,
-              currency: evidence.currency,
-              decimals: moneyDecimals([evidence.currencyDecimals]),
-            ),
-            notes: [
-              strings('segments.score', {'score': '${customer.monetary}'}),
-              bandText(strings, formats, evidence.monetaryBand),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            strings('segments.windowNote', {
-              'start': formats.date(window['start'] as String?),
-              'end': formats.date(window['end'] as String?),
-            }),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.muted,
-              fontSize: TypeStep.zero,
-            ),
-          ),
-          const SizedBox(height: 8),
-          _Caveat(strings('segments.caveat')),
-        ],
+          );
+        },
       ),
     );
   }
+}
+
+/// A score of five: as many whole dots as it holds, and the rest as rings of themselves.
+class _FiveDots extends StatelessWidget {
+  const _FiveDots(this.score);
+
+  final int score;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 5,
+      children: [
+        for (var at = 1; at <= 5; at++)
+          SizedBox.square(
+            dimension: 14,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: at <= score ? context.shades.text : null,
+                border: Border.all(color: context.shades.text, width: 1.5),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 /// How long this customer takes to settle, and what could not be measured.
@@ -189,6 +244,7 @@ class PaymentCard extends StatelessWidget {
     final colors = PremierColors.of(context);
     final theme = Theme.of(context);
     final behaviour = PaymentBehaviour.from(body);
+    final arabic = strings.isArabic;
 
     if (!behaviour.isAvailable) {
       return SectionCard(
@@ -202,8 +258,8 @@ class PaymentCard extends StatelessWidget {
 
     final average = delayText(context, strings, formats, num.tryParse(behaviour.averageDays ?? ''));
     final median = delayText(context, strings, formats, num.tryParse(behaviour.medianDays ?? ''));
-    final best = delayText(context, strings, formats, behaviour.bestDays);
-    final worst = delayText(context, strings, formats, behaviour.worstDays);
+    final earliest = delayText(context, strings, formats, behaviour.bestDays);
+    final latest = delayText(context, strings, formats, behaviour.worstDays);
 
     final gaps = <String>[
       if (behaviour.stillOpen > 0)
@@ -224,73 +280,138 @@ class PaymentCard extends StatelessWidget {
         }),
     ];
 
-    return SectionCard(
+    final small = context.type.bodySmall?.copyWith(color: context.shades.text2);
+    final best = behaviour.bestDays?.toDouble();
+    final worst = behaviour.worstDays?.toDouble();
+
+    return Tile(
       title: strings('payment.title'),
+      about: behaviour.measured == 0
+          ? null
+          : strings.plural('payment.measured', behaviour.measured, {
+              'count': formats.count(behaviour.measured),
+            }),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
         children: [
           if (behaviour.measured == 0)
-            Text(
-              strings('payment.nothingMeasured'),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-            )
+            Text(strings('payment.nothingMeasured'), style: small)
           else ...[
             if (behaviour.sufficient)
               Text(
                 '${average.arrow} ${average.text}'.trim(),
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w500,
+                style: context.type.headlineMedium?.copyWith(
                   color: average.tone,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                  fontFeatures: tabular,
                 ),
-              )
+              ),
+            if (behaviour.sufficient)
+              Text('${strings('payment.medianDays')}: ${median.text}', style: small)
             else
               Text(
                 strings('payment.insufficient', {'minimum': '${behaviour.minimumInvoices}'}),
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                style: small,
               ),
-            const SizedBox(height: 2),
-            Text(
-              strings.plural('payment.measured', behaviour.measured, {
-                'count': formats.count(behaviour.measured),
-              }),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.muted,
-                fontSize: TypeStep.zero,
+            if (best != null && worst != null)
+              _AroundDue(
+                best: best,
+                worst: worst,
+                average: behaviour.sufficient ? double.tryParse(behaviour.averageDays ?? '') : null,
+                due: strings('payment.dueDay'),
               ),
-            ),
-            const SizedBox(height: 10),
-            if (behaviour.sufficient)
-              _Fact(label: strings('payment.medianDays'), value: median.text),
-            _Fact(label: strings('payment.bestDays'), value: best.text),
-            _Fact(label: strings('payment.worstDays'), value: worst.text),
-            _Fact(
-              label: strings('payment.onTime'),
-              value: formats.count(behaviour.onTime),
-              notes: ['${strings('payment.late')} ${formats.count(behaviour.late)}'],
-            ),
+            // On time and late, one dot for each invoice that could be measured.
+            if (behaviour.measured <= CountDots.most)
+              CountDots([
+                (strings('payment.onTime'), behaviour.onTime, (hues) => hues.teal),
+                (strings('payment.late'), behaviour.late, (hues) => hues.coral),
+              ], says: strings('payment.title')),
+            Pairs([
+              (strings('payment.bestDays'), earliest.text),
+              (strings('payment.worstDays'), latest.text),
+              (strings('payment.onTime'), formats.count(behaviour.onTime)),
+              (strings('payment.late'), formats.count(behaviour.late)),
+            ]),
           ],
-          if (gaps.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            for (final line in gaps)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(
-                  line,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.muted,
-                    fontSize: TypeStep.zero,
-                  ),
-                ),
-              ),
-          ],
-          const SizedBox(height: 8),
-          _Caveat(behaviour.caveatText(strings.isArabic)),
-          if (rangeNote != null && rangeNote!.isNotEmpty) _Caveat(rangeNote!),
+          if (gaps.isNotEmpty) Text(gaps.join(arabic ? '، ' : ', '), style: small),
+          Text(
+            [
+              behaviour.caveatText(arabic),
+              if (rangeNote != null && rangeNote!.isNotEmpty) rangeNote!,
+            ].join(' '),
+            style: small,
+          ),
         ],
       ),
     );
   }
+}
+
+/// How far from the due date they settle: the day it is due stands as a line, what came before it on one side and what
+/// came after it on the other, and the average as a bead. Days run from left to right in both languages.
+class _AroundDue extends StatelessWidget {
+  const _AroundDue({required this.best, required this.worst, required this.due, this.average});
+
+  final double best;
+  final double worst;
+  final double? average;
+  final String due;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      height: MediaQuery.textScalerOf(context).scale(TypeStep.zero) * 1.4 + 26,
+      width: double.infinity,
+      child: CustomPaint(painter: _DuePainter(context, this)),
+    ),
+  );
+}
+
+class _DuePainter extends Painted {
+  _DuePainter(super.context, this.of) : way = Directionality.of(context);
+
+  final _AroundDue of;
+  final TextDirection way;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final low = math.min(of.best, 0.0);
+    final high = math.max(of.worst, 0.0);
+    final wide = math.max(1.0, high - low);
+    const edge = 8.0;
+    double at(double day) => edge + (day - low) / wide * (size.width - edge * 2);
+    final words = TextPainter(
+      text: TextSpan(
+        text: of.due,
+        style: type.copyWith(color: shades.text2),
+      ),
+      textDirection: way,
+      textScaler: scaler,
+    )..layout();
+    final middle = size.height - 10;
+    void lane(double from, double to, Color color) => canvas.drawRRect(
+      RRect.fromLTRBR(from, middle - 6, to, middle + 6, const Radius.circular(6)),
+      Paint()..color = color,
+    );
+
+    lane(0, size.width, hues.track);
+    if (of.best < 0) lane(at(of.best) - 6, at(math.min(of.worst, 0)), hues.teal.hue);
+    if (of.worst > 0) lane(at(math.max(of.best, 0)), at(of.worst) + 6, hues.coral.hue);
+    canvas.drawRect(
+      Rect.fromLTRB(at(0) - 1, middle - 14, at(0) + 1, size.height),
+      Paint()..color = shades.text,
+    );
+    words.paint(canvas, Offset((at(0) - words.width / 2).clamp(0, size.width - words.width), 0));
+    words.dispose();
+    if (of.average case final day?) {
+      canvas
+        ..drawCircle(Offset(at(day), middle), 8, Paint()..color = shades.tile)
+        ..drawCircle(Offset(at(day), middle), 5, Paint()..color = shades.text);
+    }
+  }
+
+  @override
+  List<Object?> get drawn => [of.best, of.worst, of.average, of.due, way];
 }
 
 /// The distribution: a line to a segment, and in it one dot for each customer, in the colour of what the segment asks for.
@@ -558,76 +679,6 @@ class SegmentRulesPanel extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _Fact extends StatelessWidget {
-  const _Fact({required this.label, this.value, this.money, this.notes = const []});
-
-  final String label;
-  final String? value;
-  final Widget? money;
-  final List<String> notes;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              money ??
-                  Text(
-                    value ?? '—',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-              for (final note in notes)
-                Text(
-                  note,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.subtle,
-                    fontSize: TypeStep.zero,
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Caveat extends StatelessWidget {
-  const _Caveat(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-
-    return Container(
-      padding: const EdgeInsetsDirectional.only(start: 8),
-      decoration: BoxDecoration(
-        border: BorderDirectional(start: BorderSide(color: colors.subtle, width: 2)),
-      ),
-      child: Text(
-        text,
-        style: Theme.of(context).textTheme.bodySmall
-            ?.copyWith(color: colors.muted, fontSize: TypeStep.zero),
-      ),
     );
   }
 }

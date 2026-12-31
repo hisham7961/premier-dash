@@ -260,6 +260,12 @@ void main() {
     return auth;
   }
 
+  /// Turns their papers to the orders: the page opens on the invoices, which is what a call is about.
+  Future<void> toOrders(WidgetTester tester, [String name = 'Orders']) async {
+    await tester.tap(find.text(name));
+    await tester.pump(const Duration(milliseconds: 120));
+  }
+
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 120));
@@ -269,6 +275,7 @@ void main() {
   group('a row opens its document', () {
     testWidgets('tapping an order reaches the order and its lines', (tester) async {
       await open(tester);
+      await toOrders(tester);
 
       // The row, as the customer payload names it.
       expect(find.text('S0200168'), findsOneWidget);
@@ -294,6 +301,7 @@ void main() {
 
     testWidgets('a reader without sales.view gets no link to the order', (tester) async {
       await open(tester, without: const ['sales.view']);
+      await toOrders(tester);
 
       // The row is still there and still says what it says; it simply does not lead anywhere.
       expect(find.text('S0200168'), findsOneWidget);
@@ -336,6 +344,7 @@ void main() {
         locale: 'ar',
         order: _orderWithLines(null, reason: 'not_permitted'),
       );
+      await toOrders(tester, 'الطلبات');
 
       await tester.tap(find.text('S0200168'));
       await settle(tester);
@@ -347,6 +356,7 @@ void main() {
 
     testWidgets('an order with no lines does not blame the reader', (tester) async {
       await open(tester, order: _orderWithLines(const <dynamic>[]));
+      await toOrders(tester);
 
       await tester.tap(find.text('S0200168'));
       await settle(tester);
@@ -361,6 +371,7 @@ void main() {
 
     testWidgets('an order whose lines are withheld says so, and says which', (tester) async {
       await open(tester, order: _orderWithLines(null, reason: 'not_permitted'));
+      await toOrders(tester);
 
       await tester.tap(find.text('S0200168'));
       await settle(tester);

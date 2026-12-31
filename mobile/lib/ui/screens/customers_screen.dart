@@ -16,17 +16,18 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../../core/money.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
+import '../../models/json.dart';
 import '../../models/metric.dart';
 import '../../models/records.dart' hide Page;
 import '../../models/segmentation.dart';
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
-import '../widgets/ages.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/customer/customer_products_panel.dart';
 import '../widgets/own_page.dart';
@@ -372,9 +373,20 @@ class _CustomersScreenState extends State<CustomersScreen> {
           ]),
           figure: Figure(_measured(customer), style: EntryRow.figureStyle(context)),
           under: isSaid
-              ? strings(_byBalance ? 'customers.boughtFor' : 'customers.owes', {
-                  'amount': formats.money(other.decimal, decimals: other.displayDecimals ?? 3),
-                })
+              ? strings(
+                  _byBalance
+                      ? 'customers.boughtFor'
+                      // More was paid than is owed: that is theirs, and not a debt with a minus before it.
+                      : other.decimal!.negative
+                      ? 'customers.inCredit'
+                      : 'customers.owes',
+                  {
+                    'amount': formats.money(
+                      !_byBalance && other.decimal!.negative ? -other.decimal! : other.decimal,
+                      decimals: other.displayDecimals ?? 3,
+                    ),
+                  },
+                )
               : null,
           goesOn: true,
           onTap: () => _openCustomer(customer),
@@ -426,8 +438,8 @@ class _OneSegment extends StatelessWidget {
   }
 }
 
-/// One customer: lifetime beside the period, then where they stand, then aging, then what
-/// they last did. The segment and the settlement history both print their own working, so
+/// One customer: what they owe over its ages with what has been late for longest beside it, then all they ever ordered
+/// along its days, then their papers, where they stand and how they pay. The segment and the settlement history both print their own working, so
 /// neither is a verdict the reader has to take on faith.
 ///
 /// Note ٣ added two things to this screen, and the first of them was already built.
@@ -439,7 +451,7 @@ class _OneSegment extends StatelessWidget {
 /// Payments stay inert deliberately: the owner said so in the same breath — "المدفوعات لا مشكلة" —
 /// and a payment is reached from the payments list, which is where a reader who wants one goes.
 ///
-/// **A fourth view, of products.** [CustomerProductsPanel], below the documents.
+/// **A fourth view, of products.** [CustomerProductsPanel], beside the documents.
 class CustomerDetailScreen extends StatelessWidget {
   const CustomerDetailScreen({
     super.key,
@@ -524,129 +536,75 @@ class CustomerDetailScreen extends StatelessWidget {
               return StateBlock(state: LoadState.empty, body: strings('customers.empty'));
             }
 
-            final lifetime = (data['lifetime'] as Map?)?.cast<String, dynamic>() ?? const {};
-            final window = (data['window'] as Map?)?.cast<String, dynamic>() ?? const {};
-            final aging = (data['aging'] as Map?)?.cast<String, dynamic>();
+            final lifetime = mapOf(data['lifetime']);
+            final window = mapOf(data['window']);
             final formats = Formats(Localizations.localeOf(context).languageCode);
+            final range = mapOf(window['range']);
+            final balance = Metric.from(data['open_balance']);
+            final ages = [
+              for (final key in _agingKeys)
+                if (mapOf(data['aging'])[key] case final Object age) (key, Metric.from(age)),
+            ];
+            // The oldest age in which anything is still open, the last of them being the longest ago.
+            final late = ages
+                .where((one) => one.$1 != 'current' && !(one.$2.decimal?.isZero ?? true))
+                .lastOrNull;
 
-            MetricSeries still(Object? answer) => MetricSeries(
-              current: Metric.from(answer),
-              previous: Metric.missing,
-              change: Metric.missing,
-              percent: Metric.missing,
+            Widget owed(Cuts? grip) => LeadTile(
+              name: strings('customers.openBalance'),
+              about: formats.facts([data['city'] as String?, data['country_name'] as String?]),
+              metric: balance,
+              matter: (hues) => hues.coral,
+              grip: grip,
+              drawing: _AgeParts(ages: ages),
             );
+            Widget ordered(Cuts? grip, {bool leads = false}) =>
+                _Ordered(data: data, lifetime: lifetime, grip: grip, leads: leads);
+            Widget overdue(Cuts? grip) =>
+                _Overdue(age: late!.$1, metric: late.$2, data: data, grip: grip);
 
-            return ListView(
-              padding: pageRoom(context),
-              children: [
-                LeadTile(
-                  name: strings('customers.lifetimeRevenue'),
-                  about: formats.facts([
-                    data['city'] as String?,
-                    data['country_name'] as String?,
-                    strings.plural('customers.ordersCount', lifetime['orders'] as int? ?? 0, {
-                      'count': formats.count(lifetime['orders'] as int? ?? 0),
-                    }),
-                  ]),
-                  metric: Metric.from(lifetime['revenue']),
-                  matter: (hues) => hues.orchid,
-                  hint: Initial(title, hue: (hues) => hues.orchid),
-                ),
-                const SizedBox(height: Space.two),
-                Bento([
-                  for (final (name, answer, block) in [
-                    ('customers.periodRevenue', window['revenue'], (Spectrum hues) => hues.violet),
-                    (
-                      'customers.periodCollected',
-                      window['collected'],
-                      (Spectrum hues) => hues.azure,
+            return PageBody(
+              pieces: [
+                Sides([
+                  if (!balance.isAvailable)
+                    ordered(null, leads: true)
+                  else if (Gripping.isFor(context))
+                    Gripping(above: owed, below: late == null ? ordered : overdue)
+                  else
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Space.two,
+                      children: [owed(null), late == null ? ordered(null) : overdue(null)],
                     ),
-                  ])
-                    Span(
-                      Wide.pair,
-                      child: Block(name: strings(name), series: still(answer), block: block),
-                    ),
-                ]),
-                const SizedBox(height: Space.two),
-                RowPanel(
-                  children: [
-                    EntryRow(
-                      name: strings('customers.periodInvoiced'),
-                      figure: Figure(Metric.from(window['invoiced'])),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Space.two),
-                Ages(
-                  title: strings('customers.openBalance'),
-                  total: Metric.from(data['open_balance']),
-                  late: strings('kpi.overdue'),
-                  parts: [
-                    for (final key in _agingKeys)
-                      if (aging?[key] != null) (key, Metric.from(aging![key]), null),
-                  ],
-                ),
-                if (data['segment'] != null) ...[
-                  const SizedBox(height: 12),
-                  SegmentCard(body: (data['segment'] as Map).cast<String, dynamic>()),
-                ],
-                if (data['payment_behaviour'] != null) ...[
-                  const SizedBox(height: 12),
-                  PaymentCard(
-                    body: (data['payment_behaviour'] as Map).cast<String, dynamic>(),
-                    rangeNote: strings('payment.rangeNote'),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                _Facts(data: data, lifetime: lifetime),
-                const SizedBox(height: 12),
-                _Documents(
-                  title: strings('customers.recentOrders'),
-                  rows: (data['recent_orders'] as List?) ?? const [],
-                  leading: (row) => '${row['number'] ?? ''}',
-                  trailingAmount: (row) => row['amount_total'],
-                  currency: (row) => row['currency'] as String?,
-                  caption: (row) => formats.date(row['date'] as String?),
-                  filters: filters,
-                  onTap: _opener(context, RecordKind.order),
-                ),
-                _Documents(
-                  title: strings('customers.recentInvoices'),
-                  rows: (data['recent_invoices'] as List?) ?? const [],
-                  leading: (row) => '${row['number'] ?? ''}',
-                  // A credit note with the sign its kind gives it, and said in words beside it.
-                  //
-                  // Odoo reports a customer credit note's total as a positive magnitude, so an
-                  // unapplied credit sat in this card looking exactly like an invoice of the same
-                  // size — beside an open-balance tile on the same screen that had already netted
-                  // it off. The handset's own invoice register has read `is_credit_note` since it
-                  // shipped; this card was not brought along.
-                  trailingAmount: (row) => row['is_credit_note'] == true
-                      ? _negated(row['amount_total'])
-                      : row['amount_total'],
-                  currency: (row) => row['currency'] as String?,
-                  caption: (row) => row['is_credit_note'] == true
-                      ? formats.facts([
-                          strings('invoices.creditNote'),
-                          formats.date(row['invoice_date'] as String?),
+                  if (balance.isAvailable && late != null) ordered(null),
+                  Aside(
+                    RowPanel(
+                      foot: Text(
+                        formats.range(range['start'] as String?, range['end'] as String?) ?? '',
+                        style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                      ),
+                      children: [
+                        for (final (name, answer) in [
+                          ('customers.periodRevenue', window['revenue']),
+                          ('customers.periodInvoiced', window['invoiced']),
+                          ('customers.periodCollected', window['collected']),
                         ])
-                      : formats.date(row['invoice_date'] as String?),
-                  filters: filters,
-                  onTap: _opener(context, RecordKind.invoice),
-                ),
-                if (data['payments_unavailable_reason'] == null)
-                  _Documents(
-                    title: strings('customers.recentPayments'),
-                    rows: (data['recent_payments'] as List?) ?? const [],
-                    leading: (row) => '${row['reference'] ?? ''}',
-                    trailingAmount: (row) => row['amount'],
-                    currency: (row) => row['currency'] as String?,
-                    caption: (row) => formats.date(row['date'] as String?),
-                    filters: filters,
+                          EntryRow(name: strings(name), figure: Figure(Metric.from(answer))),
+                      ],
+                    ),
                   ),
-                // Note ٣'s products, last: the three cards above are documents and this one is a
-                // different kind of answer about the same customer.
-                CustomerProductsPanel(auth: auth, filters: filters, customerId: id),
+                  _Papers(data: data, auth: auth, filters: filters, id: id, opener: _opener),
+                  if (data['segment'] != null)
+                    Aside(SegmentCard(body: (data['segment'] as Map).cast<String, dynamic>())),
+                  if (data['payment_behaviour'] != null)
+                    Aside(
+                      PaymentCard(
+                        body: (data['payment_behaviour'] as Map).cast<String, dynamic>(),
+                        rangeNote: strings('payment.rangeNote'),
+                      ),
+                    ),
+                  Aside(_Facts(data: data, lifetime: lifetime)),
+                ]),
               ],
             );
           },
@@ -654,6 +612,337 @@ class CustomerDetailScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What is still open, by how long it has been due: one bar, and under it only the ages that hold something.
+class _AgeParts extends StatelessWidget {
+  const _AgeParts({required this.ages});
+
+  final List<(String, Metric)> ages;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final hues = context.hues;
+    final held = [
+      for (final one in ages)
+        if (!(one.$2.decimal?.isZero ?? false)) one,
+    ];
+    final known = held.where((one) => one.$2.isAvailable).firstOrNull?.$2;
+    if (held.isEmpty) return const SizedBox.shrink();
+
+    return Parts(
+      [
+        for (final (key, metric) in held)
+          (
+            strings.or('aging.$key', key),
+            metric.isAvailable ? metric.decimal : null,
+            switch (key) {
+              'current' => hues.mute.hue,
+              'overdue_1_30' => hues.amber.hue,
+              _ => hues.coral.hue,
+            },
+          ),
+      ],
+      says: strings('customers.aging'),
+      measure: Measure(currency: known?.currency, decimals: known?.displayDecimals ?? 3),
+    );
+  }
+}
+
+/// What has been late for longest: how many invoices, and how to reach whoever owes them.
+class _Overdue extends StatelessWidget {
+  const _Overdue({required this.age, required this.metric, required this.data, this.grip});
+
+  final String age;
+  final Metric metric;
+  final Map<String, dynamic> data;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final (reach, says) = switch ((data['phone'], data['email'])) {
+      (final String phone, _) when phone.isNotEmpty => (phone, 'customers.copyPhone'),
+      (_, final String email) when email.isNotEmpty => (email, 'customers.copyEmail'),
+      _ => (null, ''),
+    };
+    final count = (metric.meta['records'] as num?)?.toInt();
+
+    return Tile(
+      // On the signal where there is something to be done about it, else in the colour of what is late.
+      rank: reach == null ? Rank.usual : Rank.signal,
+      block: reach == null ? (hues) => hues.coral : null,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(
+              grip,
+              child: Headline(strings('kpi.overdue'), about: strings.or('aging.$age', age)),
+            ),
+            if (count == null)
+              Figure(metric, size: FigureSize.high)
+            else
+              Text(strings.plural('invoices.counted', count), style: context.type.headlineMedium),
+            if (reach != null)
+              Wrap(
+                spacing: Space.three,
+                runSpacing: Space.two,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Act(
+                    strings(says),
+                    kind: ActKind.main,
+                    sign: Signs.copy,
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: reach));
+                      if (context.mounted) toast(context, strings('app.copied'));
+                    },
+                  ),
+                  Text(
+                    reach,
+                    textDirection: TextDirection.ltr,
+                    style: context.type.titleSmall?.copyWith(fontFeatures: tabular),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// All they ever ordered, along the days from the first order to today, with a bead for each order that is known here:
+/// how long they have been here, and how long it is since they last bought.
+class _Ordered extends StatelessWidget {
+  const _Ordered({required this.data, required this.lifetime, this.grip, this.leads = false});
+
+  final Map<String, dynamic> data;
+  final Map<String, dynamic> lifetime;
+  final Cuts? grip;
+
+  /// The balance is not for this reader: this is the answer then.
+  final bool leads;
+
+  static DateTime? _day(Object? iso) => iso is String ? DateTime.tryParse(iso)?.toUtc() : null;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final orders = lifetime['orders'] as int? ?? 0;
+    final from = _day(lifetime['first_order_at']);
+    final to = Formats.toBusiness(DateTime.now());
+    final happened = {
+      ?from,
+      ?_day(lifetime['last_order_at']),
+      for (final row in listOf(data['recent_orders']))
+        if (row is Map) ?_day(row['date']),
+    }.toList();
+
+    return Tile(
+      rank: leads ? Rank.lead : Rank.usual,
+      block: leads ? null : (hues) => hues.violet,
+      grip: grip,
+      child: InHue(
+        (hues) => hues.violet,
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              BesideGrip(
+                grip,
+                child: Headline(
+                  strings('customers.lifetimeRevenue'),
+                  about: formats.facts([
+                    if (leads) ...[data['city'] as String?, data['country_name'] as String?],
+                    strings.plural('customers.ordersCount', orders, {
+                      'count': formats.count(orders),
+                    }),
+                    if (lifetime['last_order_at'] case final String last)
+                      strings('customers.lastOn', {'date': formats.dayInList(last)}),
+                  ]),
+                ),
+              ),
+              Figure(
+                Metric.from(lifetime['revenue']),
+                size: leads ? FigureSize.lead : FigureSize.high,
+              ),
+              if (from != null && to.isAfter(from))
+                LifeLine(
+                  from: from,
+                  to: to,
+                  on: to,
+                  happened: happened,
+                  starts:
+                      '${strings('customers.firstOrder')}\n${formats.date(lifetime['first_order_at'] as String?)}',
+                  ends: strings('customers.now'),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Their papers, one kind at a time under names that all stay in sight. It opens on the invoices, which is what a call
+/// is about; the products are asked for when they are first looked at.
+class _Papers extends StatefulWidget {
+  const _Papers({
+    required this.data,
+    required this.auth,
+    required this.filters,
+    required this.id,
+    required this.opener,
+  });
+
+  final Map<String, dynamic> data;
+  final AuthController auth;
+  final FiltersController filters;
+  final String id;
+  final void Function(Map<String, dynamic> row)? Function(BuildContext context, RecordKind kind)
+  opener;
+
+  @override
+  State<_Papers> createState() => _PapersState();
+}
+
+class _PapersState extends State<_Papers> {
+  late String _shown = listOf(widget.data['recent_invoices']).isEmpty ? 'orders' : 'invoices';
+  bool _askedProducts = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final data = widget.data;
+    final today = Formats.apiDate(DateTime.now());
+    final hasPayments = data['payments_unavailable_reason'] == null;
+
+    /// What is said of an invoice: its day, and only where something is still open since when it is late or until when
+    /// it has time. A credit note is never late, whatever is left of it.
+    String? invoiceSays(Map<String, dynamic> row) {
+      final due = row['due_date'] as String?;
+      final day = formats.dayInList(row['invoice_date'] as String?);
+      if (row['is_credit_note'] == true) {
+        return formats.facts([strings('invoices.creditNote'), day]);
+      }
+      if (due == null || !_isOpen(row)) return day;
+
+      return strings(due.compareTo(today) < 0 ? 'customers.lateSince' : 'customers.dueOn', {
+        'date': formats.dayInList(due),
+      });
+    }
+
+    return Tile(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          Semantics(
+            container: true,
+            label: strings('customers.papers'),
+            child: Segments<String>(
+              isWide: true,
+              choices: [
+                ('invoices', strings('nav.invoices')),
+                ('orders', strings('nav.orders')),
+                if (hasPayments) ('payments', strings('nav.payments')),
+                (
+                  'products',
+                  // The owner's own word for them, where there is one.
+                  widget.auth.terminology.term(
+                    'products',
+                    strings('products.title'),
+                    arabic: strings.isArabic,
+                  ),
+                ),
+              ],
+              chosen: _shown,
+              onChoose: (value) => setState(() {
+                _shown = value;
+                _askedProducts = _askedProducts || value == 'products';
+              }),
+            ),
+          ),
+          if (_shown == 'invoices')
+            _Documents(
+              title: strings('customers.recentInvoices'),
+              rows: listOf(data['recent_invoices']),
+              leading: (row) => '${row['number'] ?? ''}',
+              // A credit note with the sign its kind gives it, and said in words beside it.
+              //
+              // Odoo reports a customer credit note's total as a positive magnitude, so an unapplied credit sat
+              // here looking exactly like an invoice of the same size — beside an open balance on the same screen
+              // that had already netted it off.
+              trailingAmount: (row) => row['is_credit_note'] == true
+                  ? _negated(row['amount_total'])
+                  : row['amount_total'],
+              currency: (row) => row['currency'] as String?,
+              caption: invoiceSays,
+              under: (row) {
+                if (row['is_credit_note'] == true || !_isOpen(row)) return null;
+                final open = Decimal.tryParse('${row['amount_residual']}');
+                if (open == null ||
+                    double.tryParse('$open') == double.tryParse('${row['amount_total']}')) {
+                  return strings('customers.notPaid');
+                }
+
+                return strings('customers.stillOpen', {
+                  'amount': formats.money(
+                    open,
+                    decimals: moneyDecimals([row['currency_decimals']]),
+                  ),
+                });
+              },
+              filters: widget.filters,
+              onTap: widget.opener(context, RecordKind.invoice),
+            )
+          else if (_shown == 'orders')
+            _Documents(
+              title: strings('customers.recentOrders'),
+              rows: listOf(data['recent_orders']),
+              leading: (row) => '${row['number'] ?? ''}',
+              trailingAmount: (row) => row['amount_total'],
+              currency: (row) => row['currency'] as String?,
+              caption: (row) => formats.dayInList(row['date'] as String?),
+              filters: widget.filters,
+              onTap: widget.opener(context, RecordKind.order),
+            )
+          else if (_shown == 'payments')
+            _Documents(
+              title: strings('customers.recentPayments'),
+              rows: listOf(data['recent_payments']),
+              leading: (row) => '${row['reference'] ?? ''}',
+              trailingAmount: (row) => row['amount'],
+              currency: (row) => row['currency'] as String?,
+              caption: (row) => formats.dayInList(row['date'] as String?),
+              filters: widget.filters,
+            ),
+          // Asked for once and kept, so that a look at an invoice does not ask for them again.
+          if (_askedProducts)
+            Visibility(
+              visible: _shown == 'products',
+              maintainState: true,
+              child: CustomerProductsPanel(
+                auth: widget.auth,
+                filters: widget.filters,
+                customerId: widget.id,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  static bool _isOpen(Map<String, dynamic> row) =>
+      !(Decimal.tryParse('${row['amount_residual']}')?.isZero ?? true);
 }
 
 class _Facts extends StatelessWidget {
@@ -666,7 +955,6 @@ class _Facts extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
-    final colors = PremierColors.of(context);
 
     final facts = <(String, String?)>[
       (strings('customers.email'), data['email'] as String?),
@@ -677,41 +965,11 @@ class _Facts extends StatelessWidget {
       (strings('customers.lifetimeOrders'), formats.count(lifetime['orders'] as int? ?? 0)),
     ].where((fact) => fact.$2 != null && fact.$2!.isNotEmpty).toList();
 
-    return SectionCard(
+    return Tile(
       // Not the name: the screen is already titled with it, and a card headed with the
       // same words twice tells the reader nothing the second time.
       title: strings('details.title'),
-      subtitle: formats.facts([data['city'] as String?, data['country_name'] as String?]),
-      child: Column(
-        children: [
-          for (final (label, value) in facts)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                    ),
-                  ),
-                  // Two to one: an email or a tax number needs the room, and a label
-                  // never does. Each value reads in its own direction.
-                  Expanded(
-                    flex: 2,
-                    child: Text(
-                      breakable(value!),
-                      textAlign: TextAlign.end,
-                      textDirection: directionOf(value),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
+      child: Pairs([for (final (label, value) in facts) (label, value!)]),
     );
   }
 }
@@ -740,10 +998,14 @@ class _Documents extends StatelessWidget {
     required this.currency,
     required this.caption,
     required this.filters,
+    this.under,
     this.onTap,
   });
 
   final String title;
+
+  /// Quiet under the amount: what is still open of it, where anything is.
+  final String? Function(Map<String, dynamic> row)? under;
   final List<dynamic> rows;
   final String Function(Map<String, dynamic> row) leading;
   final Object? Function(Map<String, dynamic> row) trailingAmount;
@@ -764,44 +1026,31 @@ class _Documents extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: SectionCard(
-        title: title,
-        child: rows.isEmpty
-            ? Text(strings('customers.noDocuments'), style: Theme.of(context).textTheme.bodySmall)
-            : Column(
-                children: [
-                  for (final raw in rows.whereType<Map>())
-                    Builder(
-                      builder: (context) {
-                        final row = raw.cast<String, dynamic>();
-                        final open = onTap;
-                        // Note 6's label, or nothing — and nothing means no gap either, which is
-                        // why the leading space is inside this list rather than before it.
-
-                        return EntryRow(
-                          name: leading(row),
-                          about: [
-                            ?caption(row),
-                            // Which of the companies of the owner issued it, where more than one is in view.
-                            ?companyRowWord(filters, row['company_id'] as int?),
-                          ].join(' · '),
-                          figure: MoneyText(
-                            trailingAmount(row),
-                            currency: currency(row),
-                            decimals: moneyDecimals([row['currency_decimals']]),
-                            style: EntryRow.figureStyle(context),
-                          ),
-                          // The sign that something opens stands only where something does.
-                          goesOn: open != null,
-                          onTap: open == null ? null : () => open(row),
-                        );
-                      },
-                    ),
-                ],
-              ),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(title, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+        if (rows.isEmpty) Blank(title: strings('customers.noDocuments'), room: Room.row),
+        for (final row in rows.whereType<Map<String, dynamic>>())
+          EntryRow(
+            name: leading(row),
+            about: [
+              ?caption(row),
+              // Which of the companies of the owner issued it, where more than one is in view.
+              ?companyRowWord(filters, row['company_id'] as int?),
+            ].join(' · '),
+            figure: MoneyText(
+              trailingAmount(row),
+              currency: currency(row),
+              decimals: moneyDecimals([row['currency_decimals']]),
+              style: EntryRow.figureStyle(context),
+            ),
+            under: under?.call(row),
+            // The sign that something opens stands only where something does.
+            goesOn: onTap != null,
+            onTap: onTap == null ? null : () => onTap!(row),
+          ),
+      ],
     );
   }
 }
