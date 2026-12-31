@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/state/app_state.dart';
@@ -376,7 +377,9 @@ void main() {
   });
 
   group('giving work', () {
-    testWidgets('asks one thing at a time and sends it once with its key', (tester) async {
+    testWidgets('is one page, says what follows over its button and is sent once with its key', (
+      tester,
+    ) async {
       final screen = await open(
         tester,
         _pages['giving work']!,
@@ -385,18 +388,22 @@ void main() {
         },
       );
 
+      // Nothing is given before it is said who does it, or that this is left open.
+      expect(find.text('Give it'), findsNothing);
+      await screen.tap('Everybody, by name');
       expect(screen.says('It is paused.'), isTrue);
-      expect(find.byType(EditableText), findsNothing);
-      await screen.tap('Nour');
-      await screen.tap('Continue');
+      await tester.tap(find.text('Nour').last);
+      await tester.pumpAndSettle();
+      expect(screen.says('Goes to Nour, without a day'), isTrue);
+      await screen.tap('Give it');
       expect(screen.says('Say what is to be done.'), isTrue);
+      expect(sentTo(screen, 'POST', '$_office/orders'), isEmpty);
       await tester.enterText(
         find.byType(EditableText).first,
         'Why did the margin fall? Look at delivery.',
       );
-      await screen.tap('Continue');
       expect(screen.says('By when, and how pressing'), isTrue);
-      expect(screen.says('Why did the margin fall? Look at delivery.'), isTrue);
+      expect(find.text('Why did the margin fall? Look at delivery.'), findsOneWidget);
       await screen.tap('Give it');
 
       final [body] = sentTo(screen, 'POST', '$_office/orders');
@@ -426,7 +433,6 @@ void main() {
         expect(find.byType(GiveWorkScreen), findsOneWidget);
         expect(screen.says('Nour'), isTrue);
         await tester.enterText(find.byType(EditableText).first, 'What was sold in May');
-        await screen.tap('Continue');
         await screen.tap('Give it');
         expect(mapOf(sentTo(screen, 'POST', '$_office/orders').single), containsPair('to', 'd12'));
 
@@ -434,11 +440,10 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         screen = await open(tester, at(const {'task': '9'}), answers: answers);
         // Nobody is named, so that is asked first.
+        expect(find.text('Give it'), findsNothing);
         await screen.tap('Nour');
-        await screen.tap('Continue');
         expect(screen.says('It stays the same work in its own center.'), isTrue);
         await tester.enterText(find.byType(EditableText).first, 'What was sold in May');
-        await screen.tap('Continue');
         await screen.tap('Give it');
         final sent = mapOf(sentTo(screen, 'POST', '$_office/orders').single);
         expect(sent, containsPair('task', 9));
@@ -462,12 +467,11 @@ void main() {
       await tester.enterText(find.byType(EditableText).first, 'Margins of autumn');
       await screen.tap('Kind of work');
       await screen.tap('Margins of a period');
-      await screen.tap('Continue');
       expect(screen.says('What this kind of work needs'), isTrue);
-      await screen.tap('Continue');
+      await screen.tap('Give it');
       expect(screen.says('This is needed first.'), isTrue);
-      await tester.enterText(find.byType(EditableText).first, 'Kuwait');
-      await screen.tap('Continue');
+      expect(sentTo(screen, 'POST', '$_office/orders'), isEmpty);
+      await tester.enterText(find.byType(EditableText).at(1), 'Kuwait');
       await screen.tap('Give it');
 
       final sent = mapOf(sentTo(screen, 'POST', '$_office/orders').single);
@@ -484,6 +488,55 @@ void main() {
       );
 
       expect(screen.says('Choose who does it'), isTrue);
+      expect(screen.says('It is paused.'), isTrue);
+      expect(find.text('Give it'), findsNothing);
+    });
+
+    testWidgets('a refusal stands at the button, and what was written stays', (tester) async {
+      final screen = await open(
+        tester,
+        (auth, filters) => GiveWorkScreen(auth: auth, filters: filters, to: 'd12'),
+        answers: {
+          'POST $_office/orders': (
+            422,
+            {
+              'error': 'refused',
+              'message': 'The office is at its limit.',
+              'message_ar': 'بلغ الحد.',
+            },
+          ),
+        },
+      );
+
+      await tester.enterText(find.byType(EditableText).first, 'What was sold in May');
+      await screen.tap('Give it');
+      expect(screen.says('The office is at its limit.'), isTrue);
+      expect(find.byType(GiveWorkScreen), findsOneWidget);
+      expect(find.text('What was sold in May'), findsOneWidget);
+    });
+
+    testWidgets('left open on purpose it names nobody, and a day of the week is one press', (
+      tester,
+    ) async {
+      final screen = await open(
+        tester,
+        _pages['giving work']!,
+        answers: {
+          'POST $_office/orders': (201, {'data': mapOf(kept('work')['$_office/orders/4'])['data']}),
+        },
+      );
+
+      await tester.enterText(find.byType(EditableText).first, 'What was sold in May');
+      await screen.tap('Decide later');
+      expect(screen.says('Nobody has it yet. It waits until somebody is chosen.'), isTrue);
+      final today = Formats.toBusiness(DateTime.now());
+      await tester.tap(find.text('${DateTime(today.year, today.month, today.day + 2).day}').first);
+      await tester.pumpAndSettle();
+      await screen.tap('Give it');
+
+      final sent = mapOf(sentTo(screen, 'POST', '$_office/orders').single);
+      expect(sent, isNot(contains('to')));
+      expect(sent['due_on'], Formats.apiDate(DateTime(today.year, today.month, today.day + 2)));
     });
   });
 

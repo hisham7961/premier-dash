@@ -41,7 +41,7 @@ const n = (value) => formatNumber(value, { locale: locale.value });
 </script>
 
 <template>
-  <Gripping form="step" stacked :rows="[224, 200]">
+  <Gripping form="step" stacked :rows="[224, 200]" class="opens">
     <template #lead="{ grips }">
       <Tile rank="lead" :wide="12" :title="word('answer')" :grips="grips">
         <ResultOpens :result="result" :leading="leading" :lines="lines" :drawn="drawn" />
@@ -54,7 +54,7 @@ const n = (value) => formatNumber(value, { locale: locale.value });
           <p v-if="why">{{ isolateFigures(why) }}</p>
           <p v-if="!result.is_final">{{ word('draft') }}</p>
           <p v-if="result.is_of_a_former_aim">{{ word('former') }}</p>
-          <div v-if="checks.length > 0" class="counts__checks"><DotCount :count="held" :of="checks.length" hue="chalk" large /><p>{{ isolateFigures(word('held', { n: n(held), of: n(checks.length) })) }}</p></div>
+          <div v-if="checks.length > 0" class="counts__checks"><DotCount :count="held" :of="checks.length" hue="chalk" large :most="48" /><p>{{ isolateFigures(word('held', { n: n(held), of: n(checks.length) })) }}</p></div>
           <div class="counts__ways">
             <WayTo v-if="result.to_review" class="counts__act" :to="result.to_review">{{ word('review') }}</WayTo>
             <OpenableLink :to="result.to_order">{{ word('toWork') }}</OpenableLink>
@@ -70,9 +70,11 @@ const n = (value) => formatNumber(value, { locale: locale.value });
 
 <style scoped>
 .counts p { margin: 0; overflow-wrap: anywhere; }
-.counts { display: grid; gap: var(--space-3); align-content: start; flex: 1 1 auto; font-size: var(--type-1); line-height: var(--leading-body); }
-.counts__state :deep(.chip) { padding: 0; min-height: 0; border: 0; color: inherit; background: none; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
-.counts__checks { display: grid; gap: var(--space-2); }
+/* What is not known is as high as its words, and whether it counts takes the rest, with its ways at the foot. */
+.opens.is-gripping { grid-template-rows: minmax(224px, 1fr) auto; }
+.counts { display: flex; flex-direction: column; gap: var(--space-3); flex: 1 1 auto; font-size: var(--type-1); line-height: var(--leading-body); }
+.counts__state :deep(.chip) { padding: 0; min-height: 0; border: 0; color: inherit; background: none; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.counts__checks { display: grid; gap: var(--space-2); margin-block: auto; }
 .counts__ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin-block-start: auto; }
 .counts__ways a:not(.counts__act) { display: inline-flex; align-items: center; min-height: 40px; color: inherit; font-weight: var(--weight-name); }
 .counts__ways .counts__act { color: var(--on-bone); background: var(--bone); }

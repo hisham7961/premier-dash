@@ -1,4 +1,17 @@
 {
+  "phone:BrandScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What are we to this brand, where, and what proves it?",
+      "leads": "Our role in large words with each country it holds for, filled where a document proves it and an outline where none does",
+      "why": "Seven cards of labels became the role on black, the role by country that opens under itself, what is sold with five in sight and the rest in a fold, and facts, evidence and history folded with their counts. On a tablet the products stand beside the roles."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:EffectScreen": {
     "rethought": {
       "by": "ms1",
@@ -12,6 +25,19 @@
       "on": "2026-12-31"
     },
     "with": {}
+  },
+  "phone:OfferScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What do we ask for this product, and what were we really paid?",
+      "leads": "The name with the price we ask and, under a rule, what was paid on average over which days",
+      "why": "Two cards of prices and the head are one black piece, where the two amounts stand apart and one under the other. A product that was only found is asked for on lime, gripping into it, with why it was found; the brand is one row and everything asked once a year lies in three folds."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
   },
   "phone:RivalAnswerScreen": {
     "rethought": {
@@ -90,6 +116,71 @@
         "words": "The number a competitor has in the drawing, before their row",
         "looked": "ms1 drew the list of competitors and looked at the first four rows"
       }
+    }
+  },
+  "phone:strategy/group/CompareScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Which of my companies kept more of what it took in, over the same days?",
+      "leads": "Vessels side by side on black, filled as far as each company kept its revenue, with the profit of the pressed one large under them",
+      "why": "The share kept is the one measure companies in different currencies have in common, so it is drawn side by side; one card for each with six lines and the grey box of names are gone, and the company pressed stands open in every part below: in hand and owed, countries, months to come."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:CompareScreen.pickOf": "One sheet for the days, the way they earn, the figure and how far: every choice a row, closed by the choice, in place of four rows of chips",
+      "phonepart:HowTheyDid": {
+        "words": "The black piece with the vessels and the reading of the pressed company; what each holds and owes grips into its foot",
+        "looked": "ms1 pressed the second company in Arabic: its profit, its holdings and its countries came up"
+      },
+      "phonepart:DaysRefused": {
+        "words": "Days that are not over are answered in a large sentence on the same black piece, with the choice of days still over it",
+        "looked": "ms1 opened it with ?span=own up to January 2027 and with an end before its beginning"
+      },
+      "phonepart:WhereTheySell": {
+        "words": "The countries of a company are one length, a country in the same hue at every company, and the amounts lie under a press",
+        "looked": "ms1 opened it for both companies; the test opens one of eleven countries and two without any"
+      },
+      "phonepart:WhatTheyExpect": {
+        "words": "The expected amount stands beside the name over a run of months, solid and hatched; opened, the whole drawing takes the place of both",
+        "looked": "ms1 read it open for one company and shut for the other, light and dark"
+      },
+      "phonepart:AddedUp": {
+        "words": "The newest report as bars on one scale, what was taken out between companies only where something was; older ones named by kind and days",
+        "looked": "ms1 read it to its foot in English; the test opens the report before it"
+      },
+      "phonepart:InViewLine": {
+        "words": "Who is left out and that nothing is added up is one line under the lead that opens, and no longer a box over it",
+        "looked": "ms1 pressed it in Arabic: both companies left out are named with their reason"
+      },
+      "phonepart:Vessel": {
+        "words": "Filled from its foot in violet, coral for a loss, hatched where nobody knows, the figure written into it and a ring round the chosen",
+        "looked": "ms1 saw it full in the app; the test holds two that are not known"
+      },
+      "phonepart:Lengths": {
+        "words": "Cash and claims over debts on one scale, and the countries of a company as one band, both from where the reader begins",
+        "looked": "ms1 saw both uses from the right and from the left"
+      },
+      "phonepart:MonthsRun": {
+        "words": "Eighteen months that were and those to come on forty points of height, left to right in Arabic as well",
+        "looked": "ms1 saw it under the shut company in both languages"
+      }
+    }
+  },
+  "phone:strategy/know/BrandsScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What do we sell under each brand, what are we to it, and what waits for our yes?",
+      "leads": "How many products we carry under how many brands, each a dot in the hue of our role and a ring where no document proves it",
+      "why": "The two lists had nothing before them. The dots now lead both parts; the roles without a document grip into them on amber, and among the products the first that was found is asked on lime with both answers. What is so of every brand is said once and left the rows, which are a name, our role and the count."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
     }
   },
   "phone:strategy/rivals/CompareScreen": {

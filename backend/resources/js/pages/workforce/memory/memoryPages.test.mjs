@@ -42,6 +42,27 @@ test('nothing yet and nothing found are two different things, and the second lea
     page.close();
 });
 
+test('an office that remembers nothing says it once whichever of them is chosen, and what is kept elsewhere stays in reach', async () => {
+    const none = { counts: { holds: { company: 0, work: 0, employee: 0 }, waiting: { company: 0, work: 0, employee: 0 } } };
+    const page = await open('/workforce/memory?stand=waiting', { [K]: listOf([], none) });
+    assert.match(page.text(), /Nothing waits for approval/);
+    assert.match(page.text(), /My preferences[\s\S]*Common knowledge/);
+    assert.doesNotMatch(page.text(), /Find by words|Every kind/, 'nothing to search');
+    await page.click('In use');
+    assert.match(page.text(), /Nothing is remembered yet/);
+    page.close();
+});
+
+test('the log counts looks within one minute, and names all it told behind how many more they are', async () => {
+    const line = (id, at) => ({ id, at, purpose: 'search', about: null, by: { name: 'Sara' }, through: null, items: ['Shelves', 'Discounts', 'Summer', 'Freight', 'Counting'].map((about, n) => ({ kind: 'knowledge', id: n + 1, about })) });
+    const page = await open('/workforce/memory?part=reads', { [`${K}/reads`]: { data: [line(3, '2026-12-01T08:10:40+00:00'), line(2, '2026-12-01T08:10:05+00:00')], meta: { total: 2, current_page: 1, last_page: 1, per_page: 25 } } });
+    assert.match(page.text(), /Sara, 2 times(?! since)/);
+    for (const name of [/Shelves/, /Counting/, /and 2 more/]) assert.match(page.text(), name);
+    await page.click('and 2 more');
+    assert.doesNotMatch(page.text(), /and 2 more/);
+    page.close();
+});
+
 test('a list that could not be checked whole says so', async () => {
     const page = await open('/workforce/memory?stand=outdated', { [K]: listOf(ITEMS, { is_whole: false }) });
     assert.match(page.text(), /Only the newest 500 were checked/);

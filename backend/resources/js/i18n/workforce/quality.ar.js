@@ -24,7 +24,7 @@ export default {
         none: 'لم يُراجَع شيء هنا بعد. عند إنجاز عمل يظهر هنا من يراجعه.', nothingFits: 'لا توجد مراجعة تطابق ما اختير.', clear: 'إزالة عوامل التصفية',
     },
     review: {
-        noTitle: 'عمل بلا عنوان', madeBy: 'أنجزه', lookedBy: 'راجعه', waitsFor: 'ينتظر', answersTo: 'يرفع تقريره إلى', yours: 'تنتظرك أنت',
+        noTitle: 'عمل بلا عنوان', madeBy: 'أنجزه', lookedBy: 'راجعه', waitsFor: 'ينتظر', wasWith: 'كانت لدى', answersTo: 'يرفع تقريره إلى', yours: 'تنتظرك أنت',
         askedAt: 'طُلبت في {when}', givenAt: 'رُوجعت في {when}', kind: 'النوع', askedFor: 'سبب المراجعة', level: 'من يجب أن يراجع', method: 'طريقة المراجعة', qualification: 'المؤهل', asked: 'طُلبت في', given: 'تمت في',
         findings: 'ما وُجد', noTask: 'لم تُنشأ له مهمة.', findingTask: 'فتح المهمة التي نتجت عنه', setAside: 'فحوص تم تجاوزها: {checks}. تجاوزها {who} في {when}.', open: 'فتح المراجعة',
         verdict: 'الحكم', about: 'عن هذه المراجعة', lookedAtBy: 'من يجب أن يراجع: {level}.', toWork: 'فتح العمل', toResult: 'فتح النتيجة', result: 'النتيجة، الإصدار {n}',

@@ -309,7 +309,7 @@
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "The amount leads on ink with its bar of charged, estimated and held; each limit is measured against today, and the tile beside it is whatever presses most. It held with the first day, with a budget used up and with the server failing."
+      "words": "The month's amount leads over a band of billed and hatched estimate, each limit runs to the line of today, and the limit nearest its end grips in on amber, or lime where tasks wait for money; the table of six columns became bars"
     }
   },
   "web:workforce.costs.budgets": {
@@ -327,7 +327,7 @@
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "All limits in one window on one measure, the asked amount in lime with what it would take of the whole. With no budget at all the first step fills the page."
+      "words": "One window: what waits for a yes stands on lime with its bar within the month of the office and its three acts, the budgets in force beside it on one line of today; Approve opens the whole budget again before the yes"
     }
   },
   "web:workforce.costs.lines": {
@@ -348,6 +348,11 @@
         "looked": "dw2 as owner, by Enter the bill in the row of the estimated call, Arabic at 1440 and English at 390"
       },
       "filter:LinesPage": "One choice, the kind of amount, on the line over the rows; the block of calls without a bill sets it too, and a month with nothing in it shows no filter."
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Five calls stand as blocks on thirty-one day tracks, low and as wide as the page, and the one without a bill is lime with its way; the rows give what was paid for, by whom and the amount, and the rest opens by Details"
     }
   },
   "web:workforce.costs.load": {
@@ -365,7 +370,7 @@
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Thirty-eight tasks as dots on the stages they stand at, the late ones on coral, and under them who has room for more. The strongest of the four pages; the stages line up at 390 as well."
+      "words": "Thirty-eight open tasks stand as dots over the nine states they are in, the four overdue on coral with the first two by name; who has room is grouped by how many more they take and no longer a table"
     }
   },
   "web:workforce.day": {
@@ -724,9 +729,9 @@
       }
     ],
     "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "The joined result leads with its figure where there is one, the plan drawn from face to face while it runs, the asker's own words while it is planned; the state is the largest word beside it and lime only where this reader decides. Projects 1, 3, 4, 5 and 8 looked at, five states and five different first windows, the plan as a string of stations at 390."
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Who does what runs from what begins at once to the result along drawn threads, parts left out step back with their reason, and where it stands is a word on sky with its steps and acts; on a phone that word comes first"
     }
   },
   "web:workforce.quality.item": {
@@ -744,7 +749,7 @@
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Opened on reviews 46, 9, 37, 5, 8 and 10 beside the release before, which was 7,761 px long at 390 and began with fifteen notices. The result speaks first on ink, and the verdict is given on lime beside it; once given it is the largest word on the page, Refused on coral or Sent back on amber, only as high as its words, with the reviewer's sentence larger than before and the earlier reviews and what is not known stacked under it."
+      "words": "The figure and six bars of the result stand on black with its checks at the foot, and the verdict grips in with its reason; once it was given a phone shows it before the result, which was 1,100 px further down"
     }
   },
   "web:workforce.results": {

@@ -398,16 +398,40 @@ void main() {
     final rows = rowsOf(centerAnswer('group-performance')['data']);
 
     expect(screen.lines, containsAll(['How they did', 'Profit of each 100 in revenue']));
+    // The first of them is read, and how it moved is said once beside it.
+    expect(screen.says('33.56%'), isTrue);
     expect(screen.says('18.03%'), isTrue);
+    expect(screen.says('230,880.000'), isTrue);
     for (final row in rows.where((row) => row['state'] != 'told')) {
       expect(screen.says('${mapOf(row['said'])['text']}'), isTrue);
     }
+    // Who is not in it, and what holds for all of them, is one line that opens.
+    await screen.tap('One company is not in this view · How to read it');
     expect(screen.says('Each company\'s own. There is none of all together.'), isTrue);
     expect(screen.says('The 4 largest of 11 countries.'), isTrue);
     // A chart is said in words as well.
-    expect(screen.says('in September 2026, most likely between'), isTrue);
-    expect(screen.lines, contains('Holds'));
-    expect(screen.lines, contains('Formal consolidation'));
+    expect(screen.lines, contains('September 2026'));
+    expect(screen.says('Most likely between'), isTrue);
+
+    // One with two books is read book by book, and nothing is drawn or added over them.
+    // Two of the vessels stand empty, and say why once they are pressed.
+    expect(screen.times('Not known'), 2);
+    await screen.tap('Harbour Dubai', first: true);
+    expect(screen.says('230,880.000'), isFalse, reason: 'the other one is read now');
+    expect(screen.times('Harbour Riyadh'), greaterThan(1));
+
+    // Of one nobody knows anything about there is a reason, and no nought.
+    await screen.tap('Quiet Studio', first: true);
+    final why = mapOf(
+      mapOf(mapOf(mapOf(rows[2]['figures'])['net_profit'])['figure'])['metric'],
+    )['detail'];
+    // Once where it is read, and once in each part that has nothing of it, for all it is true of.
+    expect(screen.times('$why'), 3);
+    await screen.tap('Rosalie Trading', first: true);
+
+    expect(screen.says('Holds: '), isTrue);
+    // The newest stands open, one before it opens in its place.
+    await screen.tap(screen.lines.firstWhere((line) => line.startsWith('Formal consolidation, ')));
     expect(screen.says('Some figures were missing when it was made.'), isTrue);
   });
 
@@ -436,6 +460,7 @@ void main() {
                 ),
       },
     );
+    await screen.tap('12 months');
     await screen.tap('Last whole month');
 
     final days = wholeMonths(1, DateTime.now().toUtc());
