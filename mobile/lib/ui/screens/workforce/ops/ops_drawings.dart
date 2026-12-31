@@ -1,0 +1,347 @@
+/// What the tower and the day draw: the way of the open work with whoever stands on it, numbers that each open the list
+/// they were counted from, and the times that come along the edge of their days.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../l10n/strings.dart';
+import '../../../../models/dates.dart' show weekdayOf;
+import '../../../../models/papers.dart';
+import '../../../kit/kit.dart' hide openPage;
+import '../../../widgets/primitives.dart' show isolated;
+import '../../legal/act_sheet.dart' show formatsOf;
+import '../parts/who.dart';
+import 'ops_words.dart';
+
+// ─── The way of the work ───
+
+/// The stations of the work of an office in their order, the hue of each, and which states of an employee stand there.
+/// The same table as `lib/workforce/way.js` of the web.
+final List<(String, HueStep Function(Spectrum hues), List<String>)> _stations = [
+  ('work.queued', (hues) => hues.mute, ['queued']),
+  ('work.waiting', (hues) => hues.mute, []),
+  ('work.running', (hues) => hues.teal, ['working', 'stopping']),
+  ('work.needs_answer', (hues) => hues.amber, ['waiting_answer']),
+  ('work.needs_approval', (hues) => hues.amber, ['waiting_approval']),
+  ('work.in_review', (hues) => hues.sky, ['reviewing']),
+  ('work.stuck', (hues) => hues.coral, ['failed', 'blocked']),
+  ('work.done_today', (hues) => hues.teal, ['done']),
+];
+
+/// How many pieces of work one disc is, the same at every station.
+const _each = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
+
+/// Where the open work stands: a line for each station that holds some, a disc a piece, and at its end the employees
+/// that stand there now. Nothing is added up here, and a station nobody counted is left out.
+class WorkWay extends StatelessWidget {
+  const WorkWay(this.counts, {super.key, this.figures = const [], required this.tap});
+
+  /// `counts` of `GET tower`.
+  final Json counts;
+
+  /// `figures` of `GET now`; none where that is not open to this reader.
+  final List<Json> figures;
+  final Tap tap;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final standing = [
+      for (final (key, hue, states) in _stations)
+        if (countIn(counts, key) case final count?)
+          (
+            key: key,
+            hue: hue,
+            count: count,
+            who: [
+              for (final one in figures)
+                if (one['being'] == 'ai' && states.contains(one['state'])) ?Somebody.from(one),
+            ],
+          ),
+    ].where((one) => one.count > 0 || one.who.isNotEmpty).toList();
+    if (standing.isEmpty) return const SizedBox.shrink();
+    final top = standing.map((one) => one.count).reduce((a, b) => a > b ? a : b);
+    final each = _each.firstWhere((n) => top / n <= 30, orElse: () => _each.last);
+
+    return Semantics(
+      container: true,
+      label: opsSay(strings, 'tower.way'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final one in standing)
+            _Station(
+              opsSay(strings, 'tower.station.${one.key}'),
+              count: one.count,
+              discs: one.count == 0 ? 0 : (one.count / each).round().clamp(1, 60),
+              hue: one.hue(context.hues),
+              who: one.who,
+              onTap: tap(listOfCount(one.key)),
+            ),
+          if (each > 1)
+            Text(strings('workforce.phone.ops.disc', {'n': each}), style: context.type.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+class _Station extends StatelessWidget {
+  const _Station(
+    this.name, {
+    required this.count,
+    required this.discs,
+    required this.hue,
+    required this.who,
+    required this.onTap,
+  });
+
+  final String name;
+  final int count;
+  final int discs;
+  final HueStep hue;
+  final List<Somebody> who;
+  final VoidCallback? onTap;
+
+  static const double _face = 28;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    // Beside a wide window the discs grow with the room they have.
+    final disc = MediaQuery.sizeOf(context).width >= Sides.window ? 13.0 : 8.0;
+    final few = who.take(who.length > 4 ? 3 : 4).toList();
+
+    return Semantics(
+      button: onTap != null,
+      label: together(strings, [
+        '$name: $count',
+        for (final one in who) isolated(one.name(strings)),
+      ]),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Corner.small),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            spacing: Space.three,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(minWidth: MediaQuery.textScalerOf(context).scale(30)),
+                child: Text('$count', style: FigureSize.head.style(context)),
+              ),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: Space.one,
+                  children: [
+                    Text(
+                      name,
+                      style: context.type.bodySmall?.copyWith(
+                        color: context.shades.text2,
+                        height: 1.3,
+                      ),
+                    ),
+                    if (discs > 0)
+                      Wrap(
+                        spacing: 3,
+                        runSpacing: 3,
+                        children: [
+                          for (var n = 0; n < discs; n++)
+                            Container(
+                              width: disc,
+                              height: disc,
+                              decoration: BoxDecoration(color: hue.hue, shape: BoxShape.circle),
+                            ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+              if (few.isNotEmpty)
+                SizedBox(
+                  width: _face + (few.length - 1) * _face * 0.72,
+                  height: _face,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      for (final (at, one) in few.indexed)
+                        PositionedDirectional(
+                          start: at * _face * 0.72,
+                          child: WhoFace(one, size: _face, isMarked: false),
+                        ),
+                    ],
+                  ),
+                ),
+              if (who.length > few.length)
+                Text(
+                  '+${who.length - few.length}',
+                  textDirection: TextDirection.ltr,
+                  style: context.type.bodySmall,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Numbers that lead to their lists ───
+
+/// Numbers of one matter beside each other, each over what it counts and each the way to its list.
+class CountGrid extends StatelessWidget {
+  const CountGrid(this.keys, this.counts, {super.key, required this.tap});
+
+  final List<String> keys;
+  final Json counts;
+  final Tap tap;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final strings = Strings.of(context);
+      final least = MediaQuery.textScalerOf(context).scale(128);
+      final across = keys.length == 1 ? 1 : (room.maxWidth / least).floor().clamp(1, 4);
+      final wide = (room.maxWidth - (across - 1) * Space.three) / across;
+
+      return Wrap(
+        spacing: Space.three,
+        runSpacing: Space.two,
+        children: [
+          for (final key in keys)
+            if (countIn(counts, key) case final count?)
+              SizedBox(
+                width: wide,
+                child: MergeSemantics(
+                  child: InkWell(
+                    onTap: tap(listOfCount(key)),
+                    borderRadius: BorderRadius.circular(Corner.small),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 56),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('$count', style: FigureSize.high.style(context)),
+                          Text(
+                            atStart(countWords(strings, key, count)),
+                            style: context.type.bodyMedium,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+        ],
+      );
+    },
+  );
+}
+
+// ─── What comes, day by day ───
+
+/// Times in their order: the number of a day once, over its weekday, and beside it everything that comes on it by its
+/// hour, with the face of whoever does it.
+class TimesAhead extends StatelessWidget {
+  const TimesAhead(this.times, {super.key, required this.tap, this.today, this.isOfOneDay = false});
+
+  /// `[{schedule, names, who, at, there}]`.
+  final List<Json> times;
+  final Tap tap;
+
+  /// The day of the office as it is now, `2026-12-31`.
+  final String? today;
+
+  /// Their day stands over them already.
+  final bool isOfOneDay;
+
+  static String _dayOf(Json time) => '${time['there'] ?? time['at']}'.substring(0, 10);
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String? before;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final time in times)
+          Builder(
+            builder: (context) {
+              final day = _dayOf(time);
+              final isFirst = day != before;
+              before = day;
+              final who = Somebody.from(time['who']);
+
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (!isOfOneDay)
+                    SizedBox(
+                      width: MediaQuery.textScalerOf(context).scale(52),
+                      child: isFirst ? DayEdge(day, isToday: day == today) : null,
+                    ),
+                  Expanded(
+                    child: EntryRow(
+                      name: scheduleCalled(strings, time),
+                      about: together(strings, [
+                        hourThere(context, time),
+                        who == null
+                            ? opsSay(strings, 'coming.summary')
+                            : isolated(who.name(strings)),
+                      ]),
+                      lead: who == null
+                          ? const SignMark(Signs.calendar)
+                          : WhoFace(who, size: 36, isMarked: false),
+                      onTap: tap('/workforce/schedules/${time['schedule']}'),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+      ],
+    );
+  }
+}
+
+/// The number of a day over its weekday, at the edge of what falls on it. It is heard as the date it is.
+class DayEdge extends StatelessWidget {
+  const DayEdge(this.day, {super.key, this.isToday = false});
+
+  final String day;
+  final bool isToday;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Semantics(
+      label: formatsOf(context).date(day),
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.only(top: Space.two),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${int.parse(day.substring(8))}', style: FigureSize.head.style(context)),
+            Text(
+              isToday
+                  ? strings('legal.when.today')
+                  : weekdayOf(day, strings.locale.languageCode, short: true),
+              style: context.type.bodySmall?.copyWith(
+                color: isToday ? context.shades.text : context.shades.text2,
+                fontWeight: isToday ? FontWeight.w600 : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

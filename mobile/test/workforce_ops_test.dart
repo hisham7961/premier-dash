@@ -71,6 +71,7 @@ Map<String, Object> _answers() => {
         'as_of': '2026-12-22T09:00:00+00:00',
       },
     },
+  '$office/now': kept('office')['$office/now']!,
   ...kept('ops'),
 };
 
@@ -168,7 +169,7 @@ void main() {
 
       expect(
         screen.lines.indexWhere((line) => line == 'Needs somebody now'),
-        lessThan(screen.lines.indexWhere((line) => line == 'At work')),
+        lessThan(screen.lines.indexWhere((line) => line == 'AI employees')),
       );
       // What only the reader can answer stands before all else.
       expect(
@@ -176,7 +177,12 @@ void main() {
         lessThan(screen.lines.indexWhere((line) => line == 'Compare the prices of three rivals')),
       );
       expect(screen.says('It waits for your answer.'), isTrue);
-      expect(screen.lines.where((line) => RegExp(r'^For (\d+|an?) ').hasMatch(line)), isNotEmpty);
+      expect(
+        screen.lines.where(
+          (line) => RegExp(r'\bfor (\d+|an?) ', caseSensitive: false).hasMatch(line),
+        ),
+        isNotEmpty,
+      );
       await screen.tap('Read it and decide');
       expect(screen.asked.last.path, startsWith('$office/'));
       expect(screen.asked.any((one) => one.path.startsWith('$office/approvals/')), isTrue);
@@ -246,9 +252,9 @@ void main() {
       );
 
       expect(screen.says('You may not see reviews.'), isTrue);
-      expect(screen.says('Not known'), isTrue);
+      expect(screen.says('At work: Not known'), isTrue);
       final asked = screen.asked.length;
-      await screen.tap('At work');
+      await screen.tap('AI employees');
       expect(screen.asked.length, asked, reason: 'what is not known leads to no list');
     });
 

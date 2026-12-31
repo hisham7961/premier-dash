@@ -90,6 +90,7 @@ class WorkforcePage extends StatefulWidget {
     this.floatingAction,
     this.foot,
     this.isAForm = false,
+    this.hasSides = false,
   });
 
   /// Its id. Whom it is about and what it takes stand in its row (`pages/<piece>.dart`).
@@ -110,6 +111,9 @@ class WorkforcePage extends StatefulWidget {
   /// Something is written on it. It stays with the office it was begun in as a record does, and neither the office
   /// nor what the page is narrowed to can be changed under what was typed.
   final bool isAForm;
+
+  /// Its regions stand in `Sides`: what leads and waits on one side, the rest beside it.
+  final bool hasSides;
 
   @override
   State<WorkforcePage> createState() => _WorkforcePageState();
@@ -233,6 +237,7 @@ class _WorkforcePageState extends State<WorkforcePage> {
     actions: widget.actions,
     floatingAction: widget.floatingAction,
     foot: widget.foot,
+    hasSides: widget.hasSides,
     body: (context) => _module.whose == Whose.center
         ? _parts(
             context,
