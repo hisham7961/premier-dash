@@ -362,7 +362,7 @@ class _Way extends CustomPainter {
     for (final (n, x) in lie.indexed) {
       final box = RRect.fromRectAndRadius(
         Rect.fromLTWH(x, middle - 7, wide, 14),
-        const Radius.circular(7),
+        const Radius.circular(Corner.pill),
       );
       if (n < done) {
         canvas.drawRRect(box, Paint()..color = gone);
