@@ -180,7 +180,7 @@ class _Weights extends StatelessWidget {
                   child: Bars([
                     for (final part in rowsOf(one['parts']))
                       Bar(_named(strings, part), Decimal.tryParse('${part['weight']}')),
-                  ], measure: const Measure(decimals: 0)),
+                  ]),
                 ),
                 SmallWords([...standing.own(one), ..._changes(strings, one)]),
               ],
