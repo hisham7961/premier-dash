@@ -181,7 +181,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/purchase_orders_screen.dart:876`: "Your role does not include supplier pricing." (2 lines)
 - finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:751`: "This report cannot be answered yet" (1 lines)
-- finding, `screens/strategy/board/war_room_screens.dart:197`: "Questions the board has heard" (2 lines)
+- finding, `screens/strategy/board/war_room_screens.dart:205`: "Questions the board has heard" (2 lines)
 - flow, `screens/strategy/parts/charts.dart:2114`: a shape with edges that curve (2 lines)
 - flow, `screens/strategy/parts/charts.dart:764`: a shape with edges that curve (15 lines)
 - flow, `screens/strategy/parts/charts.dart:766`: a shape with edges that curve (15 lines)
