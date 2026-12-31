@@ -229,6 +229,8 @@ class _Start extends StatelessWidget {
           ? HouseLead(held, grip: grip)
           : WantsAnswer(first, grip: grip, onOpen: () => question(first), note: verdicts),
       second: first == null ? null : (grip) => HouseLead(held, grip: grip, isFirst: false),
+      // What they were given to read stands under what is wanted of them.
+      isUnderFirst: (at) => at == (reviews.length > 1 ? 2 : 1),
       under: [
         if (reviews.length > 1)
           RowPanel(

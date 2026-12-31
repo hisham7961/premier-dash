@@ -82,6 +82,7 @@ List<Widget> questionsAsked(
             grip: grip,
             onOpen: () => onOpen(waiting[1]),
           ),
+    isUnderFirst: (at) => true,
     under: [
       if (waiting.length > 2) list('lead.label', waiting.skip(2).toList()),
       if (rest.isNotEmpty) list('reviews.settled', rest),
@@ -184,6 +185,7 @@ List<Widget> wishesAsked(
     context,
     first: isAnswered ? said : (grip) => asked(grip, isFirst: true),
     second: isAnswered ? (grip) => asked(grip, isFirst: false) : null,
+    isUnderFirst: (at) => at.isEven,
     under: list,
   );
 }
