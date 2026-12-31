@@ -89,6 +89,9 @@ const isOut = ({ state }) => state !== 'approved' && state !== 'proposed';
 .shelf button:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 [dir='rtl'] .shelf { --way: -1; }
 @media (max-width: 720px) {
+    .shelf { gap: var(--space-4); }
+    .shelf__counts li { display: flex; align-items: center; gap: var(--space-3); font-size: var(--type-5); }
+    .shelf__counts span:last-child { margin: 0; }
     .shelf__all { grid-template-columns: minmax(0, 1fr); }
     .shelf__all:not(.is-one) .is-bare { display: none; }
 }
