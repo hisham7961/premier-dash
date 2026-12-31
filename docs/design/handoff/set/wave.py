@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """wave.py OUT.js LANES KEY… — writes the workflow for these pieces, in this order, out of tools/design-wave.js. LANES as 'web,web,phone,web+phone'."""
-import json, sys
+import json, os, sys
 P = {}
+def taken(key):
+    """The piece as it goes on here: what another machine handed over of it (over.py) stands for its parts."""
+    try: over = json.load(open(f'/tmp/premier-v4/wt/design/docs/design/handoff/over/{key}.json', encoding='utf8'))
+    except FileNotFoundError: over = {}
+    return {**P[key], **over}
 def piece(key, center, port, title, parts=(), judge=(), say='', runs=(), phone=False, effort=None, left=(), settled=()):
     P[key] = {k: v for k, v in dict(key=key, center=center, port=port, title=title, say=say, runs=list(runs), phone=phone, effort=effort, left=list(left), settled=list(settled),
         parts=[dict(pages=a, say=b) for a, b in parts], judge=[dict(pages=a, say=b) for a, b in judge]).items() if v not in ('', None, False, [])}
@@ -110,6 +115,6 @@ if __name__ == '__main__':
     try:
         from waves import more; more(piece)
     except ImportError: pass
-    s = open('/tmp/premier-v4/tools/design-wave.js', encoding='utf8').read().replace('__DATA__', json.dumps(dict(lanes=lanes, pieces=[P[k] for k in keys]), ensure_ascii=False, indent=1))
+    s = open('/tmp/premier-v4/tools/design-wave.js', encoding='utf8').read().replace('__DATA__', json.dumps(dict(lanes=lanes, pieces=[taken(k) for k in keys]), ensure_ascii=False, indent=1))
     open(out, 'w', encoding='utf8').write(s)
-    print(out, len(keys), 'pieces', sum(len(P[k].get('parts', [])) + len(P[k].get('judge', [])) + 2 for k in keys), 'agents at most')
+    print(out, len(keys), 'pieces', sum(len(taken(k).get('parts', [])) + len(taken(k).get('judge', [])) + 2 for k in keys), 'agents at most')

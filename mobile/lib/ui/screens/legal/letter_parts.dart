@@ -10,11 +10,8 @@ import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/work.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/signs.dart';
+import '../../kit/kit.dart' hide Figure;
 import '../../widgets/figure_text.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../workforce/parts/behind_it.dart' show BehindIt;
 import 'act_sheet.dart';
@@ -80,150 +77,23 @@ abstract class LetterPart extends StatelessWidget {
   /// The name of a paper, which opens it.
   Widget paperLink(BuildContext context, Json paper) {
     final strings = Strings.of(context);
+    final opens = open.desk.intoPaper(context, paper['id']);
 
-    return LinkText(
-      named(titleOf(strings, paper) ?? strings('legal.document.nameWithheld')),
-      onTap: open.desk.intoPaper(context, paper['id']),
+    return EntryRow(
+      name: named(titleOf(strings, paper) ?? strings('legal.document.nameWithheld')),
+      goesOn: opens != null,
+      onTap: opens,
     );
   }
 }
 
-// ─── The day, and what it asks for ───
-
-/// The day a letter has to be answered by, or what stands in the way of saying which it is.
-///
-/// Days are counted to a day somebody confirmed. One the platform read is shown as the day it read,
-/// beside the words it was read from, with the button that settles it.
-class LetterDeadline extends LetterPart {
-  const LetterDeadline(super.open, {super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final deadline = mapOf(letter['deadline']);
-    final days = daysTo(deadline['days_remaining']);
-    final on = deadline['on'];
-    final said = answerBy(strings, deadline, soon: open.words.soon);
-    final unconfirmed = deadline['position'] == 'unconfirmed';
-    final reviewed = letter['response_due_reviewed_at'];
-    final period = mapOrNull(deadline['counted']);
-    final passages = rowsOf(mapOf(letter['paper'])['deadlines']);
-    final counts = days != null && days != 0;
-    // One that was answered or closed counts to no day. The one it had is told once somebody
-    // confirmed it, and otherwise neither the day nor how it was reached says anything.
-    final finished = const {'answered', 'closed'}.contains(deadline['position']);
-    final told = on != null && !(finished && reviewed == null);
-
-    String from(Json period) =>
-        w(context, period['from'] == null ? 'deadline.counted' : 'deadline.countedFrom', {
-          'period': strings.plural(
-            'legal.document.period.${period['day_type']}',
-            (period['days'] as num).toInt(),
-          ),
-          'from': strings('legal.document.runsFrom.${period['runs_from']}'),
-          'date': period['from'] == null ? '' : day(context, period['from']),
-        });
-
-    // Where the period runs in working days: what counting it passed over, or what nobody has on record
-    // yet, and the day it ends on by what is on record now.
-    final working = mapOrNull(period?['working']);
-    final ends = working?['ends_on'];
-
-    String? offDays(Json? working) => working == null || working['missing'] != null
-        ? null
-        : together(strings, [
-            if (working['weekend_days'] case final int weekend when weekend > 0)
-              strings.plural('legal.letter.deadline.weekendDays', weekend),
-            for (final off in rowsOf(working['holidays']))
-              '${named(inLanguage(strings, off['name'], off['name_ar']) ?? '')} (${day(context, off['on'])})',
-          ]);
-
-    return LeadFigure(
-      label: w(context, switch (days) {
-        null || 0 => 'deadline.title',
-        < 0 => 'deadline.late',
-        _ => 'deadline.left',
-      }),
-      metric: counted(counts ? days.abs() : null),
-      kind: MetricKind.count,
-      statement: counts
-          ? null
-          : unconfirmed
-          ? isolated(day(context, on))
-          : said.text,
-      answer: [
-        if (days != null)
-          ProseText(
-            w(context, 'deadline.by', {'date': day(context, on)}),
-            style: Theme.of(context).textTheme.bodyLarge,
-          )
-        else if (unconfirmed)
-          SaidText(said)
-        else if (finished && told)
-          ProseText(
-            w(context, 'deadline.was', {'date': day(context, on)}),
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        if (open.maySettle && letter['answered'] != true)
-          ActRow([
-            if (unconfirmed)
-              RecordAct(
-                w(context, 'deadline.confirm'),
-                () => review(open.desk, letter, 'response_due_at'),
-              ),
-            RecordAct.asking(
-              w(context, on == null ? 'deadline.set' : 'deadline.change'),
-              () => answerDaySheet(strings, open.desk, letter),
-              quiet: on != null,
-            ),
-            if (reviewed == null)
-              RecordAct(
-                w(context, 'deadline.none'),
-                () => review(open.desk, letter, 'response_due_at', {'none': true}),
-                quiet: true,
-              ),
-          ]),
-      ],
-      scope: [
-        for (final passage in passages)
-          if (passage['quote'] case final String quote)
-            QuoteText(quote, place: aboutQuote(strings, quote, passage)),
-        if (on == null || told)
-          for (final line in [
-            if (passages.length > 1) w(context, 'deadline.several'),
-            if (period != null) from(period),
-            if (period?['day_type'] == 'unstated') w(context, 'deadline.unsure'),
-            if (offDays(working) case final days? when days.isNotEmpty)
-              w(context, 'deadline.passedOver', {'days': days}),
-            if (mapOrNull(working?['missing']) case final missing?)
-              w(context, 'deadline.missing.${missing['what']}', {
-                // The list that is not whole can be that of a place above the letter's own.
-                'place': switch (rowsOf(working?['not_whole'])) {
-                  final lists when missing['what'] == 'holidays' && lists.isNotEmpty => formatsOf(
-                    context,
-                  ).list([for (final one in lists) named(nameOf(strings, one) ?? '')]),
-                  _ => named(nameOf(strings, letter['jurisdiction']) ?? ''),
-                },
-                'year': '${missing['year'] ?? ''}',
-              }),
-            if (!finished && on != null && ends != null && ends != on)
-              w(context, 'deadline.countsOtherwise', {'date': day(context, ends)}),
-            if (on != null && deadline['zone'] != null)
-              w(context, 'deadline.zone', {
-                'zone': named(nameOf(strings, letter['jurisdiction']) ?? deadline['zone']),
-              }),
-            if (reviewed != null)
-              w(context, 'deadline.confirmed', {'when': day(context, reviewed)}),
-          ])
-            ProseText(line, style: Theme.of(context).textTheme.bodySmall),
-      ],
-    );
-  }
-}
+// ─── What it asks for ───
 
 /// What a letter asks for, in its own words, and whether a person agrees that this is what it asks.
 class LetterDemand extends LetterPart {
-  const LetterDemand(super.open, {super.key});
+  const LetterDemand(super.open, {super.key, this.grip});
+
+  final Cuts? grip;
 
   /// Each line beside the place in the letter it came from, where there is one for each.
   List<(String, Json)> _lines(Strings strings) {
@@ -250,41 +120,34 @@ class LetterDemand extends LetterPart {
     final asked = letter['requested_action'];
     final reviewed = letter['requested_action_reviewed_at'];
 
-    return Panel(
+    return HeldPart(
+      grip: grip,
       title: w(context, 'demand.title'),
-      note: open.masked
+      about: open.masked
           ? w(context, 'demand.withheld')
           : asked == null
-          ? null
+          ? w(context, 'demand.none')
           : reviewed == null
           ? w(context, 'demand.unconfirmed')
           : w(context, 'demand.confirmed', {'when': day(context, reviewed)}),
-      rows: [
-        if (!open.masked)
-          PanelRow(
-            children: [
-              if (asked == null)
-                ProseText(w(context, 'demand.none'), style: Theme.of(context).textTheme.bodyMedium)
-              else
-                for (final (line, place) in _lines(strings))
-                  QuoteText(line, place: aboutQuote(strings, line, place)),
-            ],
-          ),
-      ],
-      foot: !open.maySettle
-          ? null
-          : ActRow([
-              if (asked != null && reviewed == null)
-                RecordAct(
-                  w(context, 'demand.confirm'),
-                  () => review(open.desk, letter, 'requested_action'),
-                ),
-              RecordAct.asking(
-                w(context, asked == null ? 'demand.note' : 'demand.edit'),
-                () => demandSheet(strings, open.desk, letter),
-                quiet: asked != null,
+      children: [
+        if (!open.masked && asked != null)
+          for (final (line, place) in _lines(strings))
+            PaperSlip(line, place: aboutQuote(strings, line, place)),
+        if (open.maySettle)
+          ActRow([
+            if (asked != null && reviewed == null)
+              RecordAct(
+                w(context, 'demand.confirm'),
+                () => review(open.desk, letter, 'requested_action'),
               ),
-            ]),
+            RecordAct.asking(
+              w(context, asked == null ? 'demand.note' : 'demand.edit'),
+              () => demandSheet(strings, open.desk, letter),
+              quiet: asked != null,
+            ),
+          ]),
+      ],
     );
   }
 }
@@ -316,30 +179,33 @@ class LetterAmounts extends LetterPart {
       if (none) 'none': true,
     });
 
-    return Panel(
+    return HeldPart(
       title: w(context, 'read.title'),
-      note: withheld == null
+      about: withheld == null
           ? w(context, 'read.subtitle')
           : [w(context, 'read.withheld'), ?saidOf(strings, withheld['withheld_because'])].join(' '),
-      rows: [
+      children: [
         if (withheld == null)
-          for (final row in amounts)
-            ReadRow(
+          for (final row in amounts) ...[
+            EntryRow(
               name: strings('legal.document.valueKind.${row['kind']}'),
-              passage: row,
-              value: isolateFigure(valueText(strings, mapOrNull(row['value'])) ?? ''),
-              marks: [
-                if (row['state'] == 'confirmed')
-                  StatusChip(w(context, 'read.onPaper'), tone: PremierColors.of(context).positive),
-              ],
-              acts: [
-                if (open.mayFile) ...[
-                  RecordAct(w(context, 'read.record'), () => settle(row)),
-                  if (row['state'] == 'proposed')
-                    RecordAct(w(context, 'read.leave'), () => settle(row, none: true), quiet: true),
-                ],
-              ],
+              figure: Text(
+                isolateFigure(valueText(strings, mapOrNull(row['value'])) ?? ''),
+                style: EntryRow.figureStyle(context),
+              ),
+              state: row['state'] == 'confirmed'
+                  ? NewsMark(w(context, 'read.onPaper'), news: News.good)
+                  : null,
             ),
+            if (row['quote'] case final String quote)
+              PaperSlip(quote, place: aboutQuote(strings, quote, row)),
+            if (open.mayFile)
+              ActRow([
+                RecordAct(w(context, 'read.record'), () => settle(row)),
+                if (row['state'] == 'proposed')
+                  RecordAct(w(context, 'read.leave'), () => settle(row, none: true), quiet: true),
+              ]),
+          ],
       ],
     );
   }
@@ -355,11 +221,17 @@ class LetterChecklist extends LetterPart {
       ? 'outstanding'
       : '${item['state']}';
 
-  Color? _tone(PremierColors colors, Json item) => switch (_standing(item)) {
-    'satisfied' => colors.positive,
-    _ when item['is_required'] != true => null,
-    'missing' => colors.negative,
-    _ => colors.warning,
+  static Asked _mark(Json item) => switch (_standing(item)) {
+    'satisfied' => Asked.held,
+    'missing' => Asked.short,
+    _ => Asked.missing,
+  };
+
+  static News _news(Json item) => switch (_standing(item)) {
+    'satisfied' => News.good,
+    _ when item['is_required'] != true => News.calm,
+    'missing' => News.critical,
+    _ => News.watch,
   };
 
   String? _progress(BuildContext context, List<Json> items) {
@@ -381,22 +253,36 @@ class LetterChecklist extends LetterPart {
     final strings = Strings.of(context);
     final items = rowsOf(letter['requirements']);
 
-    return Panel(
+    final next = open.maySettle
+        ? items.where((item) => _standing(item) == 'outstanding').firstOrNull
+        : null;
+
+    return HeldPart(
       title: w(context, 'checklist.title'),
-      note: _progress(context, items),
-      rows: [for (final item in items) _item(context, strings, item)],
-      foot: open.maySettle
-          ? ActRow([
-              RecordAct.asking(
-                w(context, 'checklist.add'),
-                () => addItemSheet(strings, open.desk, letter),
-              ),
-            ])
-          : null,
+      about: _progress(context, items),
+      marks: items.isEmpty ? null : AskedMarks([for (final item in items) _mark(item)]),
+      children: [
+        if (items.isNotEmpty)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final item in items)
+                // The first that is still to find stands open, with what finds it.
+                _item(context, strings, item, isNext: identical(item, next)),
+            ],
+          ),
+        if (open.maySettle)
+          ActRow([
+            RecordAct.asking(
+              w(context, 'checklist.add'),
+              () => addItemSheet(strings, open.desk, letter),
+            ),
+          ]),
+      ],
     );
   }
 
-  Widget _item(BuildContext context, Strings strings, Json item) {
+  Widget _item(BuildContext context, Strings strings, Json item, {required bool isNext}) {
     final state = item['state'];
     final paper = mapOrNull(item['document']);
 
@@ -408,55 +294,65 @@ class LetterChecklist extends LetterPart {
       quiet: quiet,
     );
 
-    return ReadRow(
-      name: open.masked
-          ? w(context, 'checklist.withheld')
-          : named(inLanguage(strings, item['title'], item['title_ar'])),
-      passage: item,
-      marks: [
-        StatusChip(
-          w(context, 'checklist.state.${_standing(item)}'),
-          tone: _tone(PremierColors.of(context), item),
-        ),
-        if (item['is_required'] != true)
-          Text(w(context, 'checklist.optional'), style: Theme.of(context).textTheme.bodySmall),
+    final quote = item['quote'];
+    final place = placeOf(strings, item);
+    final acts = [
+      if (open.maySettle) ...[
+        if (state == 'outstanding') ...[
+          choose('checklist.choose'),
+          RecordAct(w(context, 'checklist.missing'), () => decide('missing'), quiet: true),
+          RecordAct(
+            w(context, 'checklist.remove'),
+            () => open.desk.papers.removeRequirement(open.id, idOf(item['id'])),
+            quiet: true,
+          ),
+        ] else ...[
+          if (state == 'satisfied') choose('checklist.change', quiet: true),
+          RecordAct(w(context, 'checklist.reopen'), () => decide('outstanding'), quiet: true),
+        ],
       ],
-      more: [
-        if (paper != null) paperLink(context, paper),
-        if (state == 'satisfied' && item['is_answered'] != true)
-          SaidText((
-            text: w(
-              context,
-              paper?['is_privileged'] == true ? 'checklist.privileged' : 'checklist.stale',
-            ),
-            tone: Urgency.warning,
-          )),
-      ],
-      lines: [
-        if (item['note'] != null && !open.masked) named(item['note']),
-        if (item['decided_by'] != null)
+    ];
+    // The document chosen for it can no longer go with the letter, which is said without opening the line.
+    final stale = state == 'satisfied' && item['is_answered'] != true
+        ? w(context, paper?['is_privileged'] == true ? 'checklist.privileged' : 'checklist.stale')
+        : null;
+    final inside = [
+      if (quote is String)
+        PaperSlip(quote, place: aboutQuote(strings, quote, item))
+      else if (item['quote_withheld'] == true)
+        ProseText(strings('legal.document.quoteWithheld'), style: context.type.bodySmall)
+      else if (place != null)
+        ProseText(place, style: context.type.bodySmall),
+      if (paper != null) paperLink(context, paper),
+      if (item['note'] != null && !open.masked)
+        ProseText(named(item['note']), style: context.type.bodyMedium),
+      if (item['decided_by'] != null)
+        ProseText(
           strings('legal.document.decided', {
             'who': named(item['decided_by']),
             'when': day(context, item['decided_at']),
           }),
-      ],
-      acts: [
-        if (open.maySettle) ...[
-          if (state == 'outstanding') ...[
-            choose('checklist.choose'),
-            RecordAct(w(context, 'checklist.missing'), () => decide('missing'), quiet: true),
-            RecordAct(
-              w(context, 'checklist.remove'),
-              () => open.desk.papers.removeRequirement(open.id, idOf(item['id'])),
-              quiet: true,
-            ),
-          ] else ...[
-            if (state == 'satisfied') choose('checklist.change', quiet: true),
-            RecordAct(w(context, 'checklist.reopen'), () => decide('outstanding'), quiet: true),
-          ],
-        ],
-      ],
-    );
+          style: context.type.bodySmall,
+        ),
+      if (acts.isNotEmpty) ActRow(acts),
+    ];
+    final name = open.masked
+        ? w(context, 'checklist.withheld')
+        : named(inLanguage(strings, item['title'], item['title_ar']));
+    final said = NewsMark(w(context, 'checklist.state.${_standing(item)}'), news: _news(item));
+    final about = item['is_required'] == true ? null : w(context, 'checklist.optional');
+    final beneath = stale == null ? null : NewsMark(stale, news: News.watch);
+
+    return inside.isEmpty
+        ? EntryRow(name: name, about: about, state: said, beneath: beneath)
+        : FoldRow(
+            name: name,
+            about: about,
+            state: said,
+            beneath: beneath,
+            isOpen: isNext,
+            within: within(inside),
+          );
   }
 }
 
@@ -481,103 +377,116 @@ class LetterTasks extends LetterPart {
       tasks,
       auth: open.desk.auth,
       filters: open.desk.filters,
-      child: Panel(
+      child: HeldPart(
         title: w(context, 'tasks.title'),
-        note: tasks.isEmpty ? w(context, 'tasks.none') : noDeadline,
-        rows: [for (final task in tasks) _task(context, strings, task, mayFinish: mayGive)],
-        foot: mayGive && !isOver(letter)
-            ? ActRow([
-                // Who may be given it is asked when somebody is about to give it.
-                RecordAct(w(context, 'tasks.add'), () async {
-                  final people = await open.desk.holders(
-                    'correspondence_action',
-                    company: letter['company_id'],
-                    letter: letter['id'],
-                  );
-                  if (!context.mounted) return null;
+        about: tasks.isEmpty ? w(context, 'tasks.none') : noDeadline,
+        children: [
+          if (tasks.isNotEmpty)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final task in tasks) _task(context, strings, task, mayFinish: mayGive),
+              ],
+            ),
+          if (mayGive && !isOver(letter))
+            ActRow([
+              // Who may be given it is asked when somebody is about to give it.
+              RecordAct(w(context, 'tasks.add'), () async {
+                final people = await open.desk.holders(
+                  'correspondence_action',
+                  company: letter['company_id'],
+                  letter: letter['id'],
+                );
+                if (!context.mounted) return null;
 
-                  return showSheet<Object>(
-                    context,
-                    giveTaskSheet(strings, open.desk, letter, people),
-                  );
-                }),
-              ])
-            : null,
+                return showSheet<Object>(
+                  context,
+                  giveTaskSheet(strings, open.desk, letter, people),
+                );
+              }),
+            ]),
+        ],
       ),
     );
   }
 
   Widget _task(BuildContext context, Strings strings, Json task, {required bool mayFinish}) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
     final masked = task['masked'] == true;
     final settled = task['is_settled'] == true;
-
-    return PanelRow(
-      children: [
-        FigureRow(
-          start: Text(
-            masked ? w(context, 'tasks.withheld') : named(task['title']),
-            style: theme.textTheme.labelLarge,
-          ),
-          end: StatusChip(
-            w(context, 'tasks.state.${task['state']}'),
-            tone: switch (task['state']) {
-              'open' || 'in_progress' => colors.info,
-              'blocked' => colors.warning,
-              'done' => colors.positive,
-              _ => null,
-            },
-          ),
-        ),
-        for (final line in [
-          if (task['assignee_name'] == null)
-            w(context, 'tasks.nobody')
-          else
-            named(task['assignee_name']),
-          if (task['target_on'] != null && !settled)
-            w(context, 'tasks.by', {'date': day(context, task['target_on'])}),
-          if (task['completed_at'] != null)
-            w(context, 'tasks.done', {'when': day(context, task['completed_at'])}),
-        ])
-          ProseText(line, style: theme.textTheme.bodyMedium),
-        if (task['target_misses_the_deadline'] == true)
-          SaidText((text: w(context, 'tasks.late'), tone: Urgency.warning)),
-        if (!masked)
-          for (final words in [
-            task['detail'],
-            task['blocked_reason'],
-            task['completion_note'],
-          ].nonNulls)
-            Text(named(words), style: theme.textTheme.bodyMedium),
-        if (!settled)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: ActRow([
-              if (mayFinish && !masked)
-                RecordAct.asking(
-                  w(context, 'tasks.finish'),
-                  () => finishWorkSheet(
-                    strings,
-                    title: w(context, 'tasks.finish'),
-                    body: w(context, 'tasks.finishBody'),
-                    action: w(context, 'tasks.finish'),
-                    desk: open.desk,
-                    words: open.words.papers,
-                    needed: true,
-                    send: (told) => open.desk.papers.finishTask(open.id, idOf(task['id']), told),
-                  ),
-                ),
-              handOn(
-                strings,
-                open.desk.auth,
-                task['hand_on'],
-                title: masked ? null : '${task['title'] ?? ''}',
-              ),
-            ], done: (answer) => workDone(context, answer)),
-          ),
-      ],
+    final name = masked ? w(context, 'tasks.withheld') : named(task['title']);
+    final about = together(strings, [
+      if (task['assignee_name'] == null)
+        w(context, 'tasks.nobody')
+      else
+        named(task['assignee_name']),
+      if (task['completed_at'] != null)
+        w(context, 'tasks.done', {'when': day(context, task['completed_at'])}),
+    ]);
+    final state = NewsMark(
+      w(context, 'tasks.state.${task['state']}'),
+      news: switch (task['state']) {
+        'blocked' => News.watch,
+        'done' => News.good,
+        _ => News.calm,
+      },
     );
+    final by = task['target_on'] != null && !settled
+        ? Text(
+            w(context, 'tasks.by', {'date': day(context, task['target_on'])}),
+            style: EntryRow.figureStyle(context),
+          )
+        : null;
+    final late = task['target_misses_the_deadline'] == true
+        ? NewsMark(w(context, 'tasks.late'), news: News.watch)
+        : null;
+    final handing = settled
+        ? null
+        : handOn(
+            strings,
+            open.desk.auth,
+            task['hand_on'],
+            title: masked ? null : '${task['title'] ?? ''}',
+          );
+    final inside = [
+      if (!masked)
+        for (final words in [
+          task['detail'],
+          task['blocked_reason'],
+          task['completion_note'],
+        ].nonNulls)
+          ProseText(named(words), style: context.type.bodyMedium),
+      if (!settled && ((mayFinish && !masked) || handing != null))
+        ActRow([
+          if (mayFinish && !masked)
+            RecordAct.asking(
+              w(context, 'tasks.finish'),
+              () => finishWorkSheet(
+                strings,
+                title: w(context, 'tasks.finish'),
+                body: w(context, 'tasks.finishBody'),
+                action: w(context, 'tasks.finish'),
+                desk: open.desk,
+                words: open.words.papers,
+                needed: true,
+                send: (told) => open.desk.papers.finishTask(open.id, idOf(task['id']), told),
+              ),
+            ),
+          handing,
+        ], done: (answer) => workDone(context, answer)),
+    ];
+
+    return inside.isEmpty
+        ? EntryRow(name: name, about: about, state: state, figure: by, beneath: late)
+        : FoldRow(
+            name: name,
+            about: about,
+            state: state,
+            figure: by,
+            beneath: late,
+            // Work that is still to be done stands open, with what finishes it.
+            isOpen: !settled,
+            within: within(inside),
+          );
   }
 }
 
@@ -586,10 +495,9 @@ class LetterTasks extends LetterPart {
 /// Everything that happened in the exchange, the latest first, under the next day somebody is
 /// waiting for.
 class LetterTimeline extends LetterPart {
-  const LetterTimeline(super.open, {super.key, this.records = true});
+  const LetterTimeline(super.open, {super.key, this.grip});
 
-  /// Whether what happened next is recorded from here, and not from the foot of the page.
-  final bool records;
+  final Cuts? grip;
 
   bool _ourLetter(Object? id) =>
       rowsOf(letter['letters'])
@@ -626,76 +534,68 @@ class LetterTimeline extends LetterPart {
   }
 
   /// What shows it: a paper to open, or a receipt by its number.
-  Widget? _proof(BuildContext context, Json event) {
-    final small = Theme.of(context).textTheme.bodySmall;
+  String? _proof(BuildContext context, Json event) => switch (event['proof_kind']) {
+    'document' => w(context, 'proof.kind.document'),
+    'reference' =>
+      open.masked
+          ? w(context, 'proof.reference')
+          : w(context, 'proof.kind.reference', {
+              'reference': named(event['proof_reference']),
+              'party': named(event['proof_party']),
+            }),
+    _ => null,
+  };
 
-    return switch (event['proof_kind']) {
-      'document' when event['proof_document_id'] != null => LinkText(
-        w(context, 'proof.kind.document'),
-        onTap: open.desk.intoPaper(context, event['proof_document_id']),
-      ),
-      'document' => ProseText(w(context, 'proof.kind.document'), style: small),
-      'reference' => ProseText(
-        open.masked
-            ? w(context, 'proof.reference')
-            : w(context, 'proof.kind.reference', {
-                'reference': named(event['proof_reference']),
-                'party': named(event['proof_party']),
-              }),
-        style: small,
-      ),
-      _ => null,
-    };
+  /// The latest of it in one line, for the page on which it is folded.
+  String? latest(BuildContext context) => switch (rowsOf(letter['timeline']).lastOrNull) {
+    final event? => together(Strings.of(context), [
+      _said(context, event),
+      if (event['at'] != null) isolated(day(context, event['at'])),
+    ]),
+    null => null,
+  };
+
+  Widget drawn(BuildContext context) {
+    final strings = Strings.of(context);
+    final next = mapOf(mapOf(letter['next_deadline'])['deadline']);
+
+    return TimeLine([
+      if (next['on'] != null)
+        Happening(
+          isolated(day(context, next['on'])),
+          w(context, 'thread.next'),
+          about: answerBy(strings, next, soon: open.words.soon).text,
+          isNotYet: true,
+          saysSo: true,
+        ),
+      for (final event in rowsOf(letter['timeline']).reversed)
+        Happening(
+          event['at'] == null ? '' : isolated(moment(context, event['at'])),
+          _said(context, event),
+          about: [
+            if (event['by'] == null) w(context, 'timeline.byItself') else named(event['by']),
+            if (event['kind'] == 'moved') ?_proof(context, event),
+            if (event['note'] != null && !open.masked) named(event['note']),
+          ].join('\n'),
+          onOpen:
+              event['kind'] == 'moved' &&
+                  event['proof_kind'] == 'document' &&
+                  event['proof_document_id'] != null
+              ? open.desk.intoPaper(context, event['proof_document_id'])
+              : null,
+        ),
+    ]);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final next = mapOf(mapOf(letter['next_deadline'])['deadline']);
-
-    return Panel(
-      title: w(context, 'timeline.title'),
-      rows: [
-        if (next['on'] != null)
-          PanelRow(
-            children: [
-              Text(w(context, 'thread.next'), style: theme.textTheme.labelLarge),
-              Wrap(
-                spacing: 12,
-                runSpacing: 2,
-                children: [
-                  Text(isolated(day(context, next['on'])), style: theme.textTheme.bodyLarge),
-                  SaidText(answerBy(strings, next, soon: open.words.soon)),
-                ],
-              ),
-            ],
-          ),
-        for (final event in rowsOf(letter['timeline']).reversed)
-          PanelRow(
-            children: [
-              ProseText(_said(context, event), style: theme.textTheme.labelLarge),
-              ProseText(
-                together(strings, [
-                  if (event['at'] != null) moment(context, event['at']),
-                  if (event['by'] == null) w(context, 'timeline.byItself') else named(event['by']),
-                ]),
-                style: theme.textTheme.bodySmall,
-              ),
-              if (event['kind'] == 'moved') ?_proof(context, event),
-              if (event['note'] != null && !open.masked)
-                Text(named(event['note']), style: theme.textTheme.bodyMedium),
-            ],
-          ),
-      ],
-      foot: records
-          ? switch (recordEvent(strings, open)) {
-              final act? => ActRow([act]),
-              null => null,
-            }
-          : null,
-    );
-  }
+  Widget build(BuildContext context) => HeldPart(
+    grip: grip,
+    title: w(context, 'timeline.title'),
+    children: [
+      if (recordEvent(Strings.of(context), open) case final act?) ActRow([act]),
+      drawn(context),
+    ],
+  );
 }
 
 /// Recording what became of a letter: received, refused, accepted, closed or withdrawn. Null where
@@ -720,76 +620,86 @@ class LetterDetails extends LetterPart {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final none = strings('legal.document.field.notRecorded');
     final withheld = strings('legal.document.file.withheld');
     final reference = letter['authority_reference'];
     final severity = letter['severity'];
+    String? on(Object? value) => value == null ? null : isolated(day(context, value));
 
-    Fact fact(String label, String? value, {bool quiet = false, String? note}) =>
-        Fact(label, value ?? none, quiet: quiet || value == null, note: note);
-    Fact on(String key, Object? value) =>
-        fact(w(context, key), value == null ? null : isolated(day(context, value)));
-
-    return Panel(
-      title: w(context, 'about'),
-      rows: [
-        PanelRow(
-          children: [
-            fact(w(context, 'direction.label'), w(context, 'direction.${letter['direction']}')),
-            fact(
-              w(context, 'form.number'),
-              reference == null
-                  ? null
-                  : open.masked
-                  ? withheld
-                  : named(reference),
-              quiet: open.masked,
-            ),
-            fact(strings('legal.document.field.country'), switch (nameOf(
-              strings,
-              letter['jurisdiction'],
-            )) {
-              final country? => named(country),
-              null => null,
-            }),
-            if (mapOrNull(letter['about']) case final about?)
-              LinkText(
-                '${w(context, 'case.${about['kind']}')} ${named(about['reference'])}',
-                onTap: linkerOf(context, open.desk)('${about['link']}'),
-              ),
-            // Only a letter that came to us has a day it came, an amount it asks for and a grade. On
-            // one of ours "not recorded" would read as something still to be filled in.
-            if (!open.ours) ...[
-              on('form.issued', letter['issued_on']),
-              on('form.received', letter['received_on']),
-              fact(
-                w(context, 'amount'),
-                letter['stated_amount_withheld'] == true
-                    ? saidOf(strings, letter['stated_amount_withheld_because']) ??
-                          w(context, 'amountWithheld')
-                    : _amount(context, mapOrNull(letter['stated_amount'])),
-                quiet: letter['stated_amount_withheld'] == true,
-                note: _readAt(strings),
-              ),
-              fact(
-                w(context, 'severity'),
-                severity == null ? null : open.words.severity(strings, severity),
-                note: severity == null
-                    ? null
-                    : inLanguage(strings, letter['severity_reason'], letter['severity_reason_ar']),
-              ),
-            ],
-          ],
+    final known = <(String, String?)>[
+      (
+        w(context, 'form.number'),
+        reference == null
+            ? null
+            : open.masked
+            ? withheld
+            : named(reference),
+      ),
+      (
+        strings('legal.document.field.country'),
+        switch (nameOf(strings, letter['jurisdiction'])) {
+          final country? => named(country),
+          null => null,
+        },
+      ),
+      // Only a letter that came to us has a day it came, an amount it asks for and a grade. On one of ours "not
+      // recorded" would read as something still to be filled in.
+      if (!open.ours) ...[
+        (w(context, 'form.issued'), on(letter['issued_on'])),
+        (w(context, 'form.received'), on(letter['received_on'])),
+        (
+          w(context, 'amount'),
+          letter['stated_amount_withheld'] == true
+              ? saidOf(strings, letter['stated_amount_withheld_because']) ??
+                    w(context, 'amountWithheld')
+              : switch (_amount(context, mapOrNull(letter['stated_amount']))) {
+                  final said? => [said, ?_readAt(strings)].join('\n'),
+                  null => null,
+                },
+        ),
+        (
+          w(context, 'severity'),
+          severity == null
+              ? null
+              : [
+                  open.words.severity(strings, severity),
+                  ?inLanguage(strings, letter['severity_reason'], letter['severity_reason_ar']),
+                ].join('\n'),
         ),
       ],
-      foot: open.maySettle
-          ? ActRow([
-              RecordAct.asking(
-                strings('app.edit'),
-                () => letterDetailsSheet(strings, open.desk, open.words, letter),
-              ),
-            ])
-          : null,
+    ];
+    final unknown = [
+      for (final (name, said) in known)
+        if (said == null) name,
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        Pairs([
+          for (final (name, said) in known)
+            if (said != null) (name, said),
+          if (unknown.isNotEmpty)
+            (
+              strings('legal.document.field.notRecorded'),
+              formatsOf(context)
+                  .list([for (final (at, one) in unknown.indexed) at == 0 ? one : amidLine(one)]),
+            ),
+        ]),
+        if (mapOrNull(letter['about']) case final about?)
+          EntryRow(
+            name: '${w(context, 'case.${about['kind']}')} ${named(about['reference'])}',
+            goesOn: linkerOf(context, open.desk)('${about['link']}') != null,
+            onTap: linkerOf(context, open.desk)('${about['link']}'),
+          ),
+        if (open.maySettle)
+          ActRow([
+            RecordAct.asking(
+              strings('app.edit'),
+              () => letterDetailsSheet(strings, open.desk, open.words, letter),
+            ),
+          ]),
+      ],
     );
   }
 
@@ -829,31 +739,23 @@ class LetterExchange extends LetterPart {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-
-    return Panel(
+    return RowPanel(
       title: w(context, 'thread.title'),
-      rows: [
+      children: [
+        // The one on this page is among them by its place alone: it is what everything above is about.
         for (final other in rowsOf(letter['letters']))
-          PanelRow(
+          EntryRow(
+            name: named(
+              subjectOf(strings, {...other, 'masked': open.masked}) ??
+                  w(context, 'subjectWithheld'),
+            ),
+            about: together(strings, [
+              w(context, 'direction.${other['direction']}'),
+              open.words.state(strings, other['state']),
+            ]),
+            state: other['id'] == letter['id'] ? NewsMark(w(context, 'thread.here')) : null,
+            goesOn: other['id'] != letter['id'] && open.intoLetter(context, other['id']) != null,
             onTap: other['id'] == letter['id'] ? null : open.intoLetter(context, other['id']),
-            children: [
-              Text(
-                named(
-                  subjectOf(strings, {...other, 'masked': open.masked}) ??
-                      w(context, 'subjectWithheld'),
-                ),
-                style: theme.textTheme.labelLarge,
-              ),
-              ProseText(
-                together(strings, [
-                  w(context, 'direction.${other['direction']}'),
-                  open.words.state(strings, other['state']),
-                  if (other['id'] == letter['id']) w(context, 'thread.here'),
-                ]),
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
           ),
       ],
     );
@@ -864,20 +766,17 @@ class LetterExchange extends LetterPart {
 class LetterPapers extends LetterPart {
   const LetterPapers(super.open, {super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    final papers = rowsOf(letter['evidence']);
+  /// Why a file is still here though its day has passed. Null where there is none of that kind.
+  static String? why(Strings strings, Json letter) =>
+      rowsOf(letter['evidence']).any(_outlivesItsDay)
+      ? strings('legal.letter.evidence.kept')
+      : null;
 
-    return Panel(
-      title: w(context, 'evidence.title'),
-      note: papers.isEmpty
-          ? w(context, 'evidence.none')
-          : papers.any(_outlivesItsDay)
-          ? w(context, 'evidence.kept')
-          : null,
-      rows: [for (final paper in papers) _KeptPaper(paper, open: open)],
-    );
-  }
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [for (final paper in rowsOf(letter['evidence'])) _KeptPaper(paper, open: open)],
+  );
 }
 
 /// Its day has passed, and only a letter somebody still has to finish with keeps it.
@@ -915,37 +814,37 @@ class _KeptPaperState extends State<_KeptPaper> with Acts {
     final paper = widget.paper;
     final name = named(titleOf(strings, paper) ?? strings('legal.document.nameWithheld'));
 
-    return PanelRow(
+    final opens = widget.open.desk.intoPaper(context, paper['id']);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  LinkText(name, onTap: widget.open.desk.intoPaper(context, paper['id'])),
-                  ProseText(
-                    together(strings, [
-                      for (final purpose in listOf(paper['held_as']))
-                        strings('legal.letter.evidence.as.$purpose'),
-                    ]),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  // A file nobody could read is said to be so here, because its words will be
-                  // missing everywhere else.
-                  if (isUnread(paper))
-                    SaidText((
-                      text: strings('legal.document.file.${fileKey(paper)}'),
-                      tone: fileTone(fileKey(paper)),
-                    )),
+              child: EntryRow(
+                name: name,
+                about: [
+                  together(strings, [
+                    for (final purpose in listOf(paper['held_as']))
+                      strings('legal.letter.evidence.as.$purpose'),
+                  ]),
                   if (_outlivesItsDay(paper))
-                    ProseText(
-                      strings('legal.letter.evidence.ended', {
-                        'date': formatsOf(context).date(paper['retain_until'] as String?),
-                      }),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                ],
+                    strings('legal.letter.evidence.ended', {
+                      'date': formatsOf(context).date(paper['retain_until'] as String?),
+                    }),
+                ].join('\n'),
+                // A file nobody could read is said to be so here, because its words will be missing everywhere else.
+                state: isUnread(paper)
+                    ? NewsMark(
+                        strings('legal.document.file.${fileKey(paper)}'),
+                        news: fileTone(fileKey(paper)) == Urgency.danger
+                            ? News.critical
+                            : News.watch,
+                      )
+                    : null,
+                goesOn: opens != null,
+                onTap: opens,
               ),
             ),
             if (paper['may_download'] == true && widget.open.desk.mayTakeCopies)

@@ -24,6 +24,7 @@ import '../parts/foot.dart';
 import '../parts/moments.dart';
 import '../parts/said_mark.dart';
 import '../parts/states.dart';
+import '../parts/ways_out.dart';
 import '../parts/who.dart';
 import '../work/work_words.dart' show workSay;
 import '../workforce_page.dart';
@@ -31,7 +32,6 @@ import 'ops_parts.dart';
 import 'ops_words.dart';
 import 'schedule_acts.dart';
 import 'set_schedule.dart';
-import '../parts/ways_out.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen(this.id, {super.key, required this.auth, required this.filters});

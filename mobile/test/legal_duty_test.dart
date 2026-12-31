@@ -6,6 +6,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show FoldRow;
 import 'package:premier_dashboard/ui/screens/legal/duty_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart' show Desk;
@@ -35,19 +36,42 @@ Future<LegalScreen> _open(
   double textScale = 1,
   Brightness brightness = Brightness.light,
   Map<String, Object> more = const {},
-}) => openLegalScreen(
-  tester,
-  LegalModule.status,
-  page: (auth, filters) => DutyScreen(
-    desk: Desk(auth: auth, filters: filters, entity: const {'id': 1}),
-    id: 12,
-  ),
-  answers: {_duty: answer, ...more},
-  permissions: permissions,
-  locale: locale,
-  textScale: textScale,
-  brightness: brightness,
-);
+}) async {
+  final page = await openLegalScreen(
+    tester,
+    LegalModule.status,
+    page: (auth, filters) => DutyScreen(
+      desk: Desk(auth: auth, filters: filters, entity: const {'id': 1}),
+      id: 12,
+    ),
+    answers: {_duty: answer, ...more},
+    permissions: permissions,
+    locale: locale,
+    textScale: textScale,
+    brightness: brightness,
+  );
+  await _unfold(tester, page);
+
+  return page;
+}
+
+/// Opens every line that holds more under it, so that a test reads all there is on the page. How the status came about is
+/// asked for only by whoever opens it, and has a test of its own.
+Future<void> _unfold(WidgetTester tester, LegalScreen page) async {
+  final folds = find.byWidgetPredicate(
+    (widget) =>
+        widget is FoldRow &&
+        !widget.isOpen &&
+        !const {'How the status came about', 'كيف وصلت الحالة إلى هنا'}.contains(widget.name),
+  );
+  for (var at = 0; at < folds.evaluate().length; at++) {
+    final name = find.descendant(of: folds.at(at), matching: find.byType(Text)).first;
+    await tester.ensureVisible(name);
+    await tester.pump();
+    await tester.tap(name);
+    await page.settle();
+  }
+}
 
 /// Chooses a value of the list a field opens.
 Future<void> _choose(LegalScreen page, String field, String value) async {

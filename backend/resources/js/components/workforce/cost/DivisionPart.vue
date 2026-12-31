@@ -1,7 +1,7 @@
 <script setup>
 /*
  * How a group divides what its office spent among its companies: the rule of today as its sentence over the amount as one band, a piece
- * for each company and hatched what stays undivided, and beside it the companies with their part and their amount.
+ * for each company and hatched what stays undivided, and beside it the companies with their part and their amount. While nothing was spent the companies stand there by name alone.
  */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
@@ -39,6 +39,8 @@ const rows = computed(() => [
 /** A company keeps its hue from the band to its name. What is undivided has none. */
 const hueOf = ({ id }) => (id === 'undivided' ? 'graphite' : ORDER[props.division.shares.findIndex(({ company }) => company === id) % ORDER.length]);
 const band = computed(() => rows.value.filter(({ amount }) => Number(amount) > 0));
+/** Nothing was spent: who would carry it is said, and no row of noughts. */
+const isNone = computed(() => Number(props.division.total) === 0);
 const isByParts = computed(() => props.division.rule?.how === 'by_parts');
 const columns = computed(() => [
     { key: 'name', label: say('company') }, ...(isByParts.value ? [{ key: 'parts', label: say('part'), numeric: true, align: 'end' }] : []), { key: 'amount', label: `${t('workforce.cost.parts.total')} (USD)`, numeric: true, align: 'end' },
@@ -73,7 +75,8 @@ const change = () => dialog.ask(async () => {
         <p v-for="line in ahead" :key="line">{{ isolateFigures(line) }}</p>
         <div v-if="band.length > 0" class="divided__band" aria-hidden="true"><Stretch v-for="one in band" :key="one.id" :look="one.id === 'undivided' ? 'open' : 'full'" :hue="hueOf(one)" :style="{ flexGrow: Number(one.amount) }" /></div>
       </div>
-      <DataTable v-if="rows.length > 0" :columns="columns" :rows="rows" :totals="{ amount: division.total }" :totals-label="say('total')">
+      <ul v-if="isNone" class="divided__who"><li v-for="row in rows" :key="row.id"><span class="divided__name" :class="`hue-${hueOf(row)}`"><bdi>{{ row.name }}</bdi></span><small v-if="isByParts && row.parts !== null">{{ say('part') }} {{ formatNumber(row.parts, { locale }) }}</small></li></ul>
+      <DataTable v-else-if="rows.length > 0" :columns="columns" :rows="rows" :totals="{ amount: division.total }" :totals-label="say('total')">
       <template #cell-name="{ row }"><span class="divided__name" :class="[`hue-${hueOf(row)}`, { 'is-open': row.id === 'undivided' }]">{{ row.name }}</span></template>
       <template #cell-parts="{ row }">{{ row.parts === null || row.parts === undefined ? '' : formatNumber(row.parts, { locale }) }}</template>
       <template #cell-amount="{ row }"><MoneyText :value="row.amount" currency="USD" :decimals="digits" :show-currency="false" /></template>
@@ -91,6 +94,8 @@ const change = () => dialog.ask(async () => {
 .divided .divided__how { font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); color: var(--text); }
 .divided__band { display: flex; gap: var(--space-1); flex: 1 1 auto; min-block-size: 56px; max-block-size: var(--band-high, 56px); margin-block-start: var(--space-4); }
 .divided__band > * { flex: 1 1 0; min-inline-size: 14px; block-size: auto; }
+.divided__who { display: flex; flex-wrap: wrap; align-content: center; gap: var(--space-2) var(--space-6); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
+.divided__who small { margin-inline-start: var(--space-2); font-size: var(--type-1); color: var(--text-3); }
 .divided__name::before { content: ''; display: inline-block; inline-size: 12px; block-size: 12px; margin-inline-end: var(--space-2); border-radius: var(--corner-mark); background: var(--hue); }
 .divided__name.is-open::before { background: none; box-shadow: inset 0 0 0 2px var(--hue); }
 @media (min-width: 1080px) { .divided { --band-high: 120px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }

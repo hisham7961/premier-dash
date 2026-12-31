@@ -30,7 +30,9 @@ const host = ref(null);
 /** From the middle of one dot to the middle of the next. */
 const PITCH = 18;
 const width = useWidth(host, 0);
-const pitch = computed(() => (props.large && width.value > 0 ? [60, 48, 36, 30, 24].find((one) => one <= props.most && Math.max(props.count, props.of ?? 0) <= Math.max(2, Number(props.large)) * Math.floor(width.value / one)) : null) ?? PITCH);
+/** One dot in a second row of its own reads as an exception, so all of them are a size smaller and stand in one. */
+const isLeftAlone = (row) => row > 0 && Math.max(props.count, props.of ?? 0) === row + 1;
+const pitch = computed(() => (props.large && width.value > 0 ? [60, 48, 36, 30, 24].find((one) => one <= props.most && Math.max(props.count, props.of ?? 0) <= Math.max(2, Number(props.large)) * Math.floor(width.value / one) && !isLeftAlone(Math.floor(width.value / one))) : null) ?? PITCH);
 const row = computed(() => Math.max(6, Math.floor(width.value / pitch.value)));
 const all = computed(() => Math.max(props.count, props.of ?? 0));
 const each = computed(() => [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((n) => all.value / n <= row.value * props.lines) ?? 1000);

@@ -188,82 +188,112 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
   }
 
   Future<void> _submit() async {
+    if (_code.text.trim().isEmpty || widget.auth.busy) return;
     FocusScope.of(context).unfocus();
     final value = _code.text.trim();
     await widget.auth.submitTwoFactor(
       code: _recovery ? null : value,
       recoveryCode: _recovery ? value : null,
     );
+    if (!mounted || widget.auth.lastError == null) return;
+    Feel.refuse();
+    // What was refused goes with the next digit.
+    _code.selection = TextSelection(baseOffset: 0, extentOffset: _code.text.length);
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final auth = widget.auth;
+    final wrong = auth.lastError;
+    // What is about the account or the way there is said over the field, and what is about the code at it.
+    final isOfAll = const {
+      'locked',
+      'disabled',
+      'inRecovery',
+      'offline',
+      'expired',
+      'unavailable',
+      'malformed',
+    }.contains(wrong);
+    final atCode = wrong == null || isOfAll ? null : authErrorText(strings.call, wrong);
 
-    return Door(
-      asks: strings('auth.twoFactor'),
-      says: _recovery ? strings('auth.recoveryCode') : strings('auth.twoFactorBody'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _code,
-            keyboardType: _recovery ? TextInputType.text : TextInputType.number,
-            autocorrect: false,
-            textDirection: TextDirection.ltr,
-            decoration: InputDecoration(
-              labelText: _recovery ? strings('auth.recoveryCode') : strings('auth.twoFactor'),
-            ),
-            onSubmitted: (_) => _submit(),
-          ),
-          if (auth.lastError != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              authErrorText(strings.call, auth.lastError),
-              style: TextStyle(
-                color: PremierColors.of(context).negative,
-                fontSize: TypeStep.one,
-                fontWeight: FontWeight.w500,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (popped, _) => popped || auth.busy ? null : auth.cancelTwoFactor(),
+      child: Door(
+        // The password was right and brought it half way. Each digit takes it on.
+        reach: _recovery ? 0.56 : 0.56 + 0.27 * _code.text.length / CodeField.length,
+        // The way out. This screen is the app's whole `home:`, so there is no route to go back to, and on a
+        // deactivated or locked account verifying cannot succeed, so without this there is no exit at all.
+        head: DoorBack(
+          says: strings('auth.backToSignIn'),
+          onBack: auth.busy ? null : auth.cancelTwoFactor,
+        ),
+        asks: strings(_recovery ? 'auth.recoveryCode' : 'auth.twoFactor'),
+        says: strings(_recovery ? 'reauth.recoveryHint' : 'auth.twoFactorBody'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (isOfAll) ...[
+              DoorSays(
+                authErrorText(strings.call, wrong),
+                isWrong: wrong != 'expired' && wrong != 'offline',
               ),
+              const SizedBox(height: Space.four),
+            ],
+            if (_recovery)
+              NamedField(
+                strings('auth.recoveryCode'),
+                wrong: atCode,
+                child: TextField(
+                  key: const ValueKey('recovery'),
+                  controller: _code,
+                  autofocus: true,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  textCapitalization: TextCapitalization.characters,
+                  textInputAction: TextInputAction.done,
+                  textDirection: TextDirection.ltr,
+                  textAlign: readersEdge(context),
+                  onChanged: (_) => setState(() {}),
+                  onSubmitted: (_) => _submit(),
+                ),
+              )
+            else
+              CodeField(
+                key: const ValueKey('code'),
+                controller: _code,
+                label: strings('auth.twoFactor'),
+                isNamed: false,
+                isFirst: true,
+                error: atCode,
+                onChanged: (_) => setState(() {}),
+                onDone: _submit,
+                // Nothing is left to be asked once the sixth is there.
+                onFull: _submit,
+              ),
+            const SizedBox(height: Space.five),
+            Act(
+              strings('auth.verify'),
+              kind: ActKind.main,
+              isWide: true,
+              isUnderWay: auth.busy,
+              onPressed: _submit,
             ),
+            const SizedBox(height: Space.two),
+            Act(
+              strings(_recovery ? 'auth.usePassword' : 'auth.useRecovery'),
+              kind: ActKind.plain,
+              isWide: true,
+              onPressed: () => setState(() {
+                _recovery = !_recovery;
+                _code.clear();
+              }),
+            ),
+            wrong == 'inRecovery' ? InRecovery(auth: auth) : LostBoth(auth: auth),
           ],
-          const SizedBox(height: 18),
-          FilledButton(
-            onPressed: auth.busy ? null : _submit,
-            child: auth.busy
-                ? const SizedBox(
-                    height: 18,
-                    width: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(strings('auth.verify')),
-          ),
-          const SizedBox(height: 10),
-          TextButton(
-            onPressed: () => setState(() {
-              _recovery = !_recovery;
-              _code.clear();
-            }),
-            child: Text(
-              _recovery ? strings('auth.usePassword') : strings('auth.useRecovery'),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          auth.lastError == 'inRecovery' ? InRecovery(auth: auth) : LostBoth(auth: auth),
-          // The way out. This screen is the app's whole `home:`, so there is no
-          // AppBar to carry a back arrow and system back closes the app; and on a
-          // deactivated or locked account verifying cannot succeed, so without this
-          // there is no exit at all.
-          TextButton(
-            onPressed: auth.busy ? null : auth.cancelTwoFactor,
-            child: Text(
-              strings('auth.backToSignIn'),
-              textAlign: TextAlign.center,
-              style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

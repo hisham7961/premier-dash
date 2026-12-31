@@ -5,8 +5,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../people/employee_screen.dart' show LinkOrWords;
-import '../quality/quality_words.dart' show saidIn;
 import '../../../../data/workforce/chief_repository.dart';
 import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
@@ -29,9 +27,11 @@ import '../parts/foot.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/who.dart';
+import '../people/employee_screen.dart' show LinkOrWords;
+import '../quality/quality_words.dart' show saidIn;
 import '../quality/result_whole.dart';
-import '../work/work_words.dart' show ResultRow, workSay;
 import '../talk/message_parts.dart' show MessagesAbout;
+import '../work/work_words.dart' show ResultRow, workSay;
 import '../workforce_page.dart';
 import 'plan_parts.dart';
 import 'plan_words.dart';

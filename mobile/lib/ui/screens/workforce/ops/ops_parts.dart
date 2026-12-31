@@ -10,6 +10,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart';
@@ -18,12 +19,13 @@ import '../../strategy/look/look_words.dart' show WhileUnderWay;
 import '../../strategy/parts/words.dart' show countOf;
 import '../memory/memory_words.dart' show WarnLine, anywhere;
 import '../parts/asking.dart' show QuietLine;
+import '../parts/faced_row.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
-import '../parts/who.dart' show calledWho;
+import '../parts/ways_out.dart';
+import '../parts/who.dart' show Somebody, calledWho;
 import '../workforce_page.dart';
 import 'ops_words.dart';
-import '../parts/ways_out.dart';
 
 OpsRepository opsOf(OfficeSubject office, FiltersController filters) =>
     OpsRepository(office.desk, filters.workforce.lastAnswers);
@@ -262,11 +264,14 @@ class ScheduleRow extends StatelessWidget {
     final last = mapOrNull(schedule['last']);
     final missed = (schedule['missed_in_a_row'] as num? ?? 0).toInt();
 
-    return RowTile(
-      title: scheduleCalled(strings, schedule),
-      quiet: stands == 'ended',
+    return FacedRow(
+      name: scheduleCalled(strings, schedule),
+      who: Somebody.from(schedule['who']),
+      sign: Signs.calendar,
+      isQuiet: stands == 'ended',
       onTap: tap('/workforce/schedules/${schedule['id']}'),
-      chips: [StateMark(StateOf.schedule, stands)],
+      // One that is on is as usual, and says when it comes next.
+      states: [if (stands != 'on') StateMark(StateOf.schedule, stands)],
       children: [
         ProseText(rhythmSaid(strings, schedule), style: Theme.of(context).textTheme.bodyMedium),
         if (heldBy(strings, schedule) case final why?) WarnLine(why),

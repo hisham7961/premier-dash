@@ -9,9 +9,9 @@ import '../../../kit/fold.dart' show FoldRow;
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart' show LinkLine;
 import '../../legal/form_asks.dart';
+import '../../strategy/parts/words.dart' show countOf;
 import '../parts/states.dart';
 import '../skills/skill_words.dart' show standingOf;
-import '../../strategy/parts/words.dart' show countOf;
 import 'step_asks.dart';
 
 /// The skills of an employee. One that cannot be used here now says why, and what a skill reads is given with

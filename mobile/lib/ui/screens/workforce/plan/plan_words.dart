@@ -6,8 +6,8 @@ library;
 import 'dart:convert';
 
 import '../../../../l10n/strings.dart';
-import '../../../../models/json.dart';
 import '../../../../models/compliance_forms.dart' show figureTyped;
+import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';

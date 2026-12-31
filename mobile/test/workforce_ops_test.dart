@@ -71,6 +71,7 @@ Map<String, Object> _answers() => {
         'as_of': '2026-12-22T09:00:00+00:00',
       },
     },
+  '$office/now': kept('office')['$office/now']!,
   ...kept('ops'),
 };
 
@@ -132,7 +133,7 @@ void main() {
     _answers,
     permissions: const ['workforce.view', 'workforce.schedule', 'workforce.administer'],
     latin: RegExp(
-      r'Compare the prices of three rivals|Cash of the next month|The week of sales|Call the landlord|Read the price lists|Renew the licence|A second shop|What the new rule means|Work of Omar Adel|Nura Salem, version 3|Huda Nasser|Omar Adel|Nura Salem|[A-Z][a-z]+ [A-Z][a-z]+|KWD|Not before the audit|\bHN\b',
+      r'Compare the prices of three rivals|Cash of the next month|The week of sales|Call the landlord|Read the price lists|Renew the licence|A second shop|What the new rule means|Work of Omar Adel|Nura Salem, version 3|Huda Nasser|Omar Adel|Nura Salem|[A-Z][a-z]+ [A-Z][a-z]+|KWD|Not before the audit|\bHN\b|\bSH\b',
     ),
   );
 
@@ -168,7 +169,7 @@ void main() {
 
       expect(
         screen.lines.indexWhere((line) => line == 'Needs somebody now'),
-        lessThan(screen.lines.indexWhere((line) => line == 'At work')),
+        lessThan(screen.lines.indexWhere((line) => line == 'AI employees')),
       );
       // What only the reader can answer stands before all else.
       expect(
@@ -176,7 +177,12 @@ void main() {
         lessThan(screen.lines.indexWhere((line) => line == 'Compare the prices of three rivals')),
       );
       expect(screen.says('It waits for your answer.'), isTrue);
-      expect(screen.lines.where((line) => RegExp(r'^For (\d+|an?) ').hasMatch(line)), isNotEmpty);
+      expect(
+        screen.lines.where(
+          (line) => RegExp(r'\bfor (\d+|an?) ', caseSensitive: false).hasMatch(line),
+        ),
+        isNotEmpty,
+      );
       await screen.tap('Read it and decide');
       expect(screen.asked.last.path, startsWith('$office/'));
       expect(screen.asked.any((one) => one.path.startsWith('$office/approvals/')), isTrue);
@@ -206,11 +212,11 @@ void main() {
         isNotEmpty,
       );
       // As many lines as the number said, that included which the reader may not see.
-      expect(screen.says('3 at the moment'), isTrue);
+      expect(screen.lines, contains('3'));
       expect(screen.says('Compare the prices of three rivals'), isTrue);
       expect(screen.says('Cash of the next month'), isTrue);
       expect(screen.says('Work you may not see'), isTrue);
-      expect(screen.says('These are all 3.'), isTrue);
+      expect(screen.says('Load more'), isFalse);
     });
 
     testWidgets('says what nobody counted, and never as nought', (tester) async {
@@ -246,9 +252,9 @@ void main() {
       );
 
       expect(screen.says('You may not see reviews.'), isTrue);
-      expect(screen.says('Not known'), isTrue);
+      expect(screen.says('At work: Not known'), isTrue);
       final asked = screen.asked.length;
-      await screen.tap('At work');
+      await screen.tap('AI employees');
       expect(screen.asked.length, asked, reason: 'what is not known leads to no list');
     });
 
@@ -335,7 +341,8 @@ void main() {
       await screen.tap('Load more');
       expect(screen.times('Work 2'), 1);
       expect(screen.says('Work 3'), isTrue);
-      expect(screen.says('These are all 3.'), isTrue);
+      expect(screen.lines, contains('3'));
+      expect(screen.says('Load more'), isFalse);
     });
   });
 

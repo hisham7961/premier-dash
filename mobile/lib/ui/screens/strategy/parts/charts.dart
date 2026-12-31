@@ -1342,3 +1342,219 @@ class _Moves extends Painted {
     words(canvas, ends.$2, Offset(size.width, foot), align: TextAlign.right);
   }
 }
+
+/// How much of a hundred was left, as a vessel filled from its foot: what was lost instead stands in coral, and
+/// one nobody knows is an outline. The figure stands in it.
+class Vessel extends StatelessWidget {
+  const Vessel(
+    this.share, {
+    super.key,
+    this.isLoss = false,
+    this.isChosen = false,
+    this.high = 132,
+    this.child,
+  });
+
+  /// Of a hundred. Null where it is not known.
+  final double? share;
+  final bool isLoss;
+  final bool isChosen;
+  final double high;
+
+  /// Written at the foot, where what is in it carries it, and at the head otherwise.
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final carries = (share ?? 0) >= 36;
+    final hue = isLoss ? context.hues.coral : context.hues.violet;
+
+    return CustomPaint(
+      painter: _Vessel(share, isLoss, isChosen, context),
+      child: SizedBox(
+        height: high,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: Space.three),
+          child: Align(
+            alignment: carries ? AlignmentDirectional.bottomStart : AlignmentDirectional.topStart,
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: carries ? hue.on : context.shades.text),
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Vessel extends Painted {
+  _Vessel(this.share, this.isLoss, this.isChosen, super.context);
+
+  final double? share;
+  final bool isLoss;
+  final bool isChosen;
+
+  static const _round = Radius.circular(Corner.inner);
+
+  @override
+  List<Object?> get drawn => [share, isLoss, isChosen];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final whole = RRect.fromRectAndRadius(Offset.zero & size, _round);
+    if (share case final share?) {
+      final hue = isLoss ? hues.coral : hues.violet;
+      final top = size.height * (1 - share.clamp(0, 100) / 100);
+      canvas
+        ..drawRRect(whole, Paint()..color = hue.hue.withValues(alpha: 0.2))
+        ..save()
+        ..clipRRect(whole);
+      if (share > 0) {
+        column(
+          canvas,
+          RRect.fromRectAndCorners(
+            Rect.fromLTRB(0, top, size.width, size.height),
+            topLeft: const Radius.circular(Corner.mark),
+            topRight: const Radius.circular(Corner.mark),
+          ),
+          hue: hue,
+          hasBead: false,
+        );
+      }
+      canvas.restore();
+    } else {
+      notYet(canvas, whole);
+    }
+    if (isChosen) {
+      canvas.drawRRect(
+        whole.inflate(3.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = shades.text,
+      );
+    }
+  }
+}
+
+/// Lengths one after the other on lines that share one scale, each line from where the reader begins: what is in
+/// hand over what is owed, or one whole by its parts.
+class Lengths extends StatelessWidget {
+  const Lengths(this.lines, {super.key, this.most, this.high = 14});
+
+  final List<List<(double, HueStep)>> lines;
+
+  /// What a full line is. The longest of them unless it is said; what is left of it stays a quiet track.
+  final double? most;
+  final double high;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size(double.infinity, lines.length * (high + 3) - 3),
+    painter: _Lengths(this, context),
+  );
+}
+
+class _Lengths extends Painted {
+  _Lengths(this.of, super.context) : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final Lengths of;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [
+    isRight,
+    of.most,
+    of.high,
+    for (final line in of.lines) ...[line.length, ...line],
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    double sum(List<(double, HueStep)> line) => line.fold(0, (all, one) => all + one.$1);
+    final most = math.max(of.most ?? 0, of.lines.map(sum).fold(0.0, math.max));
+    if (most <= 0) return;
+    const round = Radius.circular(Corner.mark);
+    for (final (index, line) in of.lines.indexed) {
+      final top = index * (of.high + 3);
+      RRect part(double from, double to) => RRect.fromRectAndRadius(
+        Rect.fromLTRB(
+          isRight ? size.width - to : from,
+          top,
+          isRight ? size.width - from : to,
+          top + of.high,
+        ),
+        round,
+      );
+      if (of.most != null) canvas.drawRRect(part(0, size.width), Paint()..color = hues.track);
+      var at = 0.0;
+      for (final (value, hue) in line) {
+        if (value <= 0) continue;
+        final wide = value / most * size.width;
+        canvas.drawRRect(
+          part(at, math.max(at + 2, at + wide - 2)),
+          Paint()
+            ..shader = hue
+                .run(
+                  isRight ? Alignment.centerRight : Alignment.centerLeft,
+                  isRight ? Alignment.centerLeft : Alignment.centerRight,
+                )
+                .createShader(Rect.fromLTWH(0, top, size.width, of.high)),
+        );
+        at += wide;
+      }
+    }
+  }
+}
+
+/// The months that were, solid, and those to come, hatched, on one line from left to right in both languages. It is
+/// read as a whole, before it is opened for its figures.
+class MonthsRun extends StatelessWidget {
+  const MonthsRun(this.were, this.come, {super.key, this.high = 44});
+
+  final List<double> were;
+  final List<double> come;
+  final double high;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size(double.infinity, high), painter: _MonthsRun(were, come, context));
+}
+
+class _MonthsRun extends Painted {
+  _MonthsRun(this.were, this.come, super.context);
+
+  final List<double> were;
+  final List<double> come;
+
+  @override
+  List<Object?> get drawn => [were.length, ...were, ...come];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final all = [...were, ...come];
+    final (most, least) = (all.fold(0.0, math.max), all.fold(0.0, math.min));
+    if (most == least) return;
+    final nought = size.height * most / (most - least);
+    final step = size.width / all.length;
+    final wide = math.min(step - 3, 18.0);
+    for (final (index, value) in all.indexed) {
+      final to = nought - value / (most - least) * size.height;
+      final area = RRect.fromRectAndRadius(
+        Rect.fromLTRB(
+          index * step + (step - wide) / 2,
+          math.min(nought - 2, to),
+          index * step + (step + wide) / 2,
+          math.max(nought, to),
+        ),
+        const Radius.circular(Corner.mark),
+      );
+      if (index >= were.length) {
+        notYet(canvas, area, color: own.hue);
+      } else {
+        column(canvas, area, isDown: value < 0, hasBead: false);
+      }
+    }
+  }
+}

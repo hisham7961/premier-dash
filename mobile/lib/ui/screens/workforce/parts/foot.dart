@@ -27,10 +27,18 @@ class FootActs extends ValueNotifier<List<PageAct>> {
   /// What the record waits for stands on the page itself, so none of these speaks for it.
   bool _isQuiet = false;
 
+  /// What the first of them brings about, in one line over it.
+  String? _says;
+
+  /// The page is there for the first of them alone.
+  bool _isMain = false;
+
   bool _isGone = false;
 
-  void _say(List<PageAct> acts, {bool isQuiet = false}) {
+  void _say(List<PageAct> acts, {bool isQuiet = false, String? says, bool isMain = false}) {
     _isQuiet = isQuiet;
+    _says = says;
+    _isMain = isMain;
     if (!_isGone && !(acts.isEmpty && value.isEmpty)) value = acts;
   }
 
@@ -48,9 +56,17 @@ class SaysItsActs extends StatefulWidget {
     required this.acts,
     required this.child,
     this.isQuiet = false,
+    this.says,
+    this.isMain = false,
   });
 
   final FootActs foot;
+
+  /// What the first act brings about: whose the work becomes, and by when.
+  final String? says;
+
+  /// The page is there for the first of them alone, as a form is for being sent: it takes the whole line.
+  final bool isMain;
 
   /// The one the record waits for comes first.
   final List<PageAct> acts;
@@ -102,7 +118,12 @@ class _SaysItsActsState extends State<SaysItsActs> {
 
   void _say() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (mounted) {
-      widget.foot._say([for (final act in widget.acts) _fromHere(act)], isQuiet: widget.isQuiet);
+      widget.foot._say(
+        [for (final act in widget.acts) _fromHere(act)],
+        isQuiet: widget.isQuiet,
+        says: widget.says,
+        isMain: widget.isMain,
+      );
     }
   });
 
@@ -152,10 +173,16 @@ class FootBar extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
                   children: [
+                    if (foot._says case final says?)
+                      Text(
+                        says,
+                        style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                      ),
                     foot._isQuiet
                         ? ActBar(others: acts)
-                        : ActBar(first: acts.first, others: acts.sublist(1)),
+                        : ActBar(first: acts.first, others: acts.sublist(1), isEven: foot._isMain),
                   ],
                 ),
               ),

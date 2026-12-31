@@ -5,16 +5,17 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
+import '../../../models/compliance.dart' show said;
 import '../../../models/contract_texts.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/primitives.dart';
+import '../../kit/kit.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show RowTile, RowsCard;
+import 'compliance_pieces.dart' show RowsCard;
 import 'contract_beginning.dart';
 import 'contract_text_screen.dart';
+import 'law_pieces.dart' show IfAny;
 import 'legal_links.dart';
 import 'market_pieces.dart' show openAndReturn;
 import 'paper_pieces.dart';
@@ -41,17 +42,6 @@ class OpenContract {
 
   VoidCallback? opens(BuildContext context, Object? to) =>
       legalLink(context, to as String?, auth: desk.auth, filters: desk.filters);
-}
-
-Color? contractColor(BuildContext context, Json text) {
-  final colors = PremierColors.of(context);
-
-  return switch (toneOfText(text)) {
-    ContractTone.waits => colors.info,
-    ContractTone.stands => colors.positive,
-    ContractTone.sentBack => colors.warning,
-    null => null,
-  };
 }
 
 /// Whose version it is and when it was saved.
@@ -81,34 +71,56 @@ class ContractRow extends StatelessWidget {
     final (version, inUse) = (text['version'], text['version_in_use'] as num?);
     int count(String name) => (text[name] as num?)?.toInt() ?? 0;
 
-    return RowTile(
-      title: title == null ? strings('legal.document.nameWithheld') : named(title),
-      quiet: title == null || isEnded(text),
-      chips: [
-        StatusChip(nameOf(strings, text['state_label']) ?? '', tone: contractColor(context, text)),
-      ],
-      lines: [
-        if (!onItsEntry)
-          together(strings, [
-            nameOf(strings, text['contract_type_label']),
-            nameOf(strings, text['language_label']),
-          ]),
-        if (mapOrNull(text['template']) case final template?)
-          strings('legal.contractText.madeFrom', {
-            'title': named(titleOf(strings, template)),
-            'n': formatsOf(context).count(template['version'] as num?),
-          }),
-        if (inUse != null && inUse != version)
-          strings('legal.contractText.says.stillUsed', {'n': formatsOf(context).count(inUse)}),
-        if (text['kind'] == 'draft' && !isEnded(text) && count('open_places') > 0)
-          strings.plural('legal.contractText.openCount', count('open_places')),
-        if (count('by_model') > 0)
-          strings.plural('legal.contractText.modelCount', count('by_model')),
-        versionLine(context, text),
-      ],
-      onTap: onTap,
+    final state = nameOf(strings, text['state_label']) ?? '';
+    // What waits, came back or was agreed is news. That one is still being written is what most of them are.
+    final news = switch (toneOfText(text)) {
+      ContractTone.waits => News.signal,
+      ContractTone.sentBack => News.critical,
+      ContractTone.stands when !isEnded(text) => News.good,
+      _ => null,
+    };
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: Tile.room.left),
+      child: EntryRow(
+        name: title == null ? strings('legal.document.nameWithheld') : named(title),
+        state: news == null ? null : NewsMark(state, news: news),
+        beneath: isEnded(text)
+            ? null
+            : InHue((hues) => hues.teal, child: WayMarks(_way(text), high: 8)),
+        about: [
+          if (news == null) state,
+          if (!onItsEntry)
+            together(strings, [
+              nameOf(strings, text['contract_type_label']),
+              nameOf(strings, text['language_label']),
+            ]),
+          if (text['kind'] == 'draft' && !isEnded(text) && count('open_places') > 0)
+            strings.plural('legal.contractText.openCount', count('open_places')),
+          if (count('by_model') > 0)
+            strings.plural('legal.contractText.modelCount', count('by_model')),
+          if (inUse != null && inUse != version)
+            strings('legal.contractText.says.stillUsed', {'n': formatsOf(context).count(inUse)}),
+          if (mapOrNull(text['template']) case final template?)
+            strings('legal.contractText.madeFrom', {
+              'title': named(titleOf(strings, template)),
+              'n': formatsOf(context).count(template['version'] as num?),
+            }),
+          versionLine(context, text),
+        ].where((line) => line.isNotEmpty).join('\n'),
+        goesOn: true,
+        onTap: onTap,
+      ),
     );
   }
+
+  /// How far it has come: written, agreed by a second person, and for a draft signed.
+  static List<String> _way(Json text) => switch (toneOfText(text)) {
+    ContractTone.waits => ['done', 'now', if (text['kind'] == 'draft') 'open'],
+    ContractTone.sentBack => ['done', 'failed', if (text['kind'] == 'draft') 'open'],
+    ContractTone.stands => ['done', 'done', if (text['kind'] == 'draft') 'now'],
+    null => ['now', 'open', if (text['kind'] == 'draft') 'open'],
+  };
 }
 
 /// How far the writing of a contract has come, on its entry in the register.
@@ -125,8 +137,14 @@ class ItsDraft extends StatelessWidget {
 
   int get _id => idOf(record['id']);
 
+  /// As its entry is called, on the sheet that begins a draft of it.
+  String? _name(Strings strings) => said(strings, record).ifAny;
+
   Future<void> _begin(BuildContext context) async {
-    final made = await showSheet<Json>(context, draftSheet(Strings.of(context), desk, record: _id));
+    final made = await showSheet<Json>(
+      context,
+      draftSheet(Strings.of(context), desk, record: _id, about: _name(Strings.of(context))),
+    );
     if (made != null && context.mounted) await _open(context, made);
   }
 
