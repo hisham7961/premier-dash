@@ -4,21 +4,21 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 206 | 926 | 525 |
-| A flow in bands (`flow`) | 44 | 1422 | 859 |
+| Ruled paper (`paper`) | 203 | 925 | 524 |
+| A flow in bands (`flow`) | 44 | 1428 | 861 |
 | A heading that states the finding (`finding`) | 82 | 138 | 96 |
-| Any of the three | 332 | 1701 of 3669 | 967 |
+| Any of the three | 329 | 1702 of 3669 | 968 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (353 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (353 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (359 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (359 lines)
 - paper, `screens/legal/searched_list.dart:762`: a line over each row (207 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
-- paper, `kit/rows.dart:158`: a line between one row and the next (152 lines)
+- paper, `kit/rows.dart:158`: a line between one row and the next (153 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (97 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (53 lines)
@@ -98,8 +98,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/brand.dart:92`: a shape with edges that curve (4 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (353 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (353 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (359 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (359 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/river.dart:413`: a shape with edges that curve (1 lines)
@@ -431,7 +431,7 @@ Built of the new parts, and not finished:
 
 And 34 that wait for their redesign.
 
-## Legal and compliance (353 of 818 lines)
+## Legal and compliance (354 of 818 lines)
 
 Built of the new parts, and not finished:
 
@@ -594,7 +594,7 @@ Built of the new parts, and not finished:
 - `phone:ComplianceRequirementScreen`: paper ×2, flow ×2; first screens/legal/compliance_evidence.dart:117
 - `phone:ComplianceRunScreen`: finding ×1, paper ×2, flow ×2; first screens/legal/compliance_run_screen.dart:88
 - `phone:ComplianceScreen`: paper ×1, flow ×2; first kit/rows.dart:158
-- `phone:ControlTowerScreen`: paper ×3, flow ×2; first screens/legal/duty_pieces.dart:108
+- `phone:ControlTowerScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:CorrespondenceScreen`: paper ×3, flow ×2; first screens/legal/paper_pieces.dart:656
 - `phone:DocumentsScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:EntitiesComparedScreen`: paper ×1, flow ×2; first kit/rows.dart:158
@@ -639,10 +639,11 @@ Built of the new parts, and not finished:
 - `phonepart:legal/company_part_lead/PartLead`: flow ×2, paper ×2; first kit/draw/drawing.dart:522
 - `phonepart:RecordPanel`: paper ×1; first kit/rows.dart:158
 - `phonepart:DuesDrawn`: flow ×2; first kit/draw/drawing.dart:522
+- `phonepart:RequirementsOfEvery`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:ReportsPanel`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phonepart:RunsAbout`: paper ×1; first kit/rows.dart:158
-- `phonepart:ConfirmedFindings`: paper ×1; first screens/legal/duty_pieces.dart:108
 - `phonepart:UncoveredSubjects`: paper ×1; first screens/legal/paper_pieces.dart:656
+- `phonepart:EachCompany`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:legal/FileNeeds`: paper ×1; first kit/rows.dart:158
 - `phonepart:AtTheGate`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:AllAtTheGate`: flow ×2; first kit/draw/drawing.dart:522
