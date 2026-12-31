@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { figureColumns, figureNotes, rowNotes } from './figureNotes.js';
+import { aboutWhom, figureColumns, figureNotes, rowNotes } from './figureNotes.js';
 
 const t = (key) => key;
 const missing = (detail, detailAr = null) => ({ state: 'unavailable', value: null, reason: 'x', detail, detail_ar: detailAr });
@@ -86,4 +86,13 @@ test('beneath a chart the figure that is only a gap is named with its reason', (
 
 test('figures are laid out in rows as even as they can be', () => {
     assert.deepEqual([1, 2, 4, 5, 6, 7, 8, 9, 10, 11].map(figureColumns), [1, 2, 4, 5, 3, 4, 4, 5, 5, 4]);
+});
+
+test('a reason names those it holds for, and the few others where it holds for nearly all', () => {
+    const five = ['One', 'Two', 'Three', 'Four', 'Five'];
+    assert.deepEqual(aboutWhom(['One', 'Two', 'One'], five), { but: false, names: ['One', 'Two'], rest: 0 });
+    assert.deepEqual(aboutWhom(['One', 'Two', 'Three', 'Four'], five), { but: true, names: ['Five'], rest: 0 });
+    assert.deepEqual(aboutWhom(['One', 'Two', 'Three', 'Four'], [...five, 'Six', 'Seven']), { but: false, names: ['One', 'Two', 'Three'], rest: 1 });
+    // Two figures of one name, of which one is meant: nobody else is there to be named.
+    assert.deepEqual(aboutWhom(five, five), { but: false, names: ['One', 'Two', 'Three'], rest: 2 });
 });

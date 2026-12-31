@@ -1,0 +1,19 @@
+{
+  "reasons": [
+    {
+      "page": "^legal\\.guardrail-policy$",
+      "what": "^the column \"(لو جُرّبت الآن|If tried now)\" of the table \"(ما كانت ستفعله|What it would have done)\"",
+      "why": "The column that says what would have become of each operation is there and is headed With this policy, as the column of the counts above it is: both tell of the same trial of the same policy."
+    },
+    {
+      "page": "^legal\\.guardrail-policy$",
+      "what": "^(\\*-09-30 \"تمت عمليات\"|5 \"(العدد|ستنتظر موافقة شخص)\")",
+      "why": "The trial was pressed again by hand on this policy over 90 days: 2 October to 31 December 2026, five operations done, five in the count and five that would have waited for a person. The days end today, so their first day moves with the day on which it is asked."
+    },
+    {
+      "page": "^legal\\.guardrail-policy$",
+      "what": "\"الشركات المعروضة: كل الشركات\" is \"الشركات\"",
+      "why": "The capsule of the bar says whose figures stand here. Opened by hand it names the company of this policy; the tour read it with the word Companies alone."
+    }
+  ]
+}

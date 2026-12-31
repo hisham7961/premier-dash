@@ -12,6 +12,8 @@ use App\Domain\Enterprise\Views\Answer;
 use App\Domain\Enterprise\Views\Ask;
 use App\Domain\Enterprise\Views\Asked\CannotBeAsked;
 use App\Domain\Enterprise\Views\Asked\Question;
+use App\Domain\Enterprise\Views\Blocks\Block;
+use App\Domain\Enterprise\Views\Blocks\Trust;
 use App\Domain\Enterprise\Views\Covered;
 use App\Domain\Enterprise\Views\ViewDefinition;
 use App\Domain\Enterprise\Views\Views;
@@ -109,6 +111,8 @@ final readonly class ViewFile
             'value' => (string) $in->words(array_find($choices[$filter] ?? [], static fn (array $one): bool => $one['value'] === $value)['title'] ?? $value),
         ]), array_keys($ask->only), $ask->only);
 
+        $inATable = array_merge(...array_map(static fn (Trust $one): array => $one->sources, array_values(array_filter($answer->blocks, static fn (Block $one): bool => $one instanceof Trust))));
+
         return array_values(array_filter([
             $view->about->in($in->locale),
             $in->say('state.'.($answer->state ?? Answer::READY)),
@@ -117,10 +121,10 @@ final readonly class ViewFile
             $ask->against === null ? null : $in->say('against', ['from' => $ask->against->startDate(), 'to' => $ask->against->endDate()]),
             ...$only,
             $view->isOfDays ? $in->say($ask->withTax ? 'gross' : 'net') : null,
-            // Every source that is not whole by its name, with why.
+            // Every source that is not whole by its name, with why, where no table of the file says the same of it.
             ...array_map(static fn (Covered $one): string => $in->say($one->why === null ? 'source_stands' : 'source_why', [
                 'source' => $one->name, 'state' => Said::of('enterprise_ground.file.covered.'.$one->state), ...($one->why === null ? [] : ['why' => $one->why]),
-            ]), array_values(array_filter($answer->coverage, static fn (Covered $one): bool => ! in_array($one->state, [Covered::VERIFIED, Covered::COMPLETE], true)))),
+            ]), array_values(array_filter($answer->coverage, static fn (Covered $one): bool => ! in_array($one->state, [Covered::VERIFIED, Covered::COMPLETE], true) && ! in_array($one, $inATable)))),
             ...array_map(static fn (Said $one): string => $in->say('missing', ['what' => $one]), $answer->gaps),
             ...array_map(static fn (Said $one): string => $in->say('withheld', ['what' => $one]), $answer->withheld),
             $answer->method === null ? null : $in->say('method', ['how' => $answer->method]),

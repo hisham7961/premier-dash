@@ -55,6 +55,7 @@ export default {
     nothingHere: 'There is nothing to show here for these days.',
     nothingIn: 'There is nothing to show here.',
     unknownKind: 'This part needs a newer version of the application. Load the page again.',
+    allBut: 'All but {names}',
     andMore: { one: '{names} and one more', other: '{names} and {count} more' },
     moreFound: { one: 'One more is open.', other: '{n} more are open.' },
     unit: {

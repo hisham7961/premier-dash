@@ -22,8 +22,10 @@ header { display: flex; flex-wrap: wrap; align-items: end; justify-content: spac
 .named { flex: 1 1 70mm; max-width: 150mm; }
 h1 { font-size: 25pt; font-weight: 700; line-height: 1.25; text-wrap: balance; }
 .is-long h1 { font-size: 17pt; }
-.days { margin-block-start: 1mm; font-size: 12pt; color: var(--ink-2); }
+.days { margin-block-start: 1.5mm; font-size: 12pt; color: var(--ink-2); }
 /* A day is not taken apart at its hyphens. */
+/* What an Arabic letter has under its line keeps clear of the days. */
+[dir='rtl'] .days { margin-block-start: 3mm; }
 h1 bdi, .days bdi { white-space: nowrap; }
 .days b { font-weight: 400; color: var(--ink-3); }
 .figures { display: flex; flex-wrap: wrap; justify-content: end; gap: 4mm 12mm; }
@@ -71,7 +73,7 @@ td.nil { color: var(--ink-3); font-weight: 400; }
 /* A long one may go on over the page. */
 .told.long { break-inside: auto; }
 .told td { padding-block: 0 3mm; }
-.told p { max-width: 200mm; padding-inline-start: 4mm; font-size: 8pt; font-weight: 400; line-height: 1.55; color: var(--ink-2); }
+.told p { max-width: 230mm; padding-inline-start: 4mm; font-size: 8pt; font-weight: 400; line-height: 1.55; color: var(--ink-2); }
 .told b { margin-inline-end: 1mm; font-weight: 400; color: var(--ink-3); }
 /* How long a row is beside the longest of them, which is known once the last is written. */
 .drawn { vertical-align: middle; }
