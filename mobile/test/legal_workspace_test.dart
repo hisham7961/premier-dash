@@ -521,10 +521,10 @@ void main() {
 
     page.inOrder([
       'Ask about First Trading Company W.L.L.',
+      'It reads what is on record for this entity',
       'Where does it stand?',
       'What tax is due?',
       'Your question',
-      'It reads what is on record for this entity',
       'Nothing has been asked about this entity yet.',
     ]);
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isNot(isFalse));
