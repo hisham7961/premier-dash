@@ -6076,6 +6076,7 @@ export default {
             noMatchTitle: 'No document matches',
             noMatchBody: 'Change the search or the filters, or show all documents.',
             choice: {
+                all: 'Show all {n}',
                 label: 'Document',
                 choose: 'Choose a document',
                 none: 'No document matches',

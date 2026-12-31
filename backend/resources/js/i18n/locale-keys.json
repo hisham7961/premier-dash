@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36935,
-    "web_count": 34006,
+    "count": 36936,
+    "web_count": 34007,
     "handset_count": 22822,
     "keys": [
         "abc.bandCount",
@@ -13117,6 +13117,7 @@
         "legal.document.anyKind",
         "legal.document.anyStatus",
         "legal.document.authority",
+        "legal.document.choice.all",
         "legal.document.choice.choose",
         "legal.document.choice.label",
         "legal.document.choice.more",
