@@ -2,6 +2,8 @@
 /// same measure, and what waits for somebody gripping into it. What stands where is decided by `opening_of.dart`.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/money.dart' show Decimal;
@@ -19,7 +21,10 @@ import 'view_block.dart' show aroundTile;
 import 'view_scope.dart';
 
 class ViewOpening extends StatelessWidget {
-  const ViewOpening(this.opening, {super.key});
+  const ViewOpening(this.opening, {super.key, this.asks});
+
+  /// What the page answers, in the words of the server.
+  final String? asks;
 
   final Opening opening;
 
@@ -41,7 +46,10 @@ class ViewOpening extends StatelessWidget {
   Widget _lead(BuildContext context, Cuts? grip) {
     final strings = Strings.of(context);
     final (String title, List<Widget> Function(BuildContext context) parts) = switch (opening) {
-      Opening(:final lead?) => (lead.title.of(strings), (context) => _figure(context, lead)),
+      Opening(:final lead?) => (
+        opening.figures!.title.of(strings),
+        (context) => _figure(context, lead),
+      ),
       Opening(:final register?) => (
         register.title.of(strings),
         (context) => _register(context, register),
@@ -69,14 +77,17 @@ class ViewOpening extends StatelessWidget {
             spacing: Space.three,
             children: [
               ...parts(context),
-              // Words alone stand beside what grips in: a drawing keeps the whole width.
+              for (final one in says.take(math.max(0, says.length - 1)))
+                ProseText(one, style: context.type.bodySmall),
+              // The last words alone stand beside what grips in: what is over them keeps the whole width.
               if (says.isNotEmpty || grip != null)
                 AboveGrip(
                   grip,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (final one in says) ProseText(one, style: context.type.bodySmall),
+                      if (says.lastOrNull case final one?)
+                        ProseText(one, style: context.type.bodySmall),
                       ?link,
                     ],
                   ),
@@ -97,6 +108,7 @@ class ViewOpening extends StatelessWidget {
       opening.said?.says,
     ])
       if (one?.of(strings) case final says? when says.isNotEmpty) says,
+    ?asks,
   ];
 
   List<Widget> _figure(BuildContext context, TileOf lead) {
@@ -107,7 +119,13 @@ class ViewOpening extends StatelessWidget {
     final around = aroundTile(context, lead, isNoted: false);
 
     return [
-      _Large(lead.value),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(lead.title.of(strings), style: context.type.bodyMedium),
+          _Large(lead.value),
+        ],
+      ),
       if (around.isNotEmpty)
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -256,8 +274,8 @@ class ViewOpening extends StatelessWidget {
     final matter = opening.matter;
     final link = switch (opening) {
       Opening(:final matter?) => matter.$2.link,
-      Opening(:final sentence?) => sentence.link,
-      Opening(:final way?) => way.link,
+      Opening(:final sentence?) => sentence.$2.link,
+      Opening(:final way?) => way.$2.link,
       _ => signal?.link,
     };
     final opens = context.opens(link);
@@ -281,8 +299,9 @@ class ViewOpening extends StatelessWidget {
                                 ? _stateOf(context, matter)
                                 : null) ??
                             matter.$1.title.of(strings),
-                      Opening(:final way?) => way.title.of(strings),
-                      _ => groundSay(strings, 'tone.${opening.sentence?.tone}'),
+                      Opening(:final sentence?) => sentence.$1.title.of(strings),
+                      Opening(:final way?) => way.$1.title.of(strings),
+                      _ => '',
                     })
                   : Headline(
                       signal.title.of(strings),
@@ -296,9 +315,12 @@ class ViewOpening extends StatelessWidget {
                 row,
                 isStateSaid: table.key == opening.register?.key && signal == null,
               ),
-            if (opening.sentence case final one?)
+            if (opening.sentence case (_, final one)?)
               ProseText(one.said.of(strings), style: context.type.titleMedium),
-            if (opening.way?.says?.of(strings) case final says?) ProseText(says),
+            if (opening.way case (_, final one)?) ...[
+              Text(one.title.of(strings), style: context.type.titleLarge),
+              if (one.says?.of(strings) case final says?) ProseText(says),
+            ],
             if (opens != null)
               Align(
                 alignment: AlignmentDirectional.centerStart,

@@ -164,10 +164,10 @@ class Opening {
   /// How many wait, the first of them by name, or the sentence that says what is to be looked at.
   final TileOf? signal;
   final (TableBlock, RowOf)? matter;
-  final SentenceOf? sentence;
+  final (SaidBlock, SentenceOf)? sentence;
 
   /// The first step, where nothing is known yet.
-  final LeadOf? way;
+  final (LeadsBlock, LeadOf)? way;
 
   /// What is read after it, in the order of the server.
   final List<ViewBlock> rest;
@@ -252,8 +252,8 @@ Opening? openingOf(ViewAnswer told) {
     said: leadsBySaid ? said : null,
     signal: signal,
     matter: matter,
-    sentence: sentence?.$2,
-    way: ways?.leads.firstOrNull,
+    sentence: sentence,
+    way: ways == null ? null : (ways, ways.leads.first),
     rest: [
       for (final block in blocks)
         if (block == figures || (leadsBySaid && block == said))
