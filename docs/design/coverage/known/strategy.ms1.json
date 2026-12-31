@@ -618,6 +618,52 @@
       "page": "^strategy/group/CompareScreen$",
       "what": "^GET /strategy/group/(performance|regions)\\?companies\\[\\]=\\d+&entities=1,2&from=20\\d\\d-\\d\\d-01&to=20\\d\\d-\\d\\d-\\d\\d, by a press$",
       "why": "The last whole month and the last three are choices in the sheet of the days, worked out as before; a test chooses one and holds the two days that are asked for."
+    },
+    {
+      "page": "^strategy/fetch/SiteScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"صفحة\"$",
+      "why": "The row of each page says when it was visited, 26 December, 09:00, without the year that runs; every visit stands with its day and hour under Each visit as well."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"وُجد في\"( stands under another name: .*)?$",
+      "why": "The row of each statement ends with where it was found and on which day, as before: found on 28 December, without the year that runs. The walk ends before it has opened every narrowed list, where the same rows stand."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(حتى|عن|Owner)\"$",
+      "why": "Until when a statement holds, of which day it is and who wrote a version stand in its row without the year that runs, so the full day is counted less often."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^27 \"اختير\"$",
+      "why": "The box over what waits to be confirmed ticks every row and says how many are chosen, as before; the walk pressed it in the whole list and not again after the filter was cleared."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^(تقديري|التكاليف|المواقع|المخزون|الموردون)$",
+      "after": "عرض المزيد",
+      "why": "Behind Show more of the whole list, whose rows and parts are as before; the walk of this release did not press it again after Show all."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^\"من \\d+\\.\\d+ KWD إلى \\d+\\.\\d+ KWD، والسعر الأوسط ",
+      "why": "The span of the prices of the company stands in full in the row of its statement and opens it; what stands beneath is where it was found, shorter than before."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^POST /strategy/companies/\\d+/facts/decisions\\?companies\\[\\]=\\d+ sends \\{\"decisions\":\\[\\{\"id\":\\d+,\"is_so\":true\\}\\]\\} and sent ",
+      "why": "One statement is answered in its row and several with the box over them, to the same address; a test ticks two and holds both."
+    },
+    {
+      "page": "^FactScreen$",
+      "what": "^\"هوية الشركة والمعرفة\" is \"أعمالنا وعلاماتنا هوية الشركة والمعرفة\" now$",
+      "why": "The way back to what is known is the button that names the group and the page, as on every page of the centre."
+    },
+    {
+      "page": "^strategy/know/VersionScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"حتى\"$",
+      "why": "Until when a statement holds stands in its row under What was written in it, without the year that runs."
     }
   ]
 }

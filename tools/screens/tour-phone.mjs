@@ -163,7 +163,7 @@ function wentBy(records) {
         for (const key of new Set([name, address])) for (const { path } of presses) for (const one of path) if (plain(one).length > 1) of(key).words.add(plain(one));
         const before = from && records.find((one) => one.reader === reader && one.stop === from);
         const steps = before?.later?.find((one) => one.page === page)?.steps.map(({ words }) => plain(words)).join(' > ');
-        for (const { to } of before?.presses.find(({ path }) => path.map(plain).join(' > ') === steps)?.asks ?? []) of(name).asked.add(asksFor(to));
+        for (const { to } of before?.presses?.find(({ path }) => path.map(plain).join(' > ') === steps)?.asks ?? []) of(name).asked.add(asksFor(to));
     }
 
     return Object.fromEntries([...went].map(([key, { words, asked }]) => [key, { words: [...words], asks: [...asked] }]));

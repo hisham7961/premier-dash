@@ -73,9 +73,9 @@ void main() {
             'last_page': 1,
             'total': 2,
             'types': [_w('order.new', 'A new order')],
-            'severities': <Object>[],
+            'severities': [_w('info', 'For information')],
             'sources': <Object>[],
-            'turns': <Object>[],
+            'turns': [_w('set_aside', 'Set aside')],
             'hearers': [_w('guardians', 'The guardians')],
             'health': {
               'state': 'aside',
@@ -112,9 +112,14 @@ void main() {
       '1 was set aside',
       '2 are held back',
       'Messages of a provider are turned away',
+      'For information',
+      'Store of invention',
+      'Heard',
+      '2 events',
     ]) {
       expect(screen.says(words), isTrue, reason: words);
     }
+    await tester.ensureVisible(find.byType(Checkbox).at(1));
     await tester.tap(find.byType(Checkbox).at(1));
     await screen.settle();
     expect(screen.says('1 event chosen'), isTrue);
@@ -126,6 +131,97 @@ void main() {
     final sent = screen.asked.lastWhere((one) => one.path.endsWith('/events/again')).body! as Map;
     expect(sent['events'], [2]);
     expect(sent['why'], 'The rule was corrected');
+
+    // What was set aside is one press away: the list is asked for it by the name the server knows.
+    await screen.tap('Look at those set aside');
+    expect(
+      screen.asked.lastWhere((one) => one.path.endsWith('/events')).query['turn'],
+      'set_aside',
+    );
+  });
+
+  testWidgets('a reader who may not play again chooses nothing, and is told what is held back', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => EventsScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view'],
+      answers: {
+        '$_at/events': {
+          'data': [
+            _event(1, {'turns': <Object>[]}),
+            _event(2, {'occurred_at': '2026-12-19T08:00:00+00:00', 'is_withheld': true}),
+          ],
+          'meta': {
+            'current_page': 1,
+            'last_page': 1,
+            'total': 2,
+            'severities': [_w('info', 'For information')],
+            'hearers': [_w('guardians', 'The guardians')],
+            'health': {
+              'state': 'behind',
+              'minutes': 12,
+              'turned_away': 0,
+              'aside': 1,
+              'held_back': 0,
+            },
+            'may': <Object>[],
+          },
+        },
+      },
+    );
+
+    for (final words in [
+      'The oldest that is due has waited for 12 minutes',
+      '1 was set aside',
+      'Written down only',
+      'What it says is for those',
+      '19 Dec',
+      '20 Dec',
+    ]) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+    expect(find.byType(Checkbox), findsNothing);
+    await screen.tap('1 event');
+    final asked = screen.asked.lastWhere((one) => one.path.endsWith('/events')).query;
+    expect((asked['from'], asked['to']), ('2026-12-20', '2026-12-20'));
+  });
+
+  testWidgets('before anything happened the list says so, and how it stands', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => EventsScreen(auth: auth, filters: filters),
+      permissions: _view,
+      answers: {
+        '$_at/events': {
+          'data': <Object>[],
+          'meta': {
+            'current_page': 1,
+            'last_page': 1,
+            'total': 0,
+            'health': {
+              'state': 'nothing_yet',
+              'minutes': 0,
+              'turned_away': 0,
+              'aside': 0,
+              'held_back': 0,
+            },
+            'may': ['again'],
+          },
+        },
+        '$_at/event-follows': {
+          'data': <Object>[],
+          'choices': <Object>[],
+          'severities': <Object>[],
+          'may': <Object>[],
+        },
+      },
+    );
+    expect(screen.says('Nothing happened yet.'), isTrue);
+    expect(screen.says('Nothing has come in yet'), isTrue);
+    await screen.tap('What follows');
+    expect(screen.asked.last.path, contains('event-follows'));
   });
 
   testWidgets('one event says how it came, who heard of it, and what is withheld', (tester) async {
@@ -173,9 +269,150 @@ void main() {
       '1 more event came the same way',
       'It kept failing',
       'after 7 failures',
+      'A new order',
+      'For information',
+      'It happened',
+      'orders/create',
+      'worked off',
+      'Set aside',
+      'Store of invention',
     ]) {
       expect(screen.says(words), isTrue, reason: words);
     }
+    expect(screen.says('Play again'), isFalse);
+  });
+
+  testWidgets(
+    'one that was set aside is played again from its own page, and what was done before stands there',
+    (tester) async {
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) => EventScreen(2, auth: auth, filters: filters),
+        permissions: _view,
+        answers: {
+          '$_at/events/2': {
+            'data': _event(2, {
+              'run_id': 9,
+              'message': null,
+              'together': 0,
+              'facts': [
+                ..._event(2)['facts'] as List,
+                {
+                  'key': 'reason',
+                  'name': _w('reason', 'Reason'),
+                  'kind': 'code',
+                  'value': 'late',
+                  'currency': null,
+                  'decimals': null,
+                  'words': _w('late', 'It came late'),
+                },
+              ],
+              'hearers': [_w('guardians', 'The guardians')],
+              'may': ['again'],
+              'turns': [
+                _turn('set_aside', 'Set aside', {'why': _w('keeps_failing', 'It kept failing')}),
+                _turn('working', 'Under way', {
+                  'hearer': _w('employees', 'AI employees'),
+                  'tries': 1,
+                  'next_at': '2026-12-20T10:00:00+00:00',
+                }),
+              ],
+              'again': [
+                {
+                  'id': 1,
+                  'why': 'The rule was wrong',
+                  'by': {'id': 1, 'name': 'Noor of invention'},
+                  'at': '2026-12-20T09:00:00+00:00',
+                  'each': [
+                    {
+                      'hearer': _w('guardians', 'The guardians'),
+                      'what': _w('heard_again', 'Heard it again'),
+                      'came': _w('woken', 'They were woken'),
+                    },
+                    {
+                      'hearer': _w('employees', 'AI employees'),
+                      'what': _w('had_its_effect', 'Had its effect'),
+                      'came': _w('unchanged', 'Nothing changed'),
+                    },
+                  ],
+                },
+              ],
+            }),
+          },
+          'POST $_at/events/foresee': {
+            'data': {
+              'happens': 1,
+              'each': [
+                {
+                  'event_id': 2,
+                  'hearer': _w('guardians', 'The guardians'),
+                  'what': _w('heard_again', 'Hears it again'),
+                },
+              ],
+            },
+          },
+          'POST $_at/events/again': {
+            'data': {'id': 1},
+          },
+        },
+      );
+
+      for (final words in [
+        '12.500',
+        'Orders INV-2',
+        'A reading',
+        'It was found while the source was read',
+        'Reason',
+        'It came late',
+        'Under way',
+        'after 1 failure',
+        'Next try at',
+        'Played again',
+        'The rule was wrong',
+        'Noor of invention',
+        'Heard it again',
+        'They were woken',
+        'Had its effect',
+      ]) {
+        expect(screen.says(words), isTrue, reason: words);
+      }
+      expect(screen.says('Nothing changed'), isFalse);
+
+      await screen.tap('Play again');
+      expect(screen.says('1 effect would come of it.'), isTrue);
+      await screen.enter('Why', 'The rule was corrected');
+      await screen.send('Play again');
+      final sent = screen.asked.lastWhere((one) => one.path.endsWith('/events/again')).body! as Map;
+      expect(sent['events'], [2]);
+      expect(sent['why'], 'The rule was corrected');
+      // The page is read again after it.
+      expect(screen.asked.where((one) => one.path.endsWith('/events/2')).length, greaterThan(1));
+    },
+  );
+
+  testWidgets('a kind nobody hears of is only written down', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => EventScreen(2, auth: auth, filters: filters),
+      permissions: _view,
+      answers: {
+        '$_at/events/2': {
+          'data': _event(2, {
+            'facts': <Object>[],
+            'run_id': null,
+            'message': null,
+            'together': 0,
+            'hearers': <Object>[],
+            'may': ['again'],
+            'turns': <Object>[],
+            'again': <Object>[],
+          }),
+        },
+      },
+    );
+
+    expect(screen.says('Nobody hears of this kind. It is only written down.'), isTrue);
+    expect(screen.says('Orders INV-2'), isTrue);
     expect(screen.says('Play again'), isFalse);
   });
 
@@ -204,12 +441,103 @@ void main() {
       },
     );
     expect(screen.says('Written down only'), isTrue);
-    await tester.tap(find.byTooltip('Actions').first);
-    await screen.settle();
+    expect(screen.says('Chosen here'), isTrue);
+    expect(screen.says('Of 1 kinds, 1 were changed for this company.'), isTrue);
     await screen.tap('As usual again');
     await screen.send('As usual again');
     final sent = screen.asked.lastWhere((one) => one.path.contains('event-follows/')).body! as Map;
     expect(sent, {'follows': null});
+  });
+
+  testWidgets('the kinds that set off the same stand together, and one is changed from its row', (
+    tester,
+  ) async {
+    Map<String, dynamic> kind(String code, String name, String severity, List<String> follows) => {
+      'type': _w(code, name),
+      'usually': _w(severity, severity == 'critical' ? 'Critical' : 'Information'),
+      'follows': follows,
+      'from': 'info',
+      'usual': follows,
+      'is_chosen': false,
+    };
+    Map<String, Object> answers(List<String> may) => {
+      '$_at/event-follows': {
+        'data': [
+          kind('order.new', 'A new order', 'info', []),
+          kind('service.down', 'Service down', 'critical', ['finding', 'brief']),
+        ],
+        'choices': [_w('finding', 'Guardians look into it'), _w('brief', 'It stands in the brief')],
+        'severities': [_w('info', 'Information'), _w('critical', 'Critical')],
+        'may': may,
+      },
+      'PUT $_at/event-follows/service.down': {'data': <String, Object>{}},
+    };
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => FollowsScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.administer'],
+      answers: answers(['choose']),
+    );
+
+    for (final words in [
+      'Kinds of event',
+      'All 2 kinds follow the usual rule; none was changed here.',
+      'Guardians look into it, it stands in the brief',
+      'From: Information',
+      'Service down',
+      'Usually critical',
+      'Written down only',
+      'A new order',
+    ]) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+    expect(screen.says('As usual again'), isFalse);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('kind.service.down')));
+    await tester.tap(find.byKey(const ValueKey('kind.service.down')));
+    await screen.settle();
+    expect(screen.says('What follows of: Service down'), isTrue);
+    expect(screen.says('Less grave ones are only written down.'), isTrue);
+    await screen.send('Save');
+    final sent = screen.asked.lastWhere((one) => one.path.endsWith('event-follows/service.down'));
+    expect(sent.body, {
+      'follows': ['finding', 'brief'],
+      'from': 'info',
+    });
+  });
+
+  testWidgets('a reader who may not choose reads what follows and opens no form', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => FollowsScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view'],
+      answers: {
+        '$_at/event-follows': {
+          'data': [
+            {
+              'type': _w('order.new', 'A new order'),
+              'usually': _w('info', 'For information'),
+              'follows': ['brief'],
+              'from': 'info',
+              'usual': <Object>[],
+              'is_chosen': true,
+            },
+          ],
+          'choices': [_w('brief', 'It stands in the brief')],
+          'severities': [_w('info', 'For information')],
+          'may': <Object>[],
+        },
+      },
+    );
+
+    expect(screen.says('Chosen here'), isTrue);
+    expect(screen.says('It stands in the brief'), isTrue);
+    expect(screen.says('As usual again'), isFalse);
+    await tester.ensureVisible(find.byKey(const ValueKey('kind.order.new')));
+    // The row takes no touch at all.
+    await tester.tap(find.byKey(const ValueKey('kind.order.new')), warnIfMissed: false);
+    await screen.settle();
+    expect(screen.says('What follows of'), isFalse);
   });
 
   testWidgets('a message keeps back what it is about from whoever may not read its area', (

@@ -17,6 +17,7 @@ import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LawCard from '../../../components/strategy/LawCard.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import ProjectFigures from '../../../components/strategy/ProjectFigures.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import ResourceState from '../../../components/ResourceState.vue';
@@ -86,6 +87,7 @@ const versionsSay = computed(() => formatFacts([versions.value[0]?.name, version
 
 <template>
   <RecordState page :resource="entry" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[230, 120]" @retry="again" /></template>
     <StrategyPage v-if="one" :title="one.name" :subtitle="isolateFigures(word('about', { market: asWritten(marketName), n: count(earlier ?? one.version) }))">
       <template v-if="mayPrepare" #actions>
         <DecisionBar :acts="quiet" :act="act" :menu="narrow" @done="entry.load()">

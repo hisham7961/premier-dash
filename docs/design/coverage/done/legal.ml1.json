@@ -1,4 +1,24 @@
 {
+  "phone:AccountRolesScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which of Odoo's accounts are the owners', the lenders', next year's income and the warehouse's, and which role has nobody given yet?",
+      "leads": "Every role as a field on black: whole with the number of its account, an outline where no account has it",
+      "why": "The page was a list of accounts each saying No role; it is read from the role now, a role is given from its field or from the account, and the chart lies under its parts with the search as a pick"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:AccountRolesScreen.build": "The company is one pick over the board and opens the sheet of the companies",
+      "phonepart:PressedMark": {
+        "words": "Turns at the end of the row whose role is being saved, in place of its number",
+        "looked": "ml1, by pressing an account of the chart in the test of the page and choosing its role"
+      }
+    }
+  },
   "phone:AmountPartsScreen": {
     "rethought": {
       "by": "ml1",
@@ -16,6 +36,19 @@
         "words": "no choice of parts: the frame of the one answer, which draws it again when pulled",
         "looked": "ml1 opened it from the overview of the law with costs and with exposure, both languages, a phone and a tablet"
       }
+    }
+  },
+  "phone:DealingsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "How much went over the border in this period, and to which countries?",
+      "leads": "What was sold abroad, as the part of all sales that widens into its countries; a touched part is read below and opens its records.",
+      "why": "Whom was sold to and the states moved into the country they are of, payments grip in on azure, and what came to nought is one line."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
     }
   },
   "phone:FilingAdjustmentsScreen": {
@@ -98,6 +131,32 @@
       "question": "What do the taxes that are not the sales tax come to this period, and what do the others lack?",
       "leads": "The tax that gets furthest, over a line of what it is charged on with the part that is taken out of it",
       "why": "The share taken is drawn instead of told in two sentences; what waits for the reader left its row and grips into the lead on lime with its act; the rate stands large on the sky block; the taxes with no figure are one row each with their rates at the end, and the rule, the days and the pack open under them; the sales tax and the way to what is owed are one piece; what the figures rest on is folded once. The page went from three screens of text to one and a half."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:PricingFileScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Where does this price stand among those of others, and what keeps the file from being approved?",
+      "leads": "The tested result, large, over the range that was found, with the conclusion under it",
+      "why": "The standing led and the result was the fifth of six rows; the result leads now, how the file stands with its next step grips in, and what was sold and bought is drawn by size before its entries"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:PricingFilesScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which files on prices between related parties has nobody approved, and where do their results stand?",
+      "leads": "How many wait for an approval, over the range each study found with a post at the file's own result",
+      "why": "The count stood alone over a list; the range is drawn now, the first draft grips in and opens, and with no file at all the act that draws one up stands there in its place"
     },
     "seen": {
       "by": "ml1",
@@ -422,6 +481,42 @@
       }
     }
   },
+  "phonepart:AcrossBorder": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "Draws home, border and countries as one current, so a thin part can still be seen and chosen by its name."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:AmongRows": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "Gives a sentence at the foot of a piece the room of a row, so it stands clear of the edge."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:ComesToNought": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "Five rows of nought became one line that names them all beside the one figure."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phonepart:ContestedRules": {
     "rethought": {
       "by": "ml1",
@@ -477,11 +572,57 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:HowFound": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "Where figures come from is folded at the foot of the piece they are in, no longer over its first row."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:PriceInRange": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "New: the range a study found is a whole band with a post where the tested price stands, in place of three figures in three rows"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:RatesInForce": {
     "rethought": {
       "by": "ml1",
       "on": "2026-12-31",
       "why": "The rate leads the line at the size of a figure with the rule beside it, over it where letters are large; a rule nobody could answer for carries a mark, one that applies says it quietly."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WayLane": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "Sales, receipts and payments of a country lie under each other on one scale instead of beside their counts."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:WhatIsTraded": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "A part stands on the length of its whole, the reason of a span is said once for its neighbours, and the smaller categories are folded."
     },
     "seen": {
       "by": "ml1",
