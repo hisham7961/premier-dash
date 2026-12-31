@@ -21,6 +21,11 @@
         "words": "one way of each matter that fits and needs nothing said besides; a press asks for its plan",
         "looked": "seen on opening the page, in both languages and at 360 with large letters"
       }
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "The question is written straight onto the black piece in large letters, with three examples to press. Two were pressed: one came back as a plan of nine parts with what is missing answerable in place, the other as one question on lime. The 23 ways are six folds by matter."
     }
   },
   "phone:CostLinesScreen": {
@@ -40,6 +45,11 @@
         "words": "Each call a block on its day, full, hatched or an outline by its kind; a press on a day narrows the rows to it",
         "looked": "drawn on the page at 390, 360 with large letters and 820 by mw2"
       }
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "Five calls stand on the days they were made, the one without a bill is lime with Enter the bill in it, and its window asks two things. The rows lost their six lines of tokens and receipts to a fold. A month without a call says so in one piece."
     }
   },
   "phone:CostScreen": {
@@ -60,6 +70,11 @@
         "looked": "opened with the page for office 1, where a department has used 98.6 percent"
       },
       "phonepart:WaitingForMoney": "How many tasks wait for money with a disc for each, the first three by name, and the step to a budget on lime for whoever may ask"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "What December came to stands on one coral band, charged full and estimated hatched, where five label rows stood before. The first of January was opened too: the blue budget lay over the words that nothing was spent; the foot now keeps its room, at 360 with large letters as well."
     }
   },
   "phone:LoadScreen": {
@@ -73,6 +88,11 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "38 leads over discs by stage; the late ones are taken out of the queue onto coral. Their count stood at the wrong end of the line in Arabic and begins with it now. Khalid was pressed: his tasks, skills and page open under his own row of faces."
     }
   },
   "phone:MemoryItemScreen": {
@@ -238,6 +258,11 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "A version is told by how it ended on teal, who agreed and who drew it up, gripping into its parts with their results. The state ran into the line under it in Arabic; it is larger now and stands clear. A refused version was not to be had here, only read in the code."
     }
   },
   "phone:PreferencesScreen": {
@@ -274,6 +299,11 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "Opened to approve, to decide, under way and with a question: the largest word is the state, the line under it shows how far, and lime is there only where this reader is waited for. The faces on their thread replaced numbered blocks; accepting asks for a note and next steps first."
     }
   },
   "phone:ProjectsScreen": {
@@ -297,6 +327,11 @@
         "words": "One project on the way: whole as far as it has come, its parts between approval and decision, hatched where left out",
         "looked": "mw2, drawn on /workforce/projects and on the projects 3, 4, 5 and 8"
       }
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "Five projects are laid over the four places of their way, with the most pressing one on sky and its reasons in words. Each row carries its own line of steps, a part left out hatched. At one and a half times the letters the places become lines that read well."
     }
   },
   "phone:PublicKnowledgeScreen": {
@@ -397,6 +432,11 @@
         "words": "all times folded under their number, the reason most share said once at the end",
         "looked": "opened on schedule 1 in Arabic, dark: fifteen rows, the one with work leads to it"
       }
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "The sentence of what it does leads, its last times are marks up to the next one, and the hour that comes is large on sky. Paused, proposed, daily and weekly were each opened; the lime piece says what Resume or Turn on would bring, and the window says what is not made up."
     }
   },
   "phone:SchedulesScreen": {
@@ -437,6 +477,11 @@
         "words": "The heading says how often, the row the hour and who; a miss that all share is a mark under the hour",
         "looked": "stands in the groups under the first pieces and in the sheet of an hour"
       }
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "Twelve schedules are faces over the hours of one day, the one that is due in the largest hour, six missed on coral, one to turn on in lime. The same sentence of why stood in four rows of the week; it is said once under them now. The hour of eight opens its people."
     }
   },
   "phone:SetScheduleScreen": {
@@ -460,6 +505,11 @@
         "words": "how often, the seven days from Sunday and the 28 days as keys of one size",
         "looked": "pressed Every week and Sunday on a new schedule, Every month and 14 on schedule 16: the sentence and the days beside it followed"
       }
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "The sentence writes itself while it is asked: open words are grey, the ones of this question lime and underlined, the settled dotted and leading back. Days and rhythms are keys of one size, also at 360 with large letters, and changing one shows the three times that would follow."
     }
   },
   "phone:workforce/cost/BudgetsScreen": {
@@ -477,6 +527,11 @@
     "with": {
       "phonepart:BudgetRow": "The words of one budget as they are read before the answer: amount, share of the month of the office, reason, whom it pays; also over the button in the window of approval",
       "phonepart:PlannedBar": "Hatched, for nobody allowed it yet: how much of the month of the whole office the asked amount would take"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "The four dollars that wait lie hatched on the month of the whole office with Approve under them; its window repeats the terms before the yes. The three in force share the line of today and open to who pays and End. The amount no longer loses its currency to a second line."
     }
   },
   "phone:workforce/ops/HealthScreen": {
@@ -496,6 +551,11 @@
         "words": "five discs on a line, dotted behind the clock and behind what waits while they stand still",
         "looked": "stands on the page as it opens; seen for the office and, after The whole installation, for all offices"
       }
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "Five stations from the clock of the server to what ended, each disc with its count and the break between them dotted in coral, and beside it the three things that stand still in plain words. The whole installation was opened as well and names no company."
     }
   },
   "phone:workforce/quality/AdviceScreen": {
@@ -588,6 +648,11 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "The amount with its currency small before it, at the end of a row of the calls and of the departments. All rows of one list have the same number of decimals, so 0.0150 and 0.0246 stand under each other."
     }
   },
   "phonepart:EstimatedKey": {
@@ -599,6 +664,11 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "One line with a hatched chip under the budgets says what the hatching means. It comes only where a bar has something estimated, so January, with nothing spent, rightly has none."
     }
   },
   "phonepart:FurtherPages": {
@@ -610,6 +680,11 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "The three neighbours of a page of the costs as plain rows at its very end, the page itself left out. They sit under the matter and never before it, and the month goes along where it was chosen."
     }
   },
   "phonepart:HourThatComes": {
@@ -621,6 +696,11 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "Eight o'clock with its day under it, very large on the sky piece of one schedule and grey beside the hour that is due on the list. Hour and day are never on one line, so Arabic has nothing to scramble."
     }
   },
   "phonepart:KnowledgeRow": {
@@ -643,6 +723,11 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "Name at the beginning, what is left at the end, used of all in quiet letters between them and the bar. With large letters the amount moves under the name and nothing is cut."
     }
   },
   "phonepart:LimitLines": {
@@ -654,6 +739,11 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "Seen on the costs: one heading says the month and the day it opens again, the word today stands at the first bar alone, and the limit of a single run has no bar since nothing is used up of it."
     }
   },
   "phonepart:LinkOrWords": {
@@ -676,6 +766,11 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "The leaves after the next time, weekday, number and month, running from left to right in Arabic too. On lime they stand under the words if it goes on, and while a rhythm is being changed they change with it."
     }
   },
   "phonepart:PlanShown": {
@@ -688,7 +783,12 @@
       "by": "mw2",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "The same plan was seen while it was being asked for, waiting for approval and as a kept version. What is missing follows the parts with Give it to Layan and Leave it out beside each, only while the plan can still change."
+    }
   },
   "phonepart:PlanSteps": {
     "rethought": {
@@ -699,6 +799,11 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "A thread of faces from what begins at once to the result. A role nobody holds is a hatched place and not an empty row, teal runs down as far as the work is done, and each finished step leads to its result."
     }
   },
   "phonepart:ProjectWay": {
@@ -711,7 +816,12 @@
       "by": "mw2",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "The way of one project: what lies behind drawn through, what is ahead dotted, the parts as links with those left out hatched, and a disc where it stands now. It holds on black, white, sky and lime."
+    }
   },
   "phonepart:QuestionHere": {
     "rethought": {
@@ -723,7 +833,12 @@
       "by": "mw2",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "One question on lime with one field and Send the answer, seen in a project without a country and right after asking what to order. Nothing else on either page is lime beside it."
+    }
   },
   "phonepart:ResultFolds": {
     "rethought": {
@@ -811,6 +926,11 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "The band of December with 0.0600 charged and 0.0246 estimated, each figure under its own chip of the key. What is nought has no chip, and the share can be read without reading a figure."
     }
   },
   "phonepart:Understood": {
@@ -822,6 +942,11 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "What was asked for in one line, a hair care brand, the country and the last year, with Correct it under it. Where each of these came from waits in the fold, which is where the seven rows of before went."
     }
   },
   "phonepart:WaitingOrder": {
@@ -833,6 +958,11 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "A task on the workload in two quiet lines, who holds it and since when it is late or when it is due. The stage has no coloured mark any more; on coral and on white it reads equally well."
     }
   },
   "phonepart:WhereItStands": {
@@ -845,6 +975,11 @@
       "by": "mw2",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mw2",
+      "on": "2026-12-31",
+      "words": "State, line of steps and the words that wait, on sky, amber or lime by whether anybody is waited for. With letters at one and a half a long state takes two lines beside its sign, and the line of steps still has the whole width under it."
+    }
   }
 }

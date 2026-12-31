@@ -10,6 +10,7 @@ import DecisionBar from '../../../components/strategy/DecisionBar.vue';
 import FactGrid from '../../../components/legal/FactGrid.vue';
 import GapsNote from '../../../components/strategy/GapsNote.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import ReadPlaces from '../../../components/strategy/look/ReadPlaces.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RunFlow from '../../../components/strategy/look/RunFlow.vue';
@@ -119,6 +120,7 @@ const title = computed(() => t('strategy.look.research.one', { kind: said(one.va
 
 <template>
   <RecordState page :resource="run" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[176, 176]" @retry="again" /></template>
     <StrategyPage v-if="one" :title="title">
       <WhoWorksOn kind="study" :which="one.id" />
       <Gripping form="step" :rows="[176, 176]" :wide="8">

@@ -100,36 +100,41 @@ Widget factValue(BuildContext context, Json fact) => switch (fact['kind']) {
   _ => Text(factSaid(context, fact)),
 };
 
-class FactOf extends StatelessWidget {
-  const FactOf(this.fact, {super.key});
-
-  final Json fact;
-
-  @override
-  Widget build(BuildContext context) {
-    return FactRow(told(Strings.of(context), fact['name']), child: factValue(context, fact));
-  }
-}
-
 /// How it stands with one who heard: what came of it or why nothing did, and when it is tried again.
-class TurnTile extends StatelessWidget {
-  const TurnTile(this.turn, {super.key});
+class HeardBy extends StatelessWidget {
+  const HeardBy(this.turn, {super.key, this.isStateSaid = true});
 
   final Json turn;
+
+  /// Not where the piece says it once for all of them.
+  final bool isStateSaid;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final tries = idOf(turn['tries']);
 
-    return RowTile(
-      title: told(strings, turn['hearer']),
-      chips: [stateChip(strings, turn['state'])],
-      lines: [
-        if (turn['came'] ?? turn['why'] case final Object said) told(strings, said),
-        if (tries > 0) strings.plural('enterprise.hub.trace.tries', tries),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: Space.two,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(told(strings, turn['hearer']), style: context.type.titleMedium),
+            if (isStateSaid) turnMark(strings, turn['state']),
+            if (tries > 0)
+              Text(
+                strings.plural('enterprise.hub.trace.tries', tries),
+                style: context.type.bodySmall,
+              ),
+          ],
+        ),
+        if (turn['came'] ?? turn['why'] case final Object said) Text(told(strings, said)),
         if (turn['next_at'] case final Object at)
-          hubSay(strings, 'trace.next', {'at': isolated(formatsOf(context).dateTime('$at'))}),
+          Text(
+            hubSay(strings, 'trace.next', {'at': isolated(formatsOf(context).momentInList('$at'))}),
+          ),
       ],
     );
   }
