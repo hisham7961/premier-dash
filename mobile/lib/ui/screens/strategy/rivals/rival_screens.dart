@@ -1175,7 +1175,7 @@ class RivalItemScreen extends StatelessWidget {
           foot: [
             if (judges)
               Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.symmetric(vertical: Space.three),
                 child: ActBar(firm: false, first: _lay(context, reader)),
               ),
           ],
