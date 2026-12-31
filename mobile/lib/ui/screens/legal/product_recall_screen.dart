@@ -49,7 +49,7 @@ class ProductRecallScreen extends StatelessWidget {
 
     Widget move(Json recall) => AskSheet(
       title: said('move'),
-      about: strings('legal.products.recalls.numbered', {'reference': named(recall['reference'])}),
+      about: _numbered(strings, recall),
       action: strings('app.save'),
       asks: (_) => [
         pickAsk(
@@ -166,6 +166,7 @@ class _Case extends StatelessWidget {
       load: asking.places,
       builder: (context, places) => AskSheet(
         title: said('widen'),
+        about: _numbered(strings, recall),
         body: said('widenIntro'),
         action: strings('app.save'),
         asks: (_) => [
@@ -335,6 +336,7 @@ class _Texts extends StatelessWidget {
       said('withdrawText'),
       () => AskSheet(
         title: said('withdrawText'),
+        about: _called(strings, text),
         body: said('withdrawIntro'),
         action: said('withdrawText'),
         danger: true,
@@ -352,6 +354,7 @@ class _Texts extends StatelessWidget {
         shared('askApproval'),
         () => AskSheet(
           title: shared('askApproval'),
+          about: _called(strings, text),
           body: shared('askIntro'),
           action: shared('ask'),
           // It answers with the request and not with the case, which is read again.
@@ -366,6 +369,7 @@ class _Texts extends StatelessWidget {
         said('useApproval'),
         () => AskSheet(
           title: said('useApproval'),
+          about: _called(strings, text),
           body: note,
           action: said('useApproval'),
           send: (_) => _api.recallText(_id, idOf(text['id']), 'approve', {
@@ -391,9 +395,7 @@ class _Texts extends StatelessWidget {
             spacing: Space.two,
             children: [
               EntryRow(
-                name:
-                    '${said('audience.${text['audience']}')} '
-                    '(${languageName(strings, text['language']) ?? ''})',
+                name: _called(strings, text),
                 state: NewsMark(
                   said('textState.${text['state']}'),
                   news: text['state'] == 'approved' ? News.good : News.calm,
@@ -418,6 +420,14 @@ class _Texts extends StatelessWidget {
     );
   }
 }
+
+/// A recall by its number, and one of its texts by whom it is for and its language: the names a window about them carries.
+String _numbered(Strings strings, Json recall) =>
+    strings('legal.products.recalls.numbered', {'reference': named(recall['reference'])});
+
+String _called(Strings strings, Json text) =>
+    '${strings('legal.products.recalls.audience.${text['audience']}')} '
+    '(${languageName(strings, text['language']) ?? ''})';
 
 /// Every decision on it, the last one first.
 class _Decisions extends StatelessWidget {

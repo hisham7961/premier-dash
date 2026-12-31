@@ -63,7 +63,12 @@ class CrossingScreen extends StatelessWidget {
 
   /// The one step it waits for, in the order they have to be taken: say what moved, fill what is missing, check it against
   /// a paper, put the rules to it. Null once none is left.
-  ({String says, RecordAct act})? _next(BuildContext context, Json supply) {
+  ///
+  /// What has been checked against a paper may be said while something is still missing.
+  ({String says, RecordAct act, String? also, RecordAct? other})? _next(
+    BuildContext context,
+    Json supply,
+  ) {
     final strings = Strings.of(context);
     final acts = SupplyActs(context, auth, entity);
     final description = mapOrNull(supply['description']);
@@ -73,25 +78,35 @@ class CrossingScreen extends StatelessWidget {
       return (
         says: said('listNote'),
         act: RecordAct.asking(said('describe'), () => _describe(acts, supply), primary: true),
+        also: null,
+        other: null,
       );
     }
+    final isChecked = description['is_confirmed'] == true;
+    RecordAct confirm({bool leads = false}) => RecordAct.asking(
+      said('confirm'),
+      acts.confirm(description, about: _named(strings, supply)).sheet!,
+      primary: leads,
+      quiet: !leads,
+    );
     if (missingText(strings, supply['missing']) case final missing?) {
       return (
         says: missing,
         act: RecordAct.asking(said('correct'), () => _describe(acts, supply), primary: true),
+        also: isChecked ? null : said('notConfirmed'),
+        other: isChecked ? null : confirm(),
       );
     }
-    if (description['is_confirmed'] != true) {
-      return (
-        says: said('notConfirmed'),
-        act: RecordAct.asking(said('confirm'), acts.confirm(description).sheet!, primary: true),
-      );
+    if (!isChecked) {
+      return (says: said('notConfirmed'), act: confirm(leads: true), also: null, other: null);
     }
 
     return listOf(supply['answers']).isEmpty
         ? (
             says: strings('legal.crossBorder.answer.notAsked'),
             act: _ask(context, supply, primary: true),
+            also: null,
+            other: null,
           )
         : null;
   }
@@ -155,7 +170,8 @@ class CrossingScreen extends StatelessWidget {
                     children: [
                       BesideGrip(grip, child: Headline(strings('legal.products.recalls.moveTo'))),
                       ProseText(next.says, style: context.type.titleMedium),
-                      if (mayWrite) ActRow([next.act], fill: true),
+                      if (next.also case final also?) SmallWords([also]),
+                      if (mayWrite) ActRow([next.act, next.other], fill: true),
                     ],
                   ),
                 ),
@@ -175,7 +191,10 @@ class CrossingScreen extends StatelessWidget {
                       if (one['source_note'] != null) named(one['source_note']),
                     ]),
                     beneath: mayWrite
-                        ? ActRow([acts.confirm(one, proposed: true), acts.refuse(one)])
+                        ? ActRow([
+                            acts.confirm(one, proposed: true, about: _named(strings, supply)),
+                            acts.refuse(one, about: _named(strings, supply)),
+                          ])
                         : null,
                   ),
               ],
@@ -284,14 +303,7 @@ class CrossingScreen extends StatelessWidget {
               children: [
                 Semantics(
                   header: true,
-                  child: NameText(
-                    document == null
-                        ? isolated('${supply['title']}')
-                        : strings('legal.crossBorder.supply.titled.documents', {
-                            'name': named(document['name']),
-                          }),
-                    style: context.type.titleMedium,
-                  ),
+                  child: NameText(_named(strings, supply), style: context.type.titleMedium),
                 ),
                 if (document != null)
                   SmallWords([
@@ -344,6 +356,8 @@ class CrossingScreen extends StatelessWidget {
               hue: (hues) => hues.mute,
             ),
             SmallWords([
+              if (value(isData ? 'data_category' : 'supply_kind') == null)
+                '${field(isData ? 'data_category' : 'supply_kind')}: ${amidLine(said('notSaid'))}',
               if (whose != null) '${field('customer_is_a_business')}: ${amidLine(whose)}',
               '${field('storage_country')}: ${value('storage_country') ?? amidLine(said('notSaid'))}',
             ]),
@@ -452,6 +466,14 @@ class _Source extends StatelessWidget {
 }
 
 /// What a description says, on one line, for the ones that are not the record itself.
+/// The document or the kind, as the page and every window about it call it.
+String _named(Strings strings, Json supply) => switch (mapOrNull(supply['document'])) {
+  null => isolated('${supply['title']}'),
+  final document => strings('legal.crossBorder.supply.titled.documents', {
+    'name': named(document['name']),
+  }),
+};
+
 String _summed(Strings strings, Json description) => together(strings, [
   for (final field in const [
     'supply_kind',
