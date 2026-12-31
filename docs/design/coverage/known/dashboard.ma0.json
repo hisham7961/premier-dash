@@ -280,6 +280,46 @@
       "what": "^\"\" \\(long text\\)$",
       "after": "^(?:اسأل|Ask)$|^(?:اسأل عن هذا|Ask about this)$",
       "why": "The question stands in the same field of the same sheet with what was written in it. A field that is filled in shows its hint no longer, so the walk calls it by the nearest words, which were none before."
+    },
+    {
+      "page": "^TargetsScreen$",
+      "what": "^\"(?:رفض|Dismiss)\" \\(button\\)$",
+      "after": "^(?:تعديل|Edit)$",
+      "why": "The name the system gives the ground around an open form, which closes it when it is pressed; nothing on this page is refused by anybody. The sheet is closed by its own button and by the ground around it."
+    },
+    {
+      "page": "^SubscriptionsScreen$",
+      "what": "^(التجديدات|العملاء|Renewals|Customers)$",
+      "after": "^(التجديدات|Renewals)$",
+      "why": "Where nothing is due that is said once in words beside the amount, and not by a nought each for the renewals and for their customers. With something due both counts stand under the amount."
+    },
+    {
+      "page": "^ReportsScreen$",
+      "what": "^\"[^\"]*(لم تُنسخ أي|لم يُرحِّل أودو أي|لا يوجد منتج مرتبط|لم يُجرَ أي|لم تُجرَ أي)[^\"]*\" is \"",
+      "after": "^التقرير ",
+      "why": "What reports lack is said once over all that lack it, on the shelf of their subject. Each of them is a row of its own under it, by its name, and opens as before."
+    },
+    {
+      "page": "^ReportsScreen$",
+      "what": "^\"[^\"]*(الكيان القانوني|Legal entity) [^\"]*\" is \"|^(الدفاتر|الجهة|Books|Authority)$",
+      "after": "^(التقرير|Report) ",
+      "why": "The names of the columns stand once over the rows of a report, in the order in which each row says its words."
+    },
+    {
+      "page": "^StatisticsScreen$",
+      "what": "^(\\*|\\d{4})-\\d\\d(-\\d\\d)?( KWD)? \"[^\"]*\" stands under another name: \"",
+      "why": "The days under a drawing are named by the drawing they belong to. As many are written as fit, the finger names each of the others, and the table under the drawing has a row for each."
+    },
+    {
+      "page": "^StatisticsScreen$",
+      "what": "^\\S+( KWD)? \"(المطلوب مقابل المسلَّم|الخصومات قيمة|المرتجعات إشعارات)",
+      "why": "A figure of a panel stands under the name of that figure. Before, the walk called each of them by all the words of the panel at once."
+    },
+    {
+      "page": "^StatisticsScreen$",
+      "what": "^\\*-04-01 \"",
+      "after": "^(كل التاريخ|All time|All dates)",
+      "why": "For all the time there is the drawing has a point for each quarter and writes as many of their first days as fit; the finger names the others, and the table under the drawing has a row for each of the nine."
     }
   ]
 }

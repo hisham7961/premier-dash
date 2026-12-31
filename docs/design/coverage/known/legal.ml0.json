@@ -955,6 +955,42 @@
       "what": "^(بشأن|لصالح)$",
       "after": "^اقرأ واتخذ القرار$",
       "why": "The two labels are gone over their values: what the request is about leads the sheet in large words, and whose it is stands right under it."
+    },
+    {
+      "page": "^EverybodysWorkScreen$",
+      "what": "^# (متأخراً|موعدها خلال # أيام|are overdue|are due in the next # days)$|^\\d+ \"(متأخراً|موعدها خلال أيام|are overdue|are due in the next days)\" stands under another name",
+      "why": "What is late, what comes within the week, within the month, later and without a date are five parts of one band in the lead, each with its number, and a press on one of them keeps the list to it."
+    },
+    {
+      "page": "^EverybodysWorkScreen$",
+      "what": "^\"(عرض المزيد|Show more)\" \\(button\\)$",
+      "why": "The list brings the next rows by itself as its end comes near, and all of them at once in a window as tall as the walk's; the button stands at its end while more are to come."
+    },
+    {
+      "page": "^EverybodysWorkScreen$",
+      "what": "^\"[^\"]*(تجهيز إقرار|عمل يخص قراراً|معالجة خطر|خطوة في تأسيس|مراجعة التزام|رأي مطلوب|إجراء في استرداد|شركة خط الأرز|Cedarline)[^\"]*\" is \"",
+      "why": "A matter in the list is its name, whose it is, the kind of work and at the end how far its day is; its date, who gave it, its company where it is another than the usual one and where it stands open under it, and are all in sight on the lead when its turn comes."
+    },
+    {
+      "page": "^EverybodysWorkScreen$",
+      "what": "^2026 \"(مراجعة التزام|Review an obligation)[^\"]*\" stands under another name",
+      "why": "The year belongs to the line of the duty it speaks of."
+    },
+    {
+      "page": "^EverybodysWorkScreen$",
+      "what": "^\"(أعمالي|My work)\" is \"",
+      "why": "In the list of pages each one says under its name what it is for."
+    },
+    {
+      "page": "^EverybodysWorkScreen$",
+      "what": "^\"1 (يناير|January) 2027\" is \"",
+      "after": "(الحفظ|Save)$",
+      "why": "The day chosen by hand stands on the row of a period of one's own, with that name before it."
+    },
+    {
+      "page": "^EverybodysWorkScreen$",
+      "what": "^POST /analytics/query, by a press$",
+      "why": "The ranking of the sales place asks anew when other days are applied, whichever page the sheet was opened from; no page of the law asks it."
     }
   ]
 }

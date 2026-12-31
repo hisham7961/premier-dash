@@ -26,7 +26,8 @@
  *   --says            take down what every page says and does, what each press brings and which requests it
  *                     makes, in `SHOT_DIR/says`, for `compare.mjs`; nothing is judged. With it a width is the
  *                     whole walk's, and `tablet` is one as well
- *   --like=FOLDER     with --says: open the addresses another run took down there as well
+ *   --like=FOLDER     with --says: open the addresses another run took down there as well, make the same choices on each page
+ *                     and open the same record of what only a press leads to
  *   --go-on           with --says: leave out what stands in `SHOT_DIR/says` already, and with --go-on=all what was only looked at as well
  *   --now=TIME        the time it is, for the server and, where the machine has a C compiler, for the app
  *   --again           only the stops that had a fault the last time, read from `faults.json` in SHOT_DIR
@@ -127,14 +128,14 @@ const PAINTERS = readdirSync(join(MOBILE, 'lib/ui'), { recursive: true }).filter
 const running = new Set();
 
 /** Starts the app once, and waits until the walk ends or is heard of no more. */
-function walk({ folder, reader, language, themes, widths, part, addresses, words, pattern, list, done }, from) {
+function walk({ folder, reader, language, themes, widths, part, addresses, words, pattern, list, done, went }, from) {
     const child = spawn(FLUTTER, ['test', '--no-pub', VISITING ? `test/${basename(VISITING)}/live_tour.dart` : 'test/live_tour.dart'], {
         cwd: MOBILE, detached: true, stdio: ['ignore', 'pipe', 'pipe'],
         env: {
             ...process.env, SHOT_BASE: base, SHOT_TOKENS: order.file, SHOT_AS: reader, TOUR_DIR: folder, TOUR_LANGUAGE: language, TOUR_THEMES: themes.join(','),
             TOUR_WIDTHS: widths.join(','), TOUR_PART: part, TOUR_FROM: String(from), TOUR_ADDRESSES: addresses, TOUR_WORDS: words, TOUR_STATES: states.join(','),
             ...(flags.press === 'none' ? { TOUR_PRESS: '0' } : flags.press === 'pages' ? { TOUR_PRESS: 'pages' } : {}), ...(pattern ? { TOUR_ONLY: pattern } : {}), ...(list ? { TOUR_LIST: '1' } : {}), ...(flags.pictures ? { TOUR_PICTURES: join(out, 'pictures') } : {}),
-            ...(SAYS ? { TOUR_SAYS: '1', TOUR_TWICE: join(LOOKS, 'twice.json'), TOUR_PAINTERS: PAINTERS.join(','), ...WINDOWS[widths[0]], ...(done ? { TOUR_DONE: done.stops, TOUR_TOLD: done.forms, TOUR_LATER: done.later } : {}) } : {}), ...clock(),
+            ...(SAYS ? { TOUR_SAYS: '1', TOUR_TWICE: join(LOOKS, 'twice.json'), TOUR_PAINTERS: PAINTERS.join(','), ...WINDOWS[widths[0]], ...(went ? { TOUR_WENT: went } : {}), ...(done ? { TOUR_DONE: done.stops, TOUR_TOLD: done.forms, TOUR_LATER: done.later } : {}) } : {}), ...clock(),
         },
     });
     running.add(child);
@@ -144,7 +145,7 @@ function walk({ folder, reader, language, themes, widths, part, addresses, words
     return new Promise((done) => {
         let heard = Date.now();
         const watch = setInterval(() => {
-            heard = Math.max(heard, statSync(folder).mtimeMs, ...[progressOf(folder, part)].filter(existsSync).map((file) => statSync(file).mtimeMs));
+            heard = Math.max(heard, statSync(folder).mtimeMs, ...[progressOf(folder, part), aliveOf(folder, part)].filter(existsSync).map((file) => statSync(file).mtimeMs));
             if (Date.now() - heard < PATIENCE) return;
             said = `nothing more was heard of it for ${PATIENCE / 60_000} minutes`;
             kill(child);
@@ -153,8 +154,33 @@ function walk({ folder, reader, language, themes, widths, part, addresses, words
     });
 }
 
+/** What was pressed on each page, by its name and by its address; and what was asked for by the press that led to one that has no address of its own. */
+function wentBy(records) {
+    const plain = (words) => String(words).replace(/[\u200e\u200f\u2066-\u2069]/g, '').replace(/…$/, '').trim();
+    const went = new Map();
+    const of = (key) => went.get(key) ?? went.set(key, { words: new Set(), asked: new Set() }).get(key);
+    for (const { name, address, page, reader, from, presses = [] } of records) {
+        for (const key of new Set([name, address])) for (const { path } of presses) for (const one of path) if (plain(one).length > 1) of(key).words.add(plain(one));
+        const before = from && records.find((one) => one.reader === reader && one.stop === from);
+        const steps = before?.later?.find((one) => one.page === page)?.steps.map(({ words }) => plain(words)).join(' > ');
+        for (const { to } of before?.presses.find(({ path }) => path.map(plain).join(' > ') === steps)?.asks ?? []) of(name).asked.add(asksFor(to));
+    }
+
+    return Object.fromEntries([...went].map(([key, { words, asked }]) => [key, { words: [...words], asks: [...asked] }]));
+}
+
+/** An address that was asked, without for whom, since when, and how many of what comes: `_asksFor` in `live_says.dart`. */
+function asksFor(to) {
+    const [path, ...rest] = String(to).split('?');
+    const asked = rest.join('?').split('&').filter(Boolean).map((one) => decodeURIComponent(one.replace(/\+/g, ' ')));
+
+    return [path, ...asked.filter((one) => !/^(?:entity|office|companies(?:\[\])?|currency|range|start|end|tax|tax_basis|limit|direction|sort|page|per_page)=/.test(one)).sort()].join(' ');
+}
+
 const kill = (child) => { try { process.kill(-child.pid, 'SIGKILL'); } catch { /* It is gone already. */ } };
 const progressOf = (folder, part) => join(folder, `progress-${part.split('/')[0]}`);
+/** Written anew at every press: a long page is told of once it was gone through. */
+const aliveOf = (folder, part) => join(folder, `alive-${part.split('/')[0]}`);
 const progress = ({ folder, part }) => (existsSync(progressOf(folder, part)) ? readFileSync(progressOf(folder, part), 'utf8').trim().split('\n') : []);
 
 /** Walks one share of the stops to its end: where a page ended the app, it is taken down and the walk goes on behind it. */
@@ -344,6 +370,8 @@ async function tour() {
     // A page that was only looked at is still to be pressed.
     const before = SAYS && flags['go-on'] ? toldIn(out).filter(({ look }) => !look || flags['go-on'] === 'all' || flags.press === 'none' || look === flags.press) : [];
     const wordsOf = (language) => join(LOOKS, `words-${language}.json`);
+    const wentOf = (language) => join(LOOKS, `went-${language}.json`);
+    for (const language of new Set(like.map((one) => one.language))) writeFileSync(wentOf(language), JSON.stringify(wentBy(like.filter((one) => one.language === language))));
     // A center has a dictionary of its own beside that of the whole app, and its words are the app's all the same: an act is known by them, and so is a form.
     const every = readdirSync(join(MOBILE, 'lib/l10n'), { recursive: true }).filter((file) => file.endsWith('.dart')).map((file) => dictionariesOf(readFileSync(join(MOBILE, 'lib/l10n', file), 'utf8')));
     for (const language of Object.keys(ownWords)) writeFileSync(wordsOf(language), JSON.stringify([...new Set(every.flatMap((one) => Object.values(one[language])))]));
@@ -369,13 +397,13 @@ async function tour() {
             if (!SAYS) themes.push(...themes.splice(0, at % themes.length));
             const mineBefore = before.filter((one) => one.reader === reader && one.language === language && one.width === size);
             // A page that only a press leads to is opened the way it was found, in whatever window that was.
-            const later = [...new Map(before.filter((one) => one.reader === reader || one.reader === 'owner').flatMap((one) => one.later ?? []).map((one) => [one.page, one])).values()];
+            const later = [...new Map(before.filter((one) => one.reader === reader || one.reader === 'owner').flatMap((one) => one.later ?? []).sort((a, b) => Number(a.same ?? false) - Number(b.same ?? false)).map((one) => [one.page, one])).values()];
             const done = mineBefore.length + later.length === 0 ? null : { stops: join(LOOKS, `done-${reader}-${language}-${size}.json`), forms: join(LOOKS, `forms-${reader}-${language}-${size}.json`), later: join(LOOKS, `later-${reader}-${language}-${size}.json`) };
             if (done) { writeFileSync(done.stops, JSON.stringify(mineBefore.map(({ stop: one }) => one))); writeFileSync(done.forms, JSON.stringify(mineBefore.flatMap(({ forms = [] }) => forms))); writeFileSync(done.later, JSON.stringify(later)); }
             for (let part = 0; part < parts; part++) {
                 const folder = join(LOOKS, [reader, language, size].filter(Boolean).join('-'));
                 mkdirSync(folder, { recursive: true });
-                jobs.push({ done, folder, reader, language, addresses, words: wordsOf(language), part: `${part}/${parts}`, themes, widths: [...new Set(mine.map(({ width }) => width))], list: Boolean(flags.list), pattern: names ? `^(?:${names.map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$` : only?.source });
+                jobs.push({ done, went: existsSync(wentOf(language)) ? wentOf(language) : null, folder, reader, language, addresses, words: wordsOf(language), part: `${part}/${parts}`, themes, widths: [...new Set(mine.map(({ width }) => width))], list: Boolean(flags.list), pattern: names ? `^(?:${names.map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$` : only?.source });
             }
         }
     };
