@@ -67,11 +67,66 @@ class ReviewRow extends StatelessWidget {
   }
 }
 
+/// So many checks, a disc for each that holds and a cross for each that does not, and in words how many of how many.
+class ChecksHeld extends StatelessWidget {
+  const ChecksHeld(this.checks, {super.key, this.color});
+
+  final List<bool> checks;
+
+  /// The ink of the piece where none is named.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = this.color ?? context.shades.text;
+    final says = Strings.of(context)('workforce.work.result.held', {
+      'n': countOf(context, checks.where((one) => one).length),
+      'of': countOf(context, checks.length),
+    });
+
+    return Semantics(
+      label: says,
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          Wrap(
+            spacing: Space.two,
+            runSpacing: Space.two,
+            children: [
+              for (final isHeld in checks)
+                Container(
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(color: isHeld ? color : null, shape: BoxShape.circle),
+                  child: isHeld
+                      ? null
+                      : UprightIcon(Signs.close, size: 18, color: context.shades.text),
+                ),
+            ],
+          ),
+          Text(says, style: context.type.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
 /// What was said in a review: the verdict, by whom and how, what was found and what became of it.
 class ReviewSaid extends StatelessWidget {
-  const ReviewSaid(this.review, {super.key, required this.auth, required this.filters});
+  const ReviewSaid(
+    this.review, {
+    super.key,
+    required this.auth,
+    required this.filters,
+    this.isBeside = false,
+  });
 
   final Json review;
+
+  /// Beside the work it is about: what was said is read there, and how it was looked at waits behind one line.
+  final bool isBeside;
   final AuthController auth;
   final FiltersController filters;
 
@@ -84,6 +139,21 @@ class ReviewSaid extends StatelessWidget {
     final aside = mapOrNull(review['set_aside']);
     final isGiven = review['verdict'] != null;
     final findings = rowsOf(review['findings']);
+    final facts = [
+      for (final (label, value) in [
+        ('kind', saidIn(strings, review['kind'])),
+        ('askedFor', saidIn(strings, review['why'])),
+        ('level', saidIn(strings, review['level'])),
+        ('method', saidIn(strings, review['method'])),
+        (
+          'qualification',
+          review['qualification'] == null ? null : isolated('${review['qualification']}'),
+        ),
+        ('asked', momentOf(context, review['asked_at'])),
+        if (review['given_at'] case final at?) ('given', momentOf(context, at)),
+      ])
+        if (value != null) FactRow(t(label), value: value),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -143,24 +213,10 @@ class ReviewSaid extends StatelessWidget {
           ),
           if (aside['why'] case final String why when why.isNotEmpty) QuoteText(why),
         ],
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (label, value) in [
-              ('kind', saidIn(strings, review['kind'])),
-              ('askedFor', saidIn(strings, review['why'])),
-              ('level', saidIn(strings, review['level'])),
-              ('method', saidIn(strings, review['method'])),
-              (
-                'qualification',
-                review['qualification'] == null ? null : isolated('${review['qualification']}'),
-              ),
-              ('asked', momentOf(context, review['asked_at'])),
-              if (review['given_at'] case final at?) ('given', momentOf(context, at)),
-            ])
-              if (value != null) FactRow(t(label), value: value),
-          ],
-        ),
+        if (isBeside)
+          Folded(title: t('method'), bare: true, children: facts)
+        else
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: facts),
       ],
     );
   }

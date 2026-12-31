@@ -8,6 +8,9 @@ import '../../../../data/workforce/academy_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../kit/tile.dart';
+import '../../../kit/touch.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -135,23 +138,82 @@ class _RemarkState extends State<_Remark> with Acts {
             Semantics(
               container: true,
               label: _word('group'),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final verdict in const ['useful', 'not_useful', 'wrong', 'incomplete'])
-                    OutlinedButton.icon(
-                      onPressed: busy ? null : () => _choose(verdict),
-                      icon: Icon(signOfVerdict(verdict), size: 18),
-                      label: Text(_word(verdict)),
-                    ),
-                ],
-              ),
+              child: _Answers(onChoose: busy ? null : _choose),
             ),
             QuietLine(_word('note')),
           ],
           RefusalNote(refusals),
         ],
+      ),
+    );
+  }
+}
+
+/// The four answers beside each other and equally large, each a sign over its word: none of them is the one that is
+/// expected. With large letters two to a line.
+class _Answers extends StatelessWidget {
+  const _Answers({required this.onChoose});
+
+  /// Null while one of them is on its way.
+  final ValueChanged<String>? onChoose;
+
+  static const _all = ['useful', 'not_useful', 'incomplete', 'wrong'];
+
+  @override
+  Widget build(BuildContext context) {
+    final across = MediaQuery.textScalerOf(context).scale(1) > 1.2 ? 2 : 4;
+
+    return Column(
+      spacing: Space.two,
+      children: [
+        for (var first = 0; first < _all.length; first += across)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                for (final verdict in _all.skip(first).take(across))
+                  Expanded(child: _answer(context, verdict)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _answer(BuildContext context, String verdict) {
+    final onChoose = this.onChoose;
+
+    return Semantics(
+      button: true,
+      enabled: onChoose != null,
+      child: Material(
+        color: Ground.raised(context),
+        borderRadius: BorderRadius.circular(Corner.inner),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onChoose == null
+              ? null
+              : () {
+                  Feel.choose();
+                  onChoose(verdict);
+                },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.three, horizontal: Space.one),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: Space.two,
+              children: [
+                Icon(signOfVerdict(verdict), size: 22),
+                Text(
+                  academySay(Strings.of(context), 'say.$verdict'),
+                  textAlign: TextAlign.center,
+                  style: context.type.labelLarge,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

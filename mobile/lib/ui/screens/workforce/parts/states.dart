@@ -8,8 +8,9 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
-import '../../legal/compliance_pieces.dart' show signalColor;
 import '../../strategy/parts/said.dart' show sentenceOf;
+import 'asking.dart' show QuietLine;
+import 'said_mark.dart';
 
 /// Whose state it is: the names of the web's `STATES` (`lib/workforce/states.js`).
 enum StateOf {
@@ -311,24 +312,8 @@ class StateMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
     final (signal, icon) = stateLook(of, state);
-    final tone = signalColor(context, signal) ?? theme.bodySmall?.color;
-    final mark = Text.rich(
-      TextSpan(
-        children: [
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(end: 4),
-              child: UprightIcon(icon, size: 16, color: tone),
-            ),
-          ),
-          TextSpan(text: stateWord(strings, of, state)),
-        ],
-      ),
-      style: theme.bodySmall?.copyWith(color: tone, fontWeight: FontWeight.w500),
-    );
+    final mark = SaidMark(stateWord(strings, of, state), signal, icon);
     final reason = sentenceOf(strings, why);
 
     return reason == null
@@ -337,10 +322,7 @@ class StateMark extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             spacing: 2,
-            children: [
-              mark,
-              ProseText(reason, style: theme.bodySmall),
-            ],
+            children: [mark, QuietLine(reason)],
           );
   }
 }

@@ -110,6 +110,12 @@ class WorkQuality extends StatelessWidget {
     final strings = Strings.of(context);
     final theme = Theme.of(context).textTheme;
     final reviews = rowsOf(one['reviews']);
+    final counted = [
+      for (final check in rowsOf(one['checks']))
+        if (const {'passed': true, 'noted': true, 'failed': false}[mapOf(check['state'])['code']]
+            case final isHeld?)
+          isHeld,
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -120,6 +126,8 @@ class WorkQuality extends StatelessWidget {
             _t(strings, 'result', {'n': countOf(context, one['number'])}),
             style: theme.titleSmall,
           ),
+        // The page of one result draws them already.
+        if (result == null && counted.isNotEmpty) ChecksHeld(counted, color: context.hues.teal.hue),
         CheckRows(
           rowsOf(one['checks']),
           aside: {
@@ -132,7 +140,8 @@ class WorkQuality extends StatelessWidget {
           QuietLine(_t(strings, 'nobodyLooked'))
         else ...[
           Text(_t(strings, 'reviews'), style: theme.titleSmall),
-          for (final review in reviews.reversed) ReviewSaid(review, auth: auth, filters: filters),
+          for (final review in reviews.reversed)
+            ReviewSaid(review, auth: auth, filters: filters, isBeside: true),
         ],
       ],
     );
