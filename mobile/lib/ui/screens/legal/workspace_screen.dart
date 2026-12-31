@@ -362,10 +362,8 @@ class _TalkState extends State<_Talk> with Acts {
         ...gripped(context, above: QuestionsComing.new, below: QuestionBoxComing.new)
       else if (_closed) ...[
         ...gripped(context, above: _shut, below: _without),
-        _about(context),
       ] else ...[
         ...gripped(context, above: _offered, below: _writes),
-        _about(context),
       ],
       Aside(
         AsyncSection<Json>(
@@ -399,6 +397,16 @@ class _TalkState extends State<_Talk> with Acts {
     ),
   );
 
+  /// Whom the questions are about, and what an answer to them rests on.
+  Widget _asks(BuildContext context, TextStyle? style) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.one,
+    children: [
+      _name(context, style),
+      SmallWords([_said('body')]),
+    ],
+  );
+
   /// What can be asked at once, each running down into the box.
   Widget _offered(Cuts? grip) => Tile(
     rank: Rank.lead,
@@ -406,12 +414,12 @@ class _TalkState extends State<_Talk> with Acts {
     padding: _questions.isEmpty ? Tile.room : Tile.room.copyWith(bottom: 0),
     child: Builder(
       builder: (context) => _questions.isEmpty
-          ? AboveGrip(grip, child: _name(context, context.type.headlineSmall))
+          ? AboveGrip(grip, child: _asks(context, context.type.headlineSmall))
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Space.two,
               children: [
-                _name(context, context.type.labelLarge),
+                _asks(context, context.type.labelLarge),
                 StreamedQuestions(
                   _questions,
                   grip: grip,
@@ -429,11 +437,6 @@ class _TalkState extends State<_Talk> with Acts {
     refusals: refusals,
     onAsk: _ask,
     onNew: _turns.isNotEmpty || _opening != null ? _startAgain : null,
-  );
-
-  Widget _about(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: Space.two),
-    child: ProseText(_said('body'), style: context.type.bodySmall),
   );
 
   // ─── While nothing can be asked ───
@@ -461,7 +464,7 @@ class _TalkState extends State<_Talk> with Acts {
         children: [
           _why(context),
           const SizedBox(height: Space.five),
-          _name(context, context.type.labelLarge),
+          _asks(context, context.type.labelLarge),
           if (_questions.isEmpty)
             AboveGrip(grip)
           else
@@ -568,9 +571,13 @@ class _TalkState extends State<_Talk> with Acts {
     final formats = formatsOf(context);
     final all = rowsOf(answer['data']);
     if (all.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: Space.two),
-        child: ProseText(strings('legal.workspace.earlier.none'), style: context.type.bodySmall),
+      return Tile(
+        child: Builder(
+          builder: (context) => Headline(
+            strings('legal.workspace.earlier.title'),
+            about: strings('legal.workspace.earlier.none'),
+          ),
+        ),
       );
     }
     final rows = [

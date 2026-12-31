@@ -352,7 +352,7 @@ class FoundPlaces extends StatelessWidget {
         if (!isKindSaid) words.said(one['kind']),
         ...more,
         words.said(one['decision']),
-        words('finds.foundOn', {'day': words.day(one['found_on'])}),
+        words('finds.foundOn', {'day': words.dayInRow(one['found_on'])}),
         if (one['relevance'] != null)
           words('finds.known', {
             'share': shareText(one['coverage']) ?? words.strings('strategy.parts.notKnown'),

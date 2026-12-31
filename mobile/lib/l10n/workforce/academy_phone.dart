@@ -7,6 +7,7 @@ const Map<String, String> academyPhoneEn = {
   'workforce.phone.academy.changed':
       'Somebody changed this while you were writing. What you typed is kept.',
   'workforce.phone.academy.step.n': 'Step {n} of {of}',
+  'workforce.phone.academy.step.then': 'After this: {step}',
   'workforce.phone.academy.step.what': 'What you have',
   'workforce.phone.academy.step.called': 'What it is',
   'workforce.phone.academy.step.whom': 'Whom it is for',
@@ -42,6 +43,7 @@ const Map<String, String> academyPhoneAr = {
   'workforce.phone.academy.leave': 'يمكنك مغادرة هذه الصفحة. يستمر الاختبار وتبقى إجاباته هنا.',
   'workforce.phone.academy.changed': 'غيّر أحدهم هذا أثناء الكتابة. ما كتبته محفوظ.',
   'workforce.phone.academy.step.n': 'الخطوة {n} من {of}',
+  'workforce.phone.academy.step.then': 'بعد هذا: {step}',
   'workforce.phone.academy.step.what': 'ما لديك',
   'workforce.phone.academy.step.called': 'ما هي',
   'workforce.phone.academy.step.whom': 'لمن هذا',

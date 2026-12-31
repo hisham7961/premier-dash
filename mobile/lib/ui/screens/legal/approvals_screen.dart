@@ -283,6 +283,11 @@ class _QueueState extends State<_Queue> {
       for (final row in _yours)
         if (row['id'] != _standing) row,
     ];
+    // What an approval does is said once, at the foot of the first list there is.
+    final note = SmallWords([widget.note, if (widget.isCut && waits) _newest(strings)]);
+    final lists = [left, _others, _decided];
+    Widget? footOf(List<Json> list) =>
+        identical(lists.where((one) => one.isNotEmpty).firstOrNull, list) ? note : null;
 
     return Sides([
       if (waits)
@@ -299,10 +304,19 @@ class _QueueState extends State<_Queue> {
           ),
         ),
       if (left.isNotEmpty)
-        Aside(_panel(strings('legal.approval.yours'), left, byKind: true, isYours: true)),
+        Aside(
+          _panel(
+            strings('legal.approval.yours'),
+            left,
+            byKind: true,
+            isYours: true,
+            foot: footOf(left),
+          ),
+        ),
       if (_others.isNotEmpty)
         Aside(
           RowPanel(
+            foot: footOf(_others),
             children: [
               FoldRow(
                 name: strings('legal.approval.others'),
@@ -326,9 +340,10 @@ class _QueueState extends State<_Queue> {
                   })
                 : null,
             _decided,
+            foot: footOf(_decided),
           ),
         ),
-      SmallWords([widget.note, if (widget.isCut && waits) _newest(strings)]),
+      if (lists.every((list) => list.isEmpty)) note,
     ]);
   }
 
@@ -431,7 +446,13 @@ class _QueueState extends State<_Queue> {
   }
 
   /// Rows under one head. [byKind] sets those that ask for the same thing, three or more of them, under one line.
-  Widget _panel(String? title, List<Json> rows, {bool byKind = false, bool isYours = false}) {
+  Widget _panel(
+    String? title,
+    List<Json> rows, {
+    bool byKind = false,
+    bool isYours = false,
+    Widget? foot,
+  }) {
     final strings = Strings.of(context);
     final count = formatsOf(context).count;
     final kinds = <String, List<Json>>{};
@@ -444,6 +465,7 @@ class _QueueState extends State<_Queue> {
 
     return RowPanel(
       title: title,
+      foot: foot,
       about: usual == null
           ? null
           : usual.$1 == strings('legal.approval.everybody')

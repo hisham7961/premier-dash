@@ -125,6 +125,7 @@ class _CompareScreenState extends State<CompareScreen> {
     page: 'strategy.portfolioCompare',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) => [
       GroupBody(
         auth: widget.auth,

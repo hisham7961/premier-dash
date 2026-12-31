@@ -91,6 +91,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ].where(_isOpen).firstOrNull;
     final next = following == null ? null : () => _open(_idOf(following));
     final settled = [...questions.where((one) => one['state'] == 'done')];
+    // A settled question may still have findings nobody has confirmed.
+    final alsoFound = settled.fold(0, (sum, one) => sum + ((one['waiting'] as int?) ?? 0));
     final groups = [
       for (final group in const ['first', 'then', 'later'])
         (
@@ -150,6 +152,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               FoldRow(
                 name: t('groups.done'),
                 lead: PointLight(context.hues.teal),
+                about: alsoFound > 0
+                    ? desk.strings.plural('strategy.know.onboarding.waits', alsoFound)
+                    : null,
                 figureText: formatsOf(context).count(settled.length),
                 within: (context) =>
                     Column(children: [for (final one in settled) _row(context, desk, one)]),
@@ -167,15 +172,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _row(BuildContext context, KnowDesk desk, Json one) => EntryRow(
     name: sentenceOf(desk.strings, one['ask']) ?? '',
     lead: PointLight(hueOfQuestion(one['state'], context.hues)),
-    about: one['state'] == 'done'
-        ? null
-        : switch (one['waiting']) {
-            final int waits when waits > 0 => desk.strings.plural(
-              'strategy.know.onboarding.waits',
-              waits,
-            ),
-            _ => desk.strings('strategy.know.onboarding.states.${one['state']}'),
-          },
+    about: switch (one['waiting']) {
+      final int waits when waits > 0 => desk.strings.plural(
+        'strategy.know.onboarding.waits',
+        waits,
+      ),
+      _ when one['state'] == 'done' => null,
+      _ => desk.strings('strategy.know.onboarding.states.${one['state']}'),
+    },
     onTap: () => _open(_idOf(one)),
   );
 
@@ -291,10 +295,8 @@ class _Lead extends StatelessWidget {
                 style: context.type.headlineLarge,
               ),
               // It stands in the foot, beside what grips into it.
-              Container(
-                constraints: BoxConstraints(minHeight: grip == null ? 0 : 62),
-                alignment: AlignmentDirectional.bottomStart,
-                padding: EdgeInsetsDirectional.only(end: grip?.bottomEnd?.width ?? 0),
+              AboveGrip(
+                grip,
                 child: ProseText(
                   sentenceOf(strings, now['why']) ?? '',
                   style: context.type.bodySmall,

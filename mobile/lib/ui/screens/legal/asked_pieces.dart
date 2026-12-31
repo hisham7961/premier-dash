@@ -15,18 +15,20 @@ import 'form_asks.dart' show today;
 import 'holds_along.dart' show Hold;
 
 /// The piece that leads and the one that holds it, on a phone. Where there is room for two they stand beside each other,
-/// and [under] the second.
+/// and [under] the second, but for those that [isUnderFirst] keeps under the first.
 List<Widget> askedAndSaid(
   BuildContext context, {
   required Widget Function(Cuts? grip) first,
   required Widget Function(Cuts? grip)? second,
   List<Widget> under = const [],
+  bool Function(int at)? isUnderFirst,
 }) => MediaQuery.sizeOf(context).width >= Sides.window
     ? [
         Sides([
           first(null),
           if (second != null) Aside(second(null)),
-          for (final piece in under) Aside(piece),
+          for (final (at, piece) in under.indexed)
+            isUnderFirst?.call(at) ?? false ? piece : Aside(piece),
         ]),
       ]
     : [...gripped(context, above: first, below: second), ...under];

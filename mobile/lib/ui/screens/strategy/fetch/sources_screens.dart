@@ -228,7 +228,10 @@ class _SourcesScreenState extends State<SourcesScreen> {
                 'strategy.fetch.sites.pages',
                 (one['pages'] as num?)?.toInt() ?? 0,
               ),
-              'date': _at(context, went) ?? _t(context, 'neverYet'),
+              // A row in a list says its day without the year that everybody knows.
+              'date': went is String
+                  ? formatsOf(context).momentInList(went)
+                  : amidLine(_t(context, 'neverYet')),
             })
           : _t(context, 'sites.notRead'),
       beneath: switch ([

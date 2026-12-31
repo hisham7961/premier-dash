@@ -18,19 +18,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 246 | 132 | 0 |
+| Phone sheets | 0 | 245 | 131 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1725 | 1261 | 1993 | 5 |
+| Parts | 1725 | 1275 | 2005 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3504 | 2077 | 3803 | 41 |
+| All | 3504 | 2090 | 3814 | 41 |
 
-10 that the release before had and this one has not.
+11 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 37 | 16 | 19 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 50 | 188 | 199 |
+| Dashboard and analysis (`dashboard`) | 36 | 50 | 189 | 200 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
@@ -40,9 +40,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
-| Legal and compliance (`legal`) | 579 | 282 | 869 | 846 |
-| Strategy (`strategy`) | 77 | 137 | 279 | 399 |
-| AI workforce and virtual office (`workforce`) | 72 | 114 | 257 | 299 |
+| Legal and compliance (`legal`) | 579 | 281 | 877 | 856 |
+| Strategy (`strategy`) | 77 | 137 | 280 | 400 |
+| AI workforce and virtual office (`workforce`) | 72 | 114 | 261 | 299 |
 | Enterprise center (V7) (`enterprise`) | 229 | 72 | 190 | 255 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
 | Between the centers (`shared`) | 458 | 4 | 999 | 1462 |
@@ -1110,7 +1110,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:enterprise.assure.followDo@CasePage` | question | in it | |
 | | `steps:CaseSteps`* | steps | in it | |
 | | `part:enterprise/ties/CaseDecision`*, `part:enterprise/ties/CaseGap`*, `part:enterprise/ties/CouldBe`*, `part:enterprise/ties/KeptBack`* | part | in it | |
-| r···· | `web:enterprise.agreement` | T5 Record | `/enterprise/agreements/:term`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.agreement` | T5 Record | `/enterprise/agreements/:term`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:AgreementPage.askTitle`*, `dialog:AgreementPage.dropTitle`*, `dialog:AgreementPage.takeUp`*, `dialog:AgreementPage.takeBackTitle`* | question | in it | |
 | | `dialog:AgreementPage.endTitle`*, `dialog:AgreementPage.creditTitle@AgreementPage`*, `dialog:AgreementPage.creditTitle@AgreementPage~2`* | dialog | in it | |
 | | `part:enterprise/terms/OnePeriod`*, `part:enterprise/terms/TermDays`*, `part:enterprise/terms/ThePassage`*, `part:enterprise/terms/WhatItSaysInNumbers`* | part | in it | |

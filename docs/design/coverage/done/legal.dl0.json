@@ -426,9 +426,9 @@
       "part:legal/approvals/RequestList": "What is asked and under it the reason, whose it is and who asked beside it, and one press at the end of the line; those for others follow with one sentence why."
     },
     "judged": {
-      "by": "judge-dl0",
-      "on": "2026-12-30",
-      "words": "74 as one band cut by how long they have waited, with the four ages named under it, and the 66 that are mine to decide on lime in the corner. A reader who decides nothing gets 52 with no lime and is told whom each waits for. The full name of the company holds in one line at 1440 in English."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Seventy-four requests over a bar of how long they have waited, the sixty-six this reader decides on lime beside it. Below, each row has its one press at the end. In a hand the sentence on what an approval allows opens behind The drawing and the notes; I pressed it."
     }
   },
   "web:legal.calendar": {
@@ -454,9 +454,9 @@
       "part:legal/calendar/WorkingDays": "A country a row group with weekend and years, and one act at the end of each."
     },
     "judged": {
-      "by": "judge-dl0",
-      "on": "2026-12-30",
-      "words": "The next day in large beside its months, 32 that passed on lime and 11 without a day in blue, then the days as an agenda. With the server failing on a phone in the dark one piece says so and gives the way to try again, with the filters still in reach."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "The next day large over four months of squares, thirty-one passed days as black dots on lime and nine records nobody can date as rings. In a hand one month stands and the next is a press away. The sentence with the count and both days was read for two companies."
     }
   },
   "web:legal.case": {
@@ -520,9 +520,9 @@
       "dialog:legal.case.form.revise": "What kind of case and which side we are on first, the decision it contests only for an objection or an appeal, then its name and what it is about; who hears it follows, and the boxes nobody has to fill wait behind one line."
     },
     "judged": {
-      "by": "judge-dl0",
-      "on": "2026-12-30",
-      "words": "The day that passed leads with how long ago in coral, and the other days lie on one line with today marked in lime. A reader without the right to names sees that they are withheld and still every day. With no case at all one sentence and the act to open one, without noughts."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "The deadline that passed three days ago leads, with the court and the claim, over a line on which the other two stand at their distance. A company without a case has one large sentence and the act that opens the first, in place of noughts."
     }
   },
   "web:legal.duty": {
@@ -594,9 +594,9 @@
       "part:legal/work/RecurringWork": "What comes round, how often and for whom in two lines, with its next day at the end."
     },
     "judged": {
-      "by": "judge-dl0",
-      "on": "2026-12-30",
-      "words": "83 pieces as beads by what kind of work they are, six overdue on lime, then the list by time. The reason of a row wraps without a lone word at its end. The three records the comparison missed are there once all are shown. While it comes, the work that repeats is already readable below."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Sixty-two pieces of work sorted into three kinds of beads, the five overdue on lime with the way to them. How many wait in companies that are not chosen and how many have no date are both still said. Start is the one filled press of a row."
     }
   },
   "web:legal.inbox.everybody": {
@@ -618,9 +618,9 @@
       }
     },
     "judged": {
-      "by": "judge-dl0",
-      "on": "2026-12-30",
-      "words": "Shelves by time instead of the beads of the page beside it: how much lies in each week is seen before any row is read. 13 stopped and 12 that nobody has stand apart, the second on lime, which is what somebody in charge can act on."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Five shelves of boxes from overdue to no date, each box one piece of work, and the fourteen nobody has on lime. In a row the missing holder is amber and the rest quiet. In a hand all menus open behind one button, with what is chosen beside it."
     }
   },
   "web:legal.legalHistory": {
@@ -639,9 +639,9 @@
       "filter:HistoryPage": "What is shown and between which two days, each with its name in it."
     },
     "judged": {
-      "by": "judge-dl0",
-      "on": "2026-12-30",
-      "words": "Violet beads for decisions, grey for documents, and sixteen equal lines of one morning folded into one that opens. In the empty holding company thirteen events still make a calm page; the filters keep to one row."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Two hundred and thirty things of five kinds, each kind a field of beads that narrows the list by a press; the days stand once at the side and equal entries of a day are gathered. In a hand the page is a third as long as in the release before."
     }
   },
   "web:legal.officer": {
@@ -815,23 +815,29 @@
   },
   "web:legal.reviews": {
     "rethought": {
-      "by": "dl0",
-      "on": "2026-12-30",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "What did the last review conclude?",
-      "leads": "The conclusion of the latest review in words, with how much it found open and how much it could not find out, and the way into it.",
-      "why": "The answer was one word among the columns of a table. The list below keeps what tells two reviews apart: the day, what caused it, the conclusion and the days its figures cover. A conclusion that is withheld from the reader has no counts beside it, for a nought there would be untrue. Without a review the register opens with the act that asks for one."
+      "leads": "The conclusion of the latest review in words, over what it found open as dots and what nobody could tell it as rings",
+      "why": "The two counts stood small at the far end of a wide piece. They are drawn now, filled for what was found and hollow for what is not known, each under its name, and the piece keeps its place while the answer is on its way."
     },
     "seen": {
-      "by": "dl0",
-      "on": "2026-12-30"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:legal.workspace.reviews.askTitle": "The days the figures cover first and how far to look ahead after them, both filled in with the usual; beside the button stands that nothing is sent, filed or paid."
     },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by the conclusion in words; in a hand its two counts follow under the sentence that explains it."
+      }
+    ],
     "judged": {
-      "by": "judge-dl0",
-      "on": "2026-12-30",
-      "words": "What the last review concluded is said as a sentence in large with its two counts, and the reviews before follow as rows. Where the role may not see a step, the conclusion says just that and shows no counts. Low head, since it is one sentence."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "The sentence It cannot be said yet leads, ten filled dots for what was found open and eleven rings for what nobody could tell; in both languages and grounds, wide and in a hand, and with a company that has no review yet. It moves 0.005 on a desk and 0.047 in a hand, where the list used to jump under the lead."
     }
   },
   "web:legal.risk": {
@@ -985,7 +991,7 @@
     "judged": {
       "by": "judge-rl0",
       "on": "2026-12-31",
-      "words": "Seen beside the release before, where five grey questions stood over a closed box: now 2 of 16 duties, 30 April, 3 things nobody recorded and 19 risks each lead under their own question and run into the place to write. In Arabic and English, both grounds, 1440 and 390, with the assistant off and on, before anything is recorded, and as somebody who may only read. The questions are written in the dark ink of their hue since, and an answer that fails says so with the way to ask again."
+      "words": "Four ready questions, each already answered by a figure and a drawing of its own, run together into the box where one asks. With the assistant off the box says so in its place, and files, voice and everything on record keep their ways."
     }
   }
 }

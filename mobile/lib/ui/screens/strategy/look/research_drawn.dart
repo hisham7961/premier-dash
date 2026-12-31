@@ -167,7 +167,18 @@ class SentWords extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = LookWords(context);
 
-    return RowPanel(children: [for (final search in searches) _row(context, words, search)]);
+    // Those that went out together stand under the hour they went, so that no row says it again.
+    final hours = <String, List<Json>>{};
+    for (final search in searches) {
+      hours
+          .putIfAbsent(words.moment(search['asked_at']) ?? words('searches.notYet'), () => [])
+          .add(search);
+    }
+
+    return PartsBelow(spacing: Space.two, [
+      for (final MapEntry(key: hour, value: some) in hours.entries)
+        RowPanel(title: hour, children: [for (final search in some) _row(context, words, search)]),
+    ]);
   }
 
   Widget _row(BuildContext context, LookWords words, Json search) {
@@ -177,13 +188,7 @@ class SentWords extends StatelessWidget {
 
     return FoldRow(
       name: isolated('${search['words']}'),
-      about: [
-        words.line([
-          words.where(search),
-          words.moment(search['asked_at']) ?? words('searches.notYet'),
-        ]),
-        if (!isAnswered && why != state) ?why,
-      ].join('\n'),
+      about: [words.where(search), if (!isAnswered && why != state) ?why].join('\n'),
       state: isAnswered || state == null ? null : NewsMark(state, news: News.watch),
       figure: isAnswered
           ? Text(
@@ -306,7 +311,10 @@ class PlannedWords extends StatelessWidget {
               words('plan.limits', {
                 'all': words.formats.list([
                   for (final MapEntry(key: unit, value: most) in mapOf(plan['limits']).entries)
-                    words('run.each', {'what': words('units.$unit'), 'n': words.count(most)}),
+                    words('run.each', {
+                      'what': amidLine(words('units.$unit')),
+                      'n': words.count(most),
+                    }),
                 ]),
               }),
             ),
@@ -326,11 +334,14 @@ class PlannedWords extends StatelessWidget {
           ],
         ),
       if (origins.isNotEmpty)
-        Tile(
-          child: PartsBelow(spacing: Space.two, [
+        RowPanel(
+          children: [
             for (final parts in origins.values)
-              ProseText('${words.origin(parts.values.toList())}.', style: context.type.bodySmall),
-          ]),
+              EntryRow(
+                name: words.names([for (final part in parts.values) part['text']]),
+                about: words.said(parts.values.first['from']),
+              ),
+          ],
         ),
       ...addresses('addresses', plan['addresses']),
       ...addresses('beyond', plan['beyond']),

@@ -15,6 +15,22 @@
       "words": "Three in one answer, with an answer by hand: a file that can be made, a draft that is made, a contract this reader may not begin. Name, what it holds and act read as one entry each, in both languages and grounds, at 360 with large letters and beside the list on a tablet. The boxes of before were mended by the judge."
     }
   },
+  "phonepart:ForecastChart": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "What was and what is projected lie in one course: the measured days as steps in full violet, the days ahead hatched under a broken edge, a ring over each day that was unusual, and one line over the figure of the highest day. At rest it reads that day and never the last one; the finger chooses any other, and its rows are one press away. The legend of before went, for each mark is named where it is read."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "In the outlook the six days ahead are hatched under a broken edge and cannot be taken for what was measured, five rings mark the unusual days, and at rest the readout names the highest, 12 December, instead of the last. It keeps its height with letters at 1.5 and on the tablet."
+    }
+  },
   "phonepart:ItemPlaces": {
     "rethought": {
       "by": "mb0",
@@ -24,6 +40,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Under an opened item each warehouse has the hue of its shelf, its amount at the end and its locations below where there are several; then on hand, free, reserved and worth in pairs. With letters at 1.5 the currency of the worth had been cut off, it goes to the next line now, and a batch has the same word as the view it is counted in."
     }
   },
   "phonepart:LegalBasis": {
@@ -62,6 +83,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The card with four labelled figures became a name, the amount on hand with what is free under it, and one bar cut where one warehouse ends, hatched where it is reserved. Where the warehouses could not be read all parts are grey instead of one warehouse's amber; opened and closed, 390, 360 with 1.5 and tablet."
     }
   },
   "phonepart:TradingCalendar": {
@@ -73,6 +99,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Seven bars for the share of each weekday stand directly over the month they are of, column over column, Saturday alone in violet with its 61 %. A day with no sale is an outline and not a pale square, days run from the left in both languages, and the busiest, the quietest and the fourteen idle days follow by name."
     }
   },
   "phonepart:office/SignMark": {
@@ -120,6 +151,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The four parts of the orders, confirmed, to invoice, quotations and cancelled, each with which days it is of; the third of them says since any day, which is why the days leave the head with it. Seen light in Arabic and dark in English, with the page still in place behind it."
     }
   },
   "phonesheet:ranking.exportAll": {
@@ -159,6 +195,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn with ten invented warehouses on a tablet: names in one column, all of them first and ticked. The page behind it had lost its figure and the batch past its day above eight warehouses; now it leads with the items of all of them, or of the one picked, a dot for each."
     }
   },
   "phonesheet:stock.sortBy@list_screens": {
@@ -190,6 +231,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Three orders for the items, on hand, free to use and the number of places, with no sentence under them because the names are those of the figures in the row; the sheet is as high as its three lines and closes with the choice."
     }
   }
 }

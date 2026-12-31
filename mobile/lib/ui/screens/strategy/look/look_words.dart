@@ -18,6 +18,7 @@ import '../../../../models/cross_border.dart' show percentText;
 import '../../../../models/duties.dart' as duties;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../parts/words.dart' show beside;
 import '../../../kit/kit.dart' show NewsMark;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -82,6 +83,11 @@ class LookWords {
 
   String? day(Object? at) => at is String ? formats.date(at) : null;
 
+  /// The two of them in a row of a list: without the year that everybody knows.
+  String? momentInRow(Object? at) => at is String ? formats.momentInList(at) : null;
+
+  String? dayInRow(Object? at) => at is String ? formats.dayInList(at) : null;
+
   String name(Object? thing) => isolated(nameOf(strings, thing) ?? '');
 
   /// Short facts of one kind side by side, as sentences.
@@ -97,9 +103,9 @@ class LookWords {
       formats.list([for (final code in codes) ?countryName(strings, code)]);
 
   /// In which language and country something is searched.
-  String where(Json search) => formats.list([
-    ?languageName(strings, search['language']),
-    ?countryName(strings, search['country']),
+  String where(Json search) => beside(strings, [
+    languageName(strings, search['language']),
+    countryName(strings, search['country']),
   ]);
 
   /// Each word of a search with where it is from.
@@ -168,26 +174,30 @@ class LookWords {
 
   // ─── One followed thing ───
 
-  String seen(Json item) => switch (moment(item['seen_at'])) {
-    final at? => this('item.seen', {'when': at}),
-    null => this('item.notSeen'),
-  };
+  String seen(Json item, {bool inRow = false}) =>
+      switch (inRow ? momentInRow(item['seen_at']) : moment(item['seen_at'])) {
+        final at? => this('item.seen', {'when': at}),
+        null => this('item.notSeen'),
+      };
 
   static bool isDue(Object? moment) =>
       moment is String && !(DateTime.tryParse(moment)?.isAfter(DateTime.now()) ?? true);
 
-  String? next(Json item) => item['next_at'] == null
+  String? next(Json item, {bool inRow = false}) => item['next_at'] == null
       ? null
       : this(isDue(item['next_at']) ? 'item.nextDue' : 'item.next', {
-          'when': moment(item['next_at']),
+          'when': inRow ? momentInRow(item['next_at']) : moment(item['next_at']),
         });
 
   /// Why it is not looked at, or what became of the last try. Null where it was simply seen: a site that
   /// let nobody in has not been seen, however often it was asked.
-  String? trouble(Json item) {
+  String? trouble(Json item, {bool inRow = false}) {
     final stands = codeOf(item['stands']);
     final last = mapOf(item['last']);
-    if (stands == 'snoozed') return this('item.restsUntil', {'day': day(item['snoozed_until'])});
+    if (stands == 'snoozed') {
+      final until = item['snoozed_until'];
+      return this('item.restsUntil', {'day': inRow ? dayInRow(until) : day(until)});
+    }
     if (stands == 'paused') {
       return item['paused_because'] == null
           ? null
@@ -201,17 +211,20 @@ class LookWords {
         !const {'cannot', 'stale', 'held'}.contains(stands);
     if (asked == null || asked == seen || wasSeen) return null;
 
-    return tried(item);
+    return tried(item, inRow: inRow);
   }
 
   /// The last try with what became of it, or null before the first.
-  String? tried(Json item) {
+  String? tried(Json item, {bool inRow = false}) {
     final last = mapOf(item['last']);
     final came = said(last['reason']) ?? said(last['came_to']);
 
     return last['asked_at'] == null || came == null
         ? null
-        : this('item.tried', {'when': moment(last['asked_at']), 'what': came});
+        : this('item.tried', {
+            'when': inRow ? momentInRow(last['asked_at']) : moment(last['asked_at']),
+            'what': came,
+          });
   }
 }
 

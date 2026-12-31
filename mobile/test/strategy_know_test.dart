@@ -162,7 +162,7 @@ void main() {
       expect(screen.lines, contains('9 statements to confirm'));
       expect(screen.lines, contains('1 matter where sources disagree'));
       expect(screen.says('0 brands to confirm'), isFalse);
-      expect(screen.lines, contains('Open a second shop in Salmiya'));
+      expect(screen.says('Open a second shop in Salmiya'), isTrue);
       expect(screen.lines, contains('Nothing is written yet.'));
     });
 
@@ -185,6 +185,7 @@ void main() {
 
     testWidgets('shows what a statement rests on', (tester) async {
       final screen = await _open(tester, 'strategy.knowledge');
+      await screen.tap('Retail');
       await screen.tap('What it rests on');
 
       final asked = screen.asked.last;
@@ -533,6 +534,16 @@ void main() {
         'key': 'legal_name',
         'is_unknown': true,
       });
+    });
+
+    testWidgets('a settled question says what was found beside it and nobody has confirmed', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.onboarding');
+      expect(screen.lines, contains('4 findings to confirm'));
+
+      await screen.tap('Settled');
+      expect(screen.lines, contains('3 findings to confirm'));
     });
 
     testWidgets('reads the records and says what could not be read', (tester) async {

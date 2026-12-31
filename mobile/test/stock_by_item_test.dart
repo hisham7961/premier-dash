@@ -637,6 +637,31 @@ void main() {
       expect(find.byType(Shape), findsNothing);
     });
 
+    testWidgets('more warehouses than have a shelf are told together, and one is picked by name', (
+      tester,
+    ) async {
+      await start({
+        'data': [
+          _item(
+            onHand: '40',
+            places: [_place(id: 35, name: 'Jebel Ali DC', onHand: '40')],
+          ),
+        ],
+        'meta': _meta(),
+      });
+      client.warehouses = [
+        for (var id = 31; id < 41; id++)
+          {'id': id, 'name': 'Store $id', 'code': 'S$id', 'company_id': 1},
+      ];
+      await open(tester);
+
+      // Not one of the ten is counted for itself, and what is past its day is asked for all the same.
+      expect(client.queriesFor('/inventory/by-item'), hasLength(1));
+      expect(client.queriesFor('/inventory/lots'), hasLength(1));
+      expect(find.text('Items in each warehouse'), findsNothing);
+      expect(find.text('All warehouses'), findsWidgets);
+    });
+
     testWidgets('the row says which company the figures belong to', (tester) async {
       await start({
         'data': [

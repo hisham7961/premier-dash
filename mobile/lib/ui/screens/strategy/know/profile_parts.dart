@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/api_client.dart' show ApiException;
+import '../../../../core/formats.dart';
 import '../../../../l10n/countries.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
@@ -107,6 +108,73 @@ class SectionStatements extends StatelessWidget {
     }
   }
 
+  /// By whose word it stands, of which day, and whether it may be used outside.
+  String _standsBy(Json one) {
+    final strings = desk.strings;
+
+    return desk.words.together([
+      amidLine(strings('strategy.parts.standing.${one['standing'] ?? 'unknown'}')),
+      if (one['on'] case final String day)
+        amidLine(
+          strings('strategy.parts.fresh.asOf', {
+            'day': Formats(strings.locale.languageCode).dayInList(day),
+          }),
+        ),
+      if (one['is_public'] == true) amidLine(strings('strategy.know.sections.isPublic')),
+    ]);
+  }
+
+  /// What it is about and what it says; what is known of it besides, what it rests on and the way to change it open
+  /// under it.
+  Widget _statement(BuildContext context, String section, Json one, {String? usual}) {
+    final (strings, words) = (desk.strings, desk.words);
+    final said = words.of(one, section: section);
+    final standsBy = _standsBy(one);
+    final says = said.text ?? strings('strategy.parts.notKnown');
+    // Where its name is that of the part it lies in, what it says is its name.
+    final isNamed = said.title != words.nameOf('sections', section);
+    final name = isNamed ? isolated(said.title) : says;
+    final about = [if (isNamed) says, if (standsBy != usual) atStart(standsBy)].join('\n');
+    final notes = words.together([
+      ...said.notes,
+      countryName(strings, one['market']),
+      languageName(strings, one['language']),
+    ]);
+    final hasEvidence = listOf(one['evidence_ids']).isNotEmpty;
+    final mayChange = _may && writtenSections.contains(section);
+    if (notes.isEmpty && !hasEvidence && !mayChange) {
+      return EntryRow(name: name, about: about.isEmpty ? null : about);
+    }
+
+    return FoldRow(
+      name: name,
+      about: about.isEmpty ? null : about,
+      within: (context) => PartsBelow(spacing: Space.one, [
+        if (notes.isNotEmpty) ListNote(notes),
+        if (hasEvidence)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: WordLink.on(
+              strings('strategy.parts.evidence.open'),
+              onPressed: () => showEvidence(
+                context,
+                what: said.title,
+                load: () => desk.repository.evidence(section, one, version: version),
+              ),
+            ),
+          ),
+        if (mayChange)
+          ActBar(
+            firm: false,
+            first: PageAct.asking(
+              strings('strategy.know.sections.change'),
+              (context) => _find(context, section, one),
+            ),
+          ),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = desk.strings;
@@ -143,6 +211,7 @@ class SectionStatements extends StatelessWidget {
 
     Widget written(String section, String name, List<Json> rows) {
       final open = listOf(_howOf(section)['open']);
+      final usual = usualOf([for (final one in rows) _standsBy(one)]);
 
       return FoldRow(
         key: ValueKey((section, this.open == section)),
@@ -151,33 +220,10 @@ class SectionStatements extends StatelessWidget {
         about: open.isEmpty ? null : [for (final kind in open) t('open.$kind')].join(' '),
         isOpen: isShort || this.open == section,
         within: (context) => PartsBelow([
+          // By whose word most of them stand is said once, and a row says it only where it is another.
+          if (usual != null) ListNote(atStart(usual)),
           FewRows(most: 6, isUnderHead: false, [
-            for (final one in rows)
-              if (words.of(one, section: section) case final said)
-                StatementTile(
-                  title: said.title,
-                  note: words.together([
-                    ...said.notes,
-                    countryName(strings, one['market']),
-                    languageName(strings, one['language']),
-                    if (one['is_public'] == true) t('isPublic'),
-                  ]),
-                  says: {
-                    'text': said.text,
-                    'standing': one['standing'],
-                    'as_of': one['on'],
-                    'evidence': listOf(one['evidence_ids']).isNotEmpty,
-                  },
-                  onEvidence: (_) => showEvidence(
-                    context,
-                    what: said.title,
-                    load: () => desk.repository.evidence(section, one, version: version),
-                  ),
-                  acts: [
-                    if (_may && writtenSections.contains(section))
-                      PageAct.asking(t('change'), (context) => _find(context, section, one)),
-                  ],
-                ),
+            for (final one in rows) _statement(context, section, one, usual: usual),
           ]),
           ?lead(section),
         ]),
@@ -267,7 +313,7 @@ class DifferenceRows extends StatelessWidget {
               t('restsOtherwise', {
                 'says': now,
                 'before': words.nameOf('standings', before['standing']) ?? '',
-                'after': words.nameOf('standings', after['standing']) ?? '',
+                'after': amidLine(words.nameOf('standings', after['standing'])),
               }),
             ]
           : [
