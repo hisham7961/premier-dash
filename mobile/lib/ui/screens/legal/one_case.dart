@@ -194,10 +194,7 @@ class WholeMatter extends StatelessWidget {
         if (step['is_this'] == true) strings('legal.case.here'),
       ]),
       caseName(strings, step),
-      about: together(strings, [
-        strings('legal.risk.caseStage.${step['stage']}'),
-        amidLine(day),
-      ]),
+      about: together(strings, [strings('legal.risk.caseStage.${step['stage']}'), amidLine(day)]),
       state: step['is_overdue'] == true
           ? NewsMark(strings('legal.risk.passed'), news: News.critical)
           : null,
