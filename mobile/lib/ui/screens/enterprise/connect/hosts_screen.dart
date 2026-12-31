@@ -60,7 +60,7 @@ class HostsScreen extends StatelessWidget {
           body: _t(strings, 'subtitle'),
           sign: Signs.server,
           room: Room.page,
-          act: name == null ? null : ActBar(first: name, isStep: true),
+          act: name == null ? null : IntrinsicWidth(child: ActBar(first: name, isStep: true)),
         ),
       );
     }
