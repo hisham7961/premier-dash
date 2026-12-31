@@ -165,7 +165,7 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - Not seen: GuardiansScreen on the first day, paused, late or to a reader; the others of this list on the first day. A guardian repeats its limits under each question.
 - `strategy`, `ml4`: `legal/expansion_words.dart` has two imports nobody uses (`flutter analyze`).
 
-**Closing, 31 December (after the last)**
+**Closing, 31 December (after the last)** Handed over: 53008954363 (also GuardiansScreen, GuardianScreen, ComplianceAreaScreen); 53001951713 was still running.
 - IndustriesScreen: what is recorded about a country is a row under its name (`DatedRecord(name:, says:)`), confirmed is said in its line and only what nobody checked has a mark. SourceScreen, SourcesScreen: a text is brought as a file or as words from one switch (`Segments`), `Pick` is gone. Joined words go on small (`amidLine`), but never `howCompared`, which may begin with a name.
 - `searched_list.dart`, `compliance_evidence.dart`, `market_pieces.dart`, `legal_rates.dart`, `legal_basis.dart`, `paper_pieces.dart` draw no line between rows any more (`clothes.md` named seven pages for it). Other files of the centre still do: `grep -rn "Divider()" mobile/lib/ui/screens/legal`.
 - "Decided" and "Announced" (`legal.change.feed.*`) are the two folded lines "changed texts already decided" and "announced, not in force yet" on SourcesScreen; nothing is lost.
