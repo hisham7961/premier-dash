@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 245 | 129 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1725 | 1295 | 2007 | 5 |
+| Parts | 1726 | 1295 | 2008 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3504 | 2104 | 3814 | 41 |
+| All | 3505 | 2104 | 3815 | 41 |
 
 13 that the release before had and this one has not.
 
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 72 | 109 | 269 | 302 |
 | Enterprise center (V7) (`enterprise`) | 229 | 72 | 194 | 256 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 458 | 4 | 997 | 1461 |
+| Between the centers (`shared`) | 458 | 4 | 998 | 1462 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -918,7 +918,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.exercises` | T3 Register | `/workforce/academy/exercises` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.feedback` | T3 Register | `/workforce/academy/feedback` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.rooms.arrange` | T14 Virtual office | `/workforce/rooms/arrange` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:workforce.rooms.versions` | T13 Structure | `/workforce/rooms/versions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.rooms.versions` | T13 Structure | `/workforce/rooms/versions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.costs.budgets` | T3 Register | `/workforce/costs/budgets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.costs.lines` | T3 Register | `/workforce/costs/lines` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.costs.load` | T3 Register | `/workforce/costs/load` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
