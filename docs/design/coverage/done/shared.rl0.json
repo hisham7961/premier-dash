@@ -36,7 +36,9 @@
     "rethought": {
       "by": "rl0",
       "on": "2026-12-31",
-      "why": "Two or three pills over one place: a paper already on file first, then a new file, and a receipt number only where a letter was sent by hand; what is not chosen is not drawn."
+      "why": "Two or three pills over one place, in the order of what is nearest; a receipt number is offered only where a letter was sent by hand, and what is not chosen is not drawn.",
+      "question": "What do I have that shows it was done?",
+      "leads": "A paper already on file, chosen from rows in sight; a new file is one pill away."
     },
     "seen": {
       "by": "rl0",
