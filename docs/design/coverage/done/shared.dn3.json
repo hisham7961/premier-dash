@@ -8,6 +8,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "The way to the approvals as the one dark press on the lime piece that waits for a second person, with the same words on prices, supply, costs and processes; for somebody without that right it is not offered and the piece turns graphite."
     }
   },
   "part:enterprise/EnterpriseCenter": {
@@ -19,6 +24,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "The frame of all these pages: title, companies and search in the bar, the areas under it, the way back over the first piece. A page that failed keeps the frame and says so with one press to try again; without the right it says which one is missing and how to ask for it."
     }
   },
   "part:enterprise/EnterpriseNav": {
@@ -30,6 +40,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "All areas stand behind one press and the usual ones in a row beside it, the area one is in filled. A page whose address does not begin with its area's, such as a leak or an agreement, marks its area all the same. In a hand two presses are left: all areas, and where one is."
     }
   },
   "part:enterprise/assure/WorthSaid": {
@@ -41,6 +56,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "The latest word is the large figure with what is left after the cost; under it every earlier word is a row on one scale, so a promise of 1,340 and a verified 812.500 are compared by length. A figure whose ground has moved since says so in amber under the rows. Two amounts break between them and not before their currency in a hand."
     }
   },
   "part:enterprise/keep/FactsOf": {
@@ -52,6 +72,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2026-12-31",
+      "words": "Three to four facts in columns as broad as they need, the name quiet over its value, two beside each other in a hand; a fact nobody gave leaves no gap. Under the span of an experiment a figure with a minus and words around it stands in reading order."
     }
   }
 }

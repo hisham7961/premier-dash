@@ -55,3 +55,11 @@ Stands (part 6 of 6): `procedure` (the steps as one road, as broad as the cases 
 - RUN 52951217411: procedure, procedure.new, procedure.writing. Not read yet.
 - Not looked at: the first day of a house, 1280 wide, a version whose words were taken away.
 - The five older proofs are fetched (`told.sh`), and `still.mjs` over their pages says 108 compared, 37 whole. Most of what it names is the choice of companies and days, which the frame of the release before had on `agreement` and `agreements`. Nothing is settled of it yet.
+
+Judged: `improvement`, `improvement.new`, `leak`, `price_rules`, `experiments`, `experiment`, `creative_themes`, `supply_rules`, `cost_rules`, `processes`, with their parts and dialogs (24 lines). The other pages of dn3 are with another judge.
+
+- Settled: a name somebody typed goes into a sentence as `asWritten(name)`, and a sentence that may begin with a minus as `sentenceIn(text, locale)`: a `bdi` takes its direction from the invisible mark before an Arabic minus and turns the sentence round. A part of a line that is not its first goes through `amidLine`.
+- Settled: a page whose address does not begin with its area's (`/enterprise/leaks/9`, an agreement, a budget) marks its area by what it stands `within` (`areaOf` of `lib/enterprise/center.js`).
+- To look at it: `look.mjs` with `rec.mjs?imp-…|leak-…|price-…|ex-…|th-…|sr-…|cr-…|ps-…|broken` (the names stand at its head).
+- What the runs 52855949301, 52860782310, 52865607375 and 52873173431 name of these pages has its reasons; the way to the audit of selling is back in the empty page of prices.
+- Not looked at: the first day of a house on the real databases for these ten pages.
