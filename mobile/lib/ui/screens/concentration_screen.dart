@@ -278,11 +278,10 @@ class _Body extends StatelessWidget {
                 children: [
                   for (final band in outside)
                     if (band.count > 0)
-                      EntryRow(
-                        name: band.labelText(arabic),
-                        about: band.descriptionText(arabic),
-                        figureText: formats.count(band.count),
-                      ),
+                      _Outside(band, [
+                        for (final one in result.entries)
+                          if (one.classId == band.id) one,
+                      ]),
                   if (result.netTotal case final net?)
                     EntryRow(name: strings('abc.netBeside'), figure: Figure(net)),
                 ],
@@ -397,6 +396,30 @@ class _Band extends StatelessWidget {
   }
 }
 
+/// A class outside the share: how many are in it and why they are, and under a press each of them.
+class _Outside extends StatelessWidget {
+  const _Outside(this.band, this.entries);
+
+  final AbcClass band;
+  final List<AbcEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final name = band.labelText(strings.isArabic);
+    final about = band.descriptionText(strings.isArabic);
+    final many = Formats(strings.locale.languageCode).count(band.count);
+    if (entries.isEmpty) return EntryRow(name: name, about: about, figureText: many);
+
+    return FoldRow(
+      name: name,
+      about: about,
+      figureText: many,
+      within: (context) => ShortList([for (final entry in entries) _Entry(entry, of: 0)], first: 8),
+    );
+  }
+}
+
 /// One of them: what they bring, their share, and how far the running total has come with them.
 class _Entry extends StatelessWidget {
   const _Entry(this.entry, {required this.of});
@@ -407,6 +430,11 @@ class _Entry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final about = [
+      if (entry.cumulativeShare case final upTo?) strings('abc.cumulativeTo', {'share': upTo}),
+      // Two equal figures are two equal figures, whatever order they came in.
+      if (entry.tied) strings('abc.tied'),
+    ].join(' · ');
 
     return EntryRow(
       name: entry.label,
@@ -418,11 +446,7 @@ class _Entry extends StatelessWidget {
           textDirection: TextDirection.ltr,
         ),
       ),
-      about: [
-        if (entry.cumulativeShare case final upTo?) strings('abc.cumulativeTo', {'share': upTo}),
-        // Two equal figures are two equal figures, whatever order they came in.
-        if (entry.tied) strings('abc.tied'),
-      ].join(' · '),
+      about: about.isEmpty ? null : about,
       figure: Figure(entry.contribution, size: FigureSize.dense),
       under: entry.share == null ? null : '\u2066${entry.share}%\u2069',
       beneath: entry.share == null
