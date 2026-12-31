@@ -63,7 +63,15 @@ theirs=$(git diff --name-only claude/premier-design-system...HEAD | grep -E '^mo
 now=$(git ls-tree HEAD $theirs | md5sum | cut -c1-32); theirs=$(echo "$theirs" | sed 's#.*/##' | sort -u)
 # Asked again when a file of its own has changed; the rest is asked on GitHub at every push.
 if [ -n "$theirs" ] && [ "$now" != "$(cat $S/tmp/guards-phone-$key.ok 2>/dev/null)" ]; then
-  (cd mobile && PATH=/opt/flutter/bin:$PATH timeout 400 flutter test --no-pub -r failures-only $(cat $S/tmp/guards-phone.txt) > $S/tmp/guards-phone-$key.txt 2>&1); ended=$?
+  # With them the nearest tests of what it changed, asked the way GitHub asks them: while it was being built they ran in the app that is up, where letters are as wide
+  # as on a phone; here each is as wide as it is high, and what just fitted there may run over.
+  near=$(python3 $T/near-phone.py --list 2>/dev/null | awk '/^   test\//{print $1}')
+  (cd mobile && PATH=/opt/flutter/bin:$PATH timeout 560 flutter test --no-pub -r failures-only $(printf '%s\n' $(cat $S/tmp/guards-phone.txt) $near | sort -u) > $S/tmp/guards-phone-$key.txt 2>&1); ended=$?
+  q=$(awk -v names="$(echo "$near" | tr '\n' ' ')" 'BEGIN{n=split(names,a," ")} /\[E\]/{on=0; for(i=1;i<=n;i++) if(index($0,a[i])){on=14; sub(/.*\/mobile\//,""); print; break}; next} on>0 && NF && !/package:|dart:|═|╞|╚|main\.<fn>|The test description|When the exception|^ *#[0-9]/{print; on--}' $S/tmp/guards-phone-$key.txt | cut -c1-240)
+  [ -z "$q" ] || wrong="${wrong:-}
+$q
+(all of it: $S/tmp/guards-phone-$key.txt)"
+  [ $ended -lt 100 ] || echo "The app's tests did not come to their end here in nine minutes: GitHub asks them over the joined head, and what fails there is told to you."
   p=$(awk -v names="$(echo "$theirs" | tr '\n' ' ')" 'BEGIN{n=split(names,a," ")} /\[E\]/{t=$0;next} /main\.<fn>|package:/{next} {for(i=1;i<=n;i++) if(index($0,a[i])){ if(t!=""){sub(/.*\/mobile\//,"",t); print t;t=""} print; break }}' $S/tmp/guards-phone-$key.txt | cut -c1-240 | awk '!seen[$0]++')
   [ $ended = 0 ] && echo "$now" > $S/tmp/guards-phone-$key.ok
   [ -z "$p" ] || wrong="${wrong:-}
