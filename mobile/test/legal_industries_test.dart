@@ -331,8 +331,9 @@ void main() {
       isTrue,
     );
     _inOrder(page, [
-      'Vietnam: Has suppliers there',
-      'Nobody has researched the rules of this country here yet, so it brings no requirement.',
+      'Vietnam',
+      'Has suppliers there, since 1 Jan 2026, confirmed\n'
+          'Nobody has researched the rules of this country here yet, so it brings no requirement.',
     ]);
     expect(
       page.lines.where((line) => RegExp('Does not apply|compliant|allowed').hasMatch(line)),
@@ -597,7 +598,7 @@ void main() {
       '1',
       'Out of 2 countries on record.',
       'Kuwait',
-      '3 rules for every business, Approved rules about 1 activity',
+      '3 rules for every business, approved rules about 1 activity',
       'Not researched in any country',
       '2',
       'Trading and Import and export',

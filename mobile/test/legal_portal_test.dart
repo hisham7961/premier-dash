@@ -76,11 +76,15 @@ void main() {
       },
     );
 
-    expect(page.reads([en('legal.portal.lead.label'), whatAVerdictIs]), isTrue);
+    expect(page.lines, contains(en('legal.portal.wants.title')));
+    // What an answer settles is read right over the way to it.
+    expect(page.reads([whatAVerdictIs, en('legal.portal.wants.act')]), isTrue);
     expect(page.says('Value added tax of the third quarter'), isTrue);
     // One part of the center was opened, and every other one is said to be closed.
     expect(page.lines, contains(en('legal.modules.correspondence')));
     expect(page.lines, isNot(contains(en('legal.modules.risks'))));
+    // What may be opened to them is folded, and the fold counts both sides of it.
+    await page.tap(en('legal.portal.scope'));
     expect(page.reads([en('legal.adviser.opens'), 'Documents and letters']), isTrue);
     expect(page.reads([en('legal.adviser.staysClosed'), 'Cases and risks']), isTrue);
     expect(page.reads([en('legal.portal.contacts'), en('legal.portal.contactsNote')]), isTrue);
@@ -381,7 +385,10 @@ void main() {
       },
     );
     expect(page.says(en('legal.portal.sign.none')), isFalse);
-    expect(page.reads([en('legal.portal.sign.body'), 'Example Bar Association', waits]), isTrue);
+    // The licence stands beside the name of the part, and what a signature waits for opens it.
+    expect(page.says('Example Bar Association'), isTrue);
+    expect(page.says(en('legal.portal.cannotSign')), isTrue);
+    expect(page.reads([en('legal.portal.sign.body'), waits]), isTrue);
   });
 
   testWidgets(
@@ -663,7 +670,7 @@ void main() {
       },
     );
     // The business reads that it waits for the adviser, and the adviser that it waits for them.
-    expect(page.lines, contains(en('legal.portal.reviews.yours')));
+    expect(page.lines, contains(en('legal.portal.wants.title')));
     expect(page.says('Waits for an answer'), isFalse);
     // And the period has the name it has on every other page.
     // The harness reads a line as a person reads it, so a space that will not break reads as a space.

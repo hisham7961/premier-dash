@@ -98,7 +98,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
             <p class="lead big">{{ formatNumber(meta.total, { locale }) }}</p>
             <p class="chips">
               <bdi>{{ company?.name }}</bdi>
-              <StatusChip :tone="SEVERITY_TONES[about.severity]" :label="t(`legal.audit.severity.${about.severity}`)" />
+              <StatusChip :tone="meta.total > 0 ? SEVERITY_TONES[about.severity] : 'neutral'" :label="t(`legal.audit.severity.${about.severity}`)" />
               <StatusChip tone="neutral" :label="t(`legal.audit.confidence.${about.confidence}`)" />
             </p>
             <!-- The amounts of the findings in view, the largest as high as the drawing. -->
