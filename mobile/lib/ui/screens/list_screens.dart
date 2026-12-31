@@ -550,18 +550,60 @@ Color paymentStateTone(BuildContext context, String? state) => switch (state) {
   _ => PremierColors.of(context).negative,
 };
 
+/// Which orders the register is about: the four the address of the orders narrows to, on the web as here.
+enum OrderLens {
+  confirmed,
+  toInvoice,
+  quotations,
+  cancelled;
+
+  /// What is to be invoiced waits since its own day, whichever days are looked at.
+  bool get isOfAnyDay => this == toInvoice;
+
+  Map<String, dynamic> asked(FiltersController filters) => switch (this) {
+    confirmed => filters.recordQuery,
+    toInvoice => {
+      if (filters.companyIds.isNotEmpty) 'companies': filters.companyIds.toList()..sort(),
+      'invoice_status': 'to invoice',
+      'sort': 'date',
+      'direction': 'asc',
+    },
+    quotations => {
+      ...filters.recordQuery,
+      'state': ['draft'],
+    },
+    cancelled => {
+      ...filters.recordQuery,
+      'state': ['cancel'],
+    },
+  };
+}
+
+/// The orders: how many were confirmed on which days, and gripping into that what the business has not invoiced yet, the
+/// oldest first. A row says a word only where something of it is still to be done.
 class OrdersScreen extends StatefulWidget {
-  const OrdersScreen({super.key, required this.auth, required this.filters});
+  const OrdersScreen({
+    super.key,
+    required this.auth,
+    required this.filters,
+    this.lens = OrderLens.confirmed,
+  });
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// What it opens on, where another page leads to a part of them.
+  final OrderLens lens;
 
   @override
   State<OrdersScreen> createState() => _OrdersScreenState();
 }
 
 class _OrdersScreenState extends State<OrdersScreen> {
-  final _list = GlobalKey<PagedListState<OrderRow>>();
+  late OrderLens _lens = widget.lens;
+
+  /// Another lens is another register: it begins at its own first row, and nothing of the one before stands under its name.
+  var _list = GlobalKey<PagedListState<OrderRow>>();
 
   @override
   void initState() {
@@ -585,35 +627,102 @@ class _OrdersScreenState extends State<OrdersScreen> {
     if (mounted) setState(() {});
   }
 
+  void _look(OrderLens lens) {
+    if (lens == _lens) return;
+    setState(() {
+      _lens = lens;
+      _list = GlobalKey();
+    });
+  }
+
+  Future<void> _open(OrderRow order) => openPage(
+    context,
+    RecordDetailScreen.order(
+      auth: widget.auth,
+      id: order.id,
+      title: order.name,
+      filters: widget.filters,
+    ),
+  );
+
+  Widget _lensPick(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return ScopePick(
+      label: strings('list.view'),
+      value: strings('orders.lens.${_lens.name}'),
+      sign: Signs.filter,
+      onTap: () => openSheet<void>(
+        context,
+        title: strings('list.view'),
+        fits: true,
+        builder: (sheet) => Choices<OrderLens>(
+          choices: [
+            for (final lens in OrderLens.values)
+              (lens, strings('orders.lens.${lens.name}'), strings('orders.lensNote.${lens.name}')),
+          ],
+          chosen: _lens,
+          onChoose: (lens) {
+            Navigator.of(sheet).pop();
+            _look(lens);
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
+    final isUsual = _lens == OrderLens.confirmed;
 
     return Scaffold(
       appBar: HeadBar(
         title: Text(
           widget.auth.terminology.term('orders', strings('orders.title'), arabic: strings.isArabic),
         ),
-        actions: [FilterButton(filters: widget.filters)],
+        // No days are offered where the rows are of any day.
+        actions: [
+          if (_lens.isOfAnyDay)
+            ScopePill(filters: widget.filters)
+          else
+            FilterButton(filters: widget.filters),
+        ],
       ),
       body: PagedList<OrderRow>(
         key: _list,
-        emptyText: strings('orders.empty'),
-        // The server answers this register with confirmed orders alone, so their state is said once, in the count.
-        counts: (context, total) => strings.plural('orders.confirmed', total),
-        order: strings('orders.latestFirst'),
-        lead: (context, rows, total, grip) => _OrdersLead(
-          auth: widget.auth,
-          filters: widget.filters,
-          total: total,
-          beside: rows.first,
-          grip: grip,
-        ),
+        emptyText: strings(switch (_lens) {
+          OrderLens.confirmed => 'orders.empty',
+          OrderLens.toInvoice => 'orders.noneToInvoice',
+          _ => 'orders.noneSuch',
+        }),
+        // What the rows of a lens share is said once, in the count or in the name of the lens.
+        counts: (context, total) =>
+            strings.plural(isUsual ? 'orders.confirmed' : 'orders.counted', total),
+        order: strings(_lens.isOfAnyDay ? 'orders.oldestFirst' : 'orders.latestFirst'),
+        picks: [_lensPick(context)],
+        lead: (context, rows, total, grip) => isUsual
+            ? _OrdersAndWaiting(
+                auth: widget.auth,
+                filters: widget.filters,
+                total: total,
+                beside: rows.first,
+                grip: grip,
+                onOpen: _open,
+                onAll: () => _look(OrderLens.toInvoice),
+              )
+            : _LensLead(
+                lens: _lens,
+                filters: widget.filters,
+                total: total,
+                first: rows.first,
+                grip: grip,
+              ),
         fetch: (page) => widget.auth.records.orders({
           'page': page,
           'per_page': 25,
-          ...widget.filters.recordQuery,
+          ..._lens.asked(widget.filters),
         }),
         // Whose order it is leads the row: a register headed "Orders" need not say "order" on every line, and
         // a reader looking for one of them remembers the customer, not the number. The number keeps its place
@@ -623,33 +732,252 @@ class _OrdersScreenState extends State<OrdersScreen> {
           name: order.partner ?? order.name,
           about: formats.facts([
             if (order.partner != null) order.name,
-            formats.date(order.dateOrder),
+            _dayOf(formats, order.dateOrder),
+            if (order.deliveryStatus case 'partial' || 'pending' when isUsual || _lens.isOfAnyDay)
+              strings('orders.delivery.${order.deliveryStatus}'),
             ?companyRowWord(widget.filters, order.companyId),
           ]),
-          state: orderNews(order.state) == News.calm
+          state: !isUsual
               ? null
-              : NewsMark(
+              : orderNews(order.state) != News.calm
+              ? NewsMark(
                   strings.or('orders.states.${order.state}', order.state),
                   news: orderNews(order.state),
+                )
+              : order.invoiceStatus == 'to invoice'
+              ? NewsMark(strings('orders.billing.to invoice'), news: News.watch)
+              : null,
+          figure: _amountOf(context, order),
+          onTap: () => _open(order),
+        ),
+      ),
+    );
+  }
+}
+
+/// A day of this year without its year, which every row would repeat.
+String _dayOf(Formats formats, String? iso) =>
+    DateTime.tryParse(iso ?? '')?.year == DateTime.now().year
+    ? formats.dateShort(iso)
+    : formats.date(iso);
+
+Widget _amountOf(BuildContext context, OrderRow order) => Digits(
+  Decimal.tryParse(order.amountTotal),
+  currency: order.currency,
+  decimals: moneyDecimals([order.currencyDecimals]),
+  style: EntryRow.figureStyle(context),
+  mayFold: true,
+);
+
+/// The orders of the days, and what waits to be invoiced since any day gripping into them. The black piece stands from the
+/// first moment; the other keeps its place until its count is there, and leaves where nothing waits.
+class _OrdersAndWaiting extends StatefulWidget {
+  const _OrdersAndWaiting({
+    required this.auth,
+    required this.filters,
+    required this.total,
+    required this.beside,
+    required this.onOpen,
+    required this.onAll,
+    this.grip,
+  });
+
+  final AuthController auth;
+  final FiltersController filters;
+  final int total;
+  final Object beside;
+  final Cuts? grip;
+  final void Function(OrderRow order) onOpen;
+  final VoidCallback onAll;
+
+  @override
+  State<_OrdersAndWaiting> createState() => _OrdersAndWaitingState();
+}
+
+class _OrdersAndWaitingState extends State<_OrdersAndWaiting> {
+  /// Asked again by hand, after it could not be read.
+  Object? _again;
+
+  Widget _days(Cuts? grip) => _OrdersLead(
+    auth: widget.auth,
+    filters: widget.filters,
+    total: widget.total,
+    beside: widget.beside,
+    grip: grip,
+  );
+
+  /// [waiting] grips into the days with its head and holds the rows with its foot.
+  Widget _pair(BuildContext context, Widget Function(BuildContext context, Cuts? grip) waiting) {
+    final outer = widget.grip?.bottomEnd;
+
+    return Gripping.isFor(context)
+        ? Gripping(
+            above: _days,
+            below: (grip) => waiting(context, Cuts(topStart: grip.topStart, bottomEnd: outer)),
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [_days(null), waiting(context, null)],
+          );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Later<api.Page<OrderRow>>(
+      beside: _again ?? widget.beside,
+      load: () =>
+          widget.auth.records.orders({...OrderLens.toInvoice.asked(widget.filters), 'per_page': 1}),
+      refused: (context) => _pair(
+        context,
+        (context, grip) => Tile(
+          grip: grip,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BesideGrip(grip, child: Headline(strings('orders.billing.to invoice'))),
+              Text(strings('state.error'), style: context.type.bodyMedium),
+              const SizedBox(height: Space.two),
+              AboveGrip(
+                grip,
+                child: Again(
+                  strings('app.retry'),
+                  onPressed: () => setState(() => _again = Object()),
                 ),
-          figure: Digits(
-            Decimal.tryParse(order.amountTotal),
-            currency: order.currency,
-            decimals: moneyDecimals([order.currencyDecimals]),
-            style: EntryRow.figureStyle(context),
-            mayFold: true,
-          ),
-          onTap: () => openPage(
-            context,
-            RecordDetailScreen.order(
-              auth: widget.auth,
-              id: order.id,
-              title: order.name,
-              filters: widget.filters,
-            ),
+              ),
+            ],
           ),
         ),
       ),
+      builder: (context, found) {
+        if (found != null && found.rows.isEmpty) return _days(widget.grip);
+
+        return _pair(context, (context, grip) {
+          final oldest = found?.rows.first;
+
+          return Tile(
+            rank: oldest == null ? Rank.usual : Rank.signal,
+            grip: grip,
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  BesideGrip(grip, child: Headline(strings('orders.billing.to invoice'))),
+                  if (oldest == null)
+                    const Shape(height: 128)
+                  else
+                    _Waiting(total: found!.total, oldest: oldest, onOpen: widget.onOpen),
+                  const SizedBox(height: Space.three),
+                  AboveGrip(
+                    grip,
+                    child: oldest == null
+                        ? null
+                        : Act(
+                            strings('orders.showThem'),
+                            kind: ActKind.main,
+                            onPressed: widget.onAll,
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        });
+      },
+    );
+  }
+}
+
+/// How many wait, and the one that has waited longest: whose it is, since when, and what it is worth.
+class _Waiting extends StatelessWidget {
+  const _Waiting({required this.total, required this.oldest, required this.onOpen});
+
+  final int total;
+  final OrderRow oldest;
+  final void Function(OrderRow order) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final small = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: Space.three,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          children: [
+            Digits(Decimal.tryParse('$total'), decimals: 0, style: FigureSize.high.style(context)),
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.one),
+              child: Text(strings('orders.anyDay'), style: small),
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.two),
+        EntryRow(
+          name: oldest.partner ?? oldest.name,
+          about: formats.facts([strings('orders.waitsLongest'), _dayOf(formats, oldest.dateOrder)]),
+          figure: _amountOf(context, oldest),
+          goesOn: true,
+          onTap: () => onOpen(oldest),
+        ),
+      ],
+    );
+  }
+}
+
+/// A part of the orders: how many there are, one dot for each, and since when or over which days.
+class _LensLead extends StatelessWidget {
+  const _LensLead({
+    required this.lens,
+    required this.filters,
+    required this.total,
+    required this.first,
+    this.grip,
+  });
+
+  final OrderLens lens;
+  final FiltersController filters;
+  final int total;
+  final OrderRow first;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final (from, to) = filters.window();
+    HueStep hue(Spectrum hues) => switch (lens) {
+      OrderLens.toInvoice => hues.lime,
+      OrderLens.quotations => hues.orchid,
+      _ => hues.mute,
+    };
+
+    return LeadTile(
+      name: strings('orders.lens.${lens.name}'),
+      about: lens.isOfAnyDay ? strings('orders.anyDay') : formats.range('$from', '$to'),
+      metric: Metric(state: MetricState.ok, raw: total),
+      kind: MetricKind.count,
+      matter: hue,
+      grip: grip,
+      drawing: total > CountDots.most
+          ? null
+          : CountDots([
+              (strings('orders.lens.${lens.name}'), total, hue),
+            ], says: strings('orders.lens.${lens.name}')),
+      foot: !lens.isOfAnyDay
+          ? null
+          : Builder(
+              builder: (context) => Text(
+                formats.facts([strings('orders.waitsLongest'), _dayOf(formats, first.dateOrder)]),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+              ),
+            ),
     );
   }
 }
@@ -692,7 +1020,7 @@ class _OrdersLead extends StatelessWidget {
         kind: MetricKind.count,
         matter: (hues) => hues.violet,
         grip: grip,
-        high: MediaQuery.sizeOf(context).width >= Sides.window ? 300 : 108,
+        high: MediaQuery.sizeOf(context).width >= Sides.window ? 220 : 108,
         runsUpToNow: true,
         isComing: isComing,
         plots: plots.length > 1 ? plots : const [],

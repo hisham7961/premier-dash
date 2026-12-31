@@ -1,0 +1,13 @@
+{
+  "phonesheet:list.view@list_screens": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The sheet that turns a register to another part of itself: each part is a row for the thumb with one line that says which records it holds and of which days, the one shown now is marked, and it closes on the choice. The orders have it now with four parts."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  }
+}
