@@ -63,12 +63,29 @@ class _FactListState extends State<FactList> {
     );
   }
 
-  /// What it is about, by whose word, how it was found and when.
-  String _about(Json one) {
+  /// What tells it from its neighbours, and what is said under that: of a market the country, for each of
+  /// them is sold in or is not; of everything else what it says.
+  (String?, String?) _named(Json one) {
     final said = widget.desk.words.of(one);
 
-    return widget.desk.words.together([said.title, ...said.notes, _restsOn(one)]);
+    return one['section'] == 'markets' ? (said.title, said.text) : (said.text, said.title);
   }
+
+  /// The same as a question asks it: a country alone is nothing to say yes to.
+  String? _asked(Json one) => switch (_named(one)) {
+    (final country?, final state?) when one['section'] == 'markets' =>
+      '$country: ${amidLine(state)}',
+    (final name, _) => name,
+  };
+
+  /// What it is about, by whose word, how it was found and when.
+  String _about(Json one) => atStart(
+    widget.desk.words.together([
+      if (one['section'] != 'markets') _named(one).$2,
+      ...widget.desk.words.of(one).notes,
+      _restsOn(one),
+    ]),
+  );
 
   /// By whose word it stands, how it was found and when, as it goes on in a line.
   String _restsOn(Json one) {
@@ -108,11 +125,11 @@ class _FactListState extends State<FactList> {
   Widget _row(Json one, {String? under, String? usual}) {
     final desk = widget.desk;
     final words = desk.words;
-    final said = words.of(one);
+    final (name, beside) = _named(one);
     final restsOn = _restsOn(one);
     final about = words.together([
-      if (said.title != under) said.title,
-      ...said.notes,
+      if (beside != under) beside,
+      ...words.of(one).notes,
       if (restsOn != usual) restsOn,
     ]);
 
@@ -121,7 +138,7 @@ class _FactListState extends State<FactList> {
         one['is_disputed'] == true ? Word.open : wordOf(one['standing']),
         isSettled: one['state'] == 'confirmed',
       ),
-      name: said.text ?? desk.strings('strategy.parts.notKnown'),
+      name: name ?? desk.strings('strategy.parts.notKnown'),
       state: one['state'] == 'proposed'
           ? null
           : NewsMark(
@@ -144,7 +161,7 @@ class _FactListState extends State<FactList> {
         desk: widget.desk,
         register: 'facts',
         asks: phoneSays(widget.desk.strings, 'waitsFacts'),
-        name: (one) => widget.desk.words.of(one).text,
+        name: _asked,
         about: _about,
         waiting: _waiting,
       ),
