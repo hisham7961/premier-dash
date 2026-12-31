@@ -8,8 +8,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Rows of tabs | 92 | 30 | 66 | 0 |
 | Dialogs and forms over a page | 717 | 0 | 343 | 1 |
 | Questions before an act | 155 | 8 | 81 | 0 |
-| Forms in a page | 57 | 22 | 37 | 4 |
-| Filters and searches | 140 | 28 | 100 | 0 |
+| Forms in a page | 56 | 22 | 36 | 4 |
+| Filters and searches | 140 | 27 | 100 | 0 |
 | Side panels | 38 | 0 | 32 | 0 |
 | Steps and wizards | 37 | 0 | 19 | 0 |
 | Outside pages | 23 | 0 | 23 | 20 |
@@ -18,12 +18,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 245 | 129 | 0 |
+| Phone sheets | 0 | 246 | 129 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1727 | 1315 | 2012 | 5 |
+| Parts | 1729 | 1323 | 2013 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3509 | 2124 | 3822 | 42 |
+| All | 3510 | 2132 | 3822 | 42 |
 
 13 that the release before had and this one has not.
 
@@ -40,12 +40,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
-| Legal and compliance (`legal`) | 579 | 279 | 887 | 852 |
+| Legal and compliance (`legal`) | 579 | 278 | 887 | 851 |
 | Strategy (`strategy`) | 77 | 137 | 282 | 402 |
-| AI workforce and virtual office (`workforce`) | 72 | 110 | 275 | 306 |
-| Enterprise center (V7) (`enterprise`) | 229 | 72 | 204 | 254 |
+| AI workforce and virtual office (`workforce`) | 72 | 111 | 280 | 304 |
+| Enterprise center (V7) (`enterprise`) | 229 | 72 | 207 | 256 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 461 | 4 | 999 | 1465 |
+| Between the centers (`shared`) | 460 | 4 | 1001 | 1466 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -851,14 +851,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:strategy.settings` | T9 Settings | `/strategy/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.sources` | T3 Register | `/strategy/sources` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.budget` | T3 Register | `/strategy/budget` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:strategy.onboarding` | T7 Form and steps | `/strategy/onboarding` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.onboarding` | T7 Form and steps | `/strategy/onboarding` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | r···j | `web:strategy.knowledge` | T3 Register | `/strategy/knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.assets` | T3 Register | `/strategy/assets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.brands` | T3 Register | `/strategy/brands` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.coverage` | T3 Register | `/strategy/coverage` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.research` | T3 Register | `/strategy/research` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.finds` | T4 Work queue | `/strategy/finds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:strategy.exclusions` | T3 Register | `/strategy/exclusions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.exclusions` | T3 Register | `/strategy/exclusions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.watchlists` | T3 Register | `/strategy/watchlists` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.presence` | T3 Register | `/strategy/presence` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.channels` | T3 Register | `/strategy/channels` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -888,8 +888,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:strategy.warRoom` | T4 Work queue | `/strategy/war-room` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | rs·kj | `web:strategy.decisions` | T4 Work queue | `/strategy/decisions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.accountability` | T4 Work queue | `/strategy/accountability` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| rs·kj | `web:strategy.briefing` | T6 Paper | `/strategy/briefing` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| rs··j | `web:strategy.office` | T3 Register | `/strategy/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs·k· | `web:strategy.briefing` | T6 Paper | `/strategy/briefing` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs··· | `web:strategy.office` | T3 Register | `/strategy/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.briefings` | T6 Paper | `/strategy/briefings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.workspace` | T4 Work queue | `/strategy/workspace` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | rs·kj | `web:strategy.officer` | T11 Conversation | `/strategy/officer` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -926,29 +926,29 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.quality.rules` | T3 Register | `/workforce/quality/rules` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.performance.advice` | T3 Register | `/workforce/performance/advice` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.employee.look` | T3 Register | `/workforce/employees/:deployment/look` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:workforce.employee` | T5 Record | `/workforce/employees/:deployment` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.employee` | T5 Record | `/workforce/employees/:deployment` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.person` | T5 Record | `/workforce/people/:person` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.skill` | T5 Record | `/workforce/skills/:skill([a-z_]+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:workforce.work.item` | T5 Record | `/workforce/work/:order` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.work.item` | T5 Record | `/workforce/work/:order` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.results.item` | T5 Record | `/workforce/results/:result` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.tower.count` | T5 Record | `/workforce/tower/:count([a-z]+\.[a-z_]+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.schedules.item` | T12 Calendar and timeline | `/workforce/schedules/:schedule` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.meetings.one` | T11 Conversation | `/workforce/meetings/:meeting` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.messages.one` | T11 Conversation | `/workforce/messages/:message` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r·wkj | `web:workforce.lesson` | T5 Record | `/workforce/lessons/:lesson` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r·wk· | `web:workforce.lesson` | T5 Record | `/workforce/lessons/:lesson` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.memoryItem` | T5 Record | `/workforce/memory/:knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.projects.item` | T5 Record | `/workforce/projects/:project` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.approvals.one` | T5 Record | `/workforce/approvals/:approval` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.performance.item` | T5 Record | `/workforce/performance/:deployment` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.settings` | T9 Settings | `/workforce/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:workforce.office` | T14 Virtual office | `/workforce/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.office` | T14 Virtual office | `/workforce/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.organisation` | T13 Structure | `/workforce/organisation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.employees` | T3 Register | `/workforce/employees` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.people` | T3 Register | `/workforce/people` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:workforce.mine` | T4 Work queue | `/workforce/my-work` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.mine` | T4 Work queue | `/workforce/my-work` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.studio` | T8 Workbench | `/workforce/studio` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:workforce.skills` | T3 Register | `/workforce/skills` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:workforce.work` | T4 Work queue | `/workforce/work` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.work` | T4 Work queue | `/workforce/work` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.results` | T3 Register | `/workforce/results` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.tower` | T1 Command view | `/workforce/tower` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.day` | T4 Work queue | `/workforce/day` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -958,7 +958,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.assistant` | T11 Conversation | `/workforce/assistant` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.messages` | T11 Conversation | `/workforce/messages` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.academy` | T3 Register | `/workforce/academy` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:workforce.lessons` | T3 Register | `/workforce/lessons` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.lessons` | T3 Register | `/workforce/lessons` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.memory` | T3 Register | `/workforce/memory` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.preferences` | T9 Settings | `/workforce/preferences` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | r···j | `web:workforce.publicKnowledge` | T3 Register | `/workforce/public-knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -974,7 +974,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.quality` | T2 Analysis | `/workforce/quality` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.performance` | T2 Analysis | `/workforce/performance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.models` | T3 Register | `/workforce/models` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r··kj | `web:workforce` | T14 Virtual office | `/workforce`, not reached: it led to workforce.office | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r··k· | `web:workforce` | T14 Virtual office | `/workforce`, not reached: it led to workforce.office | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 
 ## Enterprise center (V7) (114 lines, 213 surfaces within them)
 
@@ -1278,7 +1278,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
-## Between the centers (461 lines, 0 surfaces within them)
+## Between the centers (460 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1625,7 +1625,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 20 pages |  |
 | rs··j | `filter:RowsAndReading` | filter | components/enterprise/blocks/RowsAndReading.vue, on 12 pages |  |
 | rs··j | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
-| rs··j | `panel:Sheet` | panel | components/layout/Sheet.vue, on 232 pages |  |
+| rs··j | `panel:Sheet` | panel | components/layout/Sheet.vue, on 231 pages |  |
 | rs··j | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
 | rs··j | `panel:ActForm` | panel | components/legal/ActForm.vue, on 253 pages |  |
 | rs··j | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
@@ -1715,7 +1715,6 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:ResearchPage` | filter | pages/strategy/look/ResearchPage.vue, on 2 pages |  |
 | rs·kj | `filter:BriefingsPage` | filter | pages/strategy/office/BriefingsPage.vue, on 2 pages |  |
 | rs·kj | `form:OfficePage` | form | pages/strategy/office/OfficePage.vue, on 2 pages |  |
-| ···k· | `form:OfficePage~2` | form | pages/strategy/office/OfficePage.vue, on 2 pages |  |
 | rs··j | `filter:InitiativesPage` | filter | pages/strategy/plans/InitiativesPage.vue, on 2 pages |  |
 | rs·kj | `form:AskPage` | form | pages/workforce/chief/AskPage.vue, on 3 pages |  |
 | rs·kj | `filter:ProjectsPage` | filter | pages/workforce/chief/ProjectsPage.vue, on 3 pages |  |

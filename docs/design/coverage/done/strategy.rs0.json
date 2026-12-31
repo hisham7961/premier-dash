@@ -1,0 +1,35 @@
+{
+  "part:marks/Legend": {
+    "rethought": {
+      "by": "rs0",
+      "on": "2026-12-31",
+      "why": "The words beside a ring or a band: the hue, the name, the share and the figure of each in one row, lit together with its mark in the drawing."
+    },
+    "seen": {
+      "by": "rs0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:strategy/CenterRegion": {
+    "rethought": {
+      "by": "rs0",
+      "on": "2026-12-31",
+      "why": "The panel of the centre for a part that is no lead: it is named for what it holds and says each of its states in its own place, so that no page writes them again."
+    },
+    "seen": {
+      "by": "rs0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:marks/KnownRing": {
+    "rethought": {
+      "by": "rs0",
+      "on": "2026-12-31",
+      "why": "A petal for each question about the company, set by the part it asks after, full once it is settled and with a bead where something found waits for a word; the arrow keys go round it and a press opens the question."
+    },
+    "seen": {
+      "by": "rs0",
+      "on": "2026-12-31"
+    }
+  }
+}

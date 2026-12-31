@@ -2258,15 +2258,15 @@
   },
   "web:strategy.briefing": {
     "rethought": {
-      "by": "ds0",
-      "on": "2026-12-30",
-      "question": "What came of yesterday, and what is critical now?",
-      "leads": "the figures of the last finished day over their course",
-      "why": "What was critical and what waits for this reader stand beside it; the points come next, a line each, and open under themselves."
+      "by": "rs0",
+      "on": "2026-12-31",
+      "question": "What came of yesterday, and what wants me now?",
+      "leads": "The gravest finding of the day over its course, with what waits for the reader on the signal beside it",
+      "why": "A day on which nothing was critical left a tall empty piece beside the brief. What waits stands there now, with the next ones in it, and that nothing was critical is one low piece under it that says when it was last looked for. A critical event takes the place beside the brief as before."
     },
     "seen": {
-      "by": "ds0",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "exceptions": [
       {
@@ -2279,11 +2279,6 @@
         "words": "Today and how I am told are two words in the bar over the page; today is the one that opens.",
         "looked": "2026-12-30, ds0, in a window of 1000, pressed How I am told on /strategy/briefing"
       }
-    },
-    "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "The brief on black and the critical on coral lead, what waits is one row under them; how I am told is a tab of its own, and an onlooker sees amber and no buttons."
     }
   },
   "web:strategy.briefings": {
@@ -2406,15 +2401,15 @@
   },
   "web:strategy.office": {
     "rethought": {
-      "by": "ds0",
-      "on": "2026-12-30",
-      "question": "What does the week come to, and what do I have to answer?",
-      "leads": "the answer to the open one of six questions",
-      "why": "The six questions are the way through the meeting. What waits stands on lime with its number and its first matters, asking on stands under it, and the reports lie at the end."
+      "by": "rs0",
+      "on": "2026-12-31",
+      "question": "What do the specialists say about the latest brief?",
+      "leads": "The six questions of the meeting with the answer to the chosen one, or the way into a meeting where none runs",
+      "why": "Between two meetings the page was a small form over a list. The way in is one form now for all three cases: over the whole window before the first meeting, as the lead over the earlier ones, and small under one that is read again."
     },
     "seen": {
-      "by": "ds0",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:strategy.office.office.addReport": "What the report is about is asked first, and what may be left out is folded at the end.",
@@ -2425,12 +2420,7 @@
         "what": "old clothes",
         "why": "The page is led by an answer in sentences, for the meeting is six questions; how many matters wait stands beside it, and on a phone after it."
       }
-    ],
-    "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "The six questions of the meeting lead on black with who answers each, the count that waits is lime, and asking on has reports, earlier meetings and the end at its side with no hole between."
-    }
+    ]
   },
   "web:strategy.officer": {
     "rethought": {
@@ -2461,15 +2451,15 @@
   },
   "web:strategy.onboarding": {
     "rethought": {
-      "by": "ds0",
-      "on": "2026-12-30",
-      "question": "What is still to be said about this company?",
-      "leads": "one question, large on the black piece, with what the records say and the one press that settles it",
-      "why": "A form of everything at once became one question at a time. The answer found in the records waits for a yes on the piece itself; how far one is, what it is for and what comes next stand beside it, and what is settled is folded."
+      "by": "rs0",
+      "on": "2026-12-31",
+      "question": "What does nobody know about this company yet, and what do I only have to confirm?",
+      "leads": "One question at the size of a lead with what was found for it, beside a ring of 26 petals that fills as the company becomes known",
+      "why": "The bar of a share became a ring with a petal for every question, by the part of the company it asks after, and each opens from it. What was found for the other questions was a grey remark in a list and stands on the signal with its count. What the answers are needed for went into the bar, and the open questions stand side by side by their part; what is settled is folded."
     },
     "seen": {
-      "by": "ds0",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "panel:QuestionPanel": "The question at the size of a head, what was found for it as lines to press, then the field.",
@@ -2478,14 +2468,9 @@
     "exceptions": [
       {
         "what": "old clothes",
-        "why": "The page is led by a question in words, and how many are settled follows it on a phone."
+        "why": "The page is led by a question in words and by the ring under it at 390; its count of settled questions is the middle of the ring and no figure the page is opened for."
       }
-    ],
-    "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "The question reads across the room, what the register of the company says lies under it, and one bright press settles it. With several countries found each has its own yes and no; for a reader who may not write the page says from whom answers come."
-    }
+    ]
   },
   "web:strategy.plan": {
     "rethought": {

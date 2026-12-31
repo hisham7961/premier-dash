@@ -40,9 +40,14 @@ const told = computed(() => (gravestOf(today.value.brief.sections) ? [] : figure
         <template #lead="{ grips }">
           <BriefHead named :brief="today.brief" :work="work" :grips="grips" @done="read.load()" />
         </template>
-        <template #beside="{ grips }"><GraveEvents :events="today.grave" :looked="today.looked" :grips="grips" @done="read.load()" /></template>
+        <!-- What was critical stands beside the brief. A day without it has what waits there, and says under it when it was last looked for. -->
+        <template #beside="{ grips }">
+          <GraveEvents v-if="today.grave.length > 0" :events="today.grave" :looked="today.looked" :grips="grips" @done="read.load()" />
+          <WaitingList v-else :waiting="today.waiting" :grips="grips" />
+        </template>
+        <GraveEvents v-if="today.grave.length === 0" class="today__quiet" :events="[]" :looked="today.looked" />
       </Gripping>
-      <WaitingList class="today__waits" :waiting="today.waiting" />
+      <WaitingList v-if="!today.brief || today.grave.length > 0" class="today__waits" :waiting="today.waiting" />
       <BriefBody v-if="today.brief" :brief="today.brief" :work="work" :told="told" />
     </div>
   </ResourceState>
@@ -51,6 +56,8 @@ const told = computed(() => (gravestOf(today.value.brief.sections) ? [] : figure
 <style scoped>
 .today { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .today > :nth-child(n) { grid-column: 1 / -1; }
+/* That nothing was critical is as high as its words, and what waits has the rest. */
+.today > :deep(.is-gripping:has(.today__quiet)) { grid-template-rows: minmax(0, 1fr) auto; }
 /* Over the whole row the first matter and those after it stand beside each other. */
 @media (min-width: 1100px) { .today__waits :deep(.needs) { flex-direction: row; } .today__waits :deep(.needs > *) { flex: 1 1 0; } }
 </style>
