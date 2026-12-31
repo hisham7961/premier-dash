@@ -561,7 +561,7 @@ class _OtherLimit extends StatelessWidget {
             spacing: Space.three,
             children: [
               if (_shareSaid(strings, limit) case final share?)
-                Text(share, style: context.type.bodySmall),
+                ProseText(share, style: context.type.bodySmall),
               if (limit.state == LimitState.under)
                 Text(strings('legal.threshold.state.under'), style: context.type.bodySmall),
             ],
