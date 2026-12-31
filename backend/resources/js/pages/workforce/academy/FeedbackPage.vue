@@ -15,6 +15,7 @@ import TablePager from '../../../components/TablePager.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
+import { asWritten } from '../../../lib/bilingual.js';
 import { useAcademyChoices } from '../../../composables/useAcademyChoices.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useExerciseActs } from '../../../composables/useExerciseActs.js';
@@ -40,12 +41,14 @@ const becomes = (what) => (values) => yes(values) && values.becomes === what;
 
 /** What teaches comes first, and that nothing further is needed last. */
 const BECOMES = ['correction', 'exercise', 'terms', 'nothing'];
-/** One remark is answered in one form; only an exercise needs the books beside it, and gets a form of its own. */
-const answer = (one) => dialog.ask({
-    title: word('act.title'), body: word('act.body'), action: word('act.send'), said: (done) => (done === 'exercise' ? null : word('act.done')), size: 'lg', held: { text: one.right_answer ?? '' },
+/** What the answer can be made into, for this remark: its terms only where it is about an employee. */
+const waysOf = (one) => BECOMES.flatMap((key) => choicesOf('became').filter(({ value }) => value === key && (key !== 'terms' || one.employee)));
+/** One remark is answered in one form, opened with what was chosen on the page; only an exercise needs the books beside it, and gets a form of its own. */
+const answer = (one, chosen = null) => dialog.ask({
+    title: word('act.title'), about: asWritten(one.reason ?? one.verdict[locale.value]), body: word('act.body'), action: word('act.send'), said: (done) => (done === 'exercise' ? null : word('act.done')), size: 'lg', held: { text: one.right_answer ?? '', ...(chosen === null ? {} : { accepts: 'yes', becomes: chosen }) },
     fields: [
         { key: 'accepts', type: 'choice', cards: true, label: word('act.accepts'), required: true, options: ['yes', 'no'].map((value) => ({ value, label: t(`app.${value}`), body: word(`act.${value}Means`) })) },
-        { key: 'becomes', type: 'choice', cards: true, label: word('act.becomes'), required: true, options: BECOMES.flatMap((key) => choicesOf('became').filter(({ value }) => value === key && (key !== 'terms' || one.employee))), when: yes },
+        { key: 'becomes', type: 'choice', cards: true, label: word('act.becomes'), required: true, options: waysOf(one), when: yes },
         { key: 'text', type: 'long', label: word('act.text'), hint: word('act.textHint'), required: true, when: becomes('correction') },
         { key: 'also', type: 'long', label: word('act.also'), hint: word('act.alsoHint'), required: true, when: becomes('terms') },
         { key: 'note', type: 'long', label: word('act.note'), when: (values) => !becomes('exercise')(values) },
@@ -68,7 +71,7 @@ const setExercise = (one) => forASkill({
       <template v-if="list.isNarrowed.value" #empty><UiButton size="sm" @click="list.clear()">{{ t('workforce.academy.clear') }}</UiButton></template>
       <ListAndReading v-model:chosen="open" :items="list.rows.value" :label="t('workforce.academy.pages.feedback')" :name-of="(one) => one.verdict[locale]">
         <template #item="{ item }"><RemarkRow :one="item" /></template>
-        <template #reading="{ item }"><RemarkRead :one="item" @answer="answer(item)" /></template>
+        <template #reading="{ item }"><RemarkRead :one="item" :becomes="waysOf(item)" @answer="(chosen) => answer(item, chosen)" /></template>
         <template v-if="list.meta.value?.last_page > 1" #foot><TablePager :meta="list.meta.value" :per-page-options="[25, 50]" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" /></template>
       </ListAndReading>
     </WorkforceRegion>
