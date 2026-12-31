@@ -112,6 +112,8 @@
 - `ClosedCenter` is the black piece with the reason as its large sentence; seen for several companies without a choice, not for a centre that is turned off or shut.
 - The register still holds the lines of the two parts that are gone (`strategy/group/ProjectFigures`, `Calculation`) until it is read anew.
 
+**The proof over the shared parts:** 52969567705 (FindScreen, the comparison of the rivals, CapitalOptionScreen, EntryScreen, MarketScreen, OpportunityScreen, PaperScreen, PlanScreen, AnalysisScreen, IncidentScreen, HealthScreen, SessionScreen, the tower of several companies, ResearchScreen). For the pages in both it stands in the place of 52958530268, 52839894303 and 52824424309. "The one before" and "The next one" over compared cards are gone on purpose: the names over the cards take one there.
+
 **Proofs not worked through yet:** 52958530268 (PipelineScreen, OpportunityScreen, PaperScreen, PapersScreen) and 52873988417, both unread. 52839894303 (HealthScreen, InitiativesScreen, StrategySettingsScreen, OnboardingScreen), 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen): their acts and fields that are gone were held against the sources, and those of PlanScreen, PlansScreen, HealthScreen and StrategySettingsScreen have their reasons; the figures, words, links and requests have none yet. 52794309837 (DecisionsScreen): its short list was read, no reason is written.
 
 - PlansScreen asks for the first page of its plans twice, for what leads and for the list. PapersScreen takes both from one answer (`_Papers`).
