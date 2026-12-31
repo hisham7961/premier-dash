@@ -10,22 +10,22 @@ Counts of everything are in `web.md`.
 |---|---|---|---|---|
 | r···· | `phone:LockScreen` | screen | screens/lock_screen.dart | refused |
 | r···· | `phone:LoginScreen` | screen | screens/login_screen.dart | sending, refused |
-| ····· | `phone:TwoFactorScreen` | screen | screens/login_screen.dart | sending |
-| ····· | `phone:ForcePasswordScreen` | screen | screens/password_screen.dart | sending, refused |
-| | `phoneform:password_screen` | form | in it | |
-| ····· | `phone:SecondFactorScreen` | screen | screens/second_factor_screen.dart | empty, sending, refused |
+| r···· | `phone:TwoFactorScreen` | screen | screens/login_screen.dart | empty, sending, refused |
+| r···· | `phone:ForcePasswordScreen` | screen | screens/password_screen.dart | empty, sending, refused |
+| r···· | `phone:SecondFactorScreen` | screen | screens/second_factor_screen.dart | empty, sending, refused |
 | | `phonetabs:SecondFactorScreen.build` | tabs | in it | |
-| ····· | `phone:SetupScreen` | screen | screens/setup_screen.dart |  |
+| | `phonepart:TwoGates`* | part | in it | |
+| r···· | `phone:SetupScreen` | screen | screens/setup_screen.dart |  |
 | | `phoneform:setup_screen` | form | in it | |
 | r···· | `phone:ShellScreen` | screen | screens/shell_screen.dart | empty, refused, waiting |
 | | `phonesheet:filters.companies`* | sheet | in it | |
 | | `phonepart:PlaceBar`*, `phonepart:AskDisc`*, `phonepart:PlaceKey`*, `phonepart:WhoseMark`*, `phonepart:WhoseKey`*, `phonepart:Dock`*, `phonepart:WaitingCount`*, `phonepart:CompanySwitch`* | part | in it | |
-| ····· | `phone:UnreachedScreen` | screen | screens/unreached_screen.dart |  |
-| ····· | `phone:UpdateScreen` | screen | screens/update_screen.dart | refused |
-| ····· | `phone:WayBackScreen` | screen | screens/way_back_screens.dart, not reached: no address and no press led to it | empty, sending, refused |
-| ····· | `phone:StopRecoveryScreen` | screen | screens/way_back_screens.dart, not reached: no address and no press led to it | empty, sending, refused |
+| r···· | `phone:UnreachedScreen` | screen | screens/unreached_screen.dart |  |
+| r···· | `phone:UpdateScreen` | screen | screens/update_screen.dart | refused |
+| r···· | `phone:WayBackScreen` | screen | screens/way_back_screens.dart, not reached: no address and no press led to it | empty, sending, refused |
+| r···· | `phone:StopRecoveryScreen` | screen | screens/way_back_screens.dart, not reached: no address and no press led to it | empty, sending, refused |
 | rs··· | `phoneform:login_screen` | form | screens/login_screen.dart, on 2 pages |  |
-| ····· | `phoneform:way_back_screens` | form | screens/way_back_screens.dart, on 2 pages |  |
+| rs··· | `phoneform:way_back_screens` | form | screens/way_back_screens.dart, on 2 pages |  |
 
 ## Dashboard and analysis (32 lines, 30 surfaces within them)
 
@@ -979,7 +979,7 @@ Counts of everything are in `web.md`.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `phonesheet:hint.index` | sheet | widgets/metric_hint.dart, on 487 pages |  |
+| ····· | `phonesheet:hint.index` | sheet | widgets/metric_hint.dart, on 488 pages |  |
 | ····· | `phonesheet:ranking.exportAll` | sheet | widgets/ranking.dart, on 3 pages |  |
 | ····· | `phonetabs:OwnPage.build` | tabs | widgets/own_page.dart, on 24 pages |  |
 | ····· | `phonesheet:RankingPanel._metricName` | gone | widgets/ranking.dart |  |
