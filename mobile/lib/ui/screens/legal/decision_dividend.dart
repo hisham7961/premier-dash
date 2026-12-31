@@ -11,9 +11,10 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
-import 'act_sheet.dart';
+import 'act_sheet.dart' show formatsOf, sayDone, showSheet;
 import 'company_forms.dart';
 import 'company_pieces.dart';
 import 'company_words.dart';
@@ -21,7 +22,6 @@ import 'decision_acts.dart' show writeAndOpen;
 import 'decision_screen.dart';
 import 'law_pieces.dart' show openRule;
 import 'paper_pieces.dart';
-import 'tax_pieces.dart' show AmountLine, remarksOf;
 
 /// The kind of decision by which owners declare one.
 const dividendDeclaration = 'dividend_declaration';
@@ -57,88 +57,88 @@ String? dividendLine(Strings strings, Json act) {
   ]);
 }
 
+/// The day of payment has passed, and not all of it is on record as paid.
+bool isOverdue(Json dividend) => rowsOf(dividend['notes']).any((note) => note['key'] == _dayPassed);
+
+const _dayPassed = 'day_of_payment_passed';
+
+/// Whose payment it was has to be read before one can be written down, and nothing is due of a draft.
+bool mayWritePayment(CompanyDesk desk, Json dividend) =>
+    desk.mayWrite &&
+    desk.may('legal.view_sensitive_parties') &&
+    dividend['state'] == 'due' &&
+    rowsOf(dividend['owners']).isNotEmpty;
+
 // ─── What each owner is due ───
 
 class DividendOwners extends StatelessWidget {
-  const DividendOwners(this.desk, this.dividend, {super.key});
+  const DividendOwners(this.desk, this.dividend, {super.key, this.grip, this.isNoted = false});
 
   final CompanyDesk desk;
 
   /// `dividend` of the answer about one decision.
   final Json dividend;
+  final Cuts? grip;
+
+  /// The piece over it says already that the day of payment has passed.
+  final bool isNoted;
 
   /// Nobody is given a part where the owners on record do not say whose the money is.
   bool get _isDivided => dividend['because'] == null;
 
+  static double _share(Json owner) => double.tryParse('${owner['percentage']}') ?? 0;
+
+  /// An owner by what is due, and behind it what is held back of it, paid and still to come.
   Widget _owner(BuildContext context, Json owner) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
+    final remarks = [
+      if (owner['over'] != null)
+        strings('legal.dividend.over', {'amount': _written(owner['over'])}),
+      if (owner['differs'] == true)
+        strings('legal.dividend.differs', {'amount': _written(owner['tax'])}),
+    ];
 
-    return PanelRow(
-      children: [
-        FigureRow(
-          start: Text(isolated(_ownerOf(strings, owner)), style: theme.textTheme.titleSmall),
-          end: Text(shareText(owner['percentage']) ?? '', style: theme.textTheme.titleSmall),
-        ),
-        for (final (of, name) in const [
-          ('due', 'due'),
-          ('tax', 'tax'),
-          ('after_tax', 'after'),
-          ('paid', 'paid'),
-          ('left', 'left'),
-        ])
-          AmountLine(strings('legal.dividend.$name'), Metric.from(owner[of]), strong: of == 'due'),
-        ...remarksOf(context, [
-          if (owner['over'] != null)
-            strings('legal.dividend.over', {'amount': _written(owner['over'])}),
-          if (owner['differs'] == true)
-            strings('legal.dividend.differs', {'amount': _written(owner['tax'])}),
+    return FoldRow(
+      name: isolated(_ownerOf(strings, owner)),
+      about: shareText(owner['percentage']),
+      figure: Figure(Metric.from(owner['due'])),
+      state: remarks.isEmpty ? null : NewsMark(remarks.first, news: News.watch),
+      within: within([
+        Pairs([
+          for (final (of, name) in const [
+            ('tax', 'tax'),
+            ('after_tax', 'after'),
+            ('paid', 'paid'),
+            ('left', 'left'),
+          ])
+            (strings('legal.dividend.$name'), Figure(Metric.from(owner[of]))),
         ]),
-      ],
-    );
-  }
-
-  /// All owners together or, where nobody is given a part, the whole of what was declared.
-  Widget _whole(BuildContext context) {
-    final strings = Strings.of(context);
-    final totals = mapOf(dividend['totals']);
-
-    return PanelRow(
-      children: [
-        if (_isDivided)
-          Text(strings('legal.dividend.all'), style: Theme.of(context).textTheme.titleSmall),
-        AmountLine(
-          strings('legal.dividend.declared'),
-          Metric.from(dividend['total']),
-          strong: true,
-        ),
-        for (final (of, name) in const [
-          ('tax', 'tax'),
-          ('after_tax', 'after'),
-          ('paid', 'paid'),
-          ('left', 'left'),
-        ])
-          if (totals[of] != null)
-            AmountLine(strings('legal.dividend.$name'), Metric.from(totals[of])),
-      ],
+        for (final remark in remarks.skip(1)) ProseText(remark, style: context.type.bodyMedium),
+      ]),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final owners = _isDivided ? rowsOf(dividend['owners']) : const <Json>[];
+    final owners = rowsOf(dividend['owners']);
+    final shares = [for (final owner in owners) _share(owner)]..sort((a, b) => b.compareTo(a));
+    final all = shares.fold<double>(0, (sum, one) => sum + one);
+    final totals = mapOf(dividend['totals']);
     final says = [
       if (_isDivided && dividend['record_day_is'] == 'record_day')
         strings('legal.dividend.onRecordDay', {'on': dayIn(strings, dividend['record_day'])}),
       if (!_isDivided) textIn(strings, dividend['because']),
-      for (final note in rowsOf(dividend['notes'])) textIn(strings, note),
+      for (final note in rowsOf(dividend['notes']))
+        if (!isNoted || note['key'] != _dayPassed) textIn(strings, note),
     ];
 
     /// Each reason and each rule once, and whom it is about.
     List<FigureNote> about(String of) => figureNotes(
-      [for (final owner in owners) (isolated(_ownerOf(strings, owner)), Metric.from(owner[of]))],
+      [
+        if (_isDivided)
+          for (final owner in owners) (isolated(_ownerOf(strings, owner)), Metric.from(owner[of])),
+      ],
       strings,
       basis: true,
     );
@@ -148,44 +148,60 @@ class DividendOwners extends StatelessWidget {
         mapOf(owner['rule'])['rule_version_id']: ?mapOrNull(owner['rule']),
     };
 
-    return Panel(
+    return HeldPart(
+      grip: grip,
       title: strings('legal.dividend.title'),
-      note: strings('legal.dividend.body'),
-      rows: [
-        if (says.isNotEmpty)
-          PanelRow(
+      about: strings('legal.dividend.body'),
+      children: [
+        if (all > 0)
+          InHue(
+            (hues) => hues.violet,
+            child: ShareBand(
+              shares,
+              unknown: all < 100 ? 100 - all : 0,
+              isWrong: all > 100,
+              high: Space.six,
+            ),
+          ),
+        for (final words in says) ProseText(words, style: context.type.bodyLarge),
+        if (owners.isNotEmpty)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final words in says) ProseText(words, style: theme.textTheme.bodyMedium),
+              for (final owner in owners)
+                if (_isDivided)
+                  _owner(context, owner)
+                else
+                  EntryRow(
+                    name: isolated(_ownerOf(strings, owner)),
+                    figureText: shareText(owner['percentage']),
+                  ),
             ],
           ),
-        for (final owner in owners) _owner(context, owner),
-        _whole(context),
-        if (notes.isNotEmpty)
-          PanelRow(
-            children: [
-              for (final note in notes) ...[
-                if (!note.all)
-                  Text(
-                    formatsOf(context).list(note.labels),
-                    style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
-                  ),
-                ProseText(note.text, style: theme.textTheme.bodySmall),
-              ],
-            ],
+        // What was declared, paid and is still to come of all of them stands on the lead.
+        if (totals['tax'] != null || totals['after_tax'] != null)
+          Pairs([
+            for (final (of, name) in const [('tax', 'tax'), ('after_tax', 'after')])
+              if (totals[of] != null)
+                (
+                  '${strings('legal.dividend.$name')} (${strings('legal.dividend.all')})',
+                  Figure(Metric.from(totals[of])),
+                ),
+          ]),
+        for (final note in notes)
+          ProseText(
+            note.all ? note.text : '${formatsOf(context).list(note.labels)}: ${note.text}',
+            style: context.type.bodySmall?.copyWith(color: context.shades.text2),
           ),
         for (final MapEntry(key: version, value: rule) in rules.entries)
-          PanelRow(
+          EntryRow(
+            name: strings('legal.dividend.openRule', {'name': named(titleOf(strings, rule))}),
+            goesOn: true,
             onTap: () => openRule(
               context,
               Desk(auth: desk.auth, filters: desk.filters, entity: desk.company),
               version,
             ),
-            children: [
-              Text(
-                strings('legal.dividend.openRule', {'name': named(titleOf(strings, rule))}),
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
           ),
       ],
     );
@@ -194,12 +210,53 @@ class DividendOwners extends StatelessWidget {
 
 // ─── What was paid ───
 
-class DividendPayments extends StatelessWidget {
-  const DividendPayments(this.forms, this.act, {super.key, required this.onWritten});
+/// The day of payment has passed: that it has, and the way to write down what was paid.
+class PaymentDue extends StatelessWidget {
+  const PaymentDue(this.forms, this.act, {super.key, this.grip, required this.written});
+
+  final RecordForms forms;
+  final Json act;
+  final Cuts? grip;
+  final Future<void> Function() written;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final note = rowsOf(mapOf(act['dividend'])['notes'])
+        .where((note) => note['key'] == _dayPassed)
+        .firstOrNull;
+
+    return HeldPart(
+      grip: grip,
+      rank: Rank.signal,
+      title: strings('legal.folder.nextStep'),
+      children: [
+        // Its ink is that of the ground it stands on.
+        Builder(
+          builder: (context) => ProseText(textIn(strings, note), style: context.type.titleMedium),
+        ),
+        ActRow([
+          RecordAct(
+            strings('legal.dividend.payment.add'),
+            () => forms.writePayment(context, act),
+            primary: true,
+          ),
+        ], done: (_) => written()),
+      ],
+    );
+  }
+}
+
+/// What is on record as paid, the latest first.
+class DividendPayments {
+  const DividendPayments(this.forms, this.act, {required this.onWritten, this.isOffered = false});
 
   final RecordForms forms;
   final Json act;
   final Future<void> Function() onWritten;
+
+  /// Writing one down stands on the signal over it already.
+  final bool isOffered;
 
   static RecordRow _row(Strings strings, Json payment, {bool isAnOwner = true}) {
     final held = Metric.from(payment['tax_withheld']);
@@ -231,8 +288,8 @@ class DividendPayments extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  /// Null for a draft: nobody is due anything of it, and nothing was paid of it.
+  RecordPanel? panel(BuildContext context) {
     final strings = Strings.of(context);
     final dividend = mapOf(act['dividend']);
     final owners = rowsOf(dividend['owners']);
@@ -242,10 +299,7 @@ class DividendPayments extends StatelessWidget {
       for (final one in rowsOf(dividend['others'])) _row(strings, one, isAnOwner: false),
     ]..sort((a, b) => '${b.record['paid_on']}'.compareTo('${a.record['paid_on']}'));
     final takenBack = rowsOf(dividend['taken_back']);
-    // Nobody is due anything of a draft, and nothing was paid of it.
-    if (dividend['state'] == 'proposed' && rows.isEmpty && takenBack.isEmpty) {
-      return const SizedBox.shrink();
-    }
+    if (dividend['state'] == 'proposed' && rows.isEmpty && takenBack.isEmpty) return null;
 
     // Whose payment it was has to be read before one can be written down.
     final mayWrite = forms.desk.mayWrite && forms.desk.may('legal.view_sensitive_parties');
@@ -264,7 +318,7 @@ class DividendPayments extends StatelessWidget {
             quiet: true,
           ),
       ],
-      foot: mayWrite && dividend['state'] == 'due' && owners.isNotEmpty
+      foot: !isOffered && mayWritePayment(forms.desk, dividend)
           ? RecordAct(strings('legal.dividend.payment.add'), () => forms.writePayment(context, act))
           : null,
     );
@@ -299,6 +353,7 @@ extension DividendForms on RecordForms {
       context,
       BoxSheet(
         title: strings('legal.dividend.payment.add'),
+        about: decisionTitle(strings, act),
         body: strings('legal.dividend.payment.addBody'),
         action: strings('app.save'),
         boxes: [
@@ -342,6 +397,11 @@ extension DividendForms on RecordForms {
     return because(
       context,
       title: strings('legal.dividend.payment.back'),
+      about: together(strings, [
+        payment['to'] as String? ?? strings('legal.record.nameWithheld'),
+        _written(payment['amount']),
+        dayIn(strings, payment['paid_on']),
+      ]),
       body: strings('legal.dividend.payment.backBody'),
       action: strings('legal.dividend.payment.back'),
       send: (said) => desk.record.takeBackDividendPayment(
@@ -366,46 +426,39 @@ class DividendsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final dividends = [
       for (final act in acts)
         if (act['kind'] == dividendDeclaration) act,
     ];
 
-    return Panel(
+    return RowPanel(
       title: strings('legal.owners.dividends'),
-      note: strings('legal.owners.dividendsBody'),
-      rows: [
+      about: strings('legal.owners.dividendsBody'),
+      foot: forms.desk.mayWrite
+          ? Padding(
+              padding: const EdgeInsets.only(bottom: Space.two),
+              child: ActRow([
+                RecordAct(
+                  strings('legal.decision.write'),
+                  () => writeAndOpen(context, forms, kinds: const [dividendDeclaration]),
+                ),
+              ], done: (_) => onWritten()),
+            )
+          : null,
+      children: [
         if (dividends.isEmpty) SaidInstead(strings('legal.owners.noDividends')),
         for (final act in dividends)
-          PanelRow(
+          EntryRow(
+            name: isolated(decisionTitle(strings, act)),
+            about: together(strings, [decidedWhen(strings, act), dividendLine(strings, act)]),
+            state: RecordFold.stateOf(decisionStanding(strings, act)),
+            goesOn: true,
             onTap: () => openPage<void>(
               context,
               DecisionScreen(desk: forms.desk, id: idOf(act['id']), onWritten: onWritten),
             ),
-            children: [
-              FigureRow(
-                start: Text(
-                  isolated(decisionTitle(strings, act)),
-                  style: theme.textTheme.titleSmall,
-                ),
-                end: StandingChip(decisionStanding(strings, act)),
-              ),
-              ProseText(
-                together(strings, [decidedWhen(strings, act), dividendLine(strings, act)]),
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
           ),
       ],
-      foot: forms.desk.mayWrite
-          ? ActRow([
-              RecordAct(
-                strings('legal.decision.write'),
-                () => writeAndOpen(context, forms, kinds: const [dividendDeclaration]),
-              ),
-            ], done: (_) => onWritten())
-          : null,
     );
   }
 }
