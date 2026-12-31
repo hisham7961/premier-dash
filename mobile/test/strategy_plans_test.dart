@@ -915,6 +915,8 @@ void main() {
 
     testWidgets('list says that ended ones are not among them', (tester) async {
       final screen = await _open(tester, 'strategy.analyses');
+      // What leads and the list begin with the same page, and it is asked for once.
+      expect(screen.asked.where((one) => one.path == '$_at/analyses'), hasLength(1));
       expect(screen.says('These are the ones in use.'), isTrue);
       expect(screen.lines, contains('Our products side by side'));
     });

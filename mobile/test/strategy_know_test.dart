@@ -536,6 +536,16 @@ void main() {
       });
     });
 
+    testWidgets('a settled question says what was found beside it and nobody has confirmed', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.onboarding');
+      expect(screen.lines, contains('4 findings to confirm'));
+
+      await screen.tap('Settled');
+      expect(screen.lines, contains('3 findings to confirm'));
+    });
+
     testWidgets('reads the records and says what could not be read', (tester) async {
       final screen = await _open(
         tester,
