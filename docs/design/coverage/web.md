@@ -25,7 +25,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Drawings | 13 | 10 | 21 | 0 |
 | All | 3504 | 2035 | 3791 | 41 |
 
-9 that the release before had and this one has not.
+10 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
@@ -38,7 +38,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Customers (`customers`) | 8 | 3 | 3 | 5 |
 | Stock and products (`stock`) | 7 | 3 | 4 | 7 |
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
-| AI assistant and notices (`assistant`) | 12 | 11 | 16 | 23 |
+| AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
 | Legal and compliance (`legal`) | 579 | 284 | 859 | 842 |
 | Strategy (`strategy`) | 77 | 137 | 277 | 397 |
