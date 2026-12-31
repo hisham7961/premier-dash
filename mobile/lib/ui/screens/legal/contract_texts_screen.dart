@@ -175,7 +175,8 @@ class _ContractTextsScreenState extends State<ContractTextsScreen> {
               grip: grip,
               title: Strings.of(context)('legal.adviser.waitsForApproval'),
               children: [
-                for (final row in waiting) ContractRow(row, onTap: () => _open(desk, row)),
+                for (final row in waiting)
+                  ContractRow(row, isStateTold: true, onTap: () => _open(desk, row)),
               ],
             ),
     );
@@ -247,7 +248,7 @@ class _Agreed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ProseText(
-    together(Strings.of(context), lines),
+    lines.join('\n'),
     style: context.type.bodySmall?.copyWith(color: context.shades.text3),
   );
 }

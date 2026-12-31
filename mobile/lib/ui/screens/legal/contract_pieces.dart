@@ -54,13 +54,18 @@ String versionLine(BuildContext context, Json version) =>
       'when': formatsOf(context).dateTime('${version['written_at'] ?? ''}'),
     });
 
-/// How far a draft has come: written, agreed by a second person, signed.
-List<String> wayOf(Json text) => switch (toneOfText(text)) {
-  ContractTone.waits => const ['done', 'now', 'open'],
-  ContractTone.sentBack => const ['done', 'failed', 'open'],
-  ContractTone.stands => const ['done', 'done', 'now'],
-  null => const ['now', 'open', 'open'],
-};
+/// How far a text has come: written, agreed by a second person, and for a draft signed. One that was put aside has
+/// left the way.
+List<String> wayOf(Json text) => [
+  ...switch (text['state']) {
+    'awaiting_approval' => const ['done', 'now', 'open'],
+    'refused' => const ['done', 'failed', 'open'],
+    'approved' => const ['done', 'done', 'now'],
+    'signed' => const ['done', 'done', 'done'],
+    'put_aside' => const ['open', 'open', 'open'],
+    _ => const ['now', 'open', 'open'],
+  }.take(text['kind'] == 'draft' ? 3 : 2),
+];
 
 /// What a text is and what it was made from: its kind and its language, and the template.
 List<String> _isOf(BuildContext context, Json text) {
@@ -117,7 +122,11 @@ class ContractRow extends StatelessWidget {
     required this.onTap,
     this.agreed = const [],
     this.onItsEntry = false,
+    this.isStateTold = false,
   });
+
+  /// The part it stands in says already how it stands.
+  final bool isStateTold;
 
   final Json text;
   final VoidCallback onTap;
@@ -146,7 +155,7 @@ class ContractRow extends StatelessWidget {
 
     return EntryRow(
       name: title == null ? strings('legal.document.nameWithheld') : named(title),
-      state: NewsMark(state, news: news ?? News.calm, isQuiet: news == null),
+      state: isStateTold ? null : NewsMark(state, news: news ?? News.calm, isQuiet: news == null),
       beneath: isEnded(text) || text['kind'] != 'draft'
           ? null
           : InHue((hues) => hues.teal, child: WayMarks(wayOf(text), high: 8)),

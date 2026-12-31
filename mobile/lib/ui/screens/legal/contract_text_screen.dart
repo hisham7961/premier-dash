@@ -11,7 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/contract_texts.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../widgets/figures.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'approval_sheet.dart';
@@ -41,7 +41,6 @@ class ContractTextScreen extends StatelessWidget {
         title: strings('legal.contractText.notFoundTitle'),
         body: strings('legal.contractText.notFoundBody'),
       ),
-      next: (context, text, words) => nextOf(context, OpenContract(desk, text, words)),
       regions: (context, text, words) => _parts(context, OpenContract(desk, text, words)),
     );
   }
@@ -49,40 +48,108 @@ class ContractTextScreen extends StatelessWidget {
   List<Widget> _parts(BuildContext context, OpenContract open) {
     final strings = Strings.of(context);
     final text = open.text;
-    final title = titleOf(strings, text);
-    final filled = rowsOf(text['filled']);
 
     return [
-      RecordHead(
-        title: title ?? strings('legal.document.nameWithheld'),
-        quiet: title == null,
-        lines: [
-          strings('legal.contractText.${open.isDraft ? 'draftOf' : 'templateOf'}', {
-            'type': named(nameOf(strings, text['contract_type_label'])),
-          }),
-          named(desk.entityName(strings)),
-        ],
+      HeldTogether(
+        above: (grip) => _Way(open, grip: grip),
+        below: (grip) => _Standing(open, grip: grip),
       ),
       if (text['from_the_officer'] case final trace?)
         OfficerMark(trace, link: linkerOf(context, desk)),
       for (final one in rowsOf(text['beside']))
-        NoteBox(tone: Urgency.info, lines: [?inLanguage(strings, one['text'], one['text_ar'])]),
-      _Standing(open),
+        if (inLanguage(strings, one['text'], one['text_ar']) case final said?) RecordNote(said),
       ContractWords(open),
-      if (filled.isNotEmpty) _Filled(open, filled),
-      if (text['erased_at'] == null) _Approval(open),
+      _GoesWithIt(open),
     ];
   }
 }
 
-/// Where a text stands, what is still missing, and what it belongs to.
+/// What it is and how far it has come: its stretches with their names under them, the one it stands on lit.
+class _Way extends StatelessWidget {
+  const _Way(this.open, {this.grip});
+
+  final OpenContract open;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final text = open.text;
+        final title = titleOf(strings, text);
+        final way = wayOf(text);
+        final names = [
+          'written',
+          if (open.isDraft) ...['approved', 'signed'] else 'used',
+        ];
+        final small = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                Text(
+                  strings('legal.contractText.${open.isDraft ? 'draftOf' : 'templateOf'}', {
+                    'type': named(nameOf(strings, text['contract_type_label'])),
+                  }),
+                  style: small,
+                ),
+                Semantics(
+                  header: true,
+                  child: NameText(
+                    title == null ? strings('legal.document.nameWithheld') : named(title),
+                    style: context.type.headlineLarge,
+                  ),
+                ),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                InHue((hues) => hues.teal, child: WayMarks(way, high: 20)),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 3,
+                  children: [
+                    for (final (at, name) in names.indexed)
+                      Expanded(
+                        child: Text(
+                          strings('legal.contractText.way.$name'),
+                          style: way[at] == 'now' || way[at] == 'failed'
+                              ? context.type.titleSmall
+                              : small,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+            AboveGrip(grip, child: Text(named(open.desk.entityName(strings)), style: small)),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+/// Where a text stands, what is still missing, and the one thing to do about it next. It is on lime only where this
+/// reader can do that.
 ///
 /// Approved words are words somebody may take outside, and never a contract. The page says which of
 /// the two there is.
 class _Standing extends StatelessWidget {
-  const _Standing(this.open);
+  const _Standing(this.open, {this.grip});
 
   final OpenContract open;
+  final Cuts? grip;
 
   Json get text => open.text;
 
@@ -116,33 +183,64 @@ class _Standing extends StatelessWidget {
     _ => null,
   };
 
-  List<Widget> _notes(BuildContext context) {
-    final strings = Strings.of(context);
-    final (inUse, places) = (text['version_in_use'] as num?, openPlaces(strings, text));
+  /// What keeps it back. Open places are said by name instead.
+  List<String> _lacks(Strings strings) => [
+    if (text['state'] != 'approved')
+      for (final one in rowsOf(text['in_the_way']))
+        if (one['key'] != 'open_places') ?inLanguage(strings, one['text'], one['text_ar']),
+  ];
 
-    return [
-      // Open places are said by name instead.
-      if (text['state'] != 'approved')
-        for (final one in rowsOf(text['in_the_way']))
-          if (one['key'] != 'open_places')
-            SaidText((
-              text: inLanguage(strings, one['text'], one['text_ar']) ?? '',
-              tone: Urgency.warning,
-            )),
-      if (open.isDraft && places.isNotEmpty)
-        SaidText((
-          text: strings('legal.contractText.says.open', {
-            'places': formatsOf(context).list(places),
-          }),
-          tone: Urgency.warning,
-        )),
-      if (inUse != null && inUse != text['version'])
-        ProseText(
-          strings('legal.contractText.says.stillUsed', {'n': formatsOf(context).count(inUse)}),
-          style: Theme.of(context).textTheme.bodyMedium,
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final next = nextOf(context, open);
+    final places = open.isDraft ? openPlaces(strings, text) : const <String>[];
+    final inUse = text['version_in_use'] as num?;
+
+    return HeldPart(
+      grip: grip,
+      rank: next == null ? Rank.usual : Rank.signal,
+      title: nameOf(strings, text['state_label']) ?? '',
+      children: [
+        Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              if (_why(context) case final why?) ProseText(why, style: context.type.bodyLarge),
+              if (_wrote case final words?) QuoteText('$words'),
+              if (places.isNotEmpty)
+                ProseText(
+                  strings('legal.contractText.says.open', {
+                    'places': formatsOf(context).list(places),
+                  }),
+                  style: context.type.headlineSmall?.copyWith(height: 1.4),
+                ),
+              for (final lack in _lacks(strings)) ProseText(lack, style: context.type.bodyMedium),
+              if (inUse != null && inUse != text['version'])
+                ProseText(
+                  strings('legal.contractText.says.stillUsed', {
+                    'n': formatsOf(context).count(inUse),
+                  }),
+                  style: context.type.bodyMedium,
+                ),
+              if (next != null) ActRow([next]),
+            ],
+          ),
         ),
-    ];
+      ],
+    );
   }
+}
+
+/// What it is of and what it was made from, what was filled in, who was asked to approve it, and what else can be done
+/// about it.
+class _GoesWithIt extends StatelessWidget {
+  const _GoesWithIt(this.open);
+
+  final OpenContract open;
+
+  Json get text => open.text;
 
   /// The contract it is of, the template it began from and its papers, each with the page it opens.
   List<({String label, String name, Object? to})> _belongs(BuildContext context) {
@@ -184,76 +282,49 @@ class _Standing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final acts = actsOn(context, open);
+    final filled = rowsOf(text['filled']);
 
-    return LeadFigure(
-      label: strings('legal.contractText.stands'),
-      verdict: nameOf(strings, text['state_label']),
-      answer: [
-        if (_why(context) case final why?) ProseText(why, style: theme.textTheme.bodyMedium),
-        if (_wrote case final words?) QuoteText('$words'),
-        ..._notes(context),
-      ],
-      scope: [
-        for (final one in _belongs(context)) ...[
-          Text(one.label, style: theme.textTheme.bodySmall),
-          LinkText(one.name, onTap: open.opens(context, one.to)),
-        ],
-        if (acts.isNotEmpty) ActRow(acts),
-      ],
-    );
-  }
-}
-
-/// Which places were filled and from where. One that has a page opens it.
-class _Filled extends StatelessWidget {
-  const _Filled(this.open, this.rows);
-
-  final OpenContract open;
-  final List<Json> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-
-    return Panel(
-      title: strings('legal.contractText.filled'),
-      rows: [
-        for (final one in rows)
-          PanelRow(
-            onTap: open.opens(context, one['to']),
-            children: [
-              FigureRow(
-                start: Text(labelOf(strings, one['name'], ''), style: theme.textTheme.bodyMedium),
-                end: Text(
-                  named(inLanguage(strings, one['value'], one['value_ar'])),
-                  style: theme.textTheme.bodyLarge,
-                ),
-              ),
-              ProseText(nameOf(strings, one['from']) ?? '', style: theme.textTheme.bodySmall),
-            ],
+    return RowPanel(
+      title: strings('legal.contractText.belongs'),
+      foot: acts.isEmpty ? null : ActRow(acts),
+      children: [
+        for (final one in _belongs(context))
+          if (open.opens(context, one.to) case final go)
+            EntryRow(name: one.name, about: one.label, goesOn: go != null, onTap: go),
+        if (filled.isNotEmpty)
+          FoldRow(
+            name: strings('legal.contractText.filled'),
+            figureText: formatsOf(context).count(filled.length),
+            within: within([for (final one in filled) _filled(context, one)]),
           ),
+        if (text['erased_at'] == null) _approval(context),
       ],
     );
   }
-}
 
-/// Who was asked to approve which version, and what they decided.
-class _Approval extends StatelessWidget {
-  const _Approval(this.open);
+  /// One place that was filled: with what and from where. One that has a page opens it.
+  Widget _filled(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+    final go = open.opens(context, one['to']);
 
-  final OpenContract open;
+    return EntryRow(
+      name: named(inLanguage(strings, one['value'], one['value_ar'])),
+      about: together(strings, [labelOf(strings, one['name'], ''), nameOf(strings, one['from'])]),
+      goesOn: go != null,
+      onTap: go,
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
+  /// Who was asked to approve which version, and what they decided.
+  Widget _approval(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final body = Theme.of(context).textTheme.bodyMedium;
     final title = strings('legal.letter.approval.title');
-    final approval = mapOrNull(open.text['approval']);
-    if (approval == null) return Panel(title: title, note: strings('legal.letter.approval.none'));
+    final approval = mapOrNull(text['approval']);
+    if (approval == null) {
+      return EntryRow(name: title, about: strings('legal.letter.approval.none'));
+    }
 
     final status = '${approval['status']}';
     Map<String, Object?> by(String how) => {
@@ -261,37 +332,30 @@ class _Approval extends StatelessWidget {
       'when': formats.dateTime('${approval['${how}_at'] ?? ''}'),
     };
 
-    return Panel(
-      title: title,
-      rows: [
-        PanelRow(
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ApprovalChip(status, strayed: approval['is_of_this_version'] == false),
-            ),
-            ProseText(
-              strings('legal.contractText.approval.about', {
-                'n': formats.count(approval['version'] as num?),
-              }),
-              style: body,
-            ),
-            ProseText(switch (status) {
-              'pending' => strings('legal.letter.approval.waiting', by('requested')),
-              'approved' => strings('legal.letter.approval.approved', by('decided')),
-              'rejected' => strings('legal.letter.approval.refused', by('decided')),
-              'withdrawn' => strings('legal.letter.approval.withdrawn'),
-              _ => strings('legal.contractText.approval.closed'),
-            }, style: body),
-          ],
+    return FoldRow(
+      name: title,
+      about: strings('legal.contractText.approval.about', {
+        'n': formats.count(approval['version'] as num?),
+      }),
+      within: within([
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ApprovalChip(status, strayed: approval['is_of_this_version'] == false),
         ),
-      ],
-      foot: ActRow([
-        RecordAct.asking(
-          strings('legal.letter.approval.read'),
-          () => approvalOfContract(open, approval),
-          quiet: true,
-        ),
+        ProseText(switch (status) {
+          'pending' => strings('legal.letter.approval.waiting', by('requested')),
+          'approved' => strings('legal.letter.approval.approved', by('decided')),
+          'rejected' => strings('legal.letter.approval.refused', by('decided')),
+          'withdrawn' => strings('legal.letter.approval.withdrawn'),
+          _ => strings('legal.contractText.approval.closed'),
+        }, style: context.type.bodyMedium),
+        ActRow([
+          RecordAct.asking(
+            strings('legal.letter.approval.read'),
+            () => approvalOfContract(open, approval),
+            quiet: true,
+          ),
+        ]),
       ]),
     );
   }
