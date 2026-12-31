@@ -7,13 +7,13 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/api_client.dart';
+import '../../../../data/workforce/office_repository.dart';
 import '../../../../data/workforce/ops_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../data/workforce/office_repository.dart';
 import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';

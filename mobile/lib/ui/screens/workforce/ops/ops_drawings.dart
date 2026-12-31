@@ -5,12 +5,16 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
+import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/dates.dart' show weekdayOf;
+import '../../../../models/json.dart' show mapOf;
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart' show isolated;
 import '../../legal/act_sheet.dart' show formatsOf;
+import '../../legal/compliance_pieces.dart' show signalColor;
 import '../parts/who.dart';
+import 'ops_parts.dart' show toneOfCount;
 import 'ops_words.dart';
 
 // ─── The way of the work ───
@@ -84,6 +88,124 @@ class WorkWay extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The open work of several offices, a line for each on one scale: a disc a piece, in the colours of the stations it stands
+/// at, so that the office with most of it and the one where it lies wrong are seen before a number is read.
+class OfficesWay extends StatelessWidget {
+  const OfficesWay(this.offices, {super.key, required this.open});
+
+  /// `offices` of `GET mine/tower` whose numbers are known.
+  final List<Json> offices;
+
+  /// Leads to the tower of one.
+  final VoidCallback? Function(Json office) open;
+
+  static int _of(Json office, String key) => countIn(mapOf(office['counts']), key) ?? 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final stations = [
+      for (final one in _stations)
+        if (one.$1 != 'work.done_today') one,
+    ];
+    final top = [
+      for (final office in offices) stations.fold(0, (sum, one) => sum + _of(office, one.$1)),
+    ].fold(0, (a, b) => a > b ? a : b);
+    final each = _each.firstWhere((n) => top / n <= 60, orElse: () => _each.last);
+    final standing = [
+      for (final one in stations)
+        if (offices.any((office) => _of(office, one.$1) > 0)) one,
+    ];
+    final small = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final office in offices)
+          MergeSemantics(
+            child: InkWell(
+              onTap: open(office),
+              borderRadius: BorderRadius.circular(Corner.small),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.two),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: Space.three,
+                  children: [
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth: MediaQuery.textScalerOf(context).scale(34),
+                      ),
+                      child: Text(
+                        '${_of(office, 'work.open')}',
+                        style: FigureSize.high.style(context),
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: Space.one,
+                        children: [
+                          Text(
+                            isolated(inLanguage(strings, office['name'], office['name_ar']) ?? ''),
+                            style: context.type.titleSmall,
+                          ),
+                          Wrap(
+                            spacing: 3,
+                            runSpacing: 3,
+                            children: [
+                              for (final (key, hue, _) in stations)
+                                if (_of(office, key) case final count when count > 0)
+                                  for (var n = 0; n < (count / each).round().clamp(1, 60); n++)
+                                    _Disc(hue(context.hues).hue),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        if (standing.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.two),
+            child: Wrap(
+              spacing: Space.three,
+              runSpacing: Space.one,
+              children: [
+                for (final (key, hue, _) in standing)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 5,
+                    children: [
+                      _Disc(hue(context.hues).hue),
+                      Flexible(child: Text(opsSay(strings, 'tower.station.$key'), style: small)),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        if (each > 1) Text(opsPhone(strings, 'disc', {'n': '$each'}), style: small),
+      ],
+    );
+  }
+}
+
+class _Disc extends StatelessWidget {
+  const _Disc(this.color);
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 8,
+    height: 8,
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+  );
 }
 
 class _Station extends StatelessWidget {
@@ -194,11 +316,14 @@ class _Station extends StatelessWidget {
 
 /// Numbers of one matter beside each other, each over what it counts and each the way to its list.
 class CountGrid extends StatelessWidget {
-  const CountGrid(this.keys, this.counts, {super.key, required this.tap});
+  const CountGrid(this.keys, this.counts, {super.key, required this.tap, this.isToned = false});
 
   final List<String> keys;
   final Json counts;
   final Tap tap;
+
+  /// What is wrong or late stands in its colour, on a ground that has not said so itself.
+  final bool isToned;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -226,7 +351,16 @@ class CountGrid extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('$count', style: FigureSize.high.style(context)),
+                          Text(
+                            '$count',
+                            style: FigureSize.high
+                                .style(context)
+                                .copyWith(
+                                  color: isToned && count > 0
+                                      ? signalColor(context, toneOfCount(key) ?? Signal.none)
+                                      : null,
+                                ),
+                          ),
                           Text(
                             atStart(countWords(strings, key, count)),
                             style: context.type.bodyMedium,
@@ -241,6 +375,109 @@ class CountGrid extends StatelessWidget {
       );
     },
   );
+}
+
+// ─── Since when it lies ───
+
+/// How long each of several things has waited: the days from the first of them to now run from left to right, and on every
+/// day stands a disc for each that began to wait on it. Where the days are too many for a column each, one column holds
+/// several of them.
+class WaitsSince extends StatelessWidget {
+  const WaitsSince(
+    this.since, {
+    super.key,
+    required this.now,
+    required this.starts,
+    required this.hue,
+  });
+
+  /// In their order, the oldest first.
+  final List<DateTime> since;
+  final DateTime now;
+
+  /// The first day, in words.
+  final String starts;
+  final HueStep hue;
+
+  static const double _gap = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    final small = context.type.bodySmall?.copyWith(color: context.shades.text3);
+    int at(DateTime day) =>
+        DateTime(
+          day.year,
+          day.month,
+          day.day,
+        ).difference(DateTime(since.first.year, since.first.month, since.first.day)).inHours ~/
+        24;
+    final days = at(now.toLocal()) + 1;
+
+    return LayoutBuilder(
+      builder: (context, room) {
+        final most = (room.maxWidth / (12 + _gap)).floor().clamp(4, 31);
+        final perColumn = (days / most).ceil();
+        final columns = (days / perColumn).ceil();
+        final heights = List.filled(columns, 0);
+        for (final one in since) {
+          heights[(at(one.toLocal()) ~/ perColumn).clamp(0, columns - 1)]++;
+        }
+        final top = heights.reduce((a, b) => a > b ? a : b);
+        final each = _each.firstWhere((n) => top / n <= 12, orElse: () => _each.last);
+        final wide = ((room.maxWidth - (columns - 1) * _gap) / columns).clamp(4.0, 12.0);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            Row(
+              textDirection: TextDirection.ltr,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final count in heights)
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: _gap,
+                      children: [
+                        for (
+                          var n = 0;
+                          n < (count == 0 ? 0 : (count / each).round().clamp(1, 12));
+                          n++
+                        )
+                          Container(
+                            width: wide,
+                            height: wide,
+                            decoration: BoxDecoration(color: hue.hue, shape: BoxShape.circle),
+                          ),
+                        Container(
+                          height: 3,
+                          margin: const EdgeInsets.symmetric(horizontal: 1),
+                          decoration: BoxDecoration(
+                            color: count > 0 ? hue.hue : context.shades.edge,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+            Row(
+              textDirection: TextDirection.ltr,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              spacing: Space.three,
+              children: [
+                Flexible(child: Text(starts, style: small)),
+                Flexible(child: Text(Strings.of(context)('legal.when.today'), style: small)),
+              ],
+            ),
+            if (each > 1) Text(opsPhone(Strings.of(context), 'disc', {'n': '$each'}), style: small),
+          ],
+        );
+      },
+    );
+  }
 }
 
 // ─── What comes, day by day ───

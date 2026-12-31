@@ -5,18 +5,19 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
-import '../../../../models/json.dart';
 import '../../../../models/compliance_forms.dart' show figureTyped;
+import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/kit.dart' show RowSides;
+import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/choosing.dart' show wordsAsk, yesNoAsk;
-import '../parts/states.dart';
-import '../parts/moments.dart';
-import '../parts/work.dart';
-import '../quality/quality_words.dart' show saidIn;
 import '../../legal/compliance_pieces.dart' show RowTile;
 import '../parts/asking.dart' show QuietLine;
-import '../../../widgets/primitives.dart';
+import '../parts/moments.dart';
+import '../parts/states.dart';
+import '../parts/work.dart';
+import '../quality/quality_words.dart' show saidIn;
 
 String workSay(Strings strings, String key, [Map<String, Object?>? args]) =>
     strings('workforce.work.$key', args);
@@ -158,8 +159,10 @@ class WorkLine extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) =>
-      OrderRow(rowOfWork(Strings.of(context), row), tap: tap, children: children);
+  Widget build(BuildContext context) => RowSides(
+    18,
+    child: OrderRow(rowOfWork(Strings.of(context), row), tap: tap, children: children),
+  );
 }
 
 /// One result in a line: what it says first, whether it counts yet, who made it and when.
