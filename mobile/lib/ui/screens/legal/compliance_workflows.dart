@@ -27,6 +27,7 @@ class WorkflowsPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
+    called: Strings.of(context)('legal.compliance.workflow.title'),
     load: desk.repository.workflows,
     rows: 4,
     panel: true,

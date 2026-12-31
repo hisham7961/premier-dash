@@ -29,6 +29,7 @@ class ControlsPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
+    called: Strings.of(context)('legal.compliance.control.title'),
     load: desk.repository.controls,
     panel: true,
     rows: 4,
