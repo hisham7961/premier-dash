@@ -215,3 +215,9 @@ The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every l
 **How to look.** `pd_dw2` has a group now: `/workforce/costs?office=4` (nothing spent, not divided), `/workforce/memory?office=4` or `6` (nothing remembered). The seven reasons of `ClosedOffice` were seen by changing the answer of `workforce/center/offices` in the browser, `OfficeSheet` on `/workforce/work`.
 
 **Settled.** Correct, Place a legal hold and Remove the text on `/workforce/memory/11`, and Change the plan on `/workforce/projects/4`, were pressed: each sends what it sent before. The one fault of contrast in 52965276238 ("Lessons" in the row of pages) is the mark on its way under a name; at rest it stands under Memory (measured on both records, before and after a window). `still.mjs workforce` names only `performance.advice`, which stands in 52970685004.
+
+## 31 December, the judge of all of them once more
+
+**Stands now.** `quality.item`: a verdict that was given stands before the result where the pieces stack (`besideFirst`). `LifeOfIt`: a band with no last day ends open. `ReviewRow`, `ReviewSaid`: a review no longer needed "was with" somebody. `ResultLead`: what is not known is as high as its words. `DotCount` (shared): with one dot left for a second row all of them are a size smaller.
+
+**Left.** Not opened by this judge: `ComingLine`, `OpenThreads`, `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, and `ask_for_yes`, `change`, `older` of a project (no judge). `results.item` in 52960481191 has 25 lines without a reason: Profitability (Operating expenses, Net profit) with As of 2027-03-17, and 13 figures; to be looked for on the page before a reason is written. `costs` has two of the frame (Saved views, Office), `assistant` one that belongs to another page (52967411641). Of the reasons in `known/` only their breadth was looked at.

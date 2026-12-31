@@ -57,7 +57,8 @@ says in `may`; the phone works out no right, no state and no sum.
 - `memory/memory_words.dart` tells whose an item is and what stands in its place where its words are not told.
 - `people/hand_over.dart` names who could take over. Somebody's work, what they answer for and what they were to
   review go to whoever fits each, and what stayed is said with its reason.
-- Work is given from anywhere with `giveWork` (`work/give_work.dart`); `WorkOfSomebody` and `ResultsOfSomebody`
+- Work is given from anywhere with `giveWork` (`work/give_work.dart`): one page, whose foot says over its button what
+  follows (`SaysItsActs(says:, isMain: true)`, for every page that is there to be sent); `WorkOfSomebody` and `ResultsOfSomebody`
   (`work/work_of_somebody.dart`) are the work and the results of one employee or colleague on their page.
 - `orderActs` (`work/order_acts.dart`) and `projectActs` (`plan/project_acts.dart`) offer what `may` lists. They read
   `seen` when they send, so that after a refusal the second press goes with what the page has read again.

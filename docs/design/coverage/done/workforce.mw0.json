@@ -46,6 +46,45 @@
       }
     }
   },
+  "phone:GiveWorkScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What do I want done, who does it, and by when?",
+      "leads": "The sentence the work is given in, written large on the black piece, with the kind of work at its foot",
+      "why": "Three or four pages of one question each became one page: the sentence, the faces of who can do it, the next seven days and the priority stand in one window, what a kind of work needs opens under them, the look back before sending became one line over the lime button, and on a tablet the sentence stands beside the rest"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:give.whoLegend": {
+        "words": "Everybody by name in two groups, found by name or title; whoever cannot have work now stands last with the reason, and leaving it open is the first row",
+        "looked": "mw0 opened it by Everybody, by name, in both languages and grounds"
+      },
+      "phonesheet:DuePick._other": {
+        "words": "Any day past the seven on the page, in the calendar of the phone and on the ground of the page",
+        "looked": "mw0 opened it by the calendar sign beside the days, Arabic, light"
+      },
+      "phonepart:Segments": {
+        "words": "The four priorities lie side by side, so that the usual one is seen to be chosen and another is one press",
+        "looked": "mw0 chose High and read it over the button"
+      },
+      "phonepart:SentenceField": {
+        "words": "The words are written straight on the black piece without a box, and what is missing is said under them",
+        "looked": "mw0 wrote in it in both languages and sent it empty"
+      },
+      "phonepart:WhomPiece": {
+        "words": "Faces of whoever can have work now, one press each; once chosen the one it is, or that nobody has it",
+        "looked": "mw0 looked at it open, chosen, left for later, and with somebody who is not at work"
+      },
+      "phonepart:DuePick": {
+        "words": "Seven days from today by the clock of the office, left to right, with the chosen day in words above them",
+        "looked": "mw0 chose a Sunday and took it away again by the cross"
+      }
+    }
+  },
   "phone:MineScreen": {
     "rethought": {
       "by": "mw0",
