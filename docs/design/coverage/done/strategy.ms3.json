@@ -1,0 +1,113 @@
+{
+  "phone:FindingScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "question": "What is wrong on our site, how grave is it and how long has it been so?",
+      "leads": "The finding itself, large, under its gravity, over the months it has been seen in the hue of that gravity",
+      "why": "First and last seen were two rows and are a drawing now; what the page itself says grips into it instead of lying behind a link, and from its foot one press goes to the advice for that site"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:MentionScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "question": "What is odd about this page that names us, and does it want something of me?",
+      "leads": "What is odd about it, large on black, with the price it asks for our article and the months it has stood there",
+      "why": "Four cards became one pair: the oddity, the price and the months lead, what was noticed and its answers grip into it on lime while it is open; what it rests on is read on the page instead of behind a press, and only what is not drawn is left as facts"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:OneAdviceScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "question": "What is to be done here, how far has it come, and what do I do next?",
+      "leads": "What to do, over the three stages it goes through, with the one it stands in bright",
+      "why": "The steps left their card under the head and are the lime piece with large numbers, done or dropped right under them; the supposed effect and how to see it are one piece, and the work, the draft and the findings follow in the order they are needed"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:strategy/presence/AdviceScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "question": "Which advice about our presence do we take up first?",
+      "leads": "All advice on one field, by what it weighs and what it takes, a ring where nobody has taken it up",
+      "why": "A list of five lines each became a field one can touch; the first nobody has taken up stands on lime with its supposed effect, what is under way is a panel, and the priority is the head over the others instead of a line in each"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:AdviceField": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "why": "New: priorities down, effort across, so that what is worth most and takes least stands in the first corner; each ball opens its advice under a thumb"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:AdviceMark": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "why": "New: one piece of advice as a ball in the hue of what it is about, a ring while nobody has taken it up; the same in the field and before its row"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:AdviceWay": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "why": "New: proposed, taken up, done as three pieces; what is still to come is hatched, and the stage it stands in has the word of the server"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:RestsOn": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "why": "New: the evidence of a finding or of a page that names us, asked for beside the record and with its own way to ask again"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SeenMonths": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "why": "New: the months between first and last seen as pieces as long as their days, brighter toward the last, hatched once it is gone"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    }
+  }
+}

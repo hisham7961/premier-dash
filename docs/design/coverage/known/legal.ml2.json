@@ -1310,6 +1310,36 @@
       "page": "^WhyScreen$",
       "what": "السجلات التي قُرئت تسجيل ناقص",
       "why": "The records that were read is the heading of their piece and no part of the first row any more; the row names the record and what it says, and opens the same duty."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "^الكويت: تبيع فيها$",
+      "why": "Each place has a row of its own under The places it answers to; that it sells there, since when, and whether that is confirmed stand under the name of the place."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "^[12] \"قواعد لكل منشأة\"",
+      "why": "How many rules a place has for every establishment stands in the line under its name, beside how the company is there."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "^\"الأنشطة\" is ",
+      "why": "In the sheet of the pages of the centre the same page has what it is for under its name."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "غير مؤكَّد\" is \"",
+      "why": "These three activities stand together under Activities that wait to be confirmed, so that none of their rows says it again."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "^\"(Zenith Multivitamin|Vitalis Omega|NordMed Nitrile|Orion BP|Crescent Hand)[^\"]* (ZNT|VTL|NRD|ORN|CRS)-\\d+ ",
+      "why": "The first product to look at leads its piece by its name, with its code, its place in the sales and its markets under it; the others say all of that in their row, markets in one state together. Each opens the same product."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "^POST /analytics/query, by a press$",
+      "why": "The start of the app, which lies behind this page, read its figures again when the days were applied. This page asks nothing there, and the start asks for itself when it is come back to."
     }
   ],
   "renamed": [

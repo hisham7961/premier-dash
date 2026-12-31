@@ -66,7 +66,11 @@ class CenterList extends StatefulWidget {
     this.act,
     this.firstStep,
     this.isLed = false,
+    this.scope = const [],
   });
+
+  /// The picks of the page itself, before what narrows its rows: which of several lists this one is.
+  final List<Widget> scope;
 
   /// What the register is of. Said to whoever hears the page, and the fall-back name of its count.
   final String title;
@@ -292,6 +296,7 @@ class _CenterListState extends State<CenterList> {
     final onTheLine = [...set, ...free.take(free.length > room + 1 ? room : free.length)];
 
     return [
+      ...widget.scope,
       if (widget.search case final says?)
         FindPick(
           term: _filters['q'] ?? '',

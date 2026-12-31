@@ -1995,7 +1995,13 @@
     },
     "with": {
       "filter:ComparePage@ComparePage": "The days and the way a company earns stand in the row of the sister pages, since they narrow what leads."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "While the chosen days are not over what leads is the reason why no company has a figure; with days that are over the profit stands first."
+      }
+    ]
   },
   "web:strategy.portfolioRecord": {
     "rethought": {
