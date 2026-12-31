@@ -9,7 +9,7 @@
  *
  * How many carry no word is the server's own count. The words are counted from the newest page of the whole list, and it says so where there are more.
  */
-import { computed, watch } from 'vue';
+import { computed } from 'vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import FigureText from '../../../components/ui/FigureText.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
@@ -45,14 +45,11 @@ const mayWrite = computed(() => useAuthStore().can('enterprise.improve'));
 const known = computed(() => list.resource.data.value?.themes ?? []);
 
 /* The whole list, for what leads: the rows in hand where nothing narrows them, or else asked for beside them. */
-const whole = useEnterpriseResource((ask) => ask('/creative-themes'));
-const none = useEnterpriseResource((ask) => ask('/creative-themes', { without: 1 }));
 const isWhole = computed(() => !list.isNarrowed.value && (meta.value?.current_page ?? 1) === 1);
-watch(() => list.resource.data.value, (now) => {
-    if (!now) return;
-    none.load();
-    if (!isWhole.value) whole.load();
-}, { immediate: true });
+const whole = useEnterpriseResource((ask) => ask('/creative-themes'), { ready: () => !isWhole.value });
+const none = useEnterpriseResource((ask) => ask('/creative-themes', { without: 1 }));
+/** Once a word was given, all that is shown is asked again. */
+const reload = () => Promise.all([list.resource.load(), none.load(), isWhole.value ? null : whole.load()]);
 const all = computed(() => (isWhole.value ? list.resource.data.value : whole.data.value));
 const total = computed(() => all.value?.meta?.total ?? null);
 const without = computed(() => none.data.value?.meta?.total ?? null);
@@ -81,7 +78,7 @@ const choose = (key) => set({ without: key === 'without' ? '1' : '' });
 /** A word is what the search finds: it stands in the field while the list is kept to it. */
 const pick = (one) => set({ search: one || '', without: one === '' ? '1' : '' });
 
-const dialog = useDialog(list.resource.load);
+const dialog = useDialog(reload);
 const callOf = (text) => word(text.words.length > 0 ? 'changeIt' : 'say');
 function say(text) {
     const { creatives } = text;
