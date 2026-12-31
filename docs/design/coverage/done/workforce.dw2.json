@@ -1413,20 +1413,26 @@
   "web:workforce.performance.advice": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "question": "Is there something I should change about the AI staff now, what speaks for it, and where do I decide it?",
       "leads": "The advice that cannot wait, in the largest words, with the face it is about and what speaks for it as dots, and the way to its form on lime.",
       "why": "Three lists in three boxes became one order of weight: who should rest leads, work that lies on one desk comes next, and every sentence that counts something draws it. What was carried out stands beside on teal with what came of it first; where a history leads to one of them, that one takes the lead."
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
       "words": "Before, three boxes of which two were empty. Now Move work to another is the largest line, with both faces and 14 dots against 1, lime for choosing the work, and what was carried out on teal; with nothing to change it is one quiet window that says so"
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "With nothing advised the answer is a word, Nothing speaks for a change now; the days it was counted over are said in the sentence under it."
+      }
+    ]
   },
   "web:workforce.preferences": {
     "rethought": {

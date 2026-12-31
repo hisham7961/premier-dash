@@ -13,7 +13,6 @@ import '../../../models/duties.dart' show saidOf;
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
-import '../../../models/sources.dart';
 import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -22,6 +21,7 @@ import 'area_pieces.dart';
 import 'change_screen.dart';
 import 'compliance_checks.dart';
 import 'compliance_dates.dart' show DuesDrawn, farOff;
+import 'compliance_knowledge.dart';
 import 'compliance_lists.dart';
 import 'compliance_pieces.dart';
 import 'compliance_register.dart';
@@ -32,7 +32,6 @@ import 'legal_modules.dart';
 import 'listed_mark.dart';
 import 'paper_pieces.dart' show Desk, Panel;
 import 'source_pieces.dart';
-import 'source_screen.dart';
 
 /// The part of the page the server calls [name], or null for one this app does not know yet.
 Widget? compliancePanel(
@@ -53,7 +52,7 @@ Widget? compliancePanel(
   'cases' => _Cases(desk, area),
   'changes' => _Changes(desk, area),
   'workflows' => WorkflowsPanel(desk),
-  'knowledge' => _Knowledge(desk),
+  'knowledge' => KnowledgePanel(desk),
   'reports' => ReportsPanel(desk),
   'cost' => CostPanel(desk),
   'evidence' => ReportsPanel(desk, only: 'evidence'),
@@ -365,10 +364,10 @@ class _Held extends StatelessWidget {
   }
 }
 
-/// What each market asks of whoever sells in it, one kind of source at a time.
+/// What each market asks of whoever sells in it: a dot for each thing that is asked, by the state it is in.
 ///
-/// A market nobody has approved a rule for is a line that says so. Left out, it would read as a
-/// place where nothing is owed.
+/// Markets whose law nobody knows here stand under the reason they share, hatched and by name. Left out, they would read as
+/// places where nothing is owed.
 class _Markets extends StatelessWidget {
   const _Markets(this.area, this.statuses);
 
@@ -378,35 +377,68 @@ class _Markets extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final lit = <Json>[];
+    final dark = <String, List<String>>{};
+    for (final market in rowsOf(area['coverage'])) {
+      final why = _unknown(strings, formats, market);
+      if (why == null || rowsOf(market['by_source']).isNotEmpty) {
+        lit.add(market);
+      } else {
+        (dark[why] ??= []).add(said(strings, market['jurisdiction'], 'name'));
+      }
+    }
 
-    return RowsCard(
+    return RowPanel(
       title: strings('legal.compliance.markets.title'),
-      note: strings('legal.compliance.markets.about'),
-      rows: [
-        for (final market in rowsOf(area['coverage']))
-          RowTile(
-            title: said(strings, market['jurisdiction'], 'name'),
-            lines: [
-              for (final source in rowsOf(market['by_source']))
-                '${said(strings, source)}: ${standingWords(strings, formatsOf(context), SourceGroup.counted(source, statuses), statuses)}',
-              if (market['state'] != 'covered' ||
-                  rowsOf(market['by_source'])
-                      .every((source) => source['source_class'] != 'statute'))
-                _unknown(strings, formatsOf(context), market),
-            ],
+      about: strings('legal.compliance.markets.about'),
+      children: [
+        for (final market in lit) _asks(context, strings, formats, market),
+        for (final MapEntry(key: why, value: names) in dark.entries)
+          EntryRow(
+            name: names.map(isolated).join(strings.isArabic ? '، ' : ', '),
+            about: why,
+            beneath: const SizedBox(
+              height: 10,
+              child: Hatched(radius: BorderRadius.all(Radius.circular(Corner.mark))),
+            ),
           ),
       ],
     );
   }
 
-  /// What is not known of a market's law, whatever a contract there asks for.
-  static String _unknown(Strings strings, Formats formats, Json market) => [
-    strings(
-      'legal.compliance.markets.${market['state'] == 'covered' ? 'notListed' : market['state']}',
+  /// Each kind of source by itself, for what the law asks is never added to what a contract asks.
+  Widget _asks(BuildContext context, Strings strings, Formats formats, Json market) => EntryRow(
+    name: said(strings, market['jurisdiction'], 'name'),
+    beneath: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        for (final source in rowsOf(market['by_source']))
+          if (SourceGroup.counted(source, statuses) case final group) ...[
+            SmallWords([
+              '${said(strings, source)}: ${standingWords(strings, formats, group, statuses)}',
+            ]),
+            askedAsDots(group.byStatus, says: ''),
+          ],
+        if (_unknown(strings, formats, market) case final why?) SmallWords([why]),
+      ],
     ),
-    if (countOf(market['drafts']) case final drafts when drafts > 0)
-      strings('legal.compliance.markets.drafts', {'n': formats.count(drafts)}),
-  ].join(' ');
+  );
+
+  /// What is not known of a market's law, whatever a contract there asks for.
+  static String? _unknown(Strings strings, Formats formats, Json market) {
+    final isCovered = market['state'] == 'covered';
+    if (isCovered && rowsOf(market['by_source']).any((one) => one['source_class'] == 'statute')) {
+      return null;
+    }
+
+    return [
+      strings('legal.compliance.markets.${isCovered ? 'notListed' : market['state']}'),
+      if (countOf(market['drafts']) case final drafts when drafts > 0)
+        strings('legal.compliance.markets.drafts', {'n': formats.count(drafts)}),
+    ].join(' ');
+  }
 }
 
 /// Which invoices of the period carry what an approved rule asks an invoice to carry.
@@ -830,196 +862,4 @@ class LawChanged extends StatelessWidget {
     load: () => _changesFor(desk.center, area),
     rows: (context, answer) => _changeRows(context, desk, desk.center, answer),
   );
-}
-
-/// What the approved law, the approved rules and the entity's own papers say about a word.
-///
-/// Every passage carries where it came from. What was not searched is listed with the answer,
-/// because "nothing found" is only as good as what was looked through.
-class _Knowledge extends StatefulWidget {
-  const _Knowledge(this.desk);
-
-  final ComplianceDesk desk;
-
-  @override
-  State<_Knowledge> createState() => _KnowledgeState();
-}
-
-class _KnowledgeState extends State<_Knowledge> {
-  String _words = '';
-
-  /// The words the answer on screen is about, which are not always the ones being typed.
-  String _looked = '';
-
-  /// One letter is in every passage there is.
-  bool get _enough => _words.trim().length > 1;
-
-  void _look() => setState(() => _looked = _words.trim());
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        TextField(
-          textInputAction: TextInputAction.search,
-          textDirection: _words.trim().isEmpty ? null : directionOf(_words),
-          decoration: InputDecoration(labelText: strings('legal.compliance.knowledge.ask')),
-          onChanged: (written) => setState(() => _words = written),
-          onSubmitted: (_) => _enough ? _look() : null,
-        ),
-        FilledButton(
-          onPressed: _enough ? _look : null,
-          child: Text(strings('legal.compliance.knowledge.look')),
-        ),
-        if (_looked.isEmpty)
-          StateBlock(
-            state: LoadState.empty,
-            title: strings('legal.compliance.knowledge.startTitle'),
-            body: strings('legal.compliance.knowledge.start'),
-          )
-        else
-          AsyncSection<Json>(
-            key: ValueKey(_looked),
-            load: () => widget.desk.repository.knowledge(_looked),
-            builder: (context, answer) => _found(context, mapOf(answer['data'])),
-          ),
-      ],
-    );
-  }
-
-  Widget _found(BuildContext context, Json found) {
-    final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
-    final colors = PremierColors.of(context);
-    final law = rowsOf(found['law']);
-    final rules = rowsOf(found['rules']);
-    final documents = rowsOf(found['documents']);
-    final unread = rowsOf(found['not_searched']);
-
-    String version(Json one) => one['version'] == null
-        ? ''
-        : strings('legal.compliance.knowledge.version', {'version': one['version']});
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (law.isEmpty && rules.isEmpty && documents.isEmpty)
-          StateBlock(
-            state: LoadState.empty,
-            title: strings('legal.compliance.knowledge.nothing', {'words': isolated(_looked)}),
-            body: strings('legal.compliance.knowledge.nothingBody'),
-          ),
-        if (law.isNotEmpty)
-          RowsCard(
-            title: strings('legal.compliance.knowledge.law'),
-            rows: [
-              for (final one in law)
-                RowTile(
-                  title: isolated(said(strings, one, 'source')),
-                  onTap: () => widget.desk.open(
-                    context,
-                    SourceScreen(desk: widget.desk.center, id: idOf(one['source_id'])),
-                  ),
-                  chips: [
-                    if (one['in_force'] != true)
-                      StateChip(strings('legal.compliance.knowledge.notInForce'), Signal.warning),
-                  ],
-                  children: [
-                    Text(
-                      '${one['passage']}',
-                      textDirection: directionOf('${one['passage']}'),
-                      style: text.bodyMedium?.copyWith(color: colors.text),
-                    ),
-                    if (one['is_a_translation'] == true)
-                      ProseText(
-                        strings('legal.compliance.knowledge.translation'),
-                        style: text.bodySmall?.copyWith(color: colors.warning),
-                      ),
-                    ProseText(
-                      together(strings, [
-                        said(strings, one, 'authority'),
-                        said(strings, one['jurisdiction'], 'name'),
-                        one['document'],
-                        one['section'],
-                        version(one),
-                      ]),
-                      style: text.bodySmall,
-                    ),
-                    ProseText(
-                      together(strings, [
-                        daysCovered(strings, one['effective_from'], one['effective_to']),
-                        if (one['published_on'] case final String day)
-                          strings('legal.compliance.knowledge.published', {
-                            'date': formatsOf(context).date(day),
-                          }),
-                      ]),
-                      style: text.bodySmall,
-                    ),
-                    ProseText(
-                      howChecked(strings, one),
-                      style: text.bodySmall?.copyWith(
-                        color: one['is_verified'] == true ? null : colors.warning,
-                      ),
-                    ),
-                    for (final part in besideTheWords(strings, one))
-                      ProseText('${part.title}: ${isolated(part.words)}', style: text.bodySmall),
-                    if (one['url'] case final String url)
-                      SelectableText(
-                        url,
-                        textDirection: TextDirection.ltr,
-                        style: text.bodySmall?.copyWith(color: colors.brand),
-                      ),
-                  ],
-                ),
-            ],
-          ),
-        if (rules.isNotEmpty)
-          RowsCard(
-            title: strings('legal.compliance.knowledge.rules'),
-            rows: [
-              for (final one in rules)
-                RowTile(
-                  title: isolated(said(strings, one, 'title')),
-                  lines: [
-                    together(strings, [
-                      said(strings, one['jurisdiction'], 'name'),
-                      version(one),
-                      if (one['effective_from'] case final String from)
-                        strings('legal.compliance.knowledge.from', {
-                          'date': formatsOf(context).date(from),
-                        }),
-                    ]),
-                  ],
-                ),
-            ],
-          ),
-        if (documents.isNotEmpty)
-          RowsCard(
-            title: strings('legal.compliance.knowledge.documents'),
-            rows: [
-              for (final one in documents)
-                RowTile(
-                  title: one['withheld'] == true
-                      ? strings('legal.compliance.evidence.titleWithheld')
-                      : isolated(said(strings, one, 'title')),
-                  quiet: one['withheld'] == true,
-                ),
-            ],
-          ),
-        if (unread.isNotEmpty)
-          RowsCard(
-            title: strings('legal.compliance.knowledge.notSearched'),
-            head: [
-              for (final one in unread)
-                ProseText('${one[strings.isArabic ? 'ar' : 'en']}', style: text.bodySmall),
-            ],
-          ),
-      ],
-    );
-  }
 }

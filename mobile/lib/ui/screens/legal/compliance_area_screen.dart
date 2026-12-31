@@ -22,11 +22,12 @@ import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'compliance_dates.dart';
+import 'compliance_every.dart';
 import 'compliance_lists.dart';
 import 'compliance_panels.dart';
 import 'compliance_pieces.dart';
 import 'compliance_register.dart';
-import 'each_company.dart';
+import 'each_company.dart' show namesNone;
 import 'law_pieces.dart' show IfAny;
 import 'legal_modules.dart';
 import 'scenario_words.dart' show liesIn;
@@ -71,11 +72,11 @@ class _ComplianceAreaScreenState extends State<ComplianceAreaScreen> {
   }
 
   /// The same of every company: what the area is, and how much each has on its registers.
-  Future<Json> _held(ComplianceDesk desk, Map<String, String> view) async {
-    final answer = await desk.repository.held(widget.area, view);
-    _head(mapOf(mapOf(answer['meta'])['module']), dated: false);
+  Future<AreaOfEvery> _held(ComplianceDesk desk, Map<String, String> view) async {
+    final found = await AreaOfEvery.read(desk, widget.area, view);
+    _head(found.area, dated: false);
 
-    return answer;
+    return found;
   }
 
   void _head(Json area, {required bool dated}) {
@@ -108,9 +109,10 @@ class _ComplianceAreaScreenState extends State<ComplianceAreaScreen> {
         );
 
         return [
-          AsyncSection<Json>(
+          AsyncSection<AreaOfEvery>(
             load: () => _held(desk, subject.view),
             rows: 5,
+            panel: true,
             builder: (context, answer) => RegistersOfEvery(desk, answer, view: subject.view),
           ),
         ];

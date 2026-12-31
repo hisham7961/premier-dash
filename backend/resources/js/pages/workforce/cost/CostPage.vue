@@ -53,7 +53,7 @@ const lead = computed(() => {
 
     return Number(spent.total) === 0 ? { label, statement: say('lead.nothing') } : { label, metric: inDollars(spent.total, digitsOfSpent(spent)) };
 });
-const isBare = computed(() => now.value !== null && isThisMonth.value && !now.value.pays_for_something && !now.value.division && Number(now.value.spent.total) === 0 && now.value.used.calls === 0 && now.value.waits_for_a_budget.length + now.value.limits.length === 0);
+const isBare = computed(() => now.value !== null && isThisMonth.value && !now.value.pays_for_something && Number(now.value.spent.total) === 0 && now.value.used.calls === 0 && now.value.waits_for_a_budget.length + now.value.limits.length === 0);
 const asides = computed(() => {
     const { beside, not_billed: open, billed_late: late } = now.value.spent;
 
@@ -101,11 +101,14 @@ const takeFile = () => {
     <CostTabs />
     <ResourceState :resource="costs" :rows="6">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" :rows="[200, 260]" @retry="again" /></template>
-      <!-- Nobody may be paid, nothing was spent and nothing waits: the first budget is the first step. The months before stay one press away. -->
+      <!-- Nobody may be paid, nothing was spent and nothing waits: the first budget is the first step. The months before stay one press away, and so does how a group divides what will be spent. -->
       <div v-if="now && isBare" class="parts parts--first"><StateBlock state="empty" leads :title="say('off.title')" :body="`${say('off.body')} ${say('lead.nothing')}.`" :retryable="false">
         <OpenableLink to="/workforce/costs/budgets">{{ say(now.may.includes('ask') ? 'off.set' : 'off.see') }}</OpenableLink>
         <MonthPicker :period="now.period" @choose="(chosen) => set({ month: chosen })" />
-      </StateBlock><TileGrid><Tile :wide="12" :title="say('outlook.title')"><OutlookPart named :outlook="now.outlook" /></Tile></TileGrid></div>
+      </StateBlock><TileGrid><Tile :wide="12" :title="say('outlook.title')"><OutlookPart named :outlook="now.outlook" /></Tile></TileGrid>
+        <SavingsPart v-if="now.savings.orders_done > 0" :savings="now.savings" />
+        <DivisionPart v-if="now.division" :division="now.division" :may-divide="now.may.includes('divide')" @changed="costs.load()" />
+      </div>
       <div v-else-if="now" class="parts">
         <AlertBanner v-if="!now.pays_for_something" tone="info" :title="say('off.title')" :body="say('off.body')">
           <template #actions><OpenableLink to="/workforce/costs/budgets" class="way">{{ say(now.may.includes('ask') ? 'off.set' : 'off.see') }}</OpenableLink></template>
