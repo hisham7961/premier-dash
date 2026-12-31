@@ -167,3 +167,8 @@ Pictures of several states in one go: a loop over `phone.sh ml0 draw … NAME=a1
 - `ConditionTree` (`law_pieces.dart`) has a bead for each condition and serves the rule of a risk too; `ConditionLines` is gone. A tree of three levels is an answer by hand: `python3 tmp/shots/ml0/mkrisk.py`, then `SHOT_GIVE="/entities/1/risks/7=…/risk7.json"`. Test: `legal_paged_rows_test.dart`.
 - Several pages after their presses, the release before beside this one: `bash /tmp/premier-v4/tmp/shots/ml0/six.sh OUT.jpg WINDOW HEIGHT 'PAGE;TAPS' …`.
 - Not seen: the word that something was saved on PlainPage, its list without a connection; `UnderWay` while it runs, `AnswerInSight` (an adviser's page), the sheet that adds a line.
+
+**Judged again** (31 December, night): the pages that went back were opened again (phone, tablet, large letters), and the sheets and parts with words of their own.
+- Changed by the judge: `ApprovalSheet(called:)`: the list hands over what it calls the record, and where the request only says what kind of thing it is about ("Quarter") that name stands large and the kind under it (test in `legal_approvals_test.dart`); the foot of `ActSheet` keeps 8 points clear of the questions that scroll under it.
+- Not judged, for nobody has seen a picture of it: `CalmLine` (two countries nobody researched, or finished work beside open work), `chooseSeveral`, `ReadySheet`, `LoadedSheet` while it waits, `FootNote`. The old parts without words (`mine.mjs ml0`) are nobody's of this piece.
+- `both.sh ml0 legal` was asked for the twelve pages that went back or were kept; what it says stands in `tmp/here/ml0`.

@@ -129,7 +129,7 @@ class Segments<T> extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     for (final (at, (value, _)) in choices.indexed)
-                      _InSight(
+                      InSight(
                         isChosen: value == chosen,
                         child: one(at, fills: false, most: math.max(48, room.maxWidth)),
                       ),
@@ -144,18 +144,18 @@ class Segments<T> extends StatelessWidget {
   }
 }
 
-/// Draws the line sideways until the chosen one is in sight.
-class _InSight extends StatefulWidget {
-  const _InSight({required this.isChosen, required this.child});
+/// Draws a line of choices sideways until the chosen one is in sight.
+class InSight extends StatefulWidget {
+  const InSight({super.key, required this.isChosen, required this.child});
 
   final bool isChosen;
   final Widget child;
 
   @override
-  State<_InSight> createState() => _InSightState();
+  State<InSight> createState() => _InSightState();
 }
 
-class _InSightState extends State<_InSight> {
+class _InSightState extends State<InSight> {
   @override
   void initState() {
     super.initState();
@@ -163,7 +163,7 @@ class _InSightState extends State<_InSight> {
   }
 
   @override
-  void didUpdateWidget(_InSight old) {
+  void didUpdateWidget(InSight old) {
     super.didUpdateWidget(old);
     if (widget.isChosen && !old.isChosen) _show(Time.base);
   }

@@ -37,6 +37,7 @@ class BudgetScreen extends StatelessWidget {
     page: 'strategy.budget',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final repository = BudgetRepository(subject.desk);
 

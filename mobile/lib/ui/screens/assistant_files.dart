@@ -58,7 +58,7 @@ class AttachmentBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: 40,
+            height: 48,
             child: Row(
               children: [
                 Expanded(
@@ -164,11 +164,15 @@ class AttachmentSheet extends StatelessWidget {
     required this.onToggle,
     required this.onRemove,
     required this.onShare,
+    this.isFull = false,
   });
 
   final List<Attachment> files;
   final Set<int> carried;
   final AttachmentLimits limits;
+
+  /// One question carries no more than it does now: another file is taken only where one of these is put back.
+  final bool isFull;
 
   final void Function(Attachment file) onToggle;
   final Future<void> Function(Attachment file) onRemove;
@@ -190,10 +194,16 @@ class AttachmentSheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.three,
       children: [
+        if (isFull && files.any((file) => file.readable && !carried.contains(file.id)))
+          Text(
+            Strings.of(context)('assistant.tooManyCarried', {'n': '${limits.perQuestion}'}),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
         for (final file in ordered)
           _FileRow(
             file: file,
             carried: carried.contains(file.id),
+            isShut: isFull && !carried.contains(file.id),
             onToggle: () => onToggle(file),
             onRemove: () => onRemove(file),
             onShare: () => onShare(file),
@@ -207,6 +217,7 @@ class _FileRow extends StatelessWidget {
   const _FileRow({
     required this.file,
     required this.carried,
+    required this.isShut,
     required this.onToggle,
     required this.onRemove,
     required this.onShare,
@@ -214,6 +225,9 @@ class _FileRow extends StatelessWidget {
 
   final Attachment file;
   final bool carried;
+
+  /// It could be read and cannot be taken along: the question carries as many as it may.
+  final bool isShut;
   final VoidCallback onToggle;
   final Future<void> Function() onRemove;
   final Future<void> Function() onShare;
@@ -238,7 +252,7 @@ class _FileRow extends StatelessWidget {
             Expanded(
               child: CheckboxListTile(
                 value: carried,
-                onChanged: file.readable ? (_) => onToggle() : null,
+                onChanged: file.readable && !isShut ? (_) => onToggle() : null,
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: EdgeInsets.zero,
                 dense: true,

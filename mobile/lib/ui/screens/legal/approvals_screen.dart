@@ -56,7 +56,8 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     }
   }
 
-  Widget _sheetOf(int id) => ApprovalSheet(auth: widget.auth, filters: widget.filters, id: id);
+  Widget _sheetOf(int id, {String? called}) =>
+      ApprovalSheet(auth: widget.auth, filters: widget.filters, id: id, called: called);
 
   /// What an office of the workforce asked for is answered on its page there, for whoever may open it. The
   /// office of a group is of no single company, and is named itself. A request that says neither is opened here.
@@ -172,7 +173,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
       status: _status,
       note: meta['note'] as String?,
       isCut: meta['more'] == true,
-      sheet: (row) => _sheetOf(idOf(row['id'])),
+      sheet: (row) => _sheetOf(idOf(row['id']), called: saidOf(Strings.of(context), row['about'])),
       inOffice: _inOffice,
       after: (answer) => _after(answer, again),
     );

@@ -270,24 +270,25 @@
   },
   "web:workforce.rooms.versions": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-29",
-      "question": "How did the office stand before, and do we want it back?",
-      "leads": "The version in force across the whole width, every earlier one by its number with what made it",
-      "why": "The versions stay as they are; two of them lie side by side once they are compared"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "How is the office arranged now, what brought it here, and can I go back?",
+      "leads": "The floor that the arrangement in force changed, drawn from above with the changed room outlined, and beside it on blue its number, who made it and what it changed in the one before",
+      "why": "The form for two versions stood first and said nothing until filled. Now the house in force leads, drawn. A comparison opens over the list, with the way back at the plan of the earlier one, and what is in force becomes one line. The versions stand under what brought them about, said once, and a dot for each desk shows how the office grew."
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-29"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:VersionsPage.floor": "The floor whose two pictures are compared"
     },
-    "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "Version in force across the full width on blue, the others two to a row by large number with what made them. Two chosen lay both plans side by side under one choice of floor with what changed in words; on a phone both buttons of a version share one row."
-    }
+    "exceptions": [
+      {
+        "what": "late",
+        "why": "On a phone the drawn floor leads and the number of the version stands under it"
+      }
+    ]
   },
   "web:workforce.skill": {
     "rethought": {
@@ -332,24 +333,19 @@
   },
   "web:workforce.skills": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-29",
-      "question": "What can the employees of this office do, and what is in the way?",
-      "leads": "The library on its shelves: a skill is a book, the taller the more of the office have it, an empty cover where nobody has it yet, amber where something is in the way",
-      "why": "Six tables told of 73 skills that nearly all are ready and only read. The shelves show at a glance what is held and what is not; under them a skill says only what is out of the usual, and pressing a shelf leaves that one"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What can the AI employees of this office do, what is nobody able to do yet, and what waits for me to read it?",
+      "leads": "Every skill as a column on its shelf by field, as high as the number who have it, with the empty and the hindered ones among them",
+      "why": "The orchid piece held a count and nothing under it on half of its room; a dot for each skill says now how much of all of them nobody has. The shelves stay the way into the list, which is narrowed by the field that is pressed."
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-29"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {
       "filter:SkillsPage": "Search, kind, department and what it leaves behind stand over the list; a shelf of the drawing narrows by its kind too",
       "tabs:SkillsPage.filters.stands": "All, ready, something missing, not permitted and not on, each with its count, over the shelves"
-    },
-    "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "Six shelves hold 73 skills as books, tall where many have them, empty covers for the 32 nobody has, amber for the two that miss something. Six tables of the same words are gone. The kinds, five tabs with counts and the choices of department and effect narrow it, on a handset behind one sign"
     }
   },
   "web:workforce.studio": {

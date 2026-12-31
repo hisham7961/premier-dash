@@ -4,6 +4,7 @@
  * has yet, then every skill on its shelf with whatever is in its way.
  */
 import { computed } from 'vue';
+import DotCount from '../../../components/layout/DotCount.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import FigureText from '../../../components/ui/FigureText.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
@@ -61,7 +62,7 @@ const unheld = computed(() => all.value.filter(({ held_by }) => held_by === 0).l
       <Gripping :form="mayReview ? 'step' : 'plain'" :wide="8" :rows="[186, 176]">
         <template #lead="{ grips }"><SkillShelves :skills="all" :chosen="filters.shelf" :grips="grips" @choose="(shelf) => set({ shelf })" /></template>
         <template v-if="mayReview" #beside="{ grips }"><Tile rank="signal" :title="word('list.review')" to="/workforce/skills/review" :grips="grips"><p class="big waits"><FigureText :value="waiting" kind="count" /></p><p class="sr-only">{{ tn('workforce.skills.list.toReview', waiting) }}</p></Tile></template>
-        <Tile v-if="unheld > 0" hue="orchid" :title="word('list.unheld')"><p class="big waits"><FigureText :value="unheld" kind="count" /></p></Tile>
+        <Tile v-if="unheld > 0" hue="orchid" :title="word('list.unheld')"><p class="big waits"><FigureText :value="unheld" kind="count" /></p><DotCount class="unheld" :count="unheld" :of="all.length" :lines="4" /></Tile>
       </Gripping>
       <FilterBar class="filters" :hidden="hidden">
         <SearchField id="skills-q" :model-value="filters.q" :label="word('filters.q')" @update:model-value="(q) => set({ q })" />
@@ -88,6 +89,7 @@ const unheld = computed(() => all.value.filter(({ held_by }) => held_by === 0).l
 </template>
 
 <style scoped>
+.unheld { margin-block-start: auto; padding-block-start: var(--space-3); }
 .waits { margin: 0; font-size: var(--figure-lead); line-height: var(--leading-head); }
 .filters { margin-block: var(--space-5) var(--space-3); }
 .tabs { margin-block-end: var(--space-4); max-width: 100%; overflow-x: auto; }

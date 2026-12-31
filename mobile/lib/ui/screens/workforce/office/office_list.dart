@@ -15,7 +15,6 @@ import '../../legal/compliance_pieces.dart';
 import '../../legal/searched_list.dart' show SearchField;
 import '../parts/faced_row.dart';
 import '../parts/who.dart' show Somebody;
-import 'office_people.dart' show StandsSo, alike;
 import 'office_pieces.dart';
 import 'office_words.dart';
 

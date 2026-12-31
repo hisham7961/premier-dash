@@ -43,7 +43,7 @@ a page") and `BRIEF.md`:
 | `ms0` the front rooms of the strategy, in the app | 28 | twenty-four have passed, four go back; `open/ms0.patch` |
 | `ml2` rules, sources and what would happen if, in the app | 29 | twenty have passed, nine go back; `open/ml2.patch` |
 | `ml3` borders and industries, in the app | 30 | two parts of four are built, the third lies in `open/ml3.patch` |
-| `mb0` `mc0` `ml0` `ml1` `ml4` `ms1` `ms2` `mw0` `mw2` `mn0` `mn1` | | not begun; `pieces/KEY.md`; `set/waves.py` holds how each is cut |
+| `mc0` `mc1` `ms2` `ms3` `mn0` `mn2` | | not begun on 31 December, 20:15; `pieces/KEY.md`; `set/waves.py` holds how each is cut |
 | `rl0` what is left of the law | | workspace, risks and officer are built; the second part had begun |
 | `rh0` `rs0` `rw0` `rn0` `rp0` what is left of each other centre once its pieces are closed | | not begun; `LEFT.md` holds the list of each, `pieces/_rest.md` how it is worked; `rs0` can begin, `rh0` once `dp0` is closed |
 
