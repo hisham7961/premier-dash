@@ -1037,3 +1037,65 @@ class _Marks extends Painted {
     }
   }
 }
+
+/// A sheet with its corner folded away: whole in the hue of its state, an outline while it is a draft, with a check once
+/// it was approved.
+class StudyMark extends StatelessWidget {
+  const StudyMark(this.hue, {super.key, this.isApproved = false, this.high = 28});
+
+  /// Null while it is a draft.
+  final HueStep? hue;
+  final bool isApproved;
+  final double high;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      width: high * 0.8,
+      height: high,
+      child: CustomPaint(
+        painter: _Sheet(hue?.hue, context),
+        child: isApproved
+            ? Center(
+                child: Icon(Signs.check, size: high * 0.5, color: hue?.on),
+              )
+            : null,
+      ),
+    ),
+  );
+}
+
+class _Sheet extends Painted {
+  _Sheet(this.hue, super.context);
+
+  final Color? hue;
+
+  @override
+  List<Object?> get drawn => [hue];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (wide, high) = (size.width, size.height);
+    final fold = wide * 0.34;
+    const round = Radius.circular(Corner.mark);
+    final sheet = Path()
+      ..moveTo(0, Corner.mark)
+      ..arcToPoint(const Offset(Corner.mark, 0), radius: round)
+      ..lineTo(wide - fold, 0)
+      ..lineTo(wide, fold)
+      ..lineTo(wide, high - Corner.mark)
+      ..arcToPoint(Offset(wide - Corner.mark, high), radius: round)
+      ..lineTo(Corner.mark, high)
+      ..arcToPoint(Offset(0, high - Corner.mark), radius: round)
+      ..close();
+    canvas
+      ..drawPath(sheet, Paint()..color = hue ?? shades.tile)
+      ..drawPath(
+        sheet,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = hue ?? shades.text2,
+      );
+  }
+}

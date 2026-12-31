@@ -47,6 +47,7 @@ const agreed = computed(() => { const words = inOneLine(Object.values(usual.valu
 
 <style scoped>
 .agreed { margin: var(--space-3) 0 0; padding-inline: var(--table-inset, 0); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.is-pointed :deep(li) { transition: opacity var(--time-quick); }
-.is-pointed :deep(li:not(.is-near)) { opacity: 0.45; }
+/* The others step back into the third ink, and stay to be read. */
+.is-pointed :deep(li:not(.is-near)) { --text: var(--text-3); --text-2: var(--text-3); }
+.is-pointed :deep(li:not(.is-near) .one__mark) { opacity: 0.45; }
 </style>

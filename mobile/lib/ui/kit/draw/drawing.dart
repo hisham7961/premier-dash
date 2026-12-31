@@ -91,15 +91,11 @@ class Plot {
 
   bool get isHatched => isNotYet || isPartial || isEstimate;
 
-  /// Its name, and that it has not happened, is not all there or is an estimate.
+  /// Its name, and why it is hatched: it has not happened, it is not all there, it is worked out.
   String said(Strings strings) => [
     whole,
-    if (isNotYet)
-      strings('kit.notYet')
-    else ...[
-      if (isPartial) strings('metric.partial'),
-      if (isEstimate) strings('metric.estimate'),
-    ],
+    if (isNotYet) strings('kit.notYet') else if (isPartial) strings('metric.partial'),
+    if (isEstimate) strings('metric.estimate'),
   ].join(' · ');
 
   double? get at => value == null ? null : double.parse('$value');

@@ -293,7 +293,7 @@ class _Balance extends Painted {
   }
 
   /// What lies between the balance and nought: full where there is money, in the colour of what is short under it, and
-  /// hatched where it has not happened or is an estimate.
+  /// hatched where it has not happened or was worked out.
   void _depth(Canvas canvas, double slot, double Function(double) y) {
     for (final isShort in const [false, true]) {
       for (final isSupposed in const [false, true]) {

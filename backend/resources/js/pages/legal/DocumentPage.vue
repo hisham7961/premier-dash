@@ -73,7 +73,7 @@ const ends = computed(() => !paper.value.drafted_as && (paper.value.expires_on !
     || (words.read('documents')?.expirable_categories ?? []).includes(paper.value.classification)));
 
 /** Whether anything was read off it. A paper that gave nothing is its details, across the page. */
-const says = computed(() => paper.value.values.length > 0 || paper.value.clauses.length > 0);
+const says = computed(() => paper.value.values.length > 0 || paper.value.clauses.some(({ found }) => found));
 
 /** Everything that was read off it, each named once, and of those what nobody has settled. */
 const read = computed(() => [...new Set([

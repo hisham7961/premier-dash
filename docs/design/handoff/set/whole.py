@@ -16,7 +16,8 @@ def load(f,o):
     except Exception: return o
 def keep(f,o): json.dump(o,open(f'{T}/{f}.json','w'),ensure_ascii=False,indent=1)
 CONCERNS={'frontend':r'^(backend/(resources|lang|package|vite)|design/|docs/design|mobile/lib/l10n)','mobile':r'^(mobile/|design/)'}
-def newest(): sh('git','-C',W,'fetch','-q','origin',REF); return sh('git','-C',W,'rev-parse','--short=9','claude/premier-design-system').strip()
+# The head is GitHub's, for several machines push to it; one of them runs this.
+def newest(): sh('git','-C',W,'fetch','-q','origin',f'+refs/heads/{REF}:refs/remotes/origin/{REF}'); return sh('git','-C',W,'rev-parse','--short=9',f'refs/remotes/origin/{REF}').strip()
 def begin(what):
     since=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())
     gh(f'{R}/actions/workflows/ci.yml/dispatches','-X','POST','-f',f'ref={REF}','-f',f'inputs[only]={what}')

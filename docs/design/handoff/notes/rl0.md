@@ -17,4 +17,23 @@
 - `expansion/StudyForm`: fields with `rest: true` wait folded. As soon as one field of a form says `rest: true`, only those that say it wait.
 - Contrast in `tax/MatterStates`, the currency of `scenario` at 390 and the mark of the old clothes on the front rooms were looked for and are not there any more.
 
-**Left:** `LEFT.md`; the words of the proofs; the dialogs `books.hand.*`, `books.complete.*`, `books.months.takeBack`, `dividend.payment.back` opened once and said in `looked` (`legal.entity`, `legal.decision`).
+**Part 3 (31 December): what the list still held.**
+
+- `legal.workspace` stands still at 390: what comes has the height each matter will have. `workspace`, `risks`, `officer` were seen as `reader` and `preparer`: whoever may not ask is led to the reviews, whoever may not see amounts reads the days on coral.
+- `composables/useRoomInRow`: acts that come late (what a reader may do is known after the page stands) find their place in the row at 390 too. It holds for every page of the house.
+- `legal/LegalTrail`: in a hand a kind of up to 30 letters stands beside the way back and the company has the next line (`head__subtitle--brief` of `PageHeader`). A longer line stays under both.
+- `TopBar`: a record without a head is called as its name stands alone ("The duty"), as the way back does.
+- `audit`: `WorstChecks` draws each of what it found as a dot, up to 60; `ChecksSkyline low` where it has the page to itself. `--reach` belongs to `Gripping` (how far its tongue goes): a page that used it for the height of a press got 120 px inside a pair.
+- `expansionStudy` at 390: the parts of the table are folded, for the head answers the first of them; two next steps a place. 5,200 px in place of 7,430.
+- The windows of published forms and taxonomies, of a change, of a policy, of `presence.conclude` and `pricing.draft`, `books.hand.*`, `books.complete.*`, `books.months.takeBack`, `dividend.payment.back` were opened: each names what it is about.
+- The proof 52869511329 is worked through: ten reasons in `known/legal.rl0.json`, nothing lost.
+
+**Judged (31 December):** every line of the piece that wanted a judge, and `entity` and `decision` again. Mended on the way: the questions of `workspace` are written in `--on` of their hue, and what did not come is said with the way to ask again; what most risks share is one sentence; a document in which nothing was found has its file in the wide column; the box of `entity-day` is called التاريخ; the receipt in `LetterDialog` no longer speaks of a kept document; seven classes no longer fall on parts. `document`, `entity-day`, `risks`, `workspace` and the five pages with new class names were changed after RUN 52946812614 began.
+
+**Judged once more (31 December), nine records:** filing.layout, rule.write, data-room, technology.record, technology.requirement, crossing-document, crossing-class, related-party, audit.check. Mended: `EntryLead` draws the days that are left as dots (up to 92) and has no piece for days where there are none; the days of an entry are not repeated among its facts; `RelatedPartyPage` is lime only with the right to confirm; what all rows of a check or of a room share is said once; the windows of a room name it.
+
+**Handed over by the judge:** RUN 52953341949 with the pages changed since; 52946812614 still waited in the queue then.
+
+**Handed over:** RUN 52946812614, twelve specifications, its words not yet read: workspace, officer, reviews, legalHistory, cases; approvals, calendar, inbox, inbox.everybody; otherTaxes, taxReconciliation, taxPosition, supply-kinds; filing.forms, .form, .taxonomies, .taxonomy, .layout; audit, audit.year, audit.comparison, closing.people (their center in the register is `closing`); entity; decision, entity-day, entities, entity-access, entity-file; expansion, expansionStudy, product-recall, product-report, presence, pricing-file; records and requirements of controls and technology; their modules; change, rule.write, guardrail-policy, guardrail-policy-write, sources, scenario; data-room, agreement, letter, document, documents.
+
+**Left:** `LEFT.md`; the words of the proofs handed over. What `mine.mjs` calls "a look" on approvals, calendar, cases, inbox, everybody, history, reviews and workspace are marks counted on 28 December: a proof takes them away.

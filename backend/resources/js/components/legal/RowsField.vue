@@ -10,6 +10,8 @@ const props = defineProps({
     label: { type: String, required: true },
     hint: { type: String, default: null },
     required: { type: Boolean, default: false },
+    /** None is as good as one: the only row can be taken out again. */
+    startsEmpty: { type: Boolean, default: false },
     /** The fields of one row, as `lib/formFields.js` describes them. */
     of: { type: Array, required: true },
     /** What the button that asks for one more says. */
@@ -26,7 +28,7 @@ const change = (index, row) => { rows.value = rows.value.map((held, at) => (at =
     <legend class="t-label rows__label">{{ label }}<span v-if="required" class="rows__must" aria-hidden="true"> *</span></legend>
     <p v-if="hint" class="t-body-sm rows__hint">{{ hint }}</p>
     <div v-for="(row, index) in rows" :key="index" class="rows__one">
-      <p v-if="rows.length > 1" class="rows__head">
+      <p v-if="rows.length > 1 || startsEmpty" class="rows__head">
         <span class="rows__nth" aria-hidden="true">{{ formatNumber(index + 1, { locale }) }}</span>
         <button type="button" class="rows__drop" @click="rows = rows.filter((held, at) => at !== index)">{{ t('legal.form.removeRow', { n: formatNumber(index + 1, { locale }) }) }}</button>
       </p>

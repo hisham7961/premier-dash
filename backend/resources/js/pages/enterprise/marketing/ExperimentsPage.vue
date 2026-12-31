@@ -113,7 +113,7 @@ const notes = computed(() => [
     <template v-if="mayWrite && (rows.length > 0 || list.isNarrowed.value)" #actions><UiButton :variant="waits ? 'secondary' : 'primary'" @click="write">{{ word('write.open') }}</UiButton></template>
     <ResourceState :resource="list.resource" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[320]" @retry="again" /></template>
-      <NothingYet v-if="rows.length === 0 && !list.isNarrowed.value" :text="word('nothingTried')" :means="word('subtitle')">
+      <NothingYet v-if="rows.length === 0 && !list.isNarrowed.value" :text="word('nothingTried')" :means="word('nothingTriedShows')">
         <UiButton v-if="mayWrite" variant="primary" @click="write">{{ word('write.open') }}</UiButton>
       </NothingYet>
       <template v-else>

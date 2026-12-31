@@ -62,6 +62,7 @@ tbody tr:first-child td { padding-block-start: 1.9mm; }
 .fives tbody tr:nth-child(5n of :not(.told)):not(.led) td { padding-block-end: 3mm; }
 td.num, td.tight { white-space: nowrap; font-variant-numeric: tabular-nums; }
 td.num { text-align: right; font-weight: 500; }
+td.why { text-align: right; }
 td.nil { color: var(--ink-3); font-weight: 400; }
 .first { font-weight: 600; }
 .whole { white-space: nowrap; }

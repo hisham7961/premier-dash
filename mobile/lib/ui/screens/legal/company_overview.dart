@@ -23,6 +23,7 @@ import 'company_owners.dart';
 import 'company_part_screen.dart';
 import 'company_pieces.dart';
 import 'company_words.dart';
+import 'law_pieces.dart' show IfAny;
 import 'governance_screen.dart';
 import 'legal_links.dart';
 
@@ -264,13 +265,14 @@ class CompanyOverview extends StatelessWidget {
           figures: [
             for (final figure in rowsOf(position['figures']))
               (
-                name: nameOf(strings, figure) ?? '',
+                // Two of them can be the same sum over other days, so the days belong to the name.
+                name: together(strings, [
+                  nameOf(strings, figure),
+                  strings('legal.twin.window.${figure['window']}'),
+                ]),
                 metric: Metric.from(figure['metric']),
                 isMoney: figure['currency'] != null,
-                about: together(strings, [
-                  strings('legal.twin.window.${figure['window']}'),
-                  span(figure),
-                ]),
+                about: span(figure),
                 onTap: null,
               ),
             if (tax != null)
@@ -572,12 +574,38 @@ class _Books extends StatelessWidget {
       strings,
       basis: true,
     );
-    Widget figure(_BookFigure one, FigureSize size) => MetricText(
-      one.metric,
-      kind: one.isMoney ? MetricKind.money : MetricKind.count,
-      style: size.style(context),
+    // In the context of the piece, or a figure on a block of colour keeps the ink of the page.
+    Widget row(BuildContext context, _BookFigure one) => EntryRow(
+      name: one.name,
+      about: one.about,
+      figure: MetricText(
+        one.metric,
+        kind: one.isMoney ? MetricKind.money : MetricKind.count,
+        style: FigureSize.row.style(context),
+      ),
+      goesOn: one.onTap != null,
+      onTap: one.onTap,
     );
+    final rest = [
+      for (final one in figures)
+        if (first == null || one != first) one,
+    ];
+    // What cannot be told is one line that opens on each of them and on why, under what can.
+    final untold = [
+      for (final one in rest)
+        if (!one.metric.isAvailable) one,
+    ];
     final isLed = first != null && !(first.metric.decimal?.isZero ?? true);
+    List<Widget> why(BuildContext context) => [
+      for (final note in notes)
+        Padding(
+          padding: const EdgeInsets.only(top: Space.two),
+          child: ProseText(
+            note.all ? note.text : '${formatsOf(context).list(note.labels)}: ${note.text}',
+            style: context.type.bodySmall,
+          ),
+        ),
+    ];
 
     return Tile(
       title: title,
@@ -596,23 +624,24 @@ class _Books extends StatelessWidget {
               Text(together(strings, [first.name, first.about]), style: context.type.bodyMedium),
               const SizedBox(height: Space.two),
             ],
-            for (final one in figures)
-              if (!isLed || one != first)
-                EntryRow(
-                  name: one.name,
-                  about: one.about,
-                  figure: figure(one, FigureSize.row),
-                  goesOn: one.onTap != null,
-                  onTap: one.onTap,
+            if (!isLed && first != null) row(context, first),
+            for (final one in rest)
+              if (!isLed || one.metric.isAvailable) row(context, one),
+            if (isLed && (untold.isNotEmpty || notes.isNotEmpty))
+              FoldRow(
+                name: strings(
+                  untold.isEmpty
+                      ? 'legal.compliance.howToRead'
+                      : 'legal.crossBorder.compare.missing',
                 ),
-            for (final note in notes)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.two),
-                child: ProseText(
-                  note.all ? note.text : '${formatsOf(context).list(note.labels)}: ${note.text}',
-                  style: context.type.bodySmall,
+                figureText: untold.isEmpty ? null : formatsOf(context).count(untold.length),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final one in untold) row(context, one), ...why(context)],
                 ),
-              ),
+              )
+            else
+              ...why(context),
           ],
         ),
       ),
@@ -707,7 +736,7 @@ class _Kinds extends StatelessWidget {
             for (final kind in some)
               if (kind != 'legal_entity')
                 '${strings('legal.twin.kind.$kind')} ${isolated('(${formatsOf(context).count(rowsOf(records[kind]).length)})')}',
-          ]),
+          ]).ifAny,
           within: (context) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

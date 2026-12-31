@@ -56,6 +56,8 @@ const begins = computed(() => messages.value.length === 0 && !opening.value && !
 const report = useEntityResource((asked, signal) => duties.report(asked, {}, signal));
 const register = useEntityResource((asked, signal) => risks.list(asked, { open: true, per_page: 1 }, signal));
 const isComing = computed(() => [report, register].some(({ data, state }) => data.value === null && ['idle', 'loading'].includes(state.value)));
+/** What did not come is said, and asked for again, or a question without a figure would read as one nothing is known about. */
+const failed = computed(() => [report, register].filter(({ data, state }) => data.value === null && ['error', 'offline'].includes(state.value)));
 /** The questions that have a figure stand with it; whatever else can be asked at once stands under the place to write. */
 const WITH_FIGURES = ['standing', 'due', 'missing', 'risks'];
 const HUES = ['teal', 'sky', 'amber', 'coral'];
@@ -109,6 +111,7 @@ function another() {
     <section v-else-if="begins" class="ask ink" :aria-label="words('title', { name: asWritten(name) })">
       <h2 class="ask__name">{{ words('title', { name: asWritten(name) }) }}</h2>
       <OpenMatters v-if="entityId !== null" :entity="entityId" :offered="offered" :report="report.data.value?.data ?? null" :risks="register.data.value?.meta ?? null" :coming="isComing" :closed="closed" :busy="sending" @ask="(intent) => ask({ intent })" />
+      <p v-if="failed.length > 0" class="ask__failed"><span><strong>{{ t(`states.${failed[0].state.value}Title`) }}</strong>{{ ' ' }}{{ t(`states.${failed[0].state.value}Body`) }}</span><UiButton size="sm" variant="secondary" icon="sync" @click="failed.forEach((one) => one.load())">{{ t('app.retry') }}</UiButton></p>
       <div class="ask__place">
         <QuestionStreams :hues="HUES" :still="closed" into />
         <!-- What is switched off is one line, where one would write. -->
@@ -152,6 +155,8 @@ function another() {
 .ask__off { display: flex; align-items: center; gap: var(--space-3); margin: 0; padding: var(--space-4) var(--space-5); border: 1px dashed var(--control); border-radius: var(--corner-inner); color: var(--text-2); font-size: var(--type-2); line-height: var(--leading-body); }
 .ask__off > :first-child { flex: none; }
 .ask__off strong { color: var(--text); font-weight: var(--weight-name); }
+.ask__failed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.ask__failed strong { color: var(--text); font-weight: var(--weight-name); }
 .beneath { padding-inline: var(--space-5); }
 .link { padding: 0; border: 0; background: none; font: inherit; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); text-decoration: underline; text-decoration-color: var(--control); text-underline-offset: 4px; cursor: pointer; }
 .link:hover { color: var(--text); }

@@ -61,19 +61,21 @@ class ComplianceEntryScreen extends StatelessWidget {
         final waits = decided?['state'] == 'pending';
         final read = record['from_its_paper'] == null ? null : mapOf(record['from_its_paper']);
         final unread = rowsOf(read?['readings']).where((one) => one['state'] == 'waits').length;
+        final clock = _Stands.clockOf(context, record, kind);
         final papers = evidence.length + (own == null ? 0 : 1);
 
         return [
-          PageHead(
-            title: entryName(strings, kind, record),
-            lines: [said(strings, record, 'kind_label'), desk.entityName(strings)],
-          ),
           _Stands(desk, record, kind),
           if (waits) _Decision(desk, decided!),
           if (rowsOf(record['work']) case final work when work.isNotEmpty)
             WorkOn(work, auth: desk.auth),
           if (rowsOf(record['runs']) case final runs when runs.isNotEmpty) RunsAbout(desk, runs),
-          if (deadlines.isNotEmpty) _Clocks(deadlines, settled: record['standing'] == 'ended'),
+          if ([
+                for (final one in deadlines)
+                  if ('$one' != '$clock') one,
+              ]
+              case final others when others.isNotEmpty)
+            _Clocks(others, settled: record['standing'] == 'ended'),
           if (mapOrNull(meta['notices']) case final words?) NoticesCard(desk, record, words),
           _Says(desk, record, kind),
           // No engagement opens the drafts of a business to an adviser.
@@ -95,7 +97,15 @@ class ComplianceEntryScreen extends StatelessWidget {
                 if (read != null)
                   PartOfPlace(
                     name: strings('legal.compliance.paperRead.title'),
-                    stands: unread == 0 ? null : formatsOf(context).count(unread),
+                    stands: switch (rowsOf(read['readings']).length) {
+                      _ when read['read'] != true => strings('legal.compliance.paperRead.notRead'),
+                      _ when unread > 0 =>
+                        '${strings('legal.compliance.paperRead.state.waits')}: ${formatsOf(context).count(unread)}',
+                      0 => strings('legal.compliance.paperRead.nothing'),
+                      final settled => strings('legal.compliance.paperRead.settled', {
+                        'n': formatsOf(context).count(settled),
+                      }),
+                    },
                     isOpen: unread > 0,
                     child: ReadInItsPaper(
                       desk,
@@ -136,6 +146,7 @@ Future<void> _newVersion(
   final made = await desk.ask(
     context,
     title: strings('legal.compliance.entry.newVersion'),
+    about: entryName(strings, mapOf(record['definition']), record),
     note: strings('legal.compliance.entry.newVersionNote'),
     questions: entryQuestions(strings, mapOf(record['definition'])),
     held: [...entryHeld(record), ...starting(taken)],
@@ -171,10 +182,35 @@ class _Stands extends StatelessWidget {
 
   int get _id => idOf(record['id']);
 
+  /// The clock of a country that runs out before any day of the entry itself: it is what the page waits for.
+  static Json? clockOf(BuildContext context, Json record, Json kind) {
+    if (record['standing'] == 'ended') return null;
+    final clocks = [
+      for (final one in rowsOf(record['deadlines']))
+        if (one['due_on'] is String) one,
+    ]..sort((a, b) => '${a['due_on']}'.compareTo('${b['due_on']}'));
+    final own = datesOf(Strings.of(context), record, kind).firstOrNull;
+    if (clocks.isEmpty || own != null && own.left < daysUntil('${clocks.first['due_on']}')) {
+      return null;
+    }
+
+    return clocks.first;
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final dates = datesOf(strings, record, kind);
+    final clock = clockOf(context, record, kind);
+    final dates = [
+      if (clock != null)
+        (
+          key: 'clock',
+          name: strings('legal.compliance.deadline.title'),
+          on: '${clock['due_on']}',
+          left: daysUntil('${clock['due_on']}'),
+        ),
+      ...datesOf(strings, record, kind),
+    ];
     final isOver = record['standing'] == 'ended';
     final bar = desk.mayWrite ? _acts(strings) : null;
 
@@ -223,20 +259,27 @@ class _Stands extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.four,
           children: [
-            Text(said(strings, record, 'standing_label'), style: FigureSize.lead.style(context)),
+            RecordName(
+              entryName(strings, kind, record),
+              about: [said(strings, record, 'kind_label'), desk.entityName(strings)],
+            ),
+            LeadWord(said(strings, record, 'standing_label')),
             if (from != null && ends != null && ends.isAfter(from))
-              LifeLine(
-                from: from,
-                to: ends,
-                starts: formats.date('${record['starts_on'] ?? record['effective_on']}'),
-                ends: formats.date('${record['ends_on']}'),
-                happened: [
-                  for (final key in const ['due_on', 'review_on'])
-                    if (DateTime.tryParse('${record[key]}') case final day?
-                        when day.isAfter(from) && day.isBefore(ends))
-                      day,
-                ],
-                on: record['standing'] == 'ended' ? null : DateTime.now(),
+              InHue(
+                (hues) => record['standing'] == 'ended' ? hues.mute : hues.teal,
+                child: LifeLine(
+                  from: from,
+                  to: ends,
+                  starts: formats.date('${record['starts_on'] ?? record['effective_on']}'),
+                  ends: formats.date('${record['ends_on']}'),
+                  awaited: [
+                    for (final key in const ['due_on', 'review_on'])
+                      if (DateTime.tryParse('${record[key]}') case final day?
+                          when day.isAfter(from) && day.isBefore(ends))
+                        day,
+                  ],
+                  on: record['standing'] == 'ended' ? null : DateTime.now(),
+                ),
               ),
             if (wrong.isNotEmpty)
               StateLine([for (final sentence in wrong) Caution(title: sentence)]),
@@ -285,6 +328,7 @@ class _Stands extends StatelessWidget {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final first = dates.first;
+    final clock = first.key == 'clock' ? clockOf(context, record, kind) : null;
     final waits =
         desk.mayWrite &&
         (mapOf(record['may'])['confirm'] == true ||
@@ -307,10 +351,21 @@ class _Stands extends StatelessWidget {
           spacing: Space.three,
           children: [
             BesideGrip(grip, child: Headline(first.name)),
-            Text(farOff(strings, first.left), style: FigureSize.lead.style(context)),
+            LeadWord(farOff(strings, first.left)),
             ProseText(
               [
                 isolated(formats.date(first.on)),
+                if (clock != null) ...[
+                  together(strings, [
+                    if (clock['jurisdiction'] != null) said(strings, clock['jurisdiction'], 'name'),
+                    if (said(strings, clock['rule'], 'title') case final rule when rule.isNotEmpty)
+                      isolated(rule),
+                  ]),
+                  if (clock['counted_from'] != null)
+                    strings('legal.compliance.deadline.from', {
+                      'moment': isolated(formats.dateTime('${clock['counted_from']}')),
+                    }),
+                ],
                 for (final one in dates.skip(1))
                   '${one.name} ${isolated(formats.date(one.on))}'
                       '${strings.isArabic ? '،' : ','} ${farOff(strings, one.left)}',
@@ -337,6 +392,7 @@ class _Stands extends StatelessWidget {
         (context) => desk.ask(
           context,
           title: strings('legal.compliance.decision.ask'),
+          about: entryName(strings, kind, record),
           note: strings('legal.compliance.decision.bySomebodyElse'),
           action: strings('legal.compliance.decision.ask'),
           questions: decisionQuestions(strings),
@@ -346,20 +402,26 @@ class _Stands extends StatelessWidget {
       _ => null,
     };
 
-    return ActBar(
-      first: waits,
-      others: [
-        if (may['revise'] == true)
-          PageAct.asking(
+    final edits = may['revise'] == true
+        ? PageAct.asking(
             strings('legal.compliance.revise'),
             (context) => desk.ask(
               context,
               title: said(strings, kind),
+              about: entryName(strings, kind, record),
               questions: entryQuestions(strings, kind),
               held: entryHeld(record),
               save: (sent) => desk.repository.reviseRecord(_id, entryPayload(sent)),
             ),
-          ),
+          )
+        : null;
+
+    // Where nobody is waited for, what is done most stands beside the rest and is no louder.
+    return ActBar(
+      first: waits ?? edits,
+      firm: waits != null,
+      others: [
+        if (waits != null) ?edits,
         if (may['supersede'] == true)
           PageAct.asking(
             strings('legal.compliance.entry.newVersion'),

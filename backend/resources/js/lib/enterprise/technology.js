@@ -1,6 +1,7 @@
 /* What the two pages of technology share: words, days, what is offered to choose from, and how a proposal and its answer are told. */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { asWritten } from '../bilingual.js';
 import { formatDate } from '../format.js';
 import { sentenceOf } from '../strategy/words.js';
 import { useI18n } from '../../i18n/index.js';
@@ -31,7 +32,7 @@ export function useTechnologyWords() {
         named: (list) => (list ?? []).map(({ value, title }) => ({ value, label: typeof title === 'string' ? title : say(title) })),
         toneOf: (one) => TONES[one.state.value] ?? 'neutral',
         /** Who proposed it and who answered, on one line. */
-        signed: (one) => [word('proposedBy', { name: one.proposed_by, day: day(one.proposed_at) }), one.decided_by ? word('decidedBy', { name: one.decided_by, day: day(one.decided_at) }) : null].filter(Boolean).join(' · '),
+        signed: (one) => [word('proposedBy', { name: asWritten(one.proposed_by), day: day(one.proposed_at) }), one.decided_by ? word('decidedBy', { name: asWritten(one.decided_by), day: day(one.decided_at) }) : null].filter(Boolean).join(' · '),
         shownAs: (key) => { const [kind, ...which] = key.split(':'); return `${word(`kinds.${kind}`)} ${which.join(':')}`; },
     };
 }

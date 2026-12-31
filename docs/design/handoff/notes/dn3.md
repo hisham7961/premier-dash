@@ -38,7 +38,29 @@ Stands (part 4 of 6): `project_plans` (a lane for each project, the projects wit
 Stands (part 5 of 6, first half): `agreements` (stairs of what still holds), `agreement` (the promise drawn as its kind has it), `things_we_need` (rings of how long the company can be without each), `plans` (each plan against what the company can bear), `plan` (how soon work goes on and the first three steps).
 
 - Settled: a time a plan promises is teal, what goes over what the company can bear is coral, hatched as long as nobody tried it. The hours grow by hour, day and week. A version that does not hold yet shows only what it changes (`VersionAgainst`). A box of minutes says what it comes to: `reads` of a field, `spanOf` of `useSpans`. An Arabic sentence with a span in it puts it after a colon, for the dual would want another ending.
-- `StepsOf`, `HowFollowed`, `WhatItSays` are left for the procedures alone. `useApprovalForm` takes what is asked for as its fourth value (`about`).
+- `useApprovalForm` takes what is asked for as its fourth value (`about`).
 - The words `enterprise.keep` are the app's as well: after a change `node tools/v6/phone_words.mjs enterprise/keep`, `dart format`, the manifest.
 - To look at it: `look.mjs` and `kp.mjs` were written anew and lie in `docs/design/handoff/looks/` (copy them to `tmp/shots/dn3/states/`): a plan with `?tried|failed|decide|due|draft|first|waits|over|long|read`, the plans with `?plans-calm|nothing|slow|broken`, the things with `?things-asked|things-first|things-none|things-read`. The older files of states are gone with the machine.
 - Settled: what is pointed at in a list and in its drawing is lit by the keyboard as well: `v-on="toward(…)"` and `v-on="away(…)"` of `lib/pointed.js`. A mark on a scale of time that is laid by `insetInlineStart` is a `span` and never a `bdi`: that one takes the direction of its words and lands on the other side.
+- RUN 52942479560: agreements, agreement; things_we_need, plans, plan. Not read yet. Not looked at in part 5: `room.mjs`, a reader signed in without rights (only answers without acts), the first day of a house on the real databases.
+
+Stands (part 6 of 6): `procedure` (the steps as one road, as broad as the cases that followed it), `procedure.new` and `procedure.writing` (the page as it will be read, or what the new version would change, beside the form). No page of the centre is without a line.
+
+- Settled: a road is full teal where a source tells of its cases, hatched where none does, an outline where the version does not hold; a way around a step is coral (`RoadOfSteps`). Steps held against those in force are drawn by `StepsAgainst` for plans and procedures alike, worked out by `lib/enterprise/written.js`. What a text says that its steps say already is not said again (`besideItsSteps`).
+- The way around a step is a shared drawing (`marks/WayAround`).
+- Settled: what held when is a bar for each version, full until today and hatched after it; pressed, the page shows that day (`WhenItHeld`).
+- Shared: a field of rows with `startsEmpty` lets its only row be taken out again (`RowsField`).
+- `links.test.mjs`: `ProcedurePage` left the list of pages that do not ask, for it asks now.
+- To look at it: `look.mjs` with `pc.mjs?flow|kept|due|draft|flowdraft|waits|then|withheld|none|rule|paper|long|read|broken|slow|refused` on `/enterprise/excellence/procedures/1?entity=1`. Of company 1 number 7 is a draft, 3 waits, the others hold; no source tells of cases.
+- RUN 52951217411: procedure, procedure.new, procedure.writing. Not read yet.
+- Not looked at: the first day of a house, 1280 wide, a version whose words were taken away.
+- The five older proofs are fetched (`told.sh`), and `still.mjs` over their pages says 108 compared, 37 whole. Most of what it names is the choice of companies and days, which the frame of the release before had on `agreement` and `agreements`. Nothing is settled of it yet.
+
+Judged: `improvement`, `improvement.new`, `leak`, `price_rules`, `experiments`, `experiment`, `creative_themes`, `supply_rules`, `cost_rules`, `processes`, with their parts and dialogs (24 lines). The other pages of dn3 are with another judge.
+
+- Settled: a name somebody typed goes into a sentence as `asWritten(name)`, and a sentence that may begin with a minus as `sentenceIn(text, locale)`: a `bdi` takes its direction from the invisible mark before an Arabic minus and turns the sentence round. A part of a line that is not its first goes through `amidLine`.
+- Settled: a page whose address does not begin with its area's (`/enterprise/leaks/9`, an agreement, a budget) marks its area by what it stands `within` (`areaOf` of `lib/enterprise/center.js`).
+- To look at it: `look.mjs` with `rec.mjs?imp-…|leak-…|price-…|ex-…|th-…|sr-…|cr-…|ps-…|broken` (the names stand at its head).
+- What the runs 52855949301, 52860782310, 52865607375 and 52873173431 name of these pages has its reasons; the way to the audit of selling is back in the empty page of prices.
+- Not looked at: the first day of a house on the real databases for these ten pages.
+- RUN 52958711516: these ten pages after the mends. Not read yet.

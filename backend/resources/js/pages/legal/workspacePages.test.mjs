@@ -187,6 +187,15 @@ test('before the first question the page says what is on record of what would be
     });
 });
 
+test('what did not come of the record is said once, with the way to ask again', async () => {
+    const broken = () => new Response(JSON.stringify({ message: 'No.' }), { status: 500 });
+
+    await visit('/legal/workspace?entity=1', asking({ '/legal/status/1': broken }), {}, (page) => {
+        inOrder(page.text(), 'open risks', 'Something went wrong', 'Try again');
+        assert.equal(page.all('button').filter((button) => button.text() === 'Try again').length, 1);
+    });
+});
+
 test('whoever may not read the duties or the risks is not told a figure of them', async () => {
     const shut = () => new Response(JSON.stringify({ error: 'forbidden', message: 'Not for you.' }), { status: 403 });
 

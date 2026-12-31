@@ -108,6 +108,52 @@
       }
     }
   },
+  "phone:CorrespondenceScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "How long do we have to answer the next letter, and which letters have no day yet?",
+      "leads": "The days late or left on the next answer in large, the letter it is about, and all days of the other answers on one line from today",
+      "why": "The day of the next answer, its letter and the days that follow are one black piece; the letters whose day nobody settled grip into it on lime with the first of them, for without that day nothing is counted. The five counts became the parts of the list and stand in its head beside search and choices, so the answer and what waits share the first window."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:Inbox.record": {
+        "words": "What shows that the letter came is asked first, then whom it is from and its subject; number and day of issue open with a switch",
+        "looked": "Opened by its button in Arabic on the dark ground"
+      },
+      "phonepart:LetterRow": {
+        "words": "A letter is its subject with how far off its answer is at the end of the line, and beneath it the kind, whom it is from and its number; a day nobody confirmed stands without a count and says so",
+        "looked": "Seen in the rows of company 1 in both languages"
+      }
+    }
+  },
+  "phone:DocumentsScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which papers does this company keep, and what do they want of me?",
+      "leads": "The papers in use as one figure with a dot for each, amber where somebody still has to check what was read, and how many wait for that gripping in on lime",
+      "why": "Five boxes of dots, a search field and a button filled the window before the first paper. The papers in use are now one drawing, what ended, ends soon or is held is pressed under it, what is to be checked has its button, and the first rows stand in sight with their own search and choices."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:BeingWritten.RowPanel": {
+        "words": "The way to the contracts nobody has signed is one row with the act that begins one under it, at the foot of the list, because they are not on file",
+        "looked": "Drawn at the foot of company 3 in both languages"
+      },
+      "phonesheet:Register.add": {
+        "words": "The file alone is asked for, since its kind and its days are read from it; whoever wants to write them opens the rest",
+        "looked": "Opened by its button in Arabic on the dark ground"
+      }
+    }
+  },
   "phone:EntitiesComparedScreen": {
     "rethought": {
       "by": "ml3",
@@ -140,6 +186,57 @@
       }
     }
   },
+  "phone:EntityAccessScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Who can open this company's records, how did they come to it, and whose leave ends first?",
+      "leads": "The number of people who reach the records, a dot for each by the way they came in, and gripping into it on amber the leave that ends first.",
+      "why": "The page was five lists of names under each other. The count and its dots answer first; the leave that ends first stands whole on amber with its days, its purpose and the act that takes it back, and is in no row besides; those let in with nothing said are named together once; owners and companies open on their people; what has ended is one line."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:title@adviser_acts": {
+        "words": "The question of how somebody was vouched for stands on the page of an adviser; this page only takes the field of the sign-in name out of the same file.",
+        "looked": "ml3 read it in the source, no press of this page opens it"
+      },
+      "phonesheet:title@adviser_acts~2": {
+        "words": "Taking a vouching back asks for its one reason and belongs to the page of an adviser as well; nothing here leads to it.",
+        "looked": "ml3 read it in the source, no press of this page opens it"
+      },
+      "phonepart:SignInField": {
+        "words": "The name somebody signs in with is the first question of letting them in, written from left to right in both languages, with what it must already be under it.",
+        "looked": "ml3, by the button that lets somebody in, Arabic on light"
+      }
+    }
+  },
+  "phone:EntityFileScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "What does this file say, and will it be taken in as it is?",
+      "leads": "The three steps of a file, choose, look, take in, with the open one on lime, and under them in one sentence what will come of it with a dot for each of its rows.",
+      "why": "Choosing, reading and taking in were three cards under a paragraph. They are one black piece now that goes from step to step; the columns nobody can tell grip into it on lime because only the reader can answer; what the file has to say folds away once one is there; a file that cannot be taken in stays at the second step."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:EntityFileScreen.FilledButton": "The one act stands under the thumb and changes its words with the step: look at it, read it again, take it in.",
+      "phonepart:FileColumns": {
+        "words": "Each column with a heading nobody knows is asked for by its letter on the lime, with leaving it out as the first answer.",
+        "looked": "ml3, drawn from a test with two unknown columns, both languages and grounds"
+      },
+      "phonepart:FileRows": {
+        "words": "What needs another look and what would be written are two panels of rows, drawn twenty-five at a time out of one answer.",
+        "looked": "ml3, drawn from a test with rows that are new, there already and refused"
+      }
+    }
+  },
   "phone:MonthScreen": {
     "rethought": {
       "by": "ml3",
@@ -152,6 +249,64 @@
       "by": "ml3",
       "on": "2026-12-31"
     }
+  },
+  "phone:OnboardingStepsScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which part of this company am I in, what does it still lack, and what comes next?",
+      "leads": "The name of the open part, large, over nine marks that can be pressed, and gripping into it on amber what this part still lacks.",
+      "why": "The way was a field to choose a part from and a sentence with a count. The nine parts are marks under the finger, full where done, a ring of amber where put off; what is lacking has its own piece in place of a box of caution; the records of the part follow, and being done or putting off stands under the thumb."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:OnboardingStepsScreen.Scaffold": "The foot of the page holds what can be said of the open part: finished with it, later with its reason, on to the next, or the whole company entered."
+    }
+  },
+  "phone:RelatedPartiesScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Who is related to this company, what was done with them this quarter, and who still has to be checked?",
+      "leads": "Each party with what was sold, bought and received in the period as bars on one scale, and gripping into it on lime those nobody has checked, each with its yes.",
+      "why": "The register, the suggestions and the dealings were tables of label and value. The dealings are bars under the name now, so the party that matters is seen; whoever waits for a check is answered where it stands and says no fact a second time; the links between companies follow as rows with their step, the list of entries is last and is searched from its one line."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:RelatedPartyScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Do the two ledgers agree on what these two companies did with each other?",
+      "leads": "How many entries do not agree, with a coral or teal dot for each entry, and gripping into it the two ledgers as pairs of bars with the difference under each.",
+      "why": "The two sides were blocks of label and value to be compared by eye. Each kind of movement is two bars on one scale with its difference; the entries that differ are open and say why, those that agree are one line that opens; what the comparison rests on is one line; why it is a related party is on lime only while it waits for a check."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:legal/OnboardingScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which company did somebody leave half entered, and how does the next one come in?",
+      "leads": "The company left half entered on lime with its nine parts as marks and the press that goes on; without one, the three places a new company can stand today.",
+      "why": "The unfinished ones stood under the form as a list. The first of them leads with its marks and its next part; where the company stands is chosen on the black piece and its name asked in the piece that grips into it; the start is on lime only while nothing else waits; whoever it might already be is shown between the names and the start."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {}
   },
   "phonepart:BegunCompanies": {
     "rethought": {
@@ -263,6 +418,17 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:SearchedList": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "why": "The list has one head: its name with the way back to all of it, its parts with their counts, the search and what narrows it as picks, then how many are shown. Filters after the third open under one line, and what every row agrees on is said once below."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:SignersPanel": {
     "rethought": {
       "by": "ml3",
@@ -272,6 +438,17 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    }
+  },
+  "phonepart:WrongLine": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "why": "A row that needs another look is its number as the spreadsheet has it, with every reason under it by its column; it was a box of its own for each."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
     }
   }
 }

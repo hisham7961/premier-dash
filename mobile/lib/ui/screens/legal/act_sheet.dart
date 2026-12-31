@@ -1013,6 +1013,7 @@ class FormSheet extends StatefulWidget {
     this.doing,
     this.boxes,
     this.mayWait = const {},
+    this.waitsUnder,
   });
 
   static List<FormAsk> _nothing(Json answers) => const [];
@@ -1043,6 +1044,9 @@ class FormSheet extends StatefulWidget {
   /// The questions, by name, that decide nothing at once: they stand behind one line that names them, but for those that
   /// were answered when the sheet was opened.
   final Set<String> mayWait;
+
+  /// The name of the line they stand under, where they are not for later but seldom needed.
+  final String? waitsUnder;
 
   /// Changes the other answers that follow from the one just given.
   final void Function(String name, Json answers)? settle;
@@ -1177,7 +1181,7 @@ class _FormSheetState extends State<FormSheet> with Acts {
               // What is wrong in it is seen where it stands.
               key: ValueKey(isWrong),
               isOpen: isWrong,
-              name: Strings.of(context)('legal.frame.mayWait'),
+              name: widget.waitsUnder ?? Strings.of(context)('legal.frame.mayWait'),
               about: formatsOf(context).list([for (final ask in waits) ask.label]),
               within: (context) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
