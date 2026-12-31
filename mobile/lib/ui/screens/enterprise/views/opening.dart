@@ -14,10 +14,11 @@ import '../../../../models/metric.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
+import 'course.dart';
 import 'figures.dart';
 import 'opening_of.dart';
 import 'table.dart' show cellSaid;
-import 'view_block.dart' show aroundTile;
+import 'view_block.dart' show aroundTile, figureRows;
 import 'view_scope.dart';
 
 class ViewOpening extends StatelessWidget {
@@ -132,7 +133,19 @@ class ViewOpening extends StatelessWidget {
           spacing: Space.one,
           children: around,
         ),
-      if (opening.alike.isNotEmpty)
+      if (opening.course case final course?) ...[
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            Text(course.title.of(strings), style: context.type.titleSmall),
+            if (course.says?.of(strings) case final says?)
+              ProseText(says, style: context.type.bodySmall),
+            CoursePart(course),
+            ...courseFoot(context, course),
+          ],
+        ),
+      ] else if (opening.alike.isNotEmpty)
         _OnOneScale([lead, ...opening.alike])
       else if (share != null && share >= 0 && share <= 100)
         InHue(
@@ -279,6 +292,9 @@ class ViewOpening extends StatelessWidget {
       _ => signal?.link,
     };
     final opens = context.opens(link);
+    final tells = matter != null && signal == null && matter.$1.key == opening.register?.key
+        ? _tells(matter.$1, matter.$2)
+        : null;
     // The lime is for a step this reader can take.
     final rank = opens == null ? Rank.usual : Rank.signal;
 
@@ -293,28 +309,36 @@ class ViewOpening extends StatelessWidget {
             BesideGrip(
               grip,
               child: signal == null
-                  ? Headline(switch (opening) {
-                      Opening(:final matter?) =>
-                        (matter.$1.key == opening.register?.key
-                                ? _stateOf(context, matter)
-                                : null) ??
-                            matter.$1.title.of(strings),
-                      Opening(:final sentence?) => sentence.$1.title.of(strings),
-                      Opening(:final way?) => way.$1.title.of(strings),
-                      _ => '',
-                    })
+                  ? switch (opening) {
+                      Opening(:final matter?) => switch (tells) {
+                        // The day it begins or what it comes to, where the lead has said the name of the register.
+                        final column? when column.type == 'figure' => NameAndFigure(
+                          least: 0,
+                          way: Directionality.of(context),
+                          children: [
+                            Headline(column.title.of(strings)),
+                            ViewFigure(
+                              figureOf(matter.$2.cells[column.key]),
+                              style: FigureSize.head.style(context),
+                            ),
+                          ],
+                        ),
+                        final column? => Headline(
+                          cellSaid(context, column, matter.$2.cells[column.key]) ?? '',
+                        ),
+                        null => Headline(matter.$1.title.of(strings)),
+                      },
+                      Opening(:final sentence?) => Headline(sentence.$1.title.of(strings)),
+                      Opening(:final way?) => Headline(way.$1.title.of(strings)),
+                      _ => const SizedBox.shrink(),
+                    }
                   : Headline(
                       signal.title.of(strings),
                       beside: ViewFigure(signal.value, style: FigureSize.high.style(context)),
                     ),
             ),
             if (signal != null) ...aroundTile(context, signal),
-            if (matter case (final table, final row))
-              _Matter(
-                table,
-                row,
-                isStateSaid: table.key == opening.register?.key && signal == null,
-              ),
+            if (matter case (final table, final row)) _Matter(table, row, told: tells),
             if (opening.sentence case (_, final one)?)
               ProseText(one.said.of(strings), style: context.type.titleMedium),
             if (opening.way case (_, final one)?) ...[
@@ -334,12 +358,19 @@ class ViewOpening extends StatelessWidget {
 }
 
 /// How the one that waits stands, in the word of the server.
-String? _stateOf(BuildContext context, (TableBlock, RowOf) matter) => [
-  for (final column in matter.$1.columns.skip(1))
-    if (column.type == 'state') ?cellSaid(context, column, matter.$2.cells[column.key]),
+/// The one thing of a row that stands over its name: how it stands, else its day, else its figure.
+ColumnOf? _tells(TableBlock table, RowOf row) => [
+  for (final type in const ['state', 'day', 'figure'])
+    for (final column in table.columns.skip(1))
+      if (column.type == type &&
+          (type == 'state'
+              ? Told.from(mapOf(row.cells[column.key])['said']) != null
+              : type == 'figure'
+              ? figureOf(row.cells[column.key])?.isAvailable ?? false
+              : row.cells[column.key] != null))
+        column,
 ].firstOrNull;
 
-/// A figure at the size of a lead, no wider than its piece.
 class _Large extends StatelessWidget {
   const _Large(this.value);
 
@@ -399,11 +430,11 @@ class _OnOneScale extends StatelessWidget {
               children: [
                 // The figure of the lead stands above it, large.
                 if (at > 0)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    spacing: Space.three,
+                  NameAndFigure(
+                    least: 0,
+                    way: Directionality.of(context),
                     children: [
-                      Expanded(child: Text(one.title.of(strings), style: context.type.bodyMedium)),
+                      Text(one.title.of(strings), style: context.type.bodyMedium),
                       ViewFigure(one.value),
                     ],
                   ),
@@ -419,10 +450,10 @@ class _OnOneScale extends StatelessWidget {
 
 /// All that a register knows of the one that waits.
 class _Matter extends StatelessWidget {
-  const _Matter(this.table, this.row, {this.isStateSaid = false});
+  const _Matter(this.table, this.row, {this.told});
 
-  /// The head of the piece is that state.
-  final bool isStateSaid;
+  /// What the head of the piece has said of it.
+  final ColumnOf? told;
 
   final TableBlock table;
   final RowOf row;
@@ -438,7 +469,7 @@ class _Matter extends StatelessWidget {
     final states = <Widget>[];
     for (final column in table.columns.skip(1)) {
       final cell = row.cells[column.key];
-      if (cell == null) continue;
+      if (cell == null || column == told) continue;
       if (column.type == 'state') {
         if (cellSaid(context, column, cell) case final said?) {
           states.add(StateMark(said, mapOf(cell)['tone'] as String?));
@@ -461,12 +492,7 @@ class _Matter extends StatelessWidget {
               groundSay(strings, 'unnamed'),
           style: context.type.titleLarge,
         ),
-        if (states.length > (isStateSaid ? 1 : 0))
-          Wrap(
-            spacing: Space.three,
-            runSpacing: Space.one,
-            children: states.skip(isStateSaid ? 1 : 0).toList(),
-          ),
+        if (states.isNotEmpty) Wrap(spacing: Space.three, runSpacing: Space.one, children: states),
         for (final said in long) ProseText(said),
         if (short.isNotEmpty)
           ProseText(short.join(groundSay(strings, 'apart')), style: context.type.bodySmall),
@@ -551,21 +577,7 @@ class OtherFigures extends StatelessWidget {
         if (rows.isNotEmpty || (names.isNotEmpty && opening.lead != null))
           RowPanel(
             children: [
-              for (final one in rows)
-                EntryRow(
-                  name: one.title.of(strings),
-                  figure: ViewFigure(one.value),
-                  beneath: switch (aroundTile(context, one)) {
-                    [] => null,
-                    final around => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: Space.one,
-                      children: around,
-                    ),
-                  },
-                  goesOn: context.opens(one.link) != null,
-                  onTap: context.opens(one.link),
-                ),
+              ...figureRows(context, rows),
               if (names.isNotEmpty && opening.lead != null)
                 FoldRow(
                   name: strings('metric.unavailable'),

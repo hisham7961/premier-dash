@@ -69,9 +69,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:SubscriptionsScreen` | screen | screens/subscriptions_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | r···j | `phone:TargetsScreen` | screen | screens/targets_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | rs··j | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | empty, refused |
-| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 304 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 304 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 304 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 307 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 307 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 307 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:list.view@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:stock.sortBy@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
@@ -724,7 +724,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:sources_screens._ask` | gone | screens/strategy/fetch/sources_screens.dart |  |
 | ····· | `phonesheet:ViewBar.ChoiceCell` | gone | screens/strategy/view_bar.dart |  |
 
-## AI workforce and virtual office (93 lines, 167 surfaces within them)
+## AI workforce and virtual office (93 lines, 170 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -815,11 +815,10 @@ Counts of everything are in `web.md`.
 | ····· | `phone:workforce/quality/AdviceScreen` | screen | screens/workforce/quality/advice_screen.dart | empty |
 | ····· | `phone:ModelsScreen` | screen | screens/workforce/quality/models_screen.dart | empty |
 | | `phonetabs:ModelsScreen.good` | filter | in it | |
-| ····· | `phone:PerformanceOfScreen` | screen | screens/workforce/quality/performance_of_screen.dart | empty |
-| | `phonetabs:PerformanceOfScreen.tap`, `phonetabs:PerformanceOfScreen.Column`, `phonetabs:Months.monthName` | filter | in it | |
-| | `phonepart:MeasureRow` | part | in it | |
-| ····· | `phone:PerformanceScreen` | screen | screens/workforce/quality/performance_screen.dart | empty |
-| | `phonetabs:DaysMenu.build` | filter | in it | |
+| r···· | `phone:PerformanceOfScreen` | screen | screens/workforce/quality/performance_of_screen.dart | empty |
+| | `phonepart:MeasuresLead`*, `phonepart:LaidBeside`*, `phonepart:MeasureTold`* | part | in it | |
+| r···· | `phone:PerformanceScreen` | screen | screens/workforce/quality/performance_screen.dart | empty |
+| | `phonepart:MeasureCells`*, `phonepart:MeasureKey`*, `phonepart:MeasureBar`*, `phonepart:MeasureLine`*, `phonepart:OnTheirTables`* | part | in it | |
 | r···· | `phone:QualityScreen` | screen | screens/workforce/quality/quality_screen.dart | empty, refused, waiting |
 | | `phonepart:WaitingResults`* | part | in it | |
 | r···· | `phone:workforce/quality/ReviewScreen` | screen | screens/workforce/quality/review_screen.dart | empty, waiting |
@@ -974,7 +973,7 @@ Counts of everything are in `web.md`.
 | | `phonepart:BeforeAfter`* | part | in it | |
 | ····· | `phone:ConflictScreen` | screen | screens/enterprise/trust/conflict_screen.dart, not reached: no address and no press led to it | empty |
 | ····· | `phone:enterprise/trust/QuestionsScreen` | screen | screens/enterprise/trust/questions_screen.dart | empty |
-| ····· | `phone:ViewPage` | screen | screens/enterprise/views/view_page.dart | empty, refused |
+| r···· | `phone:ViewPage` | screen | screens/enterprise/views/view_page.dart | empty, refused |
 | | `phonepart:ViewOpening`*, `phonepart:OtherFigures`*, `phonepart:CoverageLine` | part | in it | |
 | ····· | `phone:KeptScenarioScreen` | screen | screens/enterprise/whatif/kept_screen.dart, not reached: no address and no press led to it | empty, sending, refused |
 | | `phonesheet:KeptScenarioScreen._board`*, `phonesheet:KeptScenarioScreen._forget`* | sheet | in it | |
