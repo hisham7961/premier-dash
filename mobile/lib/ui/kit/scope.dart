@@ -140,9 +140,8 @@ class ScopeLine extends StatelessWidget {
     // A choice stands as high here as the pick beside it.
     Widget told(Widget pick) => pick is Choice
         ? ChipTheme(
-            data: ChipTheme.of(
-              context,
-            ).copyWith(padding: const EdgeInsets.symmetric(horizontal: Space.two, vertical: 14)),
+            data: ChipTheme.of(context)
+                .copyWith(padding: const EdgeInsets.symmetric(horizontal: Space.two, vertical: 14)),
             child: pick,
           )
         : pick;
