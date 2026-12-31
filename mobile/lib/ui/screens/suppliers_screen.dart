@@ -23,6 +23,7 @@ import '../../l10n/strings.dart';
 import '../../models/metric.dart';
 import '../../models/records.dart' hide Page;
 import '../../models/ask_about.dart';
+import '../../models/papers.dart' show amidLine;
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
 import '../widgets/company_chip.dart';
@@ -804,7 +805,7 @@ class _PapersState extends State<_Papers> {
       'orders' => formats.facts([
         formats.dayInList(row['date'] as String?),
         if (row['receipt_status'] case 'partial' || 'pending')
-          strings('purchases.receipt.${row['receipt_status']}'),
+          amidLine(strings('purchases.receipt.${row['receipt_status']}')),
       ]),
       'bills' => switch (row['due_date']) {
         final String due when !(Decimal.tryParse('${row['amount_residual']}')?.isZero ?? true) =>
