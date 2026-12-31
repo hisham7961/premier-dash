@@ -23,6 +23,11 @@ class ScoreCard extends StatefulWidget {
     this.confidence,
     this.asOf,
     this.stale,
+    this.rank = Rank.usual,
+    this.grip,
+    this.about = const [],
+    this.measure,
+    this.foot = const [],
   });
 
   /// `{value, coverage, parts: [{key, weight, value, contribution, missing}], blockers, why_none}`.
@@ -37,6 +42,14 @@ class ScoreCard extends StatefulWidget {
   /// As [Freshness] takes it.
   final Object? stale;
 
+  /// Where the score leads its page: the piece is named for whom it is of, [about] says who that is, and [measure] what
+  /// the figure counts.
+  final Rank rank;
+  final Cuts? grip;
+  final List<Widget> about;
+  final String? measure;
+  final List<Widget> foot;
+
   @override
   State<ScoreCard> createState() => _ScoreCardState();
 }
@@ -45,10 +58,18 @@ class _ScoreCardState extends State<ScoreCard> {
   /// The petal the finger holds.
   int? _held;
 
-  static const double _wide = 132;
+  double get _wide => widget.rank == Rank.lead ? 164 : 132;
 
+  // What is written on the piece takes its inks from the ground it stands on.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Tile(
+    title: widget.title,
+    rank: widget.rank,
+    grip: widget.grip,
+    child: Builder(builder: _within),
+  );
+
+  Widget _within(BuildContext context) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) =>
         strings('strategy.parts.score.$key', args);
@@ -58,6 +79,7 @@ class _ScoreCardState extends State<ScoreCard> {
     // Two parts are said sooner than drawn, and what weighs nothing has no place in the round.
     final isDrawn = parts.length > 2 && parts.every((one) => (shareOf(one['weight']) ?? 0) > 0);
     final says = [
+      if (widget.measure case final name?) Text(name, style: context.type.titleSmall),
       // A score that cannot be worked out is no nought. The reason stands in its place.
       if (value == null)
         ProseText(
@@ -77,60 +99,60 @@ class _ScoreCardState extends State<ScoreCard> {
       if (widget.confidence case final sure?) ConfidenceNote(sure),
     ];
 
-    return Tile(
-      title: widget.title,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.three,
-        children: [
-          LayoutBuilder(
-            builder: (context, room) {
-              final words = Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: Space.one,
-                children: says,
-              );
-              if (!isDrawn) return words;
-              final isBeside = room.maxWidth - _wide > MediaQuery.textScalerOf(context).scale(160);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        ...widget.about,
+        LayoutBuilder(
+          builder: (context, room) {
+            final words = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.one,
+              children: says,
+            );
+            if (!isDrawn) return words;
+            final isBeside = room.maxWidth - _wide > MediaQuery.textScalerOf(context).scale(160);
 
-              return isBeside
-                  ? Row(
-                      spacing: Space.four,
-                      children: [
-                        Expanded(child: words),
-                        SizedBox(width: _wide, child: _rose(strings, parts)),
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: Space.three,
-                      children: [
-                        words,
-                        Center(
-                          child: SizedBox(width: _wide * 1.4, child: _rose(strings, parts)),
-                        ),
-                      ],
-                    );
-            },
-          ),
-          if (_held case final held? when held < parts.length)
-            _part(strings, parts[held], place: isDrawn ? held : null),
-          SaidLines(score['blockers'], title: t('blockers'), isInTheWay: true),
-          if (parts.isNotEmpty)
-            FoldRow(
-              name: t('parts'),
-              figureText: Formats(strings.locale.languageCode).count(parts.length),
-              within: (context) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  quietly(context, [t('note')]),
-                  for (final (place, part) in parts.indexed)
-                    _part(strings, part, place: isDrawn ? place : null),
-                ],
-              ),
+            return isBeside
+                ? Row(
+                    spacing: Space.four,
+                    children: [
+                      Expanded(child: words),
+                      SizedBox(width: _wide, child: _rose(strings, parts)),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.three,
+                    children: [
+                      words,
+                      Center(
+                        child: SizedBox(width: _wide * 1.4, child: _rose(strings, parts)),
+                      ),
+                    ],
+                  );
+          },
+        ),
+        if (_held case final held? when held < parts.length)
+          _part(strings, parts[held], place: isDrawn ? held : null),
+        SaidLines(score['blockers'], title: t('blockers'), isInTheWay: true),
+        if (parts.isNotEmpty)
+          FoldRow(
+            name: t('parts'),
+            figureText: Formats(strings.locale.languageCode).count(parts.length),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                quietly(context, [t('note')]),
+                for (final (place, part) in parts.indexed)
+                  _part(strings, part, place: isDrawn ? place : null),
+              ],
             ),
-        ],
-      ),
+          ),
+        ...widget.foot,
+        if (widget.grip case final grip?) AboveGrip(grip),
+      ],
     );
   }
 

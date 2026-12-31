@@ -11,7 +11,8 @@ import '../strategy_links.dart';
 import 'lights.dart';
 import 'words.dart' show beside;
 
-/// The ways to search and to read in one line, a light for each: how many work now. It opens on which do not and why.
+/// How many ways to search work now, a light for each of them. It opens on all ways, those that only read a page as
+/// well: which do not work and why.
 class WaysOut extends StatelessWidget {
   const WaysOut(this.ways, {super.key, required this.auth, required this.filters});
 
@@ -37,7 +38,7 @@ class WaysOut extends StatelessWidget {
               'n': formats.count(some),
               'all': formats.count(searching.length),
             }),
-      beneath: lightsOf([for (final way in ways) _hue(context, way)]),
+      beneath: lightsOf([for (final way in searching) _hue(context, way)]),
       within: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
