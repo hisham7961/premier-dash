@@ -316,7 +316,7 @@ class EntryScreen extends StatelessWidget {
     final all = rowsOf(mapOf(one['newest'])['asks']);
     final rest = [
       for (final ask in all)
-        if (!holds.named.contains(ask)) ask,
+        if (!holds.named.contains(ask['key'])) ask,
     ];
     if (rest.isEmpty && all.isNotEmpty) return null;
     // Points that stand alike for the same reason are one row. An open one is given out by itself.
