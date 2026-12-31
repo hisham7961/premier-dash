@@ -78,7 +78,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The law (`rl0`)
 
-- All its pages have passed (31 December); eight want one look after what their shared parts became: `approvals calendar cases inbox inbox.everybody legalHistory reviews workspace`. Every proof of the law up to 52999082696 is worked through: what it named has its reason or stands on the page.
+- All its pages have passed (31 December); the eight that wanted a look after their shared parts changed (`approvals calendar cases inbox inbox.everybody legalHistory reviews workspace`) had it at 18:00, and their pictures come with the proof. Every proof of the law up to 52999082696 is worked through: what it named has its reason or stands on the page.
 - `dl3`, `dl1`, `dl4`: every page stands and wants its last proof; what was asked for is in `notes/rl0.md` ("Handed over"). Read against the release before by hand on 31 December (every register, in English, all words of the page): what was missing is said in other words or joined, and nothing was lost.
 - `dl1`: first figure of the filing pages up to 940 px down in a hand. They are led by a day, a word or a drawing: where the proof says `late`, their line gets the exception.
 - `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay.
