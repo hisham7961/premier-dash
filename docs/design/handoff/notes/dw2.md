@@ -164,3 +164,36 @@ The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every l
 **Reasons.** `quality`, `quality.item`, `quality.rules`, `performance` and `performance.item` are whole with the reasons in `known/`, held against what was fetched on 31 December (`still.mjs`). On a phone a row of a result's table opens for its other figures: pressed on reviews 10 and 19.
 
 **Left.** A result that found nothing (`/workforce/quality/reviews/37`) leaves the lower half of the ink empty beside the form of the verdict. `marks.mjs` calls the reach of `Gripping` (96, 150) a space no token names, on every page that sets one.
+
+## 31 December, what the judges sent back
+
+**Stands now.** `Register opening="beside"` (shared, new): the count at the start, the drawing next to it as high as it needs to be, the exception whole next to both; `costs.lines` and `quality.reviews` open so, and `room.mjs` names neither any more. On a phone the head of every register without a second figure is one low row: figure, word, press. `CallsOfMonth`: each day an empty track with its calls in it; `ReviewDays`: two dots beside each other. Both have one stop of the tab key and the arrows (`lib/alongKeys.js`). `CostLine`: two columns, Details as the last word of the line. `BudgetCard`: the amount large, "a month" smaller beside it. `quality.item`: a result of words alone names its checks (`CheckRows named`). `settings`: two doors share the corridor (`doors--two`), and the pair is low where nothing can be turned. `preferences`: nothing said yet is open threads out of the reader (`marks/OpenThreads`, new), and none where the pieces stack. `memoryItem`: one band fills the room a short sentence leaves. `quality.rules` at 390: 2,200 px where it had 3,870 (steps beside the kinds, checks folded by weight and named). `publicKnowledge`: `noneOf` says what a list has none of. `ResultPart`: up to five figures in a row, more in two even rows. `projects.item`: a plan that still asks is not called one that waits for approval; versions take a line or two each; two pieces at the foot share the width.
+
+**How to look.** Project 5 of `pd_dw2` has seven versions and waits for approval; `workforce_counsel` answers for it: `ask_for_yes`, `change` and `older` open there (`snap.mjs --as=workforce_counsel`), and were seen in both languages, on both grounds, at 1440 and 390. The invented world of a proof has version 1 alone and nobody who may only ask.
+
+**Settled.** The form of adding to the memory sends every field: visibility, seen on and holds until were in the body once "Can be added" was opened (`POST knowledge`, pressed on the page). The tour does not open that fold; the line of 52941885469 wants a reason and no mend, and so do the days under "Seen on" that came of it. `HoursOfDay` fades faces and no words. Three parts no page carries stay, as the lead says in `machine/notes/dw2.txt`.
+
+**Words that fit, for whoever closes the lines** (seen in the pictures; not written into the register):
+- `part:workforce/cost/CallsOfMonth`: each day of the month is a track and a call a block in it as high as what it came to, hatched without a bill; the head is as low as that
+- `part:workforce/cost/CostLine`: what was paid for, by whom and when in one line, the amount at the end; whom and what it took opens by the last word
+- `part:workforce/cost/BudgetCard`: the amount asked for leads, the bar says how much of the month of the office it could take, then its terms and who asked
+- `dialog:workforce.cost.lines.billTitle`: names the call under the title, two fields, the estimate under the amount; opened by Enter the bill
+- `dialog:BudgetsPage.act`: the whole budget is read again over the note and before the yes; opened by Approve
+- `dialog:workforce.cost.budgets.changeTitle`: who, for how much and why first, the limits few set are folded with their usual value; opened by a name in force and Change
+
+**Left.** Not opened: `DivisionPart` and its window, `WaitingForMoney`, `ComingLine`, `file.title` of the costs. `assistant` (the foot of its lead with six kinds waiting) was not begun. `quality` at 1920: the two pieces at its foot are about half empty.
+
+## 31 December, the rest of what the judges sent back: the assistant, the schedules, the division
+
+**Stands now.** `assistant`: what is written stands at the foot of the lead however high the pieces beside it are (`TalkWith bare` stretches), what waits shares the height of its piece among its kinds, and two kinds or fewer are read in large figures; what holds always is a list of lines. `DivisionPart`: the rule of today leads as a sentence over the amount as one band, a piece for each company in the order of the hues and hatched what is undivided, and the table with the same hues stands beside it; its window names the division of today. `ScheduleRow` at 390: where the last time is said once under the list, the day stands beside the hour.
+
+**How to look.** No office of `pd_dw2` is a group and the owner has no assistant there: both were seen with the invented answers of `testing/workforceCost.mjs` (`DIVISION`) and `testing/workforceTalk.mjs` put in by the browser. Schedule 23 is proposed and shows `WeekOfIt`.
+
+**Words that fit, for whoever closes the lines** (all seen in the pictures; not written into the register):
+- `part:workforce/cost/DivisionPart`: the amount is one band cut among the companies, hatched what nobody carries, under the rule of today as its sentence; the table beside it has the same hues
+- `dialog:workforce.cost.division.change`: names the division of today under its title, asks how, from which day and why, and a part for each company only where it is divided by parts; opened by Change the division
+- `part:workforce/cost/WaitingForMoney`: how many tasks wait leads on lime with a dot for each, why they wait is said once, then the first three by name and the step to a budget; on graphite for whoever may not ask
+- `part:workforce/ops/ComingLine`: the next times stand along one line under their day, the hour as the figure, with who does it; one under the other at 390
+- `part:marks/OpenThreads`: dotted threads run out from the reader and end open, one for each kind nothing was said of; none where the pieces stack
+
+**Settled.** `memory` and `schedules` name no piece half empty (`room.mjs`, 31 December). The open lines of `memory` and `assistant` against 52941885469 want reasons and no mend: the form of `memory` sends every field, and the lines of `assistant` belong to pages the tour went on to.

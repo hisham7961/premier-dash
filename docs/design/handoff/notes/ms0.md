@@ -99,7 +99,22 @@
 - The reasons for what moved on these ten are in `known/strategy.ms0.json`.
 - 52767387546 (WorkspaceScreen, OfficeScreen) broke off before it drew anything; both go through a new proof.
 
-**Proofs nobody has read yet:** 52839894303 (HealthScreen, InitiativesScreen, StrategySettingsScreen, OnboardingScreen), 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen), 52794309837.
+**The shared parts of the strategy**, looked at on the finds, the competitors, the comparisons, the markets, the expansion, the use of capital, the research and several companies:
+
+- `ProjectFigures` (`parts/project.dart`) is the one part for what a plan comes to. `plans/calculation.dart` and `group/project_figures.dart` are gone. The three cases stand on one scale, nothing is swiped.
+- `CompareCards` says the names of all of them over the cards (`Segments`); a card has the whole line, and several stand beside each other as soon as each has 300. "1 of 3" and its two arrows are gone.
+- `ScoreCard` draws the `Rose` of `parts/charts.dart` from three weighed parts on. `ConfidenceNote` carries `SureSteps`: three steps, those that are not there as outlines.
+- `EvidenceList`: a `FoldRow` for each piece; the light is `hueOfGround` (books teal, said or seen in public sky, estimate amber, disagreeing coral), a short quotation is the name of its row, that it is old is seen before anything is opened. One piece alone is open.
+- `LawCard(isInItsRow: true)` under a row that says the state. `hueOfLaw` stands in `parts/standing_of.dart`.
+- `parts/lights.dart` holds `PointLight`, `lightsOf`, `quietly`, `LargeSentence` and `SureSteps`; the former places still hand them on.
+- Named and not polished, for no page needs them once `ms1` and `ms2` are built on the kit: `RecordHead` and `FactsCard` (`know/know_parts.dart`), `StatementTile`, `ListNote`, `PartsBelow`, `StageBar` beyond its hues, `RowTile` in the lists of the centre.
+- Not opened in a picture: the sheet of the rest of the filters (`filters.title@listing`), the sheets of `asksFirst`, `askingAct`, `actAsking`, `askWhy`, `_RecordSheet`, `watch_forms`; `GapsNote`, `RegionNotes` with both lines, `Coverage` as a bar, the row of an entry paper on ExpansionScreen.
+- `ClosedCenter` is the black piece with the reason as its large sentence; seen for several companies without a choice, not for a centre that is turned off or shut.
+- The register still holds the lines of the two parts that are gone (`strategy/group/ProjectFigures`, `Calculation`) until it is read anew.
+
+**Proofs not worked through yet:** 52958530268 (PipelineScreen, OpportunityScreen, PaperScreen, PapersScreen) and 52873988417, both unread. 52839894303 (HealthScreen, InitiativesScreen, StrategySettingsScreen, OnboardingScreen), 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen): their acts and fields that are gone were held against the sources, and those of PlanScreen, PlansScreen, HealthScreen and StrategySettingsScreen have their reasons; the figures, words, links and requests have none yet. 52794309837 (DecisionsScreen): its short list was read, no reason is written.
+
+- PlansScreen asks for the first page of its plans twice, for what leads and for the list. PapersScreen takes both from one answer (`_Papers`).
 
 **Judged as well, before beside after:** DecisionsScreen, DecisionScreen, RequestScreen, AccountabilityScreen, PlansScreen, PlanScreen, ObjectivesScreen, HealthScreen, InitiativesScreen, OnboardingScreen, StrategySettingsScreen, AnalysesScreen, AnalysisScreen, BudgetScreen, at 390, 360 with large letters and 1024, for a company with nothing (`?entity=2`) and for `onlooker`.
 

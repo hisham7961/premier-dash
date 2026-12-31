@@ -87,7 +87,7 @@ const LEDS = { order: 'led_order', approval: 'led_approval' };
   <WorkforcePage :title="project?.title ?? t('workforce.chief.pages.project')">
     <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <div class="project">
-        <PlanPart v-if="leadsBy === 'proposed'" :plan="project.proposed" :title="project.state === 'cancelled' ? null : word('first')" :may="mayChange" :busy="acts.busy.value" @settle="acts.settle">
+        <PlanPart v-if="leadsBy === 'proposed'" :plan="project.proposed" :title="project.state === 'proposed' ? word('first') : null" :may="mayChange" :busy="acts.busy.value" @settle="acts.settle">
           <template #says="{ grips }"><ProjectStands :project="project" :acts="acts" :grips="grips" /></template>
         </PlanPart>
         <Gripping v-else form="step" stacked :beside-first="leadsBy === 'plan'">
@@ -138,5 +138,5 @@ const LEDS = { order: 'led_order', approval: 'led_approval' };
 .project__behind { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--space-5) var(--space-6); }
 .project__kept { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 /* What was asked is the longest of them: the short ones stand beside it, two over two. */
-@media (min-width: 1100px) { .project__kept { grid-template-columns: repeat(3, minmax(0, 1fr)); } .project__about { grid-row: span 2; } .project__about ~ :nth-child(4):last-child { grid-column: span 2; } }
+@media (min-width: 1100px) { .project__kept { grid-template-columns: repeat(3, minmax(0, 1fr)); } .project__kept:not(:has(> :nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .project__about { grid-row: span 2; } .project__about ~ :nth-child(4):last-child { grid-column: span 2; } }
 </style>

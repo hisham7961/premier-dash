@@ -13,6 +13,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/mark.dart' show bead;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'paper_pieces.dart';
@@ -174,10 +175,7 @@ class _Cells extends StatelessWidget {
             SizedBox.square(
               dimension: 16,
               child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.all(color: colors.muted),
-                  borderRadius: BorderRadius.circular(Corner.mark),
-                ),
+                decoration: bead(context, null, corner: Corner.mark, edge: colors.muted),
               ),
             ),
             Expanded(

@@ -15,6 +15,8 @@ import 'package:material_ui/material_ui.dart';
 import 'l10n/strings.dart';
 import 'state/app_state.dart';
 import 'theme/app_theme.dart';
+import 'ui/kit/kit.dart' show HouseCurrent;
+import 'ui/screens/door.dart';
 import 'ui/screens/lock_screen.dart';
 import 'ui/screens/login_screen.dart';
 import 'ui/screens/password_screen.dart';
@@ -144,7 +146,7 @@ Widget homeFor({
   // host before the first frame — but a stage whose arm sends the reader to another screen
   // is a defect waiting for the day something does enter it.
   AuthStage.needsServer => SetupScreen(auth: auth),
-  AuthStage.signedOut => LoginScreen(auth: auth),
+  AuthStage.signedOut => LoginScreen(auth: auth, settings: settings),
   AuthStage.twoFactor => TwoFactorScreen(auth: auth),
   AuthStage.mustChangePassword => ForcePasswordScreen(auth: auth),
   AuthStage.locked => LockScreen(auth: auth),
@@ -153,7 +155,7 @@ Widget homeFor({
   AuthStage.contractMismatch => UpdateScreen(auth: auth),
 };
 
-/// The splash: a spinner and nothing else, shown while `AuthStage.starting` holds.
+/// The splash: the letter of the house and a sign that it is under way, shown while `AuthStage.starting` holds.
 ///
 /// Public so that the stage sweep in `test/compile_test.dart` can name it. It is the one
 /// screen with no way out of itself, which is why `_PremierAppState._start()` carries a
@@ -162,6 +164,17 @@ class Splash extends StatelessWidget {
   const Splash({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
+  Widget build(BuildContext context) => const DoorGround(
+    child: Stack(
+      children: [
+        Positioned.fill(
+          child: HouseCurrent(aside: 0, beneath: EdgeInsetsDirectional.only(top: 130)),
+        ),
+        Align(
+          alignment: Alignment(0, -0.88),
+          child: SafeArea(bottom: false, child: CircularProgressIndicator.adaptive()),
+        ),
+      ],
+    ),
+  );
 }

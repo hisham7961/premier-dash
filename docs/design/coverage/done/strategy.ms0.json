@@ -769,6 +769,17 @@
       "words": "Why it was called, by whom, when it began and ended are small facts at the end of the page, and marks can be given there."
     }
   },
+  "phonepart:AddressLine": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "An address of the web is copied and not followed, runs from left to right in Arabic too, and lies in the fold of the source it belongs to."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:BeforeIt": {
     "rethought": {
       "by": "ms0",
@@ -929,6 +940,72 @@
       "words": "Rings on three lanes of days, a number in a ring where several fell on one day, and a legend of two words; at large letters the lanes keep their names."
     }
   },
+  "phonepart:CenterList": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "Already a register of the kit: what narrows it and how many there are stand in one line, and the first record is in sight under it."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CenterSwitch": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "Where one is in the centre stands in one pill under the title and opens the other pages of it; the mark for later and the search have their own round places beside it."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CenterTabs": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "The parts of a page as one pill over the whole line, each as long as its name; on the finds each part says how many it holds."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ClosedCenter": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "Why the page stays shut is its one matter, so the reason stands large on the black piece with its sign, and the way on, the settings or the choice of companies, is the lime under it."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CompareCards": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "The names of all that are compared stand over the cards and bring up theirs; a card has the whole line, so nothing is cut at the edge, and a wide page shows several beside each other."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ConfidenceNote": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "How sure a result is stands in three steps beside its word, those that are missing as outlines, and the reasons open under them at one press."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:DaysToSettle": {
     "rethought": {
       "by": "ms0",
@@ -997,6 +1074,17 @@
       "by": "judge-ms0",
       "on": "2026-12-30",
       "words": "One matter on lime with its day, its weight and Open; the full number stands in its corner and nowhere a second time."
+    }
+  },
+  "phonepart:Freshness": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "The day is a quiet line while it holds; once it is out of date or corrected the clock and the colour say so before the day is read."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
     }
   },
   "phonepart:GapRows": {
@@ -1542,11 +1630,33 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:ProjectFigures": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "Three cards to be swiped became one reading: what is left at the end in all three cases on one scale, hatched, and each other figure with its worse and better case under it. Three parts of this kind became one."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:ProjectLevers": {
     "rethought": {
       "by": "ms0",
       "on": "2026-12-31",
       "why": "What changes the result most is a part of its own now, so a paper can fold it away and the other pages keep it open."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:RecordSection": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "It draws nothing of its own while a record is there: it asks for it, keeps its room meanwhile, and says in the words of the page when the record is no longer kept."
     },
     "seen": {
       "by": "ms0",
@@ -1591,6 +1701,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:SaidLines": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "Sentences of the server stay sentences; where they stand in the way, their heading has the sign of what is critical and not a red word alone."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:SessionLead": {
     "rethought": {
       "by": "ms0",
@@ -1612,6 +1733,17 @@
       "by": "ms0",
       "on": "2026-12-31",
       "why": "A paper is drawn as a sheet with a turned corner in the hue of its state, a check on it once it is approved."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SureSteps": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "Three steps of rising height read as how sure without the word; a step that is not reached is an outline, so that nothing hangs on its colour."
     },
     "seen": {
       "by": "ms0",
@@ -1741,6 +1873,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:strategy/group/NothingYet": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "Where several companies have nothing to lay beside each other, one line with its sign says so instead of a loose sentence."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:strategy/office/WaitingCard": {
     "rethought": {
       "by": "ms0",
@@ -1755,6 +1898,39 @@
       "by": "judge-ms0",
       "on": "2026-12-30",
       "words": "Title with 128+ in the corner, five rows with lights and the rest behind one press; for the onlooker it counts his own 24."
+    }
+  },
+  "phonepart:strategy/parts/FactValue": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "The value leads, and how it is known, from when and how much of it share one line under it where they took three."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:strategy/parts/StandingChip": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "How a statement is known, in its word with a sign where the sources disagree or it is an estimate; in a list of evidence the same is a light before the row."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:strategy/parts/WaysOut": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "How many ways to search work is one row with a light for each way; it opens on what each does, when it last succeeded and why it stands still."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
     }
   },
   "phonesheet:BriefActs.RoundAct": {
@@ -1829,6 +2005,19 @@
       "words": "Activity, brand and country on the digital assets, each saying that all are shown, with Show as the one full press."
     }
   },
+  "phonesheet:legal.view.everything": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "question": "Which of these states shall the list be narrowed to?",
+      "leads": "Show all, marked while nothing is narrowed",
+      "why": "One filter asks one question: each choice is a row for the hand, the way back to all of them is the first, and the press narrows the list at once."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonesheet:open.title": {
     "rethought": {
       "by": "ms0",
@@ -1876,6 +2065,19 @@
       "by": "judge-ms0",
       "on": "2026-12-30",
       "words": "Two companies can be ticked, the others are faint and say that the centre is off; Show them stays in the window."
+    }
+  },
+  "phonesheet:strategy.parts.evidence.openOf": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "question": "What does this one figure or statement rest on?",
+      "leads": "What the source says, with its figure at the end of the row and how it is known as a light",
+      "why": "The sheet of the app with its own head and a way to close it replaced a bare one; a single piece lies open in it, so that nobody presses twice."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
     }
   },
   "phonesheet:strategy.phone.room.unsettled": {

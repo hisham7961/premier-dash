@@ -118,42 +118,104 @@ class _CompanySwitchState extends State<CompanySwitch> {
     return (short: words, whole: words);
   }
 
+  /// The colour of the one company a choice is, and none where it is several.
+  Color? _colourOf(int index) => index >= 0 && index < _filters.available.length
+      ? companyAccent(_filters.available[index])
+      : null;
+
+  /// Whose figures these are now leads, with its mark. The others stand under it, and one press goes over to them: the
+  /// page stays where it is.
   Future<void> _choose() async {
     final strings = Strings.of(context);
     final now = _now;
     final companies = _filters.available;
+    final short = toldApart([for (final one in companies) one.displayName]);
+
+    /// What stands under a name: its account, the companies that are read together, or what adding them up means.
+    String? under(int index) {
+      if (index >= 0 && index < companies.length) {
+        return _filters.spansAccounts ? companies[index].connectionName : null;
+      }
+      if (index == companies.length) return strings('filters.addedUp');
+
+      return [
+        for (final (at, one) in companies.indexed)
+          if (_filters.companyIds.contains(one.id)) '\u2068${short[at]}\u2069',
+      ].join(' · ');
+    }
+
+    void choose(BuildContext sheet, Set<int> choice) {
+      Navigator.of(sheet).pop();
+      Feel.choose();
+      _filters.setCompanies(choice);
+    }
 
     await openSheet<void>(
       context,
       title: strings('filters.companies'),
-      about: _filters.canCombine ? strings('filters.addedUp') : null,
       fits: true,
       builder: (sheet) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 2,
         children: [
-          for (final (index, choice) in _choices.indexed)
-            ListTile(
-              minTileHeight: 52,
-              contentPadding: const EdgeInsets.symmetric(horizontal: Space.three),
-              title: NameText(_called(strings, index).whole),
-              subtitle: _filters.spansAccounts && index < companies.length
-                  ? switch (companies[index].connectionName) {
-                      final name? => NameText(name),
-                      null => null,
-                    }
-                  : null,
-              trailing: index == now ? const Icon(Signs.check, size: 20) : null,
-              selected: index == now,
-              onTap: () {
-                Navigator.of(sheet).pop();
-                Feel.choose();
-                _filters.setCompanies(choice);
-              },
+          Tile(
+            rank: Rank.lead,
+            padding: EdgeInsets.zero,
+            child: Builder(
+              builder: (context) => ListTile(
+                contentPadding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                horizontalTitleGap: Space.four,
+                leading: WhoseMark(
+                  now >= 0 && now < short.length ? short[now] : '',
+                  colour: _colourOf(now),
+                  size: 56,
+                ),
+                title: NameText(
+                  _called(strings, now).whole,
+                  style: context.type.titleLarge?.copyWith(height: 1.25),
+                ),
+                subtitle: switch (under(now)) {
+                  final words? => Padding(
+                    padding: const EdgeInsets.only(top: Space.one),
+                    child: Text(
+                      words,
+                      style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                    ),
+                  ),
+                  null => null,
+                },
+                trailing: Icon(Signs.check, size: 22, color: context.shades.text),
+                selected: true,
+                selectedTileColor: context.shades.tile.withValues(alpha: 0),
+                onTap: () => Navigator.of(sheet).pop(),
+              ),
             ),
+          ),
+          const SizedBox(height: Space.two),
+          for (final (index, choice) in _choices.indexed)
+            if (index != now)
+              ListTile(
+                minTileHeight: 60,
+                contentPadding: const EdgeInsets.symmetric(horizontal: Space.three),
+                horizontalTitleGap: Space.three,
+                leading: WhoseMark(
+                  index < short.length ? short[index] : '',
+                  colour: _colourOf(index),
+                  size: 40,
+                ),
+                title: NameText(_called(strings, index).whole),
+                subtitle: switch (under(index)) {
+                  final words? => Text(
+                    words,
+                    style: sheet.type.bodySmall?.copyWith(color: sheet.shades.text2),
+                  ),
+                  null => null,
+                },
+                onTap: () => choose(sheet, choice),
+              ),
           if (_filters.canCombine && companies.length > 2)
             Padding(
-              padding: const EdgeInsets.only(top: Space.two),
+              padding: const EdgeInsets.only(top: Space.three),
               child: Act(
                 strings('kit.several'),
                 sign: Signs.tune,
@@ -181,6 +243,7 @@ class _CompanySwitchState extends State<CompanySwitch> {
 
       return WhoseKey(
         name: now.short,
+        colour: _colourOf(_now),
         says: strings('scope.companiesShown'),
         hint: strings('kit.switchCompany'),
         spoken: now.whole,
