@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 183 | 870 | 625 |
-| A flow in bands (`flow`) | 49 | 1570 | 1066 |
+| Ruled paper (`paper`) | 183 | 871 | 626 |
+| A flow in bands (`flow`) | 52 | 1571 | 1067 |
 | A heading that states the finding (`finding`) | 85 | 144 | 105 |
-| Any of the three | 317 | 1756 of 3813 | 1183 |
+| Any of the three | 320 | 1757 of 3813 | 1184 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
 - flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (490 lines)
 - flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (490 lines)
-- paper, `kit/rows.dart:158`: a line between one row and the next (283 lines)
+- paper, `kit/rows.dart:158`: a line between one row and the next (284 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (97 lines)
@@ -189,6 +189,9 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/subscriptions_screen.dart:741`: "No movement can be measured yet" (1 lines)
 - finding, `screens/targets_screen.dart:116`: "No target has been set for this period." (5 lines)
 - flow, `screens/workforce/people/org_tree.dart:392`: a shape with edges that curve (2 lines)
+- flow, `screens/workforce/shell/office_doors.dart:106`: a shape with edges that curve (1 lines)
+- flow, `screens/workforce/shell/office_doors.dart:77`: a shape with edges that curve (1 lines)
+- flow, `screens/workforce/shell/office_doors.dart:79`: a shape with edges that curve (1 lines)
 - flow, `screens/workforce/skills/skill_drawings.dart:200`: a shape with edges that curve (4 lines)
 
 ## Entrance (14 of 56 lines)
@@ -980,7 +983,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## AI workforce and virtual office (147 of 298 lines)
+## AI workforce and virtual office (148 of 298 lines)
 
 Built of the new parts, and not finished:
 
@@ -1066,6 +1069,7 @@ Built of the new parts, and not finished:
 - `phone:OrganisationScreen`: paper ×1, flow ×1; first kit/rows.dart:158
 - `phone:DepartmentScreen`: paper ×1; first kit/rows.dart:158
 - `phone:PersonScreen`: paper ×1, flow ×2; first kit/rows.dart:158
+- `phone:OfficeSettingsScreen`: paper ×1, flow ×3; first kit/rows.dart:158
 - `phone:SkillReviewsScreen`: paper ×1, flow ×3; first kit/rows.dart:158
 - `phone:SkillScreen`: paper ×1, flow ×3; first kit/rows.dart:158
 - `phone:SkillsScreen`: paper ×1, flow ×2; first kit/rows.dart:158
