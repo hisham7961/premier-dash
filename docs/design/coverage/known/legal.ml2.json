@@ -412,6 +412,117 @@
       "page": "^legal/PresenceScreen$",
       "what": "^\"(عبر الحدود والتوسّع|عبر الحدود|Cross-border & expansion|Cross-border)\"",
       "why": "The area and the page of it are one button over the page now; it opens the sheet of all pages, where each has its own line."
+    },
+    {
+      "page": "^(ComplianceEntryScreen|ComplianceRequirementScreen)$",
+      "what": "POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=2",
+      "why": "The page asks for neither. The four places of the bar stand built behind every page and ask again when it changes the company; home, finance and stock ask by day, country and category for their drawings now, and the slowest payers ask once they come into the window of the finance place."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^المعروض الآن: Cedarline Trading FZ$",
+      "why": "Whose entry it is stands under its name on the black piece, beside its kind, and not once more over the page as what is shown now."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^Open$",
+      "why": "The first state of a register is its usual one and has no word any more; the large word on the black piece says where the entry stands."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "2026-07-26|2026-03-03|2017-12-15|^تاريخ التسجيل$",
+      "why": "The day an entry began stands at the beginning of the line drawn over its time, right under the word that says where it stands, for a reader without rights as well."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "2027-10-09|2027-02-26|2027-08-30|2027-01-09|2027-06-16",
+      "why": "The day to renew, to look again or to pay the fee is said once with how far off it is, by the piece that grips into the black one; it stood twice on the page before."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "What it says Policy Privacy policy Language (Arabic|English)|^[34] \"Version\"$",
+      "why": "The facts of a policy are pairs, each a label over its answer; only the address where it is published can be pressed and copied, and its version stands once, under its state on the black piece."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^\"Apps Cedarline Shop Current",
+      "why": "The row of the shop opens as before; Apps is the heading of its register and is no longer read as a part of the row."
+    },
+    {
+      "page": "^ComplianceAreaScreen$",
+      "what": "المسجَّل والمستخدم 0 انقضى تاريخه 0 أُغلق أو لم يعد مستخدماً",
+      "why": "Over every company the ones with nothing in the registers are one line, 'nothing is recorded in them', with their names and how many they are; it opens on each of them, and a row of three noughts a company is gone."
+    },
+    {
+      "page": "^ComplianceAreaScreen$",
+      "what": "غير مستوفى 0 يحتاج مراجعة 0 لم يُقيَّم 0 مستوفى",
+      "why": "What is asked of a company is said in the one row it has on the black piece, a dot for each requirement and 'kept 0 of 4, not assessed 4'; there is no second list of the same companies for it."
+    },
+    {
+      "page": "^ComplianceAreaScreen$",
+      "what": "^المطلوب من كل شركة$",
+      "after": "جميع الشركات",
+      "why": "What is asked of each company stands in its row on the black piece named 'each company by itself', and the list under it is called by who asks for it."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "أنشطة تنتظر التأكيد|لا تُقرأ القواعد على النشاط إلا بعد تأكيده|Activities to confirm|A rule reads an activity once somebody has confirmed it",
+      "why": "Where an activity waits, its name, the sentence and the act stand on lime right under the lead; where none does, a piece that says nought waits is left out."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "بلا ترخيص مسجَّل|^No licence on record$",
+      "why": "That there is no licence is said on the activity that has none, with a mark, instead of as a count over all of them."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "^قواعد لكل منشأة$|^أنشطتها ذات القواعد$|\"Its activities with rules\"|^0 \"من\"",
+      "why": "How many rules a country has for every business is said in its row, and beside a dot for each activity how many of them have rules; a company without activities has no dots and no '0 of 0'."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "التسجيل أو الترخيص الناقص أهم ما يكون|A missing registration or licence matters most",
+      "why": "The sentence stands at the foot of the first product to see to, and is left out where no product has to be seen to."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": " يسري\" is |يسري الاستحقاق| Applies\" is | Applies Due ",
+      "why": "That a requirement applies is the name of the group it lies in and is not repeated on each of its rows; its last day stands at the end of the row with its name under it."
+    },
+    {
+      "page": "^(ComplianceAreaScreen|ComplianceScreen)$",
+      "what": "^\"القضايا\" (\\(button\\)|to /legal/CasesScreen)|^\"(الضوابط والسجلات|Controls & registers)\" \\(button\\)|^\"المخاطر\" is \"المخاطر والقضايا\"",
+      "why": "Risks, cases and the registers lie together under 'Risks and cases' in the sheet of the centre's pages, one press on the name of the group at the head of the page; there is no row of them over the page any more."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "^\"(الأنشطة|المنتجات والأسواق|الرقمنة والتقنية|Industries|Products & markets)\" \\(button\\)|^الرقمنة والتقنية$|^Digital & technology$|^\"المنتجات والأسواق\" and is \"المنتجات في الأسواق\"|called \"المنتجات والأسواق\" and is",
+      "why": "Activities, products and the digital side lie together under 'Industry and products' in the sheet of the centre's pages, one press on that name at the head; the row of tabs that named them is gone, and the piece on products leads to their page as well."
+    },
+    {
+      "page": "^JurisdictionsScreen$",
+      "what": "^\"القواعد\" to /RulesScreen|^\"المصادر الرسمية\" to /legal/SourcesScreen",
+      "why": "The rules and the official sources are the neighbours of this page in the sheet of the centre's pages, which opens from the name of the group at the head."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^\"(الكيانات|Entities)\" is \"",
+      "why": "The button at the head names the group and the page in it, 'Companies and governance, entities', and opens the sheet of all pages of the centre."
+    },
+    {
+      "page": "^ComplianceScreen$",
+      "what": "(تنطبق قاعدة معتمدة: «|يتضمن سجل الكيان: |An approved rule applies: “).* is \"",
+      "why": "Under 'what applies to this company' an area is a row with what is wrong in it; which approved rule or fact makes it apply is the sentence under 'Applies' on the black piece of the area, one press on."
+    },
+    {
+      "page": "^ComplianceScreen$",
+      "what": "مواعيد فاتت|لا موعد آخر خلال|more fall due within|Dates already passed",
+      "why": "How many dates passed is the coral piece, how many are to come stands at the foot of the lead; where there is none the piece or the line is left out and no nought is said."
+    },
+    {
+      "page": "^ComplianceScreen$",
+      "what": "^\"(الأنشطة|المنتجات والأسواق|الرقمنة والتقنية)\" \\(button\\)|^الأنشطة$",
+      "why": "The neighbouring pages stand by their groups in the sheet that opens from the name of the group at the head, and no row of them over the dates."
     }
   ]
 }

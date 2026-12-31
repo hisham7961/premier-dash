@@ -51,7 +51,13 @@ class DutyEvidence extends DutyPart {
           FoldRow(
             key: ValueKey(piece['id']),
             name: nameOfPiece(piece),
-            about: [_kindOf(piece), ?saidOf(strings, piece['standing'])].join('\n'),
+            about: [
+              _kindOf(piece),
+              // What stands against the duty says so before it is opened: that it still proves says not what.
+              if (piece['shows'] == 'failure')
+                '${w('evidence.shows')}: ${w('evidenceShows.failure')}',
+              ?saidOf(strings, piece['standing']),
+            ].join('\n'),
             isOpen: _isPressing(piece),
             within: (context) => told(piece),
           ),

@@ -20,6 +20,7 @@ import '../../core/money.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/metric.dart';
+import '../../models/papers.dart' show amidLine;
 import '../../models/records.dart' hide Page;
 import '../../models/records.dart' as api show Page;
 import '../../state/app_state.dart';
@@ -248,7 +249,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                 formats.dayInList(order.dateOrder),
               if (!_lens.isOfAnyDay &&
                   (order.receiptStatus == 'partial' || order.receiptStatus == 'pending'))
-                strings('purchases.receipt.${order.receiptStatus}'),
+                amidLine(strings('purchases.receipt.${order.receiptStatus}')),
               ?companyRowWord(widget.filters, order.companyId),
             ]),
             state: purchaseNews(order.state) != News.calm

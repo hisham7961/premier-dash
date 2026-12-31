@@ -196,6 +196,262 @@
       "page": "^CalendarScreen$",
       "what": "^Show all #$",
       "why": "An opened month shows every day it holds, so the press for the rest of them is gone with the rest."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"?(حالة الالتزام|ما ينطبق علينا|Compliance status|What applies( to us)?)\"?( \\(button\\))?$",
+      "why": "Compliance status and What applies are named in the list that the row of pages opens, under Overview, instead of standing in a second row beside the tower."
+    },
+    {
+      "page": "^StatusScreen$",
+      "what": "^\"(برج التحكم|ما ينطبق علينا|Control tower|What applies)\" (\\(button\\)|to /(ControlTowerScreen|DiscoveryScreen))$",
+      "why": "The tower and What applies are named in the list that the row of pages opens, under Overview, instead of standing in a second row beside this page."
+    },
+    {
+      "page": "^StatusScreen$",
+      "what": "^\"(فتح القواعد|فتح الكيان|Open the rules|Open the entity)\" to /(RulesScreen|EntitiesScreen)$",
+      "after": "غير معروف|Unknown",
+      "why": "The ways to the rules and to the entity stand in the two rows that open under the lead (what nobody recorded, subjects without a rule), and stay there when a standing is pressed."
+    },
+    {
+      "page": "^StatusScreen$",
+      "what": "^GET /legal/(control-tower|discovery|packs/in-hand|packs|entities/3/twin|fact-keys|onboarding)\\?",
+      "why": "The tower, What applies, the rules and the entities asked for it when the tour pressed on to them from this page; those pages are reached from the list of pages and from the rows that open, and ask it there."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^(ما هو مستحق|What is owed)$",
+      "why": "The counts of the duties by their standing are the dots and the key of the black piece, under the share they make up, so they have no panel with a name of its own."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^(يحتاج إليك|Needs you)$",
+      "why": "What waits for the reader is the lime piece and what presses across the companies is the panel under it: each has its own name, and the one name over both is gone."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^(القواعد المعتمدة: سارية|Approved rules: In force)$",
+      "why": "Rules in force are the usual state of a place and have no word any more; a place without them says so in amber."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"?(عرض أقل|Show fewer)\"?( \\(button\\))?$",
+      "why": "A list that was opened whole inside a row is closed with the row, so it has no second press to shorten it."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^11\\.11% \"(على مستوى الشركات|Across the companies)\" stands under another name: \"(الامتثال|Compliance)\"",
+      "why": "The share over all the companies stands on the black piece named Compliance, right under what is confirmed wrong."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^12\\.5% \"(السجلات والجاهزية|ما لا يمكن معرفته بعد|Records and readiness|What nobody can tell yet)\" stands under another name",
+      "why": "The share of one company stands at the end of its row under By company, which comes before the records and the readiness now."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^3 \"(تجهيز إقرار|Prepare a filing)[^\"]*\" stands under another name",
+      "why": "The third quarter belongs to the duty that is confirmed wrong and is read in its row on the coral piece."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"(إقرار ضريبة المبيعات \\(مثال\\)|Return of tax on sales \\(example\\)) .*\" is \"(منذ \\d+ يوماً|\\d+ days ago) ",
+      "why": "What is confirmed wrong leads with how long ago its day was, and says in the same row that the reader was asked to step in, so it is not a row of what waits too."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"(4 التزامات فات|وثيقة واحدة من|قضية مفتوحة واحدة|خطر حرج واحد|3 وثائق من|4 duties are|One registration|One open case|One critical risk|3 registrations)[^\"]*\" is \"",
+      "why": "The one company they all belong to is named once at the head of Across the companies, and the number of each stands in a round mark before its sentence."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"(رخصتان تنتهيان خلال 90 يوماً|2 licences run out within 90 days)[^\"]*\" is \"",
+      "why": "It is the fifth row of Across the companies with its company named once at the head; what was read in its place is another record of the same company."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"(خط الأرز الأمريكتين ذ\\.م\\.م|Cedarline Americas LLC) (غير متاح|Not available) (ديلاوير|Delaware)\" is \"",
+      "why": "The companies with nothing on record are one line of names under By company; opened, each is a row with its place and the way to its file."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"(الإمارات العربية المتحدة|الكويت|المنطقة الحرة التجريبية|الولايات المتحدة|ديلاوير|United Arab Emirates|Kuwait|Example Free Zone|United States|Delaware) [^\"]*(القواعد المعتمدة|Approved rules)[^\"]*\" is \"",
+      "why": "A place says its share at the end of its row and under its name what is wrong there, how many duties are on record and whose they are; rules in force have no word, and one without rules has no share."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"(إقرار ضريبة المبيعات \\(مثال\\)، 2026-Q3|التحقق من انطباق|Order the shelf)[^\"]*\" is \"",
+      "why": "A thing that waits says how long ago its day was before the kind of work and whose it is, and the filing of the duty that is confirmed wrong is named in the row of that duty on coral."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"(شركة خط الأرز|Cedarline)[^\"]* (12\\.5%|0%|غير متاح|Not available)[^\"]*\" is \"",
+      "why": "A company with duties is a row with its share at the end, its breach as a mark, its place, and a dot for each duty; one with nothing on record stands in the line of names that opens on it with its place."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^(الكويت|Kuwait)[،,] (مخالَفة|In breach): # ",
+      "why": "The place and the breach of a company are two marks under its name, and how many are late is read when its row is opened."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"[^\"]* (لا مجموع لها|No total) [^\"]*\" is \"",
+      "why": "An amount without a total keeps the words at its end, and under its name stands the amount of each company it is known for, which was read before only when the row was opened."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"(لم يُفتح إقفال لأي فترة انتهت|No close has been opened for a period that has ended)\\.[^\"]*\" \\(button\\)$",
+      "why": "The periods without a close are among what holds the audit back: the row opens on the first of them and its press for all of them shows the rest, each with its way to the closing."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^60 \"(منذ يوماً|days ago)\"$",
+      "why": "The return of the third quarter is said once with its sixty days, on the coral piece; it stood there and among what waits."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^30 \"(يستحق خلال يوماً|Due within days)\"$|^25 \"(مسجّلة|On record)\"$|^0 \"(متأخرة|Overdue)\"$",
+      "why": "What is on record and what is due within thirty days stand once, on the black piece; the panel that counted them again is gone, and a company says what is late in its opened row."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^13 \"(انتهت في منذ يوماً|Ended on days ago)\"$",
+      "why": "A licence that has run out is a row of the work in hand, opened; how long ago stood there and in the row of the registers as well."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"(صفحة الشركة|The page of the company)\"$",
+      "why": "The way to the page of a company is the last line of its opened row; those with nothing on record are rows that lead there themselves."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"(برج التحكم|حالة الالتزام|Control tower|Compliance status)\" is \"",
+      "why": "The group and the page in it are one press now, and in the list it opens each page says under its name what it is for."
+    },
+    {
+      "page": "^ApprovalsScreen$",
+      "what": "^\"?(عرض الكل|Show all) ?\\(? ?(\\d+|#) ?\\)?\"?( \\(button\\))?$|^(66|8) \"(عرض الكل|Show all)\" stands under another name",
+      "why": "Requests of one kind are a row with their number that opens on them, so the press for all of the list says how many rows are left in it and no longer 66; those for others are one row with their 8."
+    },
+    {
+      "page": "^ApprovalsScreen$",
+      "what": "^\"?(عرض أقل|Show fewer)\"?( \\(button\\))?$",
+      "why": "What was opened whole in the list of requests closes with the row of its kind; there is no second press to shorten it."
+    },
+    {
+      "page": "^ApprovalsScreen$",
+      "what": "^\"(افتح|اقرأ واتخذ القرار|Open|Read and decide)\"$",
+      "why": "Read and decide is the one act of the lime piece, for each request in its turn; a row of the list opens the same sheet or the same record when it is pressed and has no button of its own."
+    },
+    {
+      "page": "^ApprovalsScreen$",
+      "what": "^\"[^\"]*(اقتراح صاغه المساعد|proposal the assistant drafted|موظف ذكاء اصطناعي|AI employee|قبول دليل|Accept evidence|مستشار الاستراتيجية|strategy adviser|قرارات الحوكمة|governance|الإقامة الضريبية|tax residence)[^\"]*\" is \"",
+      "why": "A kind that is asked for three times and more is said once with its number, and the requests under it say what differs; the company most of them belong to is named at the head of the list."
+    },
+    {
+      "page": "^(ApprovalsScreen|InboxScreen)$",
+      "what": "^\"(الموافقات|Approvals)\" is \"",
+      "why": "In the list of pages each one says under its name what it is for."
+    },
+    {
+      "page": "^InboxScreen$",
+      "what": "^(اثنان موعدهما لاحق|\\d+ موعدها لاحق|# are due later)$",
+      "why": "What is due later has a head of its own in the list with its number; the black piece says what is late and what comes within the week."
+    },
+    {
+      "page": "^InboxScreen$",
+      "what": "^2026 \"(مراجعة التزام|Review an obligation)[^\"]*\" stands under another name|^69 \"(عرض الكل|Show all)\" stands under another name",
+      "why": "The year belongs to the line of the duty it speaks of, and the 69 without a date are the number at the head of their list."
+    },
+    {
+      "page": "^InboxScreen$",
+      "what": "^\"[^\"]*(منذ \\d+ يوماً|منذ \\d+ أيام|بعد \\d+ (يوماً|أيام)|بعد يومين|غداً|اليوم|\\d+ days ago|In \\d+ days|شركة خط الأرز|Cedarline|خط الأرز بلاد الشام)[^\"]*\" is \"",
+      "why": "A matter in the list is its name, the kind of work and at the end how far its day is; its date, who gave it, its company where it is another than the usual one, its reason and its acts open under it, and are all in sight on the lime piece when its turn comes."
+    },
+    {
+      "page": "^InboxScreen$",
+      "what": "^\"[^\"]*(بانتظار قرارك|Waits for your decision)[^\"]*\" is \"",
+      "why": "That they wait for the reader's decision is said by the press on the black piece with their number, and no longer in each row of them."
+    },
+    {
+      "page": "^OutsideScreen$",
+      "what": "^(اعتُمدت ولم يُسجَّل تنفيذها بعد|Approved and not yet recorded as done)$|^0 \"(اطلب اعتماداً|Ask for approval|لا يُرسل شيء من هنا[^\"]*|Nothing is sent, paid or signed from here)\"$",
+      "why": "Where nothing was ever asked for a nought has nothing to count: the page says so in large words. With something on its way the three stages are drawn, To be done among them with its number."
+    },
+    {
+      "page": "^OutsideScreen$",
+      "what": "^\"(التقويم والموافقات|الموافقات|Calendar & approvals|Approvals)\" is \"",
+      "why": "The group and the page in it are one press that opens the list of pages."
+    },
+    {
+      "page": "^OutsideScreen$",
+      "what": "^\"(أعمالي|المتابعة|My work|Monitoring)\" to /(InboxScreen|MonitoringScreen)$",
+      "why": "My work and Monitoring are in the list of pages under the same group, where they stood beside this page in a second row."
+    },
+    {
+      "page": "^(OutsideScreen|legal/WorkspaceScreen)$",
+      "what": "^\"(الكيان القانوني|Legal entity) (شركة خط الأرز القابضة|Cedarline Holding Company)[^\"]*\" is \"",
+      "why": "The company stands under the name of the page and is chosen there; whose books are read is the last line of the page."
+    },
+    {
+      "page": "^legal/WorkspaceScreen$",
+      "what": "^(سؤالك|Your question)$|^\"(اسأل|Ask)\" \\(button\\)$|^\"(اسأل عن|Ask about) [^\"]*\" \\(long text\\)$",
+      "why": "While the assistant is not switched on there is no box to write in and no press that does nothing; both stand on the lime piece as soon as it is on."
+    },
+    {
+      "page": "^legal/WorkspaceScreen$",
+      "what": "^(أسئلة سابقة|Asked before)$",
+      "why": "What was asked before has its own piece again, also where nothing was asked yet; in this round the sentence stood without its name."
+    },
+    {
+      "page": "^legal/WorkspaceScreen$",
+      "what": "^\"(ما موقفها النظامي؟|ما الضرائب المستحقة؟|ما الناقص؟|ما الذي يستدعي الانتباه؟|صياغة عقد|Where does it stand\\?|What tax is due\\?|What is missing\\?|What should worry me\\?|Draft a contract)\" \\(button\\)$",
+      "why": "The five questions stand on the black piece on dotted threads while nothing can be asked, as words and not as presses that are off; switched on, each is a press."
+    },
+    {
+      "page": "^legal/WorkspaceScreen$",
+      "what": "^\"(مساحة العمل القانونية الذكية|AI legal workspace)\" is \"",
+      "why": "The group of pages and the page in it are read in one press, which opens the list of them all."
+    },
+    {
+      "page": "^(InboxScreen|ApprovalsScreen|OutsideScreen)$",
+      "what": "^\"(أعمالي|الموافقات|المتابعة|التقويم|My work|Approvals|Monitoring|Calendar)\" (\\(button\\)|to /(InboxScreen|MonitoringScreen|CalendarScreen|ApprovalsScreen)|is \"(التقويم والموافقات|Calendar & approvals)\" now)$|^(المتابعة|Monitoring)$",
+      "why": "The calendar, My work, Approvals and Monitoring are one group of the list of pages, a press on the row at the head; they stood beside each other in a second row that ran out of the window."
+    },
+    {
+      "page": "^(InboxScreen|ApprovalsScreen|OutsideScreen)$",
+      "what": "^GET /(legal/(inbox|calendar|standing-tasks|monitoring/subjects)|workforce/mine/work-behind)\\?",
+      "why": "The page beside this one asked for it when the tour pressed on to it from the second row; it is reached from the list of pages and asks it there."
+    },
+    {
+      "page": "^ApprovalsScreen$",
+      "what": "^\"(Papers for the example bank|Example Auditor|تنظيف المستودعين|توريد بضاعة|اعتماد صنف حساب|الكويت اعتماد ائتمان|تغيير تسجيل|إقرار ضريبة المبيعات \\(مثال\\)، 2026-Q4 إحلال|رد: عنوان)[^\"]*\" is \"",
+      "why": "The company is said once at the head of the list for most of its requests, and what is asked for stands before who asked, each in a line under the name."
+    },
+    {
+      "page": "^ApprovalsScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(بتاريخ|يسري من|طلبه [^\"]+ في)\"$|^23 \"إيقاف بضابط وقائي رقم\"$",
+      "why": "Requests of one kind open under their kind eight at a time, and the day and the number of each stand in its row there; a round that opened fewer of them reads fewer days."
+    },
+    {
+      "page": "^InboxScreen$",
+      "what": "^\"(إقرار ضريبة المبيعات|التحقق من انطباق|تجديد القيد|ضريبة المبيعات، 2026-Q4|The signed stock count|Cancel the three draft|قيد واحد في هذه الدفاتر)[^\"]*\" is \"",
+      "why": "The row says the matter, the kind of work and how far its day is; what else belongs to it (date, giver, reason, where it stands, its acts) is read once the row is open."
+    },
+    {
+      "page": "^InboxScreen$",
+      "what": "^\"(فتح السجل|Open the record)\"( \\(button\\))?$",
+      "why": "The way to what a matter is about stands on the lime piece when its turn comes and in its opened row; one that only waits for a decision leads there as a row."
+    },
+    {
+      "page": "^InboxScreen$",
+      "what": "^\"?(عرض أقل|Show fewer)\"?$|^Since #$|^# have no date$|^69 \"have no date\" stands under another name|^2026-12-28 \"من Owner\"$",
+      "why": "The matters without a date have a head with their number, their rows say who asked and when, and a list that was opened whole stays open."
+    },
+    {
+      "page": "^legal/WorkspaceScreen$",
+      "what": "^(المسؤول القانوني|Legal officer)$|^\"(المساعد القانوني|Legal assistant)\" is \"",
+      "why": "The officer and the assistant are the two pages of one group in the list of pages, and the press that opens it names the group and the page."
     }
   ]
 }

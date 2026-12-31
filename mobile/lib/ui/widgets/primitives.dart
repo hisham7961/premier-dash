@@ -29,6 +29,9 @@ TextAlign readersEdge(BuildContext context) =>
 TextDirection directionOf(String text) =>
     Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr;
 
+final _latin = RegExp('[A-Za-z]');
+final _endsOpen = RegExp(r'^[^A-Za-z]|[^A-Za-z0-9]$');
+
 /// A sentence the server wrote, with its bare figures isolated where the line runs
 /// right to left.
 ///
@@ -54,8 +57,9 @@ class ProseText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     Directionality.of(context) == TextDirection.rtl
-        // A sentence in Latin letters alone keeps its full stop at its own end.
-        ? !Bidi.hasAnyRtl(text) && RegExp('[A-Za-z]').hasMatch(text)
+        // A sentence in Latin letters alone keeps at its own ends what is no letter: its full stop, a number before it.
+        // A name that begins and ends with letters needs nothing for it, and stays as it was written.
+        ? !Bidi.hasAnyRtl(text) && _endsOpen.hasMatch(text) && _latin.hasMatch(text)
               ? isolated(text)
               : isolateFiguresInProse(text)
         : text,

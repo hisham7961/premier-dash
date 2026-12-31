@@ -560,8 +560,8 @@ class _Places extends StatelessWidget {
                 for (final fact in markets)
                   DatedRecord(
                     fact,
-                    says:
-                        '${countryName(strings, mapOf(fact['value'])['country'])}: ${reached(fact['kind'])}',
+                    name: countryName(strings, mapOf(fact['value'])['country']) ?? '',
+                    says: reached(fact['kind']),
                     // It stands in no list of places, so this line is where a reader is told.
                     note: fact['jurisdiction_id'] == null
                         ? said('nothingHeld')

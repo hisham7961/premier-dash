@@ -26,6 +26,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'area_pieces.dart';
+import 'law_pieces.dart' show IfAny;
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -882,7 +883,6 @@ class _Entry extends StatelessWidget {
         if (entry['jurisdiction'] != null) named(nameOf(strings, entry['jurisdiction'])),
         // What the day is for it, and what the date rests on, stand together at the end.
         if (!far && moment != null) amidLine(moment),
-        // Under the figure it would stand with nothing over it, and is not drawn there.
         if (figure == null && rests != null) amidLine(rests),
       ]),
       // A day somebody checked is as it should be, and has no word.
@@ -893,7 +893,10 @@ class _Entry extends StatelessWidget {
         _ => null,
       },
       figureText: figure,
-      under: together(strings, [if (far && _distance(strings) != null) moment, rests]),
+      // Without a figure over it all of this is in the line under the name already.
+      under: figure == null
+          ? null
+          : together(strings, [if (far && _distance(strings) != null) moment, rests]).ifAny,
       beneath: said.isEmpty ? null : SmallWords(said),
       goesOn: open != null,
       onTap: open,
