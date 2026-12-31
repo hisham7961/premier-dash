@@ -39,7 +39,7 @@ Mended after that judge (1 January, Kuwait):
 - Seen and right as they stand: the windows change, ask_for_yes and older of a project (`/projects/5`), a lesson in an approval (`/approvals/399`), the two reasons for «مسح الكل» on people and performance.
 
 Mended on 1 January, later (RUN 53048914356 holds all of it):
-- `costs.lines`: a call is one line where there is room, all amounts under each other at the end and Enter the bill before them; no second column. `costs.budgets`: an opened budget has its two acts beside its terms, so the lime piece beside it grows by 40 and not by 150 px. Seen as `workforce_manager` (reads, may do nothing: amber and graphite, no act), and failed.
+- `costs.lines`: a call is one line where there is room, all amounts under each other at the end and Enter the bill before them; no second column. `costs.budgets`: an opened budget has its two acts beside its terms, so the lime piece beside it grows by some 75 and not by 140 px. Seen as `workforce_manager` (reads, may do nothing: amber and graphite, no act), and failed.
 - `layout/Register` (shared, every centre): when the list failed and says so in the whole window, the head no longer keeps the shape of a count that is coming.
 - `performance.item`: while nothing could be counted all of it is one black piece; the blue block with a large 0 is gone. With one measure and more it stands as before.
 - `work.item`: how it was given stands under what was asked while nothing came of the work, unless a question stands there. Words of the source that were printed over the steps (`=== 0" :empty=`) are gone.
