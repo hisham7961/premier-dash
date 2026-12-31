@@ -1674,7 +1674,7 @@ class AnswerTurn extends StatelessWidget {
       final isRight = Directionality.of(context) == TextDirection.rtl;
 
       return Padding(
-        padding: const EdgeInsets.fromLTRB(Space.two, Space.three, Space.two, Space.three),
+        padding: const EdgeInsets.symmetric(vertical: Space.three),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
