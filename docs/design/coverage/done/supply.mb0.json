@@ -10,12 +10,6 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
-    },
-    "with": {
-      "phonesheet:deliveries.allKinds": {
-        "words": "Every kind this reader may open, in the words a reader would use, one press each; it closes with the choice.",
-        "looked": "opened by the pick on the register's line, seen in English and dark"
-      }
     }
   },
   "phone:PurchaseOrderDetailScreen": {
@@ -29,8 +23,7 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
-    },
-    "with": {}
+    }
   },
   "phone:PurchaseOrdersScreen": {
     "rethought": {
@@ -43,12 +36,6 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
-    },
-    "with": {
-      "phonesheet:list.view@purchase_orders_screen": {
-        "words": "Three ways to read the register, each with a line that says whose days it is of: the period's, or any day's. A choice of any day takes the period out of the head, so no control stands there that would change nothing.",
-        "looked": "opened by the pick on the register's line, seen in Arabic and light"
-      }
     }
   },
   "phone:SupplierDetailScreen": {
@@ -62,8 +49,7 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
-    },
-    "with": {}
+    }
   },
   "phone:SuppliersScreen": {
     "rethought": {
@@ -76,7 +62,30 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    }
+  },
+  "phonesheet:deliveries.allKinds": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Every kind this reader may open, in the words a reader would use, one press each; it closes with the choice."
     },
-    "with": {}
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "words": "opened by the pick on the register's line, seen in English and dark"
+    }
+  },
+  "phonesheet:list.view@purchase_orders_screen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Three ways to read the register, each with a line that says whose days it is of: the period's, or any day's. A choice of any day takes the period out of the head, so no control stands there that would change nothing."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "words": "opened by the pick on the register's line, seen in Arabic and light"
+    }
   }
 }
