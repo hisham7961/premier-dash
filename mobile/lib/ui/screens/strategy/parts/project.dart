@@ -256,6 +256,9 @@ class ProjectLevers extends StatelessWidget {
       if (base != null) ?double.tryParse('$base'),
     ];
     final scale = all.isEmpty ? null : (all.reduce(math.min), all.reduce(math.max));
+    final isSaidOnce =
+        levers.length > 1 &&
+        levers.every((lever) => Metric.from(lever['net_cash_is_nought_at']).isAvailable);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -264,8 +267,21 @@ class ProjectLevers extends StatelessWidget {
           strings('strategy.parts.project.sensitivityNote'),
           if (planned != null) '${strings('strategy.parts.project.cases.base')}: $planned',
         ]),
+        if (isSaidOnce)
+          // Over the column it speaks of. Whoever hears a row hears it with the figure there.
+          ExcludeSemantics(
+            child: Padding(
+              // As far in as the figures end, beside the sign that opens a row.
+              padding: const EdgeInsetsDirectional.only(top: Space.two, end: Space.five),
+              child: Text(
+                strings('strategy.parts.project.noughtAt'),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                textAlign: TextAlign.end,
+              ),
+            ),
+          ),
         for (final lever in levers)
-          _lever(context, strings, lever, scale, double.tryParse('$base')),
+          _lever(context, strings, lever, scale, double.tryParse('$base'), isSaidOnce: isSaidOnce),
       ],
     );
   }
@@ -281,15 +297,26 @@ class ProjectLevers extends StatelessWidget {
     Strings strings,
     Json lever,
     (double, double)? scale,
-    double? planned,
-  ) {
+    double? planned, {
+    required bool isSaidOnce,
+  }) {
     final nought = Metric.from(lever['net_cash_is_nought_at']);
+    final noughtAt = strings('strategy.parts.project.noughtAt');
     final amounts = _amounts(lever);
 
     return FoldRow(
       name: strings('strategy.parts.project.levers.${lever['lever']}'),
+      figure: isSaidOnce
+          ? Text(
+              changeText(nought.raw),
+              semanticsLabel: '$noughtAt ${changeText(nought.raw)}',
+              style: EntryRow.figureStyle(context),
+              textDirection: TextDirection.ltr,
+              maxLines: 1,
+            )
+          : null,
       figureText: nought.isAvailable ? changeText(nought.raw) : null,
-      under: nought.isAvailable ? strings('strategy.parts.project.noughtAt') : null,
+      under: nought.isAvailable && !isSaidOnce ? noughtAt : null,
       about: nought.isAvailable ? null : strings('strategy.parts.project.noNought'),
       beneath: amounts.isEmpty || scale == null
           ? null

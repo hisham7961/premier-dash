@@ -295,10 +295,8 @@ class _Lead extends StatelessWidget {
                 style: context.type.headlineLarge,
               ),
               // It stands in the foot, beside what grips into it.
-              Container(
-                constraints: BoxConstraints(minHeight: grip == null ? 0 : 62),
-                alignment: AlignmentDirectional.bottomStart,
-                padding: EdgeInsetsDirectional.only(end: grip?.bottomEnd?.width ?? 0),
+              AboveGrip(
+                grip,
                 child: ProseText(
                   sentenceOf(strings, now['why']) ?? '',
                   style: context.type.bodySmall,

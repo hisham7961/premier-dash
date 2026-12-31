@@ -43,7 +43,7 @@ String? lookedAt(BuildContext context, KnowWords words, Json one) => isAWord(one
     : one['looked_at'] is String
     ? words.together([
         words.nameOf('look_states', one['look_state']),
-        formatsOf(context).date('${one['looked_at']}'),
+        formatsOf(context).dayInList('${one['looked_at']}'),
       ])
     : words.strings('strategy.know.assets.neverLooked');
 

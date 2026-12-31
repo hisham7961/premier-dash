@@ -239,3 +239,17 @@
 - `told.sh` writes over what lies there: fetch several runs in the order they were opened, or an old answer stands in place of the new one.
 - Seen again by hand: the steps of a search as beads (`/strategy/research/runs/9`), the count and every row of the coverage, the two matters the sources disagree on (`/strategy/knowledge`).
 - TolerancesScreen: 53004306363 is read, nothing is left without a reason (`known/enterprise.ms0.json`), `faults.md` and `clothes.md` are empty.
+
+**The end of the piece** (31 December, after 17:40)
+
+- TolerancesScreen and OnboardingScreen keep their words clear of what grips in with `AboveGrip`; no screen of the strategy or of the money sets that height by a number of its own any more. The same line by hand (`minHeight: grip == null ? 0 : Space.seven`) stands in nine files of the law, for `ml2`.
+- `QuoteText` (`legal/paper_pieces.dart`): its line stands at the edge the quote begins at. In Arabic an English quote had it on the far side.
+- The sheet that lays the uses of capital in an order: the five weights lie under "What it is weighed by", with what each is set to (`usual`, `waitsUnder` of `FormSheet`). A fold whose questions are not for later is named by `waitsUnder`; "What can be added later" stays for those that are.
+- `followUpAct`: a task or a question for a decision stand side by side in sight.
+- `ProjectLevers`: "Nothing is left at" once over the column, where it holds for all; whoever hears a row hears it there. It wants the judge once more; `Swing`, `PaperWays`, `PaperBehind` have theirs.
+- The known costs under the law of a country (`standing_of.dart`): seen for the first time (`/strategy/plans/1?entity=1` `TAP='القانون في|strategy.parts.law.costs' HEIGHT=3600`); six amounts ran into each other and stand apart now.
+- PaperScreen on a tablet was seen to the ends of both columns.
+- A page of the center that was renamed for whoever hears it ("Digital assets" with its sentence) has one shared reason; `still.mjs` names `gone page` alone, and OnboardingScreen as it was before it was mended.
+- `gone page` was the tour's and is mended: 53011765061 proves the eight pages anew. If it still names one there, it is a loss.
+- An amount in a sentence may leave its currency to the next line: the place is `_fence` in `ui/widgets/figure_text.dart`. A space that does not break changes the words every proof compares, so it wants one round over the whole app and is not done in a piece.
+
