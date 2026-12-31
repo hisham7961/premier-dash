@@ -75,7 +75,7 @@ const days = computed(() => isolateFigures([tn('workforce.quality.advice.how', a
 </script>
 
 <template>
-  <WorkforcePage :title="t('workforce.quality.pages.advice')" :subtitle="word('subtitle')">
+  <WorkforcePage parted :title="t('workforce.quality.pages.advice')" :subtitle="word('subtitle')">
     <QualityTabs of="performance" />
     <ResourceState :resource="advice" :rows="6">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" @retry="again" /></template>

@@ -51,6 +51,8 @@ const needs = computed(() => mine.value.slice(0, 1).map((one) => ({
     key: one.id, kind: word('mine'), to: one.to, title: one.order.title ?? t('workforce.quality.review.noTitle'),
     note: isolateFigures(inOneLine([one.made_by && `${t('workforce.quality.review.madeBy')} ${inLocale(one.made_by, 'name', locale.value)}`, amidLine(saidIn(one.why, locale.value))].filter(Boolean), locale.value)),
 })));
+/** The one reason all of them wait for goes on after the name of the lead; with more than one, each has its count (`facts`). */
+const forAll = computed(() => { const kinds = [['due', 'due'], ['sample', 'sample'], ['third_look', 'thirdLook']].filter(([key]) => now.value.waiting[key] > 0); return kinds.length === 1 ? amidLine(word(kinds[0][1])) : null; });
 /** Why they wait, where they do not all wait for the same reason. */
 const facts = computed(() => {
     const kinds = [['due', 'due', 'due'], ['sample', 'sample', 'sample'], ['third_look', 'thirdLook', 'third_look']].filter(([key]) => now.value.waiting[key] > 0);
@@ -74,7 +76,7 @@ const issues = computed(() => now.value.issues);
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" :rows="[200, 200]" @retry="again" /></template>
       <NothingYet v-if="now && isBare" shape="columns" :text="word('noneGiven')" :means="`${word('noChecks')} ${word('nothingWaits')}. ${word('noPromise')}`"><OpenableLink to="/workforce/quality/rules">{{ t('workforce.quality.pages.rules') }}</OpenableLink></NothingYet>
       <div v-else-if="now" class="parts">
-        <LeadArea v-if="waits" :label="word('waiting')" kind="count" :metric="counted(now.waiting.all)" :facts="facts" :finding="now.waiting.oldest_at ? word('oldest', { when: formatDateTime(now.waiting.oldest_at, locale) }) : null" form="step" stacked>
+        <LeadArea v-if="waits" :label="word('waiting')" :period="forAll" kind="count" :metric="counted(now.waiting.all)" :facts="facts" :finding="now.waiting.oldest_at ? word('oldest', { when: formatDateTime(now.waiting.oldest_at, locale) }) : null" form="step" stacked>
           <DesksWaiting :all="now.waiting.all" :reviews="queue" :reader="reader" :own="now.waiting.mine" />
           <template #beside="{ grips }">
             <NeedsYou v-if="needs.length > 0" :title="word('mine')" :items="needs" :nothing="word('nothingWaits')" :grips="grips">
@@ -85,14 +87,20 @@ const issues = computed(() => now.value.issues);
             </NeedsYou>
             <Tile v-else :title="word('given')" :period="lately" :grips="grips"><Verdicts :given="now.given" /></Tile>
           </template>
-          <template v-if="needs.length > 0" #others><Tile :title="word('given')" :period="lately"><Verdicts :given="now.given" /></Tile></template>
+          <template #others>
+            <Tile v-if="needs.length > 0" :title="word('given')" :period="lately"><Verdicts :given="now.given" /></Tile>
+            <Tile v-else :title="word('issues')" :period="lately">
+              <p v-if="issues.length === 0" class="note">{{ word('noIssues') }}</p>
+              <ul v-else class="found"><li v-for="one in issues" :key="one.code"><b>{{ count(one.count) }}</b><span>{{ saidIn(one, locale) }}</span><DotCount :count="one.count" hue="amber" :lines="3" /></li></ul>
+            </Tile>
+          </template>
         </LeadArea>
         <LeadArea v-else :label="word('given')" :period="lately" kind="count" :metric="now.given.all > 0 ? counted(now.given.all) : null" :statement="now.given.all > 0 ? null : word('noneGiven')" :finding="`${word('nothingWaits')}.`">
           <Verdicts v-if="now.given.all > 0" :given="now.given" />
         </LeadArea>
 
         <TileGrid>
-          <Tile :title="word('checks')" :wide="7" :period="checks.length > 0 ? isolateFigures(tn('workforce.quality.overview.results', now.results, { days: now.days })) : null">
+          <Tile :title="word('checks')" :wide="needs.length > 0 || !waits ? 7 : 12" :period="checks.length > 0 ? isolateFigures(tn('workforce.quality.overview.results', now.results, { days: now.days })) : null">
             <p v-if="checks.length === 0" class="note">{{ word('noChecks') }}</p>
             <template v-else>
               <div class="tests"><DotCount :count="holding.length" :of="checks.length" hue="teal" large /><p v-if="failing.length === 0" class="held">{{ word('noneFailed') }}</p></div>
@@ -109,7 +117,7 @@ const issues = computed(() => now.value.issues);
               </DataTable>
             </FoldedPart>
           </Tile>
-          <Tile :title="word('issues')" :wide="5" :period="lately">
+          <Tile v-if="needs.length > 0 || !waits" :title="word('issues')" :wide="5" :period="lately">
             <p v-if="issues.length === 0" class="note">{{ word('noIssues') }}</p>
             <ul v-else class="found"><li v-for="one in issues" :key="one.code"><b>{{ count(one.count) }}</b><span>{{ saidIn(one, locale) }}</span><DotCount :count="one.count" hue="amber" :lines="3" /></li></ul>
           </Tile>

@@ -17,6 +17,8 @@ const props = defineProps({
     within: { type: Object, default: null },
     /** What this page is called. Under the same name as its list, the page is no way back to it. */
     title: { type: String, default: null },
+    /** The list stands in the row of parts right under this one, and is not named over it as well. */
+    parted: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
@@ -33,7 +35,7 @@ const steps = computed((drawn) => (route.path !== here && drawn
 /** A link of its own begins as a line does. Inside "Back to …" the same words keep their small letter. */
 const alone = (words) => words.charAt(0).toUpperCase() + words.slice(1);
 const says = ({ name, isBefore }) => (isBefore ? t('legal.trail.backTo', { place: t(name) }) : props.within?.label ?? alone(t(name)));
-const shown = computed(() => steps.value.filter((step) => step.isBefore || says(step) !== props.title));
+const shown = computed(() => steps.value.filter((step) => step.isBefore || (!props.parted && says(step) !== props.title)));
 const owner = computed(() => (props.whose && asTyped(props.title ?? '').includes(asTyped(props.whose)) ? null : props.whose));
 </script>
 
