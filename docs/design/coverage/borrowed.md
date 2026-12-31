@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 190 | 972 | 634 |
 | A flow in bands (`flow`) | 48 | 1520 | 990 |
-| A heading that states the finding (`finding`) | 84 | 139 | 100 |
-| Any of the three | 322 | 1787 of 3742 | 1125 |
+| A heading that states the finding (`finding`) | 85 | 140 | 101 |
+| Any of the three | 323 | 1787 of 3742 | 1125 |
 
 ## Where mending reaches furthest
 
@@ -166,18 +166,19 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/company_day_screen.dart:124`: "This day has not come yet" (1 lines)
 - finding, `screens/legal/company_day_screen.dart:182`: "Nothing is on record yet." (1 lines)
 - finding, `screens/legal/company_months.dart:342`: "{n} entries" (2 lines)
-- finding, `screens/legal/compliance_record_screen.dart:526`: "The entry has changed since this decision, so the decision no longer covers it." (1 lines)
+- finding, `screens/legal/compliance_record_screen.dart:541`: "The entry has changed since this decision, so the decision no longer covers it." (1 lines)
 - finding, `screens/legal/compliance_run_screen.dart:88`: "{done} of {of} steps done" (1 lines)
 - finding, `screens/legal/everybodys_work_screen.dart:243`: "There is no work to do" (1 lines)
-- finding, `screens/legal/governance_screen.dart:329`: "Nothing waits in these" (1 lines)
+- finding, `screens/legal/governance_screen.dart:333`: "Nothing waits in these" (1 lines)
 - finding, `screens/legal/inbox_screen.dart:238`: "Nothing waits for you in the selected companies" (1 lines)
 - finding, `screens/legal/jurisdiction_screen.dart:224`: "Percentages of something the platform cannot read" (1 lines)
-- finding, `screens/legal/jurisdictions_screen.dart:229`: "No place has that name." (1 lines)
+- finding, `screens/legal/jurisdictions_screen.dart:230`: "No place has that name." (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:99`: "No country is on record yet" (1 lines)
 - finding, `screens/legal/rule_version_screen.dart:624`: "Cases it has to pass" (1 lines)
 - finding, `screens/legal/rules_screen.dart:199`: "Nobody is preparing a rule." (1 lines)
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
 - finding, `screens/legal/scenario_screen.dart:438`: "This scenario cannot be worked out as it stands" (1 lines)
+- finding, `screens/legal/sources_screen.dart:172`: "No source is on record yet" (1 lines)
 - finding, `screens/purchase_orders_screen.dart:862`: "Your role does not include supplier pricing." (2 lines)
 - finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:751`: "This report cannot be answered yet" (1 lines)
@@ -616,7 +617,7 @@ Built of the new parts, and not finished:
 - `phone:CompanyPartScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:CompanyPage`: paper ×1; first kit/rows.dart:158
 - `phone:ComplianceAreaScreen`: paper ×2, flow ×2; first kit/rows.dart:158
-- `phone:ComplianceEntryScreen`: finding ×1, paper ×2, flow ×2; first screens/legal/compliance_record_screen.dart:526
+- `phone:ComplianceEntryScreen`: finding ×1, paper ×2, flow ×2; first screens/legal/compliance_record_screen.dart:541
 - `phone:ComplianceRequirementScreen`: paper ×2, flow ×2; first screens/legal/compliance_evidence.dart:117
 - `phone:ComplianceRunScreen`: finding ×1, paper ×2, flow ×2; first screens/legal/compliance_run_screen.dart:88
 - `phone:ComplianceScreen`: paper ×1, flow ×2; first kit/rows.dart:158
@@ -639,7 +640,7 @@ Built of the new parts, and not finished:
 - `phone:EverybodysWorkScreen`: finding ×1, paper ×2; first screens/legal/everybodys_work_screen.dart:243
 - `phone:ExecutiveReviewScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:ExecutiveReviewsScreen`: paper ×2, flow ×2; first kit/rows.dart:158
-- `phone:legal/GovernanceScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/governance_screen.dart:329
+- `phone:legal/GovernanceScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/governance_screen.dart:333
 - `phone:GuardrailDecisionScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:GuardrailPolicyScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:WhyScreen`: paper ×1, flow ×2; first kit/rows.dart:158
@@ -678,7 +679,7 @@ Built of the new parts, and not finished:
 - `phone:ScenarioScreen`: finding ×1, flow ×2; first screens/legal/scenario_screen.dart:438
 - `phone:SimulatorScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:legal/SourceScreen`: paper ×1, flow ×2; first kit/rows.dart:158
-- `phone:legal/SourcesScreen`: paper ×1, flow ×2; first kit/rows.dart:158
+- `phone:legal/SourcesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/sources_screen.dart:172
 - `phone:StatusScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:legal/WorkspaceScreen`: paper ×2, flow ×1; first kit/rows.dart:158
 - `phone:WriteRuleScreen`: flow ×2; first kit/draw/drawing.dart:522

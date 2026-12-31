@@ -146,7 +146,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:Headline` | part | kit/tile.dart, on 494 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Gripping` | part | kit/tile.dart, on 188 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:BesideGrip` | part | kit/tile.dart, on 240 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:AboveGrip` | part | kit/tile.dart, on 112 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:AboveGrip` | part | kit/tile.dart, on 114 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:screens/SecretField` | part | screens/access_pieces.dart, on 7 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:CodeField` | part | screens/access_pieces.dart, on 5 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:AuthenticatorKey` | part | screens/access_pieces.dart, on 3 pages, not reached: no press led to it |  |
@@ -465,7 +465,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:LinkOnce` | part | screens/legal/adviser_pieces.dart, on 9 pages, not reached: no press led to it |  |
 | ····· | `phonepart:AnswerOffer` | part | screens/legal/answer_offer.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:AnswerRow` | part | screens/legal/answer_pieces.dart, on 4 pages |  |
-| ····· | `phonepart:ApprovalChip` | part | screens/legal/approval_sheet.dart, on 3 pages |  |
+| ····j | `phonepart:ApprovalChip` | part | screens/legal/approval_sheet.dart, on 3 pages |  |
 | ····· | `phonepart:RequestLine` | part | screens/legal/approval_sheet.dart, on 7 pages, not reached: no press led to it |  |
 | ····· | `phonepart:legal/area_pieces/PartLead` | part | screens/legal/area_pieces.dart, on 34 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:LeadCount` | part | screens/legal/area_pieces.dart, on 34 pages, not reached: no press led to it |  |
@@ -509,7 +509,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:WhereDecided` | part | screens/legal/compliance_pieces.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:ActBar` | part | screens/legal/compliance_pieces.dart, on 216 pages |  |
 | rs··j | `phonepart:RecordName` | part | screens/legal/compliance_pieces.dart, on 9 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:LeadWord` | part | screens/legal/compliance_pieces.dart, on 8 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:LeadWord` | part | screens/legal/compliance_pieces.dart, on 11 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:PageHead` | part | screens/legal/compliance_pieces.dart, on 2 pages |  |
 | ····· | `phonepart:RowsCard` | part | screens/legal/compliance_pieces.dart, on 492 pages |  |
 | ····· | `phonepart:RowTile` | part | screens/legal/compliance_pieces.dart, on 492 pages |  |
