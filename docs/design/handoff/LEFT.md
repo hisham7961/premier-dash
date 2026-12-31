@@ -85,6 +85,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - Shared drawings without a word of their builder: AnalysisChart, Columns, HeatScale, SmallMultiples, Spark, Stacks and its windows, FinishWork, marks/Legend, marks/Ring, RowNotes, audit/RecordLink, `dialog:legal.closing.people.takeBack`.
 
 - The base for the comparison is run 52864642539 (31 December, head `1ba594851`, all twelve centres of this piece): customers, sales, stock, supply, treasury, entrance, assistant and forecasts are whole but for what `lines.mjs` names. Of the faults it names, the three of `/statistics`, `/admin/files` and `/admin/ai` are settled since. Open: on `/assistant` two boxes bear one id (`v-20`, once, for the owner in English at a desk, after a press), and on `/` "Last 30 days, by invoices" stood at 3.1 to 1 once at 390 in the dark.
+- At 390 the frame of the workforce takes three to five rows before a page begins (its first piece at 186 to 318 pixels; on my work at 124).
 
 ## The law (`rl0`)
 
@@ -118,6 +119,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - `workforce.costs.lines`, `cost/CallsOfMonth` and `ops/WeekOfIt` have no judge yet.
 - `/workforce/costs/budgets` and `/workforce/costs/load` at 390 in the dark: axe named the contrast once, while the page came; held against the last run.
 - `dw0`, by its last judge: lines of `results.item` and `quality.item` without a reason (328 in run 52777013936), `performance` 29 and `performance.item` 11 (run 52798162312), three lines of `projects.item` nobody judged (the window that changes the plan on `/3`, asking for approval on `/5`, an older version); all of these pages were asked for again in 53029533045; the maker's words for the window that changes a budget, `StepsTaken`, `StepsOf`, `VersionChanges`, `AdviceReasons` and the boxes of the messages; not judged are `DivisionPart`, `WaitingForMoney`, `UsedLine`, `TwoResults`, `ResultInWhole`, `WayOfResult`, `MonthsPart`, the dialogs `change`, `ask_for_yes`, `older`, `quality.review.*` and the window that turns a switch on.
+- Text on the blue of the office (`--hq-day`) taken from `--bone` is dark on dark in the light ground; `--hq-day-a` holds on both. Mended on the versions of a room; the other pieces on `--hq-on-day` have not been looked over (the judge of `rw0`, 31 December).
+- `WorkforceRegion` lays no gap between several pieces in it: a page with a pair and something under it gives the gap itself.
 
 ## The connected companies (`rn0`)
 

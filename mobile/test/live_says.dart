@@ -283,7 +283,10 @@ class _Teller {
         if (each.isNotEmpty) Uri.decodeQueryComponent(each),
     ];
 
-    return [path, ...asked.where((each) => !_ofWhom.hasMatch(each)).toList()..sort()].join(' ');
+    return [
+      path.replaceFirst(RegExp(r'^/api/v\d+'), ''),
+      ...asked.where((each) => !_ofWhom.hasMatch(each)).toList()..sort(),
+    ].join(' ');
   }
 
   static final _ofWhom = RegExp(
@@ -297,8 +300,10 @@ class _Teller {
     final isNew = tour._isFirst('page $page');
     if (stop.address == null && !isNew) return _write(stop, page, led: true);
     final isFirst = stop.address == null || _firsts.contains(stop.address);
+    // A further record is gone through in part, and what the release before pressed on this one is within that part.
+    final then = (_went[stop.address] as Json?)?['words'] as List? ?? const [];
     _most = !isFirst
-        ? _mostToldAgain
+        ? _mostToldAgain + 2 * math.min(then.length, 12)
         : _isAfterPages
         ? _mostForPages
         : _mostTold;
@@ -754,10 +759,19 @@ class _Teller {
       _open.last is PageRoute<dynamic> || _fields().isNotEmpty ? places : _byName(places);
 
   /// The page as a choice made it, with what is folded there now: what lay in it before the choice was other rows. What
-  /// the release before pressed is pressed there too, where nothing before the choice had that name.
+  /// the release before pressed is pressed there too, where nothing before the choice had that name, and so is a press that
+  /// came with the choice and is no row of a list.
   Future<void> _chosen(_Stop stop, List<_Step> steps, List<String> path, {List<Json>? asks}) async {
     await _sight(path, asks: asks);
-    final free = _free().where((one) => _isWent(one) && !_isTried(one, _triedHere)).toList();
+    final places = _free().toList();
+    final free = places
+        .where((one) => !_isTried(one, _triedHere))
+        .where(
+          (one) =>
+              _isWent(one) ||
+              places.where((other) => _bare(other.way) == _bare(one.way)).length < 3,
+        )
+        .toList();
     if (free.isNotEmpty) {
       _due.add((
         steps: steps,

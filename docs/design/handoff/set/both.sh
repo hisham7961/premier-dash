@@ -11,13 +11,13 @@ grep -q _typingEnds "$T/mobile/test/live_says.dart" || { echo "$T still has the 
 exec 8> $H.lock; flock -n 8 || { echo "Another walk is under way here; this one waits for it."; flock 8; }
 mkdir -p $H/before-phone/says "$H/$key/after-design-phone/$center/says"; ln -sfn $H/before-phone "$H/$key/before-phone"
 export PATH=/opt/flutter/bin:$PATH
-# The ways to the pages: a page is opened by its address, or by the press on another page that the walk of the whole app has found.
+# The ways to the pages: a page is opened by its address, or by the press on another page that the walk of the whole app has found. The numbers of records are those of another world: any of the kind will do.
 ways() { node -e '
 const { existsSync, readdirSync, readFileSync } = require("fs"), { join } = require("path"), [, pattern, lacking] = process.argv, wanted = new RegExp(pattern), ways = new Set();
 const all = JSON.parse(readFileSync("docs/design/handoff/set/ways-phone.json", "utf8"));
 const has = new Set(lacking && existsSync(lacking) ? readdirSync(lacking).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(lacking, f), "utf8"))).filter((r) => !r.look).map((r) => r.name) : []);
 for (const [name, some] of Object.entries(all)) if (wanted.test(name) && !has.has(name)) for (const one of some) ways.add(one);
-if (ways.size) console.log(`^(?:${[...ways].map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})$`);' "$pages" "${1:-}"; }
+if (ways.size) console.log(`^(?:${[...ways].map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/(\/|entity=)\d+/g, "$1\\d+")).join("|")})$`);' "$pages" "${1:-}"; }
 walk() { # OUT TREE ONLY [LIKE]
   local db=pd_here_$(basename "$2" | tr -c 'a-z0-9\n' _) port
   psql -U postgres -h 127.0.0.1 -qAt -c "drop database if exists $db" -c "create database $db template pd_dcover owner premier" 2>/dev/null || { echo "the invented world cannot be copied now: pd_dcover is in use"; return 2; }

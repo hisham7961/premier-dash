@@ -1241,19 +1241,14 @@ class _KeepFormState extends State<_KeepForm> {
           child: TextField(
             controller: _name,
             maxLength: 120,
-            decoration: const InputDecoration(counterText: ''),
+            buildCounter: roomLeft,
             onChanged: (_) => setState(() {}),
           ),
         ),
         NamedField(
           strings('reports.saveDescription'),
           isAsked: false,
-          child: TextField(
-            controller: _note,
-            maxLength: 500,
-            maxLines: 2,
-            decoration: const InputDecoration(counterText: ''),
-          ),
+          child: TextField(controller: _note, maxLength: 500, maxLines: 2, buildCounter: roomLeft),
         ),
         SwitchListTile(
           value: _isShared,
@@ -1338,7 +1333,7 @@ class _DeliverFormState extends State<_DeliverForm> {
           child: TextField(
             controller: name,
             maxLength: 120,
-            decoration: const InputDecoration(counterText: ''),
+            buildCounter: roomLeft,
             onChanged: (_) => setState(() {}),
           ),
         ),

@@ -144,7 +144,7 @@
     },
     {
       "page": "TargetsScreen",
-      "what": "^(?:DELETE|POST) /targets|^\"(?:تعديل|حذف|Edit|Remove|Delete)\"|^\\S+ \"(?:شهري|سنوي)\"",
+      "what": "^\"(?:تعديل|حذف|Edit|Remove|Delete)\"|^\\S+ \"(?:شهري|سنوي)\"",
       "why": "Changing and removing a target stand in the sheet its row opens, one press further in, and send what they sent."
     },
     {
@@ -320,6 +320,84 @@
       "what": "^\\*-04-01 \"",
       "after": "^(كل التاريخ|All time|All dates)",
       "why": "For all the time there is the drawing has a point for each quarter and writes as many of their first days as fit; the finger names the others, and the table under the drawing has a row for each of the nine."
+    },
+    {
+      "page": "^StatisticsScreen$",
+      "what": "^(فترة واحدة ليست اتجاهاً\\.|لا شيء في هذه الفترة|لا يوجد ما يُقاس عليه|One period is not a trend\\.|Nothing in this period|Nothing to measure against)$",
+      "after": "^(تطبيق|Apply)$",
+      "why": "The walk had chosen today in the sheet of the days before it pressed Apply in the first release, and changed nothing now. For a day in which nothing was sold, and for one period alone, the same drawings say the same words."
+    },
+    {
+      "page": "^ExportsScreen$",
+      "what": "^\"(?:رفض|Dismiss)\" \\(button\\)$",
+      "after": "^(?:التقرير|Report) ",
+      "why": "The name the system gives the ground around an open sheet, which closes it when it is pressed. The sheet of the reports has a button for it at its head, and the ground around it still closes it."
+    },
+    {
+      "page": "^TargetsScreen$",
+      "what": "^\"(شهري|سنوي|Monthly|Yearly)\" is \"",
+      "after": "^(تعيين مستهدف|Set a target)$",
+      "why": "What is chosen is read together with the question it answers."
+    },
+    {
+      "page": "^consolidation/PaperScreen$",
+      "what": "^\"(مسح|Clear)\" \\(button\\)$",
+      "after": "^filled in$",
+      "why": "Where no account fits the words that were typed, one press clears them, as before: it reads \"امسح\" in Arabic now."
+    },
+    {
+      "page": "^ExplorerScreen$",
+      "what": "^(التفصيل الزمني|الاتجاه|عدد الصفوف|Bucket by|Order|Rows)$|^\\d+ \"(صفوف|صفاً|rows)\"|^\"(يومي|أسبوعي|شهري|ربع سنوي|سنوي|بلا تفصيل زمني|الأدنى أولاً|الأعلى أولاً|\\d+ (صفوف|صفاً)|أعمدة|خط|مساحة|جدول|Daily|Weekly|Monthly|Quarterly|Yearly|No time buckets|Lowest first|Highest first|\\d+ rows|Bars|Line|Area|Table)\"( \\(button\\)| is \")",
+      "after": "^under it$",
+      "why": "By which stretch of time, in which direction, how many rows and drawn how: these four questions stand in one sheet, behind the press that says what is chosen of each, with every choice they had."
+    },
+    {
+      "page": "^AuditFindingScreen$",
+      "what": "^POST /analytics/query$",
+      "why": "A finding of another company is opened by its address: the company on show changes, and the home of the app, which stands built behind, asks anew for its rankings. The page itself asks for the finding alone, as before."
+    },
+    {
+      "page": "^RecordDetailScreen$",
+      "what": "^POST /analytics/query$",
+      "why": "The record is opened from a finding of another company: the company on show changes, and the home of the app, which stands built behind, asks anew for its rankings. The page itself asks for the record alone, as before."
+    },
+    {
+      "page": "^PanelScreen$",
+      "what": "^\"(نفِّذ|Run)\" \\(button\\)$|^GET /statistics/panels/\\w+\\?.*direction=asc&limit=10&.*, by a press$|^\"(الأعلى أولاً|Highest first)\" is \"|^\"\\d+ (صفاً|صفوف|rows)\"$",
+      "why": "In which order and how many rows stand in one sheet, behind the press that says both, and each choice asks at once with the same names; before, both were chosen first and asked for together by a button. The one in force is no press."
+    },
+    {
+      "page": "^PanelScreen$",
+      "what": "^POST /analytics/query$|^GET /(customers/payment-behaviour|statistics/panels/product_price)\\?companies\\[\\]=1",
+      "why": "Asked by the places of the bar and by the page of statistics, which stand built behind; they ask once the reader comes to them. The panel asks for itself alone, as before."
+    },
+    {
+      "page": "^ReportsScreen$",
+      "what": "^POST /(ai/conversations/ask|reports/(saved|schedules)|exports)\\?companies\\[\\]=1 sends ",
+      "why": "Another report was open in each walk, the deliveries before and the comparison of the companies now. The same is sent with the name of the report that is open, and with tax or without where a report can be read both ways; the tests of the reports hold every one of these."
+    },
+    {
+      "page": "^ReportsScreen$",
+      "what": "^(سيُنتَج|Will produce) .*(تلقائياً|automatically)|^\\d+ \"(أحرف متبقية|حرف متبقٍ|حرفًا متبقيًا|characters remaining)\"$|^# (أحرف متبقية|حرف متبقٍ|حرفًا متبقيًا|characters remaining)$",
+      "after": "^(حفظ|إرسال دوري|حفظ الإعداد|Save|Save setup|Send on a schedule)$",
+      "why": "The form begins with the name of the report that is open, which was another one. How much room is left in a field is said once four fifths of it are written."
+    },
+    {
+      "page": "^ReportsScreen$",
+      "what": "^\"(إلغاء|Cancel)\" \\(button\\)$",
+      "after": "^(حفظ|إرسال دوري|حفظ الإعداد|Save)$",
+      "why": "The sheet is left by the button at its head, which every sheet of the app has in that place."
+    },
+    {
+      "page": "^ReportsScreen$",
+      "what": "^\"(الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\"( \\(button\\)| is \")",
+      "after": "^(إرسال دوري|Send on a schedule)$",
+      "why": "The day of the week is one field that says which is chosen and opens the seven."
+    },
+    {
+      "page": "^TargetsScreen$",
+      "what": "^POST /targets\\?companies\\[\\]=1 sends ",
+      "why": "The form sends the same seven names. The walk left the figure the target is for as the form begins with it, and had chosen the confirmed orders before; every figure stands in the same list."
     }
   ]
 }
