@@ -2,6 +2,8 @@
 /// it, the ways beside one another, and everything that happened.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
@@ -11,6 +13,8 @@ import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' hide valueText;
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/draw/bars.dart' show Bullet;
+import '../../../kit/light.dart' show InHue;
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -298,11 +302,16 @@ class _Incident extends StatelessWidget {
           }),
           _ => null,
         };
-    final spans = {for (final clue in clues) ?days(clue)};
+    // The days nearly all of them are of are said once over them, and another span with the one it is of.
+    final spans = [for (final clue in clues) ?days(clue)];
+    int times(String span) => spans.where((one) => one == span).length;
+    final usual = spans.isEmpty
+        ? null
+        : spans.reduce((most, one) => times(one) > times(most) ? one : most);
 
     return RowsCard(
       title: _t(context, 'why'),
-      note: [?sentence(context, diagnosis['note']), if (spans.length == 1) spans.single].join(' '),
+      note: [?sentence(context, diagnosis['note']), ?usual].join(' '),
       empty: withheld > 0 ? null : _t(context, 'whyNone'),
       rows: [
         for (final clue in clues)
@@ -311,20 +320,19 @@ class _Incident extends StatelessWidget {
             chips: [
               StateChip(sentence(context, clue['role_said']) ?? '', signalOfClue(clue['role'])),
             ],
-            lines: [sentence(context, clue['said']), if (spans.length > 1) days(clue)],
+            lines: [sentence(context, clue['said']), if (days(clue) != usual) days(clue)],
             children: [
               // One that is no figure is a sentence, with nothing beside it.
               if (clue['is_sentence'] != true)
-                FiguresOf(
-                  [(_t(context, 'now'), clue['now']), (_t(context, 'before'), clue['before'])],
-                  kind: clue['kind'],
-                  beneath: [
-                    ChangeRow(
-                      _t(context, 'change'),
-                      clue['change'],
-                      inPoints: clue['in_points'] == true,
-                    ),
+                ChangeRow(
+                  _t(context, 'change'),
+                  clue['change'],
+                  inPoints: clue['in_points'] == true,
+                  figures: [
+                    (_t(context, 'now'), clue['now']),
+                    (_t(context, 'before'), clue['before']),
                   ],
+                  kind: clue['kind'],
                 ),
             ],
           ),
@@ -540,17 +548,74 @@ class _Course extends StatelessWidget {
   }
 }
 
-/// A change beside the figures it is of.
+/// How far a figure moved, and the two it moved between: each over a bar, on one scale, the present one in the colour of
+/// the page and the other in the measure's grey. One that is not known has its reason and no bar.
 class ChangeRow extends StatelessWidget {
-  const ChangeRow(this.label, this.change, {super.key, required this.inPoints});
+  const ChangeRow(
+    this.label,
+    this.change, {
+    super.key,
+    required this.inPoints,
+    required this.figures,
+    required this.kind,
+    this.current = 0,
+  });
 
   final String label;
   final Object? change;
   final bool inPoints;
 
+  /// What each is called and the figure as the server sent it, in the order they are told.
+  final List<(String, Object?)> figures;
+  final Object? kind;
+
+  /// Which of them is the later one.
+  final int current;
+
+  static double? _length(Metric metric) =>
+      metric.isAvailable ? double.tryParse('${metric.decimal}') : null;
+
   @override
-  Widget build(BuildContext context) => FigureRow(
-    start: Text(label, style: Theme.of(context).textTheme.bodySmall),
-    end: Text(changeText(context, change, inPoints: inPoints)),
-  );
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final read = [for (final (name, figure) in figures) (name, Metric.from(figure))];
+    final lengths = [for (final (_, metric) in read) _length(metric)];
+    final most = lengths.nonNulls.fold(0.0, math.max);
+    // What lies below nought has no length beside what lies above it.
+    final isDrawn = most > 0 && lengths.nonNulls.every((one) => one >= 0);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        MergeSemantics(
+          child: Wrap(
+            spacing: Space.two,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(changeText(context, change, inPoints: inPoints), style: context.type.titleLarge),
+              Text(label, style: context.type.bodySmall),
+            ],
+          ),
+        ),
+        for (final (index, (name, metric)) in read.indexed)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.one,
+            children: [
+              FigureRow(
+                start: Text(name, style: context.type.bodySmall),
+                end: MetricText(metric, kind: kindIn(kind, metric)),
+              ),
+              if (isDrawn && lengths[index] != null)
+                InHue(
+                  (hues) => index == current ? hues.violet : hues.mute,
+                  child: Bullet(value: lengths[index], of: most, high: 8),
+                ),
+            ],
+          ),
+        SaidLines(notesOf(strings, read), isQuiet: true),
+      ],
+    );
+  }
 }
