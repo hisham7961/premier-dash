@@ -568,7 +568,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:RuleInForce` | part | screens/legal/jurisdiction_screen.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:legal/Caution` | part | screens/legal/law_pieces.dart, on 493 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:StepsTaken` | part | screens/legal/law_pieces.dart, on 2 pages, not reached: no press led to it |  |
-| ····· | `phonepart:ConditionTree` | part | screens/legal/law_pieces.dart, on 493 pages |  |
+| rs··· | `phonepart:ConditionTree` | part | screens/legal/law_pieces.dart, on 493 pages |  |
 | rs··j | `phonepart:CaseRow` | part | screens/legal/law_pieces.dart, on 2 pages |  |
 | rs··j | `phonepart:DifferenceLines` | part | screens/legal/law_pieces.dart, on 3 pages |  |
 | rs··j | `phonepart:LegalBasis` | part | screens/legal/legal_basis.dart, on 2 pages, not reached: no press led to it |  |
