@@ -101,6 +101,18 @@
 
 **How to look.** `/workforce/memory/14` (waits), `/3` (corrected), `/7` (its day is over), `/8` (text removed), `/10` (told three times, two versions), `/16` (with a source). The world has one wish and nothing in use for every office: many, none, forty of forty, a full shelf, a source that moved and a hold were seen with invented answers put in by the browser.
 
-**Left: `governance`, untouched.** What was found and thought, for whoever takes it: `GET governance` gives four levels with their employees and faces, twenty acts each with `from` (asked) and `by_itself_from` (null: never by itself), eighteen things nobody ever does, rules that name an act (`rule.key` approve or forbid), and grants with `ends_at`. A lead that would answer "what may they do by themselves" is a flight of four steps on ink, each as high as the acts it has by then (13, 14, 18, 20 when asked, lighter; 0, 8, 17, 19 by themselves, whole), with the faces standing on their step; a pressed step tells what it adds. Beside it the rules as what narrows them (amber with a yes, coral forbidden, the act by name), under it what is lent with the days it still has. What nobody ever does is one graphite piece. The states to see: no rule and nothing lent (`isPlain`), nobody employed (`hasAnybody`), a reader who may set nothing. The tests that hold its words are in `pages/workforce/gov`. Count the acts from the answer, not from here.
-
 **Proofs not read yet.** 52862220943 (`memory`), 52856827936 (models, performance, advice), 52850622980 (the four pages of quality), and the one of this part, named under this line.
+
+The run of this part is 52867873769.
+
+## 31 December, seventh part: `governance`
+
+**Stands now.** The acts of an employee are one flight of steps (`gov/LevelsPart`, `stepsOf` in `lib/workforce/gov.js`): an act lies once, by its name, on the step it is begun by itself from; the pale tread before it is where it is done only when asked; faces stand on the highest step their level reaches. Beside it the rules on amber (`gov/RulesHere`) and what is lent on orchid with a band of its days (`gov/LentNow`); under them on graphite what nobody ever does (`gov/NeverDone`), which moves up beside the flight where there are no rules or nothing is lent.
+
+**Settled.** An act a rule narrows is black on its step with the mark of the rule (`markOfRule`), and leads to it; a rule for a part of the office says "in part" there. In the forms of the rules and of what is lent, whatever left empty means "all of it" is folded (`rest`). What this page has none of is never on a hue.
+
+**Where things went.** The lists Does when asked, Begins by itself and Works at this level are the flight and its key; names of more than three at a level are read at their faces. In force has no word (the band and the days left say it). Title of the employee, reason, acts, data, who asked and who gave are behind "Why, and who asked". The whole office, and who set the rules, stand once under them.
+
+**How to look.** `/workforce/governance`; as `workforce_colleague` nothing can be pressed. No rules, nothing lent, nobody employed, many rules, one's own request: seen with invented answers put in by the browser.
+
+**Left.** No reason is written yet for what moved in `quality`, `models`, `performance.advice`, `memory`, `memoryItem`, `preferences`, `publicKnowledge` and `governance`; the answers of 52862220943, 52856827936 and 52850622980 are there (`told.sh`), read by nobody. Words of the register are still missing for the parts, tabs, filters and forms of `memory` (`mine.mjs dw2` names them), for the shell of the centre (`OfficeBar`, `OfficeSheet`, `KeptViews`, `ClosedOffice`, `HeldNote`, `WorkforceNav`, `WorkforceCenter`) and for `assistant`, which nobody has thought anew.
