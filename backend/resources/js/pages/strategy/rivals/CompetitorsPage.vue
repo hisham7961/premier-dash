@@ -35,6 +35,7 @@ import { pointsOf, sentenceOf, shareOf } from '../../../lib/strategy/words.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useComing } from '../../../composables/useComing.js';
 import { useDialog } from '../../../composables/useDialog.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useRivalForms } from '../../../composables/useRivalForms.js';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
@@ -80,13 +81,16 @@ const named = computed(() => {
 const columns = computed(() => [['name', { primary: true }], ['fit', { sentence: true, figure: true }], ['markets', { sentence: true }], ['seenOf', { sentence: true }]].map(([key, more]) => ({ key, label: key === 'seenOf' ? word(key) : word(`columns.${key}`), ...more })));
 
 const marks = computed(() => rows.value.map(({ id, one, name: called, kind, hue }) => ({ key: id, name: called, kind, hue, fit: one.fit?.value ?? null, moved: one.material_changes > 0, to: at(id) })));
+/** On a phone the first row is what the page is asked for, and what can be done stands in the piece that leads. */
+const narrow = useNarrow('row');
+const isInLead = computed(() => narrow.value && marks.value.length > 0);
 const notWorkedOut = computed(() => marks.value.filter(({ fit }) => fit === null).length);
 const kinds = computed(() => [...new Map(rows.value.map(({ kind, hue }) => [kind, hue]))].map(([kind, hue]) => ({ kind, hue, held: rows.value.filter((row) => row.kind === kind).length })));
 </script>
 
 <template>
   <StrategyPage :title="t('strategy.rivals.pages.competitors')" :subtitle="word('subtitle')">
-    <template #actions>
+    <template v-if="!isInLead" #actions>
       <OpenableLink class="way" to="/strategy/comparisons">{{ t('strategy.rivals.pages.comparisons') }}</OpenableLink>
       <OpenableLink class="way" to="/strategy/changes">{{ t('strategy.rivals.pages.changes') }}</OpenableLink>
       <UiButton v-if="mayName" variant="primary" @click="name">{{ word('name') }}</UiButton>
@@ -95,10 +99,12 @@ const kinds = computed(() => [...new Map(rows.value.map(({ kind, hue }) => [kind
     <Gripping v-if="marks.length > 0" form="step" :rows="[232, 176]">
       <template #lead="{ grips }">
         <Tile rank="lead" :title="word('near')" :wide="12" :grips="grips">
+          <template v-if="isInLead && mayName" #acts><UiButton size="sm" @click="name">{{ word('name') }}</UiButton></template>
           <NearField v-model:near="near" class="nearest" :items="marks" :label="word('near')" :us="word('us')" :unknown="word('noFit')" />
           <template #foot>
             <ul class="kinds"><li v-for="one in kinds" :key="one.kind" :class="`hue-${one.hue}`"><i aria-hidden="true" />{{ one.kind }} <b class="num">{{ count(one.held) }}</b></li><li v-if="notWorkedOut > 0" class="kinds__open"><i aria-hidden="true" />{{ isolateFigures(word('notNear', { n: count(notWorkedOut) })) }}</li></ul>
             <p class="note">{{ word('nearNote') }}</p>
+            <p v-if="isInLead" class="ways"><OpenableLink class="way" to="/strategy/comparisons">{{ t('strategy.rivals.pages.comparisons') }}</OpenableLink><OpenableLink class="way" to="/strategy/changes">{{ t('strategy.rivals.pages.changes') }}</OpenableLink></p>
           </template>
         </Tile>
       </template>
@@ -152,6 +158,7 @@ const kinds = computed(() => [...new Map(rows.value.map(({ kind, hue }) => [kind
 
 <style scoped>
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin: var(--space-2) 0 0; }
 .nearest { margin-block-start: auto; }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .kinds { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-2); padding: 0; list-style: none; font-size: var(--type-1); }

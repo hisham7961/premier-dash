@@ -58,7 +58,7 @@ const cost = computed(() => [
 
 <template>
   <StrategyPage :title="t('strategy.look.pages.coverage')" :subtitle="word('subtitle')">
-    <template #actions>
+    <template #ways>
       <OpenableLink class="way" to="/strategy/watchlists">{{ t('strategy.look.pages.watchlists') }}</OpenableLink>
       <OpenableLink class="way" to="/strategy/sources">{{ word('toSources') }}</OpenableLink>
     </template>
