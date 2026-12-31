@@ -495,6 +495,56 @@
       "page": "^workforce/studio/VersionScreen$",
       "what": "^\"دور من الدليل: محلل العلامة افتح الموظف\" is ",
       "why": "Out of which role it was made is said at the foot of the black piece, and the way to the employee is a button of its own."
+    },
+    {
+      "page": "^ExercisesScreen$",
+      "what": "^[0-9][0-9-]* \"(ما يجب أن يُعرف|What has to be known)\"",
+      "after": "folded",
+      "why": "A day or an amount of the invented company was read under the name of the whole list. In its opened books each stands on a line of its own now and is called by what was bought, sold or paid with it."
+    },
+    {
+      "page": "^ExercisesScreen$",
+      "what": "^Sold at # , Costs #$",
+      "after": "folded",
+      "why": "The books of the invented company say the price at the end of the line of each product, over the words it sells for, and what it costs under its name."
+    },
+    {
+      "page": "^FeedbackScreen$",
+      "what": "^\"(الرد عليها|Answer it)\"",
+      "why": "The remark that waits longest leads the page and is answered there with yes or no under the question whether it is right; every other keeps the button in its row, so it is met once less."
+    },
+    {
+      "page": "^SkillScreen$",
+      "what": "^(آخر استخدام|Last used|إيقاف التحليل المالي؟|Stop Financial analysis\\?)$|\"فُحصت في تقرأ فقط",
+      "why": "The tour opened Financial analysis, the first of the library then, and opens the first that waits for a review now. A skill that is in use still has its last uses and is still stopped on its own page, after the reason was asked."
+    },
+    {
+      "page": "^SkillScreen$",
+      "what": "POST /workforce/center/skills/financial_analysis/off",
+      "why": "The tour stands on another skill, one that waits for its review and so has nothing to be stopped. Whoever stops one that is in use asks the server the same with the same reason."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "^\"(القسم )?(الشؤون القانونية والامتثال|العمليات|التسويق|المنتجات والمشتريات|البيانات والذكاء الاصطناعي|التدقيق|الاستراتيجية|المالية|التجارة)\"",
+      "after": "(عوامل التصفية|Filters)",
+      "why": "The sheet of the departments opens from its own pick over the list. Every department stands in it with how many skills it has behind its name, and the pick says the one that was chosen."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "^\"رفض\" \\(button\\)$|^مربع حوار$",
+      "after": "عوامل التصفية",
+      "why": "There is no sheet of filters any more that would have to be put away: each question is a pick over the list and closes with the choice."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "^\"Subscriptions Recurring revenue",
+      "why": "A row of a skill reads its name, what it does and how many have it; that it only reads is said once over the list for all of them."
+    },
+    {
+      "page": "^SkillScreen$",
+      "what": "^\"(عرض أقل|Show fewer)\" \\(button\\)$",
+      "after": "folded",
+      "why": "The first skill of the library has five uses or fewer, so its list has no end to fold back; a skill with more of them keeps the button under its last row."
     }
   ]
 }

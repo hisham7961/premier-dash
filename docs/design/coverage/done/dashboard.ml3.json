@@ -1,0 +1,35 @@
+{
+  "phonepart:AskedMarks": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "why": "Each thing a record is asked for has a mark whose shape says held, unchecked, short, missing or withheld, so a record is read without a percentage."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:LifeLine": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "why": "The years of a company are one lane with a bead for each day something happened, or whole up to a chosen day and hatched after it."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:ShareBand": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-30",
+      "why": "Shares are widths of one band, and the part nobody knows is hatched and never left out."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-30"
+    }
+  }
+}

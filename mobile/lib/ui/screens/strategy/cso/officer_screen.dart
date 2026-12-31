@@ -195,6 +195,9 @@ class _Stands extends StatelessWidget {
           NoteBox(tone: Urgency.warning, title: told(context, 'limit'), lines: [reached]),
         if (acts.isNotEmpty)
           ActBar(firm: state == 'paused', first: acts.first, others: acts.sublist(1)),
+      ],
+      // Beside the corner of what waits, where nothing else stands.
+      scope: [
         if (desk.tap(context, '/strategy/workspace?entity=${desk.subject.company['id']}')
             case final open?)
           LinkLine(told(context, 'ask'), open),

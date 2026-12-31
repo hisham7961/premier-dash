@@ -10,6 +10,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -103,9 +104,9 @@ class FormOfCompany extends StatelessWidget {
       final unsettled = unsettledIn(strings, answer['unsettled']);
       final laws = Desk(auth: desk.auth, filters: desk.filters, entity: desk.company);
 
-      return PanelRow(
+      return RowPanel(
+        title: strings('legal.record.particulars.formAsks'),
         children: [
-          Text(strings('legal.record.particulars.formAsks'), style: theme.labelLarge),
           for (final form in asks) ..._asked(context, strings, laws, form),
           if (asks.isEmpty && unsettled == null)
             ProseText(

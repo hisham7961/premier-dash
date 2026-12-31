@@ -77,8 +77,8 @@ test('a count that differs from the books is looked at with both numbers as they
 test('whoever only reads is offered nothing, and one that holds is ended by one person', async () => {
     const sent = [];
     const page = await open({ [at]: { data: [rule(2)], meta }, [`POST ${at}/2/end`]: () => { sent.push(2); return { data: rule(2) }; } });
+    await page.click('End it: Freight');
     await page.click('End it');
-    await page.click('End it', 1);
     page.close();
     assert.deepEqual(sent, [2]);
 

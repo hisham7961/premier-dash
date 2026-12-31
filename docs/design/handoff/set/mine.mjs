@@ -21,20 +21,22 @@ const ORDER = ['dc0', 'df0', 'dl0', 'dl1', 'dl2', 'dl3', 'dl4', 'ds0', 'ds1', 'd
 const CENTRES = { l: 'legal', s: 'strategy', w: 'workforce', n: 'enterprise' };
 const isPage = (one) => ['page', 'screen'].includes(one.kind);
 const plain = (id) => id.replace(/^(web|phone):/, '');
-const pages = new Map(), named = new Map();
+const pages = new Map(), named = new Map(), alike = new Map();
+// A class of the app by its name alone: two centres can have one of the same name, and then it is the one of the page's own centre.
+const byClass = (one, last) => { const some = alike.get(plain(one.id).split('/').slice(-2).join('/')) ?? alike.get(last) ?? []; return some.find((piece) => CENTRES[piece[1]] === one.center) ?? some.find((piece) => !CENTRES[piece[1]]); };
 const pieces = join(root, 'docs/design/handoff/pieces');
 for (const piece of ORDER) {
     const at = join(pieces, `${piece}.md`); if (!existsSync(at)) continue;
     const said = readFileSync(at, 'utf8');
-    if (piece[0] === 'm') for (const [name] of said.split('\n').slice(0, 5).join('\n').matchAll(/(?:[a-z]+\/)*[A-Z][A-Za-z]+(?:Screen|Page)\b/g)) named.set(`phone:${name}`, piece);
+    if (piece[0] === 'm') for (const [name] of said.split('\n').slice(0, 5).join('\n').matchAll(/(?:[a-z]+\/)*[A-Z][A-Za-z]+(?:Screen|Page)\b/g)) { named.set(`phone:${name}`, piece); (alike.get(name) ?? alike.set(name, []).get(name)).push(piece); }
     else if (CENTRES[piece[1]]) for (const [, name] of said.matchAll(/`([a-z][A-Za-z_.-]+)`/g)) { const id = `web:${CENTRES[piece[1]]}.${name.replace(`${CENTRES[piece[1]]}.`, '')}`; if (!named.has(id)) named.set(id, piece); }
 }
 const REST = { 'sales web': 'dg0', 'customers web': 'dg0', 'stock web': 'dg0', 'supply web': 'dg0', 'forecasts web': 'dg0', 'settings web': 'dt0', 'entrance web': 'de0', 'assistant web': 'de0', 'dashboard web': 'dc0', 'closing web': 'dc0', 'finance web': 'df0', 'treasury web': 'df0', 'workforce web': 'dw0', 'enterprise web': 'dn3', 'legal web': 'dl4', 'strategy web': 'ds2', 'settings phone': 'mc0', 'closing phone': 'mc0', 'dashboard phone': 'ma0', 'finance phone': 'ma0', 'treasury phone': 'ma0', 'sales phone': 'mb0', 'customers phone': 'mb0', 'stock phone': 'mb0', 'supply phone': 'mb0', 'forecasts phone': 'mb0', 'assistant phone': 'mb0', 'entrance phone': 'mb0' };
 const without = [];
 for (const one of lines.filter(isPage)) {
     const last = one.id.split('/').at(-1);
-    const whose = wrote.get(one.id) ?? named.get(one.id) ?? named.get(`phone:${last}`) ?? REST[`${one.center} ${one.id.split(':')[0]}`];
-    if (!wrote.has(one.id) && !named.has(one.id) && !named.has(`phone:${last}`)) without.push(`${one.id} → ${whose}`);
+    const whose = wrote.get(one.id) ?? named.get(one.id) ?? byClass(one, last) ?? REST[`${one.center} ${one.id.split(':')[0]}`];
+    if (!wrote.has(one.id) && !named.has(one.id) && !byClass(one, last)) without.push(`${one.id} → ${whose}`);
     pages.set(one.id, whose ?? '?');
 }
 // What no page is known for belongs to the piece that has a page in the same file; what a whole centre shares, to one piece of that centre.

@@ -16,5 +16,11 @@ Stands (part 2 of 5, begun): `experiments` (the spans of what was read on one sc
 
 - Settled: more is teal, less is coral on the other side of nought; solid only where chance decided, hatched where it was observed, plain hatching where the span holds nought, an outline for too few people (`SpanOfDifference`). `awaitsOf` (`lib/enterprise/experiments.js`) names what stands in the way before the step the server would refuse.
 - To look at it: no experiment exists in the invented world; `look.mjs` with `ex.mjs?many|calm|open|none`, and `/enterprise/marketing/experiments/1` to `9`, whose head names their states.
-- Left: `creative_themes`, `supply_rules`, `cost_rules`, thought through and not built. `creative_themes`: the invented world has 14 creatives of 2 texts, and PUT takes several `creatives` of one `source` at once, so one row for a text with its forms and one window with all of them ticked; lime with the text most of them share, dots for those that have a word. `cost_rules`: four rules exist (one waits, three hold); threads from what is marked to the project, and what is shared by what it is divided.
-- Not looked at: experiments at 768 and 1280, an answer that fails, shift.mjs.
+- Not looked at: experiments at 768 and 1280, an answer that fails.
+
+Stands (part 3 of 6): `creative_themes` (the words as dots, one row for a text with all its forms), `supply_rules` (each bill on its thread to its measure, the four weights beside it, stores in a table, counts face to face), `cost_rules` (costs as streams into whose they are).
+
+- Settled: such a page shows what holds today, the usual among it, and the rules as they were said stand last with their states as lenses. A form opens with what was pressed. `spec.tally` of `useDialog` says what boxes that make a hundred come to. A row's button is called "End it: name", so a test presses that and then the window's "End it".
+- `filters` of `listOver` is a ref: in a script it is `filters.value.x`. `ExperimentsPage` had read it without (its lens never showed as chosen) and is mended; `pages/legal/FilingsPage.vue` lines 71 and 86 still do.
+- To look at it: `look.mjs` with `th.mjs?mixed|many|all`, `sr.mjs?many|look|calm` (`srx.mjs` with a consignment to choose), `cr.mjs?marks|calm|many|none`.
+- Not looked at: 768 and 1280, a reader without acts, an answer that fails, a company with nothing.

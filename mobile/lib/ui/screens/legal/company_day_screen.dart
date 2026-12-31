@@ -11,16 +11,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'company_behind.dart';
+import 'company_owners.dart';
 import 'company_pieces.dart';
 import 'company_signers.dart' show signerRow;
 import 'company_words.dart';
-import 'paper_pieces.dart';
 
 /// The parts of the record in the order they are read, after who it was, who owned it, who could
 /// sign and its capital.
@@ -74,6 +73,20 @@ class _CompanyDayScreenState extends State<CompanyDayScreen> {
     );
   }
 
+  Future<void> _choose() async {
+    final strings = Strings.of(context);
+    final last = DateTime.parse('${todayHere()}T00:00:00Z');
+    final opensOn = DateTime.tryParse('${_day}T00:00:00Z');
+    final chosen = await pickDay(
+      context,
+      opensOn: opensOn == null || opensOn.isAfter(last) ? last : opensOn,
+      first: DateTime.utc(1900),
+      last: last,
+      title: strings('legal.onADay.link'),
+    );
+    if (chosen != null && mounted) setState(() => _day = isoDay(chosen));
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -93,33 +106,39 @@ class _CompanyDayScreenState extends State<CompanyDayScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.two,
           children: [
-            Text(isolated(_desk.name(strings)), style: Theme.of(context).textTheme.bodyMedium),
-            DayField(
-              label: strings('legal.onADay.day'),
-              value: day,
-              hint: day == null ? strings('legal.onADay.choose') : null,
-              to: DateTime.parse('${todayHere()}T00:00:00Z'),
-              required: true,
-              onChanged: (on) => setState(() => _day = on ?? _day),
+            Text(
+              isolated(_desk.name(strings)),
+              style: context.type.bodyMedium?.copyWith(color: context.shades.text3),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ScopePick(
+                label: strings('legal.onADay.day'),
+                value: dayIn(strings, day) ?? strings('legal.letter.deadline.set'),
+                sign: Signs.calendar,
+                onTap: _choose,
+              ),
             ),
             if (isToCome)
-              StateBlock(
-                state: LoadState.empty,
-                title: strings('legal.onADay.notYet'),
-                body: strings('legal.onADay.notYetBody'),
+              Tile(
+                child: Blank(
+                  title: strings('legal.onADay.notYet'),
+                  body: strings('legal.onADay.notYetBody'),
+                ),
               )
             else if (day == null)
               AsyncSection<Json>(
                 load: _desk.record.timeline,
                 rows: 2,
                 builder: (context, timeline) =>
-                    _Turning(timeline, onChosen: (on) => setState(() => _day = on)),
+                    _Turning(_desk, timeline, onChosen: (on) => setState(() => _day = on)),
               )
             else
               AsyncSection<_Day>(
                 key: ValueKey(day),
                 load: () => _load(day),
                 rows: 6,
+                panel: true,
                 builder: (context, read) => _ThatDay(_desk, day, read),
               ),
           ],
@@ -129,9 +148,11 @@ class _CompanyDayScreenState extends State<CompanyDayScreen> {
   }
 }
 
-/// The days something happened to it, the latest first, to choose one of them.
+/// The days something happened to it over its whole life, the latest first, to choose one of them.
 class _Turning extends StatelessWidget {
-  const _Turning(this.timeline, {required this.onChosen});
+  const _Turning(this.desk, this.timeline, {required this.onChosen});
+
+  final CompanyDesk desk;
 
   /// The answer of `/legal/entities/{id}/timeline`.
   final Json timeline;
@@ -141,23 +162,66 @@ class _Turning extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final today = todayHere();
-    final days = {
-      for (final event in rowsOf(mapOf(timeline['data'])['events']))
-        if (event['on'] case final String on when on.compareTo(today) <= 0) on,
-    };
-    if (days.isEmpty) return const SizedBox.shrink();
+    final what = <String, List<String>>{};
+    for (final event in rowsOf(mapOf(timeline['data'])['events'])) {
+      final on = event['on'];
+      if (on is! String || on.compareTo(today) > 0) continue;
+      final isHidden = event['masked'] == true || event['withheld'] == true;
+      what
+          .putIfAbsent(on, () => [])
+          .add(
+            isolated(
+              (isHidden ? null : inLanguage(strings, event['title'], event['title_ar'])) ??
+                  nameOf(strings, event) ??
+                  '',
+            ),
+          );
+    }
+    if (what.isEmpty) {
+      return Tile(
+        child: Blank(
+          title: strings('legal.timeline.none'),
+          body: strings('legal.onADay.choose'),
+          sign: Signs.calendar,
+        ),
+      );
+    }
 
-    return Panel(
-      title: strings('legal.onADay.turning'),
-      rows: [
-        for (final on in days.take(8))
-          PanelRow(
-            onTap: () => onChosen(on),
+    return Tile(
+      rank: Rank.lead,
+      child: Builder(
+        builder: (context) {
+          final days = [for (final on in what.keys) DateTime.parse(on)]..sort();
+          final formed = DateTime.tryParse('${desk.company['formation_date']}');
+          final from = formed != null && formed.isBefore(days.first) ? formed : days.first;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(dayIn(strings, on) ?? on, style: Theme.of(context).textTheme.titleSmall),
+              Headline(strings('legal.onADay.turning'), about: strings('legal.onADay.choose')),
+              const SizedBox(height: Space.five),
+              InHue(
+                (hues) => hues.sky,
+                child: LifeLine(
+                  from: from,
+                  to: DateTime.now(),
+                  happened: days,
+                  starts: dayIn(strings, isoDay(from))!,
+                  ends: strings('legal.shared.today'),
+                ),
+              ),
+              const SizedBox(height: Space.two),
+              for (final MapEntry(key: on, value: names) in what.entries.take(8))
+                EntryRow(
+                  name: dayIn(strings, on) ?? on,
+                  about: formatsOf(context).list(names),
+                  goesOn: true,
+                  onTap: () => onChosen(on),
+                ),
             ],
-          ),
-      ],
+          );
+        },
+      ),
     );
   }
 }
@@ -245,19 +309,22 @@ class _ThatDay extends StatelessWidget {
         if (finding['because'] == 'nothing_recorded') nameOf(strings, finding) ?? '',
   ];
 
-  Panel _list(String title, List<RecordRow> rows, {String? empty, String? note}) => Panel(
-    title: title,
-    note: note,
-    rows: [
-      if (rows.isEmpty && empty != null) SaidInstead(empty),
-      for (final row in rows) RecordFold(row),
-    ],
+  /// A part of that day as one row: what is in it by name, and each of them in full under it.
+  Widget _folded(String title, List<RecordRow> rows, {String? note}) => FoldRow(
+    name: title,
+    about: {for (final row in rows) isolated(row.name)}.join('  ·  '),
+    within: (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (note != null) ProseText(note, style: context.type.bodySmall),
+        for (final row in rows) RecordFold(row),
+      ],
+    ),
   );
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     String heading(String part) => strings('legal.onADay.sections.$part');
 
     final owners = [
@@ -265,82 +332,141 @@ class _ThatDay extends StatelessWidget {
         for (final one in rowsOf(read.ownership['classes'])) ...bySize(rowsOf(one['holders'])),
     ];
     final holding = read.kinds['shareholder'];
+    final beneficial = _facts(strings, rowsOf(_section('ownership')['facts']));
     final capital = [
       for (final one in rowsOf(read.capital['classes']))
         if (mapOrNull(one['record']) case final fact?)
           if (read.kinds['${fact['fact_key']}'] case final kind?)
             factRow(strings, fact, kind, day: day),
     ];
+    final signers = [
+      for (final one in read.signers)
+        if (one['state'] == 'in_force') signerRow(strings, one),
+    ];
     final unsaid = _unsaid(strings);
     final year = _year(strings);
+    Widget owned([Cuts? grip]) => HoldingsPanel(
+      read.ownership,
+      title: heading('ownership'),
+      unknown: strings('legal.onADay.ownersUnknown'),
+      block: (hues) => hues.orchid,
+      grip: grip,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        // Said again under the title, in words: an earlier day read as today is the one mistake to
-        // keep a reader from.
-        NoteBox(
-          tone: Urgency.warning,
-          lines: [
-            strings('legal.onADay.band', {'on': dayIn(strings, day)}),
-            ?_notThere(strings),
+        if (Gripping.isFor(context))
+          Gripping(above: _lead, below: owned)
+        else ...[
+          _lead(),
+          owned(),
+        ],
+        RowPanel(
+          title: heading('signing'),
+          children: [
+            if (signers.isEmpty) SaidInstead(strings('legal.onADay.nobodySigned')),
+            for (final row in signers) RecordFold(row),
           ],
         ),
-        Panel(
-          title: heading('identity'),
-          rows: [
-            PanelRow(
-              children: [
-                if (_standing(strings) case final standing?)
-                  Fact(strings('legal.governance.standing'), standing),
-                for (final line in particulars(strings, _entity))
-                  if (line.value case final value? when value.isNotEmpty)
-                    Fact(line.label, isolated(value)),
-              ],
-            ),
-            for (final row in _part(strings, 'identity')) RecordFold(row),
-          ],
-        ),
-        HoldingsPanel(
-          read.ownership,
-          title: heading('ownership'),
-          unknown: strings('legal.onADay.ownersUnknown'),
-          rows: [
-            if (holding != null)
-              for (final fact in owners) RecordFold(factRow(strings, fact, holding, day: day)),
+        RowPanel(
+          title: strings('legal.folder.detail'),
+          children: [
+            if (capital.isEmpty)
+              EntryRow(name: heading('capital'), about: strings('legal.onADay.noCapital'))
+            else
+              _folded(heading('capital'), capital),
+            if (holding != null && owners.isNotEmpty)
+              _folded(heading('ownership'), [
+                for (final fact in owners) factRow(strings, fact, holding, day: day),
+              ]),
+            if (beneficial.isNotEmpty) _folded(strings('legal.onADay.beneficial'), beneficial),
+            if (_part(strings, 'identity') case final rows when rows.isNotEmpty)
+              _folded(heading('identity'), rows),
+            for (final part in _parts)
+              if (_part(strings, part) case final rows
+                  when rows.isNotEmpty || (part == 'tax' && year != null))
+                _folded(heading(part), rows, note: part == 'tax' ? year : null),
           ],
         ),
         BehindOwners(desk, read.ownership),
-        if (_facts(strings, rowsOf(_section('ownership')['facts'])) case final rows
-            when rows.isNotEmpty)
-          _list(strings('legal.onADay.beneficial'), rows),
-        _list(heading('signing'), [
-          for (final one in read.signers)
-            if (one['state'] == 'in_force') signerRow(strings, one),
-        ], empty: strings('legal.onADay.nobodySigned')),
-        _list(heading('capital'), capital, empty: strings('legal.onADay.noCapital')),
-        for (final part in _parts)
-          if (_part(strings, part) case final rows
-              when rows.isNotEmpty || (part == 'tax' && year != null))
-            _list(heading(part), rows, note: part == 'tax' ? year : null),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 6,
-          children: [
-            for (final note in [
-              if (unsaid.isNotEmpty)
-                strings('legal.onADay.unsaid', {'what': formatsOf(context).list(unsaid)}),
-              strings('legal.onADay.basis'),
-              strings('legal.onADay.leftOut'),
-            ])
-              ProseText(
-                note,
-                style: theme.textTheme.bodySmall?.copyWith(color: PremierColors.of(context).muted),
-              ),
-          ],
-        ),
+        for (final note in [
+          if (unsaid.isNotEmpty)
+            strings('legal.onADay.unsaid', {'what': formatsOf(context).list(unsaid)}),
+          strings('legal.onADay.basis'),
+          strings('legal.onADay.leftOut'),
+        ])
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.one),
+            child: ProseText(
+              note,
+              style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+            ),
+          ),
       ],
     );
   }
+
+  /// How it stood that day over the time it has existed, and its particulars then.
+  Widget _lead([Cuts? grip]) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final notThere = _notThere(strings);
+        final formed = DateTime.tryParse('${_entity['formation_date']}');
+        final (on, now) = (DateTime.parse(day), DateTime.now());
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Said again under the title, in words: an earlier day read as today is the one mistake to
+            // keep a reader from.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.two,
+              children: [
+                Icon(Signs.warning, size: 18, color: context.hues.amber.ink),
+                Expanded(
+                  child: ProseText(
+                    strings('legal.onADay.band', {'on': dayIn(strings, day)}),
+                    style: context.type.bodySmall,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.four),
+            Text(
+              _standing(strings) ?? notThere ?? '',
+              style: _standing(strings) == null
+                  ? context.type.headlineMedium?.copyWith(fontSize: TypeStep.four, height: 1.3)
+                  : FigureSize.lead.style(context),
+            ),
+            if (formed != null && formed.isBefore(on)) ...[
+              const SizedBox(height: Space.four),
+              InHue(
+                (hues) => hues.sky,
+                child: LifeLine(
+                  from: formed,
+                  to: now,
+                  on: on,
+                  starts: dayIn(strings, isoDay(formed))!,
+                  ends: strings('legal.shared.today'),
+                ),
+              ),
+            ],
+            const SizedBox(height: Space.four),
+            Pairs([
+              for (final line in particulars(strings, _entity))
+                if (line.value case final value? when value.isNotEmpty)
+                  (line.label, isolated(value)),
+            ]),
+            if (grip != null) const SizedBox(height: 56),
+          ],
+        );
+      },
+    ),
+  );
 }

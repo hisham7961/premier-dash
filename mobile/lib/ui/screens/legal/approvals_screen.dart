@@ -167,15 +167,19 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
       if (those.isNotEmpty && named != null)
         _PartHead(counted('legal.approval.$named', those.length), why: why),
       if (those.isNotEmpty)
-        FewRows([
-          for (final row in those)
-            _Request(
-              row,
-              sheet: () => _sheetOf(idOf(row['id'])),
-              inOffice: _inOffice(row),
-              after: (answer) => _after(answer, again),
-            ),
-        ], most: most),
+        FewRows(
+          [
+            for (final row in those)
+              _Request(
+                row,
+                sheet: () => _sheetOf(idOf(row['id'])),
+                inOffice: _inOffice(row),
+                after: (answer) => _after(answer, again),
+              ),
+          ],
+          most: most,
+          isUnderHead: named != null,
+        ),
     ];
 
     return Panel(

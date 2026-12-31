@@ -123,12 +123,16 @@ class SubjectHead extends StatelessWidget {
   }
 }
 
-/// What is known of one thing: small names over their answers, two beside each other where both are short.
+/// What is known of one thing: small names over their answers, two beside each other where both are short. One that
+/// comes to stand alone has the whole line.
 class Pairs extends StatelessWidget {
   const Pairs(this.known, {super.key});
 
   /// By name. The answer is words, or a part of its own such as a figure or a state.
   final List<(String, Object)> known;
+
+  /// Two figures or days with a dash between them.
+  static final _span = RegExp(r'[0-9\u0660-\u0669].* [-\u2013\u2014] .*[0-9\u0660-\u0669]');
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -138,12 +142,13 @@ class Pairs extends StatelessWidget {
       final own = (room.maxWidth - gap * (parts - 1)) / parts;
       final scaler = MediaQuery.textScalerOf(context);
 
+      // From one day to another is one thing, and so is a number: it stands on one line where the whole width holds it.
       bool isShort(String words, TextStyle style) {
         final line = TextPainter(
           text: TextSpan(text: words, style: style),
           textDirection: Directionality.of(context),
           textScaler: scaler,
-          maxLines: 2,
+          maxLines: _span.hasMatch(words) || !words.contains(' ') ? 1 : 2,
         )..layout(maxWidth: own);
         final fits = !line.didExceedMaxLines;
         line.dispose();
@@ -151,15 +156,22 @@ class Pairs extends StatelessWidget {
         return fits;
       }
 
+      final halves = [
+        for (final (_, answer) in known)
+          answer is! String || isShort(answer, context.type.titleSmall!),
+      ];
+      // Whether it begins a line and nothing comes beside it.
+      bool isAlone(int at) =>
+          (at + 1 == known.length || !halves[at + 1]) &&
+          halves.take(at).toList().reversed.takeWhile((one) => one).length % parts == 0;
+
       return Wrap(
         spacing: gap,
         runSpacing: Space.four,
         children: [
-          for (final (name, answer) in known)
+          for (final (at, (name, answer)) in known.indexed)
             SizedBox(
-              width: answer is! String || isShort(answer, context.type.titleSmall!)
-                  ? own
-                  : room.maxWidth,
+              width: halves[at] && !isAlone(at) ? own : room.maxWidth,
               child: MergeSemantics(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

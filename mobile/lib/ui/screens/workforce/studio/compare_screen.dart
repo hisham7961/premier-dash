@@ -67,12 +67,15 @@ class _CompareScreenState extends State<CompareScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,
             children: [
-              ..._told(context, told),
-              HistoryPart(
-                desk: subject.desk,
-                deployment: idOf(mapOf(told['employee'])['id']),
-                tap: (link) =>
-                    workforceLink(context, link, auth: widget.auth, filters: widget.filters),
+              ..._told(
+                context,
+                told,
+                HistoryPart(
+                  desk: subject.desk,
+                  deployment: idOf(mapOf(told['employee'])['id']),
+                  tap: (link) =>
+                      workforceLink(context, link, auth: widget.auth, filters: widget.filters),
+                ),
               ),
             ],
           ),
@@ -81,7 +84,7 @@ class _CompareScreenState extends State<CompareScreen> {
     },
   );
 
-  List<Widget> _told(BuildContext context, Json told) {
+  List<Widget> _told(BuildContext context, Json told, Widget history) {
     final strings = Strings.of(context);
     final (version, other) = (mapOf(told['version']), mapOrNull(told['with']));
     final changes = rowsOf(told['changes']);
@@ -95,17 +98,22 @@ class _CompareScreenState extends State<CompareScreen> {
         above: (grip) => _sides(context, told, version, other, others, grip),
         below: (grip) => _whatItAsks(strings, told, other, changes, grip),
       ),
-      if (changes.isNotEmpty)
-        Tile(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.four,
-            children: [
-              VersionChanges(changes, isFirst: other == null),
-              if (other != null) ?_stays(context, changes),
-            ],
+      if (changes.isEmpty)
+        history
+      else
+        Sides([
+          Tile(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.four,
+              children: [
+                VersionChanges(changes, isFirst: other == null),
+                if (other != null) ?_stays(context, changes),
+              ],
+            ),
           ),
-        ),
+          Aside(history),
+        ]),
     ];
   }
 

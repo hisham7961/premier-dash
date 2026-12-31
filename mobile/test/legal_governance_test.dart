@@ -411,7 +411,7 @@ void main() {
 
       expect(page.says('Changes of standing'), isFalse);
       expect(page.says('Active'), isFalse);
-      expect(page.says('Not formed yet'), isTrue);
+      expect(page.says('Planned company'), isTrue);
     });
   });
 
@@ -483,7 +483,7 @@ void main() {
       );
 
       expect(page.says('Who owns it is withheld.'), isTrue);
-      page.inOrder(['Who may sign for it', 'Name withheld', 'May sign', 'In force']);
+      page.inOrder(['Who may sign for it', 'Name withheld', 'May sign']);
     });
   });
 

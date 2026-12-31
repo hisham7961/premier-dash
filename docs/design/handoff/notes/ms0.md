@@ -77,7 +77,14 @@
 
 **The server answers 500** to `POST analyses/{id}/look` of a forces analysis, and to any `bcg` analysis, as soon as the company has sales: `Planning/AnalysisLook.php` and `Planning/AnalysisDrawn.php` read a `ResultRow` as an array.
 
-**Proofs nobody has read yet:** 52839894303 (HealthScreen, InitiativesScreen, StrategySettingsScreen, OnboardingScreen), 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen), 52794309837, 52781535638, 52784941540, 52767387546, 52756711580, 52751638655.
+**Judged by somebody else, before beside after:** the first ten (StrategyPage, TowerScreen, OfficerScreen, WorkspaceScreen, OfficeScreen, BriefingScreen, BriefingsScreen, BriefScreen, WarRoomScreen, SessionScreen) with their parts and sheets.
+
+- The war room leads with how many questions were heard, a piece for each in `hueOfStage`; a stage opens on its questions, and the way to all questions is the foot of that piece.
+- The tower says each question of the centre once over its matters. `StandingPiles` measures the names of its piles, so that no word breaks and the piles stand on one line under large letters.
+- The reasons for what moved on these ten are in `known/strategy.ms0.json`.
+- 52767387546 (WorkspaceScreen, OfficeScreen) broke off before it drew anything; both go through a new proof.
+
+**Proofs nobody has read yet:** 52839894303 (HealthScreen, InitiativesScreen, StrategySettingsScreen, OnboardingScreen), 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen), 52794309837.
 
 **Not looked at in a picture yet:** StrategySettingsScreen at 360 with large text and on a tablet; the sheets of turning, of the purpose and of an answer; HealthScreen withheld or without a score; InitiativesScreen narrowed, or with no plan; all four for a reader who may do nothing.
 

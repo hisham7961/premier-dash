@@ -6,6 +6,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/money.dart';
 import '../../../data/entering_repository.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
@@ -14,13 +15,13 @@ import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../state/legal_scope.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'company_words.dart';
-import 'compliance_pieces.dart' show FirstFew, RowTile, RowsCard;
+import 'compliance_pieces.dart' show FirstFew;
 import 'each_company.dart';
 import 'entities_screen.dart';
 import 'legal_modules.dart';
@@ -29,7 +30,6 @@ import 'legal_view.dart';
 import 'market_pieces.dart' show Rights, openAndReturn;
 import 'onboarding_screen.dart';
 import 'paper_pieces.dart';
-import 'searched_list.dart';
 
 /// The list on a page of its own, for whoever reads one company at a time.
 class CompaniesScreen extends StatelessWidget {
@@ -104,132 +104,225 @@ class _CompaniesFoundState extends State<CompaniesFound> {
     );
     final view = _scope.viewFor(picker.follows);
 
+    final mayEnter = widget.auth.opens(LegalModule.onboarding);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        SearchField(
-          label: strings('legal.entities.search'),
-          hint: strings('legal.entities.searchHint'),
-          value: _search,
-          onChanged: (words) => setState(() => _search = words),
+        Row(
+          spacing: Space.two,
+          children: [
+            Expanded(child: picker),
+            FindPick(
+              term: _search,
+              says: strings('legal.entities.searchHint'),
+              onFind: (words) => setState(() => _search = words),
+            ),
+          ],
         ),
-        picker,
         // Named by what was asked, so that no company stands under a country it is not in.
-        AsyncSection<Json>(
+        AsyncSection<(Json, Json?)>(
           key: ValueKey('$view $_search'),
-          load: () =>
+          load: () async {
+            final (found, begun) = (
               LegalRepository(widget.auth.api)
                   .entities(every: widget.every, search: _search, view: view),
+              mayEnter ? EnteringRepository(widget.auth.api).begun() : Future<Json?>.value(),
+            );
+            await Future.wait<Object?>([found, begun]);
+
+            return (await found, await begun);
+          },
           rows: 6,
-          builder: (context, answer) => _groups(context, answer, viewed: view.isNotEmpty),
+          panel: true,
+          builder: (context, read) => _groups(context, read.$1, read.$2, viewed: view.isNotEmpty),
         ),
-        if (widget.auth.opens(LegalModule.onboarding)) ...[
-          AsyncSection<Json>(
-            title: strings('legal.onboarding.unfinished'),
-            load: EnteringRepository(widget.auth.api).begun,
-            builder: (context, start) => BegunCompanies.areIn(start)
-                ? BegunCompanies(start, auth: widget.auth, filters: widget.filters)
-                : const SizedBox.shrink(),
-          ),
+        if (mayEnter)
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton(
+            child: Act(
+              strings('legal.entities.add'),
+              sign: Signs.add,
               onPressed: () => openAndReturn(
                 context,
                 OnboardingScreen(auth: widget.auth, filters: widget.filters),
               ),
-              child: Text(strings('legal.entities.add')),
             ),
           ),
-        ],
       ],
     );
   }
 
-  Widget _groups(BuildContext context, Json answer, {required bool viewed}) {
+  Widget _groups(BuildContext context, Json answer, Json? start, {required bool viewed}) {
     final strings = Strings.of(context);
     final rows = rowsOf(answer['data']);
+    List<Json> of(String kind) => [
+      for (final row in rows)
+        if (row['kind'] == kind) row,
+    ];
+    // The one with the most on record first: those with little are what this page is opened for, and stand together at the end.
+    final registered = of('registered')..sort((a, b) => _held(b).compareTo(_held(a)));
+    final planned = of('planned');
+    final begun = start != null && BegunCompanies.areIn(start)
+        ? ([Cuts? grip]) => BegunCompanies(
+            start,
+            auth: widget.auth,
+            filters: widget.filters,
+            rank: Rank.signal,
+            grip: grip,
+          )
+        : null;
+    final plans = planned.isEmpty ? null : ([Cuts? grip]) => _planned(planned, grip);
     if (rows.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(
-          state: LoadState.empty,
-          body: strings(
-            _search.isNotEmpty
-                ? 'legal.compliance.noMatch'
-                : viewed
-                ? 'legal.view.nothing'
-                : 'legal.entities.noneBody',
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          Tile(
+            child: Blank(
+              title: strings(
+                _search.isNotEmpty
+                    ? 'legal.compliance.noMatch'
+                    : viewed
+                    ? 'legal.view.nothing'
+                    : 'legal.entities.noneBody',
+              ),
+            ),
           ),
-        ),
+          ?begun?.call(),
+        ],
       );
     }
 
     final systems = listOf(mapOf(mapOf(answer['meta'])['scope'])['connection_ids']).toSet().length;
+    Widget lead([Cuts? grip]) => _standing(registered, systems, grip);
+    final second = registered.isEmpty ? null : begun ?? plans;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        for (final kind in const ['registered', 'planned'])
-          if ([
-                for (final row in rows)
-                  if (row['kind'] == kind) row,
-              ]
-              case final some when some.isNotEmpty)
-            FirstFew(
-              count: some.length,
-              most: _most,
-              builder: (context, shown, more) => RowsCard(
-                title: strings.plural('legal.entities.group.$kind', some.length),
-                note: kind == 'planned' ? strings('legal.entities.plannedBody') : null,
-                rows: [for (final company in some.take(shown)) _row(context, company)],
-                foot: more,
-              ),
-            ),
-        if (systems > 1)
-          ProseText(
-            strings.plural('legal.entities.manyConnections', systems),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-      ],
-    );
-  }
-
-  Widget _row(BuildContext context, Json company) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    // A company that is not formed yet is registered nowhere, has no number and no standing.
-    final planned = company['kind'] == 'planned';
-    final books = booksOf(company);
-
-    Widget line(String label, String value) => FigureRow(
-      start: Text(strings(label), style: theme.textTheme.bodySmall),
-      end: Text(value, style: theme.textTheme.bodyMedium),
-    );
-
-    return RowTile(
-      title: isolated(legalEntityName(strings, company)),
-      chips: planned ? const [] : standingsOf(strings, company),
-      onTap: () => _open(company),
-      children: [
-        line(
-          planned ? 'legal.entities.plannedIn' : 'legal.entities.where',
-          isolated(whereIn(strings, company)),
-        ),
-        if (!planned) ...[
-          line('legal.entities.number', switch (company['registration_number']) {
-            final Object number when '$number'.isNotEmpty => isolated('$number'),
-            _ => strings('legal.record.notRecorded'),
-          }),
-          if (books.isNotEmpty)
-            line(
-              'legal.entities.books',
-              formatsOf(context).list([for (final name in books) isolated(name)]),
-            ),
+        if (second != null && Gripping.isFor(context))
+          Gripping(above: lead, below: second)
+        else ...[
+          if (registered.isNotEmpty) lead(),
+          ?second?.call(),
         ],
+        if (second != plans) ?plans?.call(),
+        if (second != begun) ?begun?.call(),
       ],
     );
   }
+
+  static int _held(Json company) => ((company['fact_count'] as num?) ?? 0).toInt();
+
+  /// Those that exist, each on one scale by how much of it is on record.
+  Widget _standing(List<Json> some, int systems, [Cuts? grip]) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    child: FirstFew(
+      count: some.length,
+      most: _most,
+      builder: (context, shown, more) {
+        final strings = Strings.of(context);
+        final quiet = context.type.bodySmall?.copyWith(color: context.shades.text3);
+        final onOdoo = some.where((one) => connectionsOf(one).isNotEmpty).length;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Headline(strings('legal.entities.all')),
+            const SizedBox(height: Space.two),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Text(
+                    formatsOf(context).count(some.length),
+                    style: FigureSize.hero.style(context),
+                  ),
+                ),
+                if (onOdoo > 0)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(strings('legal.folder.onOdoo'), style: quiet),
+                      Text(formatsOf(context).count(onOdoo), style: FigureSize.head.style(context)),
+                    ],
+                  ),
+              ],
+            ),
+            const SizedBox(height: Space.four),
+            Text(strings('legal.entities.onRecord'), style: quiet),
+            const SizedBox(height: Space.one),
+            InHue(
+              (hues) => hues.sky,
+              child: Bars([
+                for (final company in some.take(shown))
+                  Bar(
+                    isolated(legalEntityName(strings, company)),
+                    Decimal.tryParse('${_held(company)}'),
+                    about: _about(strings, company),
+                    onTap: () => _open(company),
+                  ),
+              ], measure: const Measure()),
+            ),
+            ...more,
+            if (systems > 1)
+              ProseText(strings.plural('legal.entities.manyConnections', systems), style: quiet),
+            if (grip != null) const SizedBox(height: 48),
+          ],
+        );
+      },
+    ),
+  );
+
+  /// Where it is registered and under what number, whose books it has, and how it stands where that is not the usual.
+  String _about(Strings strings, Json company) {
+    final books = booksOf(company);
+    final status = company['status'];
+
+    return together(strings, [
+      if (status != 'active') strings('legal.governance.entityStatus.$status'),
+      isolated(whereIn(strings, company)),
+      switch (company['registration_number']) {
+        final Object number when '$number'.isNotEmpty => named(number),
+        _ => '${strings('legal.entities.number')}: ${strings('legal.record.notRecorded')}',
+      },
+      if (books.isEmpty || const {'multi_source', 'link_proposed'}.contains(company['source']))
+        strings('legal.entities.source.${company['source']}'),
+      if (books.isNotEmpty) formatsOf(context).list([for (final name in books) isolated(name)]),
+    ]);
+  }
+
+  /// Those nobody has formed yet: registered nowhere, without a number and without a standing.
+  Widget _planned(List<Json> some, [Cuts? grip]) => Tile(
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.entities.source.planned'))),
+            for (final company in some.take(_most))
+              EntryRow(
+                name: isolated(legalEntityName(strings, company)),
+                about:
+                    '${strings('legal.entities.plannedIn')}: ${isolated(whereIn(strings, company))}',
+                goesOn: true,
+                onTap: () => _open(company),
+              ),
+            const SizedBox(height: Space.one),
+            ProseText(
+              strings('legal.entities.plannedBody'),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }
