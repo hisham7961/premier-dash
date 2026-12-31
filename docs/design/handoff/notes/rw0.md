@@ -31,7 +31,8 @@ Judged on 1 January (Kuwait), every line of the piece that wanted a judge; what 
 - The answer of an exercise lies on its own piece across a thin line; `AdviceReasons` has no ground of its own.
 
 What is left:
-- RUN 53038079820 (31 December): settings, performance, performance.item, feedback, exercises, costs.lines, costs.budgets, as they stand now. Nobody has worked through its words.
+- RUN 53038079820 is read for settings, performance, performance.item and feedback: reasons in `known/workforce.rw0.json`. Open is «مسح الكل» on performance after the office was chosen (as on people); the names in the other language at 390 are read again in the next run. exercises are read in 53044843120.
+- RUN 53044843120 (1 January, Kuwait): rooms.versions, exercises, lesson, lessons, work, approvals, approvals.one, employee, academyEmployee, tower and costs.lines after the judge's mends; read it instead of 53035178047 for these.
 - RUN 53040511636 (31 December, night): costs, costs.lines, costs.budgets, skills as they stand after the days of the calls and the new window Change. Nobody has worked through its words; read it instead of 53038079820 for these pages.
 - RUN 53035178047 (31 December): workforce, office, lessons, lesson, approvals.one, work, work.item, employee, mine, tower, as they stand now. Nobody has worked through its words.
 - RUN 53032712794 is read: reasons in `known/workforce.rw0.json`, the fault on skills mended. Open are 82921 «القيمة» on results.item and «مسح الكل» on people after the office was chosen.
