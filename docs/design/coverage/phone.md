@@ -495,7 +495,7 @@ Counts of everything are in `web.md`.
 | | `phonepart:HeldBackAbroad` | part | in it | |
 | r···· | `phone:TaxRegistrationsScreen` | screen | screens/legal/tax_registrations_screen.dart | empty |
 | | `phonepart:RegistrationPlate`* | part | in it | |
-| ····· | `phone:TaxSettingsScreen` | screen | screens/legal/tax_settings_screen.dart | empty, waiting |
+| r···· | `phone:TaxSettingsScreen` | screen | screens/legal/tax_settings_screen.dart | empty, waiting |
 | | `phonesheet:Company._ask` | sheet | in it | |
 | r···· | `phone:TaxStandingScreen` | screen | screens/legal/tax_standing_screen.dart | empty, waiting |
 | | `phonesheet:QuestionsToAsk.Column`* | sheet | in it | |
