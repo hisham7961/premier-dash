@@ -1,0 +1,25 @@
+{
+  "reasons": [
+    {
+      "page": "^DealingsScreen$",
+      "what": "^السلع$|^Goods$",
+      "why": "Where the books of a company outside Odoo can tell none of what it bought, the lines that share one reason stand together by their names over that reason, goods among them; where they have figures goods is a line of its own."
+    },
+    {
+      "page": "^DealingsScreen$",
+      "what": "^(changed figure: |gone figure: )?\\d{4}-\\d\\d-\\d\\d \"(هذه الشركة ليست على أودو|لا دفاتر تُقرأ)",
+      "why": "The first and the last day of the return period stood over the reason why there are no figures. The period is chosen and said once in the bar of the page, as its quarter, and the reason stands alone in what leads."
+    },
+    {
+      "page": "^DealingsScreen$",
+      "what": "^\"عبر الحدود\" is \"عبر الحدود والتوسّع\" now$",
+      "why": "The way to the pages beside this one names the whole chapter as the sheet it opens does."
+    },
+    {
+      "page": "^DealingsScreen$",
+      "what": "^POST /analytics/query, by a press$",
+      "after": "^(الشركات المعروضة|Companies shown|Showing companies): ",
+      "why": "The home of the app asks anew when the sheet of the days, the companies and the tax is applied, whichever page it was opened from; this page itself never asked it."
+    }
+  ]
+}

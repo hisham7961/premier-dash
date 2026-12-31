@@ -9,6 +9,7 @@ import '../widgets/office_time.dart' show OfficeTime;
 import '../widgets/primitives.dart' show ProseText;
 import 'act.dart';
 import 'mark.dart' show bead;
+import 'panes.dart' show Panes;
 import 'rows.dart';
 import 'signs.dart';
 import 'tile.dart';
@@ -30,6 +31,7 @@ Future<T?> openSheet<T>(
   double half = 0.56,
 }) => showModalBottomSheet<T>(
   context: _pageOf(context),
+  useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,
   builder: _onItsClock(context, (sheet) {
@@ -453,6 +455,7 @@ Future<T?> openBareSheet<T>({
   bool enableDrag = true,
 }) => showModalBottomSheet<T>(
   context: _pageOf(context),
+  useRootNavigator: true,
   isScrollControlled: isScrollControlled,
   showDragHandle: showDragHandle,
   useSafeArea: useSafeArea,
@@ -465,14 +468,17 @@ Future<T?> openBareSheet<T>({
 );
 
 /// The ground of the app and not of the tile a sheet was opened from: over the black piece it is white in the
-/// light theme like any other.
-BuildContext _pageOf(BuildContext context) => Navigator.of(context).context;
+/// light theme like any other. A sheet lies over the whole window, the rail and the page beside it as well: what waits
+/// for an answer leaves nothing next to it that could still be pressed.
+BuildContext _pageOf(BuildContext context) => Navigator.of(context, rootNavigator: true).context;
 
-/// The clock of an office goes along, whichever ground the sheet takes.
+/// The clock of an office goes along, whichever ground the sheet takes, and so do the pages beside each other: what a
+/// sheet opens stands where the page it came from would have opened it.
 WidgetBuilder _onItsClock(BuildContext context, WidgetBuilder builder) {
   final own = context.getInheritedWidgetOfExactType<OfficeTime>();
+  final built = Panes.along(context, builder);
 
-  return (sheet) => own == null ? builder(sheet) : own.wrap(sheet, Builder(builder: builder));
+  return (sheet) => own == null ? built(sheet) : own.wrap(sheet, Builder(builder: built));
 }
 
 /// Says that something is done, at the foot of the page, and gives it back where it can be given back.
