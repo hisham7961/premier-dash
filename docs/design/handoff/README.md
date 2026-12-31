@@ -60,7 +60,7 @@ made from; `tmp/design/pairs/proof.json` and `tmp/design/away/proof.json` name i
 it is there.
 
 **What to do next, in this order**
-1. Take up what is open in the table above, each in a tree of its own (`set/fresh.sh KEY`), from `notes/KEY.md`; have every piece judged by somebody who did not build it (`JUDGE.md`); then begin the others (`START.md`, `pieces/KEY.md`), the web of a centre before its phone. At most eight at once. `set/wave.py` writes the workflow for the pieces and lanes it is given; `set/design-wave.js` is what it writes from: build, judge, mend, judge again, finish, each in a short part with a context of its own.
+1. Take up what is open in the table above, each in a tree of its own (`set/fresh.sh KEY`), from `notes/KEY.md`; have every piece judged by somebody who did not build it (`JUDGE.md`); then begin the others (`START.md`, `pieces/KEY.md`), the web of a centre before its phone. At most twelve at once over all machines (`SECOND.md`). `set/wave.py` writes the workflow for the pieces and lanes it is given; `set/design-wave.js` is what it writes from: build, judge, mend, judge again, finish, each in a short part with a context of its own.
 2. Run the whole pipeline again after a wave and mend what it names:
    `gh api -X POST repos/hisham7961/premier-dash/actions/workflows/ci.yml/dispatches -f ref=claude/optimistic-ramanujan-uwm3kg -f 'inputs[only]=everything'`
 3. "After the pieces" below. The owner looks and approves before anything goes into `main`; deploying needs the owner's own word.
