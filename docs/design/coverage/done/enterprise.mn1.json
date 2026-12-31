@@ -38,6 +38,25 @@
       }
     ]
   },
+  "phone:CostRulesScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Whose is each cost, how are the shared ones divided, and what belongs to nobody?",
+      "leads": "Every rule that holds on its thread to its project; a shared cost goes on in three ends; what waits grips in on lime",
+      "why": "The cards by state became one drawing of where costs go; the labels of nobody stand among them, a pressed thread opens its reason, days, shares as bars and the ending, and rules that are over are folded."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Threads": {
+        "words": "Costs run to projects, shared ones fork after their measure",
+        "looked": "mn1 pressed Costs of Storage in English and light"
+      }
+    }
+  },
   "phone:ExperimentScreen": {
     "rethought": {
       "by": "mn1",
@@ -211,6 +230,25 @@
       }
     }
   },
+  "phone:SupplyRulesScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "By what is each bill of the way divided, what is a supplier measured by, what does a store hold, and does any of it want me?",
+      "leads": "Each kind of bill on its thread to its measure; what waits, or else the count furthest from the books, grips in on lime",
+      "why": "Three lists of rules by state became what holds today: a pressed thread reads who said it and why, the four weights are columns on teal, a store has its days on one scale, a count faces the books in two bars, and rules that are over are folded."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Threads": {
+        "words": "Bills run to measures; one that is pressed stays and the others step back",
+        "looked": "mn1 pressed Freight in Arabic and dark"
+      }
+    }
+  },
   "phone:ThemesScreen": {
     "rethought": {
       "by": "mn1",
@@ -372,6 +410,17 @@
       "by": "mn1",
       "on": "2026-12-31",
       "why": "Lengths on one line, whole, hatched or an outline with marks across, so that money said, read and confirmed and hours a plan takes are told apart by one drawing in the whole centre."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:Threads": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "New: names at the edge of reading, each on a thread to what it belongs to; whole where a rule holds, thin where nobody spoke, broken where it waits, so that a list of rules is seen in one look."
     },
     "seen": {
       "by": "mn1",
