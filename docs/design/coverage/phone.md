@@ -638,8 +638,8 @@ Counts of everything are in `web.md`.
 | r···j | `phone:WatchedScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused, waiting |
 | r···j | `phone:CoverageScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused |
 | r···· | `phone:strategy/markets/ExpansionScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
-| ····· | `phone:EntryScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
-| ····· | `phone:GapsScreen` | screen | screens/strategy/markets/gaps_screens.dart | empty |
+| r···· | `phone:EntryScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
+| r···· | `phone:GapsScreen` | screen | screens/strategy/markets/gaps_screens.dart | empty, waiting |
 | ····· | `phone:GapScreen` | screen | screens/strategy/markets/gaps_screens.dart | empty |
 | r···· | `phone:MarketListsPage` | screen | screens/strategy/markets/market_desk.dart |  |
 | r···· | `phone:MarketRecordPage` | screen | screens/strategy/markets/market_desk.dart |  |

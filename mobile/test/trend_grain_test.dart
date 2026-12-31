@@ -18,34 +18,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:premier_dashboard/core/formats.dart';
 
-/// Every `TrendChart(` call in the app, with the arguments up to its closing paren.
-Iterable<({String file, String call})> trendChartCalls() sync* {
+/// What draws figures along time: the chart of the widgets, and the three ways of the kit from figures to a drawing, which take the
+/// language before the figures.
+final _ways = RegExp(
+  r'(?<![\w.])(?:TrendChart\((?!\{)|(?:plotsOf|daysOf|courseOf)\((?=\s*(?:strings|Strings\.of)\b))',
+);
+
+/// Every call of these in the app, with the arguments up to its closing paren.
+Iterable<({String file, String call})> trendCalls() sync* {
   final sources = Directory('lib')
       .listSync(recursive: true)
       .whereType<File>()
       .where((f) => f.path.endsWith('.dart'));
 
   for (final file in sources) {
-    // The widget's own declaration is not a call site.
-    if (file.path.endsWith('ui/widgets/metrics.dart')) continue;
-
     final source = file.readAsStringSync();
-    var at = source.indexOf('TrendChart(');
 
-    while (at >= 0) {
-      var depth = 0;
-      var end = at + 'TrendChart'.length;
+    for (final match in _ways.allMatches(source)) {
+      var depth = 1;
+      var end = match.end;
 
-      for (; end < source.length; end++) {
+      for (; end < source.length && depth > 0; end++) {
         if (source[end] == '(') depth++;
-        if (source[end] == ')') {
-          depth--;
-          if (depth == 0) break;
-        }
+        if (source[end] == ')') depth--;
       }
 
-      yield (file: file.path, call: source.substring(at, end + 1));
-      at = source.indexOf('TrendChart(', end);
+      yield (file: file.path, call: source.substring(match.start, end));
     }
   }
 }
@@ -53,7 +51,7 @@ Iterable<({String file, String call})> trendChartCalls() sync* {
 void main() {
   group('the trend chart is told what a bucket is', () {
     test('every call site passes a grain', () {
-      final calls = trendChartCalls().toList();
+      final calls = trendCalls().toList();
 
       expect(calls, isNotEmpty, reason: 'the scan found no call sites, so it proves nothing');
 
@@ -71,7 +69,7 @@ void main() {
 
     test('and there are as many call sites as the app has trends', () {
       // A guard against the scan silently matching nothing after a rename.
-      expect(trendChartCalls().length, greaterThanOrEqualTo(5));
+      expect(trendCalls().length, greaterThanOrEqualTo(14));
     });
   });
 
