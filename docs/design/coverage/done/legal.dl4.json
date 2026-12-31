@@ -1031,20 +1031,15 @@
   },
   "web:legal.portal.reports": {
     "rethought": {
-      "by": "dl4",
-      "on": "2026-12-30",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "Which reports of the house may I read or draw up?",
       "leads": "The rows of the report that was asked for, or the finished report handed over as a file",
-      "why": "The page said nothing was given while a finished report lay on the start; those files stand here now as sheets, under the reports drawn up from the registers or leading where there are none, with the way to ask for more"
+      "why": "The report that was handed over leads with the days it may be read; the piece beside it that asks the business for more lists what was asked already, the nearest day first, so nobody asks for the same twice."
     },
     "seen": {
-      "by": "dl4",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dl4",
-      "on": "2026-12-30",
-      "words": "The report lies as a sheet on ink with the days it may be read on, whole up to today and hatched to the end of the engagement, and its download under them; asking the business grips beside it. It reads the same at 390 in both languages, and dark."
+      "by": "rl0",
+      "on": "2026-12-31"
     }
   },
   "web:legal.portal.requests": {

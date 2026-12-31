@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 189 | 1001 | 688 |
 | A flow in bands (`flow`) | 49 | 1556 | 1043 |
-| A heading that states the finding (`finding`) | 85 | 139 | 100 |
-| Any of the three | 323 | 1830 of 3797 | 1200 |
+| A heading that states the finding (`finding`) | 84 | 138 | 99 |
+| Any of the three | 322 | 1830 of 3797 | 1200 |
 
 ## Where mending reaches furthest
 
@@ -73,7 +73,6 @@ A place in a shared part goes from every surface at once.
 - finding, `components/enterprise/connect/StorageOfAnAccount.vue:49`: "A reading waits for you" (1 lines)
 - finding, `components/enterprise/files/FirstLines.vue:47`: "The first lines, as they will be taken in" (1 lines)
 - flow, `components/frame/CenterLight.vue:25`: a shape with edges that curve (5 lines)
-- finding, `components/legal/closing/ClosingStanding.vue:199`: "{n} things are holding it." (1 lines)
 - finding, `components/legal/compliance/panels/ChangesPanel.vue:46`: "Changed texts nobody has read again" (4 lines)
 - finding, `components/legal/entity/ActivitiesPart.vue:87`: "All it does is licensed" (1 lines)
 - finding, `components/legal/law/TriedOut.vue:50`: "{n} cases came out wrong" (1 lines)
@@ -456,7 +455,7 @@ Built of the new parts, and not finished:
 - `web:legal.audit.comparison`: paper ×1, flow ×1; first components/legal/audit/RequestList.vue:66
 - `web:legal.audit.check`: paper ×1, flow ×1; first components/legal/audit/CheckAgain.vue:115
 - `web:legal.closing.people`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:legal.closing.period`: finding ×1, flow ×1; first components/legal/closing/ClosingStanding.vue:199
+- `web:legal.closing.period`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.closing`: flow ×1; first components/ui/FirstShape.vue:43
 
 And 35 that wait for their redesign.

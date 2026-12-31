@@ -57,8 +57,14 @@
 - `StateBlock`: a page that is not there, seen without the body of a page, has edges of 16 px on a phone (`.shell__content`, `.center__page`), in every centre.
 - Seen and left as they are: `portal` and its papers, `entity` (year and accounts) of three companies, the ten filing pages at 390 (the answer begins between 180 and 300 px and is a word, a day or a drawing: the exception for `late` is theirs), `product-recall`, `product-report`, both states of `risks` the judge named, 36 records with `LegalTrail` at 390 in both languages.
 
+**Closed (31 December, last):** every answer up to RUN 52999082696 is read. `still.mjs legal '^legal\.'` and `still.mjs closing '^legal\.'` name nothing.
+- `closing.period`: "What is holding it" is a heading, how many things hold it is text under it; the count of the steps the same. A heading names, it does not state: the look at the clothes names one that does.
+- An empty company (`cases`, `presence`, `reviews`, `supply-kinds`) says less than the release before on purpose: one large sentence and the first act. What is gone there stands on the company with records.
+- `entity` (year and accounts): Settle and Accept the gap stand behind the press on the month (March 2026, company 3), not in the first view.
+- A press is compared under `after`, and any press of the chain may match; `less` lines carry the bare name, without "2 times".
+
 **Handed over by the judge:** RUN 52953341949 with the pages changed since; 52946812614 still waited in the queue then.
 
 **Handed over:** RUN 52946812614, twelve specifications, its words not yet read: workspace, officer, reviews, legalHistory, cases; approvals, calendar, inbox, inbox.everybody; otherTaxes, taxReconciliation, taxPosition, supply-kinds; filing.forms, .form, .taxonomies, .taxonomy, .layout; audit, audit.year, audit.comparison, closing.people (their center in the register is `closing`); entity; decision, entity-day, entities, entity-access, entity-file; expansion, expansionStudy, product-recall, product-report, presence, pricing-file; records and requirements of controls and technology; their modules; change, rule.write, guardrail-policy, guardrail-policy-write, sources, scenario; data-room, agreement, letter, document, documents.
 
-**Left:** `LEFT.md`; the words of the proofs handed over. What `mine.mjs` calls "a look" on approvals, calendar, cases, inbox, everybody, history, reviews and workspace are marks counted on 28 December: a proof takes them away.
+**Left:** `LEFT.md`; the answer of the proof asked for last. What `mine.mjs` calls "a look" on approvals, calendar, cases, inbox, everybody, history, reviews and workspace goes with it.
