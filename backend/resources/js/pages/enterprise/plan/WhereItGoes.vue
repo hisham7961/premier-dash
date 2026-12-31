@@ -117,5 +117,7 @@ const keep = () => dialog.ask({
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block-start: auto; padding-block-start: var(--space-5); }
 .periods { margin-block-start: var(--space-4); }
 .under { margin-block-start: var(--space-4); }
+/* Neither the columns nor the amounts have room beside each other here. */
+@media (min-width: 720px) and (max-width: 1099px) { .under > * { grid-column: 1 / -1; } }
 @media (max-width: 640px) { .ends__figure { font-size: var(--type-5); } }
 </style>
