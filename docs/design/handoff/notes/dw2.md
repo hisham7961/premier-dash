@@ -164,3 +164,21 @@ The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every l
 **Reasons.** `quality`, `quality.item`, `quality.rules`, `performance` and `performance.item` are whole with the reasons in `known/`, held against what was fetched on 31 December (`still.mjs`). On a phone a row of a result's table opens for its other figures: pressed on reviews 10 and 19.
 
 **Left.** A result that found nothing (`/workforce/quality/reviews/37`) leaves the lower half of the ink empty beside the form of the verdict. `marks.mjs` calls the reach of `Gripping` (96, 150) a space no token names, on every page that sets one.
+
+## 31 December, what the judges sent back
+
+**Stands now.** `Register opening="beside"` (shared, new): the count at the start, the drawing next to it as high as it needs to be, the exception whole next to both; `costs.lines` and `quality.reviews` open so, and `room.mjs` names neither any more. On a phone the head of every register without a second figure is one low row: figure, word, press. `CallsOfMonth`: each day an empty track with its calls in it; `ReviewDays`: two dots beside each other. Both have one stop of the tab key and the arrows (`lib/alongKeys.js`). `CostLine`: two columns, Details as the last word of the line. `BudgetCard`: the amount large, "a month" smaller beside it. `quality.item`: a result of words alone names its checks (`CheckRows named`). `settings`: two doors share the corridor (`doors--two`), and the pair is low where nothing can be turned. `preferences`: nothing said yet is open threads out of the reader. `memoryItem`: one band fills the room a short sentence leaves. `quality.rules` at 390: 2,200 px where it had 3,870 (steps beside the kinds, checks folded by weight and named). `publicKnowledge`: `noneOf` says what a list has none of. `ResultPart`: up to five figures in a row, more in two even rows. `projects.item`: a plan that still asks is not called one that waits for approval; versions take a line or two each; two pieces at the foot share the width.
+
+**How to look.** Project 5 of `pd_dw2` has seven versions and waits for approval; `workforce_counsel` answers for it: `ask_for_yes`, `change` and `older` open there (`snap.mjs --as=workforce_counsel`), and were seen in both languages, on both grounds, at 1440 and 390. The invented world of a proof has version 1 alone and nobody who may only ask.
+
+**Settled.** The form of adding to the memory sends every field: visibility, seen on and holds until were in the body once "Can be added" was opened (`POST knowledge`, pressed on the page). The tour does not open that fold; the line of 52941885469 wants a reason and no mend, and so do the days under "Seen on" that came of it. `HoursOfDay` fades faces and no words. Three parts no page carries stay, as the lead says in `machine/notes/dw2.txt`.
+
+**Words that fit, for whoever closes the lines** (seen in the pictures; not written into the register):
+- `part:workforce/cost/CallsOfMonth`: each day of the month is a track and a call a block in it as high as what it came to, hatched without a bill; the head is as low as that
+- `part:workforce/cost/CostLine`: what was paid for, by whom and when in one line, the amount at the end; whom and what it took opens by the last word
+- `part:workforce/cost/BudgetCard`: the amount asked for leads, the bar says how much of the month of the office it could take, then its terms and who asked
+- `dialog:workforce.cost.lines.billTitle`: names the call under the title, two fields, the estimate under the amount; opened by Enter the bill
+- `dialog:BudgetsPage.act`: the whole budget is read again over the note and before the yes; opened by Approve
+- `dialog:workforce.cost.budgets.changeTitle`: who, for how much and why first, the limits few set are folded with their usual value; opened by a name in force and Change
+
+**Left.** Not opened: `DivisionPart` and its window, `WaitingForMoney`, `ComingLine`, `file.title` of the costs. `assistant` (the foot of its lead with six kinds waiting) was not begun. `quality` at 1920: the two pieces at its foot are about half empty.
