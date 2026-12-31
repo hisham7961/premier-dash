@@ -203,11 +203,6 @@ class _ReportOnShowState extends State<ReportOnShow> {
           ],
         ),
       ),
-      if (mayRun)
-        SmallWords([
-          for (final sentence in listOf(paper.meta['notes'])) '$sentence',
-          strings('legal.filing.reports.draft'),
-        ]),
     ]);
   }
 }
@@ -516,11 +511,15 @@ class AboutReport extends StatelessWidget {
     super.key,
     required this.desk,
     required this.isFileShown,
+    this.notes = const [],
     this.acts = const [],
   });
 
   final Json report;
   final Desk desk;
+
+  /// What holds for its figures: which are an estimate and why, and that nothing is filed from here.
+  final List<String> notes;
   final List<RecordAct> acts;
 
   /// Whether the kind of file stands on a piece of its own.
@@ -552,7 +551,7 @@ class AboutReport extends StatelessWidget {
             (said('author'), named(report['author'])),
             if (!isFileShown) (said('form.format'), formatName(report['format'])),
           ]),
-          SmallWords([said(report['shared'] == true ? 'shared' : 'onlyYou')]),
+          SmallWords([said(report['shared'] == true ? 'shared' : 'onlyYou'), ...notes]),
           if (acts.isNotEmpty) ActRow(acts),
         ],
       ),
