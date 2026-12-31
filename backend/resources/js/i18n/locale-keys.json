@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37519,
+    "count": 37521,
     "web_count": 34242,
-    "handset_count": 23585,
+    "handset_count": 23587,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -13173,6 +13173,7 @@
         "legal.crossBorder.treaty.noVersion",
         "legal.crossBorder.treaty.none",
         "legal.crossBorder.treaty.notAccepted",
+        "legal.crossBorder.treaty.openIt",
         "legal.crossBorder.treaty.outOf",
         "legal.crossBorder.treaty.outOf.one",
         "legal.crossBorder.treaty.outOf.other",
@@ -13187,6 +13188,7 @@
         "legal.crossBorder.treaty.register",
         "legal.crossBorder.treaty.relief.credit",
         "legal.crossBorder.treaty.relief.exemption",
+        "legal.crossBorder.treaty.reliefAndNote",
         "legal.crossBorder.treaty.reliefArticle",
         "legal.crossBorder.treaty.reliefMethod",
         "legal.crossBorder.treaty.seenFrom",
