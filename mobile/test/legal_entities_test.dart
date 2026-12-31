@@ -28,6 +28,30 @@ void main() {
       expect(page.says('5 '), isFalse, reason: 'the two were added together');
     });
 
+    testWidgets('of those only planned it is said that nothing is due and nobody counts them', (
+      tester,
+    ) async {
+      final page = await openCompany(
+        tester,
+        recordOf(),
+        others: [
+          companyOf({
+            'name': 'Dune Ventures',
+            'name_ar': null,
+            'kind': 'planned',
+            'source': 'planned',
+            'registration_number': null,
+            'company_links': const <Json>[],
+          }),
+        ],
+        meta: {'registered': 1, 'planned': 1},
+        then: ['All companies'],
+      );
+
+      page.inOrder(['Not formed yet', 'Dune Ventures', 'To be formed in']);
+      expect(page.says('Nothing is due from them and no other count includes them.'), isTrue);
+    });
+
     testWidgets('more than one Odoo system is said, and one is not', (tester) async {
       Json scope(List<int> systems) => {
         'scope': {'connection_ids': systems},
@@ -656,6 +680,7 @@ void main() {
 
       page.inOrder(['Licence A', 'Expired', 'Valid until 31 Jan 2020']);
       page.inOrder(['Licence B', 'Valid until 31 Jan 2099']);
+      expect(page.says('Not checked'), isFalse, reason: 'somebody checked both');
     });
   });
 
