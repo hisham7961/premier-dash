@@ -309,31 +309,32 @@ void main() {
       expect(asked.last.queryParameters['risk'], 'critical');
     });
 
-    testWidgets('on a phone the bands are one line, and the one that is chosen stands first in it', (
-      tester,
-    ) async {
-      await start();
-      await open(tester, window: const Size(390, 1600));
+    testWidgets(
+      'on a phone the bands are one line, and the one that is chosen stands first in it',
+      (tester) async {
+        await start();
+        await open(tester, window: const Size(390, 1600));
 
-      final all = tester.getRect(find.widgetWithText(Choice, 'All'));
-      for (final band in ['Out of stock 0', 'Critical 0', 'Could not be assessed 4']) {
-        expect(tester.getRect(find.widgetWithText(Choice, band)).top, all.top, reason: band);
-      }
+        final all = tester.getRect(find.widgetWithText(Choice, 'All'));
+        for (final band in ['Out of stock 0', 'Critical 0', 'Could not be assessed 4']) {
+          expect(tester.getRect(find.widgetWithText(Choice, band)).top, all.top, reason: band);
+        }
 
-      // The last of them lies past the edge, is drawn into sight and pressed.
-      await tester.ensureVisible(find.text('Could not be assessed 4'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Could not be assessed 4'));
-      await tester.pumpAndSettle();
+        // The last of them lies past the edge, is drawn into sight and pressed.
+        await tester.ensureVisible(find.text('Could not be assessed 4'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Could not be assessed 4'));
+        await tester.pumpAndSettle();
 
-      expect(
-        client.asked.lastWhere((u) => u.path.endsWith('/reorder')).queryParameters['risk'],
-        'not_assessable',
-      );
-      final chosen = tester.getRect(find.widgetWithText(Choice, 'Could not be assessed 4'));
-      expect(chosen.left, lessThan(tester.getRect(find.widgetWithText(Choice, 'All')).left));
-      expect(chosen.right, lessThan(390));
-    });
+        expect(
+          client.asked.lastWhere((u) => u.path.endsWith('/reorder')).queryParameters['risk'],
+          'not_assessable',
+        );
+        final chosen = tester.getRect(find.widgetWithText(Choice, 'Could not be assessed 4'));
+        expect(chosen.left, lessThan(tester.getRect(find.widgetWithText(Choice, 'All')).left));
+        expect(chosen.right, lessThan(390));
+      },
+    );
 
     testWidgets('records a decision against the quantity on the screen', (tester) async {
       await start(reorder: _withActionableRow());

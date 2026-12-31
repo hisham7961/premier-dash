@@ -187,7 +187,31 @@ class _Current extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final own = beneath.deflateRect(Offset.zero & size);
     // Lower than this it would be a knot and no letter: the keyboard is up.
-    if (own.width < 120 || own.height < 190) return;
+    if (own.width < 120 || own.height < 150) return;
+    // In a low room the way out of the letter lies where the words over it stand, once both read from the left.
+    if (!isRight && aside != 0 && own.height < _low) {
+      canvas.saveLayer(Offset.zero & size, Paint());
+      _whole(canvas, size, own);
+      canvas
+        ..drawRect(
+          Offset.zero & size,
+          Paint()
+            ..blendMode = BlendMode.dstIn
+            ..shader = const LinearGradient(
+              colors: [Color(0x00000000), Color(0xFF000000)],
+              stops: [0.46, 0.66],
+            ).createShader(Offset.zero & size),
+        )
+        ..restore();
+      return;
+    }
+    _whole(canvas, size, own);
+  }
+
+  /// Up to this height the words of the house and the letter stand beside each other and not one over the other.
+  static const double _low = 260;
+
+  void _whole(Canvas canvas, Size size, Rect own) {
     if (!isCut) return _write(canvas, size, Offset.zero & size);
 
     // Under the bowl, and as far aside as half of its stem is wide.
