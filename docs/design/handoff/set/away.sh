@@ -19,6 +19,7 @@ opened=$(gh api $R/actions/runs/$run --jq '[.head_sha[0:9],.created_at]|join(" o
 names=$(for page in 1 2; do gh api "$R/actions/runs/$run/artifacts?per_page=100&page=$page" --jq '.artifacts[]|[.id,.name,.size_in_bytes]|@tsv'; done)
 [ -n "$names" ] || { echo "nothing was handed over"; exit 3; }
 while IFS=$'\t' read -r id name size; do
+  case $name in words-*) A=/tmp/premier-v4/tmp/design/words;; *) A=/tmp/premier-v4/tmp/design/away;; esac; mkdir -p $A   # the first window alone lies apart
   key=${name#*-}; z=$A/tmp-$name.zip; d=$A/tmp-$name
   gh api "$R/actions/artifacts/$id/zip" > "$z" || { echo "NOT FETCHED $name"; continue; }
   rm -rf "$d"; mkdir -p "$d"; python3 -I - "$z" "$d" <<'P'
@@ -38,9 +39,10 @@ P
   done
   mkdir -p $A/found/$key; [ -d "$d/found" ] && cp -a "$d/found/." $A/found/$key/
   rm -rf "$d"; echo "$name $((size/1048576)) MB"
-  case $name in told-*) echo "$key $opened" >> $A/at.txt;; esac
+  case $name in told-*|words-*) echo "$key $opened" >> $A/at.txt;; esac
 done <<<"$names"
 # The last word of a part is the one that counts.
+A=/tmp/premier-v4/tmp/design/away
 [ -f $A/at.txt ] && tac $A/at.txt | awk '!seen[$1]++' | sort > $A/at.new && mv $A/at.new $A/at.txt
 [ -f $A/proof.json ] || echo '{"world": "pd_dcover", "tokens": "/tmp/premier-v4/tmp/design/tokens.json", "playwright": "/opt/node22/lib/node_modules/playwright"}' > $A/proof.json
 for w in /tmp/premier-v4/wt/[dm][a-z][0-9]; do k=$(basename $w); for f in '' -phone; do ln -sfn after-design$f $A/after-$k$f; done; done
