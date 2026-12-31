@@ -801,7 +801,7 @@ Built of the new parts, and not finished:
 - `phonesheet:write.title`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonesheet:write.on`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonesheet:filters.title@listing`: paper ×1; first screens/legal/searched_list.dart:762
-- `phonesheet:legal.view.everything`: paper ×1; first screens/legal/searched_list.dart:762
+- `phonesheet:CenterList._choose`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonesheet:strategy.parts.evidence.openOf`: paper ×2; first screens/strategy/parts/statement.dart:67
 - `phonesheet:phone.case`: paper ×2, flow ×2; first screens/legal/searched_list.dart:762
 - `phonepart:OptionsPanel`: paper ×1, flow ×2; first kit/rows.dart:158

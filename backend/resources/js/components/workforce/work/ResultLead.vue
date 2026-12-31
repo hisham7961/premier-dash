@@ -73,7 +73,7 @@ const n = (value) => formatNumber(value, { locale: locale.value });
 /* What is not known is as high as its words, and whether it counts takes the rest, with its ways at the foot. */
 .opens.is-gripping { grid-template-rows: minmax(224px, 1fr) auto; }
 .counts { display: flex; flex-direction: column; gap: var(--space-3); flex: 1 1 auto; font-size: var(--type-1); line-height: var(--leading-body); }
-.counts__state :deep(.chip) { padding: 0; min-height: 0; border: 0; color: inherit; background: none; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.counts__state :deep(.chip) { white-space: normal; padding: 0; min-height: 0; border: 0; color: inherit; background: none; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .counts__checks { display: grid; gap: var(--space-2); margin-block: auto; }
 .counts__ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin-block-start: auto; }
 .counts__ways a:not(.counts__act) { display: inline-flex; align-items: center; min-height: 40px; color: inherit; font-weight: var(--weight-name); }
