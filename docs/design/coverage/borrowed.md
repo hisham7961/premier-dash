@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 203 | 925 | 524 |
 | A flow in bands (`flow`) | 44 | 1428 | 861 |
 | A heading that states the finding (`finding`) | 82 | 138 | 96 |
-| Any of the three | 329 | 1702 of 3669 | 968 |
+| Any of the three | 329 | 1702 of 3670 | 968 |
 
 ## Where mending reaches furthest
 
@@ -806,7 +806,7 @@ Built of the new parts, and not finished:
 - `web:workforce.costs.lines`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.costs.load`: paper ×2, flow ×1; first pages/workforce/cost/LoadPage.vue:109
 - `web:workforce.quality.reviews`: paper ×1, flow ×1; first pages/workforce/quality/ReviewsPage.vue:115
-- `web:workforce.quality.rules`: paper ×1, flow ×1; first components/workforce/quality/ChecksByWeight.vue:46
+- `web:workforce.quality.rules`: paper ×1, flow ×1; first components/workforce/quality/ChecksByWeight.vue:56
 - `web:workforce.performance.advice`: paper ×1, flow ×1; first components/workforce/quality/AdviceFollowed.vue:49
 - `web:workforce.person`: paper ×2, flow ×1; first pages/workforce/people/PersonPage.vue:122
 - `web:workforce.skill`: flow ×1; first components/ui/FirstShape.vue:43
@@ -982,7 +982,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (617 of 1459 lines)
+## Between the centers (617 of 1460 lines)
 
 Built of the new parts, and not finished:
 
@@ -1063,7 +1063,7 @@ Built of the new parts, and not finished:
 - `dialog:workforce.memory.common.formTitle`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:PublicKnowledgePage.act`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:workforce.quality.review.asideTitle`: flow ×2, paper ×1; first components/ui/FirstShape.vue:43
-- `dialog:workforce.quality.rules.changeTitle`: paper ×1, flow ×1; first components/workforce/quality/ChecksByWeight.vue:46
+- `dialog:workforce.quality.rules.changeTitle`: paper ×1, flow ×1; first components/workforce/quality/ChecksByWeight.vue:56
 - `dialog:SettingsPage.turnCenter`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:SettingsPage.turn`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:workforce.shell.settings.openFor`: flow ×1; first components/ui/FirstShape.vue:43
