@@ -107,4 +107,4 @@ For whoever has the server: the Arabic for evidence that stands says that it pro
 Pictures of several states in one go: a loop over `phone.sh ml0 draw … NAME=a1- TAP=…`, then `sheet.py`. The answers are read with `curl` and a token of `tokens.json` from `/api/v1/legal/…`.
 **Proof 52999787418** (31 December): RisksScreen, OfficerRunScreen, RiskScreen, legal/CasesScreen, legal/CaseScreen, ActivityScreen, LawSearchScreen, CompanyLawSearchScreen, WhatAppliesScreen; not read yet. 
 
-**KEPT** (31 December, evening): FoundPagesScreen, CenterSettingsScreen, joined and not proven yet (`proof.sh --kept ml0`). The five proofs 52999787418, 52987128968, 52972015023, 52976332630 and 52963962109 are still to be read.
+**KEPT** (31 December, evening): FoundPagesScreen, CenterSettingsScreen, CustomReportScreen, joined and not proven yet (`proof.sh --kept ml0`). The five proofs 52999787418, 52987128968, 52972015023, 52976332630 and 52963962109 are still to be read.
