@@ -20,6 +20,11 @@
         "words": "Six places from the first moment, taken one after the other: a square ring for an AI employee and a round one for a colleague, with the subject lying between the two sides",
         "looked": "mw0 seated and unseated by a press on the faces, on the phone, the tablet and with large letters"
       }
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "An empty table fills with the faces that are pressed, title and aim are written on the table itself, the day is one of seven, and over the lime button stands what is still wanted; it was two pages of boxes"
     }
   },
   "phone:CountScreen": {
@@ -118,6 +123,11 @@
         "words": "A name with its switch beside it; only what is off says so, and that the others run is said once",
         "looked": "mw0: seen with all four on in both languages, the turned off one by the tests of the kept answers"
       }
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "One ground inside the other shows how far each stop reaches and what rests in it; all seven stops, the way back in every row and the four switches were pressed beside the release before: same window, same warning, same reason, same password"
     }
   },
   "phone:EmployeeScreen": {
@@ -253,6 +263,11 @@
         "words": "Kind over the table, state and hours on it, and at its foot who called it, what it is about and who confirmed the minutes",
         "looked": "mw0 opened an ended, a planned, a running, an asked for and a called off meeting"
       }
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The meeting is a table with who came round it and who did not, what came of it grips into its edge; decisions, tasks and disagreement follow under their names; three seats beside each other hold in large letters"
     }
   },
   "phone:MeetingsScreen": {
@@ -284,6 +299,11 @@
         "words": "Rows under the number and weekday of their day, what most of them agree on said once",
         "looked": "mw0 opened both parts and a search"
       }
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The meeting that is on leads as a table with seats looking out from under it, the one without a time waits on amber, and those that come stand under their day"
     }
   },
   "phone:MessageScreen": {
@@ -304,6 +324,11 @@
         "words": "Work on teal, with its stage, its day and what came of it",
         "looked": "mw0 opened message 5 as workforce_chief"
       }
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "What was written is the largest thing on the page, who wrote it to whom over it, and the work it became grips in on teal; the rest of the talk lies under it with who has it"
     }
   },
   "phone:MineScreen": {
@@ -371,6 +396,11 @@
         "words": "Five limits, each with a lock, last on a phone and at the side on a tablet",
         "looked": "mw0 scrolled to the foot of the page and opened it on a tablet"
       }
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "She says who she is, one press asks her what waits, and the five answers she is owed stand on lime with a way to each; permissions wait unticked with the skills that need them; without an assistant the page draws the way to one"
     }
   },
   "phone:OfficeApprovalScreen": {
@@ -412,6 +442,11 @@
         "words": "What was read and what stands now, on amber over the page",
         "looked": "not seen in a picture; the tests answer a request that changed and read it"
       }
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "What would be allowed leads with a face, a level as stairs or an amount, whose word it waits for is lime or amber, and the yes says it holds for exactly what was read; all three acts, their questions and their addresses are those of the release before"
     }
   },
   "phone:OfficeApprovalsScreen": {
@@ -443,6 +478,11 @@
         "words": "Six pieces and Show all; twenty-six drafted proposals are one row that opens",
         "looked": "mw0 pressed Show all and opened that row"
       }
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Sixty-two dots in the colours of five centres say where the waiting lies, the oldest request stands on lime and leads to its own page; the rest of the requests, once said to be none, are listed"
     }
   },
   "phone:OfficeSettingsScreen": {
@@ -466,6 +506,11 @@
         "words": "The whole door is the press; its sheet says under each act what it brings about, for stopping and turning off bear one name in Arabic",
         "looked": "mw0 pressed the group and opened Turn off"
       }
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "An office is a door that stands open and a company without one a door that is shut with a plus beside it; the whole centre and its one switch grip in on teal and ask before they turn anything off"
     }
   },
   "phone:OrderScreen": {
@@ -535,6 +580,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The people stand as large letters under the word each of them said, the place after the last takes somebody in, and one's own word is on lime; whose word it is stands at the foot again; no name breaks at one and a half letters"
     }
   },
   "phone:PersonScreen": {
@@ -553,6 +603,11 @@
       "phonepart:PersonLead": "New: face, standing, warnings of what still rests with somebody who left, and the three counts with their discs.",
       "phonepart:AroundThem": "New: joins answers for, manages, reviews and works for them alone, so nobody is named twice; up to three have a line, more stand as faces that lead on.",
       "phonepart:MaySayYes": "New: seven rows that each said may or may not became two short lists under those words, the permission that is missing under each of the second."
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Three numbers with a dot for each piece answer what is in their hands, and everybody around them stands once on orchid under all they are to them; somebody with nothing in hand is told so in five words"
     }
   },
   "phone:ResultScreen": {
@@ -620,6 +675,11 @@
         "words": "Day, person, act: each is written once and holds what follows; the hour stands at the end and only where it changes",
         "looked": "mw0 saw it with 284 acts and as the lead of a young office"
       }
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Two hundred and eighty-four acts are a line of dots for each of four people over the days, a dot or a day keeps its acts, and the list under it says day, person and act once each"
     }
   },
   "phone:WorkScreen": {
@@ -694,6 +754,11 @@
         "looked": "mw0: seen as an outline on what waits for a decision"
       },
       "phonepart:GrantRow": "Who has it, what was lent and what for, how long still; who asked and gave it lies under one row that opens"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Four steps with how many stand on each, the level that is pressed names its people and acts with the rule that narrows them; ending a rule, adding one, lending and taking back are there as before, and what narrows a rule waits in one line"
     }
   },
   "phone:workforce/office/OfficeScreen": {
@@ -731,6 +796,11 @@
         "words": "Calling off one piece of work names it in its title, says what stopping means and asks for the reason",
         "looked": "a test of the office opens it by Stop this work and sends the reason"
       }
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The house, its floors, the plan and the signs are the ones of before; the count lies over the sky, eight who need somebody grip into its foot on lime, and whoever is pressed takes that place with their work and their acts"
     }
   },
   "phone:workforce/ops/TowerScreen": {
@@ -785,6 +855,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The line at the head shows three steps and leads back, the name of the thing stands large over its boxes, and the foot says what comes next; the correction of a lesson was gone through"
     }
   },
   "phone:workforce/talk/MessagesScreen": {
@@ -804,6 +879,11 @@
         "words": "One ground of messages under the heads of their days",
         "looked": "mw0 opened the inbox and ?box=sent as workforce_chief"
       }
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Four unread with the faces they came from, and the one that asks something on lime; every other message under its day with its kind and what it is about"
     }
   },
   "phonepart:AskedBeads": {
@@ -815,6 +895,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Twelve permissions of a new employee stand as beads that wrap and can be counted, where a sentence with eleven commas stood"
     }
   },
   "phonepart:BeadsOf": {
@@ -826,6 +911,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The assumptions of a budget lie as two beads under their name, each whole on one line at three hundred and ninety"
     }
   },
   "phonepart:ColleagueRow": {
@@ -842,6 +932,13 @@
       "by": "judge-mw0",
       "on": "2026-12-31",
       "words": "A colleague in the team of a department: round letters in place of a face, how they stand and until when, then their work; the difference from an AI employee is seen before it is read."
+    }
+  },
+  "phonepart:CostOf": {
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "What a piece of work cost and how much of its limits is used stand in three lines under one name; a limit nothing was used of draws no empty bar"
     }
   },
   "phonepart:DayEdge": {
@@ -890,6 +987,13 @@
       "by": "judge-mw0",
       "on": "2026-12-31",
       "words": "A department with the face of whoever leads it or an empty outline, how many work there, and their faces small under it; one that stands under another is set in."
+    }
+  },
+  "phonepart:DuePick": {
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The next seven days as beads with the calendar beside them, so that most days are one press; the names of the days are never cut"
     }
   },
   "phonepart:EachMinute": {
@@ -950,6 +1054,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "A face, a name and what differs, the sign for more only where the row leads on; it holds in the lists of requests, messages and rooms with Arabic and Latin names mixed"
     }
   },
   "phonepart:FacesOf": {
@@ -968,6 +1077,13 @@
       "words": "A handful of small faces in a row under a department, square for an employee and round for a colleague; they tell who, the words beside them how many."
     }
   },
+  "phonepart:FacesToChoose": {
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Faces in one row under the thumb, the chosen ones move onto the table, and everybody by name is one press away"
+    }
+  },
   "phonepart:Foreseen": {
     "rethought": {
       "by": "mw0",
@@ -977,6 +1093,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Forty-seven pieces of work, fifty-three employees and four offices on amber are read before the reason can be written; what cannot be called back and what goes on follow with their signs"
     }
   },
   "phonepart:FormerOf": {
@@ -1031,6 +1152,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Four steps that rise, as many filled as the level asked for: a level two is seen to be half the way before its number is read"
     }
   },
   "phonepart:MeetingTable": {
@@ -1042,6 +1168,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "A blue table with seats on both long sides, a blue ring for who came and a grey one for who did not, and free places while it is being called; read by ear as one sentence a seat"
     }
   },
   "phonepart:MessageRow": {
@@ -1053,6 +1184,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The words lead, a purple dot says it is new and an amber sign that it asks something, then who to whom and the hour"
     }
   },
   "phonepart:MessagesAbout": {
@@ -1064,6 +1200,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The messages about a person, a meeting or a piece of work in one piece, with the button to write one at its foot and one line where nobody wrote"
     }
   },
   "phonepart:NamedBeads": {
@@ -1075,6 +1216,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "What a level begins by itself has a blue edge and what it does when asked a grey one, each group under its few words; a rule of the office stands inside its bead"
     }
   },
   "phonepart:OrderRow": {
@@ -1125,6 +1271,13 @@
       "words": "A face with the name under it that is one press: the choice of who leads a department and the team of the tree are made of it, large enough for a thumb."
     }
   },
+  "phonepart:Portraits": {
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Twelve people in two rows of six with their first names, three to a row where letters are large; each face leads to its page"
+    }
+  },
   "phonepart:RequestRow": {
     "rethought": {
       "by": "mw0",
@@ -1134,6 +1287,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The request, its centre, who asked and when, and at the end why the reader cannot answer it; what most of the list shares is left out and said over it"
     }
   },
   "phonepart:ResultRow": {
@@ -1177,6 +1335,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "A ring, a bar or a dash before the word somebody said of themselves, with until when; it heads a group of people and is not repeated at each"
     }
   },
   "phonepart:StepsDone": {
@@ -1236,6 +1399,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "One line under what is new of a version: that it does nothing that costs money, which is what a yes would want to know last"
     }
   },
   "phonepart:WhoWorksForWhom": {
@@ -1279,6 +1447,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The test that was not passed stands beside its name in coral, limits of a run are pairs of a name and a number, and the way to the task is the last line"
     }
   },
   "phonepart:workforce/gov/VersionChanges": {
@@ -1314,6 +1487,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Each of the three answers says under its box how many pieces of work go over with it, one, twenty-two and four, and what is open waits in a line below"
     }
   },
   "phonesheet:meeting.parts.write": {
@@ -1340,6 +1518,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The window of a stop names the office in its title, leads with what stands still and closes with a red button beside Cancel; nothing is sent before a reason stands in the box"
     }
   },
   "phonesheet:write_message.writeMessage": {
@@ -1353,6 +1536,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "To whom, then the words, then the kind; that an AI employee answers no message and takes a request as work is said under the first box, before anything is typed"
     }
   },
   "phonepart:CostOf": {

@@ -338,10 +338,12 @@ class _GoesWithIt extends StatelessWidget {
         'n': formats.count(approval['version'] as num?),
       }),
       within: within([
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: ApprovalChip(status, strayed: approval['is_of_this_version'] == false),
-        ),
+        // The sentence of one that waits begins with those very words.
+        if (status != 'pending' || approval['is_of_this_version'] == false)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ApprovalChip(status, strayed: approval['is_of_this_version'] == false),
+          ),
         ProseText(switch (status) {
           'pending' => strings('legal.letter.approval.waiting', by('requested')),
           'approved' => strings('legal.letter.approval.approved', by('decided')),
