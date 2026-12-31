@@ -137,7 +137,7 @@
     },
     {
       "page": "^StockScreen$",
-      "what": "\"(Hours|Kilograms|Units|Litres|Boxes|Dozens|المحجوز هنا|WH2|WH2 (Quality Control|Returns|Stock|Input|Output)|المتاح للاستخدام|قيمة المخزون|المحجوز والمتاح للاستخدام)\"|stands under another name: \"",
+      "what": "\"(Hours|Kilograms|Units|Litres|Boxes|Dozens|المحجوز هنا|WH2|WH2 (Quality Control|Returns|Stock|Input|Output)|المتاح للاستخدام|قيمة المخزون|المحجوز والمتاح للاستخدام)\"",
       "after": "Cold Store",
       "why": "What lies in the cold store alone. Each warehouse is a shelf of the drawing now and a press on it narrows the rows as the chip did; the walk presses one of the shelves, and it was the main warehouse this time."
     },
@@ -218,6 +218,17 @@
       "page": "^(screens/)?ProductsScreen$",
       "what": "^GET /products\\?companies\\[\\]=1&page=1&per_page=25&search=Written by the tour to be compared, by a press$",
       "why": "The words are sent from the sheet behind the pick Search to the same address, together with the order the reader has chosen for the prices, which this list says in its question now."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\"الترتيب حسب\" \\(button\\)$",
+      "why": "The pick of the order is called by what holds, order by and then on hand, and opens the same choices; in large letters as well."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\\d+ \"المحجوز\" stands under another name: \"دفعة\"$",
+      "after": "^Cold Store > folded$",
+      "why": "What is held back of one item in the cold store. Its row opens on its places, and under Cold Store it says reserved here with the same quantity; the walk opened the rows of the main warehouse this time, whose batches lie beside other figures."
     }
   ]
 }
