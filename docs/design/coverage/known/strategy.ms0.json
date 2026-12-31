@@ -2510,6 +2510,48 @@
       "page": "^strategy/board/DecisionsScreen$",
       "what": "^\"(غرفة العمليات الاستراتيجية|War room)\"$",
       "why": "The war room is one of the pages of this group and stood in the row of each of its three parts; it is in the sheet of all pages behind the name of the group, once."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^\"(ثم|ثم بعده|Then|After that) (القرارات|Decisions)\" is ",
+      "after": "^(ثم|ثم بعده|Then|After that)$",
+      "why": "What a brief begins with is chosen from the same list in the sheet of its days and hour; Decisions is one of the list still, and the walk took another one of it this time."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^POST /strategy/companies/1/office/briefs/74/report\\?.*\"csv\"\\} and sent .*\"pdf\"",
+      "why": "The brief is written out in each of its formats from the sheet of its acts; the walk pressed PDF first before and presses CSV first now, and both are rows of that sheet."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^POST /strategy/companies/1/office/briefs/74/tasks\\?",
+      "why": "Giving a point of the brief to somebody sends the same words, person and day as before; the walk fills in the person and the day of that sheet now, which it left open before."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^(16:51|2026-12-31|2026-12-30) \"(كُتب في|Written|عن|About)",
+      "why": "When the brief was written, by schedule and in which version, and the day it is about stand once, in the fold What the brief rests on and in the piece that leads; the old page said them over each of its parts."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^(إدخال التاريخ|Enter Date)$|^\"(التبديل إلى التقويم|Switch to calendar|إدخال التاريخ|Enter Date)\" ",
+      "after": "^(كما في يوم|As of)$",
+      "why": "The day of a brief is chosen in the calendar of the kit, where a press on the day and Take this day do it; the box in which the day was typed was a second face of the picker of the system."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^POST /strategy/companies/1/office/briefs\\?.*\"weekly\"\\} and sent .*\"daily\"",
+      "why": "The kinds of a brief are rows and the press on one has it written, as of the day chosen above them or today; the walk pressed weekly first, and daily with a day is sent from the same sheet."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^(2026-11-30 \"(الموجز الشهري|The monthly brief)|2026-12-11 \"(يُتوقع نفاد النقد|Cash))",
+      "why": "Each brief is one row of the list with its kind, its days and its state; the row names its last day once where the old one said it in its title and again under it."
+    },
+    {
+      "page": "^strategy/know/OnboardingScreen$",
+      "what": "^\"(التعريف بالشركة|Onboarding)\" is \"(أعمالنا وعلاماتنا|Our business and brands)",
+      "why": "The button of the pages says the group together with the page the reader is in, and opens the sheet in which every page of the group stands."
     }
   ]
 }

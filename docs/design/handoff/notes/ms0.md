@@ -316,3 +316,6 @@
 - Options on one scale lie on lines of one length only where every row has a figure: `EntryRow` with a sign and a figure sets what is `beneath` in from both sides, without a figure it has the whole width. So an option without points says "Not known" in that place.
 - `hasSides: true` stands on every page of this piece that lays its parts in `Sides`: at 1024 a record is as wide as the list it was opened from.
 - Lines of `clothes.md` of the app, "a line between one row and the next", stand in 30 of 40 proofs of the app: it is the rule under the head of a `RowPanel`, of the kit.
+- BriefingScreen, BriefingsScreen, AccountabilityScreen, AnalysesScreen, AnalysisScreen, PlansScreen and OnboardingScreen were walked as well (20:14): nothing lost, reasons written. The "line between rows" of `clothes.md`: in the mandate of the adviser it was ruled paper and is gone; two lines are the calendar of the system; the four of the tower were not found.
+- `ScopePick` says a value that begins with its own name once ("As of: today").
+- Still open for the next hand: the walk of PlanScreen, DecisionScreen, OfficeScreen, BudgetScreen (`/tmp/claude-0/both-c.log`, begun before the last changes) and the lines of 53029318206.
