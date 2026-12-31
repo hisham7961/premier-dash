@@ -721,7 +721,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:sources_screens._ask` | gone | screens/strategy/fetch/sources_screens.dart |  |
 | ····· | `phonesheet:ViewBar.ChoiceCell` | gone | screens/strategy/view_bar.dart |  |
 
-## AI workforce and virtual office (94 lines, 145 surfaces within them)
+## AI workforce and virtual office (94 lines, 149 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -758,7 +758,8 @@ Counts of everything are in `web.md`.
 | | `phonepart:WhatToStop`*, `phonepart:RestsNow`*, `phonepart:HoldRow`, `phonepart:TurnRow`* | part | in it | |
 | r···· | `phone:workforce/gov/GovernanceScreen` | screen | screens/workforce/gov/governance_screen.dart | empty |
 | | `phonepart:LevelsToStandOn`*, `phonepart:Because`*, `phonepart:RuleRow`*, `phonepart:TimeLeft`*, `phonepart:GrantRow` | part | in it | |
-| ····· | `phone:TrailScreen` | screen | screens/workforce/gov/trail_screen.dart | empty |
+| r···· | `phone:TrailScreen` | screen | screens/workforce/gov/trail_screen.dart | empty |
+| | `phonepart:TrailScore`*, `phonepart:TrailDays`* | part | in it | |
 | ····· | `phone:MemoryItemScreen` | screen | screens/workforce/memory/item_screen.dart | empty |
 | ····· | `phone:MemoryScreen` | screen | screens/workforce/memory/memory_screen.dart | empty, refused, waiting |
 | | `phonepart:KnownPart`*, `phonepart:KnownRow`*, `phonepart:PreviewPart`* | part | in it | |
@@ -785,7 +786,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:SetScheduleScreen` | screen | screens/workforce/ops/set_schedule.dart | empty |
 | r···· | `phone:workforce/ops/TowerScreen` | screen | screens/workforce/ops/tower_screen.dart | empty, waiting |
 | | `phonepart:NeedRow`*, `phonepart:WorkWay`*, `phonepart:OfficesWay`*, `phonepart:CountGrid`*, `phonepart:CountLine`, `phonepart:TowersBeside`* | part | in it | |
-| ····· | `phone:workforce/parts/QuestionsScreen` | screen | screens/workforce/parts/questions.dart | empty, refused |
+| r···· | `phone:workforce/parts/QuestionsScreen` | screen | screens/workforce/parts/questions.dart | empty, refused |
 | r···· | `phone:EmployeeScreen` | screen | screens/workforce/people/employee_screen.dart | empty, sending |
 | | `phonesheet:act`, `phonesheet:title@employee_screen` | sheet | in it | |
 | | `phonepart:HoldsOf`, `phonepart:TestedPart`*, `phonepart:WorksWith`*, `phonepart:LevelLead`*, `phonepart:HeldLead`*, `phonepart:OfficerPart`*, `phonepart:LearnedPart`*, `phonepart:SkillsPiece`*, `phonepart:ResultsOfSomebody` | part | in it | |
@@ -816,7 +817,8 @@ Counts of everything are in `web.md`.
 | | `phonesheet:title@review_screen` | sheet | in it | |
 | ····· | `phone:ReviewsScreen` | screen | screens/workforce/quality/reviews_screen.dart | empty |
 | ····· | `phone:QualityRulesScreen` | screen | screens/workforce/quality/rules_screen.dart | empty |
-| ····· | `phone:OfficeSettingsScreen` | screen | screens/workforce/shell/settings_screen.dart | empty |
+| r···· | `phone:OfficeSettingsScreen` | screen | screens/workforce/shell/settings_screen.dart | empty |
+| | `phonepart:DoorMark`*, `phonepart:OfficeDoors`* | part | in it | |
 | r···j | `phone:SkillReviewsScreen` | screen | screens/workforce/skills/reviews_screen.dart | empty, waiting |
 | r···j | `phone:SkillScreen` | screen | screens/workforce/skills/skill_screen.dart | empty |
 | r···j | `phone:SkillsScreen` | screen | screens/workforce/skills/skills_screen.dart | empty, waiting |

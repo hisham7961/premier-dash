@@ -245,6 +245,11 @@ class _InStepsState extends State<_InSteps> {
       changed: _typed.isNotEmpty && !_isSent,
       child: SaysItsActs(
         widget.foot,
+        isMain: true,
+        // What the press brings: the next question by its name, or what becomes of it all.
+        says: isLast
+            ? widget.note
+            : strings('workforce.phone.academy.step.then', {'step': steps[_at + 1].title}),
         acts: [
           PageAct.taking(
             isLast ? widget.questions.action : strings('workforce.academy.exercises.act.next'),
@@ -264,8 +269,13 @@ class _InStepsState extends State<_InSteps> {
                 step.title,
                 at: _at,
                 of: steps.length,
-                note: widget.note,
-                made: widget.grows?.call(context, _answers),
+                names: [for (final one in steps) one.title],
+                onStep: _goTo,
+                // It takes its ink from the black piece it stands on, and not from the page.
+                made: switch (widget.grows) {
+                  final grows? => Builder(builder: (context) => grows(context, _answers)),
+                  null => null,
+                },
               ),
               Aside(
                 Tile(
@@ -309,6 +319,8 @@ class AskHead extends StatelessWidget {
     this.made,
     this.grip,
     this.stands,
+    this.names = const [],
+    this.onStep,
   });
 
   final String title;
@@ -327,6 +339,10 @@ class AskHead extends StatelessWidget {
   /// the one at hand is the thick one.
   final List<AskStands>? stands;
 
+  /// What each of the steps asks, and the way back to one that was answered: its piece of the line is pressed.
+  final List<String> names;
+  final void Function(int step)? onStep;
+
   Color _piece(BuildContext context, int step) => switch (stands?[step]) {
     AskStands.said || AskStands.usual when step == at => context.shades.bone,
     AskStands.said => InHue.of(context).hue,
@@ -334,6 +350,37 @@ class AskHead extends StatelessWidget {
     AskStands.missing => context.hues.amber.hue,
     null => step <= at ? InHue.of(context).hue : context.hues.track,
   };
+
+  Widget _pieceOf(BuildContext context, int step) {
+    final line = ExcludeSemantics(
+      child: Container(
+        height: stands != null && step == at ? 14 : 6,
+        decoration: BoxDecoration(
+          color: _piece(context, step),
+          borderRadius: BorderRadius.circular(Corner.mark),
+        ),
+      ),
+    );
+    final go = onStep;
+    if (go == null) return line;
+    final back = SizedBox(
+      height: 44,
+      child: Center(
+        child: SizedBox(width: double.infinity, child: line),
+      ),
+    );
+    if (step >= at) return back;
+
+    return Semantics(
+      button: true,
+      label: names.elementAtOrNull(step),
+      child: InkWell(
+        onTap: () => go(step),
+        borderRadius: BorderRadius.circular(Corner.small),
+        child: back,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -349,43 +396,40 @@ class AskHead extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.four,
             children: [
-              if (of > 1)
-                ExcludeSemantics(
-                  child: Row(
-                    spacing: Space.one,
-                    children: [
-                      for (var step = 0; step < of; step++)
-                        Expanded(
-                          child: Container(
-                            height: stands != null && step == at ? 14 : 6,
-                            decoration: BoxDecoration(
-                              color: _piece(context, step),
-                              borderRadius: BorderRadius.circular(Corner.mark),
-                            ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                // The pieces that can be pressed bring the room around them along.
+                spacing: onStep == null ? Space.four : 0,
+                children: [
+                  if (of > 1)
+                    Row(
+                      spacing: Space.one,
+                      children: [
+                        for (var step = 0; step < of; step++)
+                          Expanded(child: _pieceOf(context, step)),
+                      ],
+                    ),
+                  MergeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      // A headline of two lines in Arabic carries marks over its first letters: they stand clear of the small
+                      // line, and each of the two is read alone.
+                      spacing: Space.two,
+                      children: [
+                        if (of > 1)
+                          Text(
+                            where ??
+                                strings('workforce.phone.academy.step.n', {
+                                  'n': countOf(context, at + 1),
+                                  'of': countOf(context, of),
+                                }),
+                            style: context.type.bodySmall?.copyWith(color: context.shades.text2),
                           ),
-                        ),
-                    ],
+                        Text(title, style: context.type.headlineMedium),
+                      ],
+                    ),
                   ),
-                ),
-              MergeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  // A headline of two lines in Arabic carries marks over its first letters: they stand clear of the small
-                  // line, and each of the two is read alone.
-                  spacing: Space.two,
-                  children: [
-                    if (of > 1)
-                      Text(
-                        where ??
-                            strings('workforce.phone.academy.step.n', {
-                              'n': countOf(context, at + 1),
-                              'of': countOf(context, of),
-                            }),
-                        style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-                      ),
-                    Text(title, style: context.type.headlineMedium),
-                  ],
-                ),
+                ],
               ),
               ?made,
               if (note case final words?)
