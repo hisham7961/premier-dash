@@ -1,0 +1,389 @@
+/// The adviser's own lists, each drawn as what it is: questions by whose turn it is, requests with their answers, notes as
+/// a talk between two, papers by who brought them, and what was recorded day by day.
+library;
+
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../models/json.dart';
+import '../../../models/papers.dart';
+import '../../kit/kit.dart' hide daysOf;
+import '../../widgets/primitives.dart';
+import 'act_sheet.dart' show formatsOf;
+import 'paper_pieces.dart' show ActRow, RecordAct;
+import 'adviser_pieces.dart';
+import 'area_pieces.dart' show SmallWords;
+import 'asked_pieces.dart';
+import 'holds_along.dart' show Hold;
+import 'portal_pieces.dart';
+
+/// All they were asked: the first that waits on the signal, the second on black, and under them what is settled.
+List<Widget> questionsAsked(
+  BuildContext context,
+  Json read, {
+  required void Function(Json row) onOpen,
+}) {
+  final strings = Strings.of(context);
+  final note = saidIn(strings, mapOf(read['meta'])['verdicts']);
+  final rows = rowsOf(read['data']);
+  final waiting = [
+    for (final row in rows)
+      if (row['state'] == 'open' && row['may_answer'] == true) row,
+  ];
+  final rest = [
+    for (final row in rows)
+      if (!waiting.contains(row)) row,
+  ];
+
+  Widget list(String title, List<Json> of, {String? about, int first = 6}) => RowPanel(
+    title: strings('legal.portal.$title'),
+    about: about,
+    children: [
+      ShortList([for (final row in of) AskedRow(row, onTap: () => onOpen(row))], first: first),
+    ],
+  );
+  if (waiting.isEmpty) {
+    return [
+      Tile(
+        rank: Rank.lead,
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              Text(strings('legal.portal.reviews.noneOpen'), style: FigureSize.high.words(context)),
+              SmallWords([note]),
+            ],
+          ),
+        ),
+      ),
+      list('reviews.settled', rest),
+    ];
+  }
+
+  return askedAndSaid(
+    context,
+    first: (grip) => WantsAnswer(
+      waiting.first,
+      draws: true,
+      note: note,
+      grip: grip,
+      onOpen: () => onOpen(waiting.first),
+    ),
+    second: waiting.length < 2
+        ? null
+        : (grip) => WantsAnswer(
+            waiting[1],
+            title: 'legal.portal.wants.then',
+            isSecond: true,
+            draws: true,
+            grip: grip,
+            onOpen: () => onOpen(waiting[1]),
+          ),
+    under: [
+      if (waiting.length > 2) list('lead.label', waiting.skip(2).toList()),
+      if (rest.isNotEmpty) list('reviews.settled', rest),
+    ],
+  );
+}
+
+/// All they asked for: what came back first, the request on black and its answer on the signal, for they close it. Then
+/// what the business still owes them, and what is closed.
+List<Widget> wishesAsked(
+  BuildContext context,
+  List<Json> rows, {
+  required void Function(Json row) onOpen,
+}) {
+  final strings = Strings.of(context);
+  final formats = formatsOf(context);
+  List<Json> of(Set<String> states) => [
+    for (final row in rows)
+      if (states.contains(row['state'])) row,
+  ];
+  final answered = of(const {'answered'});
+  final open = of(const {'open'});
+  final over = [
+    for (final row in rows)
+      if (!answered.contains(row) && !open.contains(row)) row,
+  ];
+  final first = answered.firstOrNull ?? open.firstOrNull;
+  final isAnswered = answered.isNotEmpty;
+  final list = [
+    for (final (title, some) in [
+      ('answered', answered.skip(1)),
+      ('waiting', isAnswered ? open : open.skip(1)),
+      ('over', over),
+    ])
+      if (some.isNotEmpty)
+        RowPanel(
+          title: strings('legal.portal.requests.$title'),
+          children: [
+            ShortList([
+              for (final row in some)
+                WishRow(
+                  row,
+                  says: title == 'over' && row['state'] != 'closed',
+                  onTap: () => onOpen(row),
+                ),
+            ], first: 5),
+          ],
+        ),
+  ];
+  if (first == null) return list;
+  String day(Object? on) => isolated(formats.date('${on ?? ''}'));
+  Widget open_(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: WordLink.on(
+      strings('legal.portal.requests.close'),
+      onPressed: () => onOpen(first),
+    ),
+  );
+
+  Widget asked(Cuts? grip, {required bool isFirst}) => InkWell(
+    onTap: () => onOpen(first),
+    child: AskedPiece(
+      name: strings(isAnswered ? 'legal.portal.tabs.requests' : 'legal.portal.requests.waiting'),
+      about: nameOf(strings, first['kind_label']),
+      words: '${first['title'] ?? ''}',
+      asked: strings(
+        first['asked_of'] == null
+            ? 'legal.portal.requests.askedOn'
+            : 'legal.portal.requests.askedOf',
+        {'date': day(first['asked_at']), 'of': named(first['asked_of'])},
+      ),
+      askedOn: first['asked_at'],
+      isOpen: !isAnswered,
+      wantedOn: first['needed_on'],
+      wanted: first['needed_on'] == null
+          ? null
+          : strings('legal.adviser.neededOn', {'date': day(first['needed_on'])}),
+      answeredOn: first['answered_at'],
+      under: (context) => [
+        if (first['detail'] case final String detail)
+          NameText(detail, style: context.type.bodyMedium),
+      ],
+      grip: grip,
+      isFirst: isFirst,
+    ),
+  );
+  Widget said(Cuts? grip) => InkWell(
+    onTap: () => onOpen(first),
+    child: SaidPiece(
+      name: strings('legal.portal.requests.answered'),
+      words: first['answer'] is String ? '${first['answer']}' : null,
+      waits: true,
+      by: answeredBy(context, first['answered_by'], first['answered_at']),
+      under: (context) => [open_(context)],
+      grip: grip,
+    ),
+  );
+
+  return askedAndSaid(
+    context,
+    first: isAnswered ? said : (grip) => asked(grip, isFirst: true),
+    second: isAnswered ? (grip) => asked(grip, isFirst: false) : null,
+    under: list,
+  );
+}
+
+/// The notes as a talk between two: what the adviser wrote stands at their own side on orchid, what the business wrote at
+/// the other on sky. The newest is first.
+class NoteTalk extends StatelessWidget {
+  const NoteTalk(this.notes, {super.key, required this.actsOf, required this.done});
+
+  final List<Json> notes;
+  final List<RecordAct> Function(Json note) actsOf;
+  final Future<void> Function(Object answer) done;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      title: strings('legal.portal.notes.latest'),
+      about: strings('legal.portal.notesBody'),
+      rank: Rank.lead,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            for (final note in notes)
+              Padding(
+                padding: note['by_the_adviser'] == true
+                    ? const EdgeInsetsDirectional.only(start: Space.six)
+                    : const EdgeInsetsDirectional.only(end: Space.six),
+                child: Tile(
+                  block: (hues) => note['by_the_adviser'] == true ? hues.orchid : hues.sky,
+                  child: Builder(
+                    builder: (context) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Space.two,
+                      children: [
+                        NameText('${note['body'] ?? ''}', style: context.type.titleMedium),
+                        ProseText(
+                          strings(
+                            'legal.adviser.note.${note['by_the_adviser'] == true ? 'byAdviser' : 'by'}',
+                            {
+                              'who': named(note['written_by']),
+                              'at': isolated(
+                                formatsOf(context).momentInList('${note['written_at'] ?? ''}'),
+                              ),
+                            },
+                          ),
+                          style: context.type.bodySmall,
+                        ),
+                        if (note['privileged'] == true)
+                          NewsMark(strings('legal.document.privileged.chip')),
+                        if (actsOf(note) case final acts when acts.isNotEmpty)
+                          ActRow(acts, done: done),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What was recorded, a dot a line over its day: what the adviser did stands on the line, what the business did hangs
+/// under it. A day with more than there is room for is as high as the highest. Days run from left to right.
+class LoggedDays extends StatelessWidget {
+  const LoggedDays(this.rows, {super.key, required this.me});
+
+  final List<Json> rows;
+
+  /// The adviser, as the log names them.
+  final String? me;
+
+  static const _most = 9;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final mine = <DateTime, int>{};
+    final theirs = <DateTime, int>{};
+    for (final row in rows) {
+      if (Hold.day(row['at']) case final day?) {
+        (row['by'] == me ? mine : theirs).update(day, (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+    final busy = {...mine.keys, ...theirs.keys}.toList()..sort();
+    if (busy.isEmpty) return const SizedBox.shrink();
+    // A day with nothing on it keeps its place, unless there are more of them than a phone has room for.
+    final along = busy.last.difference(busy.first).inDays;
+    final days = along > 40
+        ? busy
+        : [
+            for (var i = 0; i <= along; i++)
+              DateTime(busy.first.year, busy.first.month, busy.first.day + i),
+          ];
+    final small = context.type.bodySmall;
+    Widget dots(Map<DateTime, int> of, DateTime day, HueStep hue, double size) => Column(
+      spacing: size / 4,
+      children: [
+        for (var i = 0; i < math.min(of[day] ?? 0, _most); i++)
+          DecoratedBox(
+            decoration: BoxDecoration(color: hue.hue, shape: BoxShape.circle),
+            child: SizedBox.square(dimension: size),
+          ),
+      ],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Row(
+          spacing: Space.two,
+          children: [
+            HueMark((hues) => hues.orchid),
+            Text(strings('legal.portal.sides.mine'), style: context.type.labelLarge),
+            const Spacer(),
+            HueMark((hues) => hues.sky),
+            Text(strings('legal.portal.sides.theirs'), style: context.type.labelLarge),
+          ],
+        ),
+        ExcludeSemantics(
+          child: LayoutBuilder(
+            builder: (context, room) {
+              final size = math.min(14.0, room.maxWidth / days.length * .7);
+              Widget side(Map<DateTime, int> of, HueStep hue, CrossAxisAlignment at) => Row(
+                textDirection: TextDirection.ltr,
+                crossAxisAlignment: at,
+                children: [for (final day in days) Expanded(child: dots(of, day, hue, size))],
+              );
+
+              return Column(
+                spacing: Space.one,
+                children: [
+                  side(mine, context.hues.orchid, CrossAxisAlignment.end),
+                  Divider(height: 1, color: context.shades.text3),
+                  side(theirs, context.hues.sky, CrossAxisAlignment.start),
+                ],
+              );
+            },
+          ),
+        ),
+        Row(
+          textDirection: TextDirection.ltr,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (final day in {days.first, days.last})
+              Text(
+                formats.dayInList(day.toIso8601String().substring(0, 10)),
+                textDirection: Directionality.of(context),
+                style: small,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The lines of the log under the day they were written on, each with the hue of whoever did it.
+class LogByDay extends StatelessWidget {
+  const LogByDay(this.rows, {super.key, required this.me});
+
+  final List<Json> rows;
+  final String? me;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (at, row) in rows.indexed) ...[
+          if (at == 0 || Hold.day(rows[at - 1]['at']) != Hold.day(row['at']))
+            Padding(
+              padding: const EdgeInsets.only(top: Space.three),
+              child: Text(formats.dayInList('${row['at'] ?? ''}'), style: context.type.titleSmall),
+            ),
+          EntryRow(
+            lead: HueMark((hues) => row['by'] == me ? hues.orchid : hues.sky, size: 9),
+            name: strings.or(
+              'admin.audit.actions.${row['action']}',
+              strings('legal.adviser.log.other'),
+            ),
+            about: together(strings, [
+              nameOf(strings, row['area_label']),
+              if (row['why'] case final why?) strings.or('legal.adviser.log.why.$why', ''),
+              if (row['by'] != me) named(row['by'] ?? strings('legal.frame.byItself')),
+              isolated(formats.time('${row['at'] ?? ''}')),
+            ]),
+          ),
+        ],
+      ],
+    );
+  }
+}
