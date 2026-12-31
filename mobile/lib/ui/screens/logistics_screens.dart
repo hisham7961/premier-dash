@@ -1431,7 +1431,7 @@ class _StockScreenState extends State<StockScreen> {
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Headline(strings(_expiredOnly || isOver ? 'stock.expiredOnly' : 'stock.nextToEnd')),
+            Headline(strings(_expiredOnly || isOver ? 'stock.longestPast' : 'stock.nextToEnd')),
             const SizedBox(height: Space.two),
             if (next == null)
               const Shape(height: 148, radius: Corner.inner)

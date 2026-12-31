@@ -1393,6 +1393,48 @@ class _ProductsScreenState extends State<ProductsScreen> {
   final _search = TextEditingController();
   String _query = '';
 
+  /// By the price, the dearest first; by the cost, where the reader may see it; or by the name.
+  String _sort = 'price';
+
+  /// Whether the last answer let this reader see what a product costs.
+  bool _costVisible = false;
+
+  static const _sorts = {
+    'price': 'products.price',
+    'cost': 'products.cost',
+    'name': 'products.name',
+  };
+
+  void _open(ProductRow product) => openPage(
+    context,
+    RecordDetailScreen.product(
+      auth: widget.auth,
+      id: product.id,
+      title: product.name,
+      filters: widget.filters,
+    ),
+  );
+
+  void _askOrder() {
+    final strings = Strings.of(context);
+    openSheet<void>(
+      context,
+      title: strings('stock.sortBy'),
+      fits: true,
+      builder: (sheet) => Choices<String>(
+        choices: [
+          for (final MapEntry(:key, :value) in _sorts.entries)
+            if (key != 'cost' || _costVisible) (key, strings(value), null),
+        ],
+        chosen: _sort,
+        onChoose: (value) {
+          Navigator.of(sheet).pop();
+          setState(() => _sort = value);
+        },
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1446,28 +1488,38 @@ class _ProductsScreenState extends State<ProductsScreen> {
         actions: [ScopePill(filters: widget.filters)],
       ),
       body: PagedList<ProductRow>(
-        key: ValueKey('$_query|${(widget.filters.companyIds.toList()..sort()).join(',')}'),
+        key: ValueKey('$_query|$_sort|${(widget.filters.companyIds.toList()..sort()).join(',')}'),
         emptyText: strings('products.empty'),
         counts: (context, total) => strings.plural('products.counted', total),
-        // The search was a field standing on the page for every reader, typing or not. It is a pick on the
-        // register's own line now, with the keyboard coming up in a sheet, and the term stays in sight with the
-        // press that takes it back.
         picks: [
           FindPick(
             term: _query,
             says: strings('app.search'),
             onFind: (written) => setState(() => _query = written),
           ),
+          ScopePick(
+            label: strings('stock.sortBy'),
+            value: strings(_sorts[_sort]!),
+            sign: Signs.swapDown,
+            onTap: _askOrder,
+          ),
         ],
-        fetch: (page) => widget.auth.records.products({
-          'page': page,
-          'per_page': 25,
-          if (_query.isNotEmpty) 'search': _query,
-          ..._companyQuery,
-        }),
+        lead: (context, rows, total, grip) =>
+            _PriceAndCost(rows, isCostVisible: _costVisible, grip: grip, onOpen: _open),
+        fetch: (page) async {
+          final answer = await widget.auth.records.products({
+            'page': page,
+            'per_page': 25,
+            'sort': _sort,
+            'direction': _sort == 'name' ? 'asc' : 'desc',
+            if (_query.isNotEmpty) 'search': _query,
+            ..._companyQuery,
+          });
+          _costVisible = answer.meta['cost_visible'] == true;
+          return answer;
+        },
         // What a product is called leads; its code and its brand are the quiet line, and its price is the
-        // figure at the end, where the prices of the rows stand under one another instead of wandering along a
-        // wrapped line.
+        // figure at the end with what it costs under it.
         //
         // Odoo keeps a product once per database and shares it between the companies of that database, so
         // `company_id` is null for most of them and the company is named only on those that really are pinned
@@ -1486,18 +1538,252 @@ class _ProductsScreenState extends State<ProductsScreen> {
             style: EntryRow.figureStyle(context),
             mayFold: true,
           ),
+          under: _costVisible ? _costOf(strings, product) : null,
           goesOn: true,
-          onTap: () => openPage(
-            context,
-            RecordDetailScreen.product(
-              auth: widget.auth,
-              id: product.id,
-              title: product.name,
-              filters: widget.filters,
-            ),
-          ),
+          onTap: () => _open(product),
         ),
       ),
     );
   }
+}
+
+/// Whether what a product costs is known. Nought is how the source says that nobody has entered a cost, and not that the
+/// goods were free.
+bool _hasCost(ProductRow product) => switch (Decimal.tryParse(product.cost)) {
+  null => false,
+  final cost => !cost.isZero && !cost.negative,
+};
+
+String _costOf(Strings strings, ProductRow product) {
+  if (!_hasCost(product)) return strings('products.costUnknown');
+  final currency = product.costCurrency ?? product.currency;
+  final cost = Formats(strings.locale.languageCode).money(
+    Decimal.tryParse(product.cost),
+    decimals: moneyDecimals([product.costCurrencyDecimals ?? product.currencyDecimals]),
+  );
+
+  return strings('products.costIs', {
+    'cost': isolated(currency == product.currency ? cost : '$cost $currency'),
+  });
+}
+
+/// The first products of the list as columns as high as their prices, each filled from below with what it costs: which
+/// price leaves much over its cost, and which leaves nothing. The finger puts another product in the place of the first.
+class _PriceAndCost extends StatefulWidget {
+  const _PriceAndCost(this.rows, {required this.isCostVisible, required this.onOpen, this.grip});
+
+  final List<ProductRow> rows;
+  final bool isCostVisible;
+  final ValueChanged<ProductRow> onOpen;
+  final Cuts? grip;
+
+  @override
+  State<_PriceAndCost> createState() => _PriceAndCostState();
+}
+
+class _PriceAndCostState extends State<_PriceAndCost> {
+  static const _most = 25;
+
+  int? _chosen;
+
+  @override
+  void didUpdateWidget(_PriceAndCost old) {
+    super.didUpdateWidget(old);
+    if (old.rows.firstOrNull?.id != widget.rows.firstOrNull?.id) _chosen = null;
+  }
+
+  static double _length(String? amount) =>
+      (double.tryParse(amount ?? '') ?? 0).clamp(0, double.infinity).toDouble();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    // On one scale stands only what is in one currency.
+    final currency = widget.rows.first.currency;
+    final drawn = widget.rows.take(_most).where((row) => row.currency == currency).toList();
+    final at = (_chosen ?? 0).clamp(0, drawn.length - 1);
+    final named = drawn[at];
+    final isTurned = Directionality.of(context) == TextDirection.rtl;
+    int turned(int place) => isTurned ? drawn.length - 1 - place : place;
+
+    return Tile(
+      rank: Rank.lead,
+      grip: widget.grip,
+      title: strings(widget.isCostVisible ? 'products.priceAndCost' : 'products.price'),
+      child: Builder(
+        builder: (context) {
+          final violet = context.hues.violet;
+          final amber = context.hues.amber;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                liveRegion: _chosen != null,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Digits(
+                        Decimal.tryParse(named.listPrice),
+                        currency: named.currency,
+                        decimals: moneyDecimals([named.currencyDecimals]),
+                        style: FigureSize.lead.style(context),
+                        mayFold: true,
+                      ),
+                    ),
+                    const SizedBox(height: Space.one),
+                    NameText(
+                      named.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.type.titleSmall,
+                    ),
+                    if (widget.isCostVisible)
+                      Padding(
+                        padding: const EdgeInsets.only(top: Space.one),
+                        child: Row(
+                          spacing: Space.two,
+                          children: [
+                            HueMark((hues) => _hasCost(named) ? hues.amber : hues.mute),
+                            Flexible(
+                              child: Text(
+                                _costOf(strings, named),
+                                style: context.type.bodySmall?.copyWith(
+                                  color: context.shades.text2,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (drawn.length > 1) ...[
+                const SizedBox(height: Space.four),
+                Finger(
+                  count: drawn.length,
+                  chosen: turned(at),
+                  onChoose: (place) => setState(() => _chosen = turned(place)),
+                  child: SizedBox(
+                    height: 116,
+                    child: Once(
+                      builder: (context, far) => CustomPaint(
+                        painter: _Prices(
+                          [
+                            for (var place = 0; place < drawn.length; place++)
+                              if (drawn[turned(place)] case final row)
+                                (
+                                  price: _length(row.listPrice),
+                                  cost:
+                                      widget.isCostVisible &&
+                                          _hasCost(row) &&
+                                          (row.costCurrency ?? row.currency) == row.currency
+                                      ? _length(row.cost)
+                                      : null,
+                                ),
+                          ],
+                          far: far,
+                          chosen: _chosen == null ? null : turned(at),
+                          whole: widget.isCostVisible ? violet : amber,
+                          part: amber,
+                          over: context.hues.coral,
+                          isCostVisible: widget.isCostVisible,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: Space.two),
+              AboveGrip(
+                widget.grip,
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: WordLink.on(
+                    strings('products.open'),
+                    onPressed: () => widget.onOpen(named),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Prices extends CustomPainter {
+  const _Prices(
+    this.each, {
+    required this.far,
+    required this.chosen,
+    required this.whole,
+    required this.part,
+    required this.over,
+    required this.isCostVisible,
+  });
+
+  /// From left to right. A cost of null is one that is not known, or not in the currency of the price.
+  final List<({double price, double? cost})> each;
+  final double far;
+  final int? chosen;
+  final HueStep whole;
+  final HueStep part;
+  final HueStep over;
+  final bool isCostVisible;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final most = each.fold(
+      0.0,
+      (most, one) => [most, one.price, one.cost ?? 0].reduce((a, b) => a > b ? a : b),
+    );
+    if (most <= 0) return;
+    final step = size.width / each.length;
+    final wide = (step - 3).clamp(2.0, 26.0);
+
+    for (final (at, one) in each.indexed) {
+      final left = step * at + (step - wide) / 2;
+      final fade = chosen == null || chosen == at ? 1.0 : 0.38;
+      double high(double value) => (value / most * size.height * far).clamp(2, size.height);
+      final column = RRect.fromLTRBR(
+        left,
+        size.height - high(one.price),
+        left + wide,
+        size.height,
+        const Radius.circular(3),
+      );
+      // A price nobody knows the cost of is open.
+      if (one.cost == null && isCostVisible) {
+        hatch(canvas, column, color: whole.hue.withValues(alpha: fade), step: 5);
+        continue;
+      }
+      final paint = Paint()..color = whole.hue.withValues(alpha: fade);
+      final cost = one.cost;
+      if (cost == null) {
+        canvas.drawRRect(column, paint);
+        continue;
+      }
+      // Where the cost takes all of the price, the column is of what is lost.
+      final isOver = cost >= one.price;
+      final top = size.height - high(cost);
+      if (!isOver && top - 1.5 > column.top) {
+        canvas.drawRRect(
+          RRect.fromLTRBR(left, column.top, left + wide, top - 1.5, const Radius.circular(3)),
+          paint,
+        );
+      }
+      canvas.drawRRect(
+        RRect.fromLTRBR(left, top, left + wide, size.height, const Radius.circular(3)),
+        Paint()..color = (isOver ? over : part).hue.withValues(alpha: fade),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Prices old) => true;
 }
