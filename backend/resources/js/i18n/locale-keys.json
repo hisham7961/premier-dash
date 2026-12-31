@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37619,
+    "count": 37620,
     "web_count": 34282,
-    "handset_count": 23885,
+    "handset_count": 23886,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -5695,6 +5695,7 @@
         "enterprise.center.phone.forgotten",
         "enterprise.center.phone.given",
         "enterprise.center.phone.howFarBack",
+        "enterprise.center.phone.lastReadings",
         "enterprise.center.phone.looked",
         "enterprise.center.phone.noConnector",
         "enterprise.center.phone.noRow",

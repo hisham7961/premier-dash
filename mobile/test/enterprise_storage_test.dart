@@ -3,7 +3,6 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/storage_of_account.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/enterprise_page.dart';
 
@@ -92,9 +91,11 @@ void main() {
     final screen = await open(tester, [
       _storage({'state': 'approved', 'says': 'Approved', 'decided_by': 'Noor'}),
     ]);
-    await tester.tap(find.byIcon(Signs.moreDown));
-    await screen.settle();
+    // In sight on its row, and asked once more before it is done.
     expect(screen.lines, contains('Take back'));
+    await tester.tap(find.text('Take back'));
+    await screen.settle();
+    expect(find.text('Take back'), findsAtLeastNWidgets(2));
     expect(screen.says('A reading waits for you'), isFalse);
   });
 
