@@ -936,6 +936,36 @@ void main() {
     expect(page.says(en('legal.adviser.log.other')), isFalse);
   });
 
+  testWidgets(
+    'the days of the log say how many lines they hold, and that older ones are not drawn',
+    (tester) async {
+      final page = await _start(
+        tester,
+        page: '/legal/portal/log',
+        answers: {
+          '$_portal/activity': {
+            'data': [
+              for (var at = 0; at < 14; at++)
+                {
+                  'id': 90 - at,
+                  'action': 'legal.document.downloaded',
+                  'by': at < 12 ? 'Reader' : 'Owner',
+                  'at': at < 12 ? '2026-12-21T08:00:00Z' : '2026-12-20T08:00:00Z',
+                  'area': null,
+                  'area_label': null,
+                  'why': null,
+                },
+            ],
+            'meta': {'total': 46, 'per_page': 14, 'current_page': 1, 'last_page': 4},
+          },
+        },
+      );
+
+      expect(page.says(en('legal.timeline.cut', {'shown': '14', 'total': '46'})), isTrue);
+      expect(page.lines, contains('12'), reason: 'more dots than there is room for are counted');
+    },
+  );
+
   // ─── In both languages, and in large type ───
 
   testWidgets('nothing is cut short in large type, and no figure drifts in Arabic', (tester) async {

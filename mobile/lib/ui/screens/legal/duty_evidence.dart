@@ -85,6 +85,9 @@ class DutyEvidence extends DutyPart {
     return isolated('${piece['reference'] ?? ''}');
   }
 
+  /// Which piece a sheet is about, and of which duty: both lie under it.
+  String _itIs(Json piece) => together(strings, [nameOfPiece(piece), itself]);
+
   String _kindOf(Json piece) => together(strings, [
     w('evidenceKind.${piece['kind']}'),
     if (piece['occurred_on'] case final on?) dayOf(on),
@@ -203,6 +206,7 @@ class DutyEvidence extends DutyPart {
       w('evidence.$act'),
       () => askWhy(
         title: w('evidence.$act'),
+        about: _itIs(piece),
         body: const {'accept', 'withdraw', 'hold'}.contains(act) ? w('evidence.${act}Body') : null,
         send: (body) => onDuty('evidence/${piece['id']}/$act', body),
         // Agreeing may be left unexplained, and refusing may not.
@@ -259,7 +263,7 @@ class DutyEvidence extends DutyPart {
 
     return FormSheet(
       title: w(replaces == null ? 'evidence.add' : 'evidence.replace'),
-      about: itself,
+      about: replaces == null ? itself : _itIs(replaces),
       mayWait: const {'occurred_on', 'valid_until', 'description'},
       body: replaces == null
           ? null

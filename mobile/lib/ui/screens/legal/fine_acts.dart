@@ -25,12 +25,15 @@ import 'risk_acts.dart' show risksOf;
 import 'risk_words.dart' show amountIn;
 
 class FineActs {
-  FineActs(BuildContext context, this.desk)
+  FineActs(BuildContext context, this.desk, {this.about})
     : strings = Strings.of(context),
       formats = formatsOf(context),
       asking = Asking(context, desk.auth);
 
   final Desk desk;
+
+  /// The risk the fine is kept on, as each of the sheets names it under its title.
+  final String? about;
   final Strings strings;
   final Formats formats;
   final Asking asking;
@@ -178,6 +181,7 @@ class FineActs {
 
       return AskSheet(
         title: _said(standing == null ? 'record' : 'later'),
+        about: about,
         body: _said(standing == null ? 'body' : 'laterBody'),
         action: _said('save'),
         held: {
@@ -232,6 +236,7 @@ class FineActs {
       risk,
       (offer) => AskSheet(
         title: _said('putOnTax'),
+        about: about,
         body: _said('putBody'),
         action: _said('put'),
         held: _begun(offer),
@@ -260,6 +265,7 @@ class FineActs {
 
       return AskSheet(
         title: _said('pay'),
+        about: about,
         body: _said('payBody'),
         action: _said('save'),
         held: {'which': 'unlisted', 'paid_on': today},
@@ -301,6 +307,7 @@ class FineActs {
     _said('loosen'),
     () => AskSheet(
       title: _said('loosen'),
+      about: about,
       body: _said('loosenBody', {'payment': amountIn(strings, payment['amount'])}),
       action: _said('loosen'),
       send: (_) => _done(_risks.loosenPayment(risk, idOf(payment['id'])), 'loosened'),

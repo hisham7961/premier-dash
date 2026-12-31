@@ -34,15 +34,17 @@ class StandingActs {
     return strings(said);
   }
 
-  RecordAct ask() => RecordAct.asking(
+  /// [question] is the one it opens on, which may be changed there.
+  RecordAct ask({String? question, bool isMain = false}) => RecordAct.asking(
     strings('legal.taxRegister.standing.ask'),
+    primary: isMain,
     () => ReadySheet<List<Choice>>(
       load: asking.places,
       builder: (context, places) => AskSheet(
         title: strings('legal.taxRegister.standing.ask'),
         body: strings('legal.taxRegister.standing.askBody'),
         action: strings('legal.crossBorder.answer.ask'),
-        held: {'question': askedOfACountry.first},
+        held: {'question': question ?? askedOfACountry.first},
         asks: (_) => [
           FormAsk.choice(
             'question',
@@ -93,8 +95,9 @@ class StandingActs {
     ),
   );
 
-  RecordAct askConclusion(Json answer) => RecordAct.asking(
+  RecordAct askConclusion(Json answer, {bool isMain = false}) => RecordAct.asking(
     strings('legal.shared.askApproval'),
+    primary: isMain,
     () => AskSheet(
       title: strings('legal.crossBorder.presence.askConclusion'),
       body: strings('legal.crossBorder.presence.askConclusionIntro'),
