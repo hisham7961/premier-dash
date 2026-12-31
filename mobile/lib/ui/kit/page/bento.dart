@@ -95,7 +95,14 @@ class Sides extends StatelessWidget {
 
   /// The first piece says what the page is about, and all others stand beside it.
   Sides.led(List<Widget> pieces, {super.key, this.gap = Space.two})
-    : pieces = [...pieces.take(1), for (final one in pieces.skip(1)) Aside(one)];
+    : pieces = [...pieces.take(1), for (final one in pieces.skip(1)) Aside(one, key: _keyOf(one))];
+
+  /// A piece that has a key keeps what it holds beside the lead as well, where another comes to stand before it: a list
+  /// is not asked for a second time.
+  static Key? _keyOf(Widget piece) => switch (piece.key) {
+    final key? => ValueKey(key),
+    null => null,
+  };
 
   /// From where on there is room for two: as much as two phones take.
   static const double from = 680;

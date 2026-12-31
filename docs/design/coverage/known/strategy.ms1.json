@@ -265,6 +265,126 @@
       "page": "^RivalScreen$",
       "what": "^(2026-11-14|2026-12-14) \"(آخر مشاهدة|آخر قراءة)\" stands under another name",
       "why": "The two days between which the last change was seen stand at the head of the competitor, over its prices, as Seen and Before that; the day a page was last read stands in What was seen."
+    },
+    {
+      "page": "WatchlistScreen",
+      "what": "^(قيد المتابعة|Being followed|Followed)$",
+      "why": "That a list is being followed is the usual state and has no word any more; a list that rests, was stopped or is only suggested says so under its name, and Actions offers to pause or to stop it."
+    },
+    {
+      "page": "WatchlistScreen",
+      "what": "^(المتابَع|What is followed)$",
+      "why": "What the list follows is the first piece of the page now, under the name of the list itself, and needs no heading of its own over its rows."
+    },
+    {
+      "page": "WatchlistScreen",
+      "what": "^(صفحات هذا الشهر|Pages this month)$",
+      "why": "The count stands on the line of the rules of the list with its whole sentence, 'Pages read this month: 4 of 400', and the short label over the same sentence went."
+    },
+    {
+      "page": "WatchlistScreen",
+      "what": "^\"(اللغة|Language)\" is \"(ما يمكن إضافته لاحقاً|What can be added later)",
+      "after": "متابعة شيء جديد|Follow something",
+      "why": "In the sheet that follows something new the language lies with the priority, the hours between visits and who looks after it in the fold 'What can be added later', which names all of them on its line."
+    },
+    {
+      "page": "WatchlistScreen",
+      "what": "/watched/(3|4)(/look)?\\?companies\\[\\]=1(, by a press)?$",
+      "why": "What needs somebody stands first in the list, so the tour opens the page that is closed to us (5) and asks for it to be looked at again there, and no longer the one that stood first before; each row leads to its own page with 'Look now' on it."
+    },
+    {
+      "page": "WatchlistScreen",
+      "what": "^GET /strategy/companies/\\d+/presence(/score)?\\?[^ ]*, by a press$",
+      "why": "These belong to the presence of the company, which the tour reached from this page over the row of the pages of the centre; that row is the sheet behind the button at the head now, with Score in it."
+    },
+    {
+      "page": "RivalScreen",
+      "what": "^82\\.1 \"(من|of)\"$|^94 \"(تقارب الأسعار|Prices close to yours|Close prices)\"$|^(46\\.6|16\\.6|18\\.8) \"(الوزن يضيف|Weighs adds|Weight adds)\" is ",
+      "why": "The score of Halvenda Stores and the share of each part of it. The tour opens Marsoona now (58.3 and 41.6), for the last change orders the list; on the page of Halvenda they stand as before, 82.1 on the closed line of How close they are to us and the shares under What the score is made of."
+    },
+    {
+      "page": "RivalScreen",
+      "what": "^18:00 \"(آخر قراءة|Last read)\"$|^(آخر قراءة # ، #|Last read #, #)$|^(موقعهم\\. أضافه شخص\\.|Their site\\. Added by a person\\.)$",
+      "why": "One page of Halvenda Stores is read, and its last visit with the hour stands under Pages that are read; the tour opens Marsoona now, of whom no page is followed, and the line says so there."
+    },
+    {
+      "page": "RivalScreen",
+      "what": "^30 \"(Sahbara Vitamin C Serum ml|منتج مل|Product ml)\"$|RivalItemScreen was called \"(ما يقدّمونه|What they offer) .*Sahbara Vitamin C Serum|^\"(ما يقدّمونه|What they offer) Sahbara Vitamin C Serum",
+      "why": "The one product Halvenda Stores sell. The tour opens Marsoona now, whose list holds the Argan Shampoo of 400 ml in the same row: name, kind, size, first and last seen, and now its price."
+    },
+    {
+      "page": "RivalScreen",
+      "what": "^They sell ours beside their own\\.$|^(منافس مباشر|Direct competitor)$|^(يقدمون ما تقدمه\\.|They offer what you offer\\.)$|They sell ours beside",
+      "why": "What is said of Halvenda Stores: why somebody set its kind, and what the count makes of it. Both stand in Who they are to us on its own page; the tour opens Marsoona now, where the same lines hold its own reason and kind."
+    },
+    {
+      "page": "RivalScreen",
+      "what": "^\"(الأماكن ومنافذ البيع|Places and shops) .*(14 نوفمبر|14 November).*\" is ",
+      "why": "The day a shop of Halvenda was last seen; the row of Marsoona, which the tour opens now, says 28 October."
+    },
+    {
+      "page": "RivalScreen",
+      "what": "^\"(قراءة صفحاتهم الآن|Read their pages now)\" \\(button\\)$|^\"(إجراءات|Actions)\"$",
+      "why": "It stands first under Actions of every competitor of whom a page is followed, as before (seen on Halvenda and on Tirazel beside the release before). The tour opens Marsoona now, of whom no page is followed, so there is nothing to read."
+    },
+    {
+      "page": "RivalScreen",
+      "what": "^GET /strategy/center/companies\\?companies\\[\\]=1$",
+      "why": "The names of the companies are asked for once as the page comes, and no longer a second time for the row of pages, which is a sheet now."
+    },
+    {
+      "page": "ResearchScreen",
+      "what": "^(الإنجليزية|العربية) و(الكويت|البحرين)$|^(English|Arabic) and (Kuwait|Bahrain)$",
+      "why": "The language and the country of a search that was sent stand under its words as before, with a comma between them (الإنجليزية، الكويت; English, Kuwait) in place of 'and': they are two facts and no pair."
+    },
+    {
+      "page": "ResearchScreen",
+      "what": "^(20\\d\\d-1[0-2]-\\d\\d|09:00|18:00) \"(مجاني|Free)\"",
+      "why": "The day and the hour a search went out are the heading over all that went out together, 'Words that were sent' > 26 December 2026, 09:00, and no longer the last line of each row; that it cost nothing stands in the row that opens."
+    },
+    {
+      "page": "ResearchScreen",
+      "what": "^«[^»]+»: (معلّم كمعلومة عامة في ملف الشركة|كتبه شخص)|^Sahbara (Night Cream|Vitamin C Serum) # ml (demand|market size|wholesale Kuwait|wholesale Bahrain|supplier Kuwait)$|^sun care shops$|^وصلت الإجابة\\. نتيجتان$",
+      "after": "^(عرض المزيد|Load more)",
+      "why": "The next 25 of the words that were sent (there are 69, and the list says '25 of 69') come by themselves as the reader nears the end of those that are here, in the place of 'Load more'; each has its words in the row, and where each word is from, the answer and the cost in the row that opens. Seen by scrolling to them in both languages."
+    },
+    {
+      "page": "ResearchScreen",
+      "what": "^(30|50|400|50 SPF) \"«?(Orvanta Marine Collagen|Lumenara Sun Fluid|Nadimar Argan Shampoo|Sahbara Night Cream|Sahbara Vitamin C Serum)[^\"]*\" stands under another name",
+      "after": "^(عرض المزيد|Load more)",
+      "why": "The size in the name of one of our products, as it was sent in a search among the next 25; they come by themselves as the reader nears the end of the list, and the names stand there whole."
+    },
+    {
+      "page": "ResearchScreen",
+      "what": "^\"(مسح|Clear)\" \\(button\\)$",
+      "after": "^(إضافة|Add)$",
+      "why": "The press on a word of one's own that takes it out again. The word that is added in 'Search for something' stands as a chip with that press as before, it is the same field; the walk pressed Add there with nothing written this time."
+    },
+    {
+      "page": "ResearchRunScreen",
+      "what": "^بحث\\. (العربية|الإنجليزية) و(البحرين|الكويت)\\. جرى البحث\\. # نتائج$|^Search\\. (Arabic|English) and (Bahrain|Kuwait)\\. Searched\\. # (hits|finds|results)$",
+      "why": "One line said four things of a search. Its row has the language and the country under the words that were sent, how many it brought at the end, and 'A search. It was made' with where each word is from in the row that opens."
+    },
+    {
+      "page": "ResearchRunScreen",
+      "what": "^عرض أقل$|^Show less$",
+      "after": "^(عرض الكل|Show all) \\(12\\)$",
+      "why": "The twelve steps of a research are its searches and the pages it read, two pieces with every row in sight, so nothing has to be shown whole and folded again."
+    },
+    {
+      "page": "AssetsScreen|CoverageScreen",
+      "what": "^POST /strategy/companies/\\d+/views\\?companies\\[\\]=\\d+ sends \\{\"name\":\"\",\"page\":\"strategy\\.exclusions\",\"view\":\\{\\}\\}",
+      "why": "Keep this view stands in the frame, the same on every page of the centre, and the walk presses it once for all of them: it happened to stand on What is left out. The sheet sends the name of the page it is opened on, here its own as before."
+    },
+    {
+      "page": "AssetsScreen",
+      "what": "^\"Search addresses and names\" \\(text\\)$",
+      "why": "The field opens at one press on Search, the first of the picks over the list, and is called the same there; what was looked for stands on the pick afterwards."
+    },
+    {
+      "page": "AssetScreen",
+      "what": "^POST /strategy/companies/\\d+/assets/decisions\\?companies\\[\\]=\\d+ sends \\{\"because\":\"[^\"]*\",\"ids\":\\[6\\],\"what\":\"archive\"\\} and sent ",
+      "why": "The same request about another address: the first that nobody can open leads the list of our places, so the tour opens number 6 and archives it, where it opened number 7 before. What is sent is the reason, the number and 'archive', as it was."
     }
   ]
 }
