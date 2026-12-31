@@ -362,7 +362,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:ExpansionStudyScreen` | screen | screens/legal/expansion_study_screen.dart | empty |
 | | `phonesheet:legal.expansion.rulesOn` | picker | in it | |
 | | `phonepart:PlacesBoard`*, `phonepart:WhatFollows` | part | in it | |
-| ····· | `phone:ExpansionSubjectScreen` | screen | screens/legal/expansion_subject_screen.dart | empty |
+| r···· | `phone:ExpansionSubjectScreen` | screen | screens/legal/expansion_subject_screen.dart | empty |
 | | `phonetabs:ExpansionSubjectScreen.build` | tabs | in it | |
 | | `phonepart:SubjectAnswers`*, `phonepart:AnswerField`*, `phonepart:SilentPlaces`*, `phonepart:StepMark`*, `phonepart:RiskMarks` | part | in it | |
 | ····· | `phone:FilingAdjustmentsScreen` | screen | screens/legal/filing_adjustments_screen.dart | empty |
