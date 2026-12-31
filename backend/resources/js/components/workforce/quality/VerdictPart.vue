@@ -55,6 +55,7 @@ const whyNot = computed(() => props.review.why_not.map((one) => ({ text: one.en,
 .verdict p { margin: 0; }
 .verdict__state :deep(.chip) { padding: 0; min-height: 0; border: 0; color: inherit; background: none; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .verdict__state--given :deep(.chip) { font-size: var(--type-6); }
+.verdict__state--given :deep(svg) { inline-size: var(--space-5); block-size: var(--space-5); }
 .verdict__who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .verdict blockquote { margin: 0; font-size: var(--type-3); line-height: var(--leading-read); white-space: pre-line; overflow-wrap: anywhere; }
 .verdict__found { display: grid; gap: var(--space-3); list-style: none; margin: 0; padding: 0; font-size: var(--type-2); line-height: var(--leading-read); overflow-wrap: anywhere; }

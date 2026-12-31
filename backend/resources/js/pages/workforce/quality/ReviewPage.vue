@@ -72,9 +72,11 @@ const setAside = () => dialog.ask(read.asked({
             <ReviewSaid rest :review="review" />
             <FoldedPart v-if="review.before.length > 0" :label="isolateFigures(tn('workforce.quality.review.before', review.before.length))"><ReviewList :reviews="review.before" /></FoldedPart>
           </Tile>
+          <!-- A verdict that was given is short, so what is not known has its place under what is told of the review. -->
+          <Tile v-if="untold.length > 0 && review.verdict" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
         </Gripping>
         <WorkforceRegion v-if="review.kind.code === 'third_look'" :title="t('workforce.quality.two.title')" :subtitle="t('workforce.quality.two.how')"><TwoResults :review="review" /></WorkforceRegion>
-        <Tile v-if="untold.length > 0" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
+        <Tile v-if="untold.length > 0 && !review.verdict" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
         <ResultRest :result="result" :figures="figures.known" :leading="leading" />
       </div>
     </RecordState>

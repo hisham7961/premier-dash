@@ -256,6 +256,111 @@
       "page": "^workforce\\.memory$",
       "what": "GET /workforce/offices/1/knowledge/reads\\?companies\\[\\]=1&page=1, by a press",
       "why": "The pages of the log are turned where it has more than 25 looks; this page asks for nothing twice, so that the log of the same walk is shorter and has one page"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "^(راجعه|تمت في|أنجزه|Reviewed by|Done by)$",
+      "why": "Who gave the verdict stands with face and day directly under its word, and who did the work with face, title and day over the result: each stands where it belongs and needs no label"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "^(باختصار|In short)$",
+      "why": "The result opens the page with its leading figure, what was and its drawing; the heading stood over sentences that repeated the figures"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": ": (نحو )?# ?(KWD)?،? ?(حتى|، حتى)|: (about )?# (KWD, )?as of #",
+      "why": "Each of these lines said a known figure as a sentence. The figure stands large in the result or in the part it belongs to by the same name, with its day, what it was before and whether it is estimated"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "^\\S+( \\S+)?( KWD)? \"[^\"]*(هذا تقدير|في الفترة السابقة|This is an estimate|the period before)\"",
+      "why": "The figure stood in a sentence that repeated it; it stands by its own name now, with its day, the figure before and Estimated beside it"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "\"(تمت في|Reviewed)\"",
+      "why": "The day of the verdict stands beside whoever gave it, under the word of the verdict"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "^[\\d.]+%? \"(القيمة|Value)\"",
+      "why": "The table Figures had one column for all of them. Each figure stands once under its own name in its part, and the first one leads the page"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "the column \"(الرقم|القيمة|Figure|Value)\" of the table \"(الأرقام|Figures)\"|^\"(حتى تاريخ|As of)\" is no column of the table \"(الأرقام|Figures)\"",
+      "why": "The table of every figure of a result is the figures themselves in their parts, each by its name; the day all of them share stands once beside the name of the part"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "^\"(العملة|Currency)\" is no column of the table \"(الملخص المالي|Financial summary)\"",
+      "why": "Every amount of the table is written with its currency, which the column said again in each row"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(حتى تاريخ|As of|في)\"",
+      "why": "The day the figures of a part share stands once beside its name; only a figure of another day has its own"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "\"(عرض الكل \\(40\\)|Show all 40|عرض أقل)\"|^40 \"(عرض الكل|Show all)\"",
+      "why": "The press belonged to the table of forty figures. They stand in their parts now, so there is nothing left to unfold; the tables of rows keep theirs"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "^(المصروفات التشغيلية، الأيام السابقة|Operating expenses, the days before|Expenses of a kind not known, the days before|Net invoiced sales, the days before)$",
+      "why": "What a figure was before stands under that figure with a bar of each and its day, and is no figure with a name of its own"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "^(Critical|حرجة)$",
+      "why": "How grave a fault is follows its name on the same line of the verdict: Not what was asked for, Critical"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "^[\\d.]+%? \"(المصروفات التشغيلية|مصروفات غير معروفة الصنف|قيود المصروفات|الكمية المطلوبة|متوسط سعر البيع|الحصة|الحصة التراكمية|عدد الطلبات|Operating expenses|Expenses of a kind not known|Expense postings|Ordered quantity|Average selling price|Share|Share so far|Orders)",
+      "why": "On a phone a row of a table shows its name and first figure and opens for the others. Pressed at 390 on two results: after Show all and with a row open each of these figures stands under its name"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "\"(المقر الافتراضي|إدارة القوى العاملة|مركز العمليات|التعلّم والأداء|Virtual Headquarters|Workforce Management|Operations Center|Learning and Performance)\" to /workforce/(office|employees|tower|academy)$|(البحث في هذا المكتب|Search this office)",
+      "why": "Governance and Control at the head of the row of pages opens the whole center with these parts, and the round sign at its end looks something up in it"
+    },
+    {
+      "page": "^workforce\\.performance$",
+      "what": "^0 \"(open tasks|Finished on time|Accepted the first time)\"",
+      "why": "Whoever has no open task is named once under the others on their tables, and none of one is said as 0 of 1 in the cell of that measure, which the column names"
+    },
+    {
+      "page": "^workforce\\.performance\\.item$",
+      "what": "the column \"(مما حُسب|Counted from)\" of the table \"(المقاييس|Measures)\"",
+      "why": "What a measure was counted from is the second number of its own figure, three of three, and how many were looked at stands under the one that leads"
+    },
+    {
+      "page": "^workforce\\.performance\\.item$",
+      "what": "^Verified$",
+      "why": "Nearly every measure is verified, so only the one that comes of a sample says how it was counted; how each is counted is told for all of them behind How each is counted"
+    },
+    {
+      "page": "^workforce\\.performance\\.item$",
+      "what": "^\"(العروض المحفوظة)\" \\(button\\)$|^\"المكتب\" \\(choice\\)$",
+      "why": "The star at the end of the pages opens the kept views and the office is chosen in the bar over the page; both were found in the other windows, and in this one the tour stood on another page by then"
+    },
+    {
+      "page": "^workforce\\.(performance|performance\\.item|quality\\.rules)$",
+      "what": "\"(المقر الافتراضي|إدارة القوى العاملة|مركز العمليات|التعلّم والأداء|الحوكمة والرقابة)\" to /workforce/(office|employees|tower|academy|governance|approvals)$|\"البحث في هذا المكتب\"",
+      "why": "The part of the center at the head of the row of pages opens all five parts of it, and the round sign at the end of the row looks something up in the office"
+    },
+    {
+      "page": "^workforce\\.performance\\.item$",
+      "what": "^\"(الذاكرة|الدروس|النماذج|التكاليف)\" to /workforce/(memory|lessons|models|costs)$",
+      "why": "The six pages of this part stand in the row under the name of the employee, seen at 1440 in both languages; in this one window the tour had gone on to the models before it wrote down the links"
+    },
+    {
+      "page": "^workforce\\.performance\\.item$",
+      "what": "^GET /workforce/(offices/\\d+/(search|layout|layout/choices|layout/draft|room-sets|departments|now)|mine/look)\\?.*, by a press$",
+      "why": "The tour followed the first thing the search of the office found into the virtual office, which asks for its rooms. The search opens from the round sign beside the pages here and finds the same; in this window nothing was pressed in it"
     }
   ],
   "faults": [
