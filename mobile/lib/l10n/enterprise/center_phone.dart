@@ -2,6 +2,9 @@
 library;
 
 const Map<String, String> centerPhoneEn = {
+  'enterprise.center.phone.howFarBack': 'What it can tell, and how far back',
+  'enterprise.center.phone.today': 'Today',
+  'enterprise.center.phone.beginAnother': 'Begin another account',
   'enterprise.center.phone.begun': 'Begun, not finished',
   'enterprise.center.phone.whole': '{ready} of {all} can be connected',
   'enterprise.center.phone.otherwise': 'Without an account of a provider',
@@ -18,6 +21,9 @@ const Map<String, String> centerPhoneEn = {
 };
 
 const Map<String, String> centerPhoneAr = {
+  'enterprise.center.phone.howFarBack': 'ما يقدمه، وإلى أي مدى يعود',
+  'enterprise.center.phone.today': 'اليوم',
+  'enterprise.center.phone.beginAnother': 'ابدأ حساباً آخر',
   'enterprise.center.phone.begun': 'بدأ ربطه ولم يكتمل',
   'enterprise.center.phone.whole': '{ready} من {all} يمكن ربطها',
   'enterprise.center.phone.otherwise': 'من دون حساب لدى مزود',

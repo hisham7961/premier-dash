@@ -61,8 +61,6 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   /// How many of an area are read before the rest of it is asked for.
   static const _first = 3;
 
-  static const _begun = {'draft', 'validated', 'authorised', 'tested'};
-
   String _t(String key, [Map<String, Object?>? args]) =>
       centerSay(Strings.of(context), 'catalogue.$key', args);
 
@@ -98,7 +96,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     // One that was begun and has no right yet is not read.
     (int, bool) readOf(Json one) {
       final its = accounts.where((its) => mapOf(its['provider'])['key'] == one['key']);
-      final read = its.where((one) => !_begun.contains(one['state'])).length;
+      final read = its.where((one) => !isBegun(one)).length;
 
       return (read, its.length > read);
     }
@@ -108,7 +106,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     final area = areas.contains(_area) ? _area : null;
     final begun = [
       for (final one in accounts)
-        if (_begun.contains(one['state']) && listOf(one['may']).isNotEmpty) one,
+        if (isBegun(one) && listOf(one['may']).isNotEmpty) one,
     ];
     Widget lead(Cuts? grip) => _board(context, all, areas, area, readOf, grip);
     Widget? below(BuildContext context, Cuts? grip) => begun.isNotEmpty
