@@ -38,6 +38,16 @@ Mended after that judge (1 January, Kuwait):
 - `WorkforceRegion plain` lays the gap between its pieces itself; no page gives one.
 - Seen and right as they stand: the windows change, ask_for_yes and older of a project (`/projects/5`), a lesson in an approval (`/approvals/399`), the two reasons for «مسح الكل» on people and performance.
 
+Mended on 1 January, later (RUN 53048914356 holds all of it):
+- `costs.lines`: a call is one line where there is room, all amounts under each other at the end and Enter the bill before them; no second column. `costs.budgets`: an opened budget has its two acts beside its terms, so the lime piece beside it grows by 40 and not by 150 px. Seen as `workforce_manager` (reads, may do nothing: amber and graphite, no act), and failed.
+- `layout/Register` (shared, every centre): when the list failed and says so in the whole window, the head no longer keeps the shape of a count that is coming.
+- `performance.item`: while nothing could be counted all of it is one black piece; the blue block with a large 0 is gone. With one measure and more it stands as before.
+- `work.item`: how it was given stands under what was asked while nothing came of the work, unless a question stands there. Words of the source that were printed over the steps (`=== 0" :empty=`) are gone.
+- `employee`: Works with lays its three people beside each other where it is as wide as the page. `mine`: in a hand a kind is 85 px high (it was 160), its figure beside name and faces.
+- Seen and right as they stand: feedback (empty, failed, as a reader, its window of the answer), exercises (empty, failed, as a reader), settings as a reader.
+- `results.item`, 82921: two lines of one amount, with and without depreciation; the first leads now. Its reason is written.
+- `known/workforce.{dw0,dw2,dp0}`: gone through by a sieve for patterns that take too much, not held against the pages. Too wide: in dw0 the reason of `workforce.work` that takes every link to `/workforce`, `/legal`, `/strategy` after the search was used, and those of `workforce.office` that list single names and short words.
+
 What is left:
 - RUN 53047259851 (1 January, Kuwait): costs, performance, people, exercises, rooms, work, schedules, approvals.one after the mends above; read it instead of the runs before for these. On costs the words 0.0 % and Nearest its end stand under another name while nothing is used.
 - RUN 53038079820 is read for settings, performance, performance.item and feedback: reasons in `known/workforce.rw0.json`. The names in the other language at 390 are read again in the next run. exercises are read in 53044843120.

@@ -105,6 +105,11 @@
       "what": "^لم يُدفع مقابل شيء في هذا الشهر\\.$",
       "after": "^نوع المبلغ",
       "why": "Once a kind of amount is chosen, an empty list says that nothing of this choice was paid for; that nothing at all was paid for in the month is said where no kind is chosen"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^82921 \"(القيمة|Value)\"",
+      "why": "Operating expenses, with and without depreciation, come to the same amount in this result and stood both in the table of its figures; the first is the figure that leads the result now, the second keeps its line under its own name, read on result 28 in both releases"
     }
   ],
   "faults": [
