@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37645,
+    "count": 37646,
     "web_count": 34284,
-    "handset_count": 23993,
+    "handset_count": 23994,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -9435,6 +9435,7 @@
         "kit.drawing",
         "kit.findPlace",
         "kit.highest",
+        "kit.lastDue",
         "kit.lens",
         "kit.more",
         "kit.next",
