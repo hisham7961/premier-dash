@@ -1728,3 +1728,188 @@ class _Course extends Painted {
       );
   }
 }
+
+/// By whose word something is so: the records prove it, the company says it, it was seen outside, it was
+/// concluded, or nobody settled it. [none] is a place where nothing is written.
+enum Word { proven, said, found, guess, open, none }
+
+HueStep? hueOfWord(Spectrum hues, Word word) => switch (word) {
+  Word.proven => hues.teal,
+  Word.said => hues.violet,
+  Word.found => hues.sky,
+  Word.guess || Word.open || Word.none => null,
+};
+
+/// One statement as a stone in the hue of who says so. What nobody settled is hatched in amber, what was only
+/// concluded in grey, and where nothing is written its place is empty.
+class Stone extends StatelessWidget {
+  const Stone(this.word, {super.key, this.size = const Size(14, 14), this.isSettled = true});
+
+  final Word word;
+  final Size size;
+
+  /// Whether somebody confirmed it. What only waits is an outline, whoever says it.
+  final bool isSettled;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: size, painter: _Stone(word, isSettled, context)),
+  );
+}
+
+void _stone(Painted on, Canvas canvas, RRect area, Word word, {bool isSettled = true}) {
+  final hue = hueOfWord(on.hues, word);
+  if (hue != null && isSettled) {
+    canvas.drawRRect(area, Paint()..shader = hue.run().createShader(area.outerRect));
+  } else if (word == Word.guess || word == Word.open) {
+    on.notYet(canvas, area, color: word == Word.open ? on.hues.amber.hue : null);
+  } else {
+    canvas.drawRRect(
+      area.deflate(0.75),
+      Paint()
+        ..color = hue?.hue ?? on.shades.text3
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = hue == null ? 1.2 : 2,
+    );
+  }
+}
+
+class _Stone extends Painted {
+  _Stone(this.word, this.isSettled, super.context);
+
+  final Word word;
+  final bool isSettled;
+
+  @override
+  List<Object?> get drawn => [word, isSettled];
+
+  @override
+  void paint(Canvas canvas, Size size) => _stone(
+    this,
+    canvas,
+    RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(Corner.mark)),
+    word,
+    isSettled: isSettled,
+  );
+}
+
+/// The parts of a whole side by side, each a pile of its statements with their number under it. A pile that would
+/// not fit goes on in three dots, and its number says how many it holds. The finger chooses one.
+class Piles extends StatelessWidget {
+  const Piles(
+    this.piles, {
+    super.key,
+    required this.counts,
+    required this.says,
+    required this.onChoose,
+    this.chosen,
+  });
+
+  final List<List<Word>> piles;
+  final List<String> counts;
+  final String says;
+  final int? chosen;
+  final ValueChanged<int> onChoose;
+
+  static const _most = 6;
+  static const _step = 18.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final high = piles.fold(1, (most, pile) => math.max(most, math.min(pile.length, _most)));
+    final foot = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4).scale(TypeStep.zero);
+    final isRight = Directionality.of(context) == TextDirection.rtl;
+
+    return Semantics(
+      label: says,
+      child: LayoutBuilder(
+        builder: (context, room) {
+          void at(Offset place) {
+            final from = isRight ? room.maxWidth - place.dx : place.dx;
+            final to = (from / room.maxWidth * piles.length).floor().clamp(0, piles.length - 1);
+            if (to != chosen) onChoose(to);
+          }
+
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (press) => at(press.localPosition),
+            onHorizontalDragUpdate: (move) => at(move.localPosition),
+            child: CustomPaint(
+              size: Size(room.maxWidth, high * _step + foot * 1.5 + Space.three),
+              painter: _Piles(this, isRight, foot * 1.5 + Space.two, context),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Piles extends Painted {
+  _Piles(this.of, this.isRight, this.foot, super.context);
+
+  final Piles of;
+  final bool isRight;
+  final double foot;
+
+  @override
+  List<Object?> get drawn => [
+    isRight,
+    of.chosen,
+    ...of.counts,
+    for (final pile in of.piles) ...[pile.length, ...pile],
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final step = size.width / of.piles.length;
+    final wide = math.min(step - 4, 30.0);
+    final ground = size.height - foot;
+    for (final (index, pile) in of.piles.indexed) {
+      final middle = (isRight ? of.piles.length - 1 - index : index) * step + step / 2;
+      if (index == of.chosen) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTRB(middle - step / 2, 0, middle + step / 2, size.height),
+            const Radius.circular(Corner.inner / 2),
+          ),
+          Paint()..color = hues.track,
+        );
+      }
+      final isMore = pile.length > Piles._most;
+      final shown = pile.isEmpty
+          ? const [Word.none]
+          : pile.take(isMore ? Piles._most - 1 : pile.length);
+      for (final (at, word) in shown.indexed) {
+        final foot = ground - at * Piles._step - 2;
+        _stone(
+          this,
+          canvas,
+          RRect.fromRectAndRadius(
+            Rect.fromLTRB(middle - wide / 2, foot - Piles._step + 3, middle + wide / 2, foot),
+            const Radius.circular(Corner.mark),
+          ),
+          word,
+        );
+      }
+      if (isMore) {
+        for (final aside in const [-1, 0, 1]) {
+          canvas.drawCircle(
+            Offset(middle + aside * 6, ground - (Piles._most - 0.5) * Piles._step),
+            1.8,
+            Paint()..color = shades.text2,
+          );
+        }
+      }
+      final figure = TextPainter(
+        text: TextSpan(
+          text: of.counts[index],
+          style: type.copyWith(color: index == of.chosen ? shades.text : shades.text2),
+        ),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      )..layout();
+      figure.paint(canvas, Offset(middle - figure.width / 2, ground + Space.one));
+    }
+  }
+}

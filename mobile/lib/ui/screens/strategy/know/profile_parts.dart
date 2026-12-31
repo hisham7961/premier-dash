@@ -4,21 +4,21 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/api_client.dart' show ApiException;
-import '../../../../core/formats.dart';
 import '../../../../l10n/countries.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
-import '../../../../state/strategy_view.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
+import '../parts/charts.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart';
+import '../parts/words.dart';
 import 'fact_screen.dart';
 import 'know_parts.dart';
 import 'know_words.dart';
+import 'known_drawn.dart';
 import 'statement_form.dart';
 
 /// The papers a statement can rest on. It can be written without one, so a list that is closed to its writer
@@ -45,138 +45,6 @@ Future<void> addStatement(BuildContext context, KnowDesk desk, {String? section}
   }
 }
 
-/// How much of the profile is written, what waits for somebody, and what it is enough for.
-class ProfileStanding extends StatelessWidget {
-  const ProfileStanding(this.profile, {super.key, required this.desk});
-
-  final Json profile;
-  final KnowDesk desk;
-
-  static const _ways = {
-    'conflicts': '/strategy/knowledge?tab=waiting&state=conflicts',
-    'facts': '/strategy/knowledge?tab=waiting&state=proposed',
-    'brands': '/strategy/brands?state=proposed',
-    'offers': '/strategy/brands?tab=offers&state=proposed',
-    'assets': '/strategy/assets?state=proposed',
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = desk.strings;
-    final formats = Formats(strings.locale.languageCode);
-    final theme = Theme.of(context);
-    String t(String key, [Map<String, Object?>? args]) =>
-        strings('strategy.know.standing.$key', args);
-    final how = mapOf(profile['how']);
-    final version = mapOrNull(profile['version']);
-    final since = mapOf(profile['changes_since']);
-    final books = StrategyView.booksOf(desk.subject.company).length;
-    final old = listOf(how['old']).length;
-    final waits = {
-      for (final MapEntry(:key) in _ways.entries) key: mapOf(how['waiting'])[key],
-      'version': since['count'],
-    };
-    final gaps = [
-      for (final gap in rowsOf(how['gaps']))
-        if (gap['kind'] != 'missing') gap,
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        SectionCard(
-          title: t('title'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 6,
-            children: [
-              Text(
-                shareText(how['percent']) ?? strings('strategy.parts.notKnown'),
-                style: theme.textTheme.headlineMedium,
-              ),
-              ProseText(
-                t('parts', {
-                  'there': formats.count(shareOf(how['sections_there'])),
-                  'of': formats.count(shareOf(how['sections_asked'])),
-                }),
-                style: theme.textTheme.bodyMedium,
-              ),
-              for (final line in [
-                version == null
-                    ? t('noVersion')
-                    : t('version', {
-                        'n': formats.count(shareOf(version['version'])),
-                        'day': formats.date('${version['made_at']}'),
-                        'name': isolated('${mapOf(version['made_by'])['name'] ?? t('nobody')}'),
-                      }),
-                mapOf(profile['company'])['is_planned'] == true
-                    ? t('planned')
-                    : books == 0
-                    ? t('noBooks')
-                    : strings.plural('strategy.know.standing.books', books),
-                if ((shareOf(since['hidden']) ?? 0) > 0) t('hidden'),
-                if (old > 0) strings.plural('strategy.know.standing.old', old),
-              ])
-                ProseText(line, style: theme.textTheme.bodySmall),
-            ],
-          ),
-        ),
-        RowsCard(
-          title: t('waiting'),
-          empty: t('nothingWaits'),
-          rows: [
-            for (final MapEntry(:key, value: count) in waits.entries)
-              if (count is int && count > 0)
-                RowTile(
-                  title: strings.plural('strategy.know.standing.waits.$key', count),
-                  lines: [t('why.$key')],
-                  onTap: desk.tap(context, _ways[key] ?? '/strategy/knowledge?tab=version'),
-                ),
-          ],
-        ),
-        if (rowsOf(profile['doubles']) case final doubles when doubles.isNotEmpty)
-          RowsCard(
-            title: t('doubles'),
-            rows: [
-              for (final one in doubles)
-                RowTile(
-                  title: t('double.${one['by']}', {'number': isolated('${one['number']}')}),
-                  lines: [t('doubleNote')],
-                  children: [
-                    for (final (index, id) in listOf(one['ids']).indexed)
-                      if (desk.tap(context, '/strategy/brands?tab=offers&offer=$id')
-                          case final open?)
-                        LinkLine(t('doubleOpen', {'n': formats.count(index + 1)}), open),
-                  ],
-                ),
-            ],
-          ),
-        if (gaps.isNotEmpty)
-          SectionCard(title: strings('strategy.parts.gaps'), child: SaidLines(gaps)),
-        Folded(
-          title: t('readyFor'),
-          flush: true,
-          children: [
-            for (final one in rowsOf(how['ready_for']))
-              RowTile(
-                title: desk.words.nameOf('purposes', one['purpose']) ?? '',
-                chips: [
-                  StateChip(t('ready.${one['state']}'), switch (one['state']) {
-                    'ready' => Signal.positive,
-                    'exploratory' => Signal.warning,
-                    _ => Signal.danger,
-                  }),
-                ],
-                lines: sentencesOf(strings, one['gaps']),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
 /// The parts of a profile or of a version, and those with nothing in them. Where they say much, a part
 /// is opened by whoever wants to read it.
 class SectionStatements extends StatelessWidget {
@@ -187,7 +55,15 @@ class SectionStatements extends StatelessWidget {
     required this.withheld,
     this.how,
     this.version,
+    this.open,
+    this.keys = const {},
+    this.foot,
   });
+
+  /// The part that was chosen in the drawing stands open; where each of them stands, for the way to it.
+  final String? open;
+  final Map<String, GlobalKey> keys;
+  final Widget? foot;
 
   final KnowDesk desk;
 
@@ -246,111 +122,108 @@ class SectionStatements extends StatelessWidget {
         ? (name, () => addStatement(context, desk, section: section))
         : null;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (all.any((one) => rowsIn(one.$1).isNotEmpty))
-          RowsCard(
-            title: t('title'),
-            rows: [
-              for (final (section, name, _) in all)
-                if (rowsIn(section) case final rows when rows.isNotEmpty)
-                  Folded(
-                    title: name,
-                    open: isShort,
-                    subtitle: ProseText(
-                      [
-                        strings.plural('strategy.know.sections.count', rows.length),
-                        for (final kind in listOf(_howOf(section)['open'])) t('open.$kind'),
-                      ].join(' '),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    flush: true,
-                    children: [
-                      if (add(section, t('add')) ??
-                              switch (registersOf[section]) {
-                                (path: _, :final page) when _may => switch (desk.tap(
-                                  context,
-                                  page,
-                                )) {
-                                  final open? => (t('toRegister'), open),
-                                  null => null,
-                                },
-                                _ => null,
-                              }
-                          case (final label, final act))
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            child: TextButton(onPressed: act, child: Text(label)),
-                          ),
-                        ),
-                      FewRows(most: 6, [
-                        for (final one in rows)
-                          if (words.of(one, section: section) case final said)
-                            StatementTile(
-                              title: said.title,
-                              note: words.together([
-                                ...said.notes,
-                                countryName(strings, one['market']),
-                                languageName(strings, one['language']),
-                                if (one['is_public'] == true) t('isPublic'),
-                              ]),
-                              says: {
-                                'text': said.text,
-                                'standing': one['standing'],
-                                'as_of': one['on'],
-                                'evidence': listOf(one['evidence_ids']).isNotEmpty,
-                              },
-                              onEvidence: (_) => showEvidence(
-                                context,
-                                what: said.title,
-                                load: () =>
-                                    desk.repository.evidence(section, one, version: version),
-                              ),
-                              acts: [
-                                if (_may && writtenSections.contains(section))
-                                  PageAct.asking(
-                                    t('change'),
-                                    (context) => _find(context, section, one),
-                                  ),
-                              ],
-                            ),
-                      ]),
-                    ],
+    Widget? lead(String section) {
+      final act =
+          add(section, t('add')) ??
+          switch (registersOf[section]) {
+            (path: _, :final page) when version == null => switch (desk.tap(context, page)) {
+              final open? => (t('toRegister'), open),
+              null => null,
+            },
+            _ => null,
+          };
+
+      return act == null
+          ? null
+          : Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Act(act.$1, onPressed: act.$2),
+            );
+    }
+
+    Widget written(String section, String name, List<Json> rows) {
+      final open = listOf(_howOf(section)['open']);
+
+      return FoldRow(
+        key: ValueKey((section, this.open == section)),
+        name: name,
+        figureText: formatsOf(context).count(rows.length),
+        about: open.isEmpty ? null : [for (final kind in open) t('open.$kind')].join(' '),
+        isOpen: isShort || this.open == section,
+        within: (context) => PartsBelow([
+          FewRows(most: 6, isUnderHead: false, [
+            for (final one in rows)
+              if (words.of(one, section: section) case final said)
+                StatementTile(
+                  title: said.title,
+                  note: words.together([
+                    ...said.notes,
+                    countryName(strings, one['market']),
+                    languageName(strings, one['language']),
+                    if (one['is_public'] == true) t('isPublic'),
+                  ]),
+                  says: {
+                    'text': said.text,
+                    'standing': one['standing'],
+                    'as_of': one['on'],
+                    'evidence': listOf(one['evidence_ids']).isNotEmpty,
+                  },
+                  onEvidence: (_) => showEvidence(
+                    context,
+                    what: said.title,
+                    load: () => desk.repository.evidence(section, one, version: version),
                   ),
-            ],
-          ),
-        RowsCard(
-          title: t('emptyTitle'),
-          empty: '',
-          rows: [
-            for (final (section, name, _) in all)
-              if (rowsIn(section).isEmpty)
-                RowTile(
-                  title: name,
-                  quiet: withheld.contains(section),
-                  lines: [
-                    withheld.contains(section)
-                        ? t('withheld')
-                        : _howOf(section)['may_be_none'] == true
-                        ? t('mayBeNone')
-                        : t('missing'),
+                  acts: [
+                    if (_may && writtenSections.contains(section))
+                      PageAct.asking(t('change'), (context) => _find(context, section, one)),
                   ],
-                  action:
-                      add(section, t('add')) ??
-                      switch (registersOf[section]) {
-                        (path: _, :final page) => switch (desk.tap(context, page)) {
-                          final open? => (t('toRegister'), open),
-                          null => null,
-                        },
-                        _ => null,
-                      },
                 ),
-          ],
-        ),
+          ]),
+          ?lead(section),
+        ]),
+      );
+    }
+
+    final bare = [
+      for (final one in all)
+        if (rowsIn(one.$1).isEmpty) one,
+    ];
+    final isLacking = bare.any(
+      (one) => !withheld.contains(one.$1) && _howOf(one.$1)['may_be_none'] != true,
+    );
+
+    return RowPanel(
+      title: t('title'),
+      foot: foot,
+      children: [
+        for (final (section, name, _) in all)
+          if (rowsIn(section) case final rows when rows.isNotEmpty)
+            KeyedSubtree(key: keys[section], child: written(section, name, rows)),
+        if (bare.isNotEmpty)
+          FoldRow(
+            key: ValueKey(('bare', bare.any((one) => one.$1 == open))),
+            name: t('emptyTitle'),
+            figureText: formatsOf(context).count(bare.length),
+            // What is still to be written stands open; what a company may well have none of does not.
+            isOpen: isLacking && _may || bare.any((one) => one.$1 == open),
+            within: (_) => PartsBelow([
+              for (final (section, name, _) in bare)
+                KeyedSubtree(
+                  key: keys[section],
+                  child: PartsBelow(spacing: Space.one, [
+                    EntryRow(
+                      name: name,
+                      about: withheld.contains(section)
+                          ? t('withheld')
+                          : _howOf(section)['may_be_none'] == true
+                          ? t('mayBeNone')
+                          : t('missing'),
+                    ),
+                    ?lead(section),
+                  ]),
+                ),
+            ]),
+          ),
       ],
     );
   }
@@ -403,40 +276,64 @@ class DifferenceRows extends StatelessWidget {
             ];
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        FewRows(
-          [
-            for (final one in changes)
-              RowTile(
-                title: words
-                    .of(
-                      mapOrNull(one['after']) ?? mapOrNull(one['before']) ?? const {},
-                      section: one['section'],
-                    )
-                    .title,
-                chips: [
-                  StateChip(
-                    t('what.${one['what']}'),
-                    one['what'] == 'added' ? Signal.positive : Signal.none,
-                  ),
-                ],
-                lines: says(one),
-              ),
-          ],
-          most: 12,
-          isUnderHead: false,
-        ),
-        if (isHidden || changes.isEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-            child: ProseText(
-              t(isHidden ? 'hidden' : 'none'),
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+    return PartsBelow([
+      FewRows(most: 12, isUnderHead: false, [
+        for (final one in changes)
+          Builder(
+            builder: (context) {
+              final lines = says(one);
+
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.two),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: Space.three,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: Space.one),
+                      // Whole where it is new, an outline where it is gone.
+                      child: Stone(
+                        wordOf(
+                          mapOf(mapOrNull(one['after']) ?? mapOrNull(one['before']))['standing'],
+                        ),
+                        isSettled: one['what'] != 'removed',
+                      ),
+                    ),
+                    Expanded(
+                      child: PartsBelow(spacing: Space.one, [
+                        NameAndFigure(
+                          least: 80,
+                          way: Directionality.of(context),
+                          children: [
+                            ProseText(
+                              words
+                                  .of(
+                                    mapOrNull(one['after']) ?? mapOrNull(one['before']) ?? const {},
+                                    section: one['section'],
+                                  )
+                                  .title,
+                              style: context.type.titleSmall,
+                            ),
+                            Text(t('what.${one['what']}'), style: context.type.bodySmall),
+                          ],
+                        ),
+                        for (final (at, line) in lines.indexed)
+                          ProseText(
+                            line,
+                            style: at == lines.length - 1
+                                ? context.type.bodyMedium
+                                : context.type.bodySmall,
+                          ),
+                      ]),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
-      ],
-    );
+      ]),
+      if (isHidden || changes.isEmpty)
+        ProseText(t(isHidden ? 'hidden' : 'none'), style: context.type.bodyMedium),
+    ]);
   }
 }
