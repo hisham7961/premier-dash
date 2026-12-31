@@ -60,8 +60,8 @@ class EntryHolds {
 
   Json? pointOf(Json held) => _points[held];
 
-  /// The points the step names.
-  Iterable<Json> get named => _points.values;
+  /// The keys of the points the step names.
+  late final Set<Object?> named = {for (final point in _points.values) point['key']};
 
   /// What the step does not say: beside what is in the way what is to be weighed, and all of it where nothing is asked.
   List<Json> get rest => !isDraft
