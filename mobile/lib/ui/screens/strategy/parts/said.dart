@@ -147,7 +147,17 @@ class StandingChip extends StatelessWidget {
   );
 }
 
-/// How much something presses, for whatever waits and whatever was found.
+/// How much something presses, as a hue. Null is a point nothing is told of here.
+HueStep? hueOfGravity(Object? severity, Spectrum hues) => switch (severity) {
+  'critical' => hues.coral,
+  'high' => hues.amber,
+  'medium' => hues.sky,
+  null => null,
+  _ => hues.teal,
+};
+
+/// How much something presses, for whatever waits and whatever was found: the light every list of the center has for it,
+/// and its word. On a block of colour the light takes the ink of the block.
 class SeverityChip extends StatelessWidget {
   const SeverityChip(this.severity, {super.key});
 
@@ -155,13 +165,19 @@ class SeverityChip extends StatelessWidget {
   final String severity;
 
   @override
-  Widget build(BuildContext context) =>
-      StateChip(Strings.of(context)('strategy.parts.severity.$severity'), switch (severity) {
-        'critical' => Signal.danger,
-        'high' => Signal.warning,
-        'medium' => Signal.info,
-        _ => Signal.none,
-      });
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: Space.two,
+    children: [
+      PointLight(hueOfGravity(severity, context.hues), size: Space.two),
+      Flexible(
+        child: Text(
+          Strings.of(context)('strategy.parts.severity.$severity'),
+          style: context.type.labelLarge,
+        ),
+      ),
+    ],
+  );
 }
 
 /// How sure a result is, in steps and in its word, and why behind a press. `{level, because: [{text, text_ar}]}`.

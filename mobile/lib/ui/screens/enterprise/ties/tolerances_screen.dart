@@ -53,10 +53,11 @@ class TolerancesScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,
             children: [
-              for (final request in rowsOf(told['requests']))
+              for (final (at, request) in rowsOf(told['requests']).indexed)
                 WaitingCard(
                   request,
                   acts: acts,
+                  isForemost: at == 0,
                   children: [
                     if (request['amount'] != null)
                       FactRow(t('difference'), child: MetricText(Metric.from(request['amount']))),
