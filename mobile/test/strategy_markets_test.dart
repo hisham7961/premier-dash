@@ -520,6 +520,14 @@ void main() {
       expect(screen.lines, contains('Region: as in the link'));
     });
 
+    testWidgets('and what a paper comes to is called an estimate beside its name', (tester) async {
+      final screen = await _open(tester, 'strategy.expansion');
+      expect(screen.says('Net cash, estimate'), isTrue);
+      final lowest = screen.lines.where((one) => one.contains('Lowest cash: '));
+      expect(lowest, isNotEmpty);
+      expect(lowest, everyElement(contains(', estimate')));
+    });
+
     testWidgets('of chosen markets asks for these alone', (tester) async {
       final screen = await _open(tester, 'strategy.expansion', at: const {'among': '1,3'});
       final asked = screen.asked.lastWhere((one) => one.path == '$_at/market-comparison');

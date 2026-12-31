@@ -10,6 +10,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Opened on one who owes: the balance by its age on black, two overdue invoices on lime with the number to copy beside them, then ten orders as dots on their line since the first. The four kinds of papers share one row of names under it."
     }
   },
   "phone:CustomersScreen": {
@@ -23,6 +28,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "57 customers with the largest as a bubble among bubbles, and one press turns drawing, order and figure of the rows from what they bought to what they owe. The field for a name stands open over the rows; the segments are one press away at the foot of the black piece."
     }
   },
   "phonepart:CustomerProductsPanel": {

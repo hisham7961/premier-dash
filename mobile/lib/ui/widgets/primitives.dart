@@ -179,6 +179,12 @@ String breakable(String value) {
   return '${value.substring(0, at + 1)}\u200b${value.substring(at + 1).replaceAll('.', '.\u200b')}';
 }
 
+/// The same for the name of a site, `rumours-example.example`: it may go on in a second line after a hyphen or a dot, and
+/// never in the middle of a word. A name with a space in it, or a number, stays as it is.
+String breakableSite(String value) => value.contains(RegExp(r'\s'))
+    ? value
+    : value.replaceAllMapped(RegExp(r'([.-])(?=[A-Za-z])'), (end) => '${end[1]}\u200b');
+
 /// An icon whose shape carries its meaning, drawn the same way in both languages.
 ///
 /// The names of the kit turn only what points the reader's way, so an [Icon] of them needs no help;

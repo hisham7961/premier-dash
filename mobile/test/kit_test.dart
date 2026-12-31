@@ -355,8 +355,9 @@ void main() {
     );
     await tester.tap(find.byType(StateLine));
     await tester.pumpAndSettle();
-    expect(find.text('Not your business.'), findsOneWidget);
-    expect(find.text('An hour.'), findsOneWidget);
+    // A sentence in Latin letters keeps its full stop at its own end on an Arabic page.
+    expect(find.text(isolated('Not your business.')), findsOneWidget);
+    expect(find.text(isolated('An hour.')), findsOneWidget);
 
     await tester.show(
       host(
@@ -366,7 +367,7 @@ void main() {
         ], key: Key('2')),
       ),
     );
-    expect(find.text('Nothing is known.'), findsOneWidget);
+    expect(find.text(isolated('Nothing is known.')), findsOneWidget);
   });
 
   testWidgets('a segment moves with a touch that is felt, and the chosen one is said', (
