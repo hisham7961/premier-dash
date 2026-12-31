@@ -1322,6 +1322,239 @@
       "page": "^AssetScreen$",
       "what": "^(التعريف بالشركة|Onboarding)$|^\"(هوية الشركة والمعرفة|الأصول الرقمية|العلامات والمنتجات|Business identity and knowledge|Digital assets|Brands and products)\" \\(button\\)$",
       "why": "The row of the pages of this group is the sheet of all pages now, behind the button Our business and brands; each stands there under the same name."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^\"عرض (الكل \\(12\\)|أقل)\" \\(button\\)$|^12 \"(الخطوات المنجزة من|عرض الكل)\"$|^الخطوات( المنجزة: # من #)?$|^كل بحث بكلماته، وكل موقع قُرئ\\.$|^تمت$",
+      "why": "The steps stood in one list of twelve with Done under each. The searches sent and the pages read are beads on the black piece now, one for each step, and stand in two pieces under it, Searches and what came of each site, whole and with no Show all; a step that did not come off is the one that says so."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^قراءة موقع\\. (قُرئ ولم يتغير|لم يسمح لنا الموقع بالدخول)",
+      "why": "The sites that were read stand under what came of them, Read and unchanged with their number, The site did not let us in with its reason, so the words are a heading once and not a line under each site."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^(40|12|3|8) \"(من|حتى)\"( is (6|8) now)?$|^5 \"بحث (العربية|الإنجليزية) (والبحرين|والكويت) جرى البحث نتائج\"",
+      "why": "The proof opened the search of 1 November, which was sent to six places, where the release before opened the one of 23 December with eight. Opened by hand, that one says 8 of 8 searches, 4 of 40 pages and up to 12 sites under About this research, and 5 results at the end of each search."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^\"ما عُثر عليه تطابق قوي \\(2\\) ومُستبعد|^[12] \"تطابق قوي ومُستبعد\"",
+      "why": "What was found grips into the lead on lime with the same words, Strong match (2) and Left out (1) for this search, and one button that opens its finds; only the button is the press now, not the whole block. The proof stood on another search, with other numbers."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^Owner$|^GET /strategy/companies/1/research/runs/9\\?|^GET /workforce/mine/who-works-on\\?.*which=9 is |^2026-12-23 \"بحث عن شريك\" is 2026-11-01",
+      "why": "Another search was opened than before, number 6, which the center began by itself, in place of number 9, which the owner asked for. Number 9 was opened by hand: Asked by Owner is a fold at its end with when it began and ended and the version of the company it used."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "شوهد في موعده من (# )?(# )?عناصر متابَعة|^شوهد في موعده # من # عناصر متابَعة$",
+      "why": "The same count leads the page in large figures, Seen on time of the 6 we follow, and each standing with its number is a line under it that narrows the list."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(آخر نجاح|قُرئ ولم يتغير|جرى البحث)\" stands under another name|^\\d\\d:\\d\\d \"(آخر نجاح|قُرئ ولم يتغير|جرى البحث)\" stands under another name",
+      "why": "Last success and Last attempt were two rows of each thing. The row says Seen with its day and hour now, and Last attempt with its reason where it came to something else than the last success: what was read or searched on the day it was seen is not said a second time."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^\"(A page that is closed to us|The serum of Tirazel|Halvenda Stores|واقي الشمس|Skin care fairs|Sahbara Vitamin C Serum 30 ml|Tirazel Care|Nazimora Packaging)[^\"]*آخر نجاح",
+      "why": "The row still opens the thing that is followed. It is called by its name, its standing, its kind and list and the day it was seen; the words Last success became Seen."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^[123] \"(لم يُشاهد منذ مدة طويلة|مقترح|مؤجل)\"$",
+      "why": "The number of each standing stood twice, in the list and on a button over the rows. The line of the black piece is that button now, so it is said once."
+    },
+    {
+      "page": "^(KnowledgeScreen|strategy/know/VersionScreen)$",
+      "what": "^أقسام ما زالت فارغة$",
+      "why": "The heading stood over nothing, for every part of this company is written. A part that is empty is a hollow column of the drawing that leads and is named under it when it is pressed, and the piece comes back as soon as there is one."
+    },
+    {
+      "page": "^(KnowledgeScreen|strategy/know/VersionScreen)$",
+      "what": "^\"(الهوية|الأنشطة|العلامات التجارية|المنتجات والخدمات|الأسواق|العملاء|قنوات البيع|التموضع|الأهداف|الحدود|المستثنيات|الأصول الرقمية|الأسماء الأخرى|طريقة العمل) (بيانان|بيان واحد|\\d بيانات)\\.|^(بيانان|بيان واحد)\\.( هناك ما سُجّل)?",
+      "why": "How many statements a part holds is the figure at the end of its row, where it was a sentence under its name; what is not settled in it still stands under the name, and the part opens as before."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^\"مسألتان تختلف فيهما المصادر",
+      "why": "What waits is on lime under the lead: the two matters where the sources differ come first with the same words and the button Open them, which leads where the row led."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^60000 KWD \"ما ينتظرك\" stands under another name",
+      "why": "The amount stands in one of the statements of the company; it is read under What is written, in the part it belongs to, and no longer under the heading that stood above that list."
+    },
+    {
+      "page": "^(KnowledgeScreen|strategy/know/VersionScreen)$",
+      "what": "^\"(التعريف بالشركة|هوية الشركة والمعرفة)\" (\\(button\\)$|is )",
+      "why": "Both were pages in the row of the group Our business and brands; they are lines of the sheet of all pages now, each with the sentence of what it is for."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^the link to /strategy/know/VersionScreen was called \"الإصدار",
+      "why": "A version is still a row that opens it, with its number, who made it, the day and the note; only the marks that kept figures apart are no longer in what is read."
+    },
+    {
+      "page": "^(KnowledgeScreen|strategy/know/VersionScreen)$",
+      "what": "^GET /strategy/companies/1/(profile/questions|facts)\\?.*, by a press$",
+      "why": "The questions belong to the page Getting to know the company, which is in the sheet of all pages now; the statements of a part are asked for when that part is opened, as before, and the walk opened another part."
+    },
+    {
+      "page": "^FactScreen$",
+      "what": "^GET /strategy/companies/1/(brands(/2)?|offers/4|facts/25)\\?",
+      "why": "The way to the statement led through a brand and its product before; it leads through what is known about the company now, and each of those pages asks for itself when it is opened."
+    },
+    {
+      "page": "^ResearchScreen$",
+      "what": "^\"بحث عن (تقرير|مصدر|شريك|تطبيق|سوق|مورد|منافس|منتج مشابه)، .* انتهى ",
+      "why": "An earlier search is a row that opens it: what was looked for, its day and who asked, with what it found at the end. Ended holds for nearly every one and has no word any more; one that runs, waits or failed says so."
+    },
+    {
+      "page": "^ResearchScreen$",
+      "what": "^\"الأسواق\" is \"البحرين الأسواق\"",
+      "why": "Markets was a page in the row of pages, which is in the sheet of all pages now; the other words are the market of Bahrain in the list."
+    },
+    {
+      "page": "^ResearchScreen$",
+      "what": "^اختيار التاريخ$",
+      "after": "^النتائج في ملف > من$",
+      "why": "A day is picked in the calendar of the app, headed by the question it answers, From, in place of the window of the system."
+    },
+    {
+      "page": "^ResearchScreen$",
+      "what": "^عوامل التصفية$",
+      "after": "عوامل التصفية$",
+      "why": "Kind and state are two pills over the earlier searches, set at one press, so there is no sheet with that heading."
+    },
+    {
+      "page": "^ResearchScreen$",
+      "what": "^«?(Wholesale of health and beauty goods|Online shop for personal care|skin care fair|Orvanta Marine Collagen|Lumenara Sun Fluid SPF|Nadimar Argan Shampoo)",
+      "after": "^عرض المزيد",
+      "why": "The words that were sent, each with why it might be sent, are the fold The words that were sent; its next page comes by itself as the reader nears the end, and the tour took down the first page alone."
+    },
+    {
+      "page": "^FactScreen$",
+      "what": "^(9\\.75 KWD|50 SPF|9\\.75 SPF) \"|^# KWD، الكويت$|^(سعرنا المعلن|يخص|الكويت)$|^Lumenara Sun Fluid SPF # # ml: # KWD$",
+      "why": "The walk came to another statement. This one, the listed price of the sun fluid in Kuwait, was opened by hand from its product: the price leads in large figures, the words it rests on stand under it, and what it is about is in the fold About this statement."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^\"?(درجة العلامة|قوائم المتابعة|النتائج|التوسع|الأسواق|الفجوات|المنافسون|المقارنات|تغيّرات المنافسين|الحضور الرقمي|القنوات|السمعة|Brand score|Watchlists|Finds|Expansion|Markets|Gaps|Competitors|Comparisons|Competitor changes|Digital presence|Channels|Reputation)\"?( \\(button\\))?$|^\"(البحث|Research)\" is \"(معرفة السوق البحث|Market intelligence Research)\"",
+      "why": "The row of the pages of Market intelligence over a search: each of them is a line of the sheet of all pages now, behind the button that names the group and Research."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^(2026-12-23|09:00) \"(بدأ|انتهى|بحث عن شريك|Started|Ended|Search: Partner)\"|^2 \"(النسخة|Version)\" is 1|^(بحث عن شريك، #|Search: Partner, #)$",
+      "why": "The days and the version of the company of search number 9; the proof opened number 6, which used version 1. Number 9 names its own under Asked by, seen when that fold was opened by hand."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^«?(متجر إلكتروني للعناية الشخصية|تجارة الجملة في منتجات الصحة والجمال|Online shop for personal care|Wholesale of health and beauty goods)|^«?(Online shop for personal care|Wholesale of health and beauty goods)",
+      "why": "The words this search sent stand as rows under Searches with what came back at their end; pressed, a row says why each part of them might be sent. The proof stood on another search with other words."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^GET /strategy/companies/1/research/searches\\?",
+      "why": "The words of every search belong to the page Research, which was passed on the way to this one; that page asks for them when its fold is opened."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^\"(Show all 12|Show fewer)\" \\(button\\)$|^12 \"(Steps done of|Show all)\"$|^(Steps|Steps done: # of #|Done)$|^Each search with its words, and each site that was read\\.?$",
+      "why": "In English as in Arabic the twelve steps are beads in the lead, and rows in the two pieces Searches and what came of each site; nothing is held back behind Show all."
+    },
+    {
+      "page": "^ResearchScreen$",
+      "what": "^\"Search: (Partner|Report|Source|App|Market|Supplier|Competitor|Similar product), .* Finished ",
+      "why": "The same rows in English: what was looked for, the day, who asked and the number of finds; Finished is the usual end and has no word."
+    },
+    {
+      "page": "^ResearchScreen$",
+      "what": "^the link to /ResearchRunScreen was called \"بحث عن شريك، ",
+      "why": "The first of the shapes in the lead opens a search as well as its row does; the walk pressed the one of 1 November, and the row of 23 December leads to its own."
+    },
+    {
+      "page": "^ResearchScreen$",
+      "what": "^GET /strategy/companies/1/markets(/choices)?\\?.*, by a press$",
+      "why": "These belong to the page Markets, which the row of the pages opened by a press; it is a line in the sheet of all pages now and asks for them there."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^# of # followed items were seen on time$|^[06] \"of followed items were seen on time\" stands under another name",
+      "why": "The count leads in large figures, with the words seen on time of 6 followed beside it. The nought and the six are figures of that line and of the standings under it."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^(\\d{4}-\\d\\d-\\d\\d|\\d\\d:\\d\\d) \"(Last success|Read and unchanged|Searched)\" stands under another name",
+      "why": "A row says Seen with its day and hour once; Last tried stands beside it only where the last visit came to something else, as at the page the site does not give out."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^\"(A page that is closed to us|The serum of Tirazel|Halvenda Stores|واقي الشمس|Skin care fairs|Sahbara Vitamin C Serum 30 ml|Tirazel Care|Nazimora Packaging)[^\"]* Last success",
+      "why": "The row of a followed thing in English: name, standing, kind, list and Seen with its day, where Last success stood; a press opens the same page."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^1 \"(متوقف مؤقتاً|Paused)\"$|^[123] \"(Not seen for too long|Suggested|Resting)\"$",
+      "why": "The number of the paused and of the other standings is the figure at the end of their line on the black piece, once, since the buttons that repeated it are that line."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^GET /strategy/center/sources(/sites)?\\?.*, by a press$",
+      "why": "Sources and search is the last row of this page and asks for its sources and sites when it is opened; the walk pressed another row this time."
+    },
+    {
+      "page": "^(KnowledgeScreen|strategy/know/VersionScreen)$",
+      "what": "^\"العلامات والمنتجات\" \\(button\\)$|^العلامات والمنتجات$|^\"(Brands and products|Onboarding|Business identity and knowledge)\" \\(button\\)$",
+      "why": "Brands and products is the neighbour of this page in the group Our business and brands; it left the row over the page and is in the sheet of all pages with that group."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^Parts with nothing in them$",
+      "why": "In English as well the heading had no part under it here; the piece with that name comes only when a part is empty."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^\"(Identity|Activities|Brands|Products and services|Markets|Customers|Sales channels|Positioning|Goals|Constraints|Limits|Exclusions|Digital assets|Other names|How the company works)[^\"]* \\d+ statements?\\.",
+      "why": "The part opens as before and carries its number of statements as a figure at the end of the row, in place of the sentence 2 statements."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^\"2 matters where sources disagree|^60000 KWD \"What waits for you\"",
+      "why": "The two matters lead the lime piece What waits for you with a button that opens them, and the amount is read in the part of the company its statement belongs to."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^\"Halvenda Stores, everything new on the first page and in the list of their shops (لم يُشاهد|Not seen)",
+      "why": "A long name and its standing come first and the rest was cut: the row of that site says Seen with its day and, since its last visit used the kept copy, Last tried with the reason; it opens the same page."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^the link to /FindsScreen was called \"(النتائج|Finds)\"",
+      "why": "Finds was a page in the row over this one; the button on lime opens the finds of this very search, and the page of all finds is in the sheet of all pages."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^GET /strategy/companies/1/(markets/choices|market-comparison|market-entries|markets|research|research/runs)\\?",
+      "why": "Asked by Research, Expansion and Markets, which the walk passed or pressed in the row of the pages; each asks this when it is opened from the sheet of all pages."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^GET /strategy/center/companies\\?",
+      "why": "The company under the name of the page is chosen there, so the frame asks once more which companies this reader sees; it is the question the page asked before."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^(12 \"of steps done\"|# of # steps done)$|^(40 \"Pages\"|12 \"Up to\"|3 \"Pages opened in the browser\"|2026-12-23 \"Search Partner\") is |^8 \"Searches\"$|^5 \"Search (Arabic|English) and (Bahrain|Kuwait) Searched hits\"",
+      "why": "Limits and numbers of search number 9 against those of number 6 in the English walk: its own stand under About this research, 8 of 8, 4 of 40, up to 12, 0 of 3, and the steps are beads one can count."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^\"What was found Strong match|^[12] \"Strong match and Set aside\"",
+      "why": "The English words of the lime piece: how many fit well and how many are left out, for the search that is open, over the button that leads to them."
     }
   ]
 }
