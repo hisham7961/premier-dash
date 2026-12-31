@@ -12,12 +12,25 @@ import '../../widgets/primitives.dart' show ProseText;
 
 /// The steps on the piece that leads. Who took a step, and when, is read under them: [said] by the place of the step.
 class FilingStairs extends StatefulWidget {
-  const FilingStairs(this.standing, {super.key, this.said = const {}, this.high = 104});
+  const FilingStairs(
+    this.standing, {
+    super.key,
+    this.said = const {},
+    this.high = 104,
+    this.grip,
+    this.atRest,
+  });
 
   /// Its status in the register or the word of its own page. Null before there is a filing.
   final String? standing;
   final Map<int, String> said;
   final double high;
+
+  /// The corner taken out of the piece it is the foot of. What is read under the steps keeps clear of it.
+  final Cuts? grip;
+
+  /// What stands under them while nobody has taken a step.
+  final String? atRest;
 
   @override
   State<FilingStairs> createState() => _FilingStairsState();
@@ -115,14 +128,19 @@ class _FilingStairsState extends State<FilingStairs> {
           ],
         ),
         if (canRead && read != null)
-          ProseText(
-            [
-              nameOf(read),
-              if (widget.said[read] == null) stateOf(read),
-              ?widget.said[read],
-            ].join(comma),
-            style: context.type.bodySmall,
-          ),
+          AboveGrip(
+            widget.grip,
+            child: ProseText(
+              [
+                nameOf(read),
+                if (widget.said[read] == null) stateOf(read),
+                ?widget.said[read],
+              ].join(comma),
+              style: context.type.bodySmall,
+            ),
+          )
+        else if (widget.atRest case final words?)
+          AboveGrip(widget.grip, child: ProseText(words, style: context.type.bodySmall)),
       ],
     );
   }

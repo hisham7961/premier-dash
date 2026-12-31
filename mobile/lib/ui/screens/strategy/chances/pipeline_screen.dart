@@ -152,7 +152,7 @@ class _PipelineScreenState extends State<PipelineScreen> {
       // Those that are settled are left out until somebody asks for them, and the list says so.
       start: {
         for (final MapEntry(:key, :value) in widget.start.entries)
-          if (key != 'view' && key != 'stage') key: value,
+          if (key != 'view' && key != 'stage' && (key, value) != ('sort', 'priority')) key: value,
         'stage': _stage ?? widget.start['stage'] ?? 'open',
       },
       opening: Opening('stage', value: 'open', said: t('stages.open')),
@@ -167,9 +167,10 @@ class _PipelineScreenState extends State<PipelineScreen> {
         FormAsk.choice('whose', t('owner'), [
           for (final whose in const ['mine', 'nobody']) (whose, t('whose.$whose'), null),
         ]),
+        // The highest priority first is the order it has until another is asked for.
         FormAsk.choice('sort', t('order'), [
-          for (final sort in const ['priority', 'due', 'found']) (sort, t('sorts.$sort'), null),
-        ]),
+          for (final sort in const ['due', 'found']) (sort, t('sorts.$sort'), null),
+        ], hint: t('sorts.priority')),
       ],
       none: (filters, {required isNarrowed}) {
         final others = filters.keys.where((name) => name != 'stage' && name != 'sort');

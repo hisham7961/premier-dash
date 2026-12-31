@@ -187,3 +187,12 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - `both.sh` of 20:19: its lines with the reasons of now are in `/tmp/premier-v4/tmp/shots/mw0-both3.txt`. CountScreen gave no answer. The walk opened the acts of another employee than in the release before, so a title with a name proves nothing.
 - The folder for pictures of one's own is `/tmp/premier-v4/tmp/shots/mw0`: the scratchpad is shared, and another piece's `a.jpg` lies there.
 - The key to the signs was not seen in a picture: `TAP='مفتاح العلامات'` does not reach it, the card lies under the fold of a list that builds as it scrolls.
+
+**Mended in the night of 31 December** (looked at one by one; what is not named here was not reached):
+
+- OrderScreen: a reason that only repeats the stage is left out of a row (`_saysTheStage` in `parts/work.dart`); what happened in the same minute stands under its time once (`EventLine`). Where a result waits, `_Came` opens its review and the result beside it, and the black piece has no second button. `order_acts.dart` and `give_remark.dart` are those of the release before but for a name: what the walk calls gone there (hand to another, change the aim, wait for other work, the questions of a remark) is on the page.
+- Looked at and left as they are: GiveWorkScreen (kinds of work, the sheet of everybody), CountScreen, OrganisationScreen, DepartmentScreen (`/workforce/organisation?department=2`), ResultScreen, and WorkforcePage refused (`/workforce/office?office=3`, `AS=workforce_colleague`: what is closed, why, and the way to one's own offices).
+- `_TableRows` of a result says a column as unknown once only where one reason holds for all its rows.
+- `meeting.parts.write`: `'/workforce/meetings/5?office=1' AS=workforce_chief TAP='عرض شيء على الاجتماع|مهمة'`. What it is stands in sight (`kindAsk` in `talk_words.dart`, for other forms as well), what becomes of it at the button.
+- `MoveSheet`: who goes on with the work stands under what is in the way; what changes and the reason follow. `'/workforce/employees/12?office=1' TAP='إجراءات|إحالته إلى التقاعد|wait:3|من يستلم عمله|خالد'`.
+- `leftOver` and `handTitle@hand_over~2` were seen with rows given by hand in the code for one picture: `pd_mw0` has no advice and nothing that stays behind. `WhichWork` is built of `ChoiceRow`.

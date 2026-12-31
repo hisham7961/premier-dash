@@ -385,20 +385,44 @@ void main() {
 
   group('the schedules', () {
     testWidgets('are read as sentences, with the days on which nothing comes', (tester) async {
+      LastAnswers.now = () => DateTime.utc(2026, 12, 22, 9);
       final screen = await open(tester, _schedules);
       expect(
-        screen.lines.where((line) => line.contains(', Kuwait Time, Layla prepares')),
+        screen.lines.where((line) => line.contains(', Kuwait Time, Omar prepares')),
         isNotEmpty,
+        reason: 'the one that waits to be turned on',
       );
+      expect(screen.says('Every working day'), isTrue);
+      expect(screen.says('Every quarter'), isTrue);
       expect(screen.says('Quiet from 22:00 until 06:00'), isTrue);
 
       await screen.tap('The days ahead');
       expect(screen.says('Tuesday, '), isTrue);
-      expect(screen.says('Nothing comes on this day.'), isTrue);
       expect(screen.says('18:00'), isTrue);
+      await tester.tap(find.byKey(const ValueKey('day:2026-12-24')));
+      await screen.settle();
+      expect(screen.says('Thursday, '), isTrue);
+      expect(screen.says('Nothing comes on this day.'), isTrue);
       await screen.tap('Events');
       expect(screen.says('A law changed'), isTrue);
       expect(screen.says('Work you may not see'), isTrue);
+    });
+
+    testWidgets('open with the hours of the day, what was missed and what waits', (tester) async {
+      LastAnswers.now = () => DateTime.utc(2026, 12, 22, 9);
+      final screen = await open(tester, _schedules);
+      expect(screen.says('Missed their last time'), isTrue);
+      expect(screen.says('Nobody looked at that time.'), isTrue);
+      expect(screen.says('Waits to be turned on'), isTrue);
+      expect(screen.says('Due and not begun'), isFalse, reason: '18:00 is still to come');
+
+      await tester.tap(find.byKey(const ValueKey('hour:08:00')));
+      await screen.settle();
+      expect(screen.says('Every Sunday, Layla'), isTrue);
+
+      LastAnswers.now = () => DateTime.utc(2026, 12, 22, 16);
+      final later = await open(tester, _schedules);
+      expect(later.says('Due and not begun'), isTrue);
     });
 
     testWidgets('offer what would fit, and say at once what stands there', (tester) async {
@@ -409,6 +433,7 @@ void main() {
           'POST $office/schedules': const {'data': <String, Object>{}},
         },
       );
+      await screen.tap('A rhythm that would fit');
       expect(screen.says('Set already'), isTrue);
 
       await screen.tap('Use this');
