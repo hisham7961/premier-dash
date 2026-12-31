@@ -68,9 +68,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:SubscriptionsScreen` | screen | screens/subscriptions_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | r···j | `phone:TargetsScreen` | screen | screens/targets_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | rs··j | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | empty, refused |
-| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 259 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 259 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 259 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 267 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 267 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 267 pages, not reached: no press led to it |  |
 | rs··· | `phonesheet:list.view@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:stock.sortBy@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
@@ -699,7 +699,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:PortfolioScreen.told` | sheet | screens/strategy/group/portfolio_screen.dart, on 2 pages |  |
 | rs··j | `phonesheet:makeTitle` | sheet | screens/strategy/know/knowledge_screen.dart, on 2 pages |  |
 | rs··j | `phonesheet:statement_form.t` | sheet | screens/strategy/know/statement_form.dart, not reached: it is on no screen that is known |  |
-| rs··j | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 254 pages |  |
+| rs··j | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 263 pages |  |
 | rs··j | `phonesheet:watch_forms.ofList` | sheet | screens/strategy/look/watch_forms.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:choose` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
 | ····· | `phonesheet:Comparison.RowTile` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
@@ -721,7 +721,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:sources_screens._ask` | gone | screens/strategy/fetch/sources_screens.dart |  |
 | ····· | `phonesheet:ViewBar.ChoiceCell` | gone | screens/strategy/view_bar.dart |  |
 
-## AI workforce and virtual office (94 lines, 132 surfaces within them)
+## AI workforce and virtual office (94 lines, 138 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -749,9 +749,9 @@ Counts of everything are in `web.md`.
 | ····· | `phone:CostLinesScreen` | screen | screens/workforce/cost/lines_screen.dart | empty |
 | | `phonetabs:CostLinesScreen.t`, `phonetabs:CostLinesScreen.Column` | filter | in it | |
 | ····· | `phone:LoadScreen` | screen | screens/workforce/cost/load_screen.dart | empty, waiting |
-| ····· | `phone:OfficeApprovalScreen` | screen | screens/workforce/gov/approval_screen.dart | empty, refused, waiting |
+| r···· | `phone:OfficeApprovalScreen` | screen | screens/workforce/gov/approval_screen.dart | empty, refused, waiting |
 | | `phonesheet:OfficeApprovalScreen.t` | sheet | in it | |
-| | `phonepart:LessonTold` | part | in it | |
+| | `phonepart:LessonTold`, `phonepart:AskedLead`*, `phonepart:WhoseWord`*, `phonepart:AskedInFull`*, `phonepart:WhoDecides`*, `phonepart:WhatHappened`*, `phonepart:MovedSince`* | part | in it | |
 | r···· | `phone:OfficeApprovalsScreen` | screen | screens/workforce/gov/approvals_screen.dart | empty, waiting |
 | | `phonepart:WaitingForMe`*, `phonepart:WaitingByCenter`*, `phonepart:FirstToDecide`*, `phonepart:AfterIt`* | part | in it | |
 | ····· | `phone:EmergencyScreen` | screen | screens/workforce/gov/emergency_screen.dart | empty |
