@@ -351,17 +351,6 @@
       "on": "2026-12-31"
     }
   },
-  "phonepart:legal/area_pieces/PartLead": {
-    "rethought": {
-      "by": "ml0",
-      "on": "2026-12-31",
-      "why": "The piece that leads a front room: one thing in large letters, what it is under it, and what presses beside it gripping in"
-    },
-    "seen": {
-      "by": "ml0",
-      "on": "2026-12-31"
-    }
-  },
   "phonesheet:add_duty.addDuty": {
     "rethought": {
       "by": "ml0",

@@ -28,6 +28,9 @@ for i in sorted(done):
     if said['untouched'] and len(parts) < most: parts.insert(i, dict(pages=', '.join(said['untouched']), say=f"{part.get('say', '')} Somebody began this part and stopped before these pages; what they learnt is in the notes.".strip()))
     else: left += [f'{page}: not thought anew yet' for page in said['untouched']]
 rest = parts[max(done, default=0):]
+kept = f'/tmp/premier-v4/tmp/design/kept/{key}.json'
+if os.path.exists(kept) and len(sys.argv) < 4:
+    left += [f"Handed over here and not proven yet, asked with your next hand-over: '{c}:^({'|'.join(n)})$'" for c, n in json.load(open(kept, encoding='utf8')).items()]; os.remove(kept)
 os.makedirs(f'{tree}/docs/design/handoff/over', exist_ok=True)
 json.dump(dict(parts=rest, left=left, settled=settled[-12:], runs=runs), open(f'{tree}/docs/design/handoff/over/{key}.json', 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 print(f'{key}: {len(done)} parts handed in here; {len(rest)} parts, {len(left)} things left, {len(runs)} proofs go over')

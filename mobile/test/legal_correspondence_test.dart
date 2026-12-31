@@ -1074,11 +1074,17 @@ void main() {
     );
 
     await page.tap('Write');
+    expect(
+      find.byType(TextField),
+      findsNothing,
+      reason: 'the letter is read, and nothing of it is missing',
+    );
     // The button keeps to the foot. Once it took the whole screen, and only a picture showed it.
     expect(tester.getSize(find.byType(ReachBar)).height, lessThan(140));
     await page.tap('Save as a new version');
     expect(_written(page), isEmpty, reason: 'nothing has changed yet');
 
+    await page.tap('With reference to your letter.');
     await tester.enterText(
       find.widgetWithText(TextField, 'With reference to your letter.'),
       'We refer to your letter.',
@@ -1109,6 +1115,7 @@ void main() {
     final page = await _open(tester, _ours, ourLetter());
 
     await page.tap('Write');
+    await page.tap('With reference to your letter.');
     await tester.enterText(
       find.widgetWithText(TextField, 'With reference to your letter.'),
       'Half a sentence',
@@ -1158,6 +1165,7 @@ void main() {
     );
 
     await page.tap('Write');
+    await page.tap('Our licence is enclosed.');
     await page.tap('Say what it rests on');
     // The field and the kind of source are both called a document.
     await tester.tap(find.widgetWithText(PressField, 'Document'));
@@ -1174,6 +1182,48 @@ void main() {
       {'kind': 'document', 'document_id': 4, 'quote': 'Signed on 3 March 2026'},
     ]);
   });
+
+  testWidgets(
+    'what is missing is asked for on the signal, and a paragraph taken out can come back',
+    (tester) async {
+      final page = await _open(
+        tester,
+        _ours,
+        ourLetter({
+          'draft': answerDraft({
+            'gaps': 1,
+            'paragraphs': [
+              {...greeting},
+              {
+                'kind': 'gap',
+                'about': {'for': 'item', 'title': 'Lease', 'title_ar': 'عقد الإيجار'},
+              },
+            ],
+          }),
+        }),
+        more: {'POST $_ours/drafts': ourLetter()},
+      );
+
+      await page.tap('Write the answer');
+      expect(page.says('1 place is still to be written'), isTrue);
+      await tester.enterText(find.widgetWithText(TextField, 'English'), 'The lease follows.');
+      await page.settle();
+      expect(page.says('1 place is still to be written'), isFalse);
+      expect(page.says('1 statement has no valid source'), isTrue, reason: 'it names none yet');
+
+      await tester.tap(find.byTooltip('Remove'));
+      await page.settle();
+      expect(page.says('The lease follows.'), isFalse);
+      await page.tap('Undo');
+      await page.tap('Save as a new version');
+
+      final saved = page.last('$_ours/drafts').body as Map<String, dynamic>;
+      expect(
+        [for (final one in saved['paragraphs'] as List) (one as Json)['text']],
+        ['With reference to your letter.', 'The lease follows.'],
+      );
+    },
+  );
 
   testWidgets('an earlier version is read and not written over', (tester) async {
     final page = await _open(

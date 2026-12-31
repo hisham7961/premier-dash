@@ -18,7 +18,6 @@ import { isolateFigures } from '../../../components/figureText.js';
 import { saidIn } from '../../../lib/bilingual.js';
 import { drawnOf, figuresOf, linesOf, untoldIn } from '../../../lib/workforce/resultSays.js';
 import { saveResponse, tokenOf } from '../../../lib/download.js';
-import { formatDate } from '../../../lib/format.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
@@ -35,7 +34,7 @@ const title = computed(() => result.value?.title ?? t('workforce.work.pages.resu
 
 const figures = computed(() => figuresOf(result.value));
 const leading = computed(() => figures.value.known[0] ?? null);
-const untold = computed(() => untoldIn(result.value, figures.value.unknown, locale.value).map((one) => ({ ...one, when: one.day ? `${word('asOf')} ${formatDate(one.day, locale.value)}` : null })));
+const untold = computed(() => untoldIn(result.value, figures.value.unknown, locale.value, word('asOf')));
 
 const takeFile = () => dialog.ask({
     title: word('file.title'), body: word('file.body'), action: word('file.make'), said: word('file.saved'), held: { format: result.value.formats[0] },

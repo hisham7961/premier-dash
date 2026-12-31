@@ -32,7 +32,7 @@
     },
     {
       "page": "^workforce\\.trail$",
-      "what": "\\((date|choice)\\)$|POST /workforce/offices/1/views",
+      "what": "^\"(From|Office|Per page|Search|Until|What happened|Who|المكتب|بحث|حتى يوم|لكل صفحة|ما حدث|من|من يوم)\" \\((date|choice)\\)$|^POST /workforce/offices/1/views\\?.*\"page\":\"workforce\\.(trail|approvals)\"",
       "why": "In a hand the choices and the two days stand together behind the button of choices over the trail, so that the acts come first; one press shows them. A saved view keeps the name of the page it was saved on, which is this one."
     },
     {
@@ -42,7 +42,7 @@
     },
     {
       "page": "^workforce\\.trail$",
-      "what": "إجمالاً",
+      "what": "^\\d+ \"إجمالاً\"",
       "why": "How many acts the choice leaves was a total at the foot of the table. It leads the page now as the figure of the score: chosen by messages it read 8 where it was looked at."
     },
     {

@@ -308,6 +308,27 @@
       "words": "4 questions as four pieces in the hue of where each stands, stages that open on their questions in the same place, all questions at the foot, and the first of two unsettled ones on lime with its day. Before it was a sentence and equal cards."
     }
   },
+  "phone:_RecordSheet": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "What a kept choice of companies is called comes first, then which of them belong to it, all of them on from the start, and the note last; that at least two are needed is said at the last company. Opened from the page of several companies in both languages.",
+      "question": "What is this choice of companies called, and which belong to it?",
+      "leads": "The name, then the companies"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:group_forms._ask": "Changing, stepping on, tying and untying each ask on the kit's sheet with the act as its title; read in the source",
+      "phonesheet:RecordSheet._chosen": {
+        "words": "The companies of the choice, a switch each and all on from the start; opened with two companies",
+        "looked": "ms0, by pressing Keep this choice on the page of several companies, Arabic light and English dark"
+      },
+      "phonesheet:write.orderTitle": "How uses of capital are weighed: currency and what there is first, then what each criterion counts; read in the source"
+    }
+  },
   "phone:strategy/board/DecisionScreen": {
     "rethought": {
       "by": "ms0",
@@ -1006,6 +1027,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:Coverage": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "How much of what counts is known is a bar whose unknown rest is hatched, under the sentence that says the share; where nobody can say there is the sentence and no bar. Drawn by itself in both grounds."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:DaysToSettle": {
     "rethought": {
       "by": "ms0",
@@ -1117,6 +1149,17 @@
       "by": "judge-ms0",
       "on": "2026-12-30",
       "words": "One gap at a time with option and criterion over it and Give it to somebody under it; the next one looks out at the edge with the number of all."
+    }
+  },
+  "phonepart:GapsNote": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "What is not known yet is one low piece: its name, how many, an empty ring for each, and the sentences behind the press; a single gap stands open. Drawn by itself in both grounds and languages."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
     }
   },
   "phonepart:GivenWork": {
@@ -1544,6 +1587,28 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:PartsBelow": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "It only lays what it is given one under another over the whole width, with one distance between, and has no look of its own; left as it is, for the kit's columns do the same and the brands use it inside their folds."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PlanRow": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "A plan is a light, its name and its days, and under it its span on the time all plans share with today marked on it; what is late or waits is a mark, who holds it and its budget the last quiet line."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PlanSpan": {
     "rethought": {
       "by": "ms0",
@@ -1690,6 +1755,17 @@
       "words": "The mandate of the adviser, issue 4, stands first of seven on lime with who asked for it and when, and is opened to be read; nothing is approved from the list."
     }
   },
+  "phonepart:ResultsRun": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "All key results of the plan in force as one bar, a piece for each in the hue of its state and hatched where nothing was measured, with the counts in words under it, so the state of the plan is seen before a figure is read."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:Rose": {
     "rethought": {
       "by": "ms0",
@@ -1706,6 +1782,17 @@
       "by": "ms0",
       "on": "2026-12-31",
       "why": "Sentences of the server stay sentences; where they stand in the way, their heading has the sign of what is critical and not a red word alone."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ScatterField": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "The numbers on the dots are gone: a finger holds one, two threads lead to its axes, the others step back and its row comes up under the field with both values. What is judged keeps teal, amber and coral beside its shape. Drawn from invented carriers, for no page of the world holds such a block."
     },
     "seen": {
       "by": "ms0",
@@ -1814,6 +1901,17 @@
       "words": "5 critical, 25 high, 60 medium and 38 low are dots in one field and the same four presses under it; with large letters the presses stand one under another."
     }
   },
+  "phonepart:WhileUnderWay": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "It draws nothing: it asks for its part of the page again every few seconds while work goes on, stops while the app is away or a later page of the list is read, and so has no look to change."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:WorkRows": {
     "rethought": {
       "by": "ms0",
@@ -1884,6 +1982,28 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:strategy/know/RecordHead": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "The head of a fact and of an entry of the registers as it was before the kit; not drawn anew, because the pages that still hold it are built from the start in ms1 and then need SubjectHead or a lead of their own."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:strategy/markets/EntryRow": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "The net cash of going into a market stands at the end of its row and a light tells how the paper stands; lowest cash, the month the money is back and what is still open lie beneath, inside the edge of the panel. Seen on the expansion page."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:strategy/office/WaitingCard": {
     "rethought": {
       "by": "ms0",
@@ -1905,6 +2025,17 @@
       "by": "ms0",
       "on": "2026-12-31",
       "why": "The value leads, and how it is known, from when and how much of it share one line under it where they took three."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:strategy/parts/SeverityChip": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "A light in the hue of the gravity and its word, the same as in every list of the matters: coral, amber, sky, teal; the four signs that looked like states are gone, and on lime the light takes the ink of the block."
     },
     "seen": {
       "by": "ms0",
@@ -2005,6 +2136,45 @@
       "words": "Activity, brand and country on the digital assets, each saying that all are shown, with Show as the one full press."
     }
   },
+  "phonesheet:asked_acts.keepTyped": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "The reason is the one field, what the act does is said over it and the act stands under the thumb; what was typed is there again when the record had changed meanwhile. Opened on accepting a difference of money.",
+      "question": "Why do I do this, and what will it do?",
+      "leads": "What the act does, over the field for the reason"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:asking.saidIn": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "An act on an incident or a guardian asks here before it is done; it can name its record under the title and fold what may wait. The choice of acts that leads to it was opened on an incident, the sheet itself was read in the source.",
+      "question": "What has to be said before this incident or guardian is acted on?",
+      "leads": "The act by its name"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:filters.title@listing": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "What does not fit among the first three picks of a list is asked together here, only those nobody has set, so the line over the rows stays one line. Read in the source, for its pick lies beyond the edge of the line and was not pressed.",
+      "question": "What else can this list be narrowed by?",
+      "leads": "The filters nobody has set yet"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonesheet:legal.view.everything": {
     "rethought": {
       "by": "ms0",
@@ -2012,6 +2182,19 @@
       "question": "Which of these states shall the list be narrowed to?",
       "leads": "Show all, marked while nothing is narrowed",
       "why": "One filter asks one question: each choice is a row for the hand, the way back to all of them is the first, and the press narrows the list at once."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:look_words.PageAct": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "Every act on what is looked for outside asks on this one sheet; it can name what it is done to under its title and fold the questions that may wait, as following something new does. Read in the source; its fold was seen on the sheet of a new list.",
+      "question": "What does this act on something watched still need from me?",
+      "leads": "The act by its name and what it is done to"
     },
     "seen": {
       "by": "ms0",
@@ -2067,6 +2250,32 @@
       "words": "Two companies can be ticked, the others are faint and say that the centre is off; Show them stays in the window."
     }
   },
+  "phonesheet:statement_form.t": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "What the statement says is asked first; the day, the measure, the weight, the paper it rests on and whether it may be named outside fold behind one line that names them. Opened on the way the company earns, in Arabic.",
+      "question": "What is true of the company, or what is right in place of what stands?",
+      "leads": "What the statement says"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:strategy.parts.decision.reason@decide": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "A decision about a market or a paper wants its reason in one field, with who will read it said under the field and the act beside the way out. Opened on setting an entry paper aside.",
+      "question": "Why is it decided this way?",
+      "leads": "The field for the reason"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonesheet:strategy.parts.evidence.openOf": {
     "rethought": {
       "by": "ms0",
@@ -2096,6 +2305,19 @@
       "by": "judge-ms0",
       "on": "2026-12-30",
       "words": "Two questions with a light, their stage and by when; the nearest day first and each leads to its page."
+    }
+  },
+  "phonesheet:watch_forms.ofList": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "A new list asks for its name and its subject alone; the nine settings of how it is watched stand on one line that says what each is set to, and open there. Seen in both languages and with large letters at 360.",
+      "question": "What shall be watched?",
+      "leads": "The name of the list and what it is about"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
     }
   },
   "phonesheet:write.on": {

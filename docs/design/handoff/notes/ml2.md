@@ -101,3 +101,15 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - ContractRow and ItsDraft stand (`/legal/documents/contracts`, records 42 with a draft, 43 without). `AskSheet(about:)` names what it is about.
 - Untouched: CostParts, ListedMark, ProductsToSeeTo, WorkOn, Course, strategy/guard/ChangeRow. `cost_of_change.dart`, `listed_mark.dart`, `products_first.dart`, `work_pieces.dart` are the old rows.
 - Not begun: the builder of reports and the package of evidence inside the area, the eleven proofs listed above, a tool read over every company (one line that asks for a company), PresenceScreen on a tablet, the form of a policy that says "What it does" twice (from the judge of the shared parts), `AboveGrip` in write_rule_screen.dart.
+
+**The parts that several pages share, 31 December (last)**
+- ProductsToSeeTo, CostParts, WorkOn, ListedMark, strategy/guard/ChangeRow and Course are thought anew; the six that the lists above name as the old rows are so no more. All pages of ml2 and their parts have their words.
+- ProductsToSeeTo: `/legal/products` and `/legal/industries?entity=1`. A list of one product has no second piece. The bars of both lists are on one scale.
+- What the invented world has nothing of was seen with `SHOT_GIVE` at the start of phone.sh: `/legal/changes/1/impact` (the cost; press `legal.change.cost`), `/compliance-requirements/39` (`work`: WorkOn), `/compliance-records/12` and `/compliance-modules/banking_kyc` (`listed`: ListedMark), `/monitoring/runs` (looks before the last: Course). One company's answer copied out of the server and filled in is enough.
+- Under a figure two amounts are compared by a line each with a bar under it, on one scale; one that is not known has its reason and no bar. In a sheet nothing grips: a tile has no ground there.
+- `Course`: a point is nought, a gap is not known; `isDated` names its ends. A look that failed and found nothing is a gap.
+- IncidentScreen is of `ms2` and otherwise the old page; only its figures that moved are new.
+- Not seen: ListedMark in the file of a company, CostParts inside PackScreen (the old page still, of none of the lists here), WaysCompared's result, WorkOn on a request to an adviser.
+- `legal_outsider_test.dart` ("the app opens on what they are engaged for") fails in the app that is up at its list of what more there is; nothing of ml2 touches it. Ask it by itself.
+- 21 files of the centre still measure the foot of an upper piece by hand (`grep -rn "0\.46" mobile/lib/ui/screens/legal`); AboveGrip is meant for them.
+- Handed over: 52980258492 (legal/ProductsScreen, IndustriesScreen, ChangeScreen, MonitoringScreen, ComplianceEntryScreen, ComplianceRequirementScreen, ComplianceAreaScreen, GuardrailPolicyScreen, IncidentScreen). Not read, nor any of the runs before it.
