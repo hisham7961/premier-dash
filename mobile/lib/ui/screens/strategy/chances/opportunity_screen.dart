@@ -443,6 +443,7 @@ class _Chance extends StatelessWidget {
 
     return askingAct(
       t('plan'),
+      body: _about(),
       action: desk.strings('app.save'),
       held: {
         'owner_id': owner == null ? null : '${owner['id']}',
@@ -688,7 +689,7 @@ class _Chance extends StatelessWidget {
 
   PageAct _addEvidence() => askingAct(
     desk.t('form.evidence'),
-    body: desk.t('form.evidenceNote'),
+    body: _about(desk.t('form.evidenceNote')),
     held: const {'role': 'supports'},
     asks: (_) => [
       FormAsk.words('text', desk.t('form.evidenceText'), lines: 3, required: true),
@@ -784,7 +785,7 @@ class _Chance extends StatelessWidget {
 
   PageAct _giveTask() => askingAct(
     desk.t('form.task'),
-    body: desk.t('form.taskNote'),
+    body: _about(desk.t('form.taskNote')),
     said: desk.t('form.taskGiven'),
     asks: (_) => [
       FormAsk.words('title', desk.t('form.taskTitle'), required: true),
