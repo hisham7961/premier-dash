@@ -110,7 +110,7 @@ const verdict = computed(() => {
 .answer { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .answer p { margin: 0; max-width: 76ch; }
 .answer__days { font-weight: 500; }
-.answer > .figures, .answer > .answer__left { margin-block-start: var(--space-2); }
+.answer > .answer__days, .answer > .answer__left { margin-block-start: var(--space-2); }
 .records { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .records li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding-block: var(--space-2); border-block-start: 1px solid var(--border); color: var(--text-muted); }
 </style>

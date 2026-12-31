@@ -21,6 +21,9 @@ Every section but the first is one piece of the last round; its designer reads t
 - Exceptions for `late` and for a box in a box in a hand (`div.field` in `section__frame` at 390): one word of the scale's, or one exception, for all.
 - Five short names in `Stations` stand as a tall column at 390. Facts beside each other with nothing but a gap between them go through `inOneLine`.
 - The first day of every page (`set/first-day.sh`, `set/first-day.mjs`; the rule is in `SYSTEM.md`, "All there is on a page"): the shared state and the pages of the workforce are settled (`dp0`). A page that is still one line at the top of an empty window is mended with its centre: `isFirst` of its list leaves out head, count, filters and noughts, the page says in its slot what fills it, with the first act.
+- The first day of a centre that is switched on (`dp0`, 31 December, in Arabic at 1440): what is nought is said once, in one piece, and not as a row of small tiles with one line of nothing each. Named: `/strategy` (the strength of the position stands alone on half a row), `/legal` (two flat tiles, a sentence of noughts and a bar that says nothing is due before the records and amounts), `/enterprise/excellence` (nothing leads, and half the window is bare: the two things noticed lead, with the act that begins an improvement). Not looked at in light, in English and at 390.
+- A tile that holds one sentence and one press beside a tall lead has something drawn, or is as high as what it holds.
+- A form whose fields stand in rows (one risk, one matter, one rule) keeps the fields of a row together at 390: seen apart in the window that changes the rules of quality.
 - A name that is a link in a row of a phone is 16 to 21 px high where the row itself is no press: the row is one, or the name has 24 px and room above and below.
 - A row that says the same state in every line (the list of `/strategy/opportunities`): what most share is said once under the list (`useUsual`).
 - A piece on lime asks whether its reader can take the step on the page it leads to, and not only whether that page opens for them.
@@ -45,6 +48,10 @@ Every section but the first is one piece of the last round; its designer reads t
 - On a phone what can be done on a page stands at the end of the row of what it is asked for, where that row holds one choice at most and both have room (`composables/useRoomInRow.js`, `#row-acts`): seen on seven pages, and every other page with an act is looked at once at 390.
 - An empty register keeps the act that fills it, and what the page offers besides (`set/empty.mjs` names what is missing). Mended by it: the first experiment, the empty tables to fill in, the first official source, what each category of accounts means.
 - A page that is closed to its reader says the reasons the server lists (`whyClosed` in `lib/refusals.js` and in the app's `ApiException`).
+- A drawing whose marks open by a press is one stop of the tab key, and the arrow keys go from mark to mark, each called by its words: `marks/Arches` and `marks/Reflection` show how (a listbox and its options). At 390 a mark that opens is 24 px at least, or only those with something to open stand there (`ReviewDays`). Every other drawing with marks that open is looked at once.
+- Words that stand back take the third ink and never an opacity (`ReviewList` does): `CallsOfMonth`, `HoursOfDay` fade by opacity, which is right for dots alone.
+- A list at 390 whose drawing waits behind a press leaves its black head half empty: what the drawing answers is said in the head in one line (`/workforce/quality/reviews`). A part that opens `across` leaves the room beside its count free.
+- `/legal/monitoring` (one line for each day of the looks in order) and `/cash-flow` (a period in which a figure is not known keeps its row) were mended with their checks on 31 December and read as text only: somebody looks at both in a browser.
 
 ## Home, finance, trade and settings (`rh0`)
 
@@ -67,13 +74,13 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The law (`rl0`)
 
-- Named by `leak.mjs` on 31 December: a page's class falls on a part in `audit/CheckAgain` (`.figures`), `crossBorder/DutyList` (`.due`), `crossBorder/LedgerTable` (`.under`), `source/WhomItConcerns` (`.cost`), `ComplianceRecordPage` (`.link`, `.quiet` on `DeclaredValue`), `PresencePage` (`.step` on `ApprovalStep`).
 - `dl3`, `dl1`, `dl4`: every page stands and wants its last proof; what was asked for is in `notes/rl0.md` ("Handed over"). Read against the release before by hand on 31 December (every register, in English, all words of the page): what was missing is said in other words or joined, and nothing was lost.
 - `dl1`: first figure of the filing pages up to 940 px down in a hand. They are led by a day, a word or a drawing: where the proof says `late`, their line gets the exception.
 - `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay.
-- `dl2`: `part:legal/compliance/ReadInItsPaper` and `part:legal/LeftOut` were judged by nobody, for no invented record shows them. Eight reasons of `known/legal.dl2.json` say `"what": "."`: each names the press after which it holds, and stays until the proof names the lines themselves.
+- `dl2`: `part:legal/compliance/ReadInItsPaper` and `part:legal/LeftOut` were judged with answers written into the browser, for no invented record shows them. Eight reasons of `known/legal.dl2.json` say `"what": "."`: each names the press after which it holds, and stays until the proof names the lines themselves.
 - `product-recall` and `product-report` send letters, corrections and recalls: pressed to their end once. `LegalTrail` with the kind of a record beside the way back was measured at 390 on one decision of the strategy (one line, nothing wider than the page), and not on a record of the companies' centre.
 - A record of a company opened without `?entity` is asked for under the entity in view (`/legal/governance/1`, `/legal/documents/1`, `/legal/cross-border/transfer-pricing/1`) and answers 404 there, as in the release before.
+- A reader who may see neither names nor amounts has a coral piece on `/legal/risks` that is more than half empty, as high as the lead beside it.
 - The answers of the full assistant were not seen since `AskingTalk` changed: it is off in the invented world.
 - `/legal/entities/ID/money` of a company without a bank account: the azure block "Bank accounts" says "None recorded" and is half empty.
 - The empty ground of the pieces (`room.mjs`) was measured on eight pages of the law; the walk over all of them broke off before it wrote. The azure block of `/legal/portal` ("What waits") was 49 % empty and stays so.
@@ -98,6 +105,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - `dw0` (at work): some 120 lines of `results.item`, 32 of `work.item`, 60 of `work`, 70 of `employee` and ten of `mine` in the comparison want a look and a reason; the windows of promote, move, transfer and retire in the other corners.
 - The building of `/workforce` with its rooms lit on the first day. `workforce.quality.item` is 4,920 px long at 1440. `MonthsPart`: a chart in a box with its table under it.
 - `workforce/people/PeoplePage` for the band (`RegisterNarrow`).
+- `workforce.costs.lines`: the lead (`cost/CallsOfMonth`) is half empty where a month has few calls (52 % at 1440, 49 % at 1920), and its rows have a wide bare middle: as high as its drawing needs, or a drawing that fills it. Page and part have no judge yet, `ops/WeekOfIt` neither. `workforce.costs.budgets` at 390 in English: the amount alone stands large, "a month" under it.
 - `/workforce/costs/budgets` and `/workforce/costs/load` at 390 in the dark: axe named the contrast once, while the page came; held against the last run.
 - `dw0`, by its last judge: lines of `results.item` and `quality.item` without a reason (328 in run 52777013936), `performance` 29 and `performance.item` 11 (run 52798162312), three lines of `projects.item` nobody judged (the window that changes the plan on `/3`, asking for approval on `/5`, an older version); the maker's words for `BudgetCard`, `CostLine`, `CostTabs`, `RoomOfEach`, `StagesDrawn`, `HoldRow`, `PutToRest`, `SwitchList`, `MonthPicker` and the windows of budgets, bill, file and lift; not judged are `DivisionPart`, `WaitingForMoney`, `UsedLine`, `TwoResults`, `ResultInWhole`, `WayOfResult`, `MonthsPart`, the dialogs `change`, `ask_for_yes`, `older`, `quality.review.*` and the window that turns a switch on.
 - `approvals`: the two sentences over its list (the ones that wait stand first, each with why it is not yours to answer; what waits for you stands at the top) and the word Colleague are looked for by the comparison: back on the page, or a reason each.
@@ -127,6 +135,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - `mb0` and `mc0` take the sync, the comparison and the pages of Odoo, which still stand on the old cards. `OrdersScreen`, `StockScreen`, `WhatIfScreen` were left open by the web's pieces.
 - `SubscriptionsScreen` was seen empty (`set/subscriptions.sql` fills it); `InvoicesScreen` breaks the name of a company into three lines at large letters; `ExplorerScreen` is half empty before a question; an `EntryRow` that opens does not show it.
 - The papers of the centres' frames (`mobile/lib/ui/screens/*/README.md`, the table "Drawing what it says") name the parts of before.
+- The words at the foot of an upper piece of a pair stand in `AboveGrip(grip, child:)` (`kit/tile.dart`), which keeps them out of the corner and the drawing over them whole on a tablet: `legal/{compliance_dates,company_months,write_rule_screen}` still measure it by hand.
+- A figure on a block of colour is made with the context of the `Builder` inside the piece; with the outer one it keeps the ink of the page. While something waits on lime, the main act of a form on the same page is `ActKind.bone`.
 - `strategy`: columns of lights carry the day of the month alone (30 November and 30 December both read 30); a new mandate with all its words open says its reason twice; pages narrowed by day, brand or country.
 - `mw1` (at work): of `StepScreen` a step with something missing, a goal without a measure, results for several people, a budget typed in, what somebody else saved, the closed page and a template's step were seen in no picture; `StepsCard`, `RoleStands`, `WhoRow`, `SaysPart` belong with the screens of a version and of a template.
 - `ml2` (at work): the empty state and the first day of `DiscoveryScreen`, a tablet and several countries on `legal/PresenceScreen`; `discovery_screen.dart` has no test of its own.
@@ -148,6 +158,8 @@ Every section but the first is one piece of the last round; its designer reads t
 
 - The desk's film anew; the pictures of the guide anew, each held against its words, and the line of `docs/v7/USER_GUIDE.md` that says the look is being worked on taken out.
 - Every test that changed its expectation since V7 is read by an independent reviewer: `python3 tools/release/tests_gone.py` names none that is gone.
+- The tests that changed after `402e946c1` (what stands before was read on 31 December): `legal_cross_border_test` and `legal_entity_access_test` first (the basis of an unchecked party stands in the leading piece alone, the distance to the last day before the name).
+- With the last change of the invented world: a project whose plan waits for approval and has an older version, so that the three windows of `workforce.projects.item` open (`acts.ask_for_yes`, `acts.change`, `project.older`), each with a look and a judge.
 - `look/speed`, `look/access`, `look/films`, `look/room`, `device` and `everything` over the last head.
 - `look/rights` over the last head; `set/empty.mjs` over all addresses with a house where little is written (the web), and the same with the app over `pd_second`; both dictionaries once more (`set/unsaid.mjs`, `set/unsaid-phone.py`: on 30 December every word that no code names any more is said in others).
 - All 71 reports by their address in both releases once more (`node set/reports-like.mjs OUT`).
