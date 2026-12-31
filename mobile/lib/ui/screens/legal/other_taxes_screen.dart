@@ -27,6 +27,7 @@ import 'legal_rates.dart';
 import 'market_pieces.dart';
 import 'supply_kinds_screen.dart';
 import 'tax_credit_pieces.dart';
+import 'tax_pieces.dart' show basesOf, whyMissing;
 import 'tax_register_screen.dart' show registerOfCredits;
 import 'tax_withholding_screen.dart';
 
@@ -173,9 +174,7 @@ class _Taxes extends StatelessWidget {
         ),
       ExplainNotes([
         // What the two figures of the lead rest on; why one is missing stands on the lead.
-        for (final metric in [lead.estimated, lead.base])
-          if (metric.isEstimate && metric.basis != null)
-            metric.basisText(strings.isArabic, strings.or, strings('metric.estimateNote')),
+        ...basesOf(strings, [lead.estimated, lead.base]),
         meta['withholding_note'],
         meta['estimate_note'],
         meta['unmeasured_note'],
@@ -183,11 +182,6 @@ class _Taxes extends StatelessWidget {
     ]);
   }
 }
-
-/// Why figures are missing, each sentence once. What an estimate rests on is none of them.
-Set<String> _refusals(Strings strings, Iterable<Metric> metrics) => {
-  for (final note in figureNotes([for (final one in metrics) ('', one)], strings)) note.text,
-};
 
 double _sized(Metric metric) => double.tryParse('${metric.raw}') ?? 0;
 
@@ -254,7 +248,7 @@ class _Lead extends StatelessWidget {
                   ),
               ],
             ),
-            if (_refusals(strings, [tax.estimated, tax.base, ?excluded?.amount]) case final why
+            if (whyMissing(strings, [tax.estimated, tax.base, ?excluded?.amount]) case final why
                 when why.isNotEmpty || tax.rules.isEmpty)
               SmallWords([...why, if (tax.rules.isEmpty) strings('legal.otherTax.noRules')]),
             AboveGrip(grip, child: LeadsOn(strings('legal.taxWork.tabs.withholding'), documents)),

@@ -14,4 +14,9 @@
 - Meant: the filing period is said by the frame alone; what the estimate rests on moved into "How these figures are worked out"; a tax that waits and has no rate is not listed again.
 - Not seen in the running app, only in tests: credits (`CreditsHeld`), several countries of one tax, suppliers left out. `RatesInForce` changed for TaxPositionScreen as well: the rate stands first and large.
 
-**Left of the first part:** TaxWithholdingScreen, TreatiesScreen, TreatyScreen, as they were. The pages of the web for them were looked at: withholding leads with one scale of billed, withheld and to withhold; treaties with the two countries as blocks joined by a band. A treaty opens on `/legal/cross-border/treaties/1` in the app.
+**Stands:** TaxWithholdingScreen (`/legal/other-taxes/withholding?entity=1`; the sheet by `TAP='Ask about the treaty'`): the lead draws the suppliers as `Bodies`, only where every document of the period is on the first page and two to eight of them have a tax; the first supplier nobody has asked about waits on lime with the same act the row keeps; the documents are one `RegisterTile`.
+- Meant: the supplier names the row and not the number; amount, rate, day in full, treaty and reason open under it; the state stands only where it is not the usual one; the choice of documents is the round press at the head.
+- Not seen in the running app, only in tests: a document not settled, an amount left out, documents withheld from a reader. A treaty already concluded (its rate and article) and a company whose own books are read were not seen at all.
+- `whyMissing` and `basesOf` (tax_pieces.dart) part what is missing, which stays on the lead, from what an estimate rests on, which goes into the fold at the foot.
+
+**Left of the first part:** TreatiesScreen, TreatyScreen, as they were. The pages of the web for them were looked at: withholding leads with one scale of billed, withheld and to withhold; treaties with the two countries as blocks joined by a band. A treaty opens on `/legal/cross-border/treaties/1` in the app.

@@ -78,6 +78,19 @@
       }
     }
   },
+  "phone:TaxWithholdingScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "What do I hold back from suppliers abroad, from whom, and may one of them claim less?",
+      "leads": "The tax to hold back, with each supplier it is held back from as a body as large as its part",
+      "why": "Whom it is held back from was read down a list and is drawn under the figure now; the first supplier whose treaty nobody has asked about grips into it on lime with the question; the strip of three figures joined the lead; a document is a row by its supplier with what is held back at its end, and the amount, the rate and the reason open under it; the field that chose the documents became the round press at the head of one register, whose foot holds the documents at home and the way to what is owed."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:CreditsHeld": {
     "rethought": {
       "by": "ml1",
