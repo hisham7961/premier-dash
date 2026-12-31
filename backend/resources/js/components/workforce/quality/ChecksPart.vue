@@ -1,5 +1,5 @@
 <script setup>
-/* The checks a result under review went through, a dot each, at the foot of that result and before the verdict, with the one act there is for those that do not hold. */
+/* The checks a result under review went through, a dot each, at the foot of that result while a verdict is awaited and first of what is told of the review once it is given, with the one act there is for those that do not hold. */
 import { computed } from 'vue';
 import CheckRows from '../shared/CheckRows.vue';
 import DotCount from '../../layout/DotCount.vue';
@@ -29,6 +29,7 @@ const held = computed(() => checked.value.filter(({ state }) => state.code !== '
 </template>
 
 <style scoped>
-.tested { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin-block-start: var(--space-5); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
+.tested { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.tested:not(:first-child) { margin-block-start: var(--space-5); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
 .tested h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-name); }
 </style>
