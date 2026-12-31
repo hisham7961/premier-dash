@@ -37,6 +37,9 @@ final _pages = <String, Opens>{
   'giving work': (auth, filters) => GiveWorkScreen(auth: auth, filters: filters),
 };
 
+Widget _board(AuthController auth, FiltersController filters) =>
+    WorkScreen(auth: auth, filters: filters);
+
 Widget _order(AuthController auth, FiltersController filters) =>
     OrderScreen(4, auth: auth, filters: filters);
 Widget _result(AuthController auth, FiltersController filters) =>
@@ -691,6 +694,42 @@ void main() {
       },
     });
   });
+
+  testWidgets(
+    'the board leads to all that waits for the reader where it brings only the first of it',
+    (tester) async {
+      Json row(int id) => {
+        'id': id,
+        'title': 'Result $id',
+        'title_ar': 'النتيجة $id',
+        'stage': 'in_review',
+        'to': '/workforce/work/$id',
+      };
+      Json board(int total) => {
+        'data': {
+          'yours': [
+            {
+              'what': 'to_review',
+              'label': 'for you to review',
+              'label_ar': 'للمراجعة منك',
+              'total': total,
+              'rows': [for (var id = 1; id <= 8; id++) row(id)],
+            },
+          ],
+          'parts': <Json>[],
+        },
+        'meta': const {'most': 8, 'may': <String>[]},
+      };
+
+      final some = await open(tester, _board, answers: {'$_office/tasks/board': board(11)});
+      expect(some.says('Result 8'), isTrue);
+      expect(some.lines, contains('See all 11'));
+
+      final all = await open(tester, _board, answers: {'$_office/tasks/board': board(8)});
+      expect(all.says('Result 8'), isTrue);
+      expect(all.lines, isNot(contains('See all 8')));
+    },
+  );
 
   testWidgets('work that is not of this office says that it is not here', (tester) async {
     final screen = await open(
