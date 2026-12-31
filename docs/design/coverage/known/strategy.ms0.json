@@ -969,6 +969,238 @@
       "what": "^\"رفض\" \\(button\\)",
       "after": "^(الشركة|العروض المحفوظة)",
       "why": "The name the system gives in Arabic to the ground behind an open sheet, which shuts it at a touch; a touch beside the sheet still does."
+    },
+    {
+      "page": "^(PortfolioScreen|CoverageScreen)$",
+      "what": "^(\"(Control tower|برج التحكم|Today’s briefing|موجز اليوم|Company health|صحة الشركة|Several companies|عدة شركات|Coverage|التغطية)\" \\(button\\)|(Control tower|برج التحكم|Today’s briefing|موجز اليوم|Company health|صحة الشركة|Several companies|عدة شركات|Coverage|التغطية))$",
+      "why": "The row of the pages of this group: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
+    },
+    {
+      "page": "^(FindsScreen|RivalsScreen|ReputationScreen|strategy/markets/ExpansionScreen|MarketScreen)$",
+      "what": "^(\"(Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة)\" \\(button\\)|(Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة))$",
+      "why": "The row of the pages of this group: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
+    },
+    {
+      "page": "^IncidentsScreen$",
+      "what": "^(\"(Guardians|الحرّاس|Incidents|الحالات|Forecasts|التوقعات|Remediation|المعالجة)\" \\(button\\)|(Guardians|الحرّاس|Incidents|الحالات|Forecasts|التوقعات|Remediation|المعالجة))$",
+      "why": "The row of the pages of this group: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
+    },
+    {
+      "page": "^PortfolioScreen$",
+      "what": "^\"(السابق|التالي|The one before|The next one)\" \\(button\\)$|\"(من|of)\" stands under another name",
+      "why": "The companies stood on cards behind each other, with the place of the card between two arrows. The names of the companies stand over the card now and one press on a name brings its card, so nothing counts which card of how many is seen."
+    },
+    {
+      "page": "^PortfolioScreen$",
+      "what": "\"(أين تقف|Where they stand)\" stands under another name: \"(شركة خط الأرز|Cedarline|أعمال متأخرة|الفجوات المؤكدة|Late work|Confirmed gaps)",
+      "why": "The same figure of the same company: it stands under the name of its company or under its own words now, no longer under the heading of all companies."
+    },
+    {
+      "page": "^PortfolioScreen$",
+      "what": "^\"(شركة خط الأرز|خط الأرز للتجارة|Cedarline)[^\"]*\" is \"(شركة خط الأرز|خط الأرز للتجارة|Cedarline)[^\"]*\"",
+      "why": "The whole card was read to whoever hears the page as one press. The name of the company is the press now and the lines of the card are read one by one under it."
+    },
+    {
+      "page": "^PortfolioScreen$",
+      "what": "^\"(العروض المحفوظة|Saved views) (العروض المحفوظة|Saved views)\" is|^\"(نظرة عامة|Overview)\"$",
+      "why": "The kept views are one round sign with its name once, and the first word of the pages is said by the button of all pages and by the first part of this page."
+    },
+    {
+      "page": "^PortfolioScreen$",
+      "what": "^GET /strategy/(group/office/tower|companies/\\d+/strategic-health)\\?",
+      "why": "These belong to Control tower and Company health, which the tour opened from the row of the pages; both are opened from the sheet of all pages now and ask the same there."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^\"(الكل|All)\" \\(button\\)$|^\"(مقترح|مؤجل|متوقف مؤقتاً|Suggested|Resting|Paused) \\(\\d+\\)\" is",
+      "why": "The list is narrowed by the lines of the black piece themselves: a press on a standing with its number shows those alone, and a second press, or the cross on its name over the list, shows all again."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^GET /strategy/companies/\\d+/strategic-health\\?",
+      "why": "It belongs to Company health, which the tour opened from the row of the pages; it is opened from the sheet of all pages now."
+    },
+    {
+      "page": "^IncidentsScreen$",
+      "what": "^\"?(عوامل التصفية|Filters|مسح|Clear|Show all)\"?( \\(button\\))?$",
+      "why": "State, guardian, gravity and who holds it stand over the list as four picks of their own names in place of one sheet; Open can be taken away by the cross on it, which shows all as Show all did."
+    },
+    {
+      "page": "^IncidentsScreen$",
+      "what": "^\"?(عرض المزيد|Load more)\"?( \\(button\\))?$",
+      "why": "The list reads its next page by itself as the reader comes near its end, and says how many of all are read."
+    },
+    {
+      "page": "^IncidentsScreen$",
+      "what": "^\"(الحرّاس|Guardians)\" is \"(ما أمكن الحرّاس النظر فيه|What the guardians could look at)\"",
+      "why": "Guardians in the row of the pages is in the sheet of all pages by the same name; the line at the foot of the list leads there as before."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^\"(الأسواق|Markets)\" is \"(معرفة السوق الأسواق|Market intelligence Markets)\"",
+      "why": "The button of all pages says the name of the group and of the page the reader is in."
+    },
+    {
+      "page": "^ReputationScreen$",
+      "what": "^\"(عوامل التصفية|Filters)\" \\(button\\)$",
+      "why": "Search, state and what is worth asking stand over the list as picks of their own names in place of one sheet."
+    },
+    {
+      "page": "^ReputationScreen$",
+      "what": "^GET /strategy/companies/\\d+/presence/channels\\?|^\"(السمعة|Reputation)\" is \"(السمعة|Reputation) ",
+      "why": "Channels and Reputation were pressed in the row of the pages; both are in the sheet of all pages, where each stands with the sentence that says what it is for."
+    },
+    {
+      "page": "^RivalsScreen$",
+      "what": "^\"الاسم أو العنوان\" \\(text\\)$|^2026-12-14 \"(شوهد|Seen)\"$",
+      "why": "The field of the search opens under the pick Search over the list. The changes lie one behind the other on lime, each with the day it was seen, so the day of the later ones comes with their turn."
+    },
+    {
+      "page": "^RivalsScreen$",
+      "what": "^GET /strategy/companies/\\d+/markets/choices\\?",
+      "why": "It belongs to Markets, which the tour opened from the row of the pages; it is opened from the sheet of all pages now."
+    },
+    {
+      "page": "^strategy/markets/ExpansionScreen$",
+      "what": "^\"(السابق|التالي|The one before|The next one)\" \\(button\\)$|\"(من|of)\" stands under another name|^\"(الكويت|البحرين|Kuwait|Bahrain) .*(التضخم|Inflation).*(\\(button\\)|\" is \"(الكويت|البحرين|Kuwait|Bahrain)\")",
+      "why": "The markets with the same figures beside each other stood on cards behind each other. Their names stand over the card now, a press on a name brings its card, and the lines of the card are read one by one."
+    },
+    {
+      "page": "^strategy/markets/ExpansionScreen$",
+      "what": "\"(الأرقام نفسها|The same figures)\" stands under another name: \"(أدنى رصيد نقدي|دراسات الدخول|البحرين|الكويت|Lowest cash|Entry papers|Bahrain|Kuwait)",
+      "why": "The same figure of the same paper or country: it stands under the name of its country, or under its own words in the papers on entering a market, no longer under the heading above."
+    },
+    {
+      "page": "^strategy/markets/ExpansionScreen$",
+      "what": "^\"(A shop window in Bahrain|Into Oman with one distributor|Our own shop in Muscat) .*\" is \"(A shop window in Bahrain|Into Oman with one distributor|Our own shop in Muscat) ",
+      "why": "A paper on entering a market is one line with its state and country, the net cash as its figure and the lowest cash and the months under it; its version and its day stand in the same line."
+    },
+    {
+      "page": "^strategy/markets/ExpansionScreen$",
+      "what": "^\"(عوامل التصفية|Filters)\"$",
+      "why": "The papers on entering a market have their one question over the list as a pick of its own name, so the button Filters stands once, for the ranking of the markets."
+    },
+    {
+      "page": "^strategy/markets/ExpansionScreen$",
+      "what": "^\"(البحث|Research)\" is \"(البحث في المركز|Search the center)\"|^\"(الأسواق|Markets)\" is \"(كل الأسواق|All markets)\"",
+      "why": "Research and Markets stood in the row of the pages and are in the sheet of all pages by the same names; the search and the link to all markets stood here before and still do."
+    },
+    {
+      "page": "^PortfolioScreen$",
+      "what": "\"(أين تقف|How they stand|Kept in KWD)\" stands under another name: \"(خط الأرز للتجارة|Cedarline (Medical|Trading)|Options asked for|Gaps confirmed)",
+      "why": "The same figure of the same company: it stands on the card of its company, under the name of it or under its own words, and no longer under the heading of all companies."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^GET /strategy/companies/\\d+/watched/\\d+\\?",
+      "why": "A press on a followed thing opens its own page, which asks this as before; the tour pressed another part of the page this time."
+    },
+    {
+      "page": "^strategy/markets/ExpansionScreen$",
+      "what": "^GET /strategy/companies/\\d+/(research(/runs|/searches)?|finds)\\?",
+      "why": "These belong to Research and Finds, which the tour opened from the row of the pages; both are opened from the sheet of all pages now and ask the same there."
+    },
+    {
+      "page": "^strategy/markets/ExpansionScreen$",
+      "what": "^GET /strategy/companies/\\d+/markets/\\d+(/(series|facts|offers))?\\?",
+      "why": "They belong to the page of a market. The round sign on the corner of the card of a country opens it, and so does its line in the ranking; the tour pressed neither this time."
+    },
+    {
+      "page": "^strategy/markets/ExpansionScreen$",
+      "what": "^\"(عُمان|البحرين) التضخم .*(\\(button\\)|\" is \"المنافسون\")",
+      "why": "The card of a country was read as one press. Its name stands over the card and brings it, the round sign on its corner opens the market, and its lines are read one by one."
+    },
+    {
+      "page": "^strategy/markets/ExpansionScreen$",
+      "what": "^\"التوسع\" is \"التوسع مقارنة الأسواق",
+      "why": "In the sheet of all pages the name of the page stands with the sentence that says what it is for."
+    },
+    {
+      "page": "^strategy/markets/ExpansionScreen$",
+      "what": "\"The numbers themselves\" stands under another name: \"(Bahrain|Version|results|Lowest cash|Papers on going in)",
+      "why": "The same figure of the same country or paper: it stands under the name on its card, or under its own words in the papers on going in, and no longer under the heading above both."
+    },
+    {
+      "page": "^(FactScreen|AssetsScreen)$",
+      "what": "^(\"(Brands and products|العلامات والمنتجات|Onboarding|التعريف بالشركة|Business identity and knowledge|هوية الشركة والمعرفة|Digital assets|الأصول الرقمية)\" \\(button\\)|(Brands and products|العلامات والمنتجات|Onboarding|التعريف بالشركة|Business identity and knowledge|هوية الشركة والمعرفة|Digital assets|الأصول الرقمية))$",
+      "why": "The row of the pages of this group: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
+    },
+    {
+      "page": "^WatchedScreen$",
+      "what": "^(\"(Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة)\" \\(button\\)|(Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة))$",
+      "why": "The row of the pages of this group: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
+    },
+    {
+      "page": "^FactScreen$",
+      "what": "^بيع البضائع، عمولات، Buys health|^مصدر الدخل$|^لا يُذكر فيه\\.$|^بكلماتك$|^\"بكلماتك\" \\(long text\\)$|^\"(بيع البضائع|اشتراكات|تراخيص|مشاريع|عمولات|إعلانات|تأجير)\" \\(switch\\)$|^\"بيع الخدمات\" is \"الخدمات\"|^\"السماح به في البحث العام\" \\(button\\)$|^GET /strategy/companies/\\d+/facts/2\\?",
+      "why": "The tour opened another statement: what the company does, where it was where the income comes from. The latter was opened by hand: its words lead, public research says below that it is not named there, Correct asks the eight ways to earn and the own words, and Actions opens it to public research."
+    },
+    {
+      "page": "^FactScreen$",
+      "what": "^GET /strategy/(center/companies|companies/\\d+/(profile(/choices)?|facts))\\?",
+      "why": "The way to a statement leads through the page of what is known, which asks first for what waits for an answer, since that leads it; it asks for the rest once its part is opened."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^\"[^\"]+ مؤكد [^\"]*\" is \"[^\"]+\"",
+      "why": "Confirmed holds for nearly every asset and is no longer said in each row; one that waits or is let go says so. That it is ours by the word of the company is said once under the list, and a row says whose it is where that is another."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^\"نطاق العرض كل ما هو مسجل\" is \"نطاق العرض\"",
+      "why": "What the page is narrowed to is the round sign beside the kept views; its sheet asks for country, channel, brand and product as before, and a choice stands named under the head of the page."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^GET /strategy/companies/\\d+/assets\\?companies\\[\\]=1&page=1&state=all$",
+      "why": "The list of all states is asked for when the cross takes In use and what waits away, as Show all did; the tour pressed the state itself this time."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^\"(توكيلاو|تونس|تونغا|تيمور - ليشتي|جامايكا|جبل طارق|جزر آلاند|جزر البهاما|جزر القمر|جزر المارتينيك|جزر المالديف|جزر الولايات المتحدة النائية|جزر بيتكيرن|جزر توركس وكايكوس|جزر سليمان|جزر فارو|جزر فوكلاند|جزر فيرجن الأمريكية|جزر فيرجن البريطانية|جزر كايمان|جزر كوك|جزر كوكوس \\(كيلينغ\\)|جزر مارشال|جزر ماريانا الشمالية|جزر والس وفوتونا|جزيرة بوفيه|جزيرة كريسماس|جزيرة مان|جزيرة نورفولك|جزيرة هيرد وجزر ماكدونالد|جمهورية أفريقيا الوسطى|جمهورية الدومينيكان|جنوب أفريقيا|جنوب السودان|جورجيا|جورجيا الجنوبية وجزر ساندويتش الجنوبية|جيبوتي|جيرسي|دومينيكا|رواندا|روسيا|رومانيا|روينيون|زامبيا|زيمبابوي|ساحل العاج|ساموا)\" \\(button\\)$",
+      "after": "الدولة",
+      "why": "The sheet of the countries holds the same names, this one too, with a field to search them by at its head; the walk took these down there as words and pressed the first hundred alone."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^GET /strategy/companies/\\d+/assets\\?companies\\[\\]=1&page=1&state=all",
+      "why": "The list of all states is asked for when the cross takes In use and what waits away, as Show all did; the walk pressed the state itself this time."
+    },
+    {
+      "page": "^FactScreen$",
+      "what": "^GET /strategy/companies/\\d+/profile/questions\\?|^POST /strategy/companies/\\d+/facts\\?.*instead_of|^PUT /strategy/companies/\\d+/facts/\\d+/public\\?",
+      "why": "Correcting a statement and opening it to public research send the same to the same address as before. The walk opened another statement, which carries its own number and words, and one the public may read already; the questions of the profile belong to the page before it."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^\"(الهنغارية|الهولندية|اليابانية|اليونانية)\" \\(button\\)$|^\"اللغة التركية\" is \"التركية\"",
+      "why": "The sheet of filters opens the languages as a list of their own with a field to search them by; it holds the same choices, and a chosen one is called by its own name."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^\"(التجميع حسب|Grouped by)( (الصفة|اللغة|العلامة|النشاط|الدولة|الجمهور))?\" (\\(button\\)$|is \")|^\"الجمهور (الأفراد|الشركات)\" is \"",
+      "why": "Grouping and public stand in the sheet of filters as questions with their answers in sight, each answer under its own name; before, the name of the question was read with each of them."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^\"بحث في العناوين والأسماء\" \\(text\\)$|^\"النوع\" is \"النوع: النوع\"|^\"الحالة\" is \"الحالة: المستخدم|^\"الحالة: المستخدم وما ينتظر\"$|^\"Show all\" \\(button\\)$|^\"Shown for Everything on record\" is \"Shown for\"",
+      "why": "Search, kind and state stand over the list as picks of their own names: the search opens the same field, and the cross on In use and what waits shows all."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^\"(جزر الولايات المتحدة النائية|جنوب السودان)\" is \"(الولايات المتحدة|السودان)\"",
+      "after": "الدولة",
+      "why": "All four are in the sheet of the countries, each a choice of its own; the walk pressed the neighbour of the longer name."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^\"الأصول الرقمية\" is \"الأصول الرقمية المواقع|^GET /strategy/companies/\\d+/(profile|assets/\\d+)\\?",
+      "why": "The pages of the group are in the sheet of all pages, each with the sentence that says what it is for; the walk went to the profile through their row before, and opened the asset with another number out of this list."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^\"[^\"]+ Confirmed [^\"]*\" is \"",
+      "why": "Confirmed holds for nearly every asset and is no longer said in each row; one that waits or is let go says so. That it is ours by the company's word is said once under the list."
     }
   ]
 }
