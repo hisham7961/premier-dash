@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37219,
+    "count": 37221,
     "web_count": 34225,
-    "handset_count": 22986,
+    "handset_count": 22992,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -15247,6 +15247,7 @@
         "legal.frame.notHereYet",
         "legal.frame.oneAtATime",
         "legal.frame.oneLanguage",
+        "legal.frame.openCompany",
         "legal.frame.outOfReach",
         "legal.frame.outOfReachBody",
         "legal.frame.ownBooks",
@@ -15275,6 +15276,7 @@
         "legal.frame.turnedOffForOne",
         "legal.frame.was",
         "legal.frame.whyWithheld",
+        "legal.frame.withNothing",
         "legal.frame.workedOutAt",
         "legal.fromFile.another",
         "legal.fromFile.asWritten",

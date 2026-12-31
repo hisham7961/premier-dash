@@ -1,0 +1,55 @@
+{
+  "phone:ControlTowerScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Does the law stand well with us today, where does it not, and what of it is mine to do?",
+      "leads": "The breach that is confirmed, with how long ago its day was, on coral, and gripping into it on black every duty of the companies as a dot by how it stands, with the share shown to be met",
+      "why": "The strip of seven counts became the dots of the black piece and their key, so the share, the breaches, what is late and what is near are read in one window. What the reader is asked to do about a breach stands on that breach and is not listed again; the next piece of their own work is on lime with its one act. Ten equal cells of what presses among the companies became lines with their number, late before near, the company said once. A company is a row with its duties as dots, those that owe nothing are one line. An amount without a sum shows each company's own in its place. On a tablet what leads and waits stands on one side and the companies, the work, the readiness and the places beside it."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:LeadsOn": "Words that lead on begin on the edge of what they stand under, with their arrow",
+      "phonepart:NeedsYou": "The first piece of the reader's work in full on lime with its act, two more under it, the rest a press away; a work already named on the breach is left out",
+      "phonepart:AcrossCompanies": "Each matter a line behind its number: whole on coral where it is late, a ring in amber where it is near",
+      "phonepart:ShareFold": "A share over its bar, hatched where it is an estimate; opened, each input has a bar of its own",
+      "phonepart:CompaniesOwing": "A company with the share it met, what is late in a word and a dot for each duty; its counts open under it and lead to their duties",
+      "phonepart:DutiesByStanding": "One dot a duty: coral in breach, amber at risk, teal met, a ring where nobody can tell, quiet for the rest",
+      "phonepart:AmountFold": "One amount of one kind; where no sum is made each company's own stands in the row instead of the words that there is none",
+      "phonepart:WorkInHand": "Four registers, each a line with its count that opens on what it counted; the empty ones are one sentence",
+      "phonepart:PlacesInScope": "A place with rules in force has no word for it, one without says so in amber; what the rules reach is drawn as bars in the fold",
+      "phonepart:NotMeasured": "One line that names every figure nobody has, and opens on the reason they share",
+      "phonepart:FoldedFigure": "A row that opens in its place, with a drawing over its whole width whether it is open or not",
+      "phonepart:FoldEnd": "The figure at the end of such a row, with the mark of an estimate under it",
+      "phonepart:FoldSays": "What an amount or a share rests on, as quiet sentences at the head of what opened",
+      "phonepart:PartName": "The name over a few rows inside a fold, quieter than the name of a row",
+      "phonepart:NamedFigure": "A row inside a fold: a name, what it comes to, why there is none, and the way to put it right",
+      "phonepart:CountedRows": "The first four of what was counted, the others after one press, and how many the answer does not list"
+    }
+  },
+  "phonepart:ConfirmedFindings": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The first of them leads with how long ago its day was, the others follow in two lines, and what the reader is asked to do about one is written on it under a flag"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:EachCompany": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The old table became rows: a company has its name, the one count read over all of them as dots or on one scale, and what presses in a word and a shape; its other counts and the way to its own list open under it. In a window the companies stand beside each other with all of it. Those with nothing are one line of names."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  }
+}
