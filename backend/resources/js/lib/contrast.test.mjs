@@ -73,6 +73,9 @@ test('the one act of a page and the act that cannot be undone carry their words,
     holds(['--on-bone'], ['--bone'], 7);
     assert.match(button, /\.btn--primary \{[^}]*background:\s*var\(--bone\);[^}]*color:\s*var\(--on-bone\)/);
     assert.match(button, /\.btn--danger \{[^}]*background:\s*var\(--danger-fill\);[^}]*color:\s*var\(--text-on-brand\)/);
+    // The pointer paints the fill that was measured, and nothing is laid over either of them.
+    assert.match(button, /\.btn--danger:hover[^{]*\{ background: var\(--danger-fill-hover\); \}/);
+    assert.doesNotMatch(button, /filter:\s*brightness/);
 });
 
 test('a control at rest and under the pointer carries its words, on the page as on a tile', () => {
@@ -84,8 +87,18 @@ test('a sign on a fill of a state is seen', () => {
     holds(['--ink-on-fill'], ['--info', '--positive', '--warning', '--danger'], 4.5);
 });
 
+test('the sign of a banner is seen on the ground the banner has', () => {
+    const banner = source('AlertBanner');
+    assert.match(banner, /\.banner \{[^}]*background: var\(--up\)/);
+    assert.match(banner, /\.banner__mark \{[^}]*color: var\(--text-2\)/);
+    for (const [tone, ink] of [['success', '--good'], ['warning', '--watch'], ['danger', '--critical']]) {
+        assert.match(banner, new RegExp(`\\.banner--${tone} \\.banner__mark \\{ color: var\\(${ink}\\)`), tone);
+    }
+    holds(['--text-2', '--good', '--watch', '--critical'], ['--up'], 3);
+});
+
 test("a control's boundary clears 3:1 against the grounds it sits on", () => {
-    holds(['--border-control'], ['--surface', '--bg'], 3);
+    holds(['--border-control'], [...GROUNDS, '--up', '--float'], 3); // Fields stand in sheets and menus as well.
 
     // The controls a reader types into or opens draw it, and agree: the rim of every hollow is that edge, and nothing thinner.
     assert.match(readFileSync(new URL('../components/ui/controls.css', import.meta.url), 'utf8'), /--well-rim: var\(--edge\);/);
