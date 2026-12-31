@@ -121,8 +121,10 @@ const _why = {'Reason given', 'Purpose'};
 const _becomes = {'Close it as', 'To be replaced with', 'Conclusion', 'It would show', 'Goes to'};
 const _usual = {'Version', 'Language', 'Currency', 'Place', 'Record', 'Their reference'};
 
+/// Whether a line of a request is called one of these, by the English word of the server.
+bool isLabelled(Json line, Set<String> labels) => labels.contains(mapOrNull(line['label'])?['en']);
+
 Decided decidedOf(List<Json> lines) {
-  bool isOf(Json line, Set<String> labels) => labels.contains(mapOrNull(line['label'])?['en']);
   final what = lines.firstOrNull;
   final rest = lines.skip(1).toList();
   Json? taken(bool Function(Json line) isIt) {
@@ -133,13 +135,13 @@ Decided decidedOf(List<Json> lines) {
   List<Json> all(Set<String> labels) {
     final these = [
       for (final line in rest)
-        if (isOf(line, labels)) line,
+        if (isLabelled(line, labels)) line,
     ];
     rest.removeWhere(these.contains);
     return these;
   }
 
-  final whose = taken((line) => isOf(line, _whose));
+  final whose = taken((line) => isLabelled(line, _whose));
   final amount = taken((line) => line['kind'] == 'money');
   final over = taken((line) => line['kind'] == 'days');
   final becomes = all(_becomes);

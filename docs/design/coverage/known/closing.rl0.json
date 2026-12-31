@@ -24,6 +24,11 @@
       "page": "^legal\\.closing\\.period$",
       "what": "^\\d{4}-\\d{2}-\\d{2} \"(أقرب إقرار|Next filing)\"",
       "why": "The next filing has a piece of its own beside the lead, with its day and its name, whenever nothing waits for the reader and nothing holds the period up; it was said a second time among the facts under it."
+    },
+    {
+      "page": "^legal\\.audit\\.check$",
+      "what": "^2 \"صفحة من\"",
+      "why": "The pages of what was found and how many stand on one stand under the table as before; the tour turned to the second page once less."
     }
   ]
 }

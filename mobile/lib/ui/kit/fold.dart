@@ -28,6 +28,7 @@ class FoldRow extends StatefulWidget {
     required this.within,
     this.isOpen = false,
     this.isBeneathKept = true,
+    this.isAboutKept = true,
   });
 
   final String name;
@@ -43,6 +44,9 @@ class FoldRow extends StatefulWidget {
 
   /// False where what opens says the same as the bar and the figure at length, and takes their place.
   final bool isBeneathKept;
+
+  /// False where what opens says at length what [about] says in short: a form that opens has its answers in its boxes.
+  final bool isAboutKept;
 
   /// What opens under it.
   final WidgetBuilder within;
@@ -70,7 +74,7 @@ class _FoldRowState extends State<FoldRow> {
             expanded: _isOpen,
             child: EntryRow(
               name: widget.name,
-              about: widget.about,
+              about: _isOpen && !widget.isAboutKept ? null : widget.about,
               state: widget.state,
               figure: isTold ? null : widget.figure,
               figureText: isTold ? null : widget.figureText,

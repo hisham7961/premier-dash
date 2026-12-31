@@ -17,6 +17,7 @@ import 'area_pieces.dart' show SmallWords;
 import 'form_asks.dart';
 import 'paper_pieces.dart';
 import 'risk_acts.dart';
+import 'risk_words.dart' show riskTitle;
 import 'scenario_forms.dart' show answerChoices, answerHeld, answerSent, ruleAsk;
 
 /// The rule, and what each of its conditions came to on the day it happened.
@@ -312,6 +313,7 @@ class _RuleSheetState extends State<RuleSheet> with Acts {
 
     return ActSheet(
       title: strings('legal.risk.rule.name'),
+      about: riskTitle(strings, widget.risk),
       body: strings('legal.risk.rule.intro'),
       action: strings('legal.risk.rule.check'),
       busy: busy,
