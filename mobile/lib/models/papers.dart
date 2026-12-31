@@ -40,6 +40,13 @@ String amidLine(String? words) => words == null || words.isEmpty
     ? words
     : '${words[0].toLowerCase()}${words.substring(1)}';
 
+/// Words of our own joined on one line: the first begins it, the others go on in it. A language or a system keeps the
+/// capital of its name.
+List<String> amidLines(Iterable<String> all) => [
+  for (final (at, one) in all.indexed)
+    at == 0 || RegExp(r'^(Arabic|English|Odoo|Premier)\b').hasMatch(one) ? one : amidLine(one),
+];
+
 /// The other way round: words written for the middle of a line that begin one here. A name in its own direction and
 /// Arabic stay as they are.
 String atStart(String words) => RegExp(r'^\p{Ll}', unicode: true).hasMatch(words)

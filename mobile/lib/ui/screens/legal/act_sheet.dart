@@ -1192,7 +1192,7 @@ class _FormSheetState extends State<FormSheet> with Acts {
             if (_setTo(ask) == null) ask.label,
         ]
         case final rest when rest.isNotEmpty)
-      formatsOf(context).list(rest),
+      formatsOf(context).list(amidLines(rest)),
   ].join('\n');
 
   String? _wrongAt(FormAsk ask) => _tried ? _error(ask) ?? _refusedAt[ask.name] : null;
