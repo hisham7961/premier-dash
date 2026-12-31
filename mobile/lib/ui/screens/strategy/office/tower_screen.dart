@@ -480,7 +480,7 @@ class _TowersState extends State<_Towers> with Acts {
                     ? strings('legal.compliance.showFewer')
                     : strings('legal.compliance.showAll', {'n': countOf(context, sorted.length)}),
                 () => setState(() => _all = !_all),
-                after: _all ? Signs.up : Signs.down,
+                isOpen: _all,
               ),
             if (sorted.isEmpty && _companies.any((one) => one['state'] != 'failed'))
               ProseText(say(context, 'tower.nothing')),

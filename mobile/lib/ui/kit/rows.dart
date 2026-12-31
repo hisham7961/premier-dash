@@ -39,6 +39,16 @@ class NameText extends StatelessWidget {
   final bool? softWrap;
   final TextAlign? textAlign;
 
+  /// What is set apart within the words, such as a name after its label. It keeps its own way and does not turn the rest.
+  static final _apart = RegExp('[\u2066-\u2068][^\u2069]*\u2069');
+  static final _letter = RegExp(r'\p{L}', unicode: true);
+
+  bool get _runsLeft {
+    final own = name.replaceAll(_apart, '');
+
+    return Bidi.detectRtlDirectionality(_letter.hasMatch(own) ? own : name);
+  }
+
   @override
   Widget build(BuildContext context) => Text(
     name,
@@ -48,7 +58,7 @@ class NameText extends StatelessWidget {
     softWrap: softWrap,
     // What stands behind a name of two lines stands at its words, and not at the end of the line.
     textWidthBasis: TextWidthBasis.longestLine,
-    textDirection: Bidi.detectRtlDirectionality(name) ? TextDirection.rtl : TextDirection.ltr,
+    textDirection: _runsLeft ? TextDirection.rtl : TextDirection.ltr,
     textAlign: switch (textAlign ?? TextAlign.start) {
       TextAlign.start => _isRight(context) ? TextAlign.right : TextAlign.left,
       TextAlign.end => _isRight(context) ? TextAlign.left : TextAlign.right,
@@ -143,8 +153,14 @@ class _RowPanelState extends State<RowPanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The one hairline of the panel, under its head, where there is a head for it to stand under.
-          if (widget.title != null) Divider(height: 1, color: context.shades.edge),
+          // The one hairline of the panel, under its head, where there is a head for it to stand under. It ends where
+          // the head does: under a head of one line it would run into the corner that is cut for the button.
+          if (widget.title != null)
+            Divider(
+              height: 1,
+              endIndent: widget.onOpen == null ? 0 : Tile.besideTheButton,
+              color: context.shades.edge,
+            ),
           ...widget.children,
           // What is not shown stands clear of the last row by the room of a row, and not behind a rule.
           if (widget.foot case final foot?) ...[const SizedBox(height: Space.two), foot],
