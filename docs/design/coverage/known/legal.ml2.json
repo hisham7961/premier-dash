@@ -1340,6 +1340,41 @@
       "page": "^IndustriesScreen$",
       "what": "^POST /analytics/query, by a press$",
       "why": "The start of the app, which lies behind this page, read its figures again when the days were applied. This page asks nothing there, and the start asks for itself when it is come back to."
+    },
+    {
+      "page": "^SimulatorScreen$",
+      "what": "^\"(عبر الحدود|التوسّع)\" to /",
+      "why": "The two pages beside the simulator stand in the sheet of all pages, under Cross-border and expansion, by the same names."
+    },
+    {
+      "page": "^legal/GovernanceScreen$",
+      "what": "^\"(الكيانات|إضافة شركة)\" to /",
+      "why": "The two pages beside the governance stand in the sheet of all pages, under Companies and governance, by the same names."
+    },
+    {
+      "page": "^legal/GovernanceScreen$",
+      "what": "^ما زال مطلوباً: العنوان بالإنجليزية، من قرره، كيف اتُّخذ، تاريخ القرار، ما تشمله ومن يتلقى الصلاحية",
+      "why": "The form of a delegation says the same sentence when it is saved empty, opened by hand; the walk of this release saved the form of an issue of shares empty, which wants other fields."
+    },
+    {
+      "page": "^legal/GovernanceScreen$",
+      "what": "governance-acts.*sends .*share_issue",
+      "why": "The walk wrote down an issue of shares here and a delegation in the release before; each kind sends its own fields to the same address."
+    },
+    {
+      "page": "^legal/GovernanceScreen$",
+      "what": "^\"(الكيان القانوني خط الأرز الأمريكتين|الموقعون Written by the tour)",
+      "why": "The name of the field stands over the box as its label, and what is chosen in it is read after it."
+    },
+    {
+      "page": "^legal/GovernanceScreen$",
+      "what": "^\"مسح\"",
+      "why": "The currency of a highest amount is taken back in its own list, opened by the field; it was seen once less since the walk filled another kind of decision."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "^\"بحسب النشاط ما يترتب على كل شركة",
+      "why": "The sentence stands at the foot of the list by activity, under its last row."
     }
   ],
   "renamed": [

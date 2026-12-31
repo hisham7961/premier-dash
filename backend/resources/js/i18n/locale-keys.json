@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37654,
+    "count": 37659,
     "web_count": 34285,
-    "handset_count": 24002,
+    "handset_count": 24007,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -26392,6 +26392,11 @@
         "strategy.guard.guardian.becauseHint",
         "strategy.guard.guardian.by",
         "strategy.guard.guardian.came",
+        "strategy.guard.guardian.cameAs.missed",
+        "strategy.guard.guardian.cameAs.partly",
+        "strategy.guard.guardian.cameAs.reached",
+        "strategy.guard.guardian.cameAs.unknown",
+        "strategy.guard.guardian.cameAs.worse",
         "strategy.guard.guardian.cameNone",
         "strategy.guard.guardian.cameOf",
         "strategy.guard.guardian.change",
