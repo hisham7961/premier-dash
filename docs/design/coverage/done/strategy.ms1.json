@@ -65,6 +65,19 @@
       "on": "2026-12-31"
     }
   },
+  "phone:ReadPageScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What does this page say, and since when?",
+      "leads": "The price it asks and whether the thing is there, or its title, over its course from the first reading to our last visit with a knot for every version. Of a page that is gone, that stands there in large words",
+      "why": "The page opened with its technical state and hid its price in a list. Now the answer is large and the time it holds for is drawn under it. Each thing the page speaks of has a piece of its own with its facts; how most were found is said once, and only a fact that was found otherwise says so. What is doubted grips into the lead on amber"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:RivalAnswerScreen": {
     "rethought": {
       "by": "ms1",
@@ -142,6 +155,19 @@
         "words": "The number a competitor has in the drawing, before their row",
         "looked": "ms1 drew the list of competitors and looked at the first four rows"
       }
+    }
+  },
+  "phone:strategy/fetch/SiteScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Does this site still answer us, and what does it want of us?",
+      "leads": "How many of its last visits succeeded, over a stone for every visit on its day: full where the page was read, coral where it was not, an empty outline where nothing was asked. Of a site nobody reads any more its state stands there in large words",
+      "why": "Three grey panels of labels and values became one look at how the site answers, whose days can be touched. What it wants grips into it: on lime with Read it again where it was paused or excluded, on amber where its publisher is unknown, because that is settled on the web. The pages are doors, five at once; its rules lie behind a press, its own before those that are as everywhere"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
     }
   },
   "phone:strategy/group/CompareScreen": {
@@ -282,6 +308,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:FirstAsked": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The first thing that was found and waits for a word, on lime under the thumb with its two answers, for a reader who may give one"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:FromOurs": {
     "rethought": {
       "by": "ms1",
@@ -320,6 +357,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "We in the middle and each competitor as near as both have in common, chosen with a finger"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PageCourse": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The time a page was read for, from the first reading to our last visit: a knot for each version, solid while it could be read and hatched where the last visits found nothing"
     },
     "seen": {
       "by": "ms1",
@@ -370,6 +418,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:RestOfRecord": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "What is needed of a record once a year in three folds with how much lies in each: its facts, what it rests on, and what became of it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:RivalPrice": {
     "rethought": {
       "by": "ms1",
@@ -386,6 +445,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "New: what was the last of five lines in a row is now the matter that waits, the first by its name with the visit asked for there, up to three more under it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:VisitsByDay": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Each visit is a stone on its day from the left to the right in both languages, full, coral or an empty outline; the day under the finger says in words what came of it"
     },
     "seen": {
       "by": "ms1",
