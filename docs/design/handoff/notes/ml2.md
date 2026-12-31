@@ -75,3 +75,11 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - Two buttons of the governance say "Write down a decision": beside the decisions for any kind, in "who may sign" for its own kinds. The tests press the first by `writeOne`.
 - Not seen: an entry that ended, a requirement whose look is due, the first day, a company that is planned.
 - Proof 52957451546 (31 December): the entry, the requirement, the record, the governance and the run; not read yet, nor the eight before it.
+
+**ComplianceAreaScreen stands since 31 December (evening)**
+- `area_pieces.dart`: `gripped`, `PartLead` (black piece of a part), `LeadCount` ("1 of 2"), `SmallWords`, `CalmLine` (what asks nothing, one line of names). Screening has its own file, `compliance_screening.dart`. `WayMarks` knows `failed` (coral) and `high:`.
+- A fault, a likeness, a step or a passed case grips into the black piece; the same matter is not repeated in the list under it (`waits:`, `leads:`).
+- Seen: controls, screening, workflows, costs, cases, invoices, KYC, reports in Arabic light at 390; controls, screening, cases, privacy in English dark; controls and invoices at 820 dark and at 360; a reader on the controls; the filter of the contracts.
+- Not thought anew: the same page over every company (`RegistersOfEvery`), the budget (`compliance_budget.dart`), the search in the law (`_Knowledge`), the market rows (`_Markets`), the list of cost entries, the package of evidence. `SCALE=1.5` was asked for and not checked for its effect. The first day was not seen.
+- Port 8536 belongs to another tree: for the web beside it take a free one (8671 served).
+- The proofs listed above (from 52957451546 back) are still not read.

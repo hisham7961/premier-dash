@@ -39,6 +39,41 @@
       "words": "The best page of the piece: the passages themselves lead, what went out struck in coral and what came in marked, readable at one and a half times the text on 360. What it means waits on lime, once accepted what to do about it takes that place, and a reader sees no lime at all."
     }
   },
+  "phone:ComplianceAreaScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "question": "Does this duty reach us, and what in it wants somebody today?",
+      "leads": "The area's own matter in one black piece: the check that failed over a lane of its tests, the likenesses, the step that is on, the cases on their days, the invoices as a hundred dots; elsewhere whether it applies, over its days",
+      "why": "Cards of chips and label rows became one answer with its drawing and, gripping into it, the one matter that waits with its act; whoever may not decide sees it without lime. What stands as it should is one line of names, and what is true of every row is said once over them."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:filters.apply@compliance_register": "The state of an entry and the closed lists of its register, each open to all until it is chosen; opened from the filters of the contracts",
+      "phonepart:ScreeningPanel": {
+        "words": "Each likeness is a bar on the black piece, the first to decide lies on lime with its button, a confirmed party on coral, comparisons that found nothing are one line",
+        "looked": "I opened /legal/controls/sanctions_screening?entity=1 in the app and looked at it from head to foot"
+      },
+      "phonepart:ControlsPanel": "A lane for each check with its tests from the oldest to the latest, and the fault that presses most with its remedy directly under it",
+      "phonepart:LawChanged": "Stands under the days only where a text its rules quote has changed, each row opening on what differs",
+      "phonepart:RegisterCard": "Lists what wants somebody, says once what all entries share, and folds those in order into one line of names",
+      "phonepart:CostPanel": {
+        "words": "Spent leads in black, what is owed grips into it on amber, the forecast says beside its name why there is none, the methods lie folded",
+        "looked": "I opened /legal/controls/legal_cost_forecast?entity=1 in the app and read its three figures"
+      },
+      "phonepart:WorkflowsPanel": {
+        "words": "The time through whose day comes first shows its way, and its step whose turn it is waits on lime with the way to its steps",
+        "looked": "I opened /legal/controls/compliance_workflows?entity=1 in the app with run 1 under way"
+      },
+      "phonepart:DecidedLikenesses": {
+        "words": "Whom somebody confirmed to be on a list lies on coral with the reason and the risk; those set aside are one line",
+        "looked": "I looked at it under the comparisons of company 1, where one party is confirmed"
+      }
+    }
+  },
   "phone:ComplianceEntryScreen": {
     "rethought": {
       "by": "ml2",
@@ -994,6 +1029,17 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    }
+  },
+  "phonepart:RunRow": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "One time through in a row: what it is for, the step that is on with its day, and a stretch for each step under the name"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
     }
   },
   "phonepart:TryPolicy": {

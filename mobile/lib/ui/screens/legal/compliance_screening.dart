@@ -175,12 +175,12 @@ class ScreeningPanel extends StatelessWidget {
           ),
         RowPanel(
           title: strings('legal.compliance.screening.history'),
-          about: together(strings, [
+          about: [
             if (searched > 0) strings.plural('legal.compliance.screening.searched', searched),
             if (unsearched > 0)
               strings.plural('legal.compliance.screening.notSearched', unsearched),
             if (sameList != null) '$sameList',
-          ]),
+          ].join('\n'),
           foot: runs.isEmpty && first == null ? null : compares,
           children: [
             if (runs.isEmpty)
