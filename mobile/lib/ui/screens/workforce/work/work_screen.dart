@@ -145,7 +145,7 @@ class _WorkScreenState extends State<WorkScreen> {
       parts,
       chosen: part,
       onChoose: (chosen) => setState(() => _part = chosen),
-      foot: yours.isEmpty ? t('yours.none') : null,
+      foot: first == null && mine == null ? t('yours.none') : null,
       asOf: meta['as_of'],
       grip: grip,
     );
@@ -164,7 +164,8 @@ class _WorkScreenState extends State<WorkScreen> {
               child: Blank(title: t('board.nothing'), body: t('board.nothingSays')),
             )
           else ...[
-            if (yours.isEmpty)
+            // What the reader has in hand themselves is no question to them: it stands with its rows further down.
+            if (first == null)
               lead(null)
             else
               LedPair(
