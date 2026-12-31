@@ -21,6 +21,7 @@ export 'matter.dart';
 export 'pattern.dart';
 export 'river.dart';
 export 'roads.dart';
+export 'streams.dart';
 export 'shares.dart';
 export 'strata.dart';
 export 'balance.dart';

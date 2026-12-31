@@ -228,7 +228,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:FileSheet.build` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:FileSheet.ActSheet` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 
-## Legal and compliance (205 lines, 207 surfaces within them)
+## Legal and compliance (205 lines, 209 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -501,8 +501,8 @@ Counts of everything are in `web.md`.
 | ····· | `phone:WhatAppliesScreen` | screen | screens/legal/what_applies_screen.dart | empty |
 | | `phonesheet:filters.title@what_applies_screen` | sheet | in it | |
 | | `phonepart:UncoveredSubjects` | part | in it | |
-| ····· | `phone:legal/WorkspaceScreen` | screen | screens/legal/workspace_screen.dart | empty, sending, refused, waiting |
-| | `phoneform:workspace_screen@workspace_screen` | form | in it | |
+| r···· | `phone:legal/WorkspaceScreen` | screen | screens/legal/workspace_screen.dart | empty, sending, refused, waiting |
+| | `phonepart:Streams`*, `phonepart:QuestionBox`*, `phonepart:StreamedQuestions`* | part | in it | |
 | r···j | `phone:WriteRuleScreen` | screen | screens/legal/write_rule_screen.dart | empty, sending, refused |
 | | `phonesheet:legal.law.addCondition`*, `phonesheet:legal.law.addLook`, `phonesheet:legal.law.caseOf` | sheet | in it | |
 | | `phonepart:ConditionEditor`*, `phonepart:RuleSoFar`* | part | in it | |
@@ -576,8 +576,8 @@ Counts of everything are in `web.md`.
 | | `phonepart:ChanceRow`, `phonepart:ChanceRows`*, `phonepart:ChancesOnTheWay`*, `phonepart:NextOnTheWay`* | part | in it | |
 | r···j | `phone:strategy/cso/OfficerScreen` | screen | screens/strategy/cso/officer_screen.dart | empty, waiting |
 | | `phonepart:AsksForAYes`*, `phonepart:OfficerDay`, `phonepart:OfficerDays`, `phonepart:DaysOfWork`*, `phonepart:MandateFacts`, `phonepart:MandateWaiting`, `phonepart:OfficerMandate`, `phonepart:OneMandate`*, `phonepart:OfficerLists`, `phonepart:Dotted` | part | in it | |
-| r···j | `phone:strategy/cso/WorkspaceScreen` | screen | screens/strategy/cso/workspace_screen.dart | empty |
-| | `phoneform:workspace_screen@workspace_screen~2` | form | in it | |
+| ····j | `phone:strategy/cso/WorkspaceScreen` | screen | screens/strategy/cso/workspace_screen.dart | empty |
+| | `phoneform:workspace_screen` | form | in it | |
 | r···· | `phone:strategy/fetch/SiteScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
 | r···· | `phone:ReadPageScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
 | ····· | `phone:strategy/fetch/SourcesScreen` | screen | screens/strategy/fetch/sources_screens.dart | empty |
@@ -712,7 +712,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:sources_screens._ask` | gone | screens/strategy/fetch/sources_screens.dart |  |
 | ····· | `phonesheet:ViewBar.ChoiceCell` | gone | screens/strategy/view_bar.dart |  |
 
-## AI workforce and virtual office (92 lines, 107 surfaces within them)
+## AI workforce and virtual office (92 lines, 112 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -764,7 +764,7 @@ Counts of everything are in `web.md`.
 | | `phonesheet:seats.title` | sheet | in it | |
 | r···j | `phone:workforce/office/VersionsScreen` | screen | screens/workforce/office/versions_screen.dart | empty |
 | r···· | `phone:CountScreen` | screen | screens/workforce/ops/count_screen.dart | empty |
-| | `phonepart:CountedRow`, `phonepart:WaitsSince`*, `phonepart:UsualLine`* | part | in it | |
+| | `phonepart:CountedRow`, `phonepart:WaitsSince`* | part | in it | |
 | r···· | `phone:DayScreen` | screen | screens/workforce/ops/day_screen.dart | empty |
 | | `phonesheet:which` | picker | in it | |
 | | `phonepart:DueWay`* | part | in it | |
@@ -779,8 +779,8 @@ Counts of everything are in `web.md`.
 | ····· | `phone:EmployeeScreen` | screen | screens/workforce/people/employee_screen.dart | empty, sending |
 | | `phonesheet:act`, `phonesheet:title@employee_screen` | sheet | in it | |
 | | `phonepart:HoldsOf`, `phonepart:TestedPart`*, `phonepart:OfficerPart`*, `phonepart:PerformancePart`*, `phonepart:LearnedPart`*, `phonepart:ResultsOfSomebody` | part | in it | |
-| ····· | `phone:EmployeesScreen` | screen | screens/workforce/people/employees_screen.dart |  |
-| | `phonepart:EmployeeRow` | part | in it | |
+| r···· | `phone:EmployeesScreen` | screen | screens/workforce/people/employees_screen.dart | empty |
+| | `phonepart:EmployeeRow`, `phonepart:TeamNow`*, `phonepart:FellShort`* | part | in it | |
 | ····· | `phone:MoveSheet` | sheet | screens/workforce/people/move_sheet.dart, not reached: its screen was not opened | empty, sending, refused |
 | | `phonesheet:ChoiceMenu.build` | sheet | in it | |
 | | `phonepart:ChangesList`*, `phonepart:ChooserRow` | part | in it | |
@@ -842,9 +842,10 @@ Counts of everything are in `web.md`.
 | | `phonepart:WorkIsHeld`*, `phonepart:AnswerHere`, `phonepart:RunSteps`*, `phonepart:RunsBefore`*, `phonepart:AroundIt`, `phonepart:SaidOfIt`, `phonepart:AimOfIt`*, `phonepart:StepBeads`* | part | in it | |
 | r···· | `phone:ResultScreen` | screen | screens/workforce/work/result_screen.dart | empty |
 | | `phonepart:ResultOpens`*, `phonepart:ResultCounts`*, `phonepart:ResultUntold`*, `phonepart:ResultSpeaks`*, `phonepart:ResultFolds`*, `phonepart:ResultPart`* | part | in it | |
-| ····· | `phone:ResultsScreen` | screen | screens/workforce/work/results_screen.dart | empty |
-| ····· | `phone:WorkScreen` | screen | screens/workforce/work/work_screen.dart | empty |
-| | `phonepart:WorkLine` | part | in it | |
+| r···· | `phone:ResultsScreen` | screen | screens/workforce/work/results_screen.dart | empty |
+| | `phonepart:ResultDays`*, `phonepart:DayHead`* | part | in it | |
+| r···· | `phone:WorkScreen` | screen | screens/workforce/work/work_screen.dart | empty |
+| | `phonepart:WorkColumns`*, `phonepart:WaitsForYou`*, `phonepart:WorkLines`* | part | in it | |
 | r···· | `phone:WorkforcePage` | screen | screens/workforce/workforce_page.dart | refused |
 | | `phonesheet:OfficeBar.setState`, `phonesheet:workforce.shell.saved` | sheet | in it | |
 | | `phonepart:ClosedOffice`*, `phonepart:HeldNote`*, `phonepart:OfficeBar`, `phonepart:WorkforceNav` | part | in it | |
