@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 207 | 920 | 512 |
+| Ruled paper (`paper`) | 208 | 921 | 513 |
 | A flow in bands (`flow`) | 44 | 1413 | 851 |
 | A heading that states the finding (`finding`) | 81 | 137 | 95 |
-| Any of the three | 332 | 1694 of 3649 | 952 |
+| Any of the three | 333 | 1695 of 3649 | 953 |
 
 ## Where mending reaches furthest
 
@@ -36,13 +36,14 @@ A place in a shared part goes from every surface at once.
 - paper, `components/workforce/plan/MissingPart.vue:74`: .gaps li has a line of its own (27 lines)
 - paper, `components/strategy/rivals/MatchRows.vue:68`: .match:not(.is-waiting) + .match:not(.is-waiting) has a line of its own (26 lines)
 - paper, `components/workforce/arrange/RoomSetsPart.vue:62`: li + li has a line of its own (24 lines)
+- paper, `components/workforce/memory/KeptElsewhere.vue:25`: .else.is-beside li + li has a line of its own (24 lines)
 - paper, `components/workforce/memory/TermsDrawn.vue:40`: .terms + .terms has a line of its own (24 lines)
 - paper, `components/workforce/plan/PlanCourse.vue:31`: .course__wave + .course__wave::before has a line of its own (24 lines)
 - paper, `screens/legal/audit_pieces.dart:323`: a line over each row (24 lines)
 - paper, `components/strategy/look/SeenLanes.vue:68`: .lanes__track .is-late lies on ruled paper (23 lines)
 - paper, `components/workforce/gov/HoldRow.vue:63`: .hold--short + .hold--short has a line of its own (23 lines)
-- paper, `components/workforce/memory/KeptPart.vue:123`: .group + .group has a line of its own (23 lines)
-- paper, `components/workforce/memory/ReadsOfDay.vue:47`: .day + .day has a line of its own (23 lines)
+- paper, `components/workforce/memory/KeptPart.vue:126`: .group + .group has a line of its own (23 lines)
+- paper, `components/workforce/memory/ReadsOfDay.vue:57`: .day + .day has a line of its own (23 lines)
 - paper, `components/workforce/ops/RunningWay.vue:66`: .way li.is-broken::before lies on ruled paper (23 lines)
 - paper, `components/workforce/ops/RunningWay.vue:83`: .way li.is-broken::before lies on ruled paper (23 lines)
 - paper, `components/workforce/plan/ProjectsOnTheirWay.vue:100`: .ways__stop::before has a line of its own (23 lines)
@@ -52,7 +53,6 @@ A place in a shared part goes from every surface at once.
 - paper, `components/strategy/know/VersionLine.vue:27`: .versions .is-now::before lies on ruled paper (22 lines)
 - paper, `components/workforce/arrange/ModesPart.vue:64`: li + li has a line of its own (22 lines)
 - paper, `components/workforce/cost/WaitingForMoney.vue:70`: .waits__rows li has a line of its own (22 lines)
-- paper, `components/workforce/gov/TrailDays.vue:45`: .day + .day has a line of its own (22 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -966,13 +966,13 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (616 of 1459 lines)
+## Between the centers (617 of 1459 lines)
 
 Built of the new parts, and not finished:
 
 - `tabs:LaidOptions.by`: flow ×1; first components/ui/FirstShape.vue:43
 - `tabs:ImportRecord.state`: flow ×1; first components/ui/FirstShape.vue:43
-- `tabs:KeptPart.stand`: paper ×1, flow ×1; first components/workforce/memory/KeptPart.vue:123
+- `tabs:KeptPart.stand`: paper ×2, flow ×1; first components/workforce/memory/KeptPart.vue:126
 - `tabs:ComingPart.days`: flow ×1; first components/ui/FirstShape.vue:43
 - `tabs:ForecastsPage.which`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `tabs:FindsPage.filters.strength`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:109
@@ -1069,8 +1069,8 @@ Built of the new parts, and not finished:
 - `panel:QuestionPanel`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:VersionRecord`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:ChangeList`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:109
-- `filter:KeptPart`: paper ×1, flow ×1; first components/workforce/memory/KeptPart.vue:123
-- `filter:ReadsPart`: paper ×1, flow ×1; first components/workforce/memory/ReadsOfDay.vue:47
+- `filter:KeptPart`: paper ×2, flow ×1; first components/workforce/memory/KeptPart.vue:126
+- `filter:ReadsPart`: paper ×1, flow ×1; first components/workforce/memory/ReadsOfDay.vue:57
 - `filter:HeardPart`: flow ×1; first components/ui/FirstShape.vue:43
 - `form:WhatItMaySee`: flow ×1; first components/Threads.vue:51
 - `filter:WorkList`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1200,6 +1200,7 @@ Built of the new parts, and not finished:
 - `part:workforce/cost/SavingsPart`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/cost/WaitingForMoney`: paper ×1; first components/workforce/cost/WaitingForMoney.vue:70
 - `part:workforce/gov/PutToRest`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `part:workforce/memory/KeptElsewhere`: paper ×1; first components/workforce/memory/KeptElsewhere.vue:25
 - `part:workforce/memory/TermsPart`: paper ×1, flow ×1; first components/workforce/memory/TermsDrawn.vue:40
 - `part:workforce/ops/ComingLine`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/ops/ComingPart`: flow ×1; first components/ui/FirstShape.vue:43
