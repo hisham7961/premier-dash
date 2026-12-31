@@ -110,4 +110,4 @@ Fifty-four parts, dialogs and drawings were looked at by somebody who had not bu
 - `NeedsYou` beside a lead with nothing waiting stands in the corner the lead gives away. Where nothing stands beside it, that nothing waits is a line with a tick and no piece (`ApprovalsPage`, `CompanyTower`, `ControlTowerPage` of the law).
 - `workforce.approvals` listed five of 62 that wait for the reader; the others were to be looked for among all 200. They stand in a fold under the head now.
 - `StepGraph` takes `{ from, to, weight, isAside }`: the ways of a process are as thick as they were often gone, broken and amber where nobody planned them, and one that led back runs under the steps. The world holds no process: the page was fed `tests/Fixtures/enterprise/blocks/paths.json`.
-- Proof 52946569958: `enterprise.improvement` and its form were gone through by hand, every act sent with the answer held back; reasons in `known/enterprise.dp0.json`.
+- Proof 52946569958: `enterprise.improvement` and its form were gone through by hand, every act but the recommendation sent with the answer held back; reasons in `known/enterprise.dp0.json`.
