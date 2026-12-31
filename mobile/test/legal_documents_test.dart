@@ -151,9 +151,11 @@ void main() {
           : papers([paperRow()], summary: {'total': 9}),
     );
 
+    await page.tap('Search');
     await tester.enterText(find.byType(TextField).first, 'renewal notice');
     await tester.pump(const Duration(milliseconds: 100));
     expect(_narrowedBy(page), isEmpty, reason: 'one request for a word and not one for a letter');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
     await page.settle();
 
     expect(_narrowedBy(page), {'q': 'renewal notice'});
@@ -168,7 +170,7 @@ void main() {
     (tester) async {
       final empty = await _register(tester, papers([]), permissions: const ['legal.view']);
       expect(empty.says('No documents yet'), isTrue);
-      expect(find.byType(TextField), findsNothing, reason: 'there is nothing to search');
+      expect(empty.says('Search'), isFalse, reason: 'there is nothing to search');
 
       final nothing = await _register(
         tester,
@@ -176,7 +178,9 @@ void main() {
             ? papers([], summary: {'total': 4})
             : papers([paperRow()], summary: {'total': 4}),
       );
+      await nothing.tap('Search');
       await tester.enterText(find.byType(TextField).first, 'zz');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
       await nothing.settle();
       expect(nothing.says('No document matches'), isTrue);
       expect(nothing.says('No documents yet'), isFalse);
