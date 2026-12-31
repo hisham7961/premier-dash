@@ -236,7 +236,9 @@ List<String> gapsOfProject(Strings strings, Json figures) => [
   if (figures['cases_in_order'] == false) strings('strategy.parts.project.notInOrder'),
 ];
 
-/// What would change the outcome most: each thing alone, a step at a time, and where nothing is left.
+/// What would change the outcome most: each thing alone, as the stretch the result moves over, all of them on one scale,
+/// so that the longest is the one to look after. Coral lies under the plan, teal over it. How far it may go until nothing
+/// is left stands at the end of the row, what each step comes to under it.
 class ProjectLevers extends StatelessWidget {
   const ProjectLevers(this.figures, {super.key});
 
@@ -245,28 +247,58 @@ class ProjectLevers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final levers = rowsOf(figures['sensitivity']);
+    final base = figureIn(figures, 'base', 'net_cash')['value'];
+    final planned = amountSaid(strings, base, figures['currency']);
+    final all = [
+      for (final lever in levers) ..._amounts(lever),
+      if (base != null) ?double.tryParse('$base'),
+    ];
+    final scale = all.isEmpty ? null : (all.reduce(math.min), all.reduce(math.max));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ProseText(
+        quietly(context, [
           strings('strategy.parts.project.sensitivityNote'),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        for (final lever in rowsOf(figures['sensitivity'])) _lever(context, strings, lever),
+          if (planned != null) '${strings('strategy.parts.project.cases.base')}: $planned',
+        ]),
+        for (final lever in levers)
+          _lever(context, strings, lever, scale, double.tryParse('$base')),
       ],
     );
   }
 
-  Widget _lever(BuildContext context, Strings strings, Json lever) {
-    final nought = Metric.from(lever['net_cash_is_nought_at']);
+  /// What is left at the end after each of its steps, as far as it is known.
+  static List<double> _amounts(Json lever) => [
+    for (final step in rowsOf(lever['steps']))
+      if (mapOf(step['net_cash'])['value'] case final value?) ?double.tryParse('$value'),
+  ];
 
-    return EntryRow(
+  Widget _lever(
+    BuildContext context,
+    Strings strings,
+    Json lever,
+    (double, double)? scale,
+    double? planned,
+  ) {
+    final nought = Metric.from(lever['net_cash_is_nought_at']);
+    final amounts = _amounts(lever);
+
+    return FoldRow(
       name: strings('strategy.parts.project.levers.${lever['lever']}'),
       figureText: nought.isAvailable ? changeText(nought.raw) : null,
       under: nought.isAvailable ? strings('strategy.parts.project.noughtAt') : null,
       about: nought.isAvailable ? null : strings('strategy.parts.project.noNought'),
-      beneath: Column(
+      beneath: amounts.isEmpty || scale == null
+          ? null
+          : ExcludeSemantics(
+              child: CustomPaint(
+                size: const Size(double.infinity, Space.five),
+                painter: _Swing(amounts, scale, planned, context),
+              ),
+            ),
+      within: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final step in rowsOf(lever['steps']))
@@ -284,6 +316,57 @@ class ProjectLevers extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// How far the result moves with one thing: from its lowest to its highest on the scale all of them share, with a stroke
+/// where the plan stands. It grows the way the page is read.
+class _Swing extends Painted {
+  _Swing(this.amounts, this.scale, this.planned, super.context)
+    : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final List<double> amounts;
+  final (double, double) scale;
+  final double? planned;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [...amounts, scale, planned, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (least, most) = scale;
+    double x(double value) {
+      final at = 2 + (most == least ? 0.5 : (value - least) / (most - least)) * (size.width - 4);
+
+      return isRight ? size.width - at : at;
+    }
+
+    const round = Radius.circular(Corner.mark);
+    RRect part(double from, double to, double inset) => RRect.fromLTRBR(
+      math.min(x(from), x(to)),
+      inset,
+      math.max(x(from), x(to)),
+      size.height - inset,
+      round,
+    );
+    final (low, high) = (amounts.reduce(math.min), amounts.reduce(math.max));
+    canvas.drawRRect(
+      RRect.fromLTRBR(0, size.height / 2 - 1, size.width, size.height / 2 + 1, round),
+      Paint()..color = hues.track,
+    );
+    final middle = (planned ?? low).clamp(low, high).toDouble();
+    if (middle > low) notYet(canvas, part(low, middle, 3), color: hues.coral.hue);
+    if (high > middle) notYet(canvas, part(middle, high, 3), color: hues.teal.hue);
+    if (planned case final at?) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(x(at), size.height / 2), width: 3, height: size.height),
+          round,
+        ),
+        Paint()..color = shades.text,
+      );
+    }
   }
 }
 
