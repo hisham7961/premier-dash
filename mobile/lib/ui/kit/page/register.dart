@@ -206,20 +206,56 @@ class FindPick extends StatelessWidget {
         context,
         title: says,
         fits: true,
-        builder: (sheet) => Padding(
-          padding: const EdgeInsets.only(bottom: Space.three),
-          child: FindField(
-            says: says,
-            autofocus: true,
-            onSubmitted: (written) {
-              Navigator.of(sheet).pop();
-              onFind(written.trim());
-            },
-          ),
-        ),
+        builder: (_) => _FindSheet(says: says, onFind: onFind),
       ),
     );
   }
+}
+
+/// The field of a search in its sheet, sent by the keyboard or by the press under it.
+class _FindSheet extends StatefulWidget {
+  const _FindSheet({required this.says, required this.onFind});
+
+  final String says;
+  final ValueChanged<String> onFind;
+
+  @override
+  State<_FindSheet> createState() => _FindSheetState();
+}
+
+class _FindSheetState extends State<_FindSheet> {
+  final _written = TextEditingController();
+
+  @override
+  void dispose() {
+    _written.dispose();
+    super.dispose();
+  }
+
+  void _find() {
+    final words = _written.text.trim();
+    Navigator.of(context).pop();
+    widget.onFind(words);
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Space.three),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: Space.three,
+      children: [
+        FindField(
+          says: widget.says,
+          controller: _written,
+          autofocus: true,
+          onSubmitted: (_) => _find(),
+        ),
+        FilledButton(onPressed: _find, child: Text(Strings.of(context)('app.search'))),
+      ],
+    ),
+  );
 }
 
 /// The last row of a register: the next page on its way, drawn as the rows it will be; what went wrong, with the

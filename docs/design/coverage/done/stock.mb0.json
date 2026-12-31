@@ -28,11 +28,6 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
-    },
-    "judged": {
-      "by": "judge-mb0",
-      "on": "2026-12-31",
-      "words": "Each warehouse is a shelf with a mark for every item; a row shows how one item is split between them in the same two hues, hatched where it is reserved, and what is over is one press away."
     }
   },
   "phone:screens/ProductsScreen": {
