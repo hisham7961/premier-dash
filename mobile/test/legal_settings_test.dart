@@ -532,6 +532,7 @@ void main() {
         ),
       },
     );
+    await page.tap('Turn a part on or off');
     await page.tap('Example register');
     expect(page.says('What stays owed'), isFalse, reason: 'nobody said yet that it is turned off');
 
