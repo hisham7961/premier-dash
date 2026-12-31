@@ -1190,7 +1190,9 @@ jobs:
   #   gh workflow run ci.yml --ref BRANCH -f only=proof -f pages='sales customers phone/sales'
   proof-world:
     name: Proof — the invented world, and which pages where
-    runs-on: ubuntu-latest
+    # Machines of the other kind are given out from a store of their own. This job takes less than a minute once the world is made, and
+    # where the usual ones are short, every page behind it waited for one twice.
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
     if: github.event_name == 'workflow_dispatch' && inputs.only == 'proof'
     outputs:
