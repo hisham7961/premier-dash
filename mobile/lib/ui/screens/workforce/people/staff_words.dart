@@ -13,6 +13,7 @@ import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart' show FactRow;
 import '../../strategy/parts/words.dart' show countOf;
 import '../parts/amounts.dart' show levelTold;
+import '../parts/faced_row.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/who.dart';
@@ -62,46 +63,52 @@ String kindTold(Strings strings, Json employee) => switch (employee['assistant_o
         : '',
 };
 
-/// One employee of a list: who, where it stands and why, and how far it may go.
+/// What the rows of a list of employees say once under them: how they stand and how far they may go.
+typedef UsualEmployee = ({Object? state, Object? level});
+
+/// One employee of a list: who, what it does here and is at now, and what differs from the others.
 class EmployeeRow extends StatelessWidget {
-  const EmployeeRow(this.employee, {super.key, this.onTap});
+  const EmployeeRow(this.employee, {super.key, this.onTap, this.usual, this.doing});
 
   final Json employee;
   final VoidCallback? onTap;
+  final UsualEmployee? usual;
+
+  /// The piece of work in its hands, by its title, where the office may be seen.
+  final String? doing;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final style = Theme.of(context).textTheme.bodySmall;
-    final held = rowsOf(employee['held_back']);
-    final isAtWork = const {'active', 'limited'}.contains(employee['state']);
+    final style = context.type.bodySmall;
+    final who = Somebody.from(employee);
+    final state = employee['state'];
+    final isUsual = state == usual?.state && state == 'active';
+    final kind = employee['kind'];
 
-    return _StaffRow(
+    return FacedRow(
+      name: isolated(who?.name(strings) ?? ''),
+      who: who,
       onTap: onTap,
-      child: WhoLine(
-        employee,
-        beneath: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 2,
-            children: [
-              StateMark(
-                StateOf.deployment,
-                employee['state'],
-                why: isAtWork && employee['state'] == 'active' ? null : whyOf(employee),
-              ),
-              // Set to work and still not at work today.
-              for (final line in held)
-                ProseText(
-                  inLanguage(strings, line['en'], line['ar']) ?? '',
-                  style: style?.copyWith(color: PremierColors.of(context).warning),
-                ),
-              Text(levelTold(strings, employee['level'], isShort: true), style: style),
-            ],
+      states: [
+        if (!isUsual)
+          StateMark(StateOf.deployment, state, why: state == 'active' ? null : whyOf(employee)),
+        // Set to work and still not at work today.
+        for (final line in rowsOf(employee['held_back']))
+          ProseText(
+            inLanguage(strings, line['en'], line['ar']) ?? '',
+            style: style?.copyWith(color: PremierColors.of(context).warning),
           ),
-        ),
-      ),
+      ],
+      lines: [
+        together(strings, [
+          // A person and an AI employee are told apart by a word wherever they stand.
+          ?who?.about(strings),
+          if (kind != 'dedicated') kindTold(strings, employee),
+        ]),
+        if (doing case final work?) '${peopleSay(strings, 'employees.now')}: ${isolated(work)}',
+        if (employee['level'] != usual?.level) levelTold(strings, employee['level'], isShort: true),
+      ],
     );
   }
 }
@@ -196,54 +203,28 @@ class ColleagueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final style = Theme.of(context).textTheme.bodySmall;
+    final who = Somebody.from(asSomebody(colleague));
 
-    return _StaffRow(
+    return FacedRow(
+      name: isolated(who?.name(strings) ?? ''),
+      who: who,
       onTap: onTap,
-      child: WhoLine(
-        asSomebody(colleague),
-        beneath: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 2,
-            children: [
-              StandingMark(colleague),
-              Text(partTold(strings, colleague['part']), style: style),
-              if (colleague['reaches_the_office'] == false)
-                ProseText(
-                  peopleSay(strings, 'person.noReach'),
-                  style: style?.copyWith(color: PremierColors.of(context).warning),
-                ),
-            ],
+      states: [StandingMark(colleague)],
+      lines: [
+        together(strings, [
+          // A person and an AI employee are told apart by a word wherever they stand.
+          ?who?.about(strings),
+          partTold(strings, colleague['part']),
+        ]),
+      ],
+      children: [
+        if (colleague['reaches_the_office'] == false)
+          ProseText(
+            peopleSay(strings, 'person.noReach'),
+            style: context.type.bodySmall?.copyWith(color: PremierColors.of(context).warning),
           ),
-        ),
-      ),
+      ],
     );
-  }
-}
-
-class _StaffRow extends StatelessWidget {
-  const _StaffRow({required this.child, this.onTap});
-
-  final Widget child;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final row = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: child,
-    );
-
-    return onTap == null
-        ? row
-        : MergeSemantics(
-            child: Semantics(
-              button: true,
-              child: InkWell(onTap: onTap, child: row),
-            ),
-          );
   }
 }
 
