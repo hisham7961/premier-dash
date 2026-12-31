@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/strategy/look_repository.dart';
 import '../../../../data/strategy/strategy_desk.dart';
-import '../../../../l10n/countries.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
@@ -19,7 +18,6 @@ import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/choosing.dart';
 import '../../legal/compliance_pieces.dart';
-import '../know/know_parts.dart' show FactsCard;
 import '../know/brands_drawn.dart' show leading;
 import '../parts/charts.dart';
 import '../parts/lights.dart' show LargeSentence;
@@ -259,9 +257,13 @@ class FindScreen extends StatelessWidget {
 
   bool _may(String what) => auth.user?.can(what) ?? false;
 
-  Widget _acts(LookWords words, LookRepository repository, Json one) {
+  /// The answer of a person: while it waits with yes and no under the thumb, and once it is given who gave it and why.
+  Widget _answer(BuildContext context, LookRepository repository, Json one, Cuts? grip) {
+    final words = LookWords(context);
     final now = codeOf(one['decision']);
     final name = words.name(one);
+    final (because, by) = (one['decided_because'], mapOrNull(one['decided_by']));
+    final isAsked = saidTo(one) == Verdict.waits && _may(mayJudge);
     PageAct withReason(String how, String done) => asksFirst(
       words('find.$how'),
       title: words('find.${how}Title', {'name': name}),
@@ -286,35 +288,70 @@ class FindScreen extends StatelessWidget {
             () => repository.followFind(id),
           )
         : null;
-
-    return ActBar(
-      first: confirm ?? follow,
-      others: [
-        if (confirm != null) ?follow,
-        if (_may(mayJudge)) ...[
-          if (one['party_id'] != null)
-            asksFirst(
-              words('find.same'),
-              title: words('find.sameTitle', {'name': name}),
-              body: words('find.sameNote'),
-              action: words('find.join'),
-              done: words('find.isSame'),
-              asks: (context, _) => [
-                pickAsk(
-                  'party_id',
-                  words('find.sameWho'),
-                  hint: words('find.sameHint'),
-                  required: true,
-                  search: (typed) => partiesNamed(words, repository, typed, but: one['party_id']),
-                ),
-                whyAsk(context),
-              ],
-              send: (sent) => repository.join(id, sent),
-            ),
-          if (now != 'excluded') withReason('exclude', 'excluded'),
-          if (now != 'rejected') withReason('reject', 'rejected'),
-        ],
+    final others = [
+      if (confirm != null) ?follow,
+      if (_may(mayJudge)) ...[
+        if (one['party_id'] != null)
+          asksFirst(
+            words('find.same'),
+            title: words('find.sameTitle', {'name': name}),
+            body: words('find.sameNote'),
+            action: words('find.join'),
+            done: words('find.isSame'),
+            asks: (context, _) => [
+              pickAsk(
+                'party_id',
+                words('find.sameWho'),
+                hint: words('find.sameHint'),
+                required: true,
+                search: (typed) => partiesNamed(words, repository, typed, but: one['party_id']),
+              ),
+              whyAsk(context),
+            ],
+            send: (sent) => repository.join(id, sent),
+          ),
+        if (now != 'excluded') withReason('exclude', 'excluded'),
+        if (now != 'rejected' && !isAsked) withReason('reject', 'rejected'),
       ],
+    ];
+
+    return Tile(
+      rank: isAsked ? Rank.signal : Rank.usual,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.two, [
+          BesideGrip(grip, child: Text(words('find.answer'), style: context.type.titleSmall)),
+          Row(
+            spacing: Space.two,
+            children: [
+              if (!isAsked) VerdictMark(saidTo(one)),
+              Expanded(
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.25,
+                  child: Text(words.said(one['decision']) ?? '', style: context.type.titleLarge),
+                ),
+              ),
+            ],
+          ),
+          if (by != null)
+            ProseText(
+              words('find.decidedBy', {
+                'name': words.name(by),
+                'day': words.day(one['decided_at']),
+              }),
+              style: context.type.bodySmall,
+            ),
+          if (because != null) ProseText(isolated('$because')),
+          if (codeOf(one['strength']) == 'weak') ProseText(words('finds.weak')),
+          if (one['is_exploratory'] == true) ProseText(words('exploratory')),
+          if (isAsked) ...[
+            ActBar(isEven: true, first: confirm, others: [withReason('reject', 'rejected')]),
+            if (others.isNotEmpty) ActBar(firm: false, isFolded: true, others: others),
+          ] else if (confirm != null || follow != null || others.isNotEmpty)
+            ActBar(firm: false, first: confirm ?? follow, others: others),
+        ]),
+      ),
     );
   }
 
@@ -343,10 +380,10 @@ class FindScreen extends StatelessWidget {
   List<Widget> _record(BuildContext context, LookRepository repository, Json one) {
     final words = LookWords(context);
     final strings = words.strings;
-    final (because, by) = (one['decided_because'], mapOrNull(one['decided_by']));
     final score =
         mapOrNull(one['score']) ?? {'value': one['relevance'], 'coverage': one['coverage']};
     final before = _before(words, one);
+    final hasMoved = (shareOf(mapOf(one['trend'])['change']) ?? 1) != 0;
     final same = rowsOf(one['may_be_the_same']);
     final claims = [
       for (final claim in rowsOf(one['claims']))
@@ -362,134 +399,122 @@ class FindScreen extends StatelessWidget {
             filters: filters,
           );
 
-    return [
-      SectionCard(
-        title: words.name(one),
-        subtitle: words.said(one['kind']),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                ...stateChips(context, 'strength', one['strength']),
-                ...stateChips(context, 'decision', one['decision']),
-              ],
+    final places = listOf(one['places']);
+    Widget lead(Cuts? grip) => ScoreCard(
+      rank: Rank.lead,
+      grip: grip,
+      title: words.line([words.said(one['kind']), words.said(one['strength'])]),
+      measure: words('find.fit'),
+      about: [
+        PartsBelow(spacing: 0, [
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.25,
+            child: Builder(
+              builder: (context) => NameText(words.name(one), style: context.type.headlineSmall),
             ),
-            if (webAddress(one['address']) case final address?) AddressLine(address),
-            if (by != null)
-              ProseText(
-                words('find.decidedBy', {
-                  'name': words.name(by),
-                  'day': words.day(one['decided_at']),
-                }),
-              ),
-            if (because != null) ProseText(isolated('$because')),
-            if (codeOf(one['strength']) == 'weak') ProseText(words('finds.weak')),
-            if (one['is_exploratory'] == true) ProseText(words('exploratory')),
-            _acts(words, repository, one),
-          ],
-        ),
-      ),
-      ScoreCard(
-        title: words('find.fit'),
-        score: score,
-        partName: (key) =>
-            sentenceOf(
-              strings,
-              rowsOf(score['parts']).where((part) => part['key'] == key).firstOrNull?['title'],
-            ) ??
-            key,
-        confidence: mapOrNull(one['confidence']),
-        asOf: score['worked_on'] as String?,
-      ),
-      if (before != null || listOf(one['why']).isNotEmpty || listOf(one['against']).isNotEmpty)
-        SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              ProseText(words('find.fitSubtitle'), style: Theme.of(context).textTheme.bodySmall),
-              SaidLines(one['why'], title: strings('strategy.parts.evidence.roles.supports')),
-              SaidLines(
-                one['against'],
-                title: strings('strategy.parts.evidence.roles.contradicts'),
-              ),
-              if (before != null) ProseText(before),
-            ],
           ),
+          if (places.isNotEmpty)
+            Builder(
+              builder: (context) => Text(words.countries(places), style: context.type.bodySmall),
+            ),
+          if (places.isEmpty)
+            Builder(
+              builder: (context) =>
+                  Text(words('find.placesUnknown'), style: context.type.bodySmall),
+            ),
+          if (webAddress(one['address']) case final address?) AddressLine(address),
+        ]),
+      ],
+      score: score,
+      partName: (key) =>
+          sentenceOf(
+            strings,
+            rowsOf(score['parts']).where((part) => part['key'] == key).firstOrNull?['title'],
+          ) ??
+          key,
+      confidence: mapOrNull(one['confidence']),
+      asOf: score['worked_on'] as String?,
+      foot: [
+        // Where it stood before is news only where it stood elsewhere.
+        if (before != null && hasMoved)
+          Builder(builder: (context) => Text(before, style: context.type.bodySmall)),
+      ],
+    );
+    final facts = [
+      for (final (label, value) in [
+        (words('kind'), words.said(one['kind'])),
+        (words('finds.closeness'), words.said(one['closeness'])),
+        (words('find.places'), places.isEmpty ? null : words.countries(places)),
+        (words('find.foundOn'), words.day(one['found_on'])),
+        (words('find.seenOn'), words.day(one['seen_on'])),
+        (
+          words('find.ofTheGroup'),
+          mapOrNull(one['is_company_of_the_group']) == null
+              ? null
+              : words.name(one['is_company_of_the_group']),
         ),
+      ])
+        if (value != null && value.isNotEmpty) (label, value as Object),
+    ];
+    final evidence = mapOrNull(one['evidence']);
+
+    return [
+      leading(context, lead, (grip) => _answer(context, repository, one, grip)),
+      if (listOf(one['why']).isNotEmpty || listOf(one['against']).isNotEmpty) ForAndAgainst(one),
       if (same.isNotEmpty)
-        RowsCard(
+        RowPanel(
           title: words('find.mayBeSame'),
-          note: words('find.mayBeSameSubtitle'),
-          rows: [
+          about: words('find.mayBeSameSubtitle'),
+          children: [
             for (final other in same)
-              RowTile(
-                title: isolated('${other['name']}'),
-                lines: sentencesOf(strings, other['why']),
-                children: [
-                  if (_may(mayJudge))
-                    ActBar(firm: false, first: _joins(words, repository, one, other)),
-                ],
+              EntryRow(
+                name: isolated('${other['name']}'),
+                about: sentencesOf(strings, other['why']).join(' '),
+                beneath: _may(mayJudge)
+                    ? ActBar(firm: false, first: _joins(words, repository, one, other))
+                    : null,
               ),
           ],
         ),
-      RowsCard(
-        title: words('find.claims'),
-        note: words('find.claimsSubtitle'),
-        empty: words('find.noClaims'),
-        most: 8,
-        rows: [for (final claim in claims) _Claim(claim)],
-      ),
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      WhatPagesSay(claims),
+      RowPanel(
         children: [
-          Text(words('find.evidence'), style: Theme.of(context).textTheme.titleMedium),
-          ProseText(words('find.evidenceSubtitle'), style: Theme.of(context).textTheme.bodySmall),
+          FoldRow(
+            name: words('find.evidence'),
+            figureText: words.count(rowsOf(evidence?['rows']).length),
+            within: (context) => PartsBelow(spacing: Space.two, [
+              ProseText(words('find.evidenceSubtitle'), style: context.type.bodySmall),
+              EvidenceList(
+                evidence,
+                actsOf: _may(mayJudge)
+                    ? (row) => [
+                        if (row['kind'] == 'public_observation' && row['stale'] == null)
+                          _corrects(words, repository, row),
+                      ]
+                    : null,
+              ),
+            ]),
+          ),
+          if (followed.isNotEmpty)
+            FoldRow(
+              name: words('find.followed'),
+              figureText: words.count(followed.length),
+              within: (_) => PartsBelow(spacing: 0, [
+                for (final item in followed)
+                  WatchedTile(item, auth: auth, filters: filters, withList: true),
+              ]),
+            ),
+          FoldRow(
+            name: words('find.about'),
+            figureText: words.count(facts.length),
+            within: (context) => PartsBelow(spacing: Space.two, [
+              Pairs(facts),
+              if (before != null && !hasMoved) Text(before, style: context.type.bodySmall),
+            ]),
+          ),
+          if (toRun != null) EntryRow(name: words('find.runOf'), goesOn: true, onTap: toRun),
         ],
       ),
-      EvidenceList(
-        mapOrNull(one['evidence']),
-        actsOf: _may(mayJudge)
-            ? (row) => [
-                if (row['kind'] == 'public_observation' && row['stale'] == null)
-                  _corrects(words, repository, row),
-              ]
-            : null,
-      ),
-      if (followed.isNotEmpty)
-        RowsCard(
-          title: words('find.followed'),
-          rows: [
-            for (final item in followed)
-              WatchedTile(item, auth: auth, filters: filters, withList: true),
-          ],
-        ),
-      FactsCard(
-        title: words('find.about'),
-        facts: [
-          (words('kind'), words.said(one['kind'])),
-          (words('finds.closeness'), words.said(one['closeness'])),
-          (
-            words('find.places'),
-            listOf(one['places']).isEmpty
-                ? words('find.placesUnknown')
-                : words.countries(listOf(one['places'])),
-          ),
-          (words('find.foundOn'), words.day(one['found_on'])),
-          (words('find.seenOn'), words.day(one['seen_on'])),
-          (
-            words('find.ofTheGroup'),
-            mapOrNull(one['is_company_of_the_group']) == null
-                ? null
-                : words.name(one['is_company_of_the_group']),
-          ),
-        ],
-      ),
-      if (toRun != null) LinkLine(words('find.runOf'), toRun),
     ];
   }
 
@@ -530,52 +555,6 @@ Future<List<Choice>> partiesNamed(
       if (seen.add(one['party_id']))
         ('${one['party_id']}', nameOf(words.strings, one) ?? '', one['host'] as String?),
   ];
-}
-
-/// One matter its pages speak of. Two values that disagree both stand there with their sources, the
-/// nearest source first, and none of them is chosen.
-class _Claim extends StatelessWidget {
-  const _Claim(this.claim);
-
-  final Json claim;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = LookWords(context);
-    final strings = words.strings;
-    final what = words.said(claim['what']) ?? '';
-    final about = '${claim['about'] ?? ''}';
-    final theme = Theme.of(context).textTheme;
-    final copies = shareOf(claim['copies']) ?? 0;
-
-    return RowTile(
-      title: about.isEmpty ? what : '$what: ${isolated(about)}',
-      chips: stateChips(context, 'claim', claim['state']),
-      children: [
-        for (final (index, value) in rowsOf(claim['values']).indexed) ...[
-          if (index > 0) const Divider(height: 16),
-          Text(
-            words.value(value, codeOf(claim['what'])) ?? strings('strategy.parts.notKnown'),
-            style: theme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-          ),
-          if (countryName(strings, value['place']) case final place?)
-            Text(place, style: theme.bodySmall),
-          for (final source in rowsOf(value['sources']))
-            ProseText(
-              words.line([
-                isolated('${source['host']}'),
-                if (codeOf(source['kind']) != 'unknown') words.said(source['kind']),
-                if (words.day(source['published_on']) case final day?)
-                  words('claims.published', {'day': day}),
-                words('claims.seen', {'day': words.day(source['observed_on'])}),
-              ]),
-              style: theme.bodySmall,
-            ),
-        ],
-        if (copies > 0) ProseText(words.counted('claims.copies', copies), style: theme.bodySmall),
-      ],
-    );
-  }
 }
 
 /// What research never opens and never suggests: added here with a reason, or left out by the profile,

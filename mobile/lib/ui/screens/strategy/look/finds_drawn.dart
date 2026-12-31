@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/strategy/look_repository.dart';
+import '../../../../l10n/countries.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart' hide Choice;
@@ -370,6 +371,199 @@ class FoundPlaces extends StatelessWidget {
             'share': shareText(one['coverage']) ?? words.strings('strategy.parts.notKnown'),
           }),
       ]);
+}
+
+/// What speaks for a find and what against it, each with its sign, and that it is worked out.
+class ForAndAgainst extends StatelessWidget {
+  const ForAndAgainst(this.one, {super.key});
+
+  final Json one;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = LookWords(context);
+
+    return Tile(
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.four, [
+          for (final (said, role, sign, hue) in [
+            ('why', 'supports', Signs.add, context.hues.teal),
+            ('against', 'contradicts', Signs.remove, context.hues.coral),
+          ])
+            if (sentencesOf(words.strings, one[said]) case final lines when lines.isNotEmpty)
+              PartsBelow(spacing: Space.two, [
+                Text(
+                  words.strings('strategy.parts.evidence.roles.$role'),
+                  style: context.type.titleSmall,
+                ),
+                for (final line in lines)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: Space.two,
+                    children: [
+                      Icon(sign, size: TypeStep.three, color: hue.ink),
+                      Expanded(child: ProseText(line)),
+                    ],
+                  ),
+              ]),
+          ProseText(words('find.fitSubtitle'), style: context.type.bodySmall),
+        ]),
+      ),
+    );
+  }
+}
+
+/// What its pages say, a thing at a time with its price at the end. Where two of them disagree both values stand beside
+/// each other with their sources, the nearest first, and none of them is chosen. What is true of all is said once.
+class WhatPagesSay extends StatelessWidget {
+  const WhatPagesSay(this.claims, {super.key});
+
+  final List<Json> claims;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = LookWords(context);
+    final apart = [
+      for (final one in claims)
+        if (rowsOf(one['values']).length > 1) one,
+    ];
+    final alone = [
+      for (final one in claims)
+        if (rowsOf(one['values']).length < 2) one,
+    ];
+    final things = <String, List<Json>>{};
+    for (final one in alone) {
+      things.putIfAbsent('${one['about'] ?? ''}', () => []).add(one);
+    }
+    final from = {for (final one in alone) _from(words, one)};
+    final states = {for (final one in alone) words.said(one['state'])};
+    final said = [
+      if (states.length == 1) ?states.single,
+      if (from.length == 1 && from.single.isNotEmpty) from.single,
+    ];
+
+    return PartsBelow([
+      if (apart.isNotEmpty)
+        Tile(
+          title: words('find.claims'),
+          child: Builder(
+            builder: (context) => PartsBelow(spacing: Space.five, [
+              for (final one in apart) _apart(context, words, one),
+              ProseText(words('find.claimsSubtitle'), style: context.type.bodySmall),
+            ]),
+          ),
+        ),
+      if (alone.isNotEmpty || claims.isEmpty)
+        RowPanel(
+          title: apart.isEmpty ? words('find.claims') : null,
+          about: said.isEmpty ? null : words.line(said),
+          children: [
+            if (claims.isEmpty) ProseText(words('find.noClaims')),
+            ShortList([
+              for (final MapEntry(key: about, value: all) in things.entries)
+                _thing(
+                  context,
+                  words,
+                  about,
+                  all,
+                  isFrom: from.length > 1,
+                  isState: states.length > 1,
+                ),
+            ], first: 8),
+          ],
+        ),
+    ]);
+  }
+
+  static String _sourceOf(LookWords words, Json source) => words.line([
+    isolated('${source['host']}'),
+    if (codeOf(source['kind']) != 'unknown') words.said(source['kind']),
+    if (words.day(source['published_on']) case final day?) words('claims.published', {'day': day}),
+    words('claims.seen', {'day': words.day(source['observed_on'])}),
+  ]);
+
+  static String _from(LookWords words, Json claim) => {
+    for (final value in rowsOf(claim['values']))
+      for (final source in rowsOf(value['sources'])) _sourceOf(words, source),
+  }.join('\n');
+
+  static String _valueOf(LookWords words, Json claim, Json? value) =>
+      (value == null ? null : words.value(value, codeOf(claim['what']))) ??
+      words.strings('strategy.parts.notKnown');
+
+  static String? _copies(LookWords words, Json claim) => switch (shareOf(claim['copies']) ?? 0) {
+    > 0 && final copies => words.counted('claims.copies', copies),
+    _ => null,
+  };
+
+  /// One thing: its price as its figure, the rest in the line under its name.
+  Widget _thing(
+    BuildContext context,
+    LookWords words,
+    String about,
+    List<Json> all, {
+    required bool isFrom,
+    required bool isState,
+  }) {
+    final price = all
+        .where((one) => codeOf(one['what']) == 'price' && listOf(one['values']).isNotEmpty)
+        .firstOrNull;
+    final only = all.length == 1 && about.isEmpty ? all.single : price;
+
+    return EntryRow(
+      name: about.isEmpty ? words.said(all.first['what']) ?? '' : isolated(about),
+      figureText: only == null ? null : _valueOf(words, only, rowsOf(only['values']).firstOrNull),
+      about: [
+        for (final one in all)
+          if (one != only)
+            words.line([
+              '${words.said(one['what'])}: '
+                  '${_valueOf(words, one, rowsOf(one['values']).firstOrNull)}',
+              countryName(words.strings, rowsOf(one['values']).firstOrNull?['place']),
+            ])
+          else
+            ?countryName(words.strings, rowsOf(one['values']).firstOrNull?['place']),
+        if (isState) ...{for (final one in all) ?words.said(one['state'])},
+        if (isFrom) ...{for (final one in all) _from(words, one)},
+        ...{for (final one in all) ?_copies(words, one)},
+      ].join('\n').nonEmpty,
+    );
+  }
+
+  Widget _apart(BuildContext context, LookWords words, Json claim) {
+    final what = words.said(claim['what']) ?? '';
+    final about = '${claim['about'] ?? ''}';
+
+    return PartsBelow(spacing: Space.two, [
+      NameText(about.isEmpty ? what : '$what: ${isolated(about)}', style: context.type.titleSmall),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: NewsMark(words.said(claim['state']) ?? '', news: News.watch),
+      ),
+      Wrap(
+        spacing: Space.five,
+        runSpacing: Space.three,
+        children: [
+          for (final value in rowsOf(claim['values']))
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 260),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_valueOf(words, claim, value), style: context.type.headlineSmall),
+                  if (countryName(words.strings, value['place']) case final place?)
+                    Text(place, style: context.type.bodySmall),
+                  for (final source in rowsOf(value['sources']))
+                    ProseText(_sourceOf(words, source), style: context.type.bodySmall),
+                ],
+              ),
+            ),
+        ],
+      ),
+      if (_copies(words, claim) case final copies?)
+        ProseText(copies, style: context.type.bodySmall),
+    ]);
+  }
 }
 
 extension on String {
