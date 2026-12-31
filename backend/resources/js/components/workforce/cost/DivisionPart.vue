@@ -103,6 +103,6 @@ const change = () => dialog.ask(async () => {
 .divided__who small { margin-inline-start: var(--space-2); font-size: var(--type-1); color: var(--text-3); }
 .divided__name::before { content: ''; display: inline-block; inline-size: 12px; block-size: 12px; margin-inline-end: var(--space-2); border-radius: var(--corner-mark); background: var(--hue); }
 .divided__name.is-open::before { background: none; box-shadow: inset 0 0 0 2px var(--hue); }
-.divided__of { display: block; padding-inline-start: calc(12px + var(--space-2)); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
+.divided__of { display: block; padding-inline-start: var(--space-5); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 @media (min-width: 1080px) { .divided { --band-high: 120px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
 </style>

@@ -134,7 +134,7 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 .office { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-inline: var(--space-4); }
 .office__open { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); cursor: pointer; }
 /* What is chosen goes on in a second line like the name of the office beside it. What is longer than two lines is said by the hint and in the window it opens. */
-.office__words { display: -webkit-box; padding-block: 1px; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-align: start; line-height: var(--leading-tight); text-wrap: balance; }
+.office__words { display: -webkit-box; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-align: start; line-height: var(--leading-head); text-wrap: balance; }
 .office__caret { flex: none; color: var(--text-3); }
 .office :deep(.choice__hint) { margin-block-end: var(--space-2); }
 @media (min-width: 900px) { .office { padding-inline: 0; } }
