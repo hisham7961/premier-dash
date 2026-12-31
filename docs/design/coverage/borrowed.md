@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 190 | 984 | 654 |
-| A flow in bands (`flow`) | 49 | 1529 | 1005 |
+| Ruled paper (`paper`) | 190 | 985 | 657 |
+| A flow in bands (`flow`) | 49 | 1529 | 1007 |
 | A heading that states the finding (`finding`) | 85 | 140 | 101 |
-| Any of the three | 324 | 1802 of 3762 | 1151 |
+| Any of the three | 324 | 1802 of 3766 | 1154 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
 - flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (452 lines)
 - flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (452 lines)
-- paper, `kit/rows.dart:158`: a line between one row and the next (257 lines)
+- paper, `kit/rows.dart:158`: a line between one row and the next (258 lines)
 - paper, `screens/legal/searched_list.dart:762`: a line over each row (241 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
@@ -307,8 +307,7 @@ Built of the new parts, and not finished:
 - `phone:screens/BudgetsScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:OutlookScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:ReorderScreen`: paper ×1, flow ×2; first kit/rows.dart:158
-
-And 1 that wait for their redesign.
+- `phone:WhatIfScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 
 ## Finance (46 of 78 lines)
 
@@ -436,6 +435,7 @@ Built of the new parts, and not finished:
 - `web:notifications`: flow ×1; first components/ui/FirstShape.vue:43
 - `phone:AssistantScreen`: paper ×1; first kit/rows.dart:158
 - `phone:ConversationScreen`: flow ×1, paper ×2; first kit/draw/streams.dart:94
+- `phone:NotificationsScreen`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonesheet:assistant.fileRemoveAsk`: paper ×2, flow ×1; first kit/rows.dart:158
 - `phonesheet:ConversationScreen._manage`: paper ×2, flow ×1; first kit/rows.dart:158
 - `phonesheet:assistant.deleteAsk`: paper ×2, flow ×1; first kit/rows.dart:158
@@ -443,7 +443,7 @@ Built of the new parts, and not finished:
 - `phonepart:AnswerTurn`: paper ×2; first screens/legal/legal_basis.dart:81
 - `phonepart:AnswerBlockView`: paper ×1; first kit/rows.dart:158
 
-And 3 that wait for their redesign.
+And 2 that wait for their redesign.
 
 ## Legal: audit and closing (42 of 83 lines)
 
@@ -951,7 +951,7 @@ Built of the new parts, and not finished:
 
 And 58 that wait for their redesign.
 
-## AI workforce and virtual office (158 of 286 lines)
+## AI workforce and virtual office (158 of 287 lines)
 
 Built of the new parts, and not finished:
 
@@ -1035,6 +1035,7 @@ Built of the new parts, and not finished:
 - `phone:EmployeesScreen`: paper ×1; first screens/legal/searched_list.dart:762
 - `phone:OrganisationScreen`: paper ×1, flow ×1; first kit/rows.dart:158
 - `phone:DepartmentScreen`: paper ×2; first kit/rows.dart:158
+- `phone:PersonScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:SkillReviewsScreen`: paper ×1, flow ×3; first kit/rows.dart:158
 - `phone:SkillScreen`: paper ×1, flow ×3; first kit/rows.dart:158
 - `phone:SkillsScreen`: paper ×1, flow ×2; first kit/rows.dart:158
@@ -1070,7 +1071,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOfSomebody`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phonepart:WorkLine`: flow ×2; first kit/draw/drawing.dart:522
 
-And 44 that wait for their redesign.
+And 43 that wait for their redesign.
 
 ## Enterprise center (V7) (115 of 255 lines)
 
@@ -1169,7 +1170,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (618 of 1458 lines)
+## Between the centers (618 of 1461 lines)
 
 Built of the new parts, and not finished:
 
