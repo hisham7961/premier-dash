@@ -482,25 +482,31 @@ class _ReportState extends State<_Report> {
       for (final MapEntry(key: why, value: n) in counts.entries)
         if (n >= 2) why,
     };
+    final opens = rowsOf(first['data']).firstOrNull?['id'];
 
     return PagedRows(
       first: first,
       page: (page) => _dutiesOf(_desk, {...widget.view, ..._filters, 'page': '$page'}),
       line: (rows) => _line(strings, shown: rows.length, total: total ?? rows.length),
-      head: shared.isEmpty
-          ? null
-          : (_) => Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 6, Space.three),
-              child: SmallWords([...shared]),
-            ),
       row: (row) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: Space.four),
-        child: _DutyRow(
-          row,
-          company: _desk.every ? _desk.whose(strings, row) : null,
-          today: today(row),
-          shared: shared,
-          onTap: _into(row),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // What several rows have in common stands in their panel, over the first of them.
+            if (row['id'] == opens && shared.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.four, bottom: Space.two),
+                child: SmallWords([...shared]),
+              ),
+            _DutyRow(
+              row,
+              company: _desk.every ? _desk.whose(strings, row) : null,
+              today: today(row),
+              shared: shared,
+              onTap: _into(row),
+            ),
+          ],
         ),
       ),
       notes: (_) => [?note],
@@ -818,8 +824,11 @@ class _DutyRow extends StatelessWidget {
         _ => null,
       },
       // How far a day is stands for what is still open; one that was met keeps its date alone.
+      figure: due == null
+          ? Text(strings('legal.duty.noDate'), style: small?.copyWith(color: context.shades.text2))
+          : null,
       figureText: due == null
-          ? strings('legal.duty.noDate')
+          ? null
           : settled
           ? formatsOf(context).date(due)
           : howFar(strings, daysBetween(today, due)),
