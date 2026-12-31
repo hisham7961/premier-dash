@@ -180,9 +180,10 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
         final foot = _foot.currentContext?.findRenderObject() as RenderBox?;
         if (!mounted || foot == null || !_scroll.hasClients) return;
         final under = end() + Space.six - foot.localToGlobal(Offset.zero).dy;
-        if (under > 0) {
-          _scroll.animateTo(_scroll.offset + under, duration: Time.base, curve: Curves.easeOut);
-        }
+        if (under <= 0) return;
+        final there = _scroll.offset + under;
+        if (MediaQuery.disableAnimationsOf(context)) return _scroll.jumpTo(there);
+        _scroll.animateTo(there, duration: Time.base, curve: Curves.easeOut);
       });
     }
   }
