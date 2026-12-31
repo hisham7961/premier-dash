@@ -43,36 +43,47 @@
     "rethought": {
       "by": "ml2",
       "on": "2026-12-31",
-      "question": "Does this duty reach us, and what in it wants somebody today?",
-      "leads": "The area's own matter in one black piece: the check that failed over a lane of its tests, the likenesses, the step that is on, the cases on their days, the invoices as a hundred dots; elsewhere whether it applies, over its days",
-      "why": "Cards of chips and label rows became one answer with its drawing and, gripping into it, the one matter that waits with its act; whoever may not decide sees it without lime. What stands as it should is one line of names, and what is true of every row is said once over them."
+      "question": "Does this duty of the business reach the company, what is there to show for it, and what wants somebody now?",
+      "leads": "The part of the area that has its own answer on black (what failed, whose turn it is, what was spent, the question to the law), else whether it applies over its days; what waits or has passed grips into it. Over every company it is one row a company with a dot for each entry and each thing asked, and the passed days on coral.",
+      "why": "The panels of label and value rows went. A register lists what wants somebody and folds what stands as it should into a line of names; registers without entries are one line; what is true of all rows is said once over them. Two lists by company became one, the budget reads from what is left, the search keeps the question and its answer on one sheet, and markets nobody has a rule for stand together, hatched."
     },
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
     },
     "with": {
-      "phonesheet:filters.apply@compliance_register": "The state of an entry and the closed lists of its register, each open to all until it is chosen; opened from the filters of the contracts",
+      "phonesheet:filters.apply@compliance_register": "Opened from the round mark beside the name of a register; what was chosen then stands over its rows as pills that can be taken off one by one.",
       "phonepart:ScreeningPanel": {
-        "words": "Each likeness is a bar on the black piece, the first to decide lies on lime with its button, a confirmed party on coral, comparisons that found nothing are one line",
-        "looked": "I opened /legal/controls/sanctions_screening?entity=1 in the app and looked at it from head to foot"
+        "words": "How many likenesses wait for a person, each as far as the names agree; the first to be decided grips in on lime.",
+        "looked": "ml2: drawn for company 1, where three names wait"
       },
-      "phonepart:ControlsPanel": "A lane for each check with its tests from the oldest to the latest, and the fault that presses most with its remedy directly under it",
-      "phonepart:LawChanged": "Stands under the days only where a text its rules quote has changed, each row opening on what differs",
-      "phonepart:RegisterCard": "Lists what wants somebody, says once what all entries share, and folds those in order into one line of names",
+      "phonepart:ControlsPanel": "The controls that failed over all of them, each with its tests as a line of marks; the fault still open grips in on lime with its remedy.",
+      "phonepart:LawChanged": "Stands only where a text of this area reads differently, and leads to the change; an area whose law reads as it did says nothing of it.",
+      "phonepart:RegisterCard": "Those that want somebody one by one, the rest a line of names; who looks after all of them and what all of them lack is said once, the filter is a mark beside the name.",
       "phonepart:CostPanel": {
-        "words": "Spent leads in black, what is owed grips into it on amber, the forecast says beside its name why there is none, the methods lie folded",
-        "looked": "I opened /legal/controls/legal_cost_forecast?entity=1 in the app and read its three figures"
+        "words": "What was spent leads, what is owed grips in on amber and is only a row where nobody knows it; the budget reads from what is left of the year, and the entries stand under owed and spent.",
+        "looked": "ml2: drawn for a company with a budget by months, one without, and one with no cost recorded"
       },
       "phonepart:WorkflowsPanel": {
-        "words": "The time through whose day comes first shows its way, and its step whose turn it is waits on lime with the way to its steps",
-        "looked": "I opened /legal/controls/compliance_workflows?entity=1 in the app with run 1 under way"
+        "words": "The run that is under way leads with its steps as one way, the step whose turn it is grips in on lime; the workflows follow, each opening on its steps.",
+        "looked": "ml2: drawn for company 1 with one of three steps done"
       },
       "phonepart:DecidedLikenesses": {
-        "words": "Whom somebody confirmed to be on a list lies on coral with the reason and the risk; those set aside are one line",
-        "looked": "I looked at it under the comparisons of company 1, where one party is confirmed"
+        "words": "A party confirmed to be on a list stands on coral; those found to be somebody else are one line of names under it.",
+        "looked": "ml2: drawn under the names that wait, on the screening of company 1"
       },
-      "phonepart:CalmLine": "What asks nothing of anybody is one line with its count and first names, and opens on its rows in place"
+      "phonepart:CalmLine": {
+        "words": "What asks nothing of anybody is one line with its names and their number, and opens on the rows.",
+        "looked": "ml2: seen folded on screening and on the cases, opened there by its press"
+      },
+      "phonepart:RegistersOfEvery": {
+        "words": "Each company once, with its entries and what is asked of it as two lines of dots; entries whose day has passed grip in on coral under the name of their company, and are not repeated in the register.",
+        "looked": "ml2: drawn over privacy, contracts, licences and controls with every company chosen in the bar"
+      },
+      "phonepart:KnowledgePanel": {
+        "words": "The question stays on black with what each of three places gave; the first passage grips in on sky with the word marked in it, and where it comes from opens under it.",
+        "looked": "ml2: drawn with the word tax asked, in both languages, with large letters and on a tablet"
+      }
     }
   },
   "phone:ComplianceEntryScreen": {
@@ -727,6 +738,17 @@
       "words": "A stem from the condition to what it brings, with the rate or the days as the largest thing; it reads as one sentence in both languages."
     }
   },
+  "phonepart:ContractRow": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A draft shows how far it has come as a way of three steps, a template of two: written, agreed, signed. Only what waits, came back or was agreed has a mark; what is missing in it stands before where it was made from."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:Course": {
     "judged": {
       "by": "judge-ml2",
@@ -1213,6 +1235,19 @@
       "by": "ml2",
       "on": "2026-12-31",
       "why": "Each part of a company answers in the shape of its own question: who it is by its name, the owners as one band, what ends first on a line of days, and of any other part a dot a record."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:ItsDraft._begin": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The sheet that begins a draft names the contract under its title, comes with that contract chosen, and asks for the template next; its two names may stay empty and say what is then taken.",
+      "question": "From which of our templates is this contract to be written?",
+      "leads": "The name of the contract under the title and in the first field, then the template it is written from."
     },
     "seen": {
       "by": "ml2",
