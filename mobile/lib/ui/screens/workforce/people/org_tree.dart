@@ -328,7 +328,11 @@ class _WhoWorksForWhomState extends State<WhoWorksForWhom> {
           height: 48,
           alignment: Alignment.center,
           decoration: bead(context, null, corner: Corner.small, edge: context.shades.text3),
-          child: Text('\u200e+$many', textScaler: TextScaler.noScaling, style: context.type.titleSmall),
+          child: Text(
+            '\u200e+$many',
+            textScaler: TextScaler.noScaling,
+            style: context.type.titleSmall,
+          ),
         ),
       ),
     );
