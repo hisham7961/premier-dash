@@ -266,3 +266,78 @@ class _Strip extends CustomPainter {
     line(size.height - 18, 0.84);
   }
 }
+
+/// One sheet of those that stand in a folder: its head lies over the foot of what stands behind it, and its corner is
+/// turned down at the end of its first line. It is paper by day and by night.
+class FiledPaper extends StatelessWidget {
+  const FiledPaper({super.key, required this.child, required this.isLast});
+
+  /// How far it lies over what is behind it.
+  static const double lap = Space.five;
+
+  final Widget child;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) => Theme(
+    data: AppTheme.light(),
+    child: CustomPaint(
+      painter: _Standing(isRight: Directionality.of(context) == TextDirection.ltr),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: Space.four)
+            .copyWith(bottom: isLast ? Space.four : lap + Space.four),
+        child: child,
+      ),
+    ),
+  );
+}
+
+class _Standing extends CustomPainter {
+  const _Standing({required this.isRight});
+
+  /// Which upper corner is turned down.
+  final bool isRight;
+
+  @override
+  bool shouldRepaint(_Standing old) => old.isRight != isRight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const round = Radius.circular(Corner.inner);
+    const fold = Space.six;
+    const top = -FiledPaper.lap;
+    if (!isRight) {
+      canvas
+        ..translate(size.width, 0)
+        ..scale(-1, 1);
+    }
+
+    final sheet = Path()
+      ..moveTo(0, top + round.y)
+      ..arcToPoint(Offset(round.x, top), radius: round)
+      ..lineTo(size.width - fold, top)
+      ..lineTo(size.width, top + fold)
+      ..lineTo(size.width, size.height - round.y)
+      ..arcToPoint(Offset(size.width - round.x, size.height), radius: round)
+      ..lineTo(round.x, size.height)
+      ..arcToPoint(Offset(0, size.height - round.y), radius: round)
+      ..close();
+    canvas
+      ..drawShadow(sheet, Shades.light.text, 3, false)
+      ..drawPath(sheet, Paint()..color = Shades.light.tile)
+      ..drawPath(
+        sheet,
+        Paint()
+          ..color = Shades.light.edge.withValues(alpha: 0.4)
+          ..style = PaintingStyle.stroke,
+      )
+      ..drawPath(
+        Path()
+          ..moveTo(size.width - fold, top)
+          ..lineTo(size.width - fold, top + fold)
+          ..lineTo(size.width, top + fold)
+          ..close(),
+        Paint()..color = Shades.light.edge.withValues(alpha: 0.45),
+      );
+  }
+}
