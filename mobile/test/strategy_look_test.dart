@@ -1172,8 +1172,8 @@ void main() {
     testWidgets('counts what is followed and not what is suggested', (tester) async {
       final screen = await _open(tester, 'coverage');
 
-      expect(screen.lines, contains('1 of 3 followed items were seen on time'));
-      expect(screen.lines, contains('Not tried yet'));
+      expect(screen.lines, containsAllInOrder(['1', 'seen on time of 3 followed']));
+      expect(screen.says('Not tried yet'), isTrue);
     });
 
     testWidgets('of suggestions alone does not say that none was seen', (tester) async {

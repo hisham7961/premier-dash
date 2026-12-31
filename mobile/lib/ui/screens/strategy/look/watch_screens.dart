@@ -3,26 +3,32 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/money.dart';
 import '../../../../data/strategy/look_repository.dart';
 import '../../../../l10n/countries.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice;
+import '../../../kit/kit.dart' as kit show Choice;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
+import '../know/brands_drawn.dart' show leading;
 import '../know/know_parts.dart' show FactsCard;
+import '../parts/charts.dart';
 import '../parts/listing.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart';
 import '../parts/the_rest.dart';
+import '../parts/words.dart' show PartsBelow;
 import '../strategy_links.dart';
 import '../strategy_page.dart';
 import 'look_words.dart';
 import 'watch_forms.dart';
+import 'watched_drawn.dart';
 
 /// The lists somebody made, the one the center fills with its suggestions, and what changed lately on any
 /// of them.
@@ -805,150 +811,187 @@ class _CoverageScreenState extends State<CoverageScreen> {
           centerTap(context, address, auth: widget.auth, filters: widget.filters);
 
       return [
-        ProseText(words('coverage.subtitle')),
         AsyncSection<Json>(
           load: LookRepository(subject.desk).coverage,
           rows: 6,
           panel: true,
-          builder: _coverage,
+          builder: (context, all) => _coverage(context, LookRepository(subject.desk), all),
         ),
-        if (to('/strategy/watchlists') case final open?) LinkLine(words('pages.watchlists'), open),
-        if (to('/strategy/sources') case final open?) LinkLine(words('coverage.toSources'), open),
+        RowPanel(
+          children: [
+            for (final (said, open) in [
+              (words('pages.watchlists'), to('/strategy/watchlists')),
+              (words('coverage.toSources'), to('/strategy/sources')),
+            ])
+              if (open != null) EntryRow(name: said, goesOn: true, onTap: open),
+          ],
+        ),
       ];
     },
   );
 
-  Widget _coverage(BuildContext context, Json all) {
+  Widget _coverage(BuildContext context, LookRepository repository, Json all) {
     final words = LookWords(context);
-    final items = rowsOf(all['items']);
+    final items = worstFirst(rowsOf(all['items']));
     if (items.isEmpty) {
-      return RowsCard(title: words('coverage.title'), empty: words('coverage.none'));
+      return Tile(
+        rank: Rank.lead,
+        child: Builder(
+          builder: (context) => PartsBelow(spacing: Space.three, [
+            Text(words('coverage.none'), style: context.type.headlineSmall),
+            Text(words('coverage.note'), style: context.type.bodySmall),
+          ]),
+        ),
+      );
     }
-    num of(Json one) => shareOf(one['count']) ?? 0;
-    final stands = [
-      for (final one in rowsOf(all['stands']))
-        if (of(one) > 0) one,
-    ];
-    // A suggestion is not followed yet, so it is no gap.
-    final followed = stands
-        .where((one) => one['code'] != 'suggested')
-        .fold<num>(0, (sum, one) => sum + of(one));
-    final fresh = stands.where((one) => one['code'] == 'fresh').fold<num>(0, (_, one) => of(one));
-    final cost = mapOf(all['cost']);
+    final stands = standsOf(words, rowsOf(all['stands']));
     // A state nothing stands in any more is nothing to choose, and shows all of them.
-    final chosen = stands.any((one) => one['code'] == _stands) ? _stands : '';
+    final chosen = stands.any((one) => one.$1 == _stands) ? _stands : '';
     final shown = [
       for (final item in items)
         if (chosen.isEmpty || codeOf(item['stands']) == chosen) item,
     ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        SectionCard(
-          title: words('coverage.title'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
-            children: [
-              ProseText(
-                followed == 0
-                    ? words('coverage.none')
-                    : words('coverage.lead', {
-                        'fresh': words.count(fresh),
-                        'all': words.count(followed),
-                      }),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              for (final one in stands)
-                FigureRow(
-                  start: Wrap(children: stateChips(context, 'stands', one)),
-                  end: Text(words.count(one['count'])),
-                ),
-              ProseText(words('coverage.note'), style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
-        ),
-        CenterTabs(
-          value: chosen,
-          onChanged: (value) => setState(() => _stands = value),
-          tabs: [
-            ('', words('any')),
-            for (final one in stands)
-              (
-                '${one['code']}',
-                words('run.each', {'what': words.said(one) ?? '', 'n': words.count(one['count'])}),
-              ),
-          ],
-        ),
-        RowsCard(
-          key: ValueKey(chosen),
-          title: words('coverage.each'),
-          note: words('coverage.eachSubtitle'),
-          most: 20,
-          rows: [for (final item in shown) _item(context, words, item)],
-        ),
-        FactsCard(
-          title: words('coverage.cost'),
-          note: words('coverage.costSubtitle'),
-          facts: [
-            (words('coverage.pagesRead'), words.count(cost['pages'])),
-            (words('coverage.renders'), words.count(cost['renders'])),
-            (words('coverage.searches'), words.count(cost['searches'])),
-            (words('coverage.paid'), words.paid(cost['paid']) ?? words('run.nothing')),
-            (words('coverage.expected'), words.count(cost['pages_expected'])),
-          ],
-        ),
-      ],
-    );
-  }
-
-  /// The last try with what became of it, or why there is none.
-  String? _last(LookWords words, Json item) {
-    final stands = codeOf(item['stands']);
-    final last = mapOf(item['last']);
-    if (stands == 'suggested') return null;
-    if (last['asked_at'] == null) {
-      return const {'snoozed', 'paused'}.contains(stands)
-          ? words.trouble(item)
-          : words('coverage.notTried');
-    }
-
-    return words('coverage.lastIs', {
-      'when': words.moment(last['asked_at']),
-      'what':
-          words.said(last['reason']) ??
-          words.said(last['came_to']) ??
-          words.strings('strategy.parts.notKnown'),
-    });
-  }
-
-  RowTile _item(BuildContext context, LookWords words, Json item) => RowTile(
-    title: isolated('${item['name']}'),
-    chips: stateChips(context, 'stands', item['stands']),
-    onTap: centerTap(
+    final refused = items
+        .where((one) => const {Stood.cannot, Stood.held}.contains(stoodOf(one)))
+        .firstOrNull;
+    VoidCallback? toItem(Json one) => centerTap(
       context,
-      '/strategy/watched/${item['id']}',
+      '/strategy/watched/${one['id']}',
       auth: widget.auth,
       filters: widget.filters,
-    ),
-    lines: [
-      words.line([words.said(item['kind']), words.name(item['list'])]),
-    ],
-    children: [
-      FactRow(
-        words('coverage.seen'),
-        value: words.moment(item['seen_at']) ?? words('item.notSeen'),
+    );
+    final cost = mapOf(all['cost']);
+
+    return PartsBelow(spacing: Space.two, [
+      leading(
+        context,
+        (grip) => _howAllStand(words, stands, chosen, grip),
+        refused == null
+            ? null
+            : (grip) => CannotBeSeen(
+                refused,
+                words: words,
+                repository: repository,
+                may: widget.auth.user?.can(mayWatch) ?? false,
+                onOpen: toItem(refused),
+                grip: grip,
+              ),
       ),
-      if (_last(words, item) case final said?) FactRow(words('coverage.last'), value: said),
-      if (item['next_at'] != null)
-        FactRow(
-          words('coverage.next'),
-          value: LookWords.isDue(item['next_at'])
-              ? words('coverage.due')
-              : words.moment(item['next_at']),
+      if (chosen.isNotEmpty)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: kit.Choice(
+            stands.firstWhere((one) => one.$1 == chosen).$2,
+            isOn: true,
+            sign: Signs.close,
+            onChange: (_) => setState(() => _stands = ''),
+          ),
         ),
-    ],
-  );
+      if (shown.where((one) => stoodOf(one).isLookedAt).toList() case final looked
+          when looked.isNotEmpty)
+        if (laneDays(looked) case final days)
+          RowPanel(
+            title: words('coverage.each'),
+            about: words('coverage.eachSubtitle'),
+            children: [
+              DaysOver(days),
+              FewRows(key: ValueKey(chosen), most: 20, isUnderHead: false, [
+                for (final item in looked)
+                  WatchedRow(
+                    item,
+                    words: words,
+                    days: days,
+                    withList: true,
+                    tellsTrouble: item != refused,
+                    onTap: toItem(item),
+                  ),
+              ]),
+            ],
+          ),
+      if (shown.where((one) => !stoodOf(one).isLookedAt).toList() case final resting
+          when resting.isNotEmpty)
+        RowPanel(
+          title: words('coverage.rests'),
+          about: words('coverage.restsNote'),
+          children: [
+            FewRows(key: ValueKey('rests $chosen'), most: 20, isUnderHead: false, [
+              for (final item in resting)
+                WatchedRow(item, words: words, withList: true, onTap: toItem(item)),
+            ]),
+          ],
+        ),
+      RowPanel(
+        children: [
+          FoldRow(
+            name: words('coverage.cost'),
+            about: words('coverage.costSubtitle'),
+            figureText: words.count(cost['pages']),
+            under: words('coverage.pagesRead'),
+            within: (context) => Padding(
+              padding: const EdgeInsets.only(bottom: Space.three),
+              child: PartsBelow([
+                for (final (label, value) in [
+                  (words('coverage.renders'), words.count(cost['renders'])),
+                  (words('coverage.searches'), words.count(cost['searches'])),
+                  (words('coverage.paid'), words.paid(cost['paid']) ?? words('run.nothing')),
+                  (words('coverage.expected'), words.count(cost['pages_expected'])),
+                ])
+                  FactRow(label, value: value),
+              ]),
+            ),
+          ),
+        ],
+      ),
+    ]);
+  }
+
+  /// How many were seen on time of all that is followed, over a line for each standing. A suggestion is not followed yet, so it is no
+  /// gap.
+  Widget _howAllStand(
+    LookWords words,
+    List<(String, String, int)> stands,
+    String chosen,
+    Cuts? grip,
+  ) {
+    int all(bool Function(String code) isOne) =>
+        stands.where((one) => isOne(one.$1)).fold(0, (sum, one) => sum + one.$3);
+    final followed = all((code) => code != 'suggested');
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      title: words('coverage.title'),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.two, [
+          if (followed == 0)
+            Text(words('coverage.noneFollowed'), style: context.type.titleLarge)
+          else
+            MergeSemantics(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: Space.three,
+                children: [
+                  Digits(
+                    Decimal.tryParse('${all((code) => code == 'fresh')}'),
+                    style: FigureSize.lead.style(context),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Space.two),
+                      child: Text(
+                        words('coverage.leadSays', {'all': words.count(followed)}),
+                        style: context.type.titleMedium,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          StandLines(stands, chosen: chosen, onChoose: (code) => setState(() => _stands = code)),
+          Text(words('coverage.note'), style: context.type.bodySmall),
+          if (grip != null) AboveGrip(grip),
+        ]),
+      ),
+    );
+  }
 }

@@ -204,9 +204,18 @@ class LookWords {
         last['reason'] == null &&
         !const {'cannot', 'stale', 'held'}.contains(stands);
     if (asked == null || asked == seen || wasSeen) return null;
+
+    return tried(item);
+  }
+
+  /// The last try with what became of it, or null before the first.
+  String? tried(Json item) {
+    final last = mapOf(item['last']);
     final came = said(last['reason']) ?? said(last['came_to']);
 
-    return came == null ? null : this('item.tried', {'when': moment(asked), 'what': came});
+    return last['asked_at'] == null || came == null
+        ? null
+        : this('item.tried', {'when': moment(last['asked_at']), 'what': came});
   }
 }
 
