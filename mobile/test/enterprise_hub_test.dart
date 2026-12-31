@@ -441,12 +441,102 @@ void main() {
       },
     );
     expect(screen.says('Written down only'), isTrue);
-    await tester.tap(find.byTooltip('Actions').first);
-    await screen.settle();
+    expect(screen.says('Chosen here'), isTrue);
+    expect(screen.says('Of 1 kinds, 1 were changed for this company.'), isTrue);
     await screen.tap('As usual again');
     await screen.send('As usual again');
     final sent = screen.asked.lastWhere((one) => one.path.contains('event-follows/')).body! as Map;
     expect(sent, {'follows': null});
+  });
+
+  testWidgets('the kinds that set off the same stand together, and one is changed from its row', (
+    tester,
+  ) async {
+    Map<String, dynamic> kind(String code, String name, String severity, List<String> follows) => {
+      'type': _w(code, name),
+      'usually': _w(severity, severity == 'critical' ? 'Critical' : 'Information'),
+      'follows': follows,
+      'from': 'info',
+      'usual': follows,
+      'is_chosen': false,
+    };
+    Map<String, Object> answers(List<String> may) => {
+      '$_at/event-follows': {
+        'data': [
+          kind('order.new', 'A new order', 'info', []),
+          kind('service.down', 'Service down', 'critical', ['finding', 'brief']),
+        ],
+        'choices': [_w('finding', 'Guardians look into it'), _w('brief', 'It stands in the brief')],
+        'severities': [_w('info', 'Information'), _w('critical', 'Critical')],
+        'may': may,
+      },
+      'PUT $_at/event-follows/service.down': {'data': <String, Object>{}},
+    };
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => FollowsScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.administer'],
+      answers: answers(['choose']),
+    );
+
+    for (final words in [
+      'Kinds of event',
+      'All 2 kinds follow the usual rule; none was changed here.',
+      'Guardians look into it, it stands in the brief',
+      'From: Information',
+      'Service down',
+      'Usually critical',
+      'Written down only',
+      'A new order',
+    ]) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+    expect(screen.says('As usual again'), isFalse);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('kind.service.down')));
+    await tester.tap(find.byKey(const ValueKey('kind.service.down')));
+    await screen.settle();
+    expect(screen.says('What follows of: Service down'), isTrue);
+    expect(screen.says('Less grave ones are only written down.'), isTrue);
+    await screen.send('Save');
+    final sent = screen.asked.lastWhere((one) => one.path.endsWith('event-follows/service.down'));
+    expect(sent.body, {
+      'follows': ['finding', 'brief'],
+      'from': 'info',
+    });
+  });
+
+  testWidgets('a reader who may not choose reads what follows and opens no form', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => FollowsScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view'],
+      answers: {
+        '$_at/event-follows': {
+          'data': [
+            {
+              'type': _w('order.new', 'A new order'),
+              'usually': _w('info', 'For information'),
+              'follows': ['brief'],
+              'from': 'info',
+              'usual': <Object>[],
+              'is_chosen': true,
+            },
+          ],
+          'choices': [_w('brief', 'It stands in the brief')],
+          'severities': [_w('info', 'For information')],
+          'may': <Object>[],
+        },
+      },
+    );
+
+    expect(screen.says('Chosen here'), isTrue);
+    expect(screen.says('It stands in the brief'), isTrue);
+    expect(screen.says('As usual again'), isFalse);
+    await tester.ensureVisible(find.byKey(const ValueKey('kind.order.new')));
+    await tester.tap(find.byKey(const ValueKey('kind.order.new')));
+    await screen.settle();
+    expect(screen.says('What follows of'), isFalse);
   });
 
   testWidgets('a message keeps back what it is about from whoever may not read its area', (

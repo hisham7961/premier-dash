@@ -110,6 +110,25 @@
       }
     }
   },
+  "phone:FollowsScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What does each kind of event set off in this company, and did anybody change it?",
+      "leads": "Twenty kinds over four lines of beads, a line for each effect, so that what sets off much, little or nothing is a shape",
+      "why": "A list of twenty rows of five lines became one drawing read by the finger, whose choice it is grips into it, and the kinds that set off the same stand together under what they set off; a kind opens its form from its row, and going back to the usual stands with those that were changed"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:KindsSetOff": {
+        "words": "New: every kind keeps its place on all lines, the gravest first where the reader begins, and the finger names the kind and how grave it usually is",
+        "looked": "mn2, on what follows for company 1 and, with two kinds changed in the given answer, for company 5"
+      }
+    }
+  },
   "phone:HoldersScreen": {
     "rethought": {
       "by": "mn2",
