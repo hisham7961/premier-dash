@@ -260,6 +260,17 @@
       }
     }
   },
+  "phonepart:RowsByDay": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "Events and messages are read the same way, so one piece sets both under their days, and what more than half of the rows agree on is said at its foot in place of in every row"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:SocketMark": {
     "rethought": {
       "by": "mn2",
