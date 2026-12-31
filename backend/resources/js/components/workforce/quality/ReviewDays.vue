@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue';
 import { clockInView, formatDate, formatNumber } from '../../../lib/format.js';
+import { alongKeys } from '../../../lib/alongKeys.js';
 import { daysIn } from '../../../lib/intl.js';
 import { inOneLine, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
@@ -56,14 +57,16 @@ const isShort = computed(() => isNarrow.value && isApart.value);
 const short = (on) => daysIn(locale.value === 'ar' && !isShort.value ? 'ar-u-nu-latn-ca-gregory' : 'en-GB', { day: 'numeric', month: isShort.value ? 'numeric' : 'short', timeZone: 'UTC' }).format(new Date(`${on}T00:00:00Z`));
 /** Today and every so many days before it have their name, as many as have room. */
 const isNamed = (i) => (days.value.length - 1 - i) % Math.max(1, Math.ceil(days.value.length / (isShort.value ? 8 : isNarrow.value ? 3 : 6))) === 0;
+/** The one stop of the tab key: the day in hand, else the last with something on it. */
+const stop = computed(() => told.value ?? days.value.findLast((day) => day.reviews.length > 0) ?? null);
 const point = (day) => { near.value = day.reviews.map(({ id }) => id); };
 </script>
 
 <template>
   <div class="course" :class="{ 'is-pointed': told }" @mouseleave="near = []">
-    <ol class="course__days" :style="{ '--days': days.length }" :aria-label="t('workforce.quality.list.drawn')">
+    <ol class="course__days" @keydown="alongKeys" :style="{ '--days': days.length }" :aria-label="t('workforce.quality.list.drawn')">
       <li v-for="(day, i) in days" :key="day.on" :class="{ 'is-now': day.on === today, 'is-on': day.reviews.length > 0 && isNear(day) }" @mouseenter="point(day)">
-        <button v-if="day.reviews.length > 0" type="button" :aria-label="isolateFigures(says(day))" @focus="point(day)" @blur="near = []" @click="point(day)"><i v-for="one in day.reviews" :key="one.id" :class="`is-${one.mark}`" /></button>
+        <button v-if="day.reviews.length > 0" type="button" :tabindex="day === stop ? 0 : -1" :aria-label="isolateFigures(says(day))" @focus="point(day)" @blur="near = []" @click="point(day)"><i v-for="one in day.reviews" :key="one.id" :class="`is-${one.mark}`" /></button>
         <span class="course__foot" aria-hidden="true" />
         <small v-if="isNamed(i)" aria-hidden="true"><bdi>{{ day.on === today ? t('workforce.cost.limits.today') : short(day.on) }}</bdi></small>
       </li>
@@ -78,7 +81,7 @@ const point = (day) => { near.value = day.reviews.map(({ id }) => id); };
 .course ol, .course ul { margin: 0; padding: 0; list-style: none; }
 .course__days { direction: ltr; display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); align-items: end; }
 .course__days li { position: relative; display: grid; gap: var(--space-2); min-inline-size: 0; padding-block-end: var(--space-6); }
-.course button { display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; gap: var(--space-1); min-block-size: 44px; padding: 0 var(--space-1); border: 0; border-radius: var(--corner-small); background: none; cursor: pointer; }
+.course button { display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; gap: var(--space-1); min-block-size: 44px; padding: 0; border: 0; border-radius: var(--corner-small); background: none; cursor: pointer; }
 .course i { flex: none; display: block; inline-size: var(--dot); block-size: var(--dot); border-radius: var(--corner-pill); background: var(--dyed, var(--text-3)); }
 .course .is-teal { --dyed: var(--teal-hue); }
 .course .is-amber { --dyed: var(--amber-hue); }
@@ -95,5 +98,5 @@ const point = (day) => { near.value = day.reviews.map(({ id }) => id); };
 .course__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
 .course__key li { display: flex; align-items: center; gap: var(--space-2); }
 .course__key i { --dot: 12px; }
-@media (max-width: 640px) { .course { --dot: 9px; } .course__days { grid-template-columns: repeat(var(--days), minmax(var(--space-6), 1fr)); overflow-x: auto; } .course button { gap: calc(var(--space-1) / 2); padding: 0; } }
+@media (max-width: 640px) { .course { --dot: 9px; } .course__days { grid-template-columns: repeat(var(--days), minmax(var(--space-6), 1fr)); overflow-x: auto; } .course button { gap: calc(var(--space-1) / 2); } }
 </style>

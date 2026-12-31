@@ -1,7 +1,8 @@
 <script setup>
 /*
  * The offices of the center beside each other on their corridor: the door, whose office it is, which companies are in
- * it, how it stands and what can be done about it. One office alone has its name at the size of a lead.
+ * it, how it stands and what can be done about it. One office alone has its name at the size of a lead;
+ * two share the corridor, each with its words beside its door.
  *
  *     <OfficeDoors :offices="rows" :label="…"><template #act="{ office }">…</template></OfficeDoors>
  */
@@ -27,7 +28,7 @@ const inIt = ({ companies }) => formatList(companies.map((one) => asWritten(inLo
 </script>
 
 <template>
-  <ul class="doors" :class="{ 'doors--one': offices.length === 1, 'doors--planned': planned }" :aria-label="label">
+  <ul class="doors" :class="{ 'doors--one': offices.length === 1, 'doors--two': offices.length === 2 && !planned, 'doors--planned': planned }" :aria-label="label">
     <li v-for="one in offices" :key="one.key" class="doors__one">
       <DoorMark class="doors__door" :state="one.state" :is-double="one.kind === 'group'" />
       <div class="doors__words">
@@ -41,7 +42,7 @@ const inIt = ({ companies }) => formatList(companies.map((one) => asWritten(inLo
 </template>
 
 <style scoped>
-.doors { container: doors / inline-size; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 184px), 1fr)); gap: var(--space-6) var(--space-5); margin: 0; padding: 0; list-style: none; }
+.doors { container: doors / inline-size; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 184px), 1fr)); gap: var(--space-6) var(--space-5); margin: 0; padding: 0; list-style: none; }
 .doors__one { display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-3); min-width: 0; }
 .doors__door { max-inline-size: 156px; }
 .doors__words { display: grid; align-content: start; justify-items: start; gap: var(--space-1); min-width: 0; }
@@ -49,6 +50,12 @@ const inIt = ({ companies }) => formatList(companies.map((one) => asWritten(inLo
 .doors__in { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 .doors__act :deep(a) { display: inline-flex; align-items: center; min-height: 34px; font-size: var(--type-1); font-weight: 500; text-decoration-line: underline; }
 .doors__act:empty { display: none; }
+@container doors (min-width: 640px) {
+    .doors--two > .doors__one { grid-template: 'door words' auto 'door act' auto / minmax(120px, 176px) minmax(0, 1fr); align-content: start; column-gap: var(--space-5); }
+    .doors--two .doors__door { grid-area: door; max-inline-size: none; }
+    .doors--two .doors__words { grid-area: words; align-self: end; }
+    .doors--two .doors__name { font-size: var(--type-4); }
+}
 /* One office is the whole corridor. */
 .doors--one:not(.doors--planned) { grid-template-columns: minmax(0, 1fr); }
 .doors--one:not(.doors--planned) > .doors__one { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: 1fr auto; column-gap: var(--space-6); align-items: end; }
