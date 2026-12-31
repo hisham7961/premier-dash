@@ -1,0 +1,88 @@
+# For whoever leads from here (31 December 2026)
+
+The eight workers stopped at 01:25 UTC on 31 December because the week's use of the account was spent, not because of the work. What they had finished is joined. What they had open lies in `open/` as one patch for each piece. The owner goes on from another account; the machine does not come along (see README, "The machine does not come along").
+
+## Take the open work back up first
+
+Make the tree of the piece (`set/fresh.sh KEY`), then in it `git apply --3way docs/design/handoff/open/KEY.patch`, and read `notes/KEY.md`. None of the six was tested as a whole. Delete a patch once its work is joined.
+
+| Patch | Was written on | What it holds | Goes on with |
+|---|---|---|---|
+| `dn3` | `8da086131` | web, part 5 of 6: `keep/HangsOnPage`, `keep/PlansPage` with three new parts (`BackInTime`, `ThingRow`, `WithoutIt`), the words of `enterprise/keep` | the rest of part 5 (what hangs on what, plans for the day something stops, procedures) and part 6 (`set/waves.py`), then two judges |
+| `dw2` | `09da94ffd` | small mends of its first judge: schedules, health, costs, budgets, load (26 lines) | its judging from the beginning: all eight parts are built and none is judged |
+| `ml2` | `336ffecd2` | app, the mending after its second judge: compliance (form, record, requirement, run), governance, a new drawing `kit/draw/lanes.dart` | the list "Judged on 31 December" in `notes/ml2.md`, then the third judging |
+| `ml3` | `a1ef17c0b` | app, part 3 of 4: who may see a company, the file of a company, related parties, the way in of a new company, with four files of tests | the tests of those four files, then part 4 (industries and what they ask), then the judges |
+| `ms0` | `a592e9b6e` | app, the mending after its judge: `PipelineScreen` with the new `chance_way.dart` | `OpportunityScreen`, `PaperScreen`, `PapersScreen`, then the judge again |
+| `mw1` | `29f3b9cb9` | app, small mends for every page: sheets as high as what they hold, a count over a list that leads | look at it once and join it; the piece itself has passed its fourth judge whole |
+
+## Where each piece stands
+
+- **Closed:** web `dc0 de0 df0 dg0 dl0 dl1 dl2 dl3 dl4 dn1 dn2 ds0 ds1 ds2 dt0 dw0 dw1` (seventeen of twenty), app `ma0 mw1`.
+- **`dp0`** (what all pages share, papers and letters): built, judged, mended twice; its last judge had begun and handed nothing in. Its last commit is joined.
+- **`dw2`**: built whole, to be judged (two judges, `set/waves.py`).
+- **`dn3`**: four parts of six are built.
+- **`rl0`** (what is left of the law): workspace, risks and officer are built, part 2 had begun (words for `DocumentChoice` and `FinishWork` are joined). `/legal/workspace` at 390 in Arabic light moves by 0.064 while it comes: the matters under the questions stand at 656 first and at 539 then.
+- **`ms0`**: twenty-four screens have passed, four go back. **`ml2`**: twenty have passed, nine go back and four were never built anew. **`ml3`**: two parts of four are built.
+- **Not begun, app:** `mw0 mw2 ms1 ms2 mb0 mc0 ml0 ml1 ml4 mn0 mn1`, about 320 screens of 455. **Not begun, web:** `rh0` (can begin once `dp0` is closed; its base is run 52864642539), `rs0` (can begin), `rw0` (after `dw2`), `rn0` (after `dn3`); `rp0` last of all.
+
+## How the work was led
+
+- `set/lane.sh NAME 'WHAT IT IS' web|phone KEY…` writes the workflow of one lane from `set/waves.py` and `set/design-wave.js`: pieces one after another, each built in short parts, judged by others, mended, judged again. The workers are `web-designer` and `mobile-designer`.
+- Never more than eight workers at once in all, and at most four of them on the app: a standing app takes 2.3 GB, and the four processors are what everything waits for. About ten screens an hour with four lanes, a third more for judging and mending.
+- `set/await-any.sh RUN…` ends when any worker hands something in; `set/heard.py FOLDER --since N` reads it. After each: what is to be seen by every page goes into `LEFT.md` or the piece it belongs to, a lane is stopped before a piece that is to wait.
+- `set/whole.py` asks for the tests of the web and of the app over every new head on GitHub and names what fails.
+- A worker past 240k of context finishes the page in hand and hands over.
+- Reports to the owner are short and in Arabic. Nothing goes into `main`, nothing is deployed and no pull request is opened without the owner's word. No calculation, definition, right, company boundary, address or answer of the server changes, and no test is weakened, skipped or taken out. The repository is public: invented data only.
+
+## Runs whose words nobody has worked through
+
+`set/told.sh RUN` fetches them, `set/lines.mjs CENTER 'PAGE'` names what no reason explains, `set/reason.mjs` writes the reasons.
+
+| Piece | Runs |
+|---|---|
+| `dw2` | 52875915689, 52867873769, 52862220943, 52856827936, 52850622980 |
+| `dn3` | 52873173431, 52865607375 (in part), 52860782310, 52855949301 |
+| `dp0` | 52873343473, 52862708376 (in part), 52814014852 (seven lines of `enterprise.commerce`) |
+| `rl0` | 52869511329 |
+| `ml2` | 52865360591, 52853477448, 52812239178, 52805825577, 52781415258, 52837070990, 52821654307 |
+| `ml3` | 52870284097, 52866154983 |
+| `ms0` | 52873988417, 52839894303, 52824424309, 52806520546, 52794309837 |
+| `mw1` | 52877017327 |
+| `ds2` `dl4` `dn2` | 52861579027, 52857209159; 52846360320; 52847391896 and the second half of 52830375261 |
+
+Counted over the newest words: customers, sales, supply, stock, treasury, closing, entrance, assistant, dashboard, settings and finance are whole; forecasts wants one line of `what-if` (rebuilt first by `rh0`); enterprise 854 of 874, strategy 656 of 868 before the last reasons of `ds2`; the law and the workforce are not counted.
+
+## What the last judges and builders said, and nobody has taken up
+
+- `dw2`: the shell of the centre has no words in the register (`OfficeBar OfficeSheet KeptViews ClosedOffice HeldNote WorkforceNav WorkforceCenter LeadTile ResultCard ReviewNote`), nor have the parts of the memory and the five windows of `useGovernanceActs`. `memoryItem`: a short sentence leaves the middle of the black lead empty. `preferences`: "Take back" breaks into two lines at 1440 in English. `publicKnowledge`: its first figure stands at 677 of 844 on a phone, and a tab with nothing in it says "Nothing fits what is chosen" where no filter is set. `quality.rules` is 3,870 long at 390. `assistant`: seen whole only in a database where two assistants were asked for by hand; with six kinds waiting the foot of the lead is partly empty. `settings` says "On" under every office although all are.
+- `dn3`: `creative_themes` ("All creatives", "Not said", two columns for a reader who may not write) and `cost_rules` ("Holds", one "End", what the form sends, the code `cloud_hours`) are to be held against the release before; budgets have their first figure at 396 of 844 on a phone and move by 0.026 when the outlook comes; 768, 1180 and 1280, failed and refused answers were not looked at. A page that gives a sentence to the slot of `NothingYet` puts it into `means` instead (`BudgetsPage`, `tech/PlansPage`, `AgreementsPage`).
+- `dp0`: the registers of compliance as pdf are 1,010 points wide; `BooksAudit` is about a hundred sheets; `SheetFoot.askToLeave` and 28 lines want a judge.
+- `rl0`: the three pages were not looked at as `reader` or `preparer`; the four marks of old clothes on `risks` are to be compared once its run is read; `legal.officer` moves by 0.024 at 390 in Arabic.
+- `ml3`: still as before are `MonthsPanel BooksPanel HandPanel CompletePanel MonthEvidence StatementsPanel BooksRightsPart EntrySheet BankRequests BooksFootprint DividendsPanel`; in the violet block of a company that is not on Odoo the amounts are hard to read.
+- `ms0`: `MarkField LessonRows OutcomeFacts` were not judged, and 45 shared lines have no words (`CenterSwitch CenterList CenterTabs RecordSection ConfidenceNote EvidenceList ScoreCard WaysOut Calculation SideTile`).
+- `mw1`: the tour goes about five presses deep, so the third question of `NewEmployeeScreen` is held by a test; `PlanPainter HouseMark PersonTile ChosenCard QuietWords CountsCard.SignMark` belong to `mw0`.
+- Every page: a filter inside a framed piece counts as a box in a box at 390; a lime block beside a tall neighbour stands half empty; bare dates without a word beside them; a choice of a few answers hides in a select where the forms have cards; a window that only reads or tries gives no `said`.
+- `/admin/files`: its lime piece is half empty (`rh0`). `/statistics` on a phone has its first figure at 1,338 (`rh0`).
+
+## Settled, and written nowhere else
+
+- A page of a centre that is given a purpose on the web gets the same key in `mobile/lib/ui/screens/center/purposes.dart`; `purposes_test` holds both together.
+- A new `usePanel('x')` or `useQuestion` with metrics wants its line in `lib/figureRights.js`.
+- What all rows of a list have in common is said once under or over it and kept in the rows for a screen reader. The line under a name has the weight of text in every register of the law (`legal/NameCell`).
+- A verdict: teal accepted, amber sent back, coral refused, grey not decided, a ring waits, lime the reader's own.
+- What holds is full, what nobody approved is hatched; what comes in is violet, what goes out coral; a plan is a line across a column.
+- `holds` of a window takes a condition and never a bare word. A window names the thing it approves, ends or takes back. A name that ends in a stop closes its sentence once (`interpolate`, `Strings.call`).
+- Both dictionaries write the two strokes after the alif (قراراً).
+- Time runs from left to right in both languages, everything else with the reading.
+- In the app, days in a picker end at `Formats.toBusiness(DateTime.now())`.
+- `SHOT_TAP` of `mobile/test/live_pages.dart` knows `wait:8` between two presses.
+- The invented world (`tools/screens/demo`, `tools/v7/world`, `tools/screens/proof/world.sh`, `backend/database`) is not changed: the release before is kept under its mark in `ci.yml`.
+
+## For the closing
+
+1. The rest pieces, then the proof of everything (`set/away.sh "everything phone/everything"`), every line judged, `node docs/design/coverage.mjs` with nothing open.
+2. Asked once more over the last head: the whole pipeline, `look/rights`, `look/speed`, `look/access look/room`, `look/films`, `device`, all 71 reports by address, both checks of the dictionaries (`set/unsaid.mjs`, `set/unsaid-phone.py`), the nearly empty house (`set/empty.mjs`) with its log of faults, `set/raised.mjs`, `set/calm.mjs`, `set/sweep.mjs` at 1440 and 390, `set/look/refs.py`.
+3. `python3 set/checks.py` lists what every test of the release before checks otherwise now. Somebody who built none of it (`qa`) reads that list; `python3 tools/release/tests_gone.py` says that no name is gone.
+4. The owner's pages of before and after: `set/owner/README.txt` (61 pages of the web, 24 screens of the app, films). The user's guide: `look/guide`, every caption held against its new picture, and its line about the look being worked on taken out.
+5. The report in Arabic: `FOR_THE_REPORT.md` holds what is to go into it, with two mends of the server that wait for the owner's decision (`server-mends/`).
+6. Then the owner's review. The owner's next task begins only after it.

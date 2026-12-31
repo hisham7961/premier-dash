@@ -1,0 +1,1094 @@
+diff --git a/docs/design/handoff/notes/ms0.md b/docs/design/handoff/notes/ms0.md
+index 4fbfe914c..7101fbd44 100644
+--- a/docs/design/handoff/notes/ms0.md
++++ b/docs/design/handoff/notes/ms0.md
+@@ -73,7 +73,19 @@
+ - `_unfoldAll(tester)` of `strategy_plans_test.dart` opens every `FoldRow`, also those within others.
+ - `pd_ms0` holds the SWOT and the PESTLE alone. The other five methods were looked at with rows written into it, which are gone again.
+ 
+-**Not thought anew yet:** PapersScreen, PaperScreen, PipelineScreen, OpportunityScreen. What they are to lead with, as on the web: the papers with the oldest without an answer beside all on one scale of days; the paper with its outcome over the money it needs within its budget, and the cases beside the base; the pipeline with the way of its stages; the opportunity with that way, and its next step on lime.
++**Stands as well:** PipelineScreen (`chances/pipeline_screen.dart`, `chances/chance_way.dart`, `ChanceRow` and `ChanceRows` of `chances/chance_desk.dart`).
++
++- Its stages stand on one thread that runs down (`ChancesOnTheWay`), what was only found as a field of dots; a press on one narrows the list, the lead stays. From 600 wide the names stand at their stages; on a phone they are a press away, or the lime leaves the first window. `hueOfWay` for a stage: waiting amber, refused coral, put off an outline, the rest teal.
++- `firstOnTheWay` picks what grips in on lime as the web's `firstOf` does. `?view=list` and `?view=board` are the one page now, `?view=lessons` puts the lessons first, `?stage=` presses the station.
++- A row has its place in the order at its end and how much is known under it. Why most have none is said once under the rows; the last search with its questions and the lessons are folds.
++
++**Not thought anew yet:** PapersScreen, PaperScreen, OpportunityScreen. All three sources were read; this is how they are meant (the web's three pages beside them: `/strategy/papers`, `/strategy/papers/4`, `/strategy/pipeline/88`, all with `?entity=1`):
++
++- Papers: black, the oldest without an answer in days, large, and under it every paper as a sheet on one scale of days that ends today (waiting solid, draft hatched, approved with a check); the one a finger holds is read in the foot with its version, its time and its opportunity. Lime: the one that waited longest (`firstPaper` in `lib/strategy/chances.js`), its sum, the way to it; only for `strategy.approve`. Rows: name, then state and since when; the sum and the outcome once under them where all agree (`papers.allOf` of the web).
++- Paper: black, the verdict large or what it lacks, the money needed as a bar within the budget, each condition from the worse to the better case with what was asked (`conditionScale`; `Reach` of the kit draws low, high, likely and one more mark). Lime while `review` is `waiting`: until when, who sees to it, the way to the opportunity, where it is answered. Then every figure of the chosen way as a row with its base and worst to best under it; `ProjectCash` as it is; the ways as rows; everything else as `FoldRow`s with their number (summary, capacity, law, tax, steps, risks, what stops it, measures, evidence, lines, months, versions with the two files).
++- Opportunity: black, its name over `StageRun` (stands ready in `chance_way.dart`, used by nobody yet) with "step 7 of 12", and its priority with how much is known. Lime: what waits for a yes with both answers alike, else the next step, what is missing before the coming stage and its act by name (`useChanceSteps` and `ChanceNext.vue` say which). The five tabs become folds with their number; `?tab=` opens its own and puts it first; `BehindIt` stays around the head.
++- Words the web has and the app not yet (`papers.lead`, `lies`, `since`, `readAndAnswer`, `noneWaits`, `paper.toAnswer` and others) are written by hand into `l10n/strategy/chances.dart`: nothing generates that file.
++- The bodies of the old sections (`RowTile`s and `FactRow`s) may stand inside a `FoldRow` as they are: a tile in a tile draws no second box. `strategy_chances_test.dart` then needs its folds opened, as `_unfoldAll` of `strategy_plans_test.dart` does.
+ 
+ **The server answers 500** to `POST analyses/{id}/look` of a forces analysis, and to any `bcg` analysis, as soon as the company has sales: `Planning/AnalysisLook.php` and `Planning/AnalysisDrawn.php` read a `ResultRow` as an array.
+ 
+diff --git a/mobile/lib/l10n/strategy/chances.dart b/mobile/lib/l10n/strategy/chances.dart
+index 63c780841..e4b3a0070 100644
+--- a/mobile/lib/l10n/strategy/chances.dart
++++ b/mobile/lib/l10n/strategy/chances.dart
+@@ -402,6 +402,13 @@ const Map<String, String> chancesEn = {
+       'Every side is judged on the web, and two opportunities that are the same are joined there.',
+   'strategy.chances.phone.papersOnTheWeb': 'A paper is written and changed on the web.',
+   'strategy.chances.phone.leftOut': 'Left out, because the approved profile excludes it: {n}',
++  'strategy.chances.pipeline.onTheWay': 'Opportunities on their way',
++  'strategy.chances.pipeline.known': '{share} known',
++  'strategy.chances.pipeline.dueFirst': 'The next step due first',
++  'strategy.chances.pipeline.firstFound': 'First in the order',
++  'strategy.chances.pipeline.usualScore': 'Where no score stands: {what}',
++  'strategy.chances.look.title': 'The center looks for opportunities',
++  'strategy.chances.phone.beside': 'Beside the opportunities',
+ };
+ 
+ const Map<String, String> chancesAr = {
+@@ -820,4 +827,11 @@ const Map<String, String> chancesAr = {
+   'strategy.chances.work.byHandFew': 'يعدّه شخص على مدى {n} أيام.',
+   'strategy.chances.work.byItselfTwo': 'يُقرأ من الدفاتر على مدى يومين.',
+   'strategy.chances.work.byItselfFew': 'يُقرأ من الدفاتر على مدى {n} أيام.',
++  'strategy.chances.pipeline.onTheWay': 'الفرص على طريقها',
++  'strategy.chances.pipeline.known': 'المعروف {share}',
++  'strategy.chances.pipeline.dueFirst': 'أقرب خطوة تالية',
++  'strategy.chances.pipeline.firstFound': 'الأولى في الترتيب',
++  'strategy.chances.pipeline.usualScore': 'ما لا درجة بجانبه: {what}',
++  'strategy.chances.look.title': 'بحث المركز عن الفرص',
++  'strategy.chances.phone.beside': 'إلى جانب الفرص',
+ };
+diff --git a/mobile/lib/ui/screens/strategy/chances/chance_desk.dart b/mobile/lib/ui/screens/strategy/chances/chance_desk.dart
+index 8558811bd..97c8c5a4a 100644
+--- a/mobile/lib/ui/screens/strategy/chances/chance_desk.dart
++++ b/mobile/lib/ui/screens/strategy/chances/chance_desk.dart
+@@ -12,10 +12,12 @@ import '../../../../models/cross_border.dart' show percentText;
+ import '../../../../models/json.dart';
+ import '../../../../models/papers.dart';
+ import '../../../../state/app_state.dart';
++import '../../../kit/kit.dart' hide Choice;
+ import '../../../widgets/primitives.dart';
+ import '../../legal/compliance_pieces.dart';
+ import '../parts/coded.dart';
+ import '../parts/said.dart';
++import '../parts/words.dart' show beside;
+ import '../strategy_links.dart';
+ 
+ /// The way from the first sign to what was learned. Three others end it before that.
+@@ -150,46 +152,136 @@ class ChanceDesk extends CodedWords {
+         );
+ }
+ 
+-/// An opportunity in a list or under its stage: its place in the order with what is known, what stands in
+-/// the way, and what comes next.
++/// An opportunity in a list: what it is, what comes next, and at the end its place in the order with how much is known.
++/// Why it has no place is said here only where the list does not say it for all of them.
+ class ChanceRow extends StatelessWidget {
+-  const ChanceRow(this.desk, this.one, {super.key, this.withStage = false});
++  const ChanceRow(this.desk, this.one, {super.key, this.hasStage = true, this.usual});
+ 
+   final ChanceDesk desk;
+   final Json one;
+-  final bool withStage;
++  final bool hasStage;
++
++  /// What the list says once under its rows of those that have no place.
++  final String? usual;
+ 
+   @override
+   Widget build(BuildContext context) {
+     String t(String key, [Map<String, Object?>? args]) => desk.t('pipeline.$key', args);
+     final (owner, step, on) = (mapOrNull(one['owner']), one['next_step'], one['next_step_on']);
++    final score = mapOf(one['score']);
++    final points = pointsText(desk.strings, score['value']);
++    final whyNone = sentenceOf(desk.strings, score['why_none']);
++    // What was only just found is so in most rows, and that nobody has it goes without saying.
++    final isFound = wordOf(one['stage']) == journey.first;
++    final blockers = sentencesOf(desk.strings, one['blockers']);
++    String plain(String words) => words.replaceFirst(RegExp(r'\.$'), '');
+ 
+-    return RowTile(
+-      title: isolated(desk.title(one)),
+-      chips: [if (withStage) desk.chip(one['stage'])],
+-      lines: [
+-        desk.formats.facts([
+-          desk.label(one['type']),
+-          desk.country(one['country']),
++    final ahead = [
++      if (one['deferred_until'] case final until?) plain(t('deferred', {'day': desk.day(until)})),
++      if (step != null)
++        plain(
++          t(on == null ? 'next' : 'nextOn', {'step': named(plain('$step')), 'day': desk.day(on)}),
++        ),
++      if (owner != null)
++        plain(t('of', {'name': named(owner['name'])}))
++      else if (!isFound)
++        plain(t('nobody')),
++    ];
++
++    return EntryRow(
++      name: isolated(desk.title(one)),
++      about: beside(desk.strings, [
++        for (final (at, words) in [
++          if (hasStage && !isFound) ?desk.label(one['stage']),
++          ?desk.label(one['type']),
++          // A name keeps its capital.
++          if (desk.country(one['country']) case final country?) isolated(country),
+           if (one['reopened'] == true) t('reopened'),
+-        ]),
+-        desk.priority(mapOf(one['score'])),
+-        for (final line in sentencesOf(desk.strings, one['blockers']))
+-          t('inTheWay', {'what': line}),
+-        // Of what was only just found, that nobody has it goes without saying.
+-        if (owner != null)
+-          t('of', {'name': named(owner['name'])})
+-        else if (mapOf(one['stage'])['value'] != 'discover')
+-          t('nobody'),
+-        if (step != null)
+-          t(on == null ? 'next' : 'nextOn', {'step': named(step), 'day': desk.day(on)}),
+-        if (one['deferred_until'] case final until?) t('deferred', {'day': desk.day(until)}),
+-      ],
++          // Of those that have no place, one that is not as most are says why, or how far it is known.
++          if (points == null && usual == null)
++            whyNone ?? desk.t('priority.none')
++          else if (points == null && whyNone != usual)
++            score['coverage'] == null
++                ? whyNone ?? desk.t('priority.none')
++                : t('known', {'share': shareText(score['coverage']) ?? desk.notKnown}),
++        ].indexed)
++          at == 0 ? words : amidLine(words),
++      ]),
++      figureText: points,
++      under: points == null
++          ? null
++          : t('known', {'share': shareText(score['coverage']) ?? desk.notKnown}),
++      beneath: blockers.isEmpty && ahead.isEmpty
++          ? null
++          : Column(
++              crossAxisAlignment: CrossAxisAlignment.stretch,
++              children: [
++                if (ahead.isNotEmpty)
++                  ProseText(
++                    beside(desk.strings, [
++                      for (final (at, words) in ahead.indexed) at == 0 ? words : amidLine(words),
++                    ]),
++                    style: context.type.bodySmall?.copyWith(color: context.shades.text2),
++                  ),
++                for (final line in blockers)
++                  ProseText(
++                    t('inTheWay', {'what': line}),
++                    style: context.type.bodySmall?.copyWith(color: context.shades.critical),
++                  ),
++              ],
++            ),
++      goesOn: true,
+       onTap: desk.tap(context, '/strategy/pipeline/${one['id']}'),
+     );
+   }
+ }
+ 
++/// The opportunities that are here, and once under them why most of them have no place in the order.
++class ChanceRows extends StatelessWidget {
++  const ChanceRows(this.rows, {super.key, required this.desk, required this.hasStages});
++
++  final List<Json> rows;
++  final ChanceDesk desk;
++  final bool hasStages;
++
++  @override
++  Widget build(BuildContext context) {
++    final whys = <String, int>{};
++    for (final one in rows) {
++      final score = mapOf(one['score']);
++      if (score['value'] != null) continue;
++      if (sentenceOf(desk.strings, score['why_none']) case final why?) {
++        whys[why] = (whys[why] ?? 0) + 1;
++      }
++    }
++    final usual = whys.entries
++        .where((one) => one.value > 1)
++        .fold<MapEntry<String, int>?>(
++          null,
++          (most, one) => most == null || one.value > most.value ? one : most,
++        );
++
++    return Tile(
++      padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.two),
++      child: Column(
++        crossAxisAlignment: CrossAxisAlignment.stretch,
++        children: [
++          for (final one in rows)
++            ChanceRow(desk, one, key: ValueKey(one['id']), hasStage: hasStages, usual: usual?.key),
++          if (usual != null)
++            Padding(
++              padding: const EdgeInsets.symmetric(vertical: Space.two),
++              child: ProseText(
++                desk.t('pipeline.usualScore', {'what': usual.key}),
++                style: context.type.bodySmall?.copyWith(color: context.shades.text3),
++              ),
++            ),
++        ],
++      ),
++    );
++  }
++}
++
+ /// A paper in a list: whether what was asked is met, what it lacks, how much money it needs at once, and
+ /// whether its newest version was read.
+ class PaperRow extends StatelessWidget {
+diff --git a/mobile/lib/ui/screens/strategy/chances/chance_way.dart b/mobile/lib/ui/screens/strategy/chances/chance_way.dart
+new file mode 100644
+index 000000000..91ada154d
+--- /dev/null
++++ b/mobile/lib/ui/screens/strategy/chances/chance_way.dart
+@@ -0,0 +1,397 @@
++/// The way of the opportunities as it is drawn: every stage that holds one on one thread, the one whose next step is
++/// due first, and the run of the twelve stages of a single one.
++library;
++
++import 'package:material_ui/material_ui.dart';
++
++import '../../../../models/json.dart';
++import '../../../../models/papers.dart';
++import '../../../kit/kit.dart';
++import '../../../widgets/primitives.dart' show ProseText, isolated;
++import '../office/brief_points.dart' show LargeSentence, PointLight;
++import '../parts/coded.dart';
++import '../parts/said.dart';
++import '../parts/words.dart' show beside;
++import 'chance_desk.dart';
++
++int totalAt(Json stage) => (stage['total'] as num?)?.toInt() ?? 0;
++
++/// What waits for an answer is amber, one that was refused coral, whatever else is on its way teal. One that was put off
++/// or left lies as an outline.
++HueStep? hueOfWay(String stage, Spectrum hues) => switch (stage) {
++  'awaiting_approval' => hues.amber,
++  'rejected' => hues.coral,
++  'deferred' || 'abandoned' => null,
++  _ => hues.teal,
++};
++
++/// Which one is worth an hour now, and why: what waits for an answer, else what is under way with the next step due
++/// first, else the first in the order of what was found.
++(Json, String)? firstOnTheWay(List<Json> stages) {
++  List<Json> at(String stage) => [
++    for (final one in stages)
++      if (wordOf(one['stage']) == stage) ...rowsOf(one['rows']),
++  ];
++  if (at('awaiting_approval').firstOrNull case final asked?) return (asked, 'asked');
++  final due = [
++    for (final stage in journey.skip(1).take(journey.length - 2))
++      for (final one in at(stage))
++        if (one['next_step_on'] != null) one,
++  ]..sort((a, b) => '${a['next_step_on']}'.compareTo('${b['next_step_on']}'));
++  if (due.firstOrNull case final one?) return (one, 'dueFirst');
++
++  return switch (at('discover').firstOrNull) {
++    final found? => (found, 'firstFound'),
++    null => null,
++  };
++}
++
++/// Every stage that holds something, as a station on one thread that runs down. A press on one narrows the list to it.
++class ChancesOnTheWay extends StatelessWidget {
++  const ChancesOnTheWay(
++    this.stages, {
++    super.key,
++    required this.desk,
++    required this.chosen,
++    required this.onChoose,
++    this.grip,
++  });
++
++  final List<Json> stages;
++  final ChanceDesk desk;
++  final String? chosen;
++  final ValueChanged<String?> onChoose;
++  final Cuts? grip;
++
++  @override
++  Widget build(BuildContext context) {
++    List<Json> among(List<String> which) => [
++      for (final stage in stages)
++        if (which.contains(wordOf(stage['stage'])) && totalAt(stage) > 0) stage,
++    ];
++    final (way, left) = (among(journey), among(ended));
++    final vacant = desk.names([
++      for (final stage in stages)
++        if (journey.contains(wordOf(stage['stage'])) && totalAt(stage) == 0)
++          desk.label(stage['stage']),
++    ]);
++
++    return Tile(
++      rank: Rank.lead,
++      grip: grip,
++      title: desk.t('pipeline.onTheWay'),
++      child: Builder(
++        builder: (context) {
++          final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
++
++          return Column(
++            crossAxisAlignment: CrossAxisAlignment.stretch,
++            spacing: Space.three,
++            children: [
++              Column(
++                crossAxisAlignment: CrossAxisAlignment.stretch,
++                children: [
++                  for (final (at, stage) in way.indexed)
++                    _Station(
++                      stage,
++                      desk: desk,
++                      isFirst: at == 0,
++                      isLast: at == way.length - 1,
++                      isChosen: wordOf(stage['stage']) == chosen,
++                      onTap: () => _choose(wordOf(stage['stage'])),
++                    ),
++                ],
++              ),
++              if (left.isNotEmpty)
++                Wrap(
++                  spacing: Space.two,
++                  runSpacing: Space.two,
++                  children: [for (final stage in left) _left(context, stage)],
++                ),
++              // It stands in the foot, beside what grips into it.
++              if (way.isNotEmpty && vacant != null)
++                Padding(
++                  padding: EdgeInsetsDirectional.only(end: grip?.bottomEnd?.width ?? 0),
++                  child: ProseText(desk.t('pipeline.vacant', {'stages': vacant}), style: quiet),
++                ),
++            ],
++          );
++        },
++      ),
++    );
++  }
++
++  void _choose(String stage) {
++    Feel.choose();
++    onChoose(stage == chosen ? null : stage);
++  }
++
++  Widget _left(BuildContext context, Json stage) {
++    final code = wordOf(stage['stage']);
++    final isChosen = code == chosen;
++    final ink = isChosen ? context.shades.page : null;
++
++    return Semantics(
++      button: true,
++      selected: isChosen,
++      child: Material(
++        color: isChosen ? context.shades.text : context.shades.line,
++        borderRadius: BorderRadius.circular(Corner.pill),
++        clipBehavior: Clip.antiAlias,
++        child: InkWell(
++          onTap: () => _choose(code),
++          child: ConstrainedBox(
++            constraints: const BoxConstraints(minHeight: 44),
++            child: Padding(
++              padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: Space.two),
++              child: Row(
++                mainAxisSize: MainAxisSize.min,
++                spacing: Space.two,
++                children: [
++                  PointLight(hueOfWay(code, context.hues)),
++                  Flexible(
++                    child: Text(
++                      desk.label(stage['stage']) ?? desk.notKnown,
++                      style: context.type.bodyMedium?.copyWith(color: ink),
++                    ),
++                  ),
++                  Text(
++                    desk.count(totalAt(stage)),
++                    style: context.type.labelLarge?.copyWith(color: ink),
++                  ),
++                ],
++              ),
++            ),
++          ),
++        ),
++      ),
++    );
++  }
++}
++
++class _Station extends StatelessWidget {
++  const _Station(
++    this.stage, {
++    required this.desk,
++    required this.isFirst,
++    required this.isLast,
++    required this.isChosen,
++    required this.onTap,
++  });
++
++  final Json stage;
++  final ChanceDesk desk;
++  final bool isFirst;
++  final bool isLast;
++  final bool isChosen;
++  final VoidCallback onTap;
++
++  /// So many of one stage have their name on the thread. The rest are a press away.
++  static const _named = 2;
++
++  @override
++  Widget build(BuildContext context) {
++    final code = wordOf(stage['stage']);
++    final hue = hueOfWay(code, context.hues) ?? context.hues.mute;
++    final (count, rows) = (totalAt(stage), rowsOf(stage['rows']));
++    final name = desk.label(stage['stage']) ?? desk.notKnown;
++    final names = [for (final one in rows.take(_named)) isolated(desk.title(one))];
++    // What was only just found are many that nobody has touched: they are counted and not named.
++    final isField = code == journey.first;
++    // On a phone they are one press away, and what comes next stays in the first window.
++    final hasNames = !isField && MediaQuery.sizeOf(context).width >= 600;
++    final wide = MediaQuery.textScalerOf(context).scale(40).clamp(40, 56).toDouble();
++
++    return Semantics(
++      button: true,
++      selected: isChosen,
++      label: beside(desk.strings, [name, desk.count(count), if (!isField) ...names]),
++      excludeSemantics: true,
++      onTap: onTap,
++      child: Material(
++        type: MaterialType.transparency,
++        child: InkWell(
++          key: ValueKey('stage-$code'),
++          borderRadius: BorderRadius.circular(Corner.inner),
++          onTap: onTap,
++          child: Stack(
++            children: [
++              // The thread: it begins in the first station and ends in the last.
++              PositionedDirectional(
++                start: wide / 2 - 1,
++                top: isFirst ? wide / 2 : 0,
++                bottom: isLast ? null : 0,
++                height: isLast ? wide / 2 : null,
++                width: 2,
++                child: ColoredBox(color: context.hues.teal.deep),
++              ),
++              Padding(
++                padding: EdgeInsets.only(bottom: isLast ? 0 : Space.two),
++                child: Row(
++                  crossAxisAlignment: isField || hasNames
++                      ? CrossAxisAlignment.start
++                      : CrossAxisAlignment.center,
++                  spacing: Space.three,
++                  children: [
++                    Container(
++                      width: wide,
++                      height: wide,
++                      alignment: Alignment.center,
++                      decoration: bead(context, isChosen ? context.shades.text : hue.hue),
++                      child: Text(
++                        desk.count(count),
++                        style: FigureSize.row
++                            .style(context)
++                            .copyWith(color: isChosen ? context.shades.page : hue.on),
++                      ),
++                    ),
++                    Expanded(
++                      child: Padding(
++                        padding: const EdgeInsets.only(top: Space.one),
++                        child: Column(
++                          crossAxisAlignment: CrossAxisAlignment.stretch,
++                          spacing: Space.one,
++                          children: [
++                            Text(name, style: context.type.titleSmall),
++                            if (isField && count <= CountDots.most)
++                              Padding(
++                                padding: const EdgeInsets.only(top: Space.one),
++                                child: CountDots([(name, count, (hues) => hues.teal)], says: name),
++                              )
++                            else if (hasNames)
++                              ProseText(
++                                count > names.length
++                                    ? beside(desk.strings, [
++                                        ...names,
++                                        '+${desk.count(count - names.length)}',
++                                      ])
++                                    : names.join(desk.strings.isArabic ? '، ' : ', '),
++                                style: context.type.bodySmall?.copyWith(
++                                  color: context.shades.text2,
++                                ),
++                              ),
++                          ],
++                        ),
++                      ),
++                    ),
++                  ],
++                ),
++              ),
++            ],
++          ),
++        ),
++      ),
++    );
++  }
++}
++
++/// The one that is worth an hour now: what it is, how it stands in the order, and its next step with the day.
++class NextOnTheWay extends StatelessWidget {
++  const NextOnTheWay(this.first, {super.key, required this.desk, this.grip});
++
++  final (Json, String) first;
++  final ChanceDesk desk;
++  final Cuts? grip;
++
++  @override
++  Widget build(BuildContext context) {
++    final (one, why) = first;
++    final (step, on) = (one['next_step'], one['next_step_on']);
++    final score = mapOf(one['score']);
++    final points = pointsText(desk.strings, score['value']);
++    final open = desk.tap(context, '/strategy/pipeline/${one['id']}');
++    // On lime only for whoever may take the step: what was asked is answered by one, a step is taken by another.
++    final isTheirs = desk.may(why == 'asked' ? 'strategy.approve' : 'strategy.prepare');
++
++    return Tile(
++      rank: isTheirs ? Rank.signal : Rank.usual,
++      grip: grip,
++      padding: Tile.room.copyWith(top: grip == null ? null : 0),
++      child: Builder(
++        builder: (context) => Column(
++          crossAxisAlignment: CrossAxisAlignment.stretch,
++          spacing: Space.three,
++          children: [
++            BesideGrip(
++              grip,
++              child: Text(
++                why == 'asked'
++                    ? desk.label(one['stage']) ?? desk.notKnown
++                    : desk.t('pipeline.$why'),
++                style: context.type.titleMedium,
++              ),
++            ),
++            LargeSentence(isolated(desk.title(one)), style: context.type.headlineSmall),
++            if (step != null)
++              ProseText(
++                desk.t(on == null ? 'pipeline.next' : 'pipeline.nextOn', {
++                  'step': named(step),
++                  'day': desk.day(on),
++                }),
++              ),
++            Text(
++              beside(desk.strings, [
++                if (points != null) desk.priority(score),
++                switch (mapOrNull(one['owner'])) {
++                  final owner? => atStart(desk.t('pipeline.of', {'name': named(owner['name'])})),
++                  null => desk.t('pipeline.nobody'),
++                },
++              ]).replaceFirst(RegExp(r'\.$'), ''),
++              style: context.type.bodySmall,
++            ),
++            for (final line in sentencesOf(desk.strings, one['blockers']))
++              ProseText(desk.t('pipeline.inTheWay', {'what': line})),
++            if (open != null)
++              Align(
++                alignment: AlignmentDirectional.centerStart,
++                child: Act(
++                  desk.t('phone.openOne'),
++                  kind: isTheirs ? ActKind.main : ActKind.usual,
++                  onPressed: open,
++                ),
++              ),
++          ],
++        ),
++      ),
++    );
++  }
++}
++
++/// The twelve stages of one as a run of pieces: what lies behind is whole, where it stands is bright, what is still to
++/// come is hatched. One that ended keeps the piece it was left at.
++class StageRun extends StatelessWidget {
++  const StageRun({super.key, required this.steps, required this.at, this.isStopped = false});
++
++  final List<String> steps;
++  final int at;
++  final bool isStopped;
++
++  @override
++  Widget build(BuildContext context) => ExcludeSemantics(
++    child: Row(
++      spacing: Space.one,
++      children: [
++        for (final (index, _) in steps.indexed)
++          Expanded(
++            flex: index == at ? 2 : 1,
++            child: SizedBox(
++              height: Space.six,
++              child: index > at
++                  ? Hatched(radius: BorderRadius.circular(Corner.mark), step: 5)
++                  : DecoratedBox(
++                      decoration: bead(
++                        context,
++                        index < at
++                            ? context.hues.teal.deep
++                            : isStopped
++                            ? context.hues.coral.hue
++                            : context.shades.text,
++                        corner: Corner.mark,
++                      ),
++                    ),
++            ),
++          ),
++      ],
++    ),
++  );
++}
+diff --git a/mobile/lib/ui/screens/strategy/chances/pipeline_screen.dart b/mobile/lib/ui/screens/strategy/chances/pipeline_screen.dart
+index bbe17f10e..4c9b475bb 100644
+--- a/mobile/lib/ui/screens/strategy/chances/pipeline_screen.dart
++++ b/mobile/lib/ui/screens/strategy/chances/pipeline_screen.dart
+@@ -10,19 +10,21 @@ import '../../../../l10n/strings.dart';
+ import '../../../../models/json.dart';
+ import '../../../../models/papers.dart';
+ import '../../../../state/app_state.dart';
+-import '../../../../theme/app_theme.dart';
++import '../../../kit/kit.dart' hide Choice;
+ import '../../../widgets/primitives.dart';
+ import '../../../widgets/states.dart';
+ import '../../legal/act_sheet.dart';
+ import '../../legal/compliance_pieces.dart';
+ import '../../legal/paper_pieces.dart' show QuoteText;
++import '../office/brief_points.dart' show PointLight;
+ import '../parts/coded.dart';
+ import '../parts/decide.dart';
+ import '../parts/listing.dart';
+-import '../parts/narrowed.dart';
+ import '../parts/said.dart';
++import '../parts/words.dart' show beside;
+ import '../strategy_page.dart';
+ import 'chance_desk.dart';
++import 'chance_way.dart';
+ 
+ class PipelineScreen extends StatefulWidget {
+   const PipelineScreen({
+@@ -41,9 +43,13 @@ class PipelineScreen extends StatefulWidget {
+ }
+ 
+ class _PipelineScreenState extends State<PipelineScreen> {
+-  static const _views = ['board', 'list', 'lessons'];
++  /// The stage the finger holds: the list under the way has no other.
++  late String? _stage = switch (widget.start['stage']) {
++    final stage? when journey.contains(stage) || ended.contains(stage) => stage,
++    _ => null,
++  };
+ 
+-  late String _view = _views.contains(widget.start['view']) ? widget.start['view']! : 'board';
++  bool get _asksLessons => widget.start['view'] == 'lessons';
+ 
+   @override
+   Widget build(BuildContext context) => StrategyPage(
+@@ -63,52 +69,82 @@ class _PipelineScreenState extends State<PipelineScreen> {
+       final here = desk(const {});
+ 
+       return [
+-        ProseText(here.t('pipeline.subtitle')),
+-        if (here.tap(context, '/strategy/papers') case final papers?)
+-          LinkLine(here.t('pages.papers'), papers),
+-        CenterTabs(
+-          tabs: [for (final view in _views) (view, here.t('pipeline.views.$view'))],
+-          value: _view,
+-          onChanged: (view) => setState(() => _view = view),
++        if (_asksLessons) _lessons(here),
++        AsyncSection<(Json, Json, Json)>(
++          shape: const LeadShape(),
++          load: () async {
++            final [around, choices, board] = await Future.wait([
++              repository.around(),
++              if (here.mayPrepare) repository.choices() else Future.value(<String, dynamic>{}),
++              // What leads is of all of them, however the list under it is narrowed.
++              repository.board(const {}),
++            ]);
++
++            return (around, choices, board);
++          },
++          builder: (context, all) => _whole(context, desk(all.$2), all.$1, all.$3),
+         ),
+-        if (_view == 'lessons')
+-          _lessons(here)
+-        else
+-          AsyncSection<(Json, Json)>(
+-            rows: 6,
+-            load: () async {
+-              final [around, choices] = await Future.wait([
+-                repository.around(),
+-                if (here.mayPrepare) repository.choices() else Future.value(<String, dynamic>{}),
+-              ]);
+-
+-              return (around, choices);
+-            },
+-            builder: (context, both) => Column(
+-              crossAxisAlignment: CrossAxisAlignment.stretch,
+-              spacing: Space.two,
+-              children: [
+-                _Look(desk(both.$2), mapOrNull(both.$1['look'])),
+-                if (_view == 'list')
+-                  _list(desk(both.$2), both.$1)
+-                else
+-                  _Board(desk(both.$2), both.$1, start: widget.start),
+-              ],
+-            ),
+-          ),
+       ];
+     },
+   );
+ 
++  Widget _whole(BuildContext context, ChanceDesk desk, Json around, Json board) {
++    final stages = rowsOf(board['data']);
++    final first = firstOnTheWay(stages);
++    Widget lead(Cuts? grip) => ChancesOnTheWay(
++      stages,
++      desk: desk,
++      chosen: _stage,
++      onChoose: (stage) => setState(() => _stage = stage),
++      grip: grip,
++    );
++    Widget next(Cuts? grip) => NextOnTheWay(first!, desk: desk, grip: grip);
++
++    return Column(
++      crossAxisAlignment: CrossAxisAlignment.stretch,
++      spacing: Space.two,
++      children: [
++        if (stages.any((stage) => totalAt(stage) > 0))
++          if (first == null)
++            lead(null)
++          else if (Gripping.isFor(context))
++            Gripping(above: lead, below: next, share: 0.57)
++          else ...[
++            lead(null),
++            next(null),
++          ],
++        _list(desk, around),
++        RowPanel(
++          title: desk.t('phone.beside'),
++          children: [
++            _look(context, desk, mapOrNull(around['look'])),
++            if (!_asksLessons)
++              FoldRow(
++                name: desk.t('pipeline.views.lessons'),
++                about: desk.t('lessons.note'),
++                within: (_) => _lessons(desk),
++              ),
++          ],
++        ),
++      ],
++    );
++  }
++
+   Widget _list(ChanceDesk desk, Json around) {
+     String t(String key) => desk.t('pipeline.$key');
++    final begin = _begin(desk);
+ 
+     return CenterList(
++      key: ValueKey(_stage),
+       title: t('list'),
+       search: t('search'),
+       isNarrowed: desk.isNarrowed,
+       // Those that are settled are left out until somebody asks for them, and the list says so.
+-      start: {'stage': 'open', ...widget.start},
++      start: {
++        for (final MapEntry(:key, :value) in widget.start.entries)
++          if (key != 'view' && key != 'stage') key: value,
++        'stage': _stage ?? widget.start['stage'] ?? 'open',
++      },
+       opening: Opening('stage', value: 'open', said: t('stages.open')),
+       ask: (filters, page) =>
+           desk.repository.list({...filters, 'stage': filters['stage'] ?? 'all'}, page),
+@@ -117,7 +153,10 @@ class _PipelineScreenState extends State<PipelineScreen> {
+           for (final stage in const ['open', 'settled']) (stage, t('stages.$stage'), null),
+           ...desk.optionsIn(around['stages']),
+         ]),
+-        ..._filters(desk, around),
++        FormAsk.choice('type', t('type'), desk.optionsIn(around['types'])),
++        FormAsk.choice('whose', t('owner'), [
++          for (final whose in const ['mine', 'nobody']) (whose, t('whose.$whose'), null),
++        ]),
+         FormAsk.choice('sort', t('order'), [
+           for (final sort in const ['priority', 'due', 'found']) (sort, t('sorts.$sort'), null),
+         ]),
+@@ -132,7 +171,17 @@ class _PipelineScreenState extends State<PipelineScreen> {
+         return desk.strings('strategy.parts.region.narrowed');
+       },
+       notes: _notes(desk),
+-      row: (one) => ChanceRow(desk, one, withStage: true),
++      act: desk.mayPrepare
++          ? Builder(
++              builder: (context) => WordLink.on(begin.label, onPressed: () => begin.form!(context)),
++            )
++          : null,
++      row: (one) => ChanceRow(desk, one),
++      together: (rows, filters) => ChanceRows(
++        rows,
++        desk: desk,
++        hasStages: !journey.contains(filters['stage']) && !ended.contains(filters['stage']),
++      ),
+     );
+   }
+ 
+@@ -143,7 +192,7 @@ class _PipelineScreenState extends State<PipelineScreen> {
+       title: t('title'),
+       ask: (_, page) => desk.repository.lessons(page),
+       none: (_, {required isNarrowed}) => t('none'),
+-      notes: (answer) => [t('note'), ..._notes(desk)(answer)],
++      notes: (answer) => [if (_asksLessons) t('note'), ..._notes(desk)(answer)],
+       row: (one) => RowTile(
+         title: isolated(desk.title(one['opportunity'])),
+         chips: [desk.chip(one['outcome'])],
+@@ -178,167 +227,66 @@ List<String> Function(Json answer) _notes(ChanceDesk desk) =>
+       if (mapOf(answer['meta'])['withheld'] == true) desk.strings('strategy.parts.region.withheld'),
+     ];
+ 
+-/// What the board and the list are both narrowed by. The names of the types come with the answer.
+-List<FormAsk> _filters(ChanceDesk desk, Json around) => [
+-  FormAsk.choice('type', desk.t('pipeline.type'), desk.optionsIn(around['types'])),
+-  FormAsk.choice('whose', desk.t('pipeline.owner'), [
+-    for (final whose in const ['mine', 'nobody']) (whose, desk.t('pipeline.whose.$whose'), null),
+-  ]),
+-];
+-
+-/// The first of each stage. A stage with nothing in it is named beneath, so that an empty place is not read
+-/// as something that failed to load.
+-class _Board extends StatelessWidget {
+-  const _Board(this.desk, this.around, {required this.start});
+-
+-  final ChanceDesk desk;
+-  final Json around;
+-  final Map<String, String> start;
+-
+-  @override
+-  Widget build(BuildContext context) {
+-    String t(String key, [Map<String, Object?>? args]) => desk.t('pipeline.$key', args);
+-
+-    return NarrowedAnswer(
+-      search: t('search'),
+-      filters: _filters(desk, around),
+-      start: {
+-        for (final name in const ['type', 'whose']) name: ?start[name],
+-        'q': ?wordsOfLink(start),
+-      },
+-      ask: desk.repository.board,
+-      builder: (context, answer, filters, _) {
+-        final stages = rowsOf(answer['data']);
+-        int total(Json stage) => (stage['total'] as num?)?.toInt() ?? 0;
+-        final vacant = desk.names([
+-          for (final stage in stages)
+-            if (total(stage) == 0) desk.label(stage['stage']),
+-        ]);
+-        final filled = [
+-          for (final stage in stages)
+-            if (total(stage) > 0) stage,
+-        ];
+-        String listOfStage(Object? stage) => Uri(
+-          path: '/strategy/pipeline',
+-          queryParameters: {'view': 'list', 'stage': '$stage', ...filters},
+-        ).toString();
++const _answered = ['found', 'nothing', 'does_not_apply'];
+ 
+-        return Column(
+-          crossAxisAlignment: CrossAxisAlignment.stretch,
+-          spacing: Space.two,
+-          children: [
+-            if (filled.isEmpty)
+-              SectionCard(
+-                child: ProseText(
+-                  nothingHere(
+-                    desk.strings,
+-                    isNarrowed: desk.isNarrowed || filters.isNotEmpty,
+-                    otherwise: t('none'),
+-                  ),
+-                ),
+-              )
+-            else
+-              ProseText(t('boardNote'), style: Theme.of(context).textTheme.bodySmall),
+-            for (final stage in filled)
+-              RowsCard(
+-                title: '${desk.label(stage['stage'])} ${desk.count(total(stage))}',
+-                most: 4,
+-                rows: [for (final one in rowsOf(stage['rows'])) ChanceRow(desk, one)],
+-                foot: [
+-                  if (total(stage) > rowsOf(stage['rows']).length)
+-                    if (desk.tap(context, listOfStage(wordOf(stage['stage']))) case final all?)
+-                      LinkLine(t('allOf', {'n': desk.count(total(stage))}), all),
+-                ],
+-              ),
+-            if (filled.isNotEmpty && vacant != null)
+-              ProseText(
+-                t('vacant', {'stages': vacant}),
+-                style: Theme.of(context).textTheme.bodySmall,
+-              ),
+-            for (final note in _notes(desk)(answer)) ProseText(note),
+-          ],
+-        );
+-      },
+-    );
+-  }
+-}
+-
+-/// When the center looked for opportunities last, and what it asked. Only a question that was answered may
+-/// say that nothing was found; one that could not be asked says why instead.
+-class _Look extends StatelessWidget {
+-  const _Look(this.desk, this.look);
+-
+-  final ChanceDesk desk;
+-  final Json? look;
+-
+-  static const _answered = ['found', 'nothing', 'does_not_apply'];
+-
+-  /// How many signs a question brought, by what became of them: `{new, more, same, left_out, reopened}`.
+-  static int _came(Json question, List<String> kinds) =>
++/// When the center looked for opportunities last, and what it asked. Only a question that was answered may say that
++/// nothing was found; one that could not be asked says why instead.
++Widget _look(BuildContext context, ChanceDesk desk, Json? its) {
++  String t(String key, [Map<String, Object?>? args]) => desk.t('look.$key', args);
++  final questions = rowsOf(its?['questions']);
++  bool isOpen(Json one) => !_answered.contains(wordOf(one['answer']));
++  // How many signs a question brought, by what became of them: `{new, more, same, left_out, reopened}`.
++  int came(Json question, List<String> kinds) =>
+       kinds.fold(0, (sum, kind) => sum + ((mapOf(question['came'])[kind] as num?)?.toInt() ?? 0));
+-
+-  @override
+-  Widget build(BuildContext context) {
+-    String t(String key, [Map<String, Object?>? args]) => desk.t('look.$key', args);
+-    final its = look;
+-    final questions = rowsOf(its?['questions']);
+-    bool isOpen(Json one) => !_answered.contains(wordOf(one['answer']));
+-    // What could not be answered stands first: it is what a reader has to know of a short list.
+-    final sorted = [
+-      ...questions.where(isOpen),
+-      for (final answer in _answered) ...questions.where((one) => wordOf(one['answer']) == answer),
+-    ];
+-    final open = questions.where(isOpen).length;
+-
+-    return SectionCard(
+-      child: Column(
+-        crossAxisAlignment: CrossAxisAlignment.stretch,
+-        spacing: 10,
+-        children: [
+-          ProseText(
+-            its == null
+-                ? t('never')
+-                : wordOf(its['state']) == 'running'
+-                ? t('running')
+-                : t('last', {'when': desk.time(its['done_at'] ?? its['started_at'])}),
++  // What could not be answered stands first: it is what a reader has to know of a short list.
++  final sorted = [
++    ...questions.where(isOpen),
++    for (final answer in _answered) ...questions.where((one) => wordOf(one['answer']) == answer),
++  ];
++  final open = questions.where(isOpen).length;
++
++  return FoldRow(
++    name: t('title'),
++    about: its == null
++        ? t('never')
++        : wordOf(its['state']) == 'running'
++        ? t('running')
++        : t('last', {'when': desk.time(its['done_at'] ?? its['started_at'])}),
++    under: open > 0 ? desk.many('look.open', open) : null,
++    within: (context) => Column(
++      crossAxisAlignment: CrossAxisAlignment.stretch,
++      spacing: Space.two,
++      children: [
++        if (desk.mayPrepare)
++          ActBar(
++            firm: false,
++            first: PageAct(t('now'), (_) async {
++              await desk.repository.lookNow();
++
++              return t('asked');
++            }),
+           ),
+-          if (open > 0) ProseText(desk.many('look.open', open)),
+-          if (desk.mayPrepare)
+-            ActBar(
+-              firm: false,
+-              others: [
+-                PageAct(t('now'), (_) async {
+-                  await desk.repository.lookNow();
+-
+-                  return t('asked');
+-                }),
+-                _begin(desk),
+-              ],
+-            ),
+-          if (sorted.isNotEmpty)
+-            Folded(
+-              title: t('questions'),
+-              bare: true,
+-              children: [
+-                for (final one in sorted)
+-                  RowTile(
+-                    title: desk.label(one['question']) ?? '',
+-                    chips: [desk.chip(one['answer'])],
+-                    lines: [
+-                      sentenceOf(desk.strings, one['why']),
+-                      if (_came(one, const ['new', 'more', 'same', 'reopened']) case final came
+-                          when came > 0)
+-                        t('came', {'n': desk.count(came)}),
+-                      if (_came(one, const ['left_out']) case final out when out > 0)
+-                        desk.t('phone.leftOut', {'n': desk.count(out)}),
+-                    ],
+-                  ),
+-              ],
+-            ),
+-        ],
+-      ),
+-    );
+-  }
++        if (sorted.isNotEmpty) Text(t('questions'), style: context.type.titleSmall),
++        for (final one in sorted)
++          EntryRow(
++            name: desk.label(one['question']) ?? '',
++            lead: PointLight(switch (wordOf(one['answer'])) {
++              'found' => context.hues.teal,
++              'nothing' || 'does_not_apply' => null,
++              _ => context.hues.amber,
++            }),
++            about: beside(desk.strings, [
++              desk.label(one['answer']),
++              sentenceOf(desk.strings, one['why']),
++              if (came(one, const ['new', 'more', 'same', 'reopened']) case final all when all > 0)
++                t('came', {'n': desk.count(all)}),
++              if (came(one, const ['left_out']) case final out when out > 0)
++                desk.t('phone.leftOut', {'n': desk.count(out)}),
++            ]),
++          ),
++      ],
++    ),
++  );
+ }
+ 
+ /// An idea somebody has on the way: what it is and why they think of it. The rest can stay open.
+diff --git a/mobile/test/strategy_chances_test.dart b/mobile/test/strategy_chances_test.dart
+index 4295fde3c..4feabd3c5 100644
+--- a/mobile/test/strategy_chances_test.dart
++++ b/mobile/test/strategy_chances_test.dart
+@@ -173,10 +173,12 @@ void main() {
+     testWidgets('never have a place in the order without how much is known', (tester) async {
+       final screen = await _open(tester, 'strategy.opportunities');
+ 
+-      expect(screen.lines, contains('Priority 83.8 of 100, 85% known'));
++      // In the row the place stands at the end, and how much is known directly under it.
++      expect(screen.lines, contains('83.8'));
++      expect(screen.lines, contains('85% known'));
+       expect(
+-        screen.lines,
+-        contains('Only 35% of what counts is known, and at least 50% is needed for a score.'),
++        screen.says('Only 35% of what counts is known, and at least 50% is needed for a score.'),
++        isTrue,
+       );
+       expect(screen.says('Priority 0'), isFalse);
+       // A stage with nothing in it is named, and is no empty place.
+@@ -188,9 +190,9 @@ void main() {
+       tester,
+     ) async {
+       final screen = await _open(tester, 'strategy.opportunities');
+-      await screen.tap('What was asked');
+-      expect(screen.lines, contains('Waits for the books'));
+-      expect(screen.lines, contains('Found: 1'));
++      await screen.tap('The center looks for opportunities');
++      expect(screen.says('Waits for the books'), isTrue);
++      expect(screen.says('Found: 1'), isTrue);
+       expect(screen.says('Found: 0'), isFalse);
+     });
+ 

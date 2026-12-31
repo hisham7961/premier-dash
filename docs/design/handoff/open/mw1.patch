@@ -1,0 +1,370 @@
+diff --git a/mobile/lib/ui/screens/customers_screen.dart b/mobile/lib/ui/screens/customers_screen.dart
+index 76ada8331..1205b979b 100644
+--- a/mobile/lib/ui/screens/customers_screen.dart
++++ b/mobile/lib/ui/screens/customers_screen.dart
+@@ -147,6 +147,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
+       onTap: () => openSheet<void>(
+         context,
+         title: strings('customers.title'),
++        fits: true,
+         builder: (sheet) => Choices<String>(
+           choices: [
+             for (final view in _customerViews)
+diff --git a/mobile/lib/ui/screens/dashboards_screen.dart b/mobile/lib/ui/screens/dashboards_screen.dart
+index 588a3a971..127aae44d 100644
+--- a/mobile/lib/ui/screens/dashboards_screen.dart
++++ b/mobile/lib/ui/screens/dashboards_screen.dart
+@@ -409,6 +409,7 @@ class _Page extends StatelessWidget {
+     openSheet<void>(
+       context,
+       title: strings('builder.dashboard'),
++      fits: opening.dashboards.length < 7,
+       builder: (sheet) => Column(
+         crossAxisAlignment: CrossAxisAlignment.stretch,
+         children: [
+diff --git a/mobile/lib/ui/screens/logistics_screens.dart b/mobile/lib/ui/screens/logistics_screens.dart
+index f34843ca0..fe64b79d1 100644
+--- a/mobile/lib/ui/screens/logistics_screens.dart
++++ b/mobile/lib/ui/screens/logistics_screens.dart
+@@ -610,6 +610,7 @@ class _StockScreenState extends State<StockScreen> {
+           onTap: () => openSheet<void>(
+             context,
+             title: strings('stock.allWarehouses'),
++            fits: _warehouses.length < 8,
+             builder: (sheet) => Choices<int>(
+               choices: [
+                 (0, strings('stock.allWarehouses'), null),
+diff --git a/mobile/lib/ui/screens/strategy/know/onboarding_screen.dart b/mobile/lib/ui/screens/strategy/know/onboarding_screen.dart
+index 0c6a9c659..2f8ce5bfb 100644
+--- a/mobile/lib/ui/screens/strategy/know/onboarding_screen.dart
++++ b/mobile/lib/ui/screens/strategy/know/onboarding_screen.dart
+@@ -191,6 +191,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
+         context,
+         title: title,
+         about: desk.strings('strategy.know.onboarding.purposeHint'),
++        fits: all.length < 9,
+         builder: (sheet) => Choices<String>(
+           choices: [for (final (key, name, _) in all) (key, name, null)],
+           chosen: chosen,
+diff --git a/mobile/lib/ui/screens/strategy/parts/listing.dart b/mobile/lib/ui/screens/strategy/parts/listing.dart
+index cbf4171a1..5525faed8 100644
+--- a/mobile/lib/ui/screens/strategy/parts/listing.dart
++++ b/mobile/lib/ui/screens/strategy/parts/listing.dart
+@@ -180,6 +180,7 @@ class _CenterListState extends State<CenterList> {
+     await openSheet<void>(
+       context,
+       title: ask.label,
++      fits: ask.choices.length < 8,
+       builder: (sheet) => Choices<String>(
+         choices: [
+           ('', strings('legal.view.everything'), null),
+diff --git a/mobile/lib/ui/screens/workforce/academy/feedback_screen.dart b/mobile/lib/ui/screens/workforce/academy/feedback_screen.dart
+index 4e98c55ec..0664d4642 100644
+--- a/mobile/lib/ui/screens/workforce/academy/feedback_screen.dart
++++ b/mobile/lib/ui/screens/workforce/academy/feedback_screen.dart
+@@ -93,7 +93,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
+     AcademyRepository academy,
+     List<Json> rows,
+     Json choices,
+-    Widget line,
++    Widget Function(int above) line,
+   ) {
+     final strings = Strings.of(context);
+     bool waits(Json one) => mapOf(one['may'])['review'] == true;
+@@ -120,7 +120,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
+         Column(
+           crossAxisAlignment: CrossAxisAlignment.stretch,
+           children: [
+-            line,
++            line(1),
+             if (rows.length > 1)
+               RowPanel(
+                 children: [
+diff --git a/mobile/lib/ui/screens/workforce/academy/led_list.dart b/mobile/lib/ui/screens/workforce/academy/led_list.dart
+index c90388637..f27d47769 100644
+--- a/mobile/lib/ui/screens/workforce/academy/led_list.dart
++++ b/mobile/lib/ui/screens/workforce/academy/led_list.dart
+@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
+ import '../../../../models/json.dart';
+ import '../../../../models/papers.dart';
+ import '../../../kit/kit.dart' hide Choice;
++import '../../../widgets/choice_menu.dart';
+ import '../../../widgets/states.dart';
+ import '../../legal/searched_list.dart' show PagedRows;
+ import 'academy_words.dart';
+@@ -38,11 +39,12 @@ class LedList extends StatefulWidget {
+   final Future<Json> Function(Map<String, String> narrowed, int page) ask;
+ 
+   /// The whole list, given the rows that are here, the choices of the academy, what the server said beside them, and
+-  /// the line that belongs over the rows after what leads.
++  /// the line that belongs over the rows after what leads. The line is told how many stand over it already, so that it
++  /// says how many more there are and never a count its own rows do not reach.
+   final Widget Function(
+     BuildContext context,
+     List<Json> rows,
+-    ({Json choices, Json meta, Widget line}) about,
++    ({Json choices, Json meta, Widget Function(int above) line}) about,
+   )
+   draw;
+ 
+@@ -107,39 +109,36 @@ class _LedListState extends State<LedList> {
+     _asked = Object();
+   });
+ 
+-  Future<void> _choose(({String key, String name, String choices, String? start}) pick, Json here) {
++  Future<void> _choose(
++    ({String key, String name, String choices, String? start}) pick,
++    Json here,
++  ) async {
+     final strings = Strings.of(context);
+-
+-    return openSheet<void>(
++    final chosen = await showChoiceSheet<String>(
+       context,
+       title: pick.name,
+-      builder: (sheet) => Choices<String>(
+-        choices: [
+-          ('', strings('legal.view.everything'), null),
+-          ...choicesOf(strings, here[pick.choices]),
+-        ],
+-        chosen: _narrowed[pick.key] ?? '',
+-        onChoose: (value) {
+-          Navigator.of(sheet).pop();
+-          _set(pick.key, value.isEmpty ? null : value);
+-        },
+-      ),
++      value: _narrowed[pick.key] ?? '',
++      choices: [
++        ('', strings('legal.view.everything'), null),
++        ...choicesOf(strings, here[pick.choices]),
++      ],
+     );
++    if (chosen != null && mounted) _set(pick.key, chosen.isEmpty ? null : chosen);
+   }
+ 
+-  Widget _line(Json choices, Json answer, int shown) {
++  Widget _line(Json choices, Json answer, int shown, {int above = 0}) {
+     final strings = Strings.of(context);
+     final meta = mapOf(answer['meta']);
+-    final total = countIn(meta['total']);
++    final total = countIn(meta['total']) - above;
+     String? chosen(String key, String of) => wordOf(
+       strings,
+       rowsOf(choices[of]).where((one) => one['key'] == _narrowed[key]).firstOrNull,
+     );
+ 
+     return RegisterLine(
+-      shown: shown,
++      shown: shown - above,
+       total: total,
+-      counts: total == 0 ? null : strings.plural('list.count', total),
++      counts: total <= 0 ? null : strings.plural(above == 0 ? 'list.count' : 'search.more', total),
+       picks: [
+         for (final pick in _picks)
+           ScopePick(
+@@ -195,7 +194,7 @@ class _LedListState extends State<LedList> {
+         together: (rows) => widget.draw(context, rows, (
+           choices: choices,
+           meta: meta,
+-          line: _line(choices, answer, rows.length),
++          line: (above) => _line(choices, answer, rows.length, above: above),
+         )),
+       );
+     },
+diff --git a/mobile/lib/ui/screens/workforce/academy/lessons_screen.dart b/mobile/lib/ui/screens/workforce/academy/lessons_screen.dart
+index 7b2003eff..3356d6c2c 100644
+--- a/mobile/lib/ui/screens/workforce/academy/lessons_screen.dart
++++ b/mobile/lib/ui/screens/workforce/academy/lessons_screen.dart
+@@ -110,7 +110,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
+     BuildContext context,
+     AcademyRepository academy,
+     List<Json> rows,
+-    Widget line,
++    Widget Function(int above) line,
+     Widget? add,
+   ) {
+     final strings = Strings.of(context);
+@@ -148,7 +148,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
+         Column(
+           crossAxisAlignment: CrossAxisAlignment.stretch,
+           children: [
+-            line,
++            line(rows.length - others.length),
+             if (others.isEmpty)
+               ?add
+             else
+diff --git a/mobile/lib/ui/screens/workforce/academy/papers_screen.dart b/mobile/lib/ui/screens/workforce/academy/papers_screen.dart
+index dd6bac830..c9611c127 100644
+--- a/mobile/lib/ui/screens/workforce/academy/papers_screen.dart
++++ b/mobile/lib/ui/screens/workforce/academy/papers_screen.dart
+@@ -88,7 +88,7 @@ class _PapersScreenState extends State<PapersScreen> {
+     BuildContext context,
+     AcademyRepository academy,
+     List<Json> rows,
+-    ({Json choices, Json meta, Widget line}) told,
++    ({Json choices, Json meta, Widget Function(int above) line}) told,
+     Widget? add,
+   ) {
+     final strings = Strings.of(context);
+@@ -132,7 +132,7 @@ class _PapersScreenState extends State<PapersScreen> {
+         Column(
+           crossAxisAlignment: CrossAxisAlignment.stretch,
+           children: [
+-            told.line,
++            told.line(rows.length - others.length),
+             if (others.isEmpty)
+               ?add
+             else
+diff --git a/mobile/lib/ui/screens/workforce/parts/questions.dart b/mobile/lib/ui/screens/workforce/parts/questions.dart
+index 5dac6d4ad..08e0cc9b2 100644
+--- a/mobile/lib/ui/screens/workforce/parts/questions.dart
++++ b/mobile/lib/ui/screens/workforce/parts/questions.dart
+@@ -370,7 +370,9 @@ class AskHead extends StatelessWidget {
+               MergeSemantics(
+                 child: Column(
+                   crossAxisAlignment: CrossAxisAlignment.stretch,
+-                  spacing: Space.one,
++                  // A headline of two lines in Arabic carries marks over its first letters: they stand clear of the small
++                  // line, and each of the two is read alone.
++                  spacing: Space.two,
+                   children: [
+                     if (of > 1)
+                       Text(
+diff --git a/mobile/lib/ui/screens/workforce/skills/skills_screen.dart b/mobile/lib/ui/screens/workforce/skills/skills_screen.dart
+index 932dcced0..efa45e718 100644
+--- a/mobile/lib/ui/screens/workforce/skills/skills_screen.dart
++++ b/mobile/lib/ui/screens/workforce/skills/skills_screen.dart
+@@ -10,6 +10,7 @@ import '../../../../models/json.dart';
+ import '../../../../models/papers.dart';
+ import '../../../../state/app_state.dart';
+ import '../../../kit/kit.dart' hide Choice;
++import '../../../widgets/choice_menu.dart';
+ import '../../../widgets/states.dart';
+ import '../../legal/compliance_pieces.dart';
+ import '../academy/academy_words.dart' show Quiet;
+@@ -130,22 +131,19 @@ class _LibraryState extends State<_Library> {
+       label: called,
+       value: chosen?.$2 ?? called,
+       onClear: chosen == null ? null : () => _narrow(name, null),
+-      onTap: () => openSheet<void>(
+-        context,
+-        title: called,
+-        builder: (sheet) => Choices<String>(
++      onTap: () async {
++        final value = await showChoiceSheet<String>(
++          context,
++          title: called,
++          value: chosen?.$1 ?? '',
+           choices: [
+             ('', '$every (${among.length})', null),
+             for (final (value, words) in choices)
+               (value, '$words (${among.where((one) => fits(one, value)).length})', null),
+           ],
+-          chosen: chosen?.$1 ?? '',
+-          onChoose: (value) {
+-            Navigator.of(sheet).pop();
+-            _narrow(name, value);
+-          },
+-        ),
+-      ),
++        );
++        if (value != null && mounted) _narrow(name, value);
++      },
+     );
+   }
+ 
+diff --git a/mobile/lib/ui/screens/workforce/studio/begin_with.dart b/mobile/lib/ui/screens/workforce/studio/begin_with.dart
+index 142bdcd07..b525dbb93 100644
+--- a/mobile/lib/ui/screens/workforce/studio/begin_with.dart
++++ b/mobile/lib/ui/screens/workforce/studio/begin_with.dart
+@@ -13,6 +13,7 @@ import '../../../../data/workforce/studio_repository.dart';
+ import '../../../../l10n/strings.dart';
+ import '../../../../models/json.dart';
+ import '../../../../models/papers.dart';
++import '../../../widgets/choice_menu.dart';
+ import '../../../widgets/primitives.dart';
+ import '../../../widgets/states.dart';
+ import '../../legal/act_sheet.dart';
+@@ -240,24 +241,15 @@ class _RolesState extends State<_Roles> with Acts {
+   Future<void> _choose(Map<String, Object?> departments) async {
+     final strings = Strings.of(context);
+     // Nothing written is every one of them: a sheet that is put away answers nothing.
+-    final chosen = await openSheet<String>(
++    final chosen = await showChoiceSheet<String>(
+       context,
+       title: studioSay(strings, 'roles.department'),
+-      builder: (context) => Column(
+-        crossAxisAlignment: CrossAxisAlignment.stretch,
+-        children: [
+-          for (final (key, name) in [
+-            ('', studioSay(strings, 'roles.everyDepartment')),
+-            for (final MapEntry(:key, :value) in departments.entries)
+-              (key, ownWords(strings, value) ?? key),
+-          ])
+-            ChoiceRow(
+-              name,
+-              isChosen: key == (_department ?? ''),
+-              onTap: () => Navigator.pop(context, key),
+-            ),
+-        ],
+-      ),
++      value: _department ?? '',
++      choices: [
++        ('', studioSay(strings, 'roles.everyDepartment'), null),
++        for (final MapEntry(:key, :value) in departments.entries)
++          (key, ownWords(strings, value) ?? key, null),
++      ],
+     );
+     if (chosen != null && mounted) setState(() => _department = chosen == '' ? null : chosen);
+   }
+diff --git a/mobile/lib/ui/screens/workforce/studio/compare_screen.dart b/mobile/lib/ui/screens/workforce/studio/compare_screen.dart
+index f40051e1a..9a0c5253d 100644
+--- a/mobile/lib/ui/screens/workforce/studio/compare_screen.dart
++++ b/mobile/lib/ui/screens/workforce/studio/compare_screen.dart
+@@ -14,6 +14,7 @@ import '../academy/academy_words.dart' show Quiet;
+ import '../academy/led_list.dart' show InFoot, LedPair;
+ import '../../legal/act_sheet.dart' show formatsOf;
+ import '../../strategy/parts/record.dart';
++import '../../../widgets/choice_menu.dart';
+ import '../../../widgets/primitives.dart';
+ import '../parts/moments.dart' show dayOf;
+ import '../parts/states.dart';
+@@ -196,28 +197,23 @@ class _CompareScreenState extends State<CompareScreen> {
+   Future<void> _choose(List<Json> others) async {
+     final strings = Strings.of(context);
+     // Nought is the usual one: a sheet that is put away answers nothing.
+-    final chosen = await openSheet<int>(
++    final chosen = await showChoiceSheet<int>(
+       context,
+       title: studioSay(strings, 'compare.beside'),
+-      builder: (context) => Column(
+-        crossAxisAlignment: CrossAxisAlignment.stretch,
+-        children: [
+-          ChoiceRow(
+-            studioSay(strings, 'compare.usual'),
+-            isChosen: _beside == null,
+-            onTap: () => Navigator.pop(context, 0),
+-          ),
+-          for (final one in others)
+-            ChoiceRow(
++      value: _beside ?? 0,
++      choices: [
++        (0, studioSay(strings, 'compare.usual'), null),
++        for (final one in others)
++          if (idOf(one['number']) case final number?)
++            (
++              number,
+               studioSay(strings, 'compare.one', {
+                 'n': one['number'],
+                 'state': stateWord(strings, StateOf.version, one['state']),
+               }),
+-              isChosen: _beside == one['number'],
+-              onTap: () => Navigator.pop(context, idOf(one['number'])),
++              null,
+             ),
+-        ],
+-      ),
++      ],
+     );
+     if (chosen != null && mounted) setState(() => _beside = chosen == 0 ? null : chosen);
+   }

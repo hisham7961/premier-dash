@@ -1,0 +1,9 @@
+// after.mjs PATH 'PRESS' 'REGEX' : how often REGEX stands in the page before and after the press, in both releases; and the names of the buttons that begin with it
+import { createRequire } from 'node:module'; import { readFileSync } from 'node:fs';
+const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright'); const tokens = JSON.parse(readFileSync('/tmp/premier-v4/tmp/design/tokens.json', 'utf8'));
+const [path, press, re] = process.argv.slice(2); const b = await chromium.launch();
+for (const port of (process.env.PORTS ?? '8400,8590').split(',')) { const c = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }); await c.addInitScript(([t, l]) => { sessionStorage.setItem('premier.token', t); localStorage.setItem('premier.locale', l); }, [tokens[process.env.AS ?? 'owner'], process.env.L ?? 'ar']); const p = await c.newPage();
+  await p.goto(`http://127.0.0.1:${port}${path}`); await p.waitForLoadState('networkidle').catch(() => {}); await p.waitForTimeout(+(process.env.WAIT ?? 2000));
+  const count = () => p.evaluate((r) => { const m = document.querySelector('main'); const x = new RegExp(r, 'g'); return { inWords: (m.innerText.match(x) ?? []).length, inButtons: [...m.querySelectorAll('button')].filter((e) => new RegExp(r).test(e.getAttribute('aria-label') ?? e.innerText)).length, shows: [...m.querySelectorAll('button,summary')].filter((e) => e.checkVisibility()).map((e) => e.innerText.trim().replace(/\s+/g, ' ')).filter((s) => /عرض|اعرض|المزيد|\(\d+\)/.test(s)).slice(0, 8) }; }, re);
+  console.log(`== ${port} before`, JSON.stringify(await count())); const at = p.locator('main button, main summary').filter({ hasText: press }).filter({ visible: true }); console.log('found', await at.count()); if (await at.count()) { await at.first().click(); await p.waitForTimeout(1500); console.log(`== ${port} after`, JSON.stringify(await count())); } await c.close(); }
+await b.close();

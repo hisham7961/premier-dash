@@ -1,0 +1,698 @@
+diff --git a/backend/resources/js/components/enterprise/keep/BackInTime.vue b/backend/resources/js/components/enterprise/keep/BackInTime.vue
+new file mode 100644
+index 000000000..465568a1a
+--- /dev/null
++++ b/backend/resources/js/components/enterprise/keep/BackInTime.vue
+@@ -0,0 +1,87 @@
++<script setup>
++/*
++ * How soon work goes on by each plan, against how long the company can be without the thing: a column up to the time the plan promises, hatched as
++ * long as nobody has tried it, and across it the line of what was said to be bearable. What of a column stands over that line is coral. A plan with
++ * no agreed time is an outline. The heights grow by hour, day and week and not by minutes, so that an hour and a fortnight both can be seen. Where
++ * it is narrow the columns lie down.
++ */
++import { computed, ref } from 'vue';
++import OpenableName from '../../OpenableName.vue';
++import Stretch from '../../marks/Stretch.vue';
++import { useWidth } from '../../charts/width.js';
++import { useI18n } from '../../../i18n/index.js';
++import { useSpans } from './useSpans.js';
++
++const props = defineProps({
++    /** `[{ key, name, to, back, bears, isTried }]`, `back` and `bears` in minutes or null. */
++    plans: { type: Array, required: true },
++    near: { type: [Number, String], default: null },
++});
++const emit = defineEmits(['update:near']);
++const { t } = useI18n();
++const word = (key, values) => t(`enterprise.keep.${key}`, values);
++const { span } = useSpans();
++const host = ref(null);
++const width = useWidth(host, 800);
++const isLying = computed(() => width.value < Math.max(520, props.plans.length * 116));
++
++const LINES = [[60, 'hour'], [1440, 'day'], [10_080, 'week'], [43_200, 'month']];
++const told = computed(() => props.plans.flatMap(({ back, bears }) => [back, bears]).filter((one) => one > 0));
++const least = computed(() => Math.min(60, ...told.value) / 3);
++const most = computed(() => Math.max(1440, ...told.value) * 1.2);
++const farOf = (minutes) => (minutes > 0 ? (Math.log(Math.max(minutes, least.value) / least.value) / Math.log(most.value / least.value)) * 100 : 0);
++const lines = computed(() => LINES.filter(([minutes]) => minutes > least.value && minutes < most.value).map(([minutes, key]) => ({ key, at: farOf(minutes) })));
++const columns = computed(() => props.plans.map((one) => {
++    const [back, bears] = [farOf(one.back), one.bears > 0 ? farOf(one.bears) : null];
++    const isLate = bears !== null && one.back > one.bears;
++
++    return { ...one, held: isLate ? bears : back, late: isLate ? back - bears : 0, limit: bears, isLate };
++}));
++</script>
++
++<template>
++  <div ref="host" class="back" :class="{ 'is-lying': isLying }" @pointerleave="emit('update:near', null)">
++    <div v-if="!isLying" class="back__lines" aria-hidden="true"><span v-for="line in lines" :key="line.key" :style="{ insetBlockEnd: `${line.at}%` }"><b>{{ word(`rings.${line.key}`) }}</b></span></div>
++    <ol :style="{ '--n': plans.length }">
++      <li v-for="one in columns" :key="one.key" :class="{ 'is-far': near !== null && near !== one.key }" @pointerenter="emit('update:near', one.key)">
++        <div class="back__field" :dir="isLying ? 'ltr' : null" aria-hidden="true">
++          <Stretch v-if="one.back === null" class="back__part" look="empty" :round="8" :style="{ flexBasis: '18%' }" />
++          <template v-else>
++            <Stretch class="back__part" :look="one.isTried ? 'full' : 'open'" hue="teal" :round="8" :style="{ flexBasis: `${one.held}%` }" />
++            <Stretch v-if="one.late > 0" class="back__part" :look="one.isTried ? 'full' : 'open'" hue="coral" :round="8" :style="{ flexBasis: `${one.late}%` }" />
++          </template>
++          <i v-if="one.limit !== null" :style="isLying ? { left: `${one.limit}%` } : { insetBlockEnd: `${one.limit}%` }" />
++        </div>
++        <div class="back__says">
++          <p class="back__name"><OpenableName :to="one.to"><bdi>{{ one.name }}</bdi></OpenableName></p>
++          <p class="back__time">{{ one.back === null ? word('notAgreed') : span(one.back) }}</p>
++          <p v-if="one.bears" :class="{ 'is-late': one.isLate }">{{ word('bearsOnly', { span: span(one.bears) }) }}</p>
++        </div>
++      </li>
++    </ol>
++  </div>
++</template>
++
++<style scoped>
++.back { position: relative; }
++.back ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
++.back li { transition: opacity var(--time-quick); }
++.back li.is-far { opacity: .45; }
++.back__lines { position: absolute; inset-inline: 0; inset-block-start: 0; block-size: 230px; }
++.back__lines span { position: absolute; inset-inline: 0; border-block-end: 1px solid var(--border); }
++.back__lines b { position: absolute; inset-inline-end: 0; inset-block-end: 2px; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-head); color: var(--text-2); }
++.back__field { position: relative; display: flex; flex-direction: column-reverse; gap: 2px; block-size: 230px; }
++.back__part { flex: 0 1 auto; inline-size: min(100%, 88px); }
++.back__field i { position: absolute; inset-inline-start: calc(-1 * var(--space-1)); inline-size: min(calc(100% + var(--space-2)), 96px); block-size: 3px; margin-block-end: -1px; background: var(--text); border-radius: var(--corner-mark); }
++.back p { margin: 0; font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); overflow-wrap: anywhere; }
++.back__says { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); }
++.back .back__name { font-weight: var(--weight-name); color: var(--text); }
++.back .back__time { font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); }
++.back .is-late { color: var(--coral-ink); }
++.is-lying ol { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
++.is-lying li { display: flex; flex-direction: column-reverse; gap: var(--space-2); }
++.is-lying .back__says { margin: 0; }
++.is-lying .back__field { flex-direction: row; block-size: 26px; background: var(--up); border-radius: var(--corner-mark); }
++.is-lying .back__part { inline-size: auto; block-size: 100%; }
++.is-lying .back__field i { inset-block: calc(-1 * var(--space-1)); inset-inline-start: auto; inline-size: 3px; block-size: auto; margin: 0; }
++</style>
+diff --git a/backend/resources/js/components/enterprise/keep/ThingRow.vue b/backend/resources/js/components/enterprise/keep/ThingRow.vue
+new file mode 100644
+index 000000000..2aa557126
+--- /dev/null
++++ b/backend/resources/js/components/enterprise/keep/ThingRow.vue
+@@ -0,0 +1,64 @@
++<script setup>
++/* One thing the company hangs on: how much goes through it, what it is and what is tied to it, how long it can be gone, and what holds then. */
++import DropMenu from '../../ui/DropMenu.vue';
++import OpenableLink from '../../legal/OpenableLink.vue';
++import Stretch from '../../marks/Stretch.vue';
++import UiButton from '../../UiButton.vue';
++import UiIcon from '../../UiIcon.vue';
++import ViewFigure from '../ViewFigure.vue';
++import { calledBy } from '../../../lib/bilingual.js';
++import { useI18n } from '../../../i18n/index.js';
++
++defineProps({
++    /** As the page reads it: `{ id, one, name, kind, quote, ties, weak, bears, share, plan, isCovered }`. */
++    row: { type: Object, required: true },
++    /** What this reader may do with it: `[{ key, label, isBusy, act }]`; empty for whoever only reads. */
++    acts: { type: Array, required: true },
++    mayPlan: { type: Boolean, default: false },
++    isNear: { type: Boolean, default: false },
++});
++const { t } = useI18n();
++const word = (key, values) => t(`enterprise.keep.${key}`, values);
++</script>
++
++<template>
++  <li :id="row.id" class="thing" :class="[row.isCovered ? 'hue-teal' : 'hue-coral', { 'is-near': isNear }]">
++    <div class="thing__what">
++      <p class="thing__name"><bdi>{{ row.name }}</bdi></p>
++      <p>{{ row.kind }}</p>
++      <p v-for="line in row.ties" :key="line">{{ line }}</p>
++      <p v-for="weak in row.weak" :key="weak.text" :class="{ 'is-weak': weak.isGrave }">{{ weak.text }}</p>
++      <p v-if="row.quote" class="thing__quote"><bdi>{{ row.quote }}</bdi></p>
++      <p v-if="row.one.has_risk"><OpenableLink v-if="row.one.risk" :to="row.one.risk">{{ word('openRisk') }}</OpenableLink><template v-else>{{ word('hasRisk') }}</template></p>
++    </div>
++    <div class="thing__share">
++      <template v-if="row.one.share"><p class="thing__figure"><ViewFigure :metric="row.one.share" /></p><span v-if="row.share !== null" class="thing__bar" aria-hidden="true"><Stretch look="full" :hue="row.isCovered ? 'teal' : 'coral'" :round="4" :style="{ flex: `0 0 ${row.share}%` }" /></span><p>{{ row.shareOf }}</p></template>
++    </div>
++    <div class="thing__bears"><template v-if="row.bears"><p class="thing__figure">{{ row.bears }}</p><p>{{ word('withoutIt') }}</p></template><p v-else>{{ word('nobodySaid') }}</p></div>
++    <div class="thing__acts">
++      <UiButton v-if="row.one.plan || mayPlan" size="sm" :variant="row.one.plan ? 'ghost' : 'secondary'" :to="row.plan" :aria-label="calledBy(word(row.one.plan ? 'openPlan' : 'writePlan'), `${word(row.one.plan ? 'openPlan' : 'writePlan')}: ${row.name}`)">{{ word(row.one.plan ? 'openPlan' : 'writePlan') }}</UiButton>
++      <DropMenu v-if="acts.length > 0" :label="calledBy(word('moreActs'), `${word('moreActs')}: ${row.name}`)">
++        <template #opener>{{ word('moreActs') }}<UiIcon name="down" :size="14" /></template>
++        <button v-for="act in acts" :key="act.key" type="button" :disabled="act.isBusy" @click="act.act(row.one)">{{ act.label }}</button>
++      </DropMenu>
++    </div>
++  </li>
++</template>
++
++<style scoped>
++.thing { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: var(--space-3) var(--space-5); padding: var(--space-4) var(--space-3); border-block-start: 1px solid var(--border); border-radius: var(--corner-mark); transition: background var(--time-quick); }
++.thing:first-child { border-block-start-color: transparent; }
++.thing.is-near { background: var(--up); }
++.thing p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
++.thing .thing__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
++.thing .thing__figure { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); }
++.thing .thing__quote { margin-block-start: var(--space-2); padding-inline-start: var(--space-3); color: var(--text); border-inline-start: 2px solid var(--border-strong); }
++.thing .is-weak { color: var(--hue-ink); }
++.thing__bar { display: flex; block-size: 8px; margin-block: var(--space-2) var(--space-1); background: var(--up); border-radius: var(--corner-mark); }
++.thing__acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-1) var(--space-2); }
++@media (max-width: 900px) {
++    .thing { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 0; }
++    .thing__what, .thing__acts { grid-column: 1 / -1; }
++    .thing__acts { justify-content: flex-start; }
++}
++</style>
+diff --git a/backend/resources/js/components/enterprise/keep/WithoutIt.vue b/backend/resources/js/components/enterprise/keep/WithoutIt.vue
+new file mode 100644
+index 000000000..ed6f78cad
+--- /dev/null
++++ b/backend/resources/js/components/enterprise/keep/WithoutIt.vue
+@@ -0,0 +1,77 @@
++<script setup>
++/*
++ * How soon it hurts when each thing is gone. From the left edge, where it is gone now, the time runs outward in rings: an hour, a day, a week, a
++ * month. Each thing stands on the ring of the time somebody said the company can be without it, as large as the share that goes through it, teal
++ * where a plan or something to take over is on record and coral where there is neither. A share nobody told is a ring. Outward is to the right in
++ * both languages, as time is.
++ */
++import { computed, ref } from 'vue';
++import { useWidth } from '../../charts/width.js';
++import { useI18n } from '../../../i18n/index.js';
++import { useSpans } from './useSpans.js';
++
++const props = defineProps({
++    /** `[{ key, name, minutes, share: number or null, isCovered }]`, the soonest first. */
++    things: { type: Array, required: true },
++    near: { type: [Number, String], default: null },
++});
++const emit = defineEmits(['update:near', 'choose']);
++const { t } = useI18n();
++const { span } = useSpans();
++const host = ref(null);
++const width = useWidth(host, 760);
++const isSlim = computed(() => width.value < 520);
++const slot = computed(() => (isSlim.value ? 50 : 40));
++const height = computed(() => Math.max(240, props.things.length * slot.value + 20));
++const names = computed(() => (isSlim.value ? 172 : Math.min(330, width.value * 0.4)));
++
++const RINGS = [[60, 'hour'], [1440, 'day'], [10_080, 'week'], [43_200, 'month'], [525_600, 'year']];
++const least = computed(() => Math.min(60, ...props.things.map(({ minutes }) => Math.max(1, minutes))) / 2.4);
++const most = computed(() => Math.max(1440, ...props.things.map(({ minutes }) => minutes)) * 1.15);
++const outOf = (minutes) => (Math.log(Math.max(minutes, least.value) / least.value) / Math.log(most.value / least.value)) * (width.value - names.value - 30) + 24;
++/** The middle of all rings lies left of the edge, so that they come in as arcs. */
++const back = computed(() => height.value * 0.62);
++const middle = computed(() => height.value / 2);
++const radiusOf = (minutes) => outOf(minutes) + back.value;
++const rings = computed(() => RINGS.filter(([minutes]) => minutes > least.value * 1.6 && minutes < most.value).map(([minutes, key]) => ({ key, r: radiusOf(minutes), at: outOf(minutes) })));
++/** A ring is named where its name has room beside the one before it. */
++const named = computed(() => rings.value.reduce((kept, one) => (kept.length === 0 || one.at - kept.at(-1).at > 62 ? [...kept, one] : kept), []));
++const bodies = computed(() => props.things.map((one, at) => {
++    const y = 10 + slot.value * (at + 0.5) + (height.value - 20 - props.things.length * slot.value) / 2;
++    const r = radiusOf(one.minutes);
++
++    return { ...one, y, x: Math.max(10, Math.sqrt(Math.max(0, r * r - (y - middle.value) ** 2)) - back.value), size: one.share === null ? 16 : 14 + Math.sqrt(one.share / 100) * (isSlim.value ? 26 : 34) };
++}));
++</script>
++
++<template>
++  <div ref="host" class="without" dir="ltr" @pointerleave="emit('update:near', null)">
++    <div class="without__field" :style="{ blockSize: `${height}px` }">
++      <svg :width="width" :height="height" aria-hidden="true"><circle v-for="ring in rings" :key="ring.key" :cx="-back" :cy="middle" :r="ring.r" /></svg>
++      <ul>
++        <li v-for="one in bodies" :key="one.key" :class="[one.isCovered ? 'hue-teal' : 'hue-coral', { 'is-untold': one.share === null, 'is-far': near !== null && near !== one.key }]" :style="{ insetBlockStart: `${one.y}px`, insetInlineStart: `${one.x}px`, '--size': `${one.size}px` }" @pointerenter="emit('update:near', one.key)">
++          <i aria-hidden="true" />
++          <button type="button" :style="{ maxInlineSize: `${Math.max(names - 20, width - one.x - one.size - 14)}px` }" @click="emit('choose', one.key)"><bdi>{{ one.name }}</bdi><span><bdi>{{ span(one.minutes) }}</bdi></span></button>
++        </li>
++      </ul>
++    </div>
++    <div class="without__scale" aria-hidden="true"><bdi v-for="ring in named" :key="ring.key" :style="{ left: `${ring.at}px` }">{{ t(`enterprise.keep.rings.${ring.key}`) }}</bdi></div>
++  </div>
++</template>
++
++<style scoped>
++.without { inline-size: 100%; overflow: hidden; }
++.without__field { position: relative; }
++svg { position: absolute; inset: 0; }
++circle { fill: color-mix(in srgb, var(--text) 3%, transparent); stroke: var(--border-strong); stroke-width: 1; }
++ul { margin: 0; padding: 0; list-style: none; }
++li { position: absolute; display: flex; align-items: center; gap: var(--space-2); transform: translate(calc(var(--size) / -2), -50%); transition: opacity var(--time-quick); }
++li.is-far { opacity: .4; }
++i { flex: none; inline-size: var(--size); block-size: var(--size); background: var(--hue); border-radius: 50%; }
++.is-untold i { background: var(--tile); border: 3px solid var(--hue); }
++button { display: grid; padding: 0; font: inherit; text-align: start; color: var(--text); background: none; border: 0; cursor: pointer; }
++button > bdi { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); }
++button span { font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); text-align: left; }
++.without__scale { position: relative; block-size: 20px; margin-block-start: var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
++.without__scale bdi { position: absolute; transform: translateX(-50%); white-space: nowrap; }
++</style>
+diff --git a/backend/resources/js/components/enterprise/terms/HoldingStairs.vue b/backend/resources/js/components/enterprise/terms/HoldingStairs.vue
+index fda862da0..4a5643b86 100644
+--- a/backend/resources/js/components/enterprise/terms/HoldingStairs.vue
++++ b/backend/resources/js/components/enterprise/terms/HoldingStairs.vue
+@@ -39,7 +39,7 @@ const years = computed(() => {
+         <p><strong v-if="one.isFirst"><bdi>{{ one.day }}</bdi></strong><span v-else class="sr-only">{{ one.day }}</span><span class="stairs__name"><bdi>{{ one.name }}</bdi></span></p>
+       </li>
+     </ol>
+-    <div class="stairs__days" dir="ltr" aria-hidden="true"><span><b class="is-first">{{ word('today') }}</b><bdi v-for="year in years" :key="year.day" :style="{ insetInlineStart: `${year.at}%` }">{{ formatBucket(year.day, 'month', locale) }}</bdi></span></div>
++    <div class="stairs__days" dir="ltr" aria-hidden="true"><span><b class="is-first">{{ word('today') }}</b><bdi v-for="year in years" :key="year.day" :style="{ left: `${year.at}%` }">{{ formatBucket(year.day, 'month', locale) }}</bdi></span></div>
+   </div>
+ </template>
+ 
+diff --git a/backend/resources/js/i18n/enterprise/keep.ar.js b/backend/resources/js/i18n/enterprise/keep.ar.js
+index c2ceeaeaf..86ce77ed2 100644
+--- a/backend/resources/js/i18n/enterprise/keep.ar.js
++++ b/backend/resources/js/i18n/enterprise/keep.ar.js
+@@ -5,6 +5,11 @@ export default {
+     look: 'بحث من جديد', add: 'إضافة شيء', confirmed: 'تم التأكيد.', dropped: 'تم الاستبعاد.', foundSome: 'وُجد وينتظر إجابتك: {n}.', foundNothing: 'لم يوجد شيء جديد.',
+     found: 'وُجد ولم يُؤكَّد', foundSays: 'رأى المركز هذه في مصادرك وأرقامك. وتُحتسب بعد أن يؤكدها شخص.', confirmAll: 'تأكيد الكل', confirm: 'تأكيد', drop: 'استبعاد',
+     standing: 'ما نعتمد عليه', standingSays: 'ما أكده الأشخاص أو أضافوه.', nothing: 'لم يُؤكَّد شيء بعد. ابحث من جديد، أو أضف ما تعرفه.',
++    howLong: 'كم يمكننا الاستغناء عن كل منها', rings: { hour: 'ساعة', day: 'يوم', week: 'أسبوع', month: 'شهر', year: 'سنة' }, bareKey: 'لا بديل ولا خطة إذا غاب', coveredKey: 'له خطة أو ما يحل محله', largerKey: 'كلما كبرت الدائرة مرّ عبره أكثر',
++    noTimes: 'لم يذكر أحد بعد كم يمكننا الاستغناء عن أي منها.', noTimeFor: 'لم يذكر أحد المدة لـ: {names}', nobodySaid: 'لم يذكر أحد المدة', withoutIt: 'يمكننا الاستغناء عنه', bareTitle: 'لا شيء يسنده', andMoreBare: 'و{n} غيرها', nothingMeans: 'ابحث من جديد، فيظهر هنا ما يراه المركز في مصادرك لتأكيده.',
++    weightUnsaid: 'لم يذكر أحد مدى أهميته', moreActs: 'المزيد', changeThing: 'ما نعرفه عنه', tieThing: 'ربطه بشيء آخر',
++    howSoon: 'متى يعود العمل', bearsOnly: 'يمكننا الاستغناء عنه {span}', limitKey: 'المدة التي يمكننا الاستغناء عنه فيها', hatchedKey: 'المخطط: لم يجرّبها أحد', noBackYet: 'لا تقول أي خطة بعد متى يعود العمل.', allPlans: 'الخطط', withoutPlan: 'بلا خطة',
++    losesLine: 'أقصى ما يُفقد: {span}', stateIs: 'حالها', ownedByAll: '{name} مسؤول عنها، ما لم يُذكر غيره.',
+     needs: 'يحتاج إلى: {what}', hangs: 'ما يعتمد عليه: {what}', instead: 'يمكن أن يحل محله: {what} ({how})', bears: 'مدة الاستغناء عنه: {span}', tieLine: '{thing} يحتاج إلى {on}',
+     openRisk: 'فتح الخطر', hasRisk: 'يوجد خطر مفتوح لهذا.', writePlan: 'كتابة خطة', openPlan: 'فتح الخطة', change: 'تعديل', tie: 'ربط', risk: 'فتح خطر',
+     weight: 'مدى أهميته', weights: { critical: 'حرج', important: 'مهم', helpful: 'مساعد' },
+diff --git a/backend/resources/js/i18n/enterprise/keep.en.js b/backend/resources/js/i18n/enterprise/keep.en.js
+index 832eaaa39..593341f23 100644
+--- a/backend/resources/js/i18n/enterprise/keep.en.js
++++ b/backend/resources/js/i18n/enterprise/keep.en.js
+@@ -5,6 +5,11 @@ export default {
+     look: 'Look again', add: 'Add something', confirmed: 'Confirmed.', dropped: 'Dropped.', foundSome: 'Found and waiting for your answer: {n}.', foundNothing: 'Nothing new was found.',
+     found: 'Found, and not confirmed', foundSays: 'The center saw these in your sources and figures. They count once a person confirms them.', confirmAll: 'Confirm all', confirm: 'Confirm', drop: 'Drop',
+     standing: 'What we hang on', standingSays: 'What people confirmed or added.', nothing: 'Nothing is confirmed yet. Look again, or add what you know.',
++    howLong: 'How long we can go without each', rings: { hour: 'an hour', day: 'a day', week: 'a week', month: 'a month', year: 'a year' }, bareKey: 'Nothing holds when it is gone', coveredKey: 'A plan, or something to take over', largerKey: 'The larger, the more goes through it',
++    noTimes: 'Nobody has said yet how long we can go without any of it.', noTimeFor: 'Nobody said how long for: {names}', nobodySaid: 'Nobody said for how long', withoutIt: 'we can go without it', bareTitle: 'Nothing holds for it', andMoreBare: 'and {n} more', nothingMeans: 'Look again, and what the center sees in your sources stands here to be confirmed.',
++    weightUnsaid: 'Nobody said how much it matters', moreActs: 'More', changeThing: 'What we know of it', tieThing: 'Connect it with another',
++    howSoon: 'How soon work goes on', bearsOnly: 'we can go without it for {span}', limitKey: 'So long we can go without it', hatchedKey: 'Hatched: nobody has tried it', noBackYet: 'No plan says yet how soon work goes on.', allPlans: 'The plans', withoutPlan: 'Without a plan',
++    losesLine: 'Loses at most: {span}', stateIs: 'How it stands', ownedByAll: '{name} answers for them, where nothing else is said.',
+     needs: 'Needs: {what}', hangs: 'What hangs on it: {what}', instead: 'Could take over: {what} ({how})', bears: 'Can be without it for {span}', tieLine: '{thing} needs {on}',
+     openRisk: 'Open the risk', hasRisk: 'A risk is open for this.', writePlan: 'Write a plan', openPlan: 'Open the plan', change: 'Change', tie: 'Connect', risk: 'Open a risk',
+     weight: 'How much it matters', weights: { critical: 'Critical', important: 'Important', helpful: 'Helpful' },
+diff --git a/backend/resources/js/pages/enterprise/keep/HangsOnPage.vue b/backend/resources/js/pages/enterprise/keep/HangsOnPage.vue
+index bd09c93b8..5d80c064d 100644
+--- a/backend/resources/js/pages/enterprise/keep/HangsOnPage.vue
++++ b/backend/resources/js/pages/enterprise/keep/HangsOnPage.vue
+@@ -1,15 +1,23 @@
+ <script setup>
+-/* What the company hangs on: what the center found and asks about, what a person says of each thing, and what could take over. */
+-import { computed } from 'vue';
++/*
++ * What the company hangs on. Which of it hurts first when it is gone, and what holds then? Every thing stands on the ring of the time the company can
++ * be without it, coral where there is neither a plan nor anything to take over. Beside it on lime what the center found and asks about, or the first
++ * thing nothing holds for. Then each by how much it matters, with its plan as the one act and the rest of what can be done behind a word.
++ */
++import { computed, ref } from 'vue';
+ import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
++import Gripping from '../../../components/layout/Gripping.vue';
+ import LegalDialog from '../../../components/legal/LegalDialog.vue';
+ import NothingYet from '../../../components/legal/NothingYet.vue';
+-import OpenableLink from '../../../components/legal/OpenableLink.vue';
+-import PageSection from '../../../components/PageSection.vue';
++import PageComing from '../../../components/layout/PageComing.vue';
+ import ResourceState from '../../../components/ResourceState.vue';
+-import RowList from '../../../components/legal/RowList.vue';
++import ThingRow from '../../../components/enterprise/keep/ThingRow.vue';
++import Tile from '../../../components/layout/Tile.vue';
+ import UiButton from '../../../components/UiButton.vue';
+-import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
++import WithoutIt from '../../../components/enterprise/keep/WithoutIt.vue';
++import { calledBy, inOneLine } from '../../../lib/bilingual.js';
++import { formatNumber } from '../../../lib/format.js';
++import { onSignal } from '../../../lib/signal.js';
+ import { named } from '../../../lib/enterprise/named.js';
+ import { sentenceOf } from '../../../lib/strategy/words.js';
+ import { useAct } from '../../../composables/useAct.js';
+@@ -41,23 +49,39 @@ const askedTies = computed(() => ties.value.filter((tie) => tie.state === 'propo
+ const standing = computed(() => things.value.filter(({ state }) => state === 'stands'));
+ const { named: marked } = useNamedRow('thing', () => things.value.map(({ id }) => `thing:${id}`));
+ 
++/** Something holds when it is gone: a plan that is written, or another thing that could take over. */
++const isCovered = (one) => Boolean(one.plan) || of(one, 'instead').length > 0;
++const shareOf = (one) => (one.share?.value !== null && one.share?.value !== undefined && Number.isFinite(Number(one.share.value)) ? Math.min(100, Math.max(0, Number(one.share.value))) : null);
++const lineOf = (rowsOf) => inOneLine(rowsOf.map((its) => named(its)), locale.value);
+ const row = (one) => ({
+-    key: one.id, id: `thing:${one.id}`, marked: marked.value === `thing:${one.id}`, one, name: say(one.name), quote: one.note,
+-    state: say(one.weight_title), tone: { critical: 'danger', important: 'warning' }[one.weight] ?? 'neutral',
+-    about: [
+-        say(one.kind_title),
++    id: `thing:${one.id}`, one, name: say(one.name), kind: say(one.kind_title), quote: one.note, isCovered: isCovered(one), plan: plan(one),
++    share: shareOf(one), shareOf: say(one.share_of_title), bears: one.bears_minutes ? span(one.bears_minutes) : null,
++    ties: [
+         of(one, 'needs').length > 0 ? word('needs', { what: list(of(one, 'needs').map(({ on }) => on)) }) : null,
+-        one.hangs.length > 0 ? word('hangs', { what: one.hangs.map((its) => named(say(its.name))).join(locale.value === 'ar' ? '، ' : ', ') }) : null,
++        one.hangs.length > 0 ? word('hangs', { what: lineOf(one.hangs.map((its) => say(its.name))) }) : null,
+         ...of(one, 'instead').map((tie) => word('instead', { what: named(name(tie.on)), how: say(tie.readiness_title) })),
+-        one.bears_minutes ? word('bears', { span: span(one.bears_minutes) }) : null,
+-        ...one.weak.map((weak) => ({ text: say(weak.says), tone: weak.kind === 'single' && one.weight === 'critical' ? 'danger' : null })),
+-    ],
++    ].filter(Boolean),
++    weak: one.weak.map((weak) => ({ text: say(weak.says), isGrave: weak.kind === 'single' && one.weight === 'critical' })),
+ });
+-const rows = computed(() => standing.value.map(row));
+-const found = computed(() => asked.value.map((one) => ({ key: one.id, id: `thing:${one.id}`, marked: marked.value === `thing:${one.id}`, one, name: say(one.name), about: [say(one.kind_title)] })));
++const WEIGHTS = ['critical', 'important', 'helpful', null];
++const groups = computed(() => WEIGHTS.map((weight) => ({ key: weight ?? 'unsaid', title: weight ? word(`weights.${weight}`) : word('weightUnsaid'), rows: standing.value.filter((one) => (one.weight ?? null) === weight).map(row) })).filter(({ rows }) => rows.length > 0));
++
++/* The rings: what somebody said the company can be without for so long. The others are named under them. */
++const near = ref(null);
++const timed = computed(() => standing.value.filter(({ bears_minutes: minutes }) => minutes).sort((one, other) => one.bears_minutes - other.bears_minutes));
++const MOST = 12;
++const bodies = computed(() => timed.value.slice(0, MOST).map((one) => ({ key: one.id, name: say(one.name), minutes: one.bears_minutes, share: shareOf(one), isCovered: isCovered(one) })));
++const untimed = computed(() => standing.value.filter(({ bears_minutes: minutes }) => !minutes));
++const goTo = (id) => { near.value = id; document.getElementById(`thing:${id}`)?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); };
++const count = (n) => formatNumber(n, { locale: locale.value });
++/** The first that hurts and nothing holds for: by how much it matters, then by how soon. */
++const bare = computed(() => WEIGHTS.flatMap((weight) => [...timed.value, ...untimed.value].filter((one) => (one.weight ?? null) === weight && !isCovered(one))));
++const found = computed(() => asked.value.map((one) => ({ key: one.id, id: `thing:${one.id}`, marked: marked.value === `thing:${one.id}`, one, name: say(one.name), about: say(one.kind_title) })));
+ const between = computed(() => askedTies.value.filter((tie) => things.value.some(({ id, state }) => id === tie.thing && state === 'stands') && things.value.some(({ id, state }) => id === tie.on && state === 'stands'))
+     .map((tie) => ({ key: `tie-${tie.id}`, tie, name: word('tieLine', { thing: named(name(tie.thing)), on: named(name(tie.on)) }) })));
+ 
++const questions = computed(() => [...found.value, ...between.value]);
++
+ const known = (rowsOf) => rowsOf.map(({ id, lock_version }) => ({ id, lock_version }));
+ const answer = (isYes, some, between_ = []) => run(async () => {
+     await api.post('/continuity/decide', { is_yes: isYes, things: known(some), ties: known(between_) });
+@@ -74,9 +98,9 @@ const choice = (group, keys) => keys.map((value) => ({ value, label: word(`${gro
+ const about = () => [
+     { key: 'weight', type: 'choice', label: word('weight'), options: choice('weights', ['critical', 'important', 'helpful']) },
+     { key: 'bears_minutes', type: 'number', label: word('bearsField'), hint: word('bearsHint') },
+-    { key: 'share', type: 'percent', label: word('share'), hint: word('shareHint') },
+-    { key: 'share_of', type: 'choice', label: word('shareOf'), options: choice('sharesOf', ['sales', 'payments', 'parcels', 'purchases', 'work']), when: ({ share }) => Boolean(share) },
+-    { key: 'note', type: 'long', label: word('note'), wide: true },
++    { key: 'share', type: 'percent', label: word('share'), hint: word('shareHint'), rest: true },
++    { key: 'share_of', type: 'choice', label: word('shareOf'), options: choice('sharesOf', ['sales', 'payments', 'parcels', 'purchases', 'work']), when: ({ share }) => Boolean(share), rest: true },
++    { key: 'note', type: 'long', label: word('note'), wide: true, rest: true },
+ ];
+ const add = () => dialog.ask({
+     title: word('addTitle'), action: word('add'), body: word('addMeans'),
+@@ -84,12 +108,12 @@ const add = () => dialog.ask({
+     send: (body) => api.post('/continuity/things', body),
+ });
+ const change = (one) => dialog.ask({
+-    title: word('changeTitle', { what: named(say(one.name)) }), body: word('changeMeans'),
++    about: say(one.name), title: word('changeThing'), body: word('changeMeans'),
+     held: { weight: one.weight, bears_minutes: one.bears_minutes, share: one.share?.state === 'estimated' ? one.share.value : null, share_of: one.share_of, note: one.note }, fields: about(),
+     send: (body) => api.put(`/continuity/things/${one.id}`, { ...body, lock_version: one.lock_version }),
+ });
+ const tie = (one) => dialog.ask({
+-    title: word('tieTitle', { what: named(say(one.name)) }), action: word('tieDo'), body: word('tieMeans'), held: { how: 'needs' },
++    about: say(one.name), title: word('tieThing'), action: word('tieDo'), body: word('tieMeans'), held: { how: 'needs' },
+     fields: [
+         { key: 'how', type: 'choice', label: word('how'), required: true, options: choice('hows', ['needs', 'instead']) },
+         { key: 'on', type: 'choice', label: word('on'), required: true, options: standing.value.filter(({ id }) => id !== one.id).map((its) => ({ value: its.id, label: say(its.name) })) },
+@@ -99,57 +123,102 @@ const tie = (one) => dialog.ask({
+     send: (body) => api.post('/continuity/ties', { ...body, thing: one.id }),
+ });
+ const risk = (one) => dialog.ask({
+-    title: word('riskTitle', { what: named(say(one.name)) }), action: word('riskDo'), body: word('riskMeans'),
++    about: say(one.name), title: word('riskDo'), action: word('riskDo'), body: word('riskMeans'),
+     fields: [
+         { key: 'severity', type: 'choice', label: word('severity'), required: true, options: choice('severities', ['low', 'medium', 'high', 'critical']) },
+         { key: 'likelihood', type: 'choice', label: word('likelihood'), required: true, options: choice('likelihoods', ['rare', 'unlikely', 'possible', 'likely', 'almost_certain']) },
+     ],
+     send: (body) => api.post(`/continuity/things/${one.id}/risk`, body),
+ });
+-const plan = (one) => ({ path: one.plan ? `/enterprise/excellence/plans/${one.plan}` : '/enterprise/excellence/plans', query: { entity: scope.value?.id, ...(one.plan ? {} : { thing: one.id }) } });
++function plan(one) { return ({ path: one.plan ? `/enterprise/excellence/plans/${one.plan}` : '/enterprise/excellence/plans', query: { entity: scope.value?.id, ...(one.plan ? {} : { thing: one.id }) } }); }
++const actsOf = (one) => (may.value.may_keep ? [
++    { key: 'change', label: word('change'), act: change },
++    ...(standing.value.length > 1 ? [{ key: 'tie', label: word('tie'), act: tie }] : []),
++    ...(may.value.may_open_a_risk && !one.has_risk ? [{ key: 'risk', label: word('risk'), act: risk }] : []),
++    ...(one.plan ? [] : [{ key: 'drop', label: word('drop'), isBusy: busy.value, act: () => answer(false, [one]) }]),
++] : []);
+ </script>
+ 
+ <template>
+-  <EnterprisePage :title="t('enterprise.keep.pages.hangsOn')" :subtitle="word('hangsOnSays')">
++  <EnterprisePage :title="t('enterprise.keep.pages.hangsOn')" :purpose="word('hangsOnSays')">
+     <template v-if="may.may_keep" #actions>
+       <UiButton :disabled="busy" @click="look">{{ word('look') }}</UiButton>
+       <UiButton variant="primary" @click="add">{{ word('add') }}</UiButton>
+     </template>
+-    <ResourceState :resource="told" :rows="7">
+-      <PageSection v-if="found.length > 0 || between.length > 0" :title="word('found')" :subtitle="word('foundSays')">
+-        <template v-if="may.may_keep" #actions><UiButton size="sm" variant="secondary" :disabled="busy" @click="answer(true, asked, askedTies)">{{ word('confirmAll') }}</UiButton></template>
+-        <RowList :rows="[...found, ...between]">
+-          <template v-if="may.may_keep" #acts="{ row: its }">
+-            <UiButton size="sm" variant="secondary" :disabled="busy" @click="answer(true, its.one ? [its.one] : [], its.tie ? [its.tie] : [])">{{ word('confirm') }}</UiButton>
+-            <UiButton size="sm" variant="ghost" :disabled="busy" @click="answer(false, its.one ? [its.one] : [], its.tie ? [its.tie] : [])">{{ word('drop') }}</UiButton>
++    <ResourceState :resource="told" page>
++      <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[430]" @retry="again" /></template>
++      <NothingYet v-if="standing.length === 0 && asked.length === 0" :text="word('nothing')" :means="word('nothingMeans')"><UiButton v-if="may.may_keep" variant="primary" @click="add">{{ word('add') }}</UiButton></NothingYet>
++      <template v-else>
++        <Gripping form="step" stacked :wide="standing.length > 0 && (questions.length > 0 || bare.length > 0) ? 8 : 12" :rows="[250, 0]">
++          <template #lead="{ grips }">
++            <Tile v-if="standing.length > 0" rank="lead" :title="word('howLong')" :wide="12" :grips="grips">
++              <WithoutIt v-if="bodies.length > 0" v-model:near="near" :things="bodies" @choose="goTo" />
++              <p v-else class="says says--lead">{{ word('noTimes') }}</p>
++              <p v-if="bodies.length > 0" class="key"><span class="hue-coral"><i aria-hidden="true" />{{ word('bareKey') }}</span><span class="hue-teal"><i aria-hidden="true" />{{ word('coveredKey') }}</span><span>{{ word('largerKey') }}</span></p>
++              <p v-if="bodies.length > 0 && untimed.length > 0" class="says">{{ word('noTimeFor', { names: lineOf(untimed.map((one) => say(one.name))) }) }}</p>
++            </Tile>
++            <Tile v-else v-bind="onSignal(may.may_keep === true)" class="waits" :title="word('found')" :wide="12">
++              <p class="waits__first">{{ word('foundSays') }}</p>
++              <div v-if="may.may_keep" class="acts"><UiButton variant="primary" :disabled="busy" @click="answer(true, asked, askedTies)">{{ word('confirmAll') }}</UiButton></div>
++            </Tile>
+           </template>
+-        </RowList>
+-      </PageSection>
+-      <PageSection :title="word('standing')" :subtitle="word('standingSays')">
+-        <NothingYet v-if="rows.length === 0" :text="word('nothing')" />
+-        <RowList v-else :rows="rows">
+-          <template #aside="{ row: its }"><p v-if="its.one.share" class="share"><ViewFigure :metric="its.one.share" /> <span>{{ say(its.one.share_of_title) }}</span></p></template>
+-          <template #within="{ row: its }">
+-            <p v-if="its.one.has_risk" class="note"><OpenableLink v-if="its.one.risk" :to="its.one.risk">{{ word('openRisk') }}</OpenableLink><template v-else>{{ word('hasRisk') }}</template></p>
++          <template v-if="standing.length > 0 && (questions.length > 0 || bare.length > 0)" #beside="{ grips }">
++            <Tile v-if="questions.length > 0" v-bind="onSignal(may.may_keep === true)" class="waits" :title="word('found')" :wide="12" :grips="grips">
++              <ul class="waits__list"><li v-for="one in questions.slice(0, 4)" :key="one.key"><p class="waits__name"><bdi>{{ one.name }}</bdi></p><p v-if="one.about">{{ one.about }}</p></li></ul>
++              <p>{{ word('foundSays') }}</p>
++              <div v-if="may.may_keep" class="acts"><UiButton variant="primary" :disabled="busy" @click="answer(true, asked, askedTies)">{{ word('confirmAll') }}</UiButton></div>
++            </Tile>
++            <Tile v-else v-bind="onSignal(may.may_keep === true)" class="waits" :title="word('bareTitle')" :wide="12" :grips="grips">
++              <p v-if="bare[0].bears_minutes" class="waits__figure">{{ span(bare[0].bears_minutes) }}</p>
++              <p class="waits__name"><bdi>{{ say(bare[0].name) }}</bdi></p>
++              <p>{{ inOneLine([say(bare[0].kind_title), say(bare[0].weight_title)].filter(Boolean), locale) }}</p>
++              <ul v-if="bare.length > 1" class="waits__others"><li v-for="one in bare.slice(1, 5)" :key="one.id"><button type="button" @click="goTo(one.id)"><bdi>{{ say(one.name) }}</bdi></button></li></ul>
++              <p v-if="bare.length > 5">{{ word('andMoreBare', { n: count(bare.length - 5) }) }}</p>
++              <div v-if="may.may_keep" class="acts"><UiButton variant="primary" :to="plan(bare[0])">{{ word('writePlan') }}</UiButton></div>
++            </Tile>
+           </template>
+-          <template #acts="{ row: its }">
+-            <UiButton v-if="its.one.plan || may.may_keep" size="sm" variant="secondary" :to="plan(its.one)">{{ word(its.one.plan ? 'openPlan' : 'writePlan') }}</UiButton>
+-            <template v-if="may.may_keep">
+-              <UiButton size="sm" variant="ghost" @click="change(its.one)">{{ word('change') }}</UiButton>
+-              <UiButton v-if="standing.length > 1" size="sm" variant="ghost" @click="tie(its.one)">{{ word('tie') }}</UiButton>
+-              <UiButton v-if="may.may_open_a_risk && !its.one.has_risk" size="sm" variant="ghost" @click="risk(its.one)">{{ word('risk') }}</UiButton>
+-              <UiButton v-if="!its.one.plan" size="sm" variant="ghost" :disabled="busy" @click="answer(false, [its.one])">{{ word('drop') }}</UiButton>
+-            </template>
+-          </template>
+-        </RowList>
+-      </PageSection>
++        </Gripping>
++
++        <Tile v-if="questions.length > 0" class="under" :title="word('found')" :wide="12">
++          <ul class="asked">
++            <li v-for="its in questions" :id="its.id" :key="its.key" :class="{ 'is-near': its.marked }">
++              <div><p class="waits__name"><bdi>{{ its.name }}</bdi></p><p v-if="its.about">{{ its.about }}</p></div>
++              <div v-if="may.may_keep" class="asked__acts">
++                <UiButton size="sm" variant="secondary" :disabled="busy" :aria-label="calledBy(word('confirm'), `${word('confirm')}: ${its.name}`)" @click="answer(true, its.one ? [its.one] : [], its.tie ? [its.tie] : [])">{{ word('confirm') }}</UiButton>
++                <UiButton size="sm" variant="ghost" :disabled="busy" :aria-label="calledBy(word('drop'), `${word('drop')}: ${its.name}`)" @click="answer(false, its.one ? [its.one] : [], its.tie ? [its.tie] : [])">{{ word('drop') }}</UiButton>
++              </div>
++            </li>
++          </ul>
++        </Tile>
++
++        <Tile v-for="group in groups" :key="group.key" class="under" :title="group.title" :wide="12">
++          <ul class="things" @pointerleave="near = null"><ThingRow v-for="its in group.rows" :key="its.id" :row="its" :acts="actsOf(its.one)" :may-plan="may.may_keep === true" :is-near="near === its.one.id || marked === its.id" @pointerenter="near = its.one.id" /></ul>
++        </Tile>
++      </template>
+     </ResourceState>
+     <LegalDialog :dialog="dialog" />
+   </EnterprisePage>
+ </template>
+ 
+ <style scoped>
+-.share { margin: 0; font-size: var(--type-1); }
+-.share span { font-size: var(--type-1); color: var(--text-muted); }
+-.note { margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-muted); }
++.says { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
++.says--lead { font-size: var(--type-4); color: var(--text); }
++.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-3) 0 0; font-size: var(--type-1); color: var(--text-2); }
++.key i { display: inline-block; inline-size: 10px; block-size: 10px; margin-inline-end: var(--space-2); background: var(--hue); border-radius: 50%; }
++.waits p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
++.waits .waits__first { margin-block: var(--space-2); font-size: var(--type-2); }
++.waits .waits__figure { margin-block-start: var(--space-3); font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
++.waits .waits__name { margin-block-end: var(--space-1); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
++.waits__list { display: grid; gap: var(--space-3); margin: var(--space-3) 0; padding: 0; list-style: none; }
++.waits__others { display: grid; gap: var(--space-1); margin: var(--space-4) 0 0; padding: var(--space-3) 0 0; font-size: var(--type-1); list-style: none; border-block-start: 1px solid currentcolor; }
++.waits__others button { padding: var(--space-1) 0; font: inherit; line-height: var(--leading-head); color: inherit; text-align: start; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
++.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
++.under { margin-block-start: var(--space-4); }
++.things, .asked { margin: 0; padding: 0; list-style: none; }
++.asked li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3); border-block-start: 1px solid var(--border); border-radius: var(--corner-mark); }
++.asked li:first-child { border-block-start-color: transparent; }
++.asked li.is-near { background: var(--up); }
++.asked p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
++.asked .waits__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
++.asked__acts { display: flex; gap: var(--space-2); }
+ </style>
+diff --git a/backend/resources/js/pages/enterprise/keep/PlansPage.vue b/backend/resources/js/pages/enterprise/keep/PlansPage.vue
+index b8845431a..90109ca1c 100644
+--- a/backend/resources/js/pages/enterprise/keep/PlansPage.vue
++++ b/backend/resources/js/pages/enterprise/keep/PlansPage.vue
+@@ -1,17 +1,31 @@
+ <script setup>
+-/* The plans of a company for the day something is gone, and the way to write one. */
+-import { computed, watch } from 'vue';
++/*
++ * The plans of a company for the day something is gone. Is work going on again before it hurts, and which plan is only a promise? Each plan is a
++ * column up to the time it says, hatched as long as nobody tried it, under the line of how long the company can go without the thing. Beside it on
++ * lime the plan that wants somebody next. Then all of them by name, and what has no plan yet, the one that matters most first.
++ */
++import { computed, ref, watch } from 'vue';
+ import { useRoute, useRouter } from 'vue-router';
++import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
++import BackInTime from '../../../components/enterprise/keep/BackInTime.vue';
++import DueDay from '../../../components/legal/DueDay.vue';
+ import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
++import Gripping from '../../../components/layout/Gripping.vue';
+ import LegalDialog from '../../../components/legal/LegalDialog.vue';
+ import NothingYet from '../../../components/legal/NothingYet.vue';
+ import OpenableLink from '../../../components/legal/OpenableLink.vue';
++import PageComing from '../../../components/layout/PageComing.vue';
+ import ResourceState from '../../../components/ResourceState.vue';
+ import RowList from '../../../components/legal/RowList.vue';
++import Tile from '../../../components/layout/Tile.vue';
+ import UiButton from '../../../components/UiButton.vue';
++import { calledBy, inOneLine } from '../../../lib/bilingual.js';
+ import { formatDate } from '../../../lib/format.js';
+ import { named } from '../../../lib/enterprise/named.js';
++import { onSignal } from '../../../lib/signal.js';
+ import { sentenceOf } from '../../../lib/strategy/words.js';
++import { theUsual } from '../../../lib/sameForAll.js';
++import { useApprovalsWay } from '../../../composables/useApprovalsWay.js';
+ import { useDialog } from '../../../composables/useDialog.js';
+ import { useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
+ import { useI18n } from '../../../i18n/index.js';
+@@ -31,17 +45,47 @@ const things = useEnterpriseResource((ask) => ask('/continuity/things'));
+ const plans = computed(() => told.data.value?.data ?? []);
+ const mayKeep = computed(() => told.data.value?.meta.may_keep === true);
+ const choices = computed(() => (things.data.value?.data.things ?? []).filter(({ state }) => state === 'stands').map((one) => ({ value: one.id, label: say(one.name) })));
++const pageOf = (id) => ({ path: `/enterprise/excellence/plans/${id}`, query: { entity: scope.value?.id } });
+ const TONES = { tried: 'positive', never_tried: 'warning', due: 'danger', not_agreed: 'warning' };
++const thingOf = (plan) => (things.data.value?.data.things ?? []).find((one) => one.plan === plan.id) ?? null;
++const running = computed(() => plans.value.filter(({ is_over: isOver }) => !isOver));
++
++/* The drawing: the plans with a time first, those that are late by it before the others. */
++const near = ref(null);
++const MOST = 7;
++const columns = computed(() => running.value.map((one) => ({ key: one.id, name: one.name, to: pageOf(one.id), back: one.back_within_minutes, bears: thingOf(one)?.bears_minutes ?? null, isTried: one.is_tried === true }))
++    .sort((one, other) => Number(one.back === null) - Number(other.back === null) || (other.back ?? 0) / (other.bears ?? Infinity) - (one.back ?? 0) / (one.bears ?? Infinity)).slice(0, MOST));
++const hasTimes = computed(() => columns.value.some(({ back }) => back !== null));
++
++/* The plan that wants somebody next: one that is due, one that waits, a draft, and then one that nobody tried. */
++const NEXT = [(one) => one.is_due, (one) => one.waits, (one) => one.has_draft, (one) => !one.is_tried];
++const next = computed(() => NEXT.map((wants) => running.value.find(wants)).find(Boolean) ?? null);
++const isAsked = computed(() => next.value?.waits === true && !next.value.is_due);
++const way = useApprovalsWay();
++const wants = (one) => (one.is_due ? word('dueMeans') : one.waits ? word('waits') : one.has_draft ? word('hasDraft') : word('neverTriedMeans'));
++
++/* All of them: what they share is said once. */
++const owner = computed(() => theUsual(running.value.map((one) => one.owner)));
++const usual = computed(() => theUsual(plans.value.map(({ state }) => state)));
+ const rows = computed(() => plans.value.map((one) => ({
+-    key: one.id, name: one.name, to: { path: `/enterprise/excellence/plans/${one.id}`, query: { entity: scope.value?.id } }, state: say(one.state_title), tone: TONES[one.state] ?? 'neutral',
++    key: one.id, one, name: one.name, to: pageOf(one.id), state: one.state === usual.value ? null : say(one.state_title), tone: TONES[one.state] ?? 'neutral',
+     about: [
+-        word('forWhat', { what: named(say(one.for)) }), one.owner ? word('ownedBy', { name: one.owner }) : null,
+-        one.version ? word('aims', { back: span(one.back_within_minutes), loses: span(one.loses_at_most_minutes) }) : null,
+-        one.last_tried ? word('lastTried', { day: day(one.last_tried), how: say(one.last_outcome) }) : one.version ? word('neverTried') : null,
+-        one.review_on ? { text: word('reviewLine', { day: day(one.review_on) }), tone: one.is_due ? 'danger' : null } : null,
++        word('forWhat', { what: named(say(one.for)) }), one.owner && one.owner !== owner.value ? word('ownedBy', { name: one.owner }) : null,
++        one.version ? word('losesLine', { span: span(one.loses_at_most_minutes) }) : null,
++        one.last_tried ? word('lastTried', { day: day(one.last_tried), how: say(one.last_outcome) }) : null,
+         one.waits ? word('waits') : one.has_draft ? word('hasDraft') : null,
+     ],
+ })));
++const shared = computed(() => {
++    const found = plans.value.find(({ state }) => state === usual.value);
++
++    return [found ? t('enterprise.ground.usualRow', { label: word('stateIs'), value: say(found.state_title) }) : null, owner.value ? word('ownedByAll', { name: named(owner.value) }) : null].filter(Boolean).join(' ');
++});
++
++/* What has no plan, by how much it matters. */
++const WEIGHTS = ['critical', 'important', 'helpful'];
++const rankOf = ({ weight }) => (WEIGHTS.includes(weight) ? WEIGHTS.indexOf(weight) : WEIGHTS.length);
++const without = computed(() => (things.data.value?.data.things ?? []).filter(({ state, plan }) => state === 'stands' && !plan).sort((one, other) => rankOf(one) - rankOf(other)));
+ 
+ const dialog = useDialog(() => told.load());
+ const { begin } = usePlanForm(dialog);
+@@ -57,14 +101,63 @@ const stop = watch([choices, mayKeep], () => {
+ </script>
+ 
+ <template>
+-  <EnterprisePage :title="t('enterprise.keep.pages.plans')" :subtitle="word('plansSay')">
+-    <template v-if="mayKeep && choices.length > 0" #actions><UiButton variant="primary" :loading="dialog.opening.value !== null" @click="write()">{{ word('writePlan') }}</UiButton></template>
+-    <ResourceState :resource="told" :rows="5">
++  <EnterprisePage :title="t('enterprise.keep.pages.plans')" :purpose="word('plansSay')">
++    <template v-if="mayKeep && choices.length > 0" #actions><UiButton :variant="next ? 'secondary' : 'primary'" :loading="dialog.opening.value !== null" @click="write()">{{ word('writePlan') }}</UiButton></template>
++    <ResourceState :resource="told" page>
++      <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[430]" @retry="again" /></template>
+       <NothingYet v-if="rows.length === 0" :text="word(choices.length > 0 ? 'noPlans' : 'noPlansNoThings')">
+-        <OpenableLink v-if="choices.length === 0" :to="{ path: '/enterprise/excellence/hangs-on', query: { entity: scope?.id } }">{{ t('enterprise.keep.pages.hangsOn') }}</OpenableLink>
++        <UiButton v-if="choices.length > 0 && mayKeep" variant="primary" :loading="dialog.opening.value !== null" @click="write()">{{ word('writePlan') }}</UiButton>
++        <OpenableLink v-else-if="choices.length === 0" :to="{ path: '/enterprise/excellence/hangs-on', query: { entity: scope?.id } }">{{ t('enterprise.keep.pages.hangsOn') }}</OpenableLink>
+       </NothingYet>
+-      <RowList v-else :rows="rows" />
++      <template v-else>
++        <Gripping v-if="running.length > 0" form="step" stacked :wide="next ? 8 : 12" :rows="[250, 0]">
++          <template #lead="{ grips }">
++            <Tile rank="lead" :title="word('howSoon')" :wide="12" :grips="grips">
++              <BackInTime v-if="hasTimes" v-model:near="near" class="columns" :plans="columns" />
++              <p v-else class="none">{{ word('noBackYet') }}</p>
++              <p v-if="hasTimes" class="key"><span><i class="is-line" aria-hidden="true" />{{ word('limitKey') }}</span><span v-if="columns.some(({ isTried }) => !isTried)">{{ word('hatchedKey') }}</span></p>
++            </Tile>
++          </template>
++          <template v-if="next" #beside="{ grips }">
++            <Tile v-bind="onSignal(isAsked ? way !== null : mayKeep)" class="waits" :title="say(next.state_title)" :wide="12" :grips="grips">
++              <p class="waits__name"><OpenableLink :to="pageOf(next.id)"><bdi>{{ next.name }}</bdi></OpenableLink></p>
++              <p class="waits__why">{{ wants(next) }}</p>
++              <p>{{ word('forWhat', { what: named(say(next.for)) }) }}</p>
++              <div class="acts"><ApprovalsLink v-if="isAsked" act /><UiButton v-else variant="primary" :to="pageOf(next.id)">{{ word('openPlan') }}</UiButton></div>
++            </Tile>
++          </template>
++        </Gripping>
++        <Tile class="under" :title="word('allPlans')" :wide="12">
++          <p v-if="shared" class="shared">{{ shared }}</p>
++          <RowList :rows="rows" bare><template #aside="{ row }"><p v-if="row.one.review_on" class="review"><span>{{ word('reviewOn') }}</span><DueDay :on="row.one.review_on" :soon="30" /></p></template></RowList>
++        </Tile>
++        <Tile v-if="without.length > 0" class="under" :title="word('withoutPlan')" :wide="12">
++          <ul class="bare">
++            <li v-for="one in without" :key="one.id"><div><p class="bare__name"><bdi>{{ say(one.name) }}</bdi></p><p>{{ inOneLine([say(one.weight_title), one.bears_minutes ? word('bears', { span: span(one.bears_minutes) }) : null], locale) }}</p></div><UiButton v-if="mayKeep" size="sm" variant="secondary" :aria-label="calledBy(word('writePlan'), `${word('writePlan')}: ${say(one.name)}`)" @click="write(one.id)">{{ word('writePlan') }}</UiButton></li>
++          </ul>
++        </Tile>
++      </template>
+     </ResourceState>
+     <LegalDialog :dialog="dialog" />
+   </EnterprisePage>
+ </template>
++
++<style scoped>
++.columns { margin-block-start: var(--space-5); }
++.none { margin: var(--space-3) 0 0; font-size: var(--type-4); line-height: var(--leading-body); }
++.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-4) 0 0; font-size: var(--type-1); color: var(--text-2); }
++.key i { display: inline-block; inline-size: 16px; block-size: 3px; margin-inline-end: var(--space-2); vertical-align: middle; background: var(--text); border-radius: var(--corner-mark); }
++.waits p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
++.waits .waits__name { margin-block: var(--space-3) var(--space-2); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
++.waits .waits__why { margin-block-end: var(--space-3); font-size: var(--type-2); }
++.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
++.under { margin-block-start: var(--space-4); }
++.shared { margin: 0 0 var(--space-3); font-size: var(--type-1); color: var(--text-2); }
++.review { display: grid; justify-items: end; margin: 0; font-size: var(--type-1); }
++.review > span:first-child { color: var(--text-2); }
++.bare { margin: 0; padding: 0; list-style: none; }
++.bare li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-3); border-block-start: 1px solid var(--border); }
++.bare li:first-child { border: 0; }
++.bare p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
++.bare .bare__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
++</style>
