@@ -525,7 +525,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:WhereDecided` | part | screens/legal/compliance_pieces.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:ActBar` | part | screens/legal/compliance_pieces.dart, on 236 pages |  |
 | rs··j | `phonepart:RecordName` | part | screens/legal/compliance_pieces.dart, on 14 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:LeadWord` | part | screens/legal/compliance_pieces.dart, on 27 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:LeadWord` | part | screens/legal/compliance_pieces.dart, on 28 pages, not reached: no press led to it |  |
 | ····· | `phonepart:RowsCard` | part | screens/legal/compliance_pieces.dart, on 492 pages |  |
 | ····· | `phonepart:RowTile` | part | screens/legal/compliance_pieces.dart, on 492 pages |  |
 | ····· | `phonepart:FactRow` | part | screens/legal/compliance_pieces.dart, on 492 pages |  |
@@ -608,11 +608,11 @@ A part that only one page uses stands in the line of that page.
 | rs··· | `phonepart:HeldTogether` | part | screens/legal/paper_pieces.dart, on 17 pages, not reached: no press led to it |  |
 | ····· | `phonepart:HeldPart` | part | screens/legal/paper_pieces.dart, on 17 pages, not reached: no press led to it |  |
 | ····· | `phonepart:Panel` | part | screens/legal/paper_pieces.dart, on 49 pages |  |
-| ····· | `phonepart:PanelRow` | part | screens/legal/paper_pieces.dart, on 49 pages |  |
+| ····· | `phonepart:PanelRow` | part | screens/legal/paper_pieces.dart, on 48 pages |  |
 | ····· | `phonepart:WhoseLine` | part | screens/legal/paper_pieces.dart, on 3 pages |  |
 | ····· | `phonepart:FoldedParts` | part | screens/legal/paper_pieces.dart, on 20 pages |  |
 | ····· | `phonepart:FoldedPart` | part | screens/legal/paper_pieces.dart, on 17 pages |  |
-| ····· | `phonepart:Fact` | part | screens/legal/paper_pieces.dart, on 46 pages |  |
+| ····· | `phonepart:Fact` | part | screens/legal/paper_pieces.dart, on 45 pages |  |
 | ····· | `phonepart:QuoteText` | part | screens/legal/paper_pieces.dart, on 144 pages |  |
 | ····· | `phonepart:legal/paper_pieces/Counted` | part | screens/legal/paper_pieces.dart, on 7 pages |  |
 | ····· | `phonepart:SaidText` | part | screens/legal/paper_pieces.dart, on 22 pages |  |
