@@ -410,6 +410,62 @@
       }
     }
   },
+  "phone:enterprise/terms/AgreementScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What does this promise come to, until when, and does anybody still have to act?",
+      "leads": "The figure of the promise with its own drawing: steps, days, a growing credit or a share",
+      "why": "The head of label and state became the promise as a drawing of its kind; its days with today on them, or the second look it waits for, grip in; passage and numbers are one piece; older periods and who wrote it are folded"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:enterprise/terms/AgreementsScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Which promise of our contracts is gone next, and what does each say?",
+      "leads": "The day the first promises end, over a stair of the last days of all that hold",
+      "why": "The list by state became a stair of last days that is pressed for its names; the draft that waits grips in on lime; suppliers and selling stand apart, each promise by its figure; contract and first day are said once; what is over folds"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:StairOfEnds": {
+        "words": "a strip for each promise up to its last day, amber for suppliers and violet for selling",
+        "looked": "seen as the lead of the page in both languages, with large letters and on a tablet"
+      }
+    }
+  },
+  "phone:enterprise/ties/CasesScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Where is money missing, and which case do I open first?",
+      "leads": "What is open in the currency most cases are in, each case a column by age, missing up and unexpected down",
+      "why": "Two loose sums over a list became one amount drawn by its cases; the first case is opened on lime and not listed again; the reason most share is said once; a row says only the side that is not there"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CaseTile": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "Its line of five things became lines of their own; the amount said twice and the reason most cases share are left to the figure and the lead"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:NextOfTrial": {
     "rethought": {
       "by": "mn1",
