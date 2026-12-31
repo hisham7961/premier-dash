@@ -991,11 +991,20 @@ void main() {
       ),
     });
 
-    // Only the directions something took can be chosen, over the rows.
-    await page.tap('Export');
-    // The next page is read as the reader comes near the last row.
+    List<(Object?, Object?)> read() => [
+      for (final one in page.asked)
+        if (one.path == _crossings && one.query['per_page'] != '1')
+          (one.query['direction'], one.query['page']),
+    ];
+
+    // The window of this test is so tall that a page of rows does not fill it, and the next one comes by itself.
+    expect(read(), [(null, '1'), (null, '2')]);
+    // In the window of a phone it is read as the reader comes near the last row, and not before.
     tester.view.physicalSize = const Size(390, 844) * tester.view.devicePixelRatio;
     await page.settle();
+    // Only the directions something took can be chosen, over the rows.
+    await page.tap('Export');
+    expect(read(), [(null, '1'), (null, '2'), ('export', '1')]);
     await tester.dragFrom(const Offset(180, 500), const Offset(0, -6000));
     await page.settle();
 
@@ -1011,14 +1020,7 @@ void main() {
       tester.getTopLeft(find.textContaining('INV/SYN/65')).dy,
       lessThan(tester.getTopLeft(find.textContaining('INV/SYN/66')).dy),
     );
-    expect(
-      [
-        for (final one in page.asked)
-          if (one.path == _crossings && one.query['per_page'] != '1')
-            (one.query['direction'], one.query['page']),
-      ],
-      [(null, '1'), ('export', '1'), ('export', '2')],
-    );
+    expect(read(), [(null, '1'), (null, '2'), ('export', '1'), ('export', '2')]);
   });
 
   testWidgets('names and amounts somebody may not see are said once to be withheld', (
