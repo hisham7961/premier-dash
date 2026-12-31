@@ -14,6 +14,7 @@ import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../models/json.dart' show mapOf;
 import '../../models/metric.dart';
+import '../../models/papers.dart' show amidLine;
 import '../../models/records.dart' hide Page;
 import '../../models/records.dart' as api show Page;
 import '../../state/app_state.dart';
@@ -275,9 +276,9 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
     final line = RegisterLine(
       shown: _items.length,
       total: _total,
-      // Where a lead stands over the rows, the count stands in the head of their sheet. How many there are is known only
-      // once it was answered: a register that could not be read has not none.
-      counts: lead != null || _items.isEmpty && _state != LoadState.empty ? null : counted,
+      // Where a lead stands over the rows, the count stands in the head of their sheet. A register that holds nothing
+      // says so in its own words, and one that could not be read has not none.
+      counts: lead != null || _items.isEmpty ? null : counted,
       picks: widget.picks,
       cautions: [
         ...?widget.cautions?.call(context, _meta),
@@ -744,12 +745,14 @@ class _OrdersScreenState extends State<OrdersScreen> {
             strings.plural(isUsual ? 'orders.confirmed' : 'orders.counted', total),
         order: strings(_lens.isOfAnyDay ? 'orders.oldestFirst' : 'orders.latestFirst'),
         picks: [_lensPick(context)],
+        // What waits to be invoiced is of any day: it stands over a period without an order as well.
+        leadStands: isUsual,
         lead: (context, rows, total, grip) => isUsual
             ? _OrdersAndWaiting(
                 auth: widget.auth,
                 filters: widget.filters,
                 total: total,
-                beside: rows.first,
+                beside: rows.firstOrNull ?? widget.filters.signature,
                 grip: grip,
                 onOpen: _open,
                 onAll: () => _look(OrderLens.toInvoice),
@@ -776,7 +779,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
             if (order.partner != null) order.name,
             _dayOf(formats, order.dateOrder),
             if (order.deliveryStatus case 'partial' || 'pending' when isUsual || _lens.isOfAnyDay)
-              strings('orders.delivery.${order.deliveryStatus}'),
+              amidLine(strings('orders.delivery.${order.deliveryStatus}')),
             ?companyRowWord(widget.filters, order.companyId),
           ]),
           state: !isUsual
@@ -1072,13 +1075,13 @@ class _OrdersLead extends StatelessWidget {
         isComing: isComing,
         plots: plots.length > 1 ? plots : const [],
         says: strings('kpi.order_count'),
-        foot: most?.value == null
+        foot: plots.length < 2 || most?.value == null || most!.value == Decimal.zero
             ? null
             : Builder(
                 builder: (context) => ProseText(
                   strings('orders.most', {
-                    'n': formats.count(most!.at),
-                    'when': isolated(most.whole),
+                    'n': formats.count(most.at),
+                    'when': isolated(most.label),
                   }),
                   style: context.type.bodySmall?.copyWith(color: context.shades.text2),
                 ),

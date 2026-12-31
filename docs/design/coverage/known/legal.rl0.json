@@ -407,6 +407,16 @@
       "page": "^legal\\.taxWorkings$",
       "what": "^هذه الشركة ليست على أودو، والقيد في دفاترها لا يذكر |^(4|2026) \"الربع\"$",
       "why": "Why a figure is not known is said for the tax that is chosen, in the words of the server for that tax (seen for withholding on 31 December); the quarter is said once, in the choice at the head."
+    },
+    {
+      "page": "^legal\\.entity$",
+      "what": "^\"?(روجع وينتظر الاعتماد|Reviewed, waiting for approval)\"?$",
+      "why": "It is the state of every row under the heading Waiting for approval, and who reviewed it stands in the line of the row; the heading says it once."
+    },
+    {
+      "page": "^legal\\.rule$",
+      "what": "^\"?(ما بقي قبل أن تسري|What is left before it applies)\"?$",
+      "why": "A version whose ten steps are all taken has nothing left before it applies: the steps with who took them and when stand folded at the foot, named How it came into force. A version on its way keeps the heading."
     }
   ],
   "renamed": [

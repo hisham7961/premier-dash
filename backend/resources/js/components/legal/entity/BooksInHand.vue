@@ -25,6 +25,8 @@ const { entityId, dialog } = useEntityRecord();
 const hand = useAbout((entity, signal) => api.booksInHand(entity, signal));
 const words = computed(() => ({ t, tn, locale: locale.value }));
 const LISTS = ['to_approve', 'to_review', 'mine', 'of_others'];
+/** The name of these two lists is the state of every row in them. */
+const SAID_ABOVE = ['to_approve', 'to_review'];
 /** What it is, then its day and what it rests on, then who had it in hand. What wants attention has a line of its own. */
 function linesOf(one) {
     const [what, ...rest] = contentsOf(one, words.value);
@@ -38,7 +40,7 @@ const lists = computed(() => LISTS.map((key) => ({
         key: one.id, record: one,
         name: recordName(one, words.value), about: linesOf(one),
         amount: one.amount ? amount(one.amount, one.currency, locale.value) : null,
-        state: nameOf(one.state_name, locale.value), tone: TONES[one.state],
+        ...(SAID_ABOVE.includes(key) ? {} : { state: nameOf(one.state_name, locale.value), tone: TONES[one.state] }),
     })),
 })).filter(({ rows }) => rows.length > 0));
 
@@ -87,7 +89,9 @@ const more = {
 </template>
 
 <style scoped>
-.hands { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-5) var(--space-6); }
+/* The lists are of very different lengths: they run on from column to column, so that a long one does not stand alone in a row. */
+.hands { columns: 24rem; column-gap: var(--space-6); }
+.hand { break-inside: avoid; padding-block-end: var(--space-5); }
 .hand__name { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .hand__cut { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .hand__amount { font-size: var(--type-1); font-weight: var(--weight-word); font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }

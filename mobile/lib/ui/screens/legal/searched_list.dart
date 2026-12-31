@@ -555,20 +555,19 @@ class HiddenByOpening extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 6,
-      children: [
-        ProseText(
-          strings.plural('legal.view.hidden', hidden, {'opens': opensWith}),
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        TextButton(
-          onPressed: onAll,
-          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(48, 48)),
-          child: Text(strings('legal.view.showHidden')),
-        ),
-      ],
+    // A piece of its own: no sentence lies on the bare ground between two others.
+    return Tile(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          ProseText(
+            strings.plural('legal.view.hidden', hidden, {'opens': opensWith}),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          WordLink(strings('legal.view.showHidden'), onPressed: onAll),
+        ],
+      ),
     );
   }
 }
@@ -759,9 +758,9 @@ class PagedRowsState extends State<PagedRows> with Acts {
         if (drawn case final together?)
           together
         else
-          for (final row in _rows) ...[const Divider(), widget.row(row)],
+          for (final row in _rows) ...[const SizedBox(height: Space.one), widget.row(row)],
         if (_hasMore) ...[
-          const Divider(),
+          const SizedBox(height: Space.one),
           TextButton(
             onPressed: busy ? null : _more,
             style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
@@ -771,7 +770,7 @@ class PagedRowsState extends State<PagedRows> with Acts {
         if (refusals.isNotEmpty)
           Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 14), child: RefusalNote(refusals)),
         if (notes.isNotEmpty) ...[
-          const Divider(),
+          const SizedBox(height: Space.one),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
             child: Column(

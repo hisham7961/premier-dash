@@ -20,6 +20,7 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../models/metric.dart';
+import '../../models/papers.dart' show amidLine;
 import '../../models/records.dart' hide Page;
 import '../../models/records.dart' as api show Page;
 import '../../models/stock_items.dart';
@@ -133,10 +134,10 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
           about: formats.facts([
             if (payment.partner != null) payment.name,
             formats.dayInList(payment.date),
-            if (!payment.isInbound) strings('payments.outbound'),
+            if (!payment.isInbound) amidLine(strings('payments.outbound')),
             // One that went through is the usual one and has no word; one still on its way says so.
             if (paymentNews(payment.state) != News.calm)
-              strings.or('payments.states.${payment.state}', payment.state),
+              amidLine(strings.or('payments.states.${payment.state}', payment.state)),
           ]),
           // Three states. A payment Odoo never classified is not a payment that is not a transfer, and the mark
           // says which of the two it is; a payment that is neither carries no mark at all.
@@ -343,18 +344,25 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
           name: delivery.partner ?? delivery.name,
           about: formats.facts([
             if (delivery.partner != null) delivery.name,
-            if (_kind == null) strings.or('deliveries.kinds.${delivery.kind}', delivery.kind),
+            if (_kind == null)
+              switch (strings.or('deliveries.kinds.${delivery.kind}', delivery.kind)) {
+                final kind => delivery.partner == null ? kind : amidLine(kind),
+              },
             delivery.completedAt != null
-                ? strings('deliveries.completedOn', {
-                    'date': isolated(formats.dayInList(delivery.completedAt)),
-                  })
+                ? amidLine(
+                    strings('deliveries.completedOn', {
+                      'date': isolated(formats.dayInList(delivery.completedAt)),
+                    }),
+                  )
                 // A cancelled movement is not due on any date. Saying it is promises the reader something that
                 // is not going to happen.
-                : strings(
-                    delivery.state == 'cancel'
-                        ? 'deliveries.wasScheduledFor'
-                        : 'deliveries.scheduledFor',
-                    {'date': isolated(formats.dayInList(delivery.scheduledAt))},
+                : amidLine(
+                    strings(
+                      delivery.state == 'cancel'
+                          ? 'deliveries.wasScheduledFor'
+                          : 'deliveries.scheduledFor',
+                      {'date': isolated(formats.dayInList(delivery.scheduledAt))},
+                    ),
                   ),
           ]),
           state: delivery.isLate
@@ -529,10 +537,14 @@ class _Moving extends StatelessWidget {
                 name: oldest.partner ?? oldest.name,
                 about: formats.facts([
                   if (oldest.partner != null) oldest.name,
-                  strings.or('deliveries.kinds.${oldest.kind}', oldest.kind),
-                  strings('deliveries.scheduledFor', {
-                    'date': isolated(formats.dayInList(oldest.scheduledAt)),
-                  }),
+                  switch (strings.or('deliveries.kinds.${oldest.kind}', oldest.kind)) {
+                    final kind => oldest.partner == null ? kind : amidLine(kind),
+                  },
+                  amidLine(
+                    strings('deliveries.scheduledFor', {
+                      'date': isolated(formats.dayInList(oldest.scheduledAt)),
+                    }),
+                  ),
                 ]),
                 goesOn: true,
                 onTap: () => onOpen(oldest),
@@ -830,6 +842,10 @@ class _StockScreenState extends State<StockScreen> {
         ))) {
       _placesAsked = null;
       _pastAsked = null;
+      if (_areShelvesUnread) {
+        _areShelvesUnread = false;
+        unawaited(_loadWarehouses());
+      }
     }
     _readHead(page);
   }
@@ -1120,26 +1136,30 @@ class _StockScreenState extends State<StockScreen> {
   );
 
   /// Where it lies: a shelf for each warehouse, and gripping into it the batch that is longest past its day.
-  Widget _whereItLies(BuildContext context, Cuts? grip) {
+  Widget _whereItLies(BuildContext context, int total, Cuts? grip) {
     final strings = Strings.of(context);
     final oldest = _past?.oldest;
     // Its place is kept while it is on its way, and where it did not come the piece says so.
     final waits = oldest != null || (_past == null && !_isPastUnread);
     Widget past(BuildContext context, Cuts? grip) =>
         oldest == null ? _pastDayComing(context, grip) : _pastDay(context, oldest, grip);
-    final isUnread =
-        _areShelvesUnread || _isPastUnread || (_hasShelves && (_held?.isEmpty ?? false));
+    final hasNoCounts = _hasShelves && (_held?.isEmpty ?? false);
+    // Where the rows did not come either, they say it, and asking for them asks for this as well.
+    final isUnread = _counted != null && (_areShelvesUnread || _isPastUnread || hasNoCounts);
+    final isNamed = _counted != null || !(_areShelvesUnread || hasNoCounts);
     Widget shelves(BuildContext context, Cuts? own) => _head(
       context,
       grip: own,
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_hasShelves || !_areShelvesKnown) ...[
+          if (_warehouses.length > _mostShelves)
+            Builder(builder: (context) => _inAll(context, total))
+          else if (isNamed && (_hasShelves || !_areShelvesKnown)) ...[
             Headline(strings(_view == _StockView.items ? 'stock.whereItems' : 'stock.whereLines')),
             const SizedBox(height: Space.three),
           ],
-          if (_hasShelves || (!_areShelvesKnown && !_areShelvesUnread))
+          if (isNamed && (_hasShelves || (!_areShelvesKnown && !_areShelvesUnread)))
             _Shelves(
               [
                 for (final id in _order)
@@ -1153,16 +1173,15 @@ class _StockScreenState extends State<StockScreen> {
             ),
           if (isUnread) ...[
             const SizedBox(height: Space.two),
-            Text(strings('state.error'), style: context.type.bodyMedium),
+            Builder(
+              builder: (context) => Text(strings('state.error'), style: context.type.bodyMedium),
+            ),
             Again(strings('app.retry'), onPressed: _readHeadAgain),
           ],
           _whatIsCounted(context, own),
         ],
       ),
     );
-    if (!_hasShelves && _warehouses.isNotEmpty) {
-      return _head(context, grip: grip, _whatIsCounted(context, grip));
-    }
     if (!waits) return shelves(context, grip);
 
     return Gripping.isFor(context)
@@ -1179,6 +1198,33 @@ class _StockScreenState extends State<StockScreen> {
           );
   }
 
+  /// More warehouses than have a shelf each: what lies in all of them, or in the one that was picked over the rows.
+  Widget _inAll(BuildContext context, int total) {
+    final strings = Strings.of(context);
+    final one = _warehouses.where((one) => one.id == _warehouseId).firstOrNull;
+    final says = one == null ? strings('stock.allWarehouses') : _label(one);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        Headline(says),
+        if (_counted == null)
+          const Shape(height: 44)
+        else ...[
+          Text(
+            strings.plural(
+              _view == _StockView.items ? 'stock.counted' : 'stock.linesCounted',
+              total,
+            ),
+            style: context.type.headlineMedium,
+          ),
+          CountDots([(says, total, (hues) => hues.amber)], says: says),
+        ],
+      ],
+    );
+  }
+
   /// The server's own sentence about what the breakdown covers, behind its name at the foot of the shelves: a warehouse
   /// not listed under an item has no recorded position, which is not the same as holding none.
   Widget _whatIsCounted(BuildContext context, Cuts? grip) {
@@ -1189,13 +1235,17 @@ class _StockScreenState extends State<StockScreen> {
       grip,
       child: said == null
           ? null
-          : WordLink(
-              strings('list.scopeTitle'),
-              onPressed: () => openSheet<void>(
-                context,
-                title: strings('list.scopeTitle'),
-                fits: true,
-                builder: (sheet) => ProseText(said, style: sheet.type.bodyMedium),
+          : Align(
+              alignment: AlignmentDirectional.centerStart,
+              heightFactor: 1,
+              child: WordLink(
+                strings('list.scopeTitle'),
+                onPressed: () => openSheet<void>(
+                  context,
+                  title: strings('list.scopeTitle'),
+                  fits: true,
+                  builder: (sheet) => ProseText(said, style: sheet.type.bodyMedium),
+                ),
               ),
             ),
     );
@@ -1305,7 +1355,7 @@ class _StockScreenState extends State<StockScreen> {
       child: PagedList<StockItem>(
         key: ValueKey(('items', _warehouseId, _query, _inStockOnly, _sort, _scopeSignature)),
         leadWaits: true,
-        lead: (context, rows, total, grip) => _whereItLies(context, grip),
+        lead: (context, rows, total, grip) => _whereItLies(context, total, grip),
         emptyText: strings('stock.empty'),
         counts: (context, total) => strings.plural('stock.counted', total),
         picks: _picks(context),
@@ -1346,7 +1396,7 @@ class _StockScreenState extends State<StockScreen> {
     return PagedList<StockRow>(
       key: ValueKey(('balances', _warehouseId, _query, _inStockOnly, _scopeSignature)),
       leadWaits: true,
-      lead: (context, rows, total, grip) => _whereItLies(context, grip),
+      lead: (context, rows, total, grip) => _whereItLies(context, total, grip),
       emptyText: strings('stock.empty'),
       counts: (context, total) => strings.plural('stock.linesCounted', total),
       picks: _picks(context),

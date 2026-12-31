@@ -45,7 +45,7 @@ class RatesInForce extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       for (final (index, rate) in rates.whereType<Map<dynamic, dynamic>>().indexed) ...[
-        if (index > 0) const Divider(),
+        if (index > 0) const SizedBox(height: Space.one),
         _Rate(rate.cast<String, dynamic>()),
       ],
     ],

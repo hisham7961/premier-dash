@@ -215,6 +215,9 @@ class _InboxState extends State<_Inbox> {
 
   int _count(String name) => (mapOf(_meta['counts'])[name] as num?)?.toInt() ?? 0;
 
+  /// How many wait in companies that are not chosen.
+  int get _away => (_meta['elsewhere'] as num?)?.toInt() ?? 0;
+
   /// One entity needs no name beside every line of it.
   bool get _whose => _filters['entity'] == null && widget.entities.length > 1;
 
@@ -224,11 +227,10 @@ class _InboxState extends State<_Inbox> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final away = (_meta['elsewhere'] as num?)?.toInt() ?? 0;
+    final away = _away;
     final elsewhere = away > 0 ? strings.plural('legal.inbox.elsewhere', away) : null;
 
     final after = [
-      if (elsewhere != null && _count('total') > 0) SmallWords([elsewhere]),
       if (rowsOf(mapOf(_meta['alerts'])['latest']).isNotEmpty)
         _Alerts(auth: widget.auth, filters: widget.filters, alerts: mapOf(_meta['alerts'])),
       _Recurring(auth: widget.auth, entities: widget.entities, entity: _filters['entity']),
@@ -340,6 +342,7 @@ class _InboxState extends State<_Inbox> {
               child: SmallWords([
                 for (final due in dueStates.take(3))
                   if (_count(due) > 0) strings.plural('legal.inbox.count.$due', _count(due)),
+                if (_away > 0) strings.plural('legal.inbox.elsewhere', _away),
               ]),
             ),
           ],

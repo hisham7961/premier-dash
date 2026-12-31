@@ -1,0 +1,19 @@
+{
+  "reasons": [
+    {
+      "page": "^TolerancesScreen$",
+      "what": "^\"(اقترح غيره|Propose another)\"",
+      "why": "Propose another stood once under every kind. Each of the eight kinds is a row that opens the same form with its kind set, and the button stands once"
+    },
+    {
+      "page": "^TolerancesScreen$",
+      "what": "^\"(المجالات|ذكاء المدفوعات والخزينة|Areas|Payment and Treasury Intelligence)\" is \"(المجالات ذكاء المدفوعات والخزينة|Areas Payment and Treasury Intelligence)\"",
+      "why": "The row of the areas is one button that names the area of this page and opens the sheet of all of them"
+    },
+    {
+      "page": "^TolerancesScreen$",
+      "what": "^GET /enterprise/views(/commerce\\.leaks)?\\?",
+      "why": "Read by the area of commerce, which the tour pressed in the row over the page; it is a row of the sheet of areas now"
+    }
+  ]
+}

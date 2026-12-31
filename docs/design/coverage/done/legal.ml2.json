@@ -279,19 +279,17 @@
   "phone:IndustriesScreen": {
     "rethought": {
       "by": "ml2",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "question": "What does this company have to do because of what it does for a living?",
       "leads": "The number of requirements its activities bring, over one dot for each requirement by where it comes from",
       "why": "The count and its dots tell brought by an activity from asked of everybody and from not settled. An activity nobody has confirmed holds every answer back, so it stands on lime right under it with the act that settles it, and the requirements open unsettled first."
     },
     "seen": {
       "by": "ml2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
-    "judged": {
-      "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "Seventeen dots part what its activities bring from what every business owes, what is open is a ring. Three activities to confirm wait on lime, a company without any gets the act that records the first. The five rows of counts are gone."
+    "with": {
+      "phonepart:DatedRecord": "What is recorded about a country is a row under the country's name: how it is reached, since when and that somebody checked it on one line, and a mark with Confirm only where nobody has."
     }
   },
   "phone:IndustryCoverageScreen": {

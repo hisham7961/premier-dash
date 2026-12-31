@@ -276,7 +276,7 @@ class EntryRow extends StatelessWidget {
               mark!,
             ],
           );
-    final lines = [?about, if (end == null) ?under];
+    final lines = [?about, if (end == null && (under?.isNotEmpty ?? false)) under!];
     final told = lines.isEmpty ? null : lines.join('\n');
     final quiet = told == null && state == null
         ? null

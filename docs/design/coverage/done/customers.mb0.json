@@ -39,11 +39,16 @@
     "rethought": {
       "by": "mb0",
       "on": "2026-12-31",
-      "why": "It is the fourth name beside the papers of the customer and no fold of its own; each product carries a bar of its share, and how the list is counted is one paragraph under the total"
+      "why": "A product was four lines: its name, its code, its quantity with the words that the unit is not known, and its last day. Its share of the spending stands now under what it came to, the bar shows the same share, and code, quantity and last day are one quiet line. That no unit is known is said once under the list where it holds for every row."
     },
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The first drawing of it said on every one of its rows that the unit is not known and took four lines for a product; after the mending each is a name with its worth and share, a bar in amber and one quiet line. Looked at in both languages, with large letters and in the pane of a tablet."
     }
   },
   "phonepart:PaymentCard": {
@@ -101,6 +106,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Opened from the pick over the rows in both languages: seven views of the customers, each with the sentence that says who is in it, the chosen one filled and ticked, all in sight without a scroll; the paragraph that stood over the list for one view alone is now under every name."
     }
   }
 }

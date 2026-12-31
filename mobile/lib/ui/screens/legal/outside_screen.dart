@@ -21,6 +21,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'area_pieces.dart';
 import 'choosing.dart';
+import 'compliance_pieces.dart' show LeadWord;
 import 'common_asks.dart' show Asking;
 import 'form_asks.dart' show amountAsk;
 import 'legal_links.dart';
@@ -249,9 +250,10 @@ class _OutsideState extends State<_Outside> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            if (isNone)
-              Headline(said('openNone'), about: said('openNoneBody'))
-            else ...[
+            if (isNone) ...[
+              LeadWord(said('openNone')),
+              SmallWords([said('openNoneBody')]),
+            ] else ...[
               Headline(said(open > 0 ? 'lead' : 'open')),
               StagesOnWay([
                 (said('stage.waiting'), waits),
