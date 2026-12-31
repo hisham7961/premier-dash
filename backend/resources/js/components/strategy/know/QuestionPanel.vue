@@ -101,8 +101,8 @@ async function nobodyKnows() {
     </ResourceState>
     <RefusalNote :reasons="refusals" />
     <footer>
-      <UiButton v-if="know.may.value.profile && question.unknown_key && ['to_answer', 'to_confirm'].includes(question.state)" size="sm" variant="ghost" :loading="busy" @click="nobodyKnows">{{ word('nobody') }}</UiButton>
       <UiButton v-if="hasNext" size="sm" :variant="question.state === 'done' ? 'primary' : 'secondary'" @click="$emit('next')">{{ word(question.state === 'done' ? 'next' : 'later') }}</UiButton>
+      <UiButton v-if="know.may.value.profile && question.unknown_key && ['to_answer', 'to_confirm'].includes(question.state)" size="sm" variant="ghost" :loading="busy" @click="nobodyKnows">{{ word('nobody') }}</UiButton>
     </footer>
     <LegalDialog :dialog="dialog" />
   </section>
@@ -116,7 +116,7 @@ async function nobodyKnows() {
 .question__part, .question__why { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .question__why { max-width: 46rem; }
 .question__parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); min-width: 0; }
-.question footer { margin-block-start: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); padding-block-start: var(--space-2); }
+.question footer { margin-block-start: auto; display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block-start: var(--space-2); }
 .question footer:not(:has(button)) { display: none; }
 .ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .ways a, .way a { font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
