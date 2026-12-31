@@ -946,6 +946,29 @@
       "what": "^\"(عدد المدفوعات المستلمة|نسبة الرسوم من المحصّل)\" is ",
       "after": "الرقم$",
       "why": "Both figures stand in the same list under the same names; the tour took them down as words of the list and held them against their neighbours."
+    },
+    {
+      "page": "^AnalysesScreen$",
+      "what": "^(لم يُحفظ عرض لهذه الشركة بعد|الاسم$|مثال: علامتنا في عُمان|يحفظ العرض الصفحة والشركة|تعذّر تنفيذ هذا|\"حفظ هذا العرض\" \\(button\\)|\"الاسم\" \\(text\\))",
+      "after": "^العروض المحفوظة",
+      "why": "The sheet of the kept views is the same on every page of the center and the tour tells it once in a walk, on the first page that opens it; here the round sign beside the pages opens it, with the name and the button to keep this view."
+    },
+    {
+      "page": "^AnalysesScreen$",
+      "what": "^POST /strategy/companies/\\d+/views\\?",
+      "why": "Keeping a view is sent from the sheet of the kept views, which the tour told on the first page that opened it; it names this page as before."
+    },
+    {
+      "page": "^AnalysesScreen$",
+      "what": "^عوامل التصفية$|^\"(تطبيق|إلغاء|مسح)\" \\(button\\)",
+      "after": "^عوامل التصفية",
+      "why": "The kinds are the seven shapes that lead the page and a pick over the rows, set at one press, so there is no sheet of filters to apply or to clear."
+    },
+    {
+      "page": "^(AnalysesScreen|strategy/chances/PapersScreen)$",
+      "what": "^\"رفض\" \\(button\\)",
+      "after": "^(الشركة|العروض المحفوظة)",
+      "why": "The name the system gives in Arabic to the ground behind an open sheet, which shuts it at a touch; a touch beside the sheet still does."
     }
   ]
 }
