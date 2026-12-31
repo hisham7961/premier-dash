@@ -177,8 +177,23 @@ List<Widget> figureRows(BuildContext context, Iterable<TileOf> tiles) {
   ];
 }
 
-Widget _noughts(BuildContext context, List<String> names) =>
-    EntryRow(name: names.join(Strings.of(context).isArabic ? '، ' : ', '), figureText: '0');
+Widget _noughts(BuildContext context, List<String> names) => MergeSemantics(
+  child: Padding(
+    padding: const EdgeInsets.symmetric(vertical: Space.three),
+    child: Row(
+      spacing: Space.four,
+      children: [
+        Expanded(
+          child: Text(
+            names.join(Strings.of(context).isArabic ? '، ' : ', '),
+            style: context.type.bodyMedium,
+          ),
+        ),
+        Text('0', style: context.type.titleSmall),
+      ],
+    ),
+  ),
+);
 
 /// What a figure was before, whether that is good news, and how it went lately.
 List<Widget> aroundTile(BuildContext context, TileOf tile, {bool isNoted = true}) {

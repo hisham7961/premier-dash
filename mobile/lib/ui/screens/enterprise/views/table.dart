@@ -51,6 +51,9 @@ Drawn tableDrawn(BuildContext context, TableBlock block, {String? note}) {
     head: [
       if (note != null) ProseText(note, style: small),
       if (block.rows.isEmpty) ProseText(groundSay(strings, 'pastTheEnd')),
+      // Before the rows, or a row that says nothing of it would be a riddle until the last.
+      if (usual.isNotEmpty)
+        ProseText(phoneSay(strings, 'unlessSaid', {'what': usual}), style: small),
       if (canSort || look.figure != null && block.rows.length > 1)
         Row(
           spacing: Space.three,
@@ -75,8 +78,6 @@ Drawn tableDrawn(BuildContext context, TableBlock block, {String? note}) {
         TableRowTile(block.columns, row, look: look, key: ValueKey(row.key)),
     ],
     foot: [
-      if (usual.isNotEmpty)
-        ProseText(phoneSay(strings, 'unlessSaid', {'what': usual}), style: small),
       for (final column in block.columns)
         if (block.sums[column.key] case final sum?)
           EntryRow(
