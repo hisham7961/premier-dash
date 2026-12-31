@@ -28,7 +28,7 @@ import '../../l10n/strings.dart';
 import '../../models/ask_about.dart' show AskCapability;
 import '../../models/answer_figure.dart';
 import '../../models/assistant.dart';
-import '../../models/papers.dart' show inLanguage, named;
+import '../../models/papers.dart' show Urgency, inLanguage, named;
 import '../../state/app_state.dart';
 import '../kit/kit.dart' hide Figure, Measure;
 import '../widgets/choice_menu.dart';
@@ -38,7 +38,7 @@ import '../widgets/states.dart';
 import 'assistant_files.dart';
 import 'assistant_voice.dart';
 import 'customers_screen.dart';
-import 'legal/act_sheet.dart' show UnderWay;
+import 'legal/act_sheet.dart' show NoteBox, UnderWay;
 import 'legal/answer_offer.dart';
 import 'legal/legal_basis.dart';
 import 'legal/legal_links.dart';
@@ -813,6 +813,13 @@ class _ConversationScreenState extends State<ConversationScreen> {
     );
   }
 
+  /// The questions the server offers about what this conversation is about.
+  List<({String intent, String words})> get _offered => [
+    if (widget.about?.context['kind'] case final String kind)
+      for (final intent in _offers.intentsFor(kind))
+        (intent: intent, words: _offers.labelFor(intent)),
+  ];
+
   /// Sends what is written, or one of the questions the server offers about this subject.
   Future<void> _ask({String? intent}) async {
     final asked = intent == null ? _question.text.trim() : _offers.labelFor(intent);
@@ -1242,6 +1249,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           // a flag a later feature could read back.
           if (_id != null)
             IconButton(
+              key: const Key('assistant.delete'),
               tooltip: strings('assistant.delete'),
               icon: const Icon(Signs.trash, size: 20),
               onPressed: _sending ? null : _remove,
@@ -1253,19 +1261,31 @@ class _ConversationScreenState extends State<ConversationScreen> {
           children: [
             Expanded(
               child: _loading
-                  ? const PanelSkeleton(panel: false, rows: 4)
-                  : _messages.isEmpty && widget.about == null && _loadFailure == null
+                  ? const _ConversationComing()
+                  : _messages.isEmpty && _loadFailure == null && !_isGone && _withheld == 0
                   // At the foot, where the questions run into the box they fill.
                   ? ListView(
                       reverse: true,
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
                       children: [
-                        _Beginning(
-                          onAsk: (words) {
-                            _question.text = words;
-                            _box.requestFocus();
-                          },
-                        ),
+                        if (widget.about case final about?)
+                          _Beginning(
+                            title: about.opener,
+                            body: about.body,
+                            // What the server offers about this subject is asked as it stands.
+                            questions: _isClosed || _sending ? const [] : _offered,
+                            onAsk: (intent) => _ask(intent: intent),
+                          )
+                        else
+                          _Beginning(
+                            questions: examplesOf(strings),
+                            onAsk: (matter) {
+                              _question.text = examplesOf(
+                                strings,
+                              ).firstWhere((one) => one.intent == matter).words;
+                              _box.requestFocus();
+                            },
+                          ),
                       ],
                     )
                   : ListView(
@@ -1302,12 +1322,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 36),
                             child: StateBlock(
                               state: LoadState.empty,
-                              title: _isGone
-                                  ? widget.about!.goneTitle
-                                  : widget.about?.opener ?? strings('assistant.openerTitle'),
-                              body: _isGone
-                                  ? widget.about!.goneBody
-                                  : widget.about?.body ?? strings('assistant.openerBody'),
+                              title: widget.about?.goneTitle,
+                              body: widget.about?.goneBody,
                             ),
                           ),
                         for (final message in _messages)
@@ -1336,18 +1352,17 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             filters: widget.filters,
                             child: const SizedBox.shrink(),
                           ),
-                        if (widget.about?.context['kind'] case final String kind
-                            when !_sending && !_isClosed && _loadFailure == null)
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final intent in _offers.intentsFor(kind))
-                                ActionChip(
-                                  label: Text(_offers.labelFor(intent)),
-                                  onPressed: () => _ask(intent: intent),
-                                ),
-                            ],
+                        if (!_sending && !_isClosed && _loadFailure == null && _offered.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: Space.two),
+                            child: Wrap(
+                              spacing: Space.two,
+                              runSpacing: Space.two,
+                              children: [
+                                for (final one in _offered)
+                                  Act(one.words, onPressed: () => _ask(intent: one.intent)),
+                              ],
+                            ),
                           ),
                         if (_strategyAt(context) case final open?)
                           LinkText(strings('strategy.cso.goOnThere'), onTap: open),
@@ -1358,12 +1373,11 @@ class _ConversationScreenState extends State<ConversationScreen> {
             if (_askFailure != null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  _askSentence(strings, _askFailure!),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: _askFailure!.isForbidden
-                        ? PremierColors.of(context).muted
-                        : PremierColors.of(context).negative,
+                child: Semantics(
+                  liveRegion: true,
+                  child: NoteBox(
+                    tone: _askFailure!.isForbidden ? Urgency.info : Urgency.danger,
+                    lines: [_askSentence(strings, _askFailure!)],
                   ),
                 ),
               ),
@@ -1371,10 +1385,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
             if (widget.about?.closed case final why?)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-                child: Text(
-                  why,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.warning),
-                ),
+                child: NoteBox(tone: Urgency.warning, lines: [why]),
               ),
 
             if (!_isClosed)
@@ -1427,6 +1438,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                       // refusal is worse than no paperclip.
                       if (_limits.usable)
                         IconButton(
+                          key: const Key('assistant.attach'),
                           tooltip: strings('assistant.attach'),
                           // Held to a 44pt tap target but no wider: two icons and a button either
                           // side of the box left the box itself too narrow to read a question in.
@@ -1454,6 +1466,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                       // buttons in two places is how a reader ends up pressing neither.
                       if (_hears && !_listening)
                         IconButton(
+                          key: const Key('assistant.speak'),
                           tooltip: strings('assistant.speak'),
                           visualDensity: VisualDensity.standard,
                           style: IconButton.styleFrom(
@@ -1555,17 +1568,41 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 }
 
-/// A conversation in which nothing was asked yet: what an answer is made of, and the questions anybody can begin with,
-/// which run down into the box they fill.
-class _Beginning extends StatelessWidget {
-  const _Beginning({required this.onAsk});
+/// The shape of a conversation before it is read: what was asked, and the piece that answers it.
+class _ConversationComing extends StatelessWidget {
+  const _ConversationComing();
 
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+    children: [
+      const Padding(
+        padding: EdgeInsets.fromLTRB(Space.two, Space.three, Space.two, Space.three),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.two,
+          children: [Skeleton(height: 22, width: 300), Skeleton(height: 22, width: 190)],
+        ),
+      ),
+      Shape.rows(4),
+    ],
+  );
+}
+
+/// A conversation in which nothing was asked yet: what an answer is made of, and the questions it can begin with, which
+/// run down into the box under them.
+class _Beginning extends StatelessWidget {
+  const _Beginning({required this.questions, required this.onAsk, this.title, this.body});
+
+  /// The assistant's own words without them.
+  final String? title;
+  final String? body;
+  final List<({String intent, String words})> questions;
   final ValueChanged<String> onAsk;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final examples = examplesOf(strings);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.two, Space.four, Space.two, 0),
@@ -1574,18 +1611,18 @@ class _Beginning extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(strings('assistant.openerTitle'), style: context.type.headlineMedium),
+            child: Text(
+              title ?? strings('assistant.openerTitle'),
+              style: context.type.headlineMedium,
+            ),
           ),
           const SizedBox(height: Space.two),
           ProseText(
-            strings('assistant.openerBody'),
+            body ?? strings('assistant.openerBody'),
             style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
           ),
           const SizedBox(height: Space.four),
-          StreamedQuestions(
-            examples,
-            onAsk: (matter) => onAsk(examples.firstWhere((one) => one.intent == matter).words),
-          ),
+          if (questions.isNotEmpty) StreamedQuestions(questions, onAsk: onAsk),
         ],
       ),
     );
