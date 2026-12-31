@@ -5243,6 +5243,8 @@ const Map<String, String> _en = {
   'legal.taxRegister.standing.done': 'Every question has a conclusion',
   'legal.taxRegister.standing.asked': 'Questions asked',
   'legal.taxRegister.standing.concluded': 'Concluded',
+  'legal.taxRegister.standing.indicated': 'Indicated by a rule',
+  'legal.taxRegister.standing.unsaid': 'No answer yet',
   'legal.taxRegister.standing.ask': 'Ask about a country',
   'legal.taxRegister.standing.askBody': 'The approved rules are asked, and what they say is kept. Nothing is settled until an adviser concludes it.',
   'legal.taxRegister.standing.question': 'Question',
@@ -21135,6 +21137,8 @@ const Map<String, String> _ar = {
   'legal.taxRegister.standing.done': 'لكل سؤال استنتاج',
   'legal.taxRegister.standing.asked': 'الأسئلة المطروحة',
   'legal.taxRegister.standing.concluded': 'ما صدر فيه استنتاج',
+  'legal.taxRegister.standing.indicated': 'تشير إليه قاعدة',
+  'legal.taxRegister.standing.unsaid': 'بلا إجابة بعد',
   'legal.taxRegister.standing.ask': 'السؤال عن دولة',
   'legal.taxRegister.standing.askBody':
       'تُسأل القواعد المعتمدة ويُحفظ ما تقوله، ولا يُحسم شيء حتى يستنتجه مستشار.',

@@ -2,171 +2,39 @@
 /// them, the work that waits for money, and what one thing cost on its own page.
 library;
 
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/money.dart' show Decimal;
 import '../../../../data/workforce/cost_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
-import '../../legal/compliance_pieces.dart' show FactRow, RowTile, RowsCard;
 import '../../strategy/parts/words.dart' show countOf;
+import '../../../kit/kit.dart' hide openPage;
 import '../parts/amounts.dart';
 import '../parts/asking.dart' show QuietLine;
 import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
+import 'cost_drawings.dart';
 import 'cost_words.dart';
 
-/// The parts an amount consists of. They are never told as one.
-const costParts = ['charged', 'estimated', 'held'];
+export 'cost_drawings.dart';
 
-/// How long an amount is against the greatest of its list: full what was charged, hatched what is estimated,
-/// an outline what is held. The words beside it say all of it, so a screen reader passes it over.
-class PartsBar extends StatelessWidget {
-  const PartsBar(this.spent, {super.key, required this.most});
-
-  final Json spent;
-  final double most;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: SizedBox(
-      height: 10,
-      child: CustomPaint(
-        size: Size.infinite,
-        painter: _Parts(
-          [for (final part in costParts) sizeOf(spent[part])],
-          most: most,
-          ink: PremierColors.of(context).brand,
-          isReversed: Directionality.of(context) == TextDirection.rtl,
-        ),
-      ),
-    ),
-  );
-}
-
-class _Parts extends CustomPainter {
-  _Parts(this.sizes, {required this.most, required this.ink, required this.isReversed});
-
-  final List<double> sizes;
-  final double most;
-  final Color ink;
-  final bool isReversed;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (most <= 0) return;
-    // The bar grows from where the line begins.
-    if (isReversed) {
-      canvas
-        ..translate(size.width, 0)
-        ..scale(-1, 1);
-    }
-    var at = 0.0;
-    for (final (index, one) in sizes.indexed) {
-      if (one <= 0) continue;
-      final width = math.max(2.0, one / most * size.width - 2);
-      final box = RRect.fromRectAndRadius(
-        Rect.fromLTWH(at, 0, width, size.height),
-        const Radius.circular(2),
-      );
-      paintPart(canvas, box, index, ink);
-      at += width + 2;
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Parts old) => old.sizes != sizes || old.most != most || old.ink != ink;
-}
-
-/// One part of an amount as it stands in the bar and in what explains it.
-void paintPart(Canvas canvas, RRect box, int part, Color ink) {
-  if (part == 0) {
-    canvas.drawRRect(box, Paint()..color = ink);
-    return;
-  }
-  final line = Paint()
-    ..color = ink
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 1.4;
-  if (part == 1) {
-    canvas
-      ..save()
-      ..clipRRect(box);
-    for (var x = box.left - box.height; x < box.right; x += 4) {
-      canvas.drawLine(Offset(x, box.bottom), Offset(x + box.height, box.top), line);
-    }
-    canvas.restore();
-  }
-  canvas.drawRRect(box.deflate(0.7), line);
-}
-
-class _Key extends CustomPainter {
-  const _Key(this.part, this.ink);
-
-  final int part;
-  final Color ink;
-
-  @override
-  void paint(Canvas canvas, Size size) => paintPart(
-    canvas,
-    RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(2)),
-    part,
-    ink,
-  );
-
-  @override
-  bool shouldRepaint(_Key old) => old.ink != ink;
-}
-
-/// What the three kinds of a [PartsBar] are.
-class PartsKey extends StatelessWidget {
-  const PartsKey({super.key});
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: Space.two,
-    runSpacing: 6,
-    children: [
-      for (final (index, part) in costParts.indexed)
-        Text.rich(
-          TextSpan(
-            children: [
-              WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 6),
-                  child: CustomPaint(
-                    size: const Size(18, 10),
-                    painter: _Key(index, PremierColors.of(context).brand),
-                  ),
-                ),
-              ),
-              TextSpan(text: costSay(Strings.of(context), 'parts.$part')),
-            ],
-          ),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-    ],
-  );
-}
-
-/// What was taken beside money. What was not used is left out.
-List<Widget> usedFacts(BuildContext context, Json used) => [
+/// What was taken beside money, in one line. What was not used is left out.
+String usedSaid(BuildContext context, Json used) => together(Strings.of(context), [
   for (final key in const ['calls', 'tokens', 'pages', 'searches', 'runs', 'seconds'])
     if (used[key] case final num many when many > 0)
-      FactRow(costSay(Strings.of(context), 'used.$key'), value: unitSaid(context, key, many)),
-];
+      '${costSay(Strings.of(context), 'used.$key')} ${unitSaid(context, key, many)}',
+]);
 
-/// Limits that hold now, with what is left of each and when it opens again. Whether one is near its end is
-/// the server's word.
+/// Limits that hold now: those of the month on bars that share one line of today, with what is left of each, and under
+/// them in words what has no month to be measured by (one run, a day, one that is not shown). Whether one is near its
+/// end is the server's word. When they open again is said once, where all of them do on the same day.
 class LimitLines extends StatelessWidget {
   const LimitLines(this.limits, {super.key, this.isNamed = false});
 
@@ -176,82 +44,111 @@ class LimitLines extends StatelessWidget {
   final bool isNamed;
 
   static bool _isMoney(Json one) => (one['unit'] ?? 'money') == 'money';
-  static int _digits(Json one) => digitsOfLimit(one['limit'], [one['taken'], one['left']]);
+  static bool _isDrawn(Json one) => isOfTheMonth(one) && one['taken'] != null;
 
-  String _label(Strings strings, Json one) => together(strings, [
+  String _label(Strings strings, Json one, {bool saysWindow = true}) => together(strings, [
     if (!isNamed) isolated(inLanguage(strings, one['name'], one['name_ar']) ?? ''),
-    if (one['state'] != 'not_shown') costSay(strings, 'windowNames.${one['window']}'),
+    if (saysWindow && one['state'] != 'not_shown') costSay(strings, 'windowNames.${one['window']}'),
     if (!_isMoney(one)) costSay(strings, 'units.${one['unit']}'),
   ]);
 
-  String _amount(BuildContext context, Json one, Object? value) => _isMoney(one)
-      ? amountSaid(context, value, 'USD', digits: _digits(one))
-      : unitSaid(context, one['unit'], value);
-
-  String _says(BuildContext context, Json one) {
+  String _says(BuildContext context, Json one, {required bool isDaySaid}) {
     String t(String key, [Map<String, Object?>? args]) =>
         costSay(Strings.of(context), 'limits.$key', args);
-    if (one['state'] == 'for_each_run') return t('eachRun');
-    final left = _amount(context, one, one['left']);
-    if (one['begins_again'] == null) {
-      return one['state'] == 'used_up' ? t('usedUp') : t('leftOver', {'amount': left});
+    if (one['state'] == 'used_up') {
+      return one['begins_again'] == null || isDaySaid
+          ? t('overWord')
+          : t('overBy', {'day': dayOf(context, one['begins_again'])});
     }
-    final day = dayOf(context, one['begins_again']);
+    final left = limitSaid(context, one, one['left']);
 
-    return one['state'] == 'used_up'
-        ? t('overBy', {'day': day})
-        : t('left', {'amount': left, 'day': day});
+    return one['begins_again'] == null || isDaySaid
+        ? t('leftWord', {'amount': left})
+        : t('left', {'amount': left, 'day': dayOf(context, one['begins_again'])});
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
+    String t(String key, [Map<String, Object?>? args]) => costSay(strings, 'limits.$key', args);
+    final drawn = [
+      for (final one in limits)
+        if (_isDrawn(one)) one,
+    ];
+    final days = {for (final one in drawn) one['begins_again']};
+    final isDaySaid = days.length == 1 && drawn.length > 1;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
+      spacing: Space.four,
       children: [
+        if (isDaySaid)
+          Text(
+            together(strings, [
+              costSay(strings, 'windowNames.month'),
+              amidLine(t('opensAgain', {'day': dayOf(context, days.first)})),
+            ]),
+            style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+          ),
+        for (final (index, one) in drawn.indexed)
+          LimitLine(
+            _label(strings, one, saysWindow: !isDaySaid),
+            used: one['taken'],
+            limit: one['limit'],
+            currency: _isMoney(one) ? 'USD' : null,
+            decimals: _isMoney(one)
+                ? digitsOfLimit(one['limit'], [one['taken'], one['left']])
+                : null,
+            estimated: one['estimated'],
+            state: one['state'],
+            today: monthGone(one['begins_again']),
+            isTodayNamed: index == 0,
+            left: _says(context, one, isDaySaid: isDaySaid),
+          ),
         for (final one in limits)
-          switch (one['state']) {
-            'not_shown' => LimitLine(
-              _label(strings, one),
-              used: null,
-              limit: null,
-              says: costSay(strings, 'limits.notShown'),
-            ),
-            'for_each_run' => LimitLine(
-              _label(strings, one),
-              used: null,
-              limit: null,
-              says: _amount(context, one, one['limit']),
-              beneath: QuietLine(_says(context, one)),
-            ),
-            _ => LimitLine(
-              _label(strings, one),
-              used: one['taken'],
-              limit: one['limit'],
-              currency: _isMoney(one) ? 'USD' : null,
-              decimals: _isMoney(one) ? _digits(one) : null,
-              isEstimated: sizeOf(one['estimated']) > 0,
-              beneath: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (one['state'] == 'near')
-                    ProseText(
-                      costSay(strings, 'limits.near'),
-                      style: theme.bodySmall?.copyWith(
-                        color: PremierColors.of(context).warning,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  QuietLine(_says(context, one)),
-                ],
+          if (!_isDrawn(one)) _inWords(context, one),
+        if (drawn.any((one) => sizeOf(one['estimated']) > 0))
+          Row(
+            spacing: Space.two,
+            children: [
+              ExcludeSemantics(
+                child: SizedBox(
+                  width: 22,
+                  height: 11,
+                  child: Hatched(
+                    radius: BorderRadius.circular(Corner.mark / 2),
+                    color: context.hues.azure.hue,
+                  ),
+                ),
               ),
-            ),
-          },
+              Expanded(
+                child: Text(
+                  t('hatched'),
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                ),
+              ),
+            ],
+          ),
       ],
     );
+  }
+
+  Widget _inWords(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+    final (figure, about) = switch (one['state']) {
+      'not_shown' => (null, costSay(strings, 'limits.notShown')),
+      'for_each_run' => (limitSaid(context, one, one['limit']), costSay(strings, 'limits.eachRun')),
+      _ => (
+        '${limitSaid(context, one, one['taken'], isBare: true)} '
+            '${costSay(strings, 'limits.ofAll', {'limit': limitSaid(context, one, one['limit'])})}',
+        [
+          _says(context, one, isDaySaid: false),
+          if (one['state'] == 'near') costSay(strings, 'limits.near'),
+        ].join(' '),
+      ),
+    };
+
+    return EntryRow(name: _label(strings, one), about: about, figureText: figure);
   }
 }
 
@@ -283,65 +180,90 @@ class WaitingOrder extends StatelessWidget {
       mapText(order['said'], 'text_ar'),
     );
 
-    return RowTile(
-      title: order['title'] == null
+    final isPressing = order['priority'] == 'urgent' || order['priority'] == 'high';
+
+    return EntryRow(
+      name: order['title'] == null
           ? costSay(strings, 'numbered.order', {'n': isolated('${order['order']}')})
           : isolated('${order['title']}'),
       onTap: tap('/workforce/work/${order['order']}'),
-      chips: [
-        if (isStaged) StateMark(StateOf.order, order['stage']),
-        if (order['priority'] case 'urgent' || 'high')
-          Text(
-            costSay(strings, 'load.priorities.${order['priority']}'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
-          ),
-      ],
-      lines: [
-        who == null ? t('nobody') : isolated('$who'),
-        said,
+      about: [
+        together(strings, [
+          if (isStaged) stateWord(strings, StateOf.order, order['stage']),
+          who == null ? t('nobody') : isolated('$who'),
+          if (isPressing) amidLine(costSay(strings, 'load.priorities.${order['priority']}')),
+        ]),
+        ?said,
         together(strings, [
           if (!isStaged)
             '${t('since')}: ${order['since'] == null ? t('noTime') : momentOf(context, order['since'])}',
           due,
         ]),
-      ],
+      ].join('\n'),
     );
   }
 }
 
 String? mapText(Object? row, String key) => row is Map ? row[key] as String? : null;
 
-/// Tasks that stopped because nobody allowed the money for them, or because a limit has no room left.
+/// Tasks that stopped because nobody allowed the money for them, or because a limit has no room left: how many, a disc
+/// for each of them, the first by name, and the step to a budget. On the signal where this reader can take that step.
 class WaitingForMoney extends StatelessWidget {
-  const WaitingForMoney(this.now, {super.key, required this.tap});
+  const WaitingForMoney(this.now, {super.key, required this.tap, this.onBudget, this.grip});
 
   /// `waits_for_a_budget`, `waits_for_a_budget_in_all` and `may_be_more` of the server.
   final Json now;
   final VoidCallback? Function(String link) tap;
+  final VoidCallback? onBudget;
+  final Cuts? grip;
+
+  static const _dots = 40;
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final orders = rowsOf(now['waits_for_a_budget']);
-    final all = now['waits_for_a_budget_in_all'] as int? ?? orders.length;
+  Widget build(BuildContext context) => Tile(
+    rank: onBudget == null ? Rank.usual : Rank.signal,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final orders = rowsOf(now['waits_for_a_budget']);
+        final all = now['waits_for_a_budget_in_all'] as int? ?? orders.length;
 
-    return RowsCard(
-      title: costSay(strings, 'waits.title'),
-      note: now['may_be_more'] == true ? costSay(strings, 'load.more') : null,
-      empty: costSay(strings, 'waits.none'),
-      most: 5,
-      rows: [for (final one in orders) WaitingOrder(one, tap: tap)],
-      foot: [
-        if (all > orders.length)
-          QuietLine(
-            costSay(strings, 'waits.some', {
-              'shown': countOf(context, orders.length),
-              'all': countOf(context, all),
-            }),
-          ),
-      ],
-    );
-  }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(costSay(strings, 'waits.title'))),
+            Digits(Decimal.tryParse('$all'), style: FigureSize.high.style(context)),
+            if (all <= _dots)
+              ExcludeSemantics(
+                child: Wrap(
+                  spacing: Space.one,
+                  runSpacing: Space.one,
+                  children: [
+                    for (var n = 0; n < all; n++) CountedDisc(context.shades.text, size: 14),
+                  ],
+                ),
+              ),
+            ShortList([for (final one in orders) WaitingOrder(one, tap: tap)], first: 3),
+            if (all > orders.length)
+              QuietLine(
+                costSay(strings, 'waits.some', {
+                  'shown': countOf(context, orders.length),
+                  'all': countOf(context, all),
+                }),
+              ),
+            if (now['may_be_more'] == true) QuietLine(costSay(strings, 'load.more')),
+            if (onBudget case final open?)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Act(costSay(strings, 'off.set'), kind: ActKind.main, onPressed: open),
+              ),
+          ],
+        );
+      },
+    ),
+  );
 }
 
 /// What one thing cost, on the page it has: an order, an employee, a department or a project. Whoever may not
@@ -370,7 +292,7 @@ class CostOf extends StatelessWidget {
     String t(String key) => costSay(strings, 'of.$key');
 
     return AsyncSection<Json>(
-      title: t('title'),
+      called: t('title'),
       load: () => CostRepository(office.desk).of(what, id),
       builder: (context, now) {
         final spent = mapOf(now['spent']);
@@ -424,8 +346,8 @@ class CostOf extends StatelessWidget {
     bool isUntouched(Json one) =>
         one['state'] == 'for_each_run' || one['state'] == 'room' && sizeOf(one['taken']) == 0;
     String of(Json one) {
-      final LimitLines(:_label, :_amount) = LimitLines([one], isNamed: true);
-      final limit = _amount(context, one, one['limit']);
+      final LimitLines(:_label) = LimitLines([one], isNamed: true);
+      final limit = limitSaid(context, one, one['limit']);
 
       return '${_label(strings, one)}: '
           '${one['state'] == 'for_each_run' ? limit : '${isolated('0')} ${strings('workforce.parts.limit.of')} $limit'}';

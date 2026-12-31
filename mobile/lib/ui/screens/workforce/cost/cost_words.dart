@@ -126,6 +126,17 @@ String lengthSaid(Strings strings, num seconds) {
   return strings.plural('workforce.cost.length.$unit', many);
 }
 
+/// An amount of a limit in its own unit: dollars, told in the digits of the limit, a length of time or a count.
+String limitSaid(BuildContext context, Json one, Object? value, {bool isBare = false}) {
+  if ((one['unit'] ?? 'money') != 'money') return unitSaid(context, one['unit'], value);
+  final digits = digitsOfLimit(one['limit'], [one['taken'], one['left']]);
+  final amount = Decimal.tryParse(value);
+
+  return isBare && amount != null
+      ? isolated(formatsOf(context).decimal(amount, places: digits))
+      : amountSaid(context, value, 'USD', digits: digits);
+}
+
 /// How much of a unit that is no money.
 String unitSaid(BuildContext context, Object? unit, Object? amount) => switch (amount) {
   final num seconds when unit == 'seconds' => lengthSaid(Strings.of(context), seconds),

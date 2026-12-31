@@ -1326,7 +1326,9 @@ jobs:
       # How that release was taken down: `hashFiles` of tools/screens/{proof,tour}/**, tour*.mjs and mobile/test/live_*.dart
       # when it was. A tour that only finds more leaves the name as it is: more that was said before can take nothing from
       # the pages of today. One that would say less of that release, or say it in other words, gives a new name.
-      TAKEN_DOWN: ca4d4c6f40da193928568379b7662b8861de456f8002039a01d96e567aec3fd3
+      TAKEN_DOWN: ${{ matrix.phone && '4e3f51c65ce66926f7137851265f785cae1f176f53d3870c992fac3e26d3ec63' || 'ca4d4c6f40da193928568379b7662b8861de456f8002039a01d96e567aec3fd3' }}
+      # Where each page of the app of that release is, was found once and is the same for every way of taking it down.
+      WALKED: ca4d4c6f40da193928568379b7662b8861de456f8002039a01d96e567aec3fd3
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
       DB_USERNAME: premier
@@ -1360,7 +1362,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/home/before-phone
-          key: proof-walk-${{ env.BEFORE }}-${{ env.TAKEN_DOWN }}-${{ needs.proof-world.outputs.world }}
+          key: proof-walk-${{ env.BEFORE }}-${{ env.WALKED }}-${{ needs.proof-world.outputs.world }}
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2

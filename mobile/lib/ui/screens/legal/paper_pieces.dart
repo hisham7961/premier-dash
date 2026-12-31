@@ -515,7 +515,8 @@ class _ActRowState extends State<ActRow> with Acts {
     Widget button(RecordAct one, {bool wide = false}) {
       final size = Size(wide ? double.infinity : 0, wide ? 48 : 44);
       const padding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
-      final said = Text(one.label, textAlign: TextAlign.center);
+      final isAtEdge = one.quiet && !one.primary && AboveGrip.isAround(context);
+      final said = Text(one.label, textAlign: isAtEdge ? TextAlign.start : TextAlign.center);
       final words = busy && _pressed == one.label ? TurningWords(said) : said;
       final press = busy ? null : () => _do(one);
 
@@ -525,13 +526,12 @@ class _ActRowState extends State<ActRow> with Acts {
           onPressed: press,
           child: words,
         ),
-        // Without a border there is no edge to keep clear of, so its words stand under the page's,
-        // however short they are.
+        // A line around it and no ground: a word that can be pressed, and never the heading of what comes after it.
         RecordAct(quiet: true) => TextButton(
           style: TextButton.styleFrom(
-            minimumSize: wide ? size : const Size(48, 44),
-            alignment: wide ? null : AlignmentDirectional.centerStart,
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            minimumSize: size,
+            padding: EdgeInsets.symmetric(horizontal: isAtEdge ? 0 : 14, vertical: 8),
+            side: isAtEdge ? null : BorderSide(color: context.shades.edge),
           ),
           onPressed: press,
           child: words,
@@ -555,7 +555,7 @@ class _ActRowState extends State<ActRow> with Acts {
             button(one, wide: true),
           ]
         else
-          Wrap(spacing: 16, runSpacing: 4, children: [for (final one in acts) button(one)]),
+          Wrap(spacing: 8, runSpacing: 8, children: [for (final one in acts) button(one)]),
         if (refusals.isNotEmpty) ...[const SizedBox(height: 10), RefusalNote(refusals)],
       ],
     );

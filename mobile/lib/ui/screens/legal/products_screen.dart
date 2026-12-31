@@ -80,15 +80,23 @@ class _Summary extends StatelessWidget {
       ),
     );
 
+    final isBare =
+        !viewed &&
+        _count('products') > 0 &&
+        _count('products_on_file') == 0 &&
+        rowsOf(summary['expiring']).isEmpty;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
+        // Before the first file there is nothing that could end: how many products wait for one leads then.
         ...gripped(
           context,
-          above: (grip) => _endings(context, grip),
+          above: (grip) =>
+              isBare ? _onFile(context, grip: grip, leads: true) : _endings(context, grip),
           below: (grip) => _open(context, grip),
-          beneath: [_onFile(context), makers],
+          beneath: [if (!isBare) _onFile(context), makers],
         ),
       ],
     );
@@ -211,7 +219,7 @@ class _Summary extends StatelessWidget {
   }
 
   /// How few of the products have a file at all, and how those files stand.
-  Widget _onFile(BuildContext context) {
+  Widget _onFile(BuildContext context, {Cuts? grip, bool leads = false}) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final counts = fileCounts(summary['statuses']);
@@ -224,6 +232,8 @@ class _Summary extends StatelessWidget {
 
     return Tile(
       title: strings('legal.products.onFile'),
+      rank: leads ? Rank.lead : Rank.usual,
+      grip: grip,
       child: Builder(
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -233,10 +243,13 @@ class _Summary extends StatelessWidget {
               spacing: Space.three,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
-                  isolated(formats.count(onFile)),
-                  style: FigureSize.high.style(context).copyWith(height: 1.1),
-                ),
+                if (leads)
+                  LeadCount(onFile)
+                else
+                  Text(
+                    isolated(formats.count(onFile)),
+                    style: FigureSize.high.style(context).copyWith(height: 1.1),
+                  ),
                 ProseText(
                   strings('legal.products.ofBooks', {'n': formats.count(all)}),
                   style: context.type.bodySmall,
@@ -258,6 +271,13 @@ class _Summary extends StatelessWidget {
             ],
             if (all > onFile)
               SmallWords([strings.plural('legal.products.notOnFile', all - onFile)]),
+            if (leads)
+              AboveGrip(
+                grip,
+                child: SmallWords([
+                  strings('legal.products.expiringNone', {'n': summary['expiring_within_days']}),
+                ]),
+              ),
           ],
         ),
       ),

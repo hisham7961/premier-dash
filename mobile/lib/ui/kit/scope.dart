@@ -120,8 +120,8 @@ class ScopePick extends StatelessWidget {
   }
 }
 
-/// The choices of a page beside each other. The line runs on under the finger where they are wider than
-/// the page; what narrows it now stands first, so that it and its way back are in sight. [notes] say under it what a
+/// The choices of a page beside each other. Two stand whole, one under the other where they have no room; the line of
+/// more runs on under the finger where they are wider than the page; what narrows it now stands first, so that it and its way back are in sight. [notes] say under it what a
 /// choice does not. A [Choice] that is on stands first the same way.
 class ScopeLine extends StatelessWidget {
   const ScopeLine(this.picks, {super.key, this.notes = const []});
@@ -154,8 +154,9 @@ class ScopeLine extends StatelessWidget {
         if (picks.isNotEmpty)
           LayoutBuilder(
             // Where a page has two columns there is height for a second line, and a column's edge is no edge of
-            // the window: all of them stand in sight.
-            builder: (context, room) => MediaQuery.sizeOf(context).width >= Sides.window
+            // the window: all of them stand in sight. Two of them never need more than a second line.
+            builder: (context, room) =>
+                picks.length < 3 || MediaQuery.sizeOf(context).width >= Sides.window
                 ? Wrap(
                     spacing: 6,
                     runSpacing: 6,
