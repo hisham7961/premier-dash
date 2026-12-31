@@ -729,7 +729,7 @@ Counts of everything are in `web.md`.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `phone:PaperSheet` | sheet | screens/workforce/academy/academy_drawings.dart, not reached: its screen was not opened | empty |
+| rs··· | `phone:PaperSheet` | sheet | screens/workforce/academy/academy_drawings.dart, not reached: its screen was not opened | empty |
 | r···j | `phone:AcademyScreen` | screen | screens/workforce/academy/academy_screen.dart | empty, waiting |
 | | `phonepart:SkillTowers`* | part | in it | |
 | r···j | `phone:AddPaperScreen` | screen | screens/workforce/academy/add_paper.dart | empty |
@@ -781,7 +781,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:RoomsScreen` | screen | screens/workforce/office/rooms_screen.dart | empty |
 | | `phonesheet:seats.title` | sheet | in it | |
 | r···j | `phone:workforce/office/VersionsScreen` | screen | screens/workforce/office/versions_screen.dart | empty |
-| ····· | `phone:CountScreen` | screen | screens/workforce/ops/count_screen.dart | empty |
+| r···· | `phone:CountScreen` | screen | screens/workforce/ops/count_screen.dart | empty |
 | | `phonepart:CountedRow`, `phonepart:WaitsSince`*, `phonepart:ScheduleRow` | part | in it | |
 | r···j | `phone:DayScreen` | screen | screens/workforce/ops/day_screen.dart | empty |
 | | `phonesheet:which` | picker | in it | |
@@ -803,7 +803,7 @@ Counts of everything are in `web.md`.
 | | `phonepart:HoldsOf`, `phonepart:TestedPart`*, `phonepart:WorksWith`*, `phonepart:LevelLead`*, `phonepart:HeldLead`*, `phonepart:OfficerPart`*, `phonepart:LearnedPart`*, `phonepart:SkillsPiece`*, `phonepart:ResultsOfSomebody` | part | in it | |
 | r···· | `phone:EmployeesScreen` | screen | screens/workforce/people/employees_screen.dart | empty, refused |
 | | `phonepart:TeamNow`*, `phonepart:FellShort`* | part | in it | |
-| ····· | `phone:MoveSheet` | sheet | screens/workforce/people/move_sheet.dart, not reached: its screen was not opened | empty, sending, refused |
+| rs··· | `phone:MoveSheet` | sheet | screens/workforce/people/move_sheet.dart, not reached: its screen was not opened | empty, sending, refused |
 | | `phonesheet:ChoiceMenu.build` | sheet | in it | |
 | | `phonepart:ChangesList`*, `phonepart:ChooserRow` | part | in it | |
 | r···j | `phone:OrganisationScreen` | screen | screens/workforce/people/organisation_screen.dart | empty |
@@ -844,7 +844,7 @@ Counts of everything are in `web.md`.
 | | `phonepart:VersionsMeet`* | part | in it | |
 | r···j | `phone:NewEmployeeScreen` | screen | screens/workforce/studio/new_employee_screen.dart | empty |
 | r···j | `phone:PreviewScreen` | screen | screens/workforce/studio/preview_screen.dart, not reached: no address and no press led to it | empty, refused |
-| ····· | `phone:workforce/studio/_Sheet` | sheet | screens/workforce/studio/step_drawings.dart, not reached: its screen was not opened |  |
+| rs··· | `phone:workforce/studio/_Sheet` | sheet | screens/workforce/studio/step_drawings.dart, not reached: its screen was not opened |  |
 | r···j | `phone:StepScreen` | screen | screens/workforce/studio/steps.dart | empty |
 | | `phonepart:AnswerDrawn`* | part | in it | |
 | r···j | `phone:StudioScreen` | screen | screens/workforce/studio/studio_screen.dart | empty, refused |
@@ -880,15 +880,15 @@ Counts of everything are in `web.md`.
 | | `phonesheet:OfficeBar.setState`, `phonesheet:workforce.shell.saved` | sheet | in it | |
 | | `phonepart:ClosedOffice`*, `phonepart:HeldNote`*, `phonepart:OfficeBar`, `phonepart:WorkforceNav` | part | in it | |
 | rs··j | `phonesheet:workforce.parts.stop.reason` | sheet | screens/workforce/parts/put_to_rest.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:leftOver` | sheet | screens/workforce/people/hand_over.dart, not reached: it is on no screen that is known |  |
+| rs··· | `phonesheet:leftOver` | sheet | screens/workforce/people/hand_over.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonesheet:handTitle@hand_over` | sheet | screens/workforce/people/hand_over.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:handTitle@hand_over~2` | sheet | screens/workforce/people/hand_over.dart, not reached: it is on no screen that is known |  |
+| rs··· | `phonesheet:handTitle@hand_over~2` | sheet | screens/workforce/people/hand_over.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:new.whose` | sheet | screens/workforce/studio/begin_with.dart, on 3 pages, not reached: no press led to it |  |
-| ····· | `phonesheet:title@skills_field` | sheet | screens/workforce/studio/skills_field.dart, not reached: it is on no screen that is known |  |
+| rs··· | `phonesheet:title@skills_field` | sheet | screens/workforce/studio/skills_field.dart, not reached: it is on no screen that is known |  |
 | rs··· | `phonesheet:meeting.parts.write` | sheet | screens/workforce/talk/meeting_acts.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonesheet:write_message.writeMessage` | sheet | screens/workforce/talk/write_message.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:give.whoLegend` | sheet | screens/workforce/work/give_parts.dart, on 2 pages, not reached: no press led to it |  |
-| ····· | `phonesheet:DuePick._other` | picker | screens/workforce/work/give_parts.dart, on 2 pages, not reached: no press led to it |  |
+| rs··· | `phonesheet:give.whoLegend` | sheet | screens/workforce/work/give_parts.dart, on 2 pages, not reached: no press led to it |  |
+| rs··· | `phonesheet:DuePick._other` | picker | screens/workforce/work/give_parts.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phone:_Sheet` | gone | screens/workforce/office/office_plan.dart |  |
 | ····· | `phonesheet:CountsCard.SignMark` | gone | screens/workforce/office/office_pieces.dart |  |
 
