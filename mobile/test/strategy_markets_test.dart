@@ -585,6 +585,22 @@ void main() {
         isTrue,
         reason: 'every month carries the mark of an estimate',
       );
+
+      // And it is drawn as one: the line over a month is made of dashes, and none runs through as if measured.
+      final drawn = find
+          .descendant(of: find.byType(Finger).first, matching: find.byType(CustomPaint))
+          .first;
+      final canvas = TestRecordingCanvas();
+      tester.widget<CustomPaint>(drawn).painter!.paint(canvas, tester.getSize(drawn));
+      final level = [
+        for (final one in canvas.invocations.map((one) => one.invocation))
+          if (one.memberName == #drawLine)
+            if (one.positionalArguments case [final Offset from, final Offset to, final Paint ink]
+                when from.dy == to.dy && ink.strokeWidth > 2)
+              to.dx - from.dx,
+      ];
+      expect(level, isNotEmpty);
+      expect(level, everyElement(lessThanOrEqualTo(4.001)));
     });
 
     testWidgets('is made ready as the version that was read, once', (tester) async {

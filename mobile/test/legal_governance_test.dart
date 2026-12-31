@@ -487,6 +487,44 @@ void main() {
       expect(page.says('Who owns it is withheld.'), isTrue);
       page.inOrder(['Who may sign for it', 'Name withheld', 'May sign']);
     });
+
+    testWidgets('who may not sign yet is told so, with a name and without', (tester) async {
+      final coming = {
+        ...signer,
+        'state': 'not_yet',
+        'state_name': called('Not in force yet', 'لم يسرِ بعد'),
+      };
+      final named = await open(tester, recordOf(authorities: [coming]));
+      named.inOrder(['Who may sign for it', 'Example Director', 'Not in force yet', 'May sign']);
+
+      final withheld = await open(
+        tester,
+        recordOf(
+          authorities: [
+            {...coming, 'holder': null, 'role': null, 'scope': null, 'masked': true},
+          ],
+        ),
+      );
+      withheld.inOrder(['Who may sign for it', 'Name withheld', 'Not in force yet', 'May sign']);
+    });
+
+    testWidgets('who may no longer sign is not listed with those who may', (tester) async {
+      final over = {
+        ...signer,
+        'holder': 'Example Treasurer',
+        'to': '2025-01-31',
+        'state': 'ended',
+        'state_name': called('Ended', 'انتهى'),
+      };
+      final page = await open(tester, recordOf(authorities: [over, signer]));
+
+      page.inOrder(['Who may sign for it', 'Example Director', 'May sign', '1 earlier record']);
+      expect(page.says('Not in force yet'), isFalse, reason: 'one may sign and the other did');
+      expect(page.says('Example Treasurer'), isFalse);
+
+      await page.tap('1 earlier record');
+      page.inOrder(['1 earlier record', 'Example Treasurer', 'Ended']);
+    });
   });
 
   group('What the page asks and offers', () {
