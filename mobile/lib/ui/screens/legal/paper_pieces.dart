@@ -858,7 +858,7 @@ class FoldedParts extends StatelessWidget {
     child: Column(
       children: [
         for (final (index, part) in parts.indexed) ...[
-          if (index > 0) const RowLine(),
+          if (index > 0) const SizedBox(height: Space.one),
           // Not a storage key: whatever scrolls inside would read "open" as how far it had
           // scrolled, and fail.
           FoldedPart(

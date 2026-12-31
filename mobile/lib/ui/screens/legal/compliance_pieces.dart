@@ -639,7 +639,7 @@ class RowsCard extends StatelessWidget {
             row,
           ],
         if (foot.isNotEmpty) ...[
-          const RowLine(),
+          const SizedBox(height: Space.one),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
             child: Column(
