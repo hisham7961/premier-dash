@@ -13,6 +13,7 @@ import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart' show isolated;
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart' show signalColor;
+import '../parts/moments.dart' show dayOf;
 import '../parts/who.dart';
 import 'ops_parts.dart' show toneOfCount;
 import 'ops_words.dart';
@@ -473,6 +474,118 @@ class WaitsSince extends StatelessWidget {
               ],
             ),
             if (each > 1) Text(opsPhone(Strings.of(context), 'disc', {'n': '$each'}), style: small),
+          ],
+        );
+      },
+    );
+  }
+}
+
+// ─── Until when it is due ───
+
+/// Open work by the day it is due, from left to right: a disc a piece over its day, what is past its day in coral, and today
+/// marked under them.
+class DueWay extends StatelessWidget {
+  const DueWay(this.days, {super.key, required this.today});
+
+  /// The day of each piece that has one, `2026-12-31`, in any order.
+  final List<String> days;
+  final String today;
+
+  static const double _gap = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final small = context.type.bodySmall?.copyWith(color: context.shades.text2);
+    final sorted = [...days, today]..sort();
+    DateTime at(String day) => DateTime.parse('${day}T00:00:00Z');
+    int between(String from, String to) => at(to).difference(at(from)).inDays;
+    final (first, last) = (sorted.first, sorted.last);
+
+    return LayoutBuilder(
+      builder: (context, room) {
+        final most = (room.maxWidth / (11 + _gap)).floor().clamp(5, 45);
+        final perColumn = ((between(first, last) + 1) / most).ceil();
+        // Today begins a column of its own, so that nothing late stands beside what is not.
+        final before = (between(first, today) / perColumn).ceil();
+        final columns = before + between(today, last) ~/ perColumn + 1;
+        int column(String day) => day.compareTo(today) < 0
+            ? before - 1 - (between(day, today) - 1) ~/ perColumn
+            : before + between(today, day) ~/ perColumn;
+        final heights = List.filled(columns, 0);
+        for (final day in days) {
+          heights[column(day)]++;
+        }
+        final top = heights.reduce((a, b) => a > b ? a : b);
+        final each = _each.firstWhere((n) => top / n <= 10, orElse: () => _each.last);
+        final wide = ((room.maxWidth - (columns - 1) * _gap) / columns).clamp(4.0, 13.0);
+        final where = columns == 1 ? 0.0 : before / (columns - 1);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            Row(
+              textDirection: TextDirection.ltr,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final (index, count) in heights.indexed)
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: _gap,
+                      children: [
+                        for (
+                          var n = 0;
+                          n < (count == 0 ? 0 : (count / each).round().clamp(1, 10));
+                          n++
+                        )
+                          Container(
+                            width: wide,
+                            height: wide,
+                            decoration: BoxDecoration(
+                              color: index < before ? context.hues.coral.hue : context.hues.sky.hue,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        Container(
+                          height: index == before ? 7 : 3,
+                          margin: const EdgeInsets.symmetric(horizontal: 1),
+                          decoration: BoxDecoration(
+                            color: index == before ? context.shades.text : context.shades.edge,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+            Stack(
+              children: [
+                // Holds the height of a line, however large the letters are.
+                Text(' ', style: small),
+                if (where > 0.3)
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: Text(dayOf(context, first), style: small),
+                  ),
+                Align(
+                  alignment: Alignment(where * 2 - 1, -1),
+                  child: Text(
+                    strings('legal.when.today'),
+                    style: small?.copyWith(color: context.shades.text, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                if (where < 0.7 && last != today)
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: Text(dayOf(context, last), style: small),
+                  ),
+              ],
+            ),
+            if (each > 1) Text(opsPhone(strings, 'disc', {'n': '$each'}), style: small),
           ],
         );
       },

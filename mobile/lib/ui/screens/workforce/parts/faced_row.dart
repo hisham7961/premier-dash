@@ -20,6 +20,7 @@ class FacedRow extends StatelessWidget {
     this.states = const [],
     this.lines = const [],
     this.children = const [],
+    this.end,
     this.isQuiet = false,
     this.onTap,
   });
@@ -36,6 +37,9 @@ class FacedRow extends StatelessWidget {
 
   /// Under everything: steps, acts.
   final List<Widget> children;
+
+  /// At the end of the row: a second way out of it.
+  final Widget? end;
 
   /// It is over, and read after the others.
   final bool isQuiet;
@@ -92,6 +96,7 @@ class FacedRow extends StatelessWidget {
               ],
             ),
           ),
+          ?end,
         ],
       ),
     );
