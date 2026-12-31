@@ -5,15 +5,15 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 203 | 912 | 490 |
-| A flow in bands (`flow`) | 44 | 1400 | 820 |
+| A flow in bands (`flow`) | 44 | 1399 | 821 |
 | A heading that states the finding (`finding`) | 76 | 132 | 90 |
-| Any of the three | 323 | 1682 of 3632 | 919 |
+| Any of the three | 323 | 1681 of 3635 | 920 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1043 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1042 lines)
 - flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (335 lines)
 - flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (335 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (203 lines)
@@ -88,7 +88,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/strategy/plans/PlanTop.vue:40`: "The plan: {state}" (19 lines)
 - finding, `components/strategy/plans/ScenarioCases.vue:60`: "The last twelve months as they were and under each scenario" (18 lines)
 - flow, `components/Threads.vue:51`: a shape with edges that curve (28 lines)
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1043 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1042 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/brand.dart:65`: a shape with edges that curve (4 lines)
 - flow, `kit/draw/brand.dart:69`: a shape with edges that curve (4 lines)
@@ -805,6 +805,7 @@ Built of the new parts, and not finished:
 - `web:workforce.rooms`: paper ×2, flow ×1; first components/workforce/arrange/ModesPart.vue:64
 - `web:workforce.costs`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `web:workforce.approvals`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:109
+- `web:workforce.governance`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.emergency`: paper ×2, flow ×1; first components/workforce/gov/HoldRow.vue:63
 - `web:workforce.trail`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.quality`: paper ×5, flow ×1; first pages/workforce/quality/QualityPage.vue:129
@@ -846,7 +847,7 @@ Built of the new parts, and not finished:
 - `phonepart:SkillWay`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
 - `phonepart:StepsCard`: paper ×1; first kit/rows.dart:158
 
-And 60 that wait for their redesign.
+And 59 that wait for their redesign.
 
 ## Enterprise center (V7) (107 of 247 lines)
 
@@ -932,7 +933,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (612 of 1452 lines)
+## Between the centers (611 of 1455 lines)
 
 Built of the new parts, and not finished:
 
@@ -1207,4 +1208,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:519
 
-And 342 that wait for their redesign.
+And 341 that wait for their redesign.
