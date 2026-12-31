@@ -230,7 +230,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:FileSheet.build` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:FileSheet.ActSheet` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 
-## Legal and compliance (206 lines, 256 surfaces within them)
+## Legal and compliance (206 lines, 257 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -319,8 +319,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:CustomReportScreen` | screen | screens/legal/custom_report_screen.dart | empty |
 | | `phonesheet:remove` | sheet | in it | |
 | | `phonepart:ReportOnShow`*, `phonepart:ReportFile`*, `phonepart:AboutReport`* | part | in it | |
-| r···· | `phone:DataRoomScreen` | screen | screens/legal/data_room_screen.dart | empty, sending, refused, waiting |
+| ····· | `phone:DataRoomScreen` | screen | screens/legal/data_room_screen.dart | empty, sending, refused, waiting |
 | | `phoneform:data_room_screen` | form | in it | |
+| | `phonepart:LogTile` | part | in it | |
 | r···· | `phone:DataRoomsScreen` | screen | screens/legal/data_rooms_screen.dart | empty, waiting |
 | | `phonesheet:DataRoomsScreen._make` | sheet | in it | |
 | ····· | `phone:DealingsScreen` | screen | screens/legal/dealings_screen.dart | empty, refused |
