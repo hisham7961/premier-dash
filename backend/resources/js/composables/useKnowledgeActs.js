@@ -19,11 +19,12 @@ export function useKnowledgeActs(after) {
     const named = (list) => (list ?? []).map((one) => ({ value: one.id, label: inLocale(one, 'name', locale.value) }));
     const about = (item) => ({ about: asWritten(item.about) });
 
+    /** What is said comes first, then what it is about and how it is meant. */
     const says = () => [
+        { key: 'text', type: 'long', label: word('text'), required: true },
+        { key: 'about', type: 'text', label: word('about'), hint: word('aboutHint'), required: true, wide: true },
         { key: 'kind', type: 'choice', label: t('workforce.memory.item.kind'), options: among('kind', KINDS), required: true },
         { key: 'confidence', type: 'choice', label: word('confidence'), options: among('confidence', CONFIDENCES) },
-        { key: 'about', type: 'text', label: word('about'), hint: word('aboutHint'), required: true, wide: true },
-        { key: 'text', type: 'long', label: word('text'), required: true },
     ];
     const more = () => [
         { key: 'known_as', type: 'words', label: word('knownAs'), hint: word('knownAsHint'), options: [] },

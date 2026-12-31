@@ -86,4 +86,21 @@
 
 **Settled.** Every GET of `knowledge` is written into the log of reading: a page of the memory asks for nothing twice, and what waits only where the counts say so. Whose a thing is stands over its rows (`KnowledgeRow placed`), and that a person said it once under the list.
 
+**Proof.** 52862220943 holds `memory`; not read.
+
 **Left.** `memoryItem`, `preferences` (its window that takes back a wish still names none), `publicKnowledge`, `governance`: untouched. What an employee is told (`part=preview`) was not looked at with an answer in it. Proofs 52850622980 (quality) and 52856827936 (models, advice) are not read.
+
+## 30 December, sixth part: `memoryItem`, `preferences`, `publicKnowledge`
+
+**Stands now.**
+- `memoryItem`: the sentence itself, as large as its length allows, over the days it held (`memory/LifeOfIt`: a band for each version, a bead for a day it was told). Beside it what is in the way with the acts that answer it (`MayItBeRelied`: lime for what waits, amber for what is out of date, teal for the way to its correction), else who was told (`WhoWasTold`), else whose word it is (`WhoseWord`). `whatStandsBetween` in `lib/workforce/memory.js` says which. An act stands in one place: on that piece or in the head.
+- `preferences`: threads from the reader to each wish (`WishesKept`), beside them the kinds nothing was said of, which begin the form with the kind chosen (`WishesOpen`). Over three wishes the lead takes the whole width and the kinds stand under it. The window that takes one back names it.
+- `publicKnowledge`: books on the shelf of their kind (`CommonShelf`), one read beside it (`CommonRead`). What waits lies on the same shelves as an outline: `state=proposed` is asked for beside what is in use, only where the server lists that state for the reader. The first one this reader may approve is open.
+
+**Settled.** In a form of the memory what should be remembered is the first field. A wish is told by what it is about, the general one before the one for an office. A record that waits is a dashed outline wherever those in use are whole.
+
+**How to look.** `/workforce/memory/14` (waits), `/3` (corrected), `/7` (its day is over), `/8` (text removed), `/10` (told three times, two versions), `/16` (with a source). The world has one wish and nothing in use for every office: many, none, forty of forty, a full shelf, a source that moved and a hold were seen with invented answers put in by the browser.
+
+**Left: `governance`, untouched.** What was found and thought, for whoever takes it: `GET governance` gives four levels with their employees and faces, twenty acts each with `from` (asked) and `by_itself_from` (null: never by itself), eighteen things nobody ever does, rules that name an act (`rule.key` approve or forbid), and grants with `ends_at`. A lead that would answer "what may they do by themselves" is a flight of four steps on ink, each as high as the acts it has by then (13, 14, 18, 20 when asked, lighter; 0, 8, 17, 19 by themselves, whole), with the faces standing on their step; a pressed step tells what it adds. Beside it the rules as what narrows them (amber with a yes, coral forbidden, the act by name), under it what is lent with the days it still has. What nobody ever does is one graphite piece. The states to see: no rule and nothing lent (`isPlain`), nobody employed (`hasAnybody`), a reader who may set nothing. The tests that hold its words are in `pages/workforce/gov`. Count the acts from the answer, not from here.
+
+**Proofs not read yet.** 52862220943 (`memory`), 52856827936 (models, performance, advice), 52850622980 (the four pages of quality), and the one of this part, named under this line.
