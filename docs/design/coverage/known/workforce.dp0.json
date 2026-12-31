@@ -44,6 +44,21 @@
       "page": "^workforce\\.trail$",
       "what": "إجمالاً",
       "why": "How many acts the choice leaves was a total at the foot of the table. It leads the page now as the figure of the score: chosen by messages it read 8 where it was looked at."
+    },
+    {
+      "page": "^workforce\\.approvals$",
+      "what": "^(زميل|Colleague)$",
+      "why": "Under the name of whoever asked stood what they are. Each row has their mark at its beginning and their name on the line of its center and day; the word Colleague is not said there any more."
+    },
+    {
+      "page": "^workforce\\.approvals$",
+      "what": "^(المنتظرة أولاً، ومع كل منها سبب عدم بتّك فيه\\.|Those that wait stand first, with the reason why you do not decide them\\.)$",
+      "why": "The line told how the list is ordered and what its rows hold. The list stands in that order, and the reason stands under each row that somebody else has to decide, as in: somebody else than who asked has to decide this."
+    },
+    {
+      "page": "^workforce\\.approvals$",
+      "what": "^(ما في هذه الصفحة بانتظار قرارك في الأعلى\\.|What stands on this page waits for you, above\\.)$",
+      "why": "It stood where a page of the list was empty because all of its requests wait for the reader. What waits leads the page, counted by center with the oldest on lime; the sentence comes back wherever a page of the list is empty for that reason."
     }
   ]
 }

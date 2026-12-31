@@ -273,14 +273,14 @@ final class ReportWriter
 
         if ($meta['is_of_tables'] ?? false) {
             $count = 0;
+            $leads = [];
 
             foreach ($rows as $table) {
                 fwrite($handle, self::sectionHead($table, $meta));
-                $count += $this->sectionRows($handle, $table, $table->lines(), $meta, $width);
+                $count += $this->sectionRows($handle, $table, $table->lines(), $meta, $width, $leads);
                 fwrite($handle, '</section>');
             }
 
-            $leads = [];
         } else {
             $table = new PaperTable($width, $meta);
             $isSaid = ($meta['columns'] ?? []) === ['note'];
@@ -346,9 +346,10 @@ final class ReportWriter
      * @param  resource  $handle
      * @param  Generator<int, list<string|int|null>>  $lines
      * @param  array<string, mixed>  $meta
+     * @param  list<array{figure: string, says: string, about?: string}>  $leads  the figure the paper of a view leads with
      * @return int how many there were
      */
-    private function sectionRows($handle, BundledTable $table, Generator $lines, array $meta, PageWidth $width): int
+    private function sectionRows($handle, BundledTable $table, Generator $lines, array $meta, PageWidth $width, array &$leads = []): int
     {
         if ($table->isProse()) {
             $count = 0;
@@ -361,8 +362,11 @@ final class ReportWriter
             return $count;
         }
 
-        return (new PaperTable($width, ['column_types' => $table->types(), 'columns' => array_keys($table->columns), 'locale' => self::languageOf($meta)], isDrawn: false))
-            ->write($handle, $table->headings(), $lines);
+        $onPaper = new PaperTable($width, ['column_types' => $table->types(), 'columns' => array_keys($table->columns), 'locale' => self::languageOf($meta)], isDrawn: false, leads: $table->leads);
+        $count = $onPaper->write($handle, $table->headings(), $lines);
+        $leads = $leads ?: array_filter([$onPaper->atAGlance()]);
+
+        return $count;
     }
 
     /**
@@ -1265,7 +1269,7 @@ final class ReportWriter
 
     /**
      * @param  array<string, mixed>  $meta
-     * @param  list<array{figure: string, says: string}>  $leads  what the report comes down to, already markup
+     * @param  list<array{figure: string, says: string, about?: string}>  $leads  what the report comes down to, already markup
      */
     private function documentHead(string $title, array $meta, array $leads = []): string
     {
@@ -1326,7 +1330,7 @@ final class ReportWriter
         $figures = $leads === [] ? '' : '<div class="figures'.match (count($leads)) {
             1 => '', 4 => ' of-many of-four', default => ' of-many'
         }.'">'.implode('', array_map(
-            static fn (array $one): string => '<p class="figure"><b><bdi dir="ltr">'.$one['figure'].'</bdi></b><span>'.$one['says'].'</span></p>',
+            static fn (array $one): string => '<p class="figure"><b>'.(isset($one['about']) ? '<i>'.$one['about'].'</i> ' : '').'<bdi dir="ltr">'.$one['figure'].'</bdi></b><span>'.$one['says'].'</span></p>',
             $leads,
         )).'</div>';
 
