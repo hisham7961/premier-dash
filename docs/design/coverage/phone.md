@@ -743,13 +743,13 @@ Counts of everything are in `web.md`.
 | r···j | `phone:workforce/academy/PapersScreen` | screen | screens/workforce/academy/papers_screen.dart | empty |
 | | `phonepart:PapersLaid`* | part | in it | |
 | r···j | `phone:TrialScreen` | screen | screens/workforce/academy/trial_screen.dart | empty |
-| r···· | `phone:workforce/cost/BudgetsScreen` | screen | screens/workforce/cost/budgets_screen.dart | empty, refused, waiting |
+| r···j | `phone:workforce/cost/BudgetsScreen` | screen | screens/workforce/cost/budgets_screen.dart | empty, refused, waiting |
 | | `phonepart:BudgetRow`, `phonepart:PlannedBar`* | part | in it | |
-| r···· | `phone:CostScreen` | screen | screens/workforce/cost/cost_screen.dart | empty, waiting |
+| r···j | `phone:CostScreen` | screen | screens/workforce/cost/cost_screen.dart | empty, waiting |
 | | `phonepart:NearestLimit`*, `phonepart:WaitingForMoney` | part | in it | |
-| r···· | `phone:CostLinesScreen` | screen | screens/workforce/cost/lines_screen.dart | empty |
+| r···j | `phone:CostLinesScreen` | screen | screens/workforce/cost/lines_screen.dart | empty |
 | | `phonepart:CallsOfMonth`* | part | in it | |
-| r···· | `phone:LoadScreen` | screen | screens/workforce/cost/load_screen.dart | empty, waiting |
+| r···j | `phone:LoadScreen` | screen | screens/workforce/cost/load_screen.dart | empty, waiting |
 | r···j | `phone:OfficeApprovalScreen` | screen | screens/workforce/gov/approval_screen.dart | empty, refused, waiting |
 | | `phonesheet:OfficeApprovalScreen.t` | sheet | in it | |
 | | `phonepart:LessonTold`, `phonepart:AskedLead`*, `phonepart:WhoseWord`*, `phonepart:AskedInFull`*, `phonepart:WhoDecides`*, `phonepart:WhatHappened`*, `phonepart:MovedSince`* | part | in it | |
@@ -784,14 +784,14 @@ Counts of everything are in `web.md`.
 | r···j | `phone:DayScreen` | screen | screens/workforce/ops/day_screen.dart | empty |
 | | `phonesheet:which` | picker | in it | |
 | | `phonepart:DueWay`* | part | in it | |
-| r···· | `phone:workforce/ops/HealthScreen` | screen | screens/workforce/ops/health_screen.dart | empty, refused, waiting |
+| r···j | `phone:workforce/ops/HealthScreen` | screen | screens/workforce/ops/health_screen.dart | empty, refused, waiting |
 | | `phonepart:RunningWay`* | part | in it | |
-| r···· | `phone:ScheduleScreen` | screen | screens/workforce/ops/schedule_screen.dart | empty |
+| r···j | `phone:ScheduleScreen` | screen | screens/workforce/ops/schedule_screen.dart | empty |
 | | `phonepart:CameTo`, `phonepart:TimesOfIt`*, `phonepart:EveryTime`* | part | in it | |
-| r···· | `phone:SchedulesScreen` | screen | screens/workforce/ops/schedules_screen.dart | empty |
+| r···j | `phone:SchedulesScreen` | screen | screens/workforce/ops/schedules_screen.dart | empty |
 | | `phonesheet:schedules.last` | sheet | in it | |
 | | `phonepart:ComingDays`*, `phonepart:HeardOf`*, `phonepart:HoursOfDay`*, `phonepart:ApartKey`*, `phonepart:ScheduleLine`* | part | in it | |
-| r···· | `phone:SetScheduleScreen` | screen | screens/workforce/ops/set_schedule.dart | empty |
+| r···j | `phone:SetScheduleScreen` | screen | screens/workforce/ops/set_schedule.dart | empty |
 | | `phonepart:SentenceToSet`*, `phonepart:ChoiceKeys`* | part | in it | |
 | r···j | `phone:workforce/ops/TowerScreen` | screen | screens/workforce/ops/tower_screen.dart | empty, waiting |
 | | `phonepart:NeedRow`*, `phonepart:WorkWay`*, `phonepart:OfficesWay`*, `phonepart:CountGrid`*, `phonepart:CountLine`, `phonepart:TowersBeside`* | part | in it | |
@@ -809,12 +809,12 @@ Counts of everything are in `web.md`.
 | r···j | `phone:PeopleScreen` | screen | screens/workforce/people/people_screen.dart | empty, sending, refused |
 | r···j | `phone:PersonScreen` | screen | screens/workforce/people/person_screen.dart | empty |
 | | `phonepart:PersonLead`*, `phonepart:AroundThem`*, `phonepart:MaySayYes`* | part | in it | |
-| r···· | `phone:AskScreen` | screen | screens/workforce/plan/ask_screen.dart | empty, refused |
+| r···j | `phone:AskScreen` | screen | screens/workforce/plan/ask_screen.dart | empty, refused |
 | | `phoneform:ask_screen` | form | in it | |
 | | `phonepart:PlanWaits`*, `phonepart:WaysAtOnce`* | part | in it | |
-| r···· | `phone:ProjectScreen` | screen | screens/workforce/plan/project_screen.dart | empty |
-| r···· | `phone:PlanVersionScreen` | screen | screens/workforce/plan/project_screen.dart, not reached: no address and no press led to it | empty, refused |
-| r···· | `phone:ProjectsScreen` | screen | screens/workforce/plan/projects_screen.dart | empty |
+| r···j | `phone:ProjectScreen` | screen | screens/workforce/plan/project_screen.dart | empty |
+| r···j | `phone:PlanVersionScreen` | screen | screens/workforce/plan/project_screen.dart, not reached: no address and no press led to it | empty, refused |
+| r···j | `phone:ProjectsScreen` | screen | screens/workforce/plan/projects_screen.dart | empty |
 | | `phonepart:ProjectsAlong`* | part | in it | |
 | r···· | `phone:workforce/quality/AdviceScreen` | screen | screens/workforce/quality/advice_screen.dart | empty |
 | | `phonepart:AdviceDrawn`*, `phonepart:AdviceFollowed`* | part | in it | |
