@@ -82,6 +82,7 @@ const times = computed(() => one.value.before.map((turn) => ({ ...turn, last: { 
 .about { display: grid; gap: var(--space-4) var(--space-6); }
 .about > div { display: grid; gap: var(--space-2); align-content: start; }
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.note a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--space-3) var(--space-4); margin: 0; line-height: var(--leading-body); }
 .facts dt { font-size: var(--type-1); color: var(--text-3); }
 .facts dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); overflow-wrap: anywhere; }

@@ -11,19 +11,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Forms in a page | 57 | 22 | 37 | 4 |
 | Filters and searches | 140 | 45 | 103 | 0 |
 | Side panels | 38 | 0 | 32 | 0 |
-| Steps and wizards | 34 | 0 | 17 | 0 |
+| Steps and wizards | 36 | 0 | 17 | 0 |
 | Outside pages | 23 | 0 | 23 | 20 |
 | Pages of an error | 1 | 0 | 1 | 1 |
 | Files made by an act | 35 | 0 | 35 | 3 |
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 247 | 130 | 0 |
+| Phone sheets | 0 | 243 | 129 | 0 |
 | Phone pickers | 0 | 8 | 5 | 0 |
-| Parts | 1710 | 967 | 1831 | 5 |
+| Parts | 1719 | 967 | 1831 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3484 | 1792 | 3639 | 41 |
+| All | 3495 | 1788 | 3638 | 41 |
 
 7 that the release before had and this one has not.
 
@@ -40,12 +40,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 9 | 2 | 17 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 23 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
-| Legal and compliance (`legal`) | 579 | 293 | 773 | 813 |
+| Legal and compliance (`legal`) | 579 | 293 | 772 | 812 |
 | Strategy (`strategy`) | 77 | 135 | 191 | 325 |
-| AI workforce and virtual office (`workforce`) | 72 | 114 | 169 | 268 |
-| Enterprise center (V7) (`enterprise`) | 224 | 72 | 175 | 249 |
+| AI workforce and virtual office (`workforce`) | 72 | 110 | 169 | 267 |
+| Enterprise center (V7) (`enterprise`) | 226 | 72 | 184 | 249 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 458 | 3 | 996 | 1458 |
+| Between the centers (`shared`) | 458 | 3 | 997 | 1459 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -976,7 +976,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···· | `web:workforce.models` | T3 Register | `/workforce/models` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r··kj | `web:workforce` | T14 Virtual office | `/workforce`, not reached: it led to workforce.office | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 
-## Enterprise center (V7) (112 lines, 201 surfaces within them)
+## Enterprise center (V7) (112 lines, 212 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1010,11 +1010,13 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:enterprise/connect/ChangesOfAnAccount`*, `part:enterprise/connect/KeyOfAnAccount`*, `part:enterprise/connect/RightAndLimits`, `part:enterprise/connect/StorageOfAnAccount`*, `part:enterprise/connect/WhatPasses`*, `part:enterprise/connect/WordsNobodyKnows`* | part | in it | |
 | r···j | `web:enterprise.source` | T5 Record | `/enterprise/integrations/sources/:source` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:SourcePage.part` | tabs | in it | |
-| ····· | `web:enterprise.plan` | T5 Record | `/enterprise/excellence/plans/:plan`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.plan` | T5 Record | `/enterprise/excellence/plans/:plan`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.keep.trialTitle`*, `dialog:enterprise.keep.decideTitle`*, `dialog:enterprise.keep.handTitle`*, `dialog:enterprise.keep.endTitle`* | dialog | in it | |
-| | `part:enterprise/keep/PapersOf`* | part | in it | |
+| | `steps:WhatIsDone`* | steps | in it | |
+| | `part:enterprise/keep/FirstHours`*, `part:enterprise/keep/PapersOf`*, `part:enterprise/keep/TrialsOf`*, `part:enterprise/keep/VersionAgainst`* | part | in it | |
 | ····· | `web:enterprise.procedure` | T5 Record | `/enterprise/excellence/procedures/:procedure`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.keep.aboutTitle`*, `dialog:enterprise.keep.endProcedureTitle`* | dialog | in it | |
+| | `steps:StepsOf@StepsOf`* | steps | in it | |
 | | `part:enterprise/keep/HowFollowed`*, `part:enterprise/keep/WhatItSays`* | part | in it | |
 | r···· | `web:enterprise.experiment` | T5 Record | `/enterprise/marketing/experiments/:experiment`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `part:enterprise/marketing/GroupsOfTrial`* | part | in it | |
@@ -1060,9 +1062,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:enterprise.follows` | T3 Register | `/enterprise/events/follows` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.hub.rules.title@FollowsPage` | dialog | in it | |
 | | `dialog:enterprise.hub.rules.title@FollowsPage~2` | question | in it | |
-| ····· | `web:enterprise.things_we_need` | T4 Work queue | `/enterprise/excellence/hangs-on` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:enterprise.keep.addTitle`*, `dialog:enterprise.keep.changeTitle`, `dialog:enterprise.keep.tieTitle`, `dialog:enterprise.keep.riskTitle`* | dialog | in it | |
-| ····· | `web:enterprise.plans` | T3 Register | `/enterprise/excellence/plans` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.things_we_need` | T4 Work queue | `/enterprise/excellence/hangs-on` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| | `dialog:enterprise.keep.addTitle`*, `dialog:enterprise.keep.changeThing`*, `dialog:enterprise.keep.tieThing`*, `dialog:enterprise.keep.riskDo`* | dialog | in it | |
+| | `part:enterprise/keep/ThingRow`*, `part:enterprise/keep/WithoutIt`* | part | in it | |
+| r···· | `web:enterprise.plans` | T3 Register | `/enterprise/excellence/plans` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| | `part:enterprise/keep/BackInTime`* | part | in it | |
 | r···· | `web:enterprise.experiments` | T3 Register | `/enterprise/marketing/experiments` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:enterprise.creative_themes` | T3 Register | `/enterprise/marketing/themes` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.marketing.themes.say` | dialog | in it | |
@@ -1107,10 +1111,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:enterprise.assure.followDo@CasePage` | question | in it | |
 | | `steps:CaseSteps`* | steps | in it | |
 | | `part:enterprise/ties/CaseDecision`*, `part:enterprise/ties/CaseGap`*, `part:enterprise/ties/CouldBe`*, `part:enterprise/ties/KeptBack`* | part | in it | |
-| ····· | `web:enterprise.agreement` | T5 Record | `/enterprise/agreements/:term`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.agreement` | T5 Record | `/enterprise/agreements/:term`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:AgreementPage.askTitle`*, `dialog:AgreementPage.dropTitle`*, `dialog:AgreementPage.takeUp`*, `dialog:AgreementPage.takeBackTitle`* | question | in it | |
 | | `dialog:AgreementPage.endTitle`*, `dialog:AgreementPage.creditTitle@AgreementPage`*, `dialog:AgreementPage.creditTitle@AgreementPage~2`* | dialog | in it | |
-| | `part:enterprise/terms/OnePeriod`*, `part:enterprise/terms/ThePassage`*, `part:enterprise/terms/WhatItSaysInNumbers`* | part | in it | |
+| | `part:enterprise/terms/OnePeriod`*, `part:enterprise/terms/TermDays`*, `part:enterprise/terms/ThePassage`*, `part:enterprise/terms/WhatItSaysInNumbers`* | part | in it | |
 | r···j | `web:enterprise.integrations` | T2 Analysis | `/enterprise/integrations` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···j | `web:enterprise.data` | T2 Analysis | `/enterprise/data` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···j | `web:enterprise.marketing` | T2 Analysis | `/enterprise/marketing` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
@@ -1131,9 +1135,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:enterprise/links/MatchRow`, `part:enterprise/links/QuestionLanes`* | part | in it | |
 | r···· | `web:enterprise.budgets` | T2 Analysis | `/enterprise/budgets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/plan/BudgetYears`* | part | in it | |
-| ····· | `web:enterprise.agreements` | T3 Register | `/enterprise/agreements` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.agreements` | T3 Register | `/enterprise/agreements` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:AgreementsPage.readTitle@AgreementsPage`*, `dialog:AgreementsPage.writeTitle`* | dialog | in it | |
 | | `dialog:AgreementsPage.readTitle@AgreementsPage~2`* | question | in it | |
+| | `part:enterprise/terms/HoldingStairs`*, `part:enterprise/terms/TermRows`* | part | in it | |
 | r···j | `web:enterprise.cases` | T4 Work queue | `/enterprise/cases` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:CasesPage@CasesPage` | filter | in it | |
 | | `part:enterprise/ties/CaseTable` | table | in it | |
@@ -1161,10 +1166,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:enterprise.center.reading.daysTitle@StreamList~2` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
 | rs··j | `dialog:enterprise.center.reading.compareTitle` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
 | rs··j | `dialog:enterprise.center.reading.againTitle` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
-| ····· | `dialog:enterprise.keep.askTitle` | dialog | components/enterprise/keep/useApprovalForm.js, on 2 pages |  |
-| ····· | `dialog:enterprise.keep.planTitle` | dialog | components/enterprise/keep/usePlanForm.js, on 2 pages |  |
-| ····· | `dialog:enterprise.keep.changeDraft` | dialog | components/enterprise/keep/usePlanForm.js, on 2 pages |  |
-| ····· | `dialog:enterprise.terms.changeTitle` | dialog | components/enterprise/terms/useTermForm.js, on 2 pages, not reached: no press led to it |  |
+| rs··· | `dialog:enterprise.keep.askTitle` | dialog | components/enterprise/keep/useApprovalForm.js, on 2 pages |  |
+| rs··· | `dialog:enterprise.keep.planTitle` | dialog | components/enterprise/keep/usePlanForm.js, on 2 pages |  |
+| rs··· | `dialog:enterprise.keep.changeDraft` | dialog | components/enterprise/keep/usePlanForm.js, on 2 pages |  |
+| rs··· | `dialog:enterprise.terms.changeTitle` | dialog | components/enterprise/terms/useTermForm.js, on 2 pages, not reached: no press led to it |  |
 | rs··· | `dialog:useExperimentActs.step@useExperimentActs` | dialog | composables/useExperimentActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | rs··· | `dialog:useExperimentActs.step@useExperimentActs~2` | dialog | composables/useExperimentActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | rs··· | `dialog:enterprise.marketing.write.title` | dialog | composables/useExperimentActs.js, on 2 pages |  |
@@ -1183,13 +1188,13 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··· | `dialog:useBudgetForms.reviseTitle` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
 | rs··· | `dialog:useBudgetForms.revising` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | rs··· | `dialog:useBudgetForms.writeTitle` | dialog | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:useBudgetForms.write` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
+| rs··· | `dialog:useBudgetForms.write` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
 | rs··· | `dialog:useBudgetForms.after` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | rs··· | `dialog:useBudgetForms.changeTitle` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `filter:ViewFile` | filter | components/enterprise/ViewFile.vue, on 9 pages |  |
 | rs··j | `filter:ViewFilters` | filter | components/enterprise/ViewFilters.vue, on 9 pages |  |
 | rs··j | `steps:WhatItAsks` | steps | components/enterprise/connect/WhatItAsks.vue, on 2 pages |  |
-| ····· | `steps:StepsOf@StepsOf` | steps | components/enterprise/keep/StepsOf.vue, on 2 pages, not reached: its page was not opened |  |
+| rs··· | `steps:PromiseDrawing` | steps | components/enterprise/terms/PromiseDrawing.vue, on 2 pages, not reached: no press led to it |  |
 | rs··· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, on 2 pages, not reached: no press led to it |  |
 | rs··· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `file:Diagnosis.file` | file | `/api/v1/enterprise/companies/{entity}/accounts/{account}/diagnosis/file` |  |
@@ -1281,14 +1286,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `tabs:PaperMoney.way.key` | tabs | components/strategy/chances/PaperMoney.vue, on 2 pages |  |
 | rs··j | `tabs:LaidOptions.by` | tabs | components/strategy/group/LaidOptions.vue, on 3 pages, not reached: no press led to it |  |
 | rs··j | `tabs:ImportRecord.state` | tabs | components/strategy/know/ImportRecord.vue, on 2 pages |  |
-| ····· | `tabs:OfficeBar.store.view` | tabs | components/workforce/OfficeBar.vue |  |
+| rs··· | `tabs:OfficeBar.store.view` | tabs | components/workforce/OfficeBar.vue |  |
 | rs·kj | `tabs:CataloguePart.group` | tabs | components/workforce/arrange/CataloguePart.vue, on 3 pages |  |
 | rs·kj | `tabs:HousePlan.floor` | tabs | components/workforce/arrange/HousePlan.vue, on 4 pages |  |
 | rs·kj | `tabs:StageBar.as` | tabs | components/workforce/arrange/StageBar.vue, on 3 pages |  |
 | rs·kj | `tabs:StageBar.wide` | tabs | components/workforce/arrange/StageBar.vue, on 3 pages |  |
 | rs·kj | `tabs:Workshop.place.floor` | tabs | components/workforce/arrange/Workshop.vue, on 3 pages |  |
 | rs·kj | `tabs:Workshop.tab` | tabs | components/workforce/arrange/Workshop.vue, on 3 pages |  |
-| ···k· | `tabs:KeptPart.stand` | tabs | components/workforce/memory/KeptPart.vue, on 3 pages |  |
+| rs·k· | `tabs:KeptPart.stand` | tabs | components/workforce/memory/KeptPart.vue, on 3 pages |  |
 | rs·kj | `tabs:StageTools.drawing` | tabs | components/workforce/office/StageTools.vue, on 3 pages |  |
 | rs·k· | `tabs:ComingPart.days` | tabs | components/workforce/ops/ComingPart.vue, on 3 pages |  |
 | rs·kj | `tabs:ChooseWho.being` | tabs | components/workforce/shared/ChooseWho.vue, on 10 pages |  |
@@ -1313,7 +1318,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `tabs:CompetitorPage.tab` | tabs | pages/strategy/rivals/CompetitorPage.vue, on 2 pages |  |
 | rs·kj | `tabs:VersionsPage.floor` | tabs | pages/workforce/arrange/VersionsPage.vue, on 3 pages |  |
 | rs·kj | `tabs:ProjectsPage.isOver` | tabs | pages/workforce/chief/ProjectsPage.vue, on 3 pages |  |
-| ·s·k· | `tabs:MemoryPage.part` | tabs | pages/workforce/memory/MemoryPage.vue, on 3 pages |  |
+| rs·k· | `tabs:MemoryPage.part` | tabs | pages/workforce/memory/MemoryPage.vue, on 3 pages |  |
 | rs·k· | `tabs:PublicKnowledgePage.state` | tabs | pages/workforce/memory/PublicKnowledgePage.vue, on 3 pages |  |
 | rs·k· | `tabs:HealthPage.whose` | tabs | pages/workforce/ops/HealthPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·k· | `tabs:SchedulesPage.tab` | tabs | pages/workforce/ops/SchedulesPage.vue, on 3 pages |  |
@@ -1387,8 +1392,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:strategy.spend.budgets.*` | dialog | components/strategy/spend/ResearchBudgets.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:strategy.spend.budgets.*Title` | dialog | components/strategy/spend/ResearchBudgets.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:strategy.spend.still.pauseTitle` | dialog | components/strategy/spend/SpendSignal.vue, on 2 pages |  |
-| ····· | `dialog:workforce.shell.saved.title` | dialog | components/workforce/KeptViews.vue |  |
-| ····· | `dialog:workforce.shell.bar.shownFor` | dialog | components/workforce/OfficeSheet.vue |  |
+| rs··· | `dialog:workforce.shell.saved.title` | dialog | components/workforce/KeptViews.vue |  |
+| rs··· | `dialog:workforce.shell.bar.shownFor` | dialog | components/workforce/OfficeSheet.vue |  |
 | rs·kj | `dialog:workforce.arrange.hand.giveBackTitle@ModesPart` | question | components/workforce/arrange/ModesPart.vue, on 3 pages |  |
 | rs·kj | `dialog:workforce.arrange.publish.title` | dialog | components/workforce/arrange/PublishDialog.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `dialog:workforce.arrange.sets.rename` | question | components/workforce/arrange/RoomSetsPart.vue, on 3 pages |  |
@@ -1400,7 +1405,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·kj | `dialog:workforce.arrange.workshop.keepTitle` | dialog | components/workforce/arrange/Workshop.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `dialog:workforce.arrange.workshop.dropTitle` | question | components/workforce/arrange/Workshop.vue, on 3 pages |  |
 | ···k· | `dialog:workforce.cost.division.change` | dialog | components/workforce/cost/DivisionPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ·s·k· | `dialog:workforce.memory.terms.title` | dialog | components/workforce/memory/TermsPart.vue, on 3 pages |  |
+| rs·k· | `dialog:workforce.memory.terms.title` | dialog | components/workforce/memory/TermsPart.vue, on 3 pages |  |
 | rs·kj | `dialog:workforce.office.legend.title` | dialog | components/workforce/office/StandingLegend.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·k· | `dialog:workforce.chief.project.older` | dialog | components/workforce/plan/VersionsPart.vue, on 3 pages |  |
 | rs·kj | `dialog:workforce.parts.rest.title.*` | dialog | components/workforce/shared/RestDialog.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
@@ -1453,11 +1458,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:workforce.academy.exercises.act.approveCurriculumTitle` | question | composables/useExerciseActs.js, on 4 pages |  |
 | rs··j | `dialog:workforce.academy.exercises.act.endTitle` | dialog | composables/useExerciseActs.js, on 4 pages |  |
 | rs··j | `dialog:workforce.academy.exercises.act.curriculumTitle` | dialog | composables/useExerciseActs.js, on 4 pages |  |
-| ···k· | `dialog:workforce.gov.acts.policyTitle` | dialog | composables/useGovernanceActs.js, on 3 pages |  |
-| ···k· | `dialog:workforce.gov.acts.endTitle` | dialog | composables/useGovernanceActs.js, on 3 pages |  |
-| ···k· | `dialog:workforce.gov.acts.grantTitle` | dialog | composables/useGovernanceActs.js, on 3 pages |  |
-| ···k· | `dialog:workforce.gov.acts.withdrawTitle` | question | composables/useGovernanceActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:workforce.gov.acts.takeBackTitle` | dialog | composables/useGovernanceActs.js, on 3 pages |  |
+| rs·k· | `dialog:workforce.gov.acts.policyTitle` | dialog | composables/useGovernanceActs.js, on 3 pages |  |
+| rs·k· | `dialog:workforce.gov.acts.endTitle` | dialog | composables/useGovernanceActs.js, on 3 pages |  |
+| rs·k· | `dialog:workforce.gov.acts.grantTitle` | dialog | composables/useGovernanceActs.js, on 3 pages |  |
+| rs·k· | `dialog:workforce.gov.acts.withdrawTitle` | question | composables/useGovernanceActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| rs·k· | `dialog:workforce.gov.acts.takeBackTitle` | dialog | composables/useGovernanceActs.js, on 3 pages |  |
 | rs··j | `dialog:strategy.group.write.changeTitle` | dialog | composables/useGroupForms.js, on 5 pages |  |
 | rs··j | `dialog:strategy.group.write.orderTitle` | dialog | composables/useGroupForms.js, on 5 pages |  |
 | rs··j | `dialog:strategy.group.write.tieTitle` | dialog | composables/useGroupForms.js, on 5 pages, not reached: no press led to it |  |
@@ -1658,9 +1663,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:ResponseList` | filter | components/strategy/rivals/ResponseList.vue, on 2 pages |  |
 | rs··j | `steps:FormSteps` | steps | components/ui/FormSteps.vue, not reached: it is no part of a page |  |
 | rs··j | `filter:MoneyInput` | filter | components/ui/MoneyInput.vue, on 266 pages |  |
-| ····· | `form:KeptViews` | form | components/workforce/KeptViews.vue |  |
-| ····· | `filter:OfficeBar` | filter | components/workforce/OfficeBar.vue |  |
-| ····· | `form:OfficeSheet` | form | components/workforce/OfficeSheet.vue |  |
+| rs··· | `form:KeptViews` | form | components/workforce/KeptViews.vue |  |
+| rs··· | `filter:OfficeBar` | filter | components/workforce/OfficeBar.vue |  |
+| rs··· | `form:OfficeSheet` | form | components/workforce/OfficeSheet.vue |  |
 | rs·kj | `filter:NarrowBy` | filter | components/workforce/academy/NarrowBy.vue, on 5 pages |  |
 | rs·kj | `filter:BuildingPart` | filter | components/workforce/arrange/BuildingPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `filter:ChosenPanel` | filter | components/workforce/arrange/ChosenPanel.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
@@ -1672,12 +1677,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···kj | `filter:MonthPicker` | filter | components/workforce/cost/MonthPicker.vue, on 4 pages |  |
 | rs·kj | `filter:WhereItWent` | filter | components/workforce/cost/WhereItWent.vue, on 3 pages |  |
 | ···k· | `steps:StepsTaken` | steps | components/workforce/gov/StepsTaken.vue, on 3 pages |  |
-| ···k· | `filter:KeptPart` | filter | components/workforce/memory/KeptPart.vue, on 3 pages |  |
-| ···k· | `filter:KnownPart` | filter | components/workforce/memory/KnownPart.vue, on 3 pages |  |
-| ···k· | `filter:PreviewPart` | filter | components/workforce/memory/PreviewPart.vue, on 3 pages |  |
-| ···k· | `form:QuestionForm` | form | components/workforce/memory/QuestionForm.vue, on 3 pages |  |
-| ···k· | `filter:QuestionForm` | filter | components/workforce/memory/QuestionForm.vue, on 3 pages |  |
-| ···k· | `filter:ReadsPart` | filter | components/workforce/memory/ReadsPart.vue, on 3 pages |  |
+| rs·k· | `filter:KeptPart` | filter | components/workforce/memory/KeptPart.vue, on 3 pages |  |
+| rs·k· | `filter:KnownPart` | filter | components/workforce/memory/KnownPart.vue, on 3 pages |  |
+| rs·k· | `filter:PreviewPart` | filter | components/workforce/memory/PreviewPart.vue, on 3 pages |  |
+| rs·k· | `form:QuestionForm` | form | components/workforce/memory/QuestionForm.vue, on 3 pages |  |
+| rs·k· | `filter:QuestionForm` | filter | components/workforce/memory/QuestionForm.vue, on 3 pages |  |
+| rs·k· | `filter:ReadsPart` | filter | components/workforce/memory/ReadsPart.vue, on 3 pages |  |
 | rs·kj | `panel:FigurePanel` | panel | components/workforce/office/FigurePanel.vue, on 3 pages |  |
 | rs·kj | `panel:RoomPanel` | panel | components/workforce/office/RoomPanel.vue, on 3 pages |  |
 | rs·kj | `steps:StepsOf@StepsOf~2` | steps | components/workforce/office/StepsOf.vue, on 3 pages |  |
@@ -1692,7 +1697,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:RoleChoice` | filter | components/workforce/studio/RoleChoice.vue, on 3 pages |  |
 | rs··j | `filter:SkillsEditor` | filter | components/workforce/studio/SkillsEditor.vue, on 5 pages |  |
 | rs··j | `form:StepForm@StepForm~2` | form | components/workforce/studio/StepForm.vue, on 5 pages |  |
-| ·s·k· | `form:WhatItMaySee` | form | components/workforce/talk/WhatItMaySee.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| rs·k· | `form:WhatItMaySee` | form | components/workforce/talk/WhatItMaySee.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `form:WritePoint` | form | components/workforce/talk/WritePoint.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `form:AnswerForm` | form | components/workforce/work/AnswerForm.vue, on 3 pages |  |
 | rs·kj | `steps:RunSteps` | steps | components/workforce/work/RunSteps.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |

@@ -88,7 +88,7 @@ class _PapersScreenState extends State<PapersScreen> {
     BuildContext context,
     AcademyRepository academy,
     List<Json> rows,
-    ({Json choices, Json meta, Widget line}) told,
+    ({Json choices, Json meta, Widget Function(int above) line}) told,
     Widget? add,
   ) {
     final strings = Strings.of(context);
@@ -132,7 +132,7 @@ class _PapersScreenState extends State<PapersScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            told.line,
+            told.line(rows.length - others.length),
             if (others.isEmpty)
               ?add
             else

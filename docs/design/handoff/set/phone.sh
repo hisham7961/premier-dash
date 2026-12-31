@@ -38,9 +38,11 @@ P
     stop; rm -f "$ask.done"; cd $S/wt/$1/mobile || exit 1; echo '{"SHOT_PAGES":"start:signedOut","SHOT_DIR":"'$own'/pictures"}' > "$ask"
     export SHOT_ASK=$ask SHOT_BASE=http://127.0.0.1:$2 SHOT_TOKENS=${SHOT_TOKENS:-$S/tmp/design/tokens.json}
     [ -n "${FORGET:-}" ] && rm -rf build/*.dill build/flutter_assets
-    setsid nohup flutter run --no-pub --show-test-device -d flutter-tester --pid-file "$own/pid" -t test/live_pages.dart > "$own/log" 2>&1 < /dev/null &
+    # While an app comes up it has two compilers, three gigabytes in all: one after another.
+    exec 7> $S/tmp/machine/start.lock; flock -w 400 7 || { echo "other apps have been coming up for six minutes; ask again"; exit 75; }
+    setsid nohup flutter run --no-pub --show-test-device -d flutter-tester --pid-file "$own/pid" -t test/live_pages.dart > "$own/log" 2>&1 < /dev/null 7>&- &
     echo $! > "$own/group"
-    for i in $(seq 300); do [ -f "$ask.done" ] && { echo "the app of wt/$1 is up over 127.0.0.1:$2"; exit 0; }; kill -0 "$(cat "$own/group")" 2>/dev/null || break; sleep 0.5; done
+    for i in $(seq 600); do [ -f "$ask.done" ] && { echo "the app of wt/$1 is up over 127.0.0.1:$2"; exit 0; }; kill -0 "$(cat "$own/group")" 2>/dev/null || break; sleep 0.5; done
     echo "it did not come up:"; tail -20 "$own/log" | cut -c1-240; exit 1;;
   *) sed -n 2,9p "$0"; exit 2;;
 esac

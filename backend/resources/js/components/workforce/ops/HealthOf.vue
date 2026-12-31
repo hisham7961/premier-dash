@@ -69,7 +69,7 @@ const rules = computed(() => [{ key: 'what', label: word('what') }, { key: 'done
     </Gripping>
 
     <TileGrid>
-      <Tile :title="word('work')" :wide="5">
+      <Tile :title="word('work')" :wide="now.tools.length > 0 ? 5 : 7">
         <div class="open">
           <p><strong class="num">{{ count(now.work.open) }}</strong><span>{{ word('open') }}</span></p>
           <p v-if="now.work.overdue > 0" class="is-late"><strong class="num">{{ count(now.work.overdue) }}</strong><span>{{ word('overdue') }}</span></p>
@@ -81,10 +81,12 @@ const rules = computed(() => [{ key: 'what', label: word('what') }, { key: 'done
           <div v-if="now.work.waits_for_a_budget > 0"><dt>{{ word('money') }}</dt><dd class="num">{{ count(now.work.waits_for_a_budget) }}</dd></div>
         </dl>
       </Tile>
-      <SkillsUsed :tools="now.tools" :wide="7" />
-      <Tile :title="word('runs')" :wide="12">
+      <SkillsUsed v-if="now.tools.length > 0" :tools="now.tools" :wide="7" />
+      <!-- Where no skill was used that is one more thing said of the runs, and no empty piece beside the work. -->
+      <Tile :title="word('runs')" :wide="now.tools.length > 0 ? 12 : 5">
       <dl class="told">
         <div v-for="[key, value, bad] in told" :key="key"><dt>{{ word(key) }}</dt><dd :class="{ bad }"><span v-if="typeof value === 'number'" class="num">{{ count(value) }}</span><template v-else>{{ isolateFigures(value) }}</template></dd></div>
+        <div v-if="now.tools.length === 0"><dt>{{ word('tools') }}</dt><dd>{{ word('noTools') }}</dd></div>
       </dl>
       <!-- What there is none of is said in one line and takes no row each. -->
       <p v-if="noughts.length > 0" class="noughts">{{ word('noughts', { names: formatList(noughts.map(([key]) => word(key)), locale) }) }}</p>
@@ -129,5 +131,5 @@ const rules = computed(() => [{ key: 'what', label: word('what') }, { key: 'done
 .told { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-4) var(--space-6); }
 .told dd { font-size: var(--type-3); line-height: var(--leading-head); }
 .told .bad { color: var(--coral-ink); }
-.noughts { margin: var(--space-4) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.noughts { margin: auto 0 0; padding-block-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

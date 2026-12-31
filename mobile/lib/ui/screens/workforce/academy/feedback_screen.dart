@@ -93,7 +93,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
     AcademyRepository academy,
     List<Json> rows,
     Json choices,
-    Widget line,
+    Widget Function(int above) line,
   ) {
     final strings = Strings.of(context);
     bool waits(Json one) => mapOf(one['may'])['review'] == true;
@@ -120,7 +120,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            line,
+            line(1),
             if (rows.length > 1)
               RowPanel(
                 children: [

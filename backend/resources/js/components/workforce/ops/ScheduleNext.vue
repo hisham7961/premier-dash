@@ -28,7 +28,7 @@ const ground = computed(() => {
 
     return { hue: { on: isDue.value ? 'amber' : 'sky', paused: 'amber', stopped: 'coral' }[stands.value] ?? 'graphite' };
 });
-const title = computed(() => (stands.value !== 'on' ? t(`workforce.parts.states.schedule.${stands.value}`) : isDue.value ? t('workforce.ops.health.due') : word('next')));
+const title = computed(() => (stands.value !== 'on' ? t(`workforce.parts.states.schedule.${stands.value}`) : isDue.value ? t('workforce.ops.health.dueOne') : word('next')));
 const next = computed(() => {
     if (!props.schedule.next_there) return null;
     const { day, hour } = partsOf(props.schedule.next_there);

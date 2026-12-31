@@ -370,7 +370,9 @@ class AskHead extends StatelessWidget {
               MergeSemantics(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: Space.one,
+                  // A headline of two lines in Arabic carries marks over its first letters: they stand clear of the small
+                  // line, and each of the two is read alone.
+                  spacing: Space.two,
                   children: [
                     if (of > 1)
                       Text(

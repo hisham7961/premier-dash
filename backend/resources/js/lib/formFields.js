@@ -7,6 +7,8 @@
  * and a box left empty is not sent at all: the server tells "not said" from "none". One that opened
  * with something and was emptied is sent as none, or what it held would stay.
  *
+ * A `reads(value)` says under a filled box what it comes to: minutes that are a day.
+ *
  * | type | what it asks for |
  * |---|---|
  * | `text`, `long`, `date` | words, several lines of them, a day; a text may suggest `options` |

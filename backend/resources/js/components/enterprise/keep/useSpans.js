@@ -14,5 +14,8 @@ export function useSpans() {
         return tn(`enterprise.keep.lasts.${unit}`, minutes / size, { n: formatNumber(minutes / size, { locale: locale.value }) });
     };
 
-    return { span };
+    /** What typed minutes come to, once they are an hour or more. */
+    const spanOf = (typed) => (Number.isInteger(Number(typed)) && Number(typed) >= 60 ? span(Number(typed)) : null);
+
+    return { span, spanOf };
 }
