@@ -1292,6 +1292,29 @@ void main() {
       final reader = await _open(tester, 'coverage', permissions: const ['strategy.view']);
       expect(reader.lines, contains('A shop that is gone'));
       expect(reader.lines, isNot(contains('Look now')));
+
+      // Nor where its list rests: nothing on it is looked at, here as on its own page.
+      final items = (centerAnswer('coverage')['data'] as Map)['items'] as List;
+      final resting = await _open(
+        tester,
+        'coverage',
+        answers: {
+          '$_at/coverage': _but('coverage', {
+            'items': [
+              for (final item in items.cast<Map<String, dynamic>>())
+                {
+                  ...item,
+                  'list': {
+                    ...item['list'] as Map<String, dynamic>,
+                    'state': _word('paused', 'Paused'),
+                  },
+                },
+            ],
+          }),
+        },
+      );
+      expect(resting.lines, contains('A shop that is gone'));
+      expect(resting.lines, isNot(contains('Look now')));
     });
 
     testWidgets('of suggestions alone does not say that none was seen', (tester) async {

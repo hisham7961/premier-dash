@@ -68,10 +68,12 @@ class _FactListState extends State<FactList> {
     return words.together([
       said.title,
       ...said.notes,
-      words.nameOf('standings', one['is_disputed'] == true ? 'conflicting' : one['standing']),
-      sentenceOf(strings, one['found_as']),
+      amidLine(
+        words.nameOf('standings', one['is_disputed'] == true ? 'conflicting' : one['standing']),
+      ),
+      amidLine(sentenceOf(strings, one['found_as'])),
       if (one['last_found_on'] case final String day)
-        strings('strategy.know.says.foundOn', {'day': formatsOf(context).date(day)}),
+        amidLine(strings('strategy.know.says.foundOn', {'day': formatsOf(context).dayInList(day)})),
     ]);
   }
 
@@ -232,8 +234,8 @@ class ConflictPairs extends StatelessWidget {
         about: words.together([
           words.nameOf('standings', side['standing']),
           ...said.notes,
-          _from(desk, side, side['last_found_on']),
-          sentenceOf(strings, side['found_as']),
+          amidLine(_from(desk, side, side['last_found_on'])),
+          amidLine(sentenceOf(strings, side['found_as'])),
         ]),
       ),
       Wrap(
