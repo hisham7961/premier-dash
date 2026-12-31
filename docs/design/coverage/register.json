@@ -1645,6 +1645,7 @@
 {"id":"filter:BriefingsPage","kind":"filter","name":"BriefingsPage","file":"pages/strategy/office/BriefingsPage.vue","center":"shared","on":["strategy.briefings","not-found"]},
 {"id":"form:OfficePage","kind":"form","name":"OfficePage","file":"pages/strategy/office/OfficePage.vue","center":"shared","on":["strategy.office","not-found"]},
 {"id":"filter:InitiativesPage","kind":"filter","name":"InitiativesPage","file":"pages/strategy/plans/InitiativesPage.vue","center":"shared","on":["strategy.initiatives","not-found"]},
+{"id":"filter:ComparisonsPage","kind":"filter","name":"ComparisonsPage","file":"pages/strategy/rivals/ComparisonsPage.vue","center":"shared","on":["strategy.rivalsCompare","not-found"]},
 {"id":"form:AskPage","kind":"form","name":"AskPage","file":"pages/workforce/chief/AskPage.vue","center":"shared","on":["workforce.ask","workforce","not-found"]},
 {"id":"filter:ProjectsPage","kind":"filter","name":"ProjectsPage","file":"pages/workforce/chief/ProjectsPage.vue","center":"shared","on":["workforce.projects","workforce","not-found"]},
 {"id":"filter:ApprovalsPage","kind":"filter","name":"ApprovalsPage","file":"pages/workforce/gov/ApprovalsPage.vue","center":"shared","on":["workforce.approvals","workforce","not-found"]},
