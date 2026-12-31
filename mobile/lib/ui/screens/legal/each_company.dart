@@ -367,7 +367,7 @@ class _EachCompanyState extends State<EachCompany> with Acts {
               textBaseline: TextBaseline.alphabetic,
               spacing: Space.two,
               children: [
-                Text(_said(_first(company)), style: FigureSize.high.style(context)),
+                Text(_said(_first(company)), style: FigureSize.high.words(context)),
                 Flexible(child: Text(widget.figures.first.label, style: context.type.bodySmall)),
               ],
             ),

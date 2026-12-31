@@ -111,7 +111,7 @@ class _DueDaysState extends State<DueDays> {
                           // As the first word of the piece, it begins as a sentence does.
                           '${named.first.says.characters.first.toUpperCase()}'
                           '${named.first.says.characters.skip(1)}',
-                          style: widget.leads ? FigureSize.high.style(context) : type.titleSmall,
+                          style: widget.leads ? FigureSize.high.words(context) : type.titleSmall,
                         ),
                         Text(
                           [

@@ -345,7 +345,7 @@ class _Worst extends StatelessWidget {
           spacing: Space.two,
           children: [
             BesideGrip(grip, child: Headline(said('first'))),
-            Text(said('howSerious.${row['severity']}'), style: FigureSize.high.style(context)),
+            Text(said('howSerious.${row['severity']}'), style: FigureSize.high.words(context)),
             EntryRow(
               name: isolated('${row['product']}'),
               about: together(strings, [

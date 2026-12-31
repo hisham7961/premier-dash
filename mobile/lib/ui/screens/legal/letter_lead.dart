@@ -318,7 +318,7 @@ class _Black extends LetterPart {
           else if (deadline['position'] == 'unconfirmed' || days == 0)
             LeadWord(days == 0 ? said.text : day(context, on))
           else
-            Text(said.text, style: FigureSize.high.style(context).copyWith(height: 1.35)),
+            Text(said.text, style: FigureSize.high.words(context)),
           if (marks.isNotEmpty) Wrap(spacing: Space.three, runSpacing: Space.one, children: marks),
         ],
       ),
@@ -392,10 +392,7 @@ class _Black extends LetterPart {
             w(context, 'stands'),
             style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
           ),
-          Text(
-            open.words.state(strings, letter['state']),
-            style: FigureSize.high.style(context).copyWith(height: 1.35),
-          ),
+          Text(open.words.state(strings, letter['state']), style: FigureSize.high.words(context)),
           if (way != null) WayMarks(way),
           if (_why(context) case final why?)
             if (_held)

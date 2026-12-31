@@ -161,7 +161,7 @@ class CompanyOverview extends StatelessWidget {
                   'with': formatsOf(context).count(_count(record, 'on_record')),
                   'all': formatsOf(context).count(_count(record, 'asked')),
                 }),
-                style: FigureSize.lead.style(context),
+                style: FigureSize.lead.words(context),
               ),
               const SizedBox(height: Space.three),
               AskedMarks(AskedMarks.of((count) => _count(record, count)), isLead: true),
@@ -436,7 +436,7 @@ class EndsDrawn extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(dayIn(strings, first.on) ?? '', style: FigureSize.lead.style(context)),
+        Text(dayIn(strings, first.on) ?? '', style: FigureSize.lead.words(context)),
         const SizedBox(height: Space.one),
         Text(far(strings, first.days), style: quiet),
         const SizedBox(height: Space.five),

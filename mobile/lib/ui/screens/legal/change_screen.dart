@@ -155,7 +155,7 @@ class _Change {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.four,
           children: [
-            ProseText(howItDiffers(strings, change['size']), style: FigureSize.high.style(context)),
+            ProseText(howItDiffers(strings, change['size']), style: FigureSize.high.words(context)),
             if (passages.isEmpty)
               ProseText(_w('noPlaces'))
             else

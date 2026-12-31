@@ -150,7 +150,7 @@ class ConfirmedFindings extends StatelessWidget {
                 if (far != null)
                   MediaQuery.withClampedTextScaling(
                     maxScaleFactor: 1.25,
-                    child: Text(far, style: FigureSize.high.style(context)),
+                    child: Text(far, style: FigureSize.high.words(context)),
                   ),
                 // A risk's own words can name people, so it is called what it is and read where they may be.
                 Text(

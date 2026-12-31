@@ -600,12 +600,12 @@ void main() {
         page.reads([
           'What it does to First Trading Company W.L.L.',
           'Change',
+          'Today',
+          'In this scenario',
           'Sales',
           '+20,000.000 KWD',
           'Every year, as supposed here',
-          'Today',
           '100,000.000 KWD',
-          'In this scenario',
           '120,000.000 KWD',
           'Running it',
           '+10,000.000 KWD',
@@ -615,22 +615,16 @@ void main() {
           'Once, as supposed here',
           'Profit before tax',
           '+9,700.000 KWD',
-          'Today',
           '15,000.000 KWD',
-          'In this scenario',
           '24,700.000 KWD',
           'Tax on the profit',
           '+897.250 KWD',
           '9.25% of 14,700.000 KWD: Tax on profit',
-          'Today',
           '462.500 KWD',
-          'In this scenario',
           '1,359.750 KWD',
           'Left after tax',
           '+8,802.750 KWD',
-          'Today',
           '14,537.500 KWD',
-          'In this scenario',
           '23,340.250 KWD',
           'In each year after the first, the change is 10,000.000 KWD in profit before tax and '
               '9,075.000 KWD in what is left.',
@@ -638,6 +632,9 @@ void main() {
         ]),
         isTrue,
       );
+      // The names stand once over the list, and whoever hears a row hears them with its figures.
+      expect(find.bySemanticsLabel(RegExp(r'^Today\n.*100,000')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^In this scenario\n.*120,000')), findsOneWidget);
     },
   );
 
