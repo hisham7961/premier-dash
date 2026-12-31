@@ -313,9 +313,9 @@ Counts of everything are in `web.md`.
 | r···· | `phone:CorrespondenceScreen` | screen | screens/legal/correspondence_screen.dart | empty, waiting |
 | | `phonesheet:Inbox.record` | sheet | in it | |
 | | `phonepart:LetterRow`* | part | in it | |
-| r···· | `phone:CrossBorderScreen` | screen | screens/legal/cross_border_screen.dart | empty |
+| r···j | `phone:CrossBorderScreen` | screen | screens/legal/cross_border_screen.dart | empty |
 | | `phonepart:BorderGate`* | part | in it | |
-| r···· | `phone:CrossingScreen` | screen | screens/legal/crossing_screen.dart | empty, refused |
+| r···j | `phone:CrossingScreen` | screen | screens/legal/crossing_screen.dart | empty, refused |
 | r···j | `phone:CustomReportScreen` | screen | screens/legal/custom_report_screen.dart | empty |
 | | `phonesheet:remove` | sheet | in it | |
 | | `phonepart:ReportOnShow`*, `phonepart:ReportFile`*, `phonepart:AboutReport`* | part | in it | |
@@ -354,12 +354,12 @@ Counts of everything are in `web.md`.
 | | `phonepart:StepsOnWay`*, `phonepart:ReviewSteps`* | part | in it | |
 | r···j | `phone:ExecutiveReviewsScreen` | screen | screens/legal/executive_reviews_screen.dart | empty |
 | | `phonesheet:Reviews._ask` | sheet | in it | |
-| r···· | `phone:legal/ExpansionScreen` | screen | screens/legal/expansion_screen.dart | empty, refused |
+| r···j | `phone:legal/ExpansionScreen` | screen | screens/legal/expansion_screen.dart | empty, refused |
 | | `phonepart:PlacesAsked`*, `phonepart:PlaceBlock`*, `phonepart:PlacesOf`* | part | in it | |
-| r···· | `phone:ExpansionStudyScreen` | screen | screens/legal/expansion_study_screen.dart | empty |
+| r···j | `phone:ExpansionStudyScreen` | screen | screens/legal/expansion_study_screen.dart | empty |
 | | `phonesheet:legal.expansion.rulesOn` | picker | in it | |
 | | `phonepart:PlacesBoard`*, `phonepart:WhatFollows` | part | in it | |
-| r···· | `phone:ExpansionSubjectScreen` | screen | screens/legal/expansion_subject_screen.dart | empty |
+| r···j | `phone:ExpansionSubjectScreen` | screen | screens/legal/expansion_subject_screen.dart | empty |
 | | `phonetabs:ExpansionSubjectScreen.build` | tabs | in it | |
 | | `phonepart:SubjectAnswers`*, `phonepart:AnswerField`*, `phonepart:SilentPlaces`*, `phonepart:StepMark`*, `phonepart:RiskMarks` | part | in it | |
 | ····· | `phone:FilingAdjustmentsScreen` | screen | screens/legal/filing_adjustments_screen.dart | empty |
@@ -436,16 +436,16 @@ Counts of everything are in `web.md`.
 | r···j | `phone:legal/PresenceScreen` | screen | screens/legal/presence_screen.dart | empty, refused, waiting |
 | ····· | `phone:PricingFileScreen` | screen | screens/legal/pricing_file_screen.dart | empty |
 | ····· | `phone:PricingFilesScreen` | screen | screens/legal/pricing_files_screen.dart | empty |
-| r···· | `phone:ProductRecallsScreen` | screen | screens/legal/product_cases_screen.dart | empty |
-| r···· | `phone:ProductReportsScreen` | screen | screens/legal/product_cases_screen.dart | empty |
-| r···· | `phone:ProductFileScreen` | screen | screens/legal/product_file_screen.dart | empty |
+| r···j | `phone:ProductRecallsScreen` | screen | screens/legal/product_cases_screen.dart | empty |
+| r···j | `phone:ProductReportsScreen` | screen | screens/legal/product_cases_screen.dart | empty |
+| r···j | `phone:ProductFileScreen` | screen | screens/legal/product_file_screen.dart | empty |
 | | `phonepart:FileAnswer`*, `phonepart:FileLacks`*, `phonepart:FileForAPerson`*, `phonepart:FileMeets`* | part | in it | |
-| r···· | `phone:ProductMakersScreen` | screen | screens/legal/product_makers_screen.dart | empty |
-| r···· | `phone:ProductMarketsScreen` | screen | screens/legal/product_markets_screen.dart | empty |
+| r···j | `phone:ProductMakersScreen` | screen | screens/legal/product_makers_screen.dart | empty |
+| r···j | `phone:ProductMarketsScreen` | screen | screens/legal/product_markets_screen.dart | empty |
 | | `phonepart:IngredientRow`*, `phonepart:SellsWhere`*, `phonepart:SoldRestsOn`* | part | in it | |
-| r···· | `phone:ProductRecallScreen` | screen | screens/legal/product_recall_screen.dart | empty |
-| r···· | `phone:ProductReportScreen` | screen | screens/legal/product_report_screen.dart | empty |
-| r···· | `phone:legal/ProductsScreen` | screen | screens/legal/products_screen.dart | empty |
+| r···j | `phone:ProductRecallScreen` | screen | screens/legal/product_recall_screen.dart | empty |
+| r···j | `phone:ProductReportScreen` | screen | screens/legal/product_report_screen.dart | empty |
+| r···j | `phone:legal/ProductsScreen` | screen | screens/legal/products_screen.dart | empty |
 | | `phonepart:CountedWays`* | part | in it | |
 | r···· | `phone:RedactedCopyScreen` | screen | screens/legal/redacted_copy_screen.dart, not reached: no address and no press led to it | loading, error, forbidden, offline, old, empty |
 | | `phonesheet:legal.redaction.choose`* | sheet | in it | |
