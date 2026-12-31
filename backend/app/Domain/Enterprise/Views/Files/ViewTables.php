@@ -177,6 +177,6 @@ final readonly class ViewTables
 
         return new BundledTable($block->key, $block->title->in($this->locale), $columns, $rows, array_values(array_filter([
             $this->in->words($block->says), ...array_map($this->in->words(...), $says), ...$notes,
-        ])), ArtifactClass::MANAGEMENT_REPORT);
+        ])), ArtifactClass::MANAGEMENT_REPORT, leads: $block instanceof Blocks\Figures);
     }
 }
