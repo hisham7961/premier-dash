@@ -229,7 +229,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:FileSheet.build` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:FileSheet.ActSheet` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 
-## Legal and compliance (205 lines, 232 surfaces within them)
+## Legal and compliance (205 lines, 238 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -261,9 +261,10 @@ Counts of everything are in `web.md`.
 | r···· | `phone:CalendarScreen` | screen | screens/legal/calendar_screen.dart | empty, refused |
 | | `phonepart:WorkingDays` | part | in it | |
 | ····· | `phone:legal/CaseScreen` | screen | screens/legal/case_screen.dart | empty |
-| | `phonepart:CaseCorrection`*, `phonepart:CaseFine`, `phonepart:PenaltyAmount` | part | in it | |
+| | `phonepart:StageChip`, `phonepart:CaseCorrection`*, `phonepart:CaseFine`, `phonepart:PenaltyAmount` | part | in it | |
 | ····· | `phone:legal/CasesScreen` | screen | screens/legal/cases_screen.dart | empty, refused |
 | | `phonesheet:filters.title@cases_screen` | sheet | in it | |
+| | `phonepart:NextDayOfCases`*, `phonepart:LateCases`*, `phonepart:StageOfCase`*, `phonepart:CaseFileRow`*, `phonepart:CaseRows`* | part | in it | |
 | ····· | `phone:CenterSettingsScreen` | screen | screens/legal/center_settings_screen.dart | empty, sending, refused |
 | | `phonesheet:CenterParts._change` | sheet | in it | |
 | | `phonepart:CenterParts`, `phonepart:WhatStaysOwed`* | part | in it | |

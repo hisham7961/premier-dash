@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 190 | 984 | 652 |
-| A flow in bands (`flow`) | 49 | 1531 | 1005 |
+| Ruled paper (`paper`) | 190 | 984 | 653 |
+| A flow in bands (`flow`) | 49 | 1531 | 1006 |
 | A heading that states the finding (`finding`) | 85 | 140 | 101 |
-| Any of the three | 324 | 1802 of 3761 | 1149 |
+| Any of the three | 324 | 1802 of 3760 | 1150 |
 
 ## Where mending reaches furthest
 
@@ -459,7 +459,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Legal and compliance (377 of 834 lines)
+## Legal and compliance (377 of 833 lines)
 
 Built of the new parts, and not finished:
 
@@ -613,6 +613,7 @@ Built of the new parts, and not finished:
 - `phone:legal/AgreementsScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:ApprovalsScreen`: finding ×1, paper ×1; first screens/legal/approvals_screen.dart:157
 - `phone:CalendarScreen`: paper ×2; first kit/rows.dart:158
+- `phone:legal/CasesScreen`: paper ×1, flow ×2; first screens/legal/searched_list.dart:762
 - `phone:ChangeScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:CompaniesScreen`: flow ×2; first kit/draw/drawing.dart:522
 - `phone:BookScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/company_books.dart:502
@@ -735,7 +736,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOn`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:WorkHeld`: flow ×2; first kit/draw/drawing.dart:522
 
-And 106 that wait for their redesign.
+And 105 that wait for their redesign.
 
 ## Strategy (263 of 384 lines)
 

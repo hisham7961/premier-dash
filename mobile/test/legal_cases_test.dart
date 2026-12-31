@@ -7,7 +7,10 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/models/duties.dart' show daysBetween, howFar;
 import 'package:premier_dashboard/models/papers.dart';
+import 'package:premier_dashboard/ui/screens/legal/form_asks.dart' show today;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
 import 'layout_fit.dart';
@@ -72,6 +75,9 @@ final Map<String, Object> _choices = {
   },
 };
 
+/// How far off a day is, in the words of the page.
+String _far(String day) => howFar(const Strings(Locale('en')), daysBetween(today(), day));
+
 void main() {
   // ─── The file ───
 
@@ -87,10 +93,30 @@ void main() {
     });
     final page = await _file(tester, answer: caseFile([late, caseRow()]));
 
-    expect(page.reads(['Deadline that has passed', '19 Dec 2026', 'Claim: Lodged']), isTrue);
-    expect(page.says('Answer by 19 Dec 2026, Passed'), isTrue);
-    expect(page.says('Answer by 3 Jan 2027'), isTrue);
-    expect(page.says('Answer by 3 Jan 2027, Passed'), isFalse);
+    expect(
+      page.reads([
+        'Next deadline',
+        _far('2027-01-03'),
+        '3 Jan 2027',
+        'Appeal against the refusal',
+        'Appeal: Lodged',
+      ]),
+      isTrue,
+    );
+    expect(
+      page.reads([
+        'Past their deadline',
+        _far('2026-12-19'),
+        '19 Dec 2026',
+        'Claim by a contractor',
+      ]),
+      isTrue,
+    );
+    expect(page.reads(['The case file', 'Appeal against the refusal']), isTrue);
+    expect(page.says('Those past their deadline are shown on their own.'), isTrue);
+    expect(page.times('Claim by a contractor'), 1);
+    expect(page.says('Deadline that has passed'), isFalse);
+    expect(page.says('Passed'), isFalse);
   });
 
   testWidgets('an open case with no day on record is not one with nothing due', (tester) async {
@@ -105,7 +131,7 @@ void main() {
     );
 
     expect(page.says('No open case has a deadline recorded'), isTrue);
-    expect(page.reads(['Open, no deadline recorded', '1']), isTrue);
+    expect(page.says('Open, no deadline recorded: 1'), isTrue);
     expect(page.says('No deadline recorded'), isTrue);
   });
 
@@ -120,11 +146,11 @@ void main() {
               caseRow({'id': 4, 'title': 'Another matter', 'action_deadline': '2026-12-01'}),
             ]),
     );
-    await page.tap('1');
+    await page.tap('Show all 1');
 
     expect(page.last(casesPath).query, containsPair('overdue', '1'));
     expect(page.says('Another matter'), isTrue);
-    expect(page.reads(['Next deadline', '3 Jan 2027']), isTrue);
+    expect(page.reads(['Next deadline', _far('2027-01-03'), '3 Jan 2027']), isTrue);
   });
 
   // ─── One case ───
