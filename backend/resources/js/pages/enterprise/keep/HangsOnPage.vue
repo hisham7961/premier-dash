@@ -18,6 +18,7 @@ import WithoutIt from '../../../components/enterprise/keep/WithoutIt.vue';
 import { calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
 import { onSignal } from '../../../lib/signal.js';
+import { glide } from '../../../lib/motion.js';
 import { named } from '../../../lib/enterprise/named.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAct } from '../../../composables/useAct.js';
@@ -27,6 +28,7 @@ import { useI18n } from '../../../i18n/index.js';
 import { useNamedRow } from '../../../composables/useNamedRow.js';
 import { useSpans } from '../../../components/enterprise/keep/useSpans.js';
 import { useUiStore } from '../../../stores/ui.js';
+import { away, toward } from '../../../lib/pointed.js';
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`enterprise.keep.${key}`, values);
@@ -72,7 +74,7 @@ const timed = computed(() => standing.value.filter(({ bears_minutes: minutes }) 
 const MOST = 12;
 const bodies = computed(() => timed.value.slice(0, MOST).map((one) => ({ key: one.id, name: say(one.name), minutes: one.bears_minutes, share: shareOf(one), isCovered: isCovered(one) })));
 const untimed = computed(() => standing.value.filter(({ bears_minutes: minutes }) => !minutes));
-const goTo = (id) => { near.value = id; document.getElementById(`thing:${id}`)?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); };
+const goTo = (id) => { near.value = id; document.getElementById(`thing:${id}`)?.scrollIntoView?.({ block: 'center', behavior: glide() }); };
 const count = (n) => formatNumber(n, { locale: locale.value });
 /** The first that hurts and nothing holds for: by how much it matters, then by how soon. */
 const bare = computed(() => WEIGHTS.flatMap((weight) => [...timed.value, ...untimed.value].filter((one) => (one.weight ?? null) === weight && !isCovered(one))));
@@ -215,7 +217,7 @@ const actsOf = (one) => (may.value.may_keep ? [
           <p class="heads" aria-hidden="true"><span>{{ word('goesThrough') }}</span><span>{{ word('withoutIt') }}</span></p>
           <section v-for="group in groups" :key="group.key" class="group">
             <h3>{{ group.title }}</h3>
-            <ul class="things" @pointerleave="near = null"><ThingRow v-for="its in group.rows" :key="its.id" :row="its" :acts="actsOf(its.one)" :may-plan="may.may_keep === true" :is-near="near === its.one.id || marked === its.id" @pointerenter="near = its.one.id" /></ul>
+            <ul class="things" v-on="away(() => { near = null; })"><ThingRow v-for="its in group.rows" :key="its.id" :row="its" :acts="actsOf(its.one)" :may-plan="may.may_keep === true" :is-near="near === its.one.id || marked === its.id" v-on="toward(() => { near = its.one.id; })" /></ul>
           </section>
         </Tile>
       </template>

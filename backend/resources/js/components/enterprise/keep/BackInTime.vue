@@ -11,6 +11,7 @@ import Stretch from '../../marks/Stretch.vue';
 import { useWidth } from '../../charts/width.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useSpans } from './useSpans.js';
+import { away, toward } from '../../../lib/pointed.js';
 
 const props = defineProps({
     /** `[{ key, name, to, back, bears, isTried }]`, `back` and `bears` in minutes or null. */
@@ -40,17 +41,17 @@ const columns = computed(() => props.plans.map((one) => {
 </script>
 
 <template>
-  <div ref="host" class="back" :class="{ 'is-lying': isLying }" @pointerleave="emit('update:near', null)">
+  <div ref="host" class="back" :class="{ 'is-lying': isLying }" v-on="away(() => { emit('update:near', null); })">
     <div v-if="!isLying" class="back__lines" aria-hidden="true"><span v-for="line in lines" :key="line.key" :style="{ insetBlockEnd: `${line.at}%` }"><b>{{ word(`rings.${line.key}`) }}</b></span></div>
     <ol :style="{ '--n': plans.length }">
-      <li v-for="one in columns" :key="one.key" :class="{ 'is-far': near !== null && near !== one.key }" @pointerenter="emit('update:near', one.key)">
+      <li v-for="one in columns" :key="one.key" :class="{ 'is-far': near !== null && near !== one.key }" v-on="toward(() => { emit('update:near', one.key); })">
         <div class="back__field" :dir="isLying ? 'ltr' : null" aria-hidden="true">
           <Stretch v-if="one.back === null" class="back__part" look="empty" :round="8" :style="{ flexBasis: '18%' }" />
           <template v-else>
             <Stretch class="back__part" :look="one.isTried ? 'full' : 'open'" hue="teal" :round="8" :style="{ flexBasis: `${one.held}%` }" />
             <Stretch v-if="one.late > 0" class="back__part" :look="one.isTried ? 'full' : 'open'" hue="coral" :round="8" :style="{ flexBasis: `${one.late}%` }" />
           </template>
-          <i v-if="one.limit !== null" :style="isLying ? { left: `${one.limit}%` } : { insetBlockEnd: `${one.limit}%` }" />
+          <i v-if="one.limit !== null" :style="isLying ? { insetInlineStart: `${one.limit}%` } : { insetBlockEnd: `${one.limit}%` }" />
         </div>
         <div class="back__says">
           <p class="back__name"><OpenableName :to="one.to"><bdi>{{ one.name }}</bdi></OpenableName></p>
@@ -70,9 +71,9 @@ const columns = computed(() => props.plans.map((one) => {
 .back__lines { position: absolute; inset-inline: 0; inset-block-start: 0; block-size: 230px; }
 .back__lines span { position: absolute; inset-inline: 0; border-block-end: 1px solid var(--border); }
 .back__lines b { position: absolute; inset-inline-end: 0; inset-block-end: 2px; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-head); color: var(--text-2); }
-.back__field { position: relative; display: flex; flex-direction: column-reverse; gap: 2px; block-size: 230px; }
+.back__field { position: relative; display: flex; flex-direction: column-reverse; gap: var(--space-1); block-size: 230px; }
 .back__part { flex: 0 1 auto; inline-size: min(100%, 88px); }
-.back__field i { position: absolute; inset-inline-start: calc(-1 * var(--space-1)); inline-size: min(calc(100% + var(--space-2)), 96px); block-size: 3px; margin-block-end: -1px; background: var(--text); border-radius: var(--corner-mark); }
+.back__field i { position: absolute; inset-inline-start: calc(-1 * var(--space-1)); inline-size: min(calc(100% + var(--space-2)), 96px); block-size: 3px; transform: translateY(50%); background: var(--text); border-radius: var(--corner-mark); }
 .back p { margin: 0; font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); overflow-wrap: anywhere; }
 .back__says { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); }
 .back .back__name { font-weight: var(--weight-name); color: var(--text); }
@@ -83,5 +84,5 @@ const columns = computed(() => props.plans.map((one) => {
 .is-lying .back__says { margin: 0; }
 .is-lying .back__field { flex-direction: row; block-size: 26px; background: var(--up); border-radius: var(--corner-mark); }
 .is-lying .back__part { inline-size: auto; block-size: 100%; }
-.is-lying .back__field i { inset-block: calc(-1 * var(--space-1)); inset-inline-start: auto; inline-size: 3px; block-size: auto; margin: 0; }
+.is-lying .back__field i { inset-block: calc(-1 * var(--space-1)); inset-inline-start: auto; inline-size: 3px; block-size: auto; transform: translateX(-50%); }
 </style>

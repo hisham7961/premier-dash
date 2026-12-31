@@ -49,7 +49,7 @@ const line = computed(() => {
 .days__last { margin-block-start: var(--space-2); font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .days .days__last--none { font-size: var(--type-4); }
 .days__away { font-size: var(--type-1); }
-.days__line { position: relative; display: flex; gap: 2px; block-size: 26px; margin-block: var(--space-4) var(--space-4); }
+.days__line { position: relative; display: flex; gap: var(--space-1); block-size: 26px; margin-block: var(--space-4) var(--space-4); }
 .days__line span { display: flex; min-inline-size: 0; }
 .days__line i { position: absolute; inset-block: calc(-1 * var(--space-1)); inline-size: 3px; margin-inline-start: -1px; background: var(--text); border-radius: var(--corner-mark); }
 dl { display: grid; gap: var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }

@@ -51,7 +51,7 @@ const rows = computed(() => props.trials.map((its) => {
       </div>
       <div v-if="row.bar" class="trials__took">
         <p class="trials__figure">{{ row.took }}</p>
-        <span class="trials__bar" dir="ltr" aria-hidden="true"><Stretch hue="teal" :round="4" :style="{ inlineSize: `${row.bar.within}%` }" /><Stretch v-if="row.bar.over > 0" hue="coral" :round="4" :style="{ inlineSize: `${row.bar.over}%` }" /><i v-if="row.bar.aim !== null" :style="{ left: `${row.bar.aim}%` }" /></span>
+        <span class="trials__bar" dir="ltr" aria-hidden="true"><Stretch hue="teal" :round="4" :style="{ inlineSize: `${row.bar.within}%` }" /><Stretch v-if="row.bar.over > 0" hue="coral" :round="4" :style="{ inlineSize: `${row.bar.over}%` }" /><i v-if="row.bar.aim !== null" :style="{ insetInlineStart: `${row.bar.aim}%` }" /></span>
         <p v-if="row.aim">{{ row.aim }}</p>
       </div>
     </li>
@@ -69,8 +69,8 @@ const rows = computed(() => props.trials.map((its) => {
 .trials .trials__decision { margin-block: var(--space-2); padding-inline-start: var(--space-3); color: var(--text); border-inline-start: 2px solid var(--border-strong); }
 .trials .trials__line + .btn { margin-block-start: var(--space-2); }
 .trials .trials__figure { font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); color: var(--text); }
-.trials__bar { position: relative; display: flex; gap: 2px; block-size: 12px; margin-block: var(--space-2); }
+.trials__bar { position: relative; display: flex; gap: var(--space-1); block-size: 12px; margin-block: var(--space-2); }
 .trials__bar :deep(svg) { block-size: 100%; }
-.trials__bar i { position: absolute; inset-block: calc(-1 * var(--space-1)); inline-size: 3px; margin-left: -1px; background: var(--text); border-radius: var(--corner-mark); }
+.trials__bar i { position: absolute; inset-block: calc(-1 * var(--space-1)); inline-size: 3px; transform: translateX(-50%); background: var(--text); border-radius: var(--corner-mark); }
 @media (max-width: 900px) { .trials li { grid-template-columns: minmax(0, 1fr); } }
 </style>

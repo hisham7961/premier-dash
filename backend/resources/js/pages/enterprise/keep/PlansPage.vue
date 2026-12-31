@@ -32,6 +32,7 @@ import { useEnterpriseResource, useEnterpriseView } from '../../../composables/u
 import { useI18n } from '../../../i18n/index.js';
 import { usePlanForm } from '../../../components/enterprise/keep/usePlanForm.js';
 import { useSpans } from '../../../components/enterprise/keep/useSpans.js';
+import { away, toward } from '../../../lib/pointed.js';
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`enterprise.keep.${key}`, values);
@@ -140,8 +141,8 @@ const stop = watch([choices, mayKeep], () => {
           <div><Tile :title="word('allPlans')" :wide="12">
             <p v-if="shared" class="shared">{{ shared }}</p>
             <p class="heads" aria-hidden="true"><span>{{ word('losesIs') }}</span><span>{{ word('reviewOn') }}</span></p>
-            <ul class="plans" @pointerleave="near = null">
-              <li v-for="row in rows" :key="row.key" :class="{ 'is-near': near === row.key }" @pointerenter="near = row.key">
+            <ul class="plans" v-on="away(() => { near = null; })">
+              <li v-for="row in rows" :key="row.key" :class="{ 'is-near': near === row.key }" v-on="toward(() => { near = row.key; })">
                 <div><p class="plans__name"><OpenableName :to="row.to"><bdi>{{ row.name }}</bdi></OpenableName></p><p v-for="line in row.about" :key="line">{{ line }}</p><StatusChip v-if="row.state" class="plans__state" :tone="row.tone" :label="row.state" /></div>
                 <p v-if="row.loses" class="plans__loses"><span class="plans__head">{{ word('losesIs') }}</span><b>{{ row.loses }}</b></p>
                 <p v-if="row.one.review_on" class="plans__review"><span class="plans__head">{{ word('reviewOn') }}</span><DueDay :on="row.one.review_on" :soon="30" /></p>

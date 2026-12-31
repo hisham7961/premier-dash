@@ -10,6 +10,7 @@ import Stretch from '../../marks/Stretch.vue';
 import { useWidth } from '../../charts/width.js';
 import { formatNumber } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
+import { away, toward } from '../../../lib/pointed.js';
 
 const props = defineProps({
     /** As the server sends them: `[{ text, who, within_minutes }]`. */
@@ -51,26 +52,26 @@ const named = computed(() => lines.value.filter(({ at }, index, all) => at > 14 
 </script>
 
 <template>
-  <div v-if="told.length > 0" ref="host" class="hours" dir="ltr" aria-hidden="true" @pointerleave="emit('update:near', null)">
+  <div v-if="told.length > 0" ref="host" class="hours" dir="ltr" aria-hidden="true" v-on="away(() => { emit('update:near', null); })">
     <div class="hours__flags" :style="{ blockSize: `${rows * (DISC + 6) + 12}px` }">
-      <span v-for="one in flags" :key="one.at" :class="[one.isLate ? 'hue-coral' : 'hue-teal', { 'is-far': near !== null && near !== one.at }]" :style="{ left: `${one.x}px`, blockSize: `${(one.row + 1) * (DISC + 6) + 12}px`, zIndex: rows - one.row }" @pointerenter="emit('update:near', one.at)"><b>{{ formatNumber(one.at + 1, { locale }) }}</b></span>
+      <span v-for="one in flags" :key="one.at" :class="[one.isLate ? 'hue-coral' : 'hue-teal', { 'is-far': near !== null && near !== one.at }]" :style="{ insetInlineStart: `${one.x}px`, blockSize: `${(one.row + 1) * (DISC + 6) + 12}px`, zIndex: rows - one.row }" v-on="toward(() => { emit('update:near', one.at); })"><b>{{ formatNumber(one.at + 1, { locale }) }}</b></span>
     </div>
     <div class="hours__way">
       <Stretch :look="back === null ? 'empty' : isTried ? 'full' : 'open'" hue="teal" :round="8" :style="{ inlineSize: `${end}%` }" />
-      <i v-for="line in lines" :key="line.key" :style="{ left: `${line.at}%` }" />
+      <i v-for="line in lines" :key="line.key" :style="{ insetInlineStart: `${line.at}%` }" />
     </div>
-    <p class="hours__scale"><span>{{ word('gone') }}</span><bdi v-for="line in named" :key="line.key" :style="{ left: `${line.at}%` }">{{ word(`rings.${line.key}`) }}</bdi><span v-if="back !== null && end > 90">{{ word('back') }}</span></p>
+    <p class="hours__scale"><span>{{ word('gone') }}</span><span v-for="line in named" :key="line.key" class="is-between" :style="{ insetInlineStart: `${line.at}%` }">{{ word(`rings.${line.key}`) }}</span><span v-if="back !== null && end > 90">{{ word('back') }}</span></p>
   </div>
 </template>
 
 <style scoped>
 .hours__flags { position: relative; }
-.hours__flags span { position: absolute; inset-block-end: 0; inline-size: 2px; margin-left: -1px; background: var(--hue); transition: opacity var(--time-quick); }
+.hours__flags span { position: absolute; inset-block-end: 0; inline-size: 2px; transform: translateX(-50%); background: var(--hue); transition: opacity var(--time-quick); }
 .hours__flags span.is-far { opacity: .35; }
-.hours__flags b { position: absolute; inset-block-start: 0; left: 50%; display: grid; place-items: center; inline-size: 34px; block-size: 34px; font-size: var(--type-2); font-weight: var(--weight-lead); line-height: 1; font-variant-numeric: tabular-nums; color: var(--on); background: var(--hue); border-radius: 50%; transform: translateX(-50%); }
+.hours__flags b { position: absolute; inset-block-start: 0; inset-inline-start: 50%; display: grid; place-items: center; inline-size: 34px; block-size: 34px; font-size: var(--type-2); font-weight: var(--weight-lead); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; color: var(--on); background: var(--hue); border-radius: 50%; transform: translateX(-50%); }
 .hours__way { position: relative; block-size: 28px; background: var(--up); border-radius: var(--corner-mark); }
 .hours__way :deep(svg) { display: block; block-size: 100%; }
 .hours__way i { position: absolute; inset-block: 0; inline-size: 1px; background: var(--border-strong); }
 .hours__scale { position: relative; display: flex; justify-content: space-between; margin: var(--space-2) 0 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
-.hours__scale bdi { position: absolute; white-space: nowrap; transform: translateX(-50%); }
+.hours__scale .is-between { position: absolute; white-space: nowrap; transform: translateX(-50%); }
 </style>

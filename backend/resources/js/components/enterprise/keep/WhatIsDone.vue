@@ -9,6 +9,7 @@ import { directionOf } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useSpans } from './useSpans.js';
+import { away, toward } from '../../../lib/pointed.js';
 
 const props = defineProps({ /** The version that is shown, as the server sends it. */ version: { type: Object, required: true }, isTried: { type: Boolean, required: true } });
 const { t, locale } = useI18n();
@@ -27,8 +28,8 @@ const parts = computed(() => [{ key: 'first', steps: steps.value.slice(0, FIRST)
       <div><dt>{{ word('losesIs') }}</dt><dd :class="{ 'is-open': version.loses_at_most_minutes === null }">{{ span(version.loses_at_most_minutes) }}</dd></div>
     </dl>
     <FirstHours v-model:near="near" class="done__hours" :steps="version.steps" :back="version.back_within_minutes" :is-tried="isTried" />
-    <ol v-for="part in parts" :key="part.key" :class="`done__${part.key}`" :start="part.steps[0].at + 1" :style="{ '--n': part.steps.length }" @pointerleave="near = null">
-      <li v-for="step in part.steps" :key="step.at" :class="{ 'is-far': near !== null && near !== step.at }" @pointerenter="near = step.at">
+    <ol v-for="part in parts" :key="part.key" :class="`done__${part.key}`" :start="part.steps[0].at + 1" :style="{ '--n': part.steps.length }" v-on="away(() => { near = null; })">
+      <li v-for="step in part.steps" :key="step.at" :class="{ 'is-far': near !== null && near !== step.at }" v-on="toward(() => { near = step.at; })">
         <b aria-hidden="true">{{ step.n }}</b>
         <div>
           <p class="done__text"><bdi :dir="directionOf(step.text, locale)">{{ step.text }}</bdi></p>

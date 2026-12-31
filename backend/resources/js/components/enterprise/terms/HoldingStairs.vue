@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import { formatBucket, formatDate } from '../../../lib/format.js';
 import { today } from '../../../lib/legalRisk.js';
 import { useTermSays } from '../../../lib/enterprise/termSays.js';
+import { away, toward } from '../../../lib/pointed.js';
 
 const props = defineProps({
     /** `[{ key, name, says, hue, until: day or null }]`, in the order they end. */
@@ -32,14 +33,14 @@ const years = computed(() => {
 </script>
 
 <template>
-  <div class="stairs" @pointerleave="emit('update:near', null)">
+  <div class="stairs" v-on="away(() => { emit('update:near', null); })">
     <ol>
-      <li v-for="one in bars" :key="one.key" :class="[`hue-${one.hue}`, { 'is-step': one.isFirst, 'is-far': near !== null && near !== one.key, 'is-endless': !one.until }]" @pointerenter="emit('update:near', one.key)">
+      <li v-for="one in bars" :key="one.key" :class="[`hue-${one.hue}`, { 'is-step': one.isFirst, 'is-far': near !== null && near !== one.key, 'is-endless': !one.until }]" v-on="toward(() => { emit('update:near', one.key); })">
         <span class="stairs__track" dir="ltr" aria-hidden="true"><i :style="{ inlineSize: `${one.share}%` }" /></span>
         <p><strong v-if="one.isFirst"><bdi>{{ one.day }}</bdi></strong><span v-else class="sr-only">{{ one.day }}</span><span class="stairs__name"><bdi>{{ one.name }}</bdi></span></p>
       </li>
     </ol>
-    <div class="stairs__days" dir="ltr" aria-hidden="true"><span><b class="is-first">{{ word('today') }}</b><bdi v-for="year in years" :key="year.day" :style="{ left: `${year.at}%` }">{{ formatBucket(year.day, 'month', locale) }}</bdi></span></div>
+    <div class="stairs__days" dir="ltr" aria-hidden="true"><span><b class="is-first">{{ word('today') }}</b><span v-for="year in years" :key="year.day" class="is-year" :style="{ insetInlineStart: `${year.at}%` }">{{ formatBucket(year.day, 'month', locale) }}</span></span></div>
   </div>
 </template>
 
@@ -53,10 +54,10 @@ const years = computed(() => {
 .stairs__track i { display: block; block-size: 28px; background: linear-gradient(90deg, var(--hue-deep), var(--hue)); border-start-end-radius: var(--corner-mark); border-end-end-radius: var(--corner-mark); }
 .is-endless i { mask-image: linear-gradient(90deg, #000 60%, transparent); }
 .stairs p { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: baseline; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); }
-.stairs__name { grid-column: 2; overflow-wrap: anywhere; color: var(--text-2); text-align: left; }
+.stairs__name { grid-column: 2; overflow-wrap: anywhere; color: var(--text-2); text-align: start; }
 .stairs strong { font-weight: var(--weight-name); color: var(--text); white-space: nowrap; }
 .stairs__days { position: relative; block-size: 20px; margin-block-start: var(--space-2); margin-inline-end: var(--words); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
-.stairs__days bdi { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.stairs__days .is-year { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .stairs__days b { color: var(--text); font-weight: var(--weight-name); }
 @container (max-width: 560px) {
     .stairs li { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }

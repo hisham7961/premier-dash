@@ -4,6 +4,7 @@ import DueDay from '../../legal/DueDay.vue';
 import OpenableName from '../../OpenableName.vue';
 import StatusChip from '../../StatusChip.vue';
 import { useTermSays } from '../../../lib/enterprise/termSays.js';
+import { away, toward } from '../../../lib/pointed.js';
 
 defineProps({
     /** `[{ key, name, partner, to, gist, about, until, state, tone, over }]` */
@@ -15,8 +16,8 @@ const { word } = useTermSays();
 </script>
 
 <template>
-  <ul class="terms" @pointerleave="emit('update:near', null)">
-    <li v-for="row in rows" :key="row.key" :class="{ 'is-near': near === row.key }" @pointerenter="emit('update:near', row.key)">
+  <ul class="terms" v-on="away(() => { emit('update:near', null); })">
+    <li v-for="row in rows" :key="row.key" :class="{ 'is-near': near === row.key }" v-on="toward(() => { emit('update:near', row.key); })">
       <div class="terms__gist">
         <p v-if="row.gist.figure" :class="{ terms__words: row.gist.isWords }">{{ row.gist.figure }}</p>
         <p v-if="row.gist.says" class="terms__says">{{ row.gist.says }}</p>
