@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 247 | 130 | 0 |
 | Phone pickers | 0 | 8 | 5 | 0 |
-| Parts | 1692 | 967 | 1824 | 5 |
+| Parts | 1693 | 967 | 1825 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3464 | 1793 | 3632 | 41 |
+| All | 3465 | 1793 | 3633 | 41 |
 
 7 that the release before had and this one has not.
 
@@ -40,12 +40,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 9 | 2 | 17 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 23 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
-| Legal and compliance (`legal`) | 579 | 294 | 770 | 814 |
+| Legal and compliance (`legal`) | 579 | 294 | 771 | 814 |
 | Strategy (`strategy`) | 77 | 135 | 191 | 325 |
 | AI workforce and virtual office (`workforce`) | 72 | 114 | 169 | 268 |
-| Enterprise center (V7) (`enterprise`) | 221 | 72 | 167 | 247 |
+| Enterprise center (V7) (`enterprise`) | 221 | 72 | 166 | 247 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 459 | 3 | 989 | 1452 |
+| Between the centers (`shared`) | 459 | 3 | 990 | 1453 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -338,7 +338,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rswkj | `file:ClosingDocument.download` | file | `/api/v1/legal/closing/documents/{document}/download` |  |
 | rswk· | `file:ClosingPackage.download` | file | `/api/v1/legal/closing/packages/{package}/download` |  |
 
-## Legal and compliance (267 lines, 637 surfaces within them)
+## Legal and compliance (267 lines, 638 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -625,7 +625,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/entity/CompanyPlates`*, `part:legal/entity/PlannedCompanies`* | part | in it | |
 | r···j | `web:legal.onboarding` | T7 Form and steps | `/legal/onboarding` | loading, error, forbidden, offline, old, off, sending, done, refused, waiting |
 | | `part:legal/entity/AlikeCompanies`* | part | in it | |
-| r···j | `web:legal.risks` | T3 Register | `/legal/risks` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.risks` | T3 Register | `/legal/risks` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `tabs:PenaltyForecast.ahead` | tabs | in it | |
 | | `filter:RisksPage` | filter | in it | |
 | | `part:legal/risk/CriticalBreaches`, `part:legal/risk/PenaltyForecast` | part | in it | |
@@ -638,8 +638,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/scenario/ScenarioRoads`* | part | in it | |
 | r···j | `web:legal.approvals` | T4 Work queue | `/legal/approvals` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/approvals/RequestList` | part | in it | |
-| r···j | `web:legal.workspace` | T4 Work queue | `/legal/workspace` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| r···j | `web:legal.officer` | T11 Conversation | `/legal/officer` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.workspace` | T4 Work queue | `/legal/workspace` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| | `part:legal/workspace/OpenMatters`* | part | in it | |
+| r···· | `web:legal.officer` | T11 Conversation | `/legal/officer` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.officer.leave.changeTitle`, `dialog:legal.officer.leave.nowTitle`, `dialog:legal.officer.leave.endTitle`, `dialog:legal.officer.suggestions.riskTitle`, `dialog:legal.officer.suggestions.declineTitle` | dialog | in it | |
 | | `part:legal/officer/OfficerLeave`, `part:legal/officer/OfficerMayDo`, `part:legal/officer/OfficerRuns`, `part:legal/officer/OfficerSuggestions` | part | in it | |
 | r···j | `web:legal.thresholds` | T9 Settings | `/legal/thresholds` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
@@ -974,7 +975,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···· | `web:workforce.models` | T3 Register | `/workforce/models` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r··kj | `web:workforce` | T14 Virtual office | `/workforce`, not reached: it led to workforce.office | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 
-## Enterprise center (V7) (110 lines, 192 surfaces within them)
+## Enterprise center (V7) (110 lines, 191 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1005,7 +1006,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:StorageOfAnAccount.decide`*, `dialog:enterprise.center.account.resumeTitle`*, `dialog:enterprise.center.right.takeBackTitle`*, `dialog:enterprise.center.right.allowTitle`*, `dialog:enterprise.center.right.moveTitle`*, `dialog:enterprise.center.right.backTitle`*, `dialog:enterprise.center.account.act.find_sources`*, `dialog:enterprise.center.steps.on`* | question | in it | |
 | | `dialog:enterprise.center.words.meansTitle`*, `dialog:enterprise.center.right.*Title`*, `dialog:enterprise.center.account.changeTitle`*, `dialog:enterprise.center.account.pauseTitle`, `dialog:enterprise.center.account.leaveTitle`*, `dialog:enterprise.center.account.retireTitle`, `dialog:enterprise.center.right.budgetTitle`*, `dialog:enterprise.center.steps.tryIt`*, `dialog:enterprise.center.stops.stopTitle@useConnectedAccountActs` | dialog | in it | |
 | | `steps:StepsDone`* | steps | in it | |
-| | `part:enterprise/connect/ChangesOfAnAccount`*, `part:enterprise/connect/KeyOfAnAccount`*, `part:enterprise/connect/RightAndLimits`, `part:enterprise/connect/StorageOfAnAccount`*, `part:enterprise/connect/WhatPasses`*, `part:enterprise/connect/WordsNobodyKnows`*, `part:marks/Passing`* | part | in it | |
+| | `part:enterprise/connect/ChangesOfAnAccount`*, `part:enterprise/connect/KeyOfAnAccount`*, `part:enterprise/connect/RightAndLimits`, `part:enterprise/connect/StorageOfAnAccount`*, `part:enterprise/connect/WhatPasses`*, `part:enterprise/connect/WordsNobodyKnows`* | part | in it | |
 | r···j | `web:enterprise.source` | T5 Record | `/enterprise/integrations/sources/:source` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:SourcePage.part` | tabs | in it | |
 | ····· | `web:enterprise.plan` | T5 Record | `/enterprise/excellence/plans/:plan`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |

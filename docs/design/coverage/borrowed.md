@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 202 | 911 | 487 |
-| A flow in bands (`flow`) | 44 | 1396 | 817 |
+| Ruled paper (`paper`) | 203 | 911 | 487 |
+| A flow in bands (`flow`) | 44 | 1397 | 817 |
 | A heading that states the finding (`finding`) | 76 | 132 | 87 |
-| Any of the three | 322 | 1682 of 3632 | 916 |
+| Any of the three | 323 | 1683 of 3633 | 916 |
 
 ## Where mending reaches furthest
 
@@ -77,8 +77,8 @@ A place in a shared part goes from every surface at once.
 - finding, `components/legal/compliance/panels/ChangesPanel.vue:46`: "Changed texts nobody has read again" (4 lines)
 - finding, `components/legal/entity/ActivitiesPart.vue:87`: "All it does is licensed" (1 lines)
 - finding, `components/legal/law/TriedOut.vue:50`: "{n} cases came out wrong" (1 lines)
-- flow, `components/marks/Passing.vue:34`: a shape with edges that curve (1 lines)
-- flow, `components/marks/Passing.vue:35`: a shape with edges that curve (1 lines)
+- flow, `components/marks/Passing.vue:34`: a shape with edges that curve (3 lines)
+- flow, `components/marks/Passing.vue:35`: a shape with edges that curve (3 lines)
 - finding, `components/strategy/guard/IncidentNext.vue:66`: "Nothing waits for you now" (18 lines)
 - finding, `components/strategy/know/AssetList.vue:113`: "Nobody can open it" (18 lines)
 - finding, `components/strategy/know/DecideChosen.vue:28`: "{n} wait for your word" (27 lines)
@@ -525,8 +525,8 @@ Built of the new parts, and not finished:
 - `web:legal.expansion`: paper ×1, flow ×1; first components/legal/expansion/StudyPlaces.vue:62
 - `web:legal.simulator`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.approvals`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:legal.workspace`: paper ×1, flow ×1; first components/AnswerTurn.vue:498
-- `web:legal.officer`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.workspace`: paper ×2, flow ×1; first components/legal/workspace/OpenMatters.vue:160
+- `web:legal.officer`: paper ×1, flow ×3; first components/layout/LeadArea.vue:150
 - `web:legal.thresholds`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.governance`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.guardrails`: paper ×1, flow ×1; first components/legal/guardrails/WaitingList.vue:78
@@ -929,7 +929,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (611 of 1451 lines)
+## Between the centers (612 of 1452 lines)
 
 Built of the new parts, and not finished:
 
@@ -1204,4 +1204,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:519
 
-And 341 that wait for their redesign.
+And 342 that wait for their redesign.
