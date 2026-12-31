@@ -1,5 +1,6 @@
-/// Asking about one legal entity: the questions and their answers, each with what it stands on, and
-/// what the reader asked about it before. The reviews of the executives and the entity's history are
+/// Asking about one legal entity: what can be asked at once runs down into the box one writes in, and where the
+/// assistant is switched off, why it is leads and what can be read without it follows. Once something was asked the
+/// answers lead, each with what it stands on; what the reader asked before stands beneath. The reviews of the executives and the entity's history are
 /// a page of their own each.
 ///
 /// Whoever may not ask the assistant still reads those two, and starts on the reviews.
@@ -16,24 +17,24 @@ import '../../../data/workspace_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/ask_about.dart';
 import '../../../models/assistant.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../assistant_screen.dart' show AnswerTurn, AssistantScreen;
 import 'act_sheet.dart';
+import 'area_pieces.dart';
 import 'executive_reviews_screen.dart';
 import 'legal_history_screen.dart';
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
-import 'market_pieces.dart' show NothingYet, RecordRow, WaysOn;
-import 'paper_pieces.dart';
+import 'market_pieces.dart' show openAndReturn;
+import 'question_streams.dart';
 import 'searched_list.dart' show bringIntoView;
 
 class WorkspaceScreen extends StatefulWidget {
@@ -85,119 +86,17 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
       auth: auth,
       filters: filters,
       entity: true,
+      hasSides: true,
       regions: (context, subject) => [
-        _Workspace(
+        _Talk(
           auth: auth,
           filters: filters,
           entity: subject.entity,
           conversation: _linkedFor(subject.entityId),
           speaker: widget.speaker,
         ),
-        WaysOn([
-          (
-            title: strings('legal.workspace.tabs.reviews'),
-            figure: null,
-            signal: Signal.none,
-            page: () => ExecutiveReviewsScreen(auth: auth, filters: filters),
-          ),
-          (
-            title: strings('legal.workspace.tabs.history'),
-            figure: null,
-            signal: Signal.none,
-            page: () => LegalHistoryScreen(auth: auth, filters: filters),
-          ),
-        ]),
       ],
     );
-  }
-}
-
-/// The conversation, over what was asked before. One of those opens in its place.
-class _Workspace extends StatefulWidget {
-  const _Workspace({
-    required this.auth,
-    required this.filters,
-    required this.entity,
-    this.conversation,
-    this.speaker,
-  });
-
-  final AuthController auth;
-  final FiltersController filters;
-  final Json entity;
-  final int? conversation;
-  final Speaker? speaker;
-
-  @override
-  State<_Workspace> createState() => _WorkspaceState();
-}
-
-class _WorkspaceState extends State<_Workspace> {
-  final _talk = GlobalKey<_TalkState>();
-  final _earlier = GlobalKey<AsyncSectionState<Json>>();
-
-  void _open(int conversation) {
-    _talk.currentState?._goOn(conversation);
-    bringIntoView(_talk);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final api = WorkspaceRepository(widget.auth.api, idOf(widget.entity['id']));
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        _Talk(
-          key: _talk,
-          auth: widget.auth,
-          filters: widget.filters,
-          entity: widget.entity,
-          conversation: widget.conversation,
-          speaker: widget.speaker,
-          answered: () => _earlier.currentState?.refresh(),
-        ),
-        AsyncSection<Json>(
-          key: _earlier,
-          load: () => api.history(kinds: const ['consultation'], perPage: 8),
-          builder: _before,
-        ),
-      ],
-    );
-  }
-
-  Widget _before(BuildContext context, Json answer) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final rows = rowsOf(answer['data']);
-
-    return Panel(
-      title: strings('legal.workspace.earlier.title'),
-      rows: [
-        if (rows.isEmpty) NothingYet(strings('legal.workspace.earlier.none')),
-        for (final one in rows)
-          RecordRow(
-            title: saidOf(strings, one['title']) ?? saidOf(strings, one['what']) ?? '',
-            quiet: one['withheld'] == true,
-            lines: [
-              isolated(formats.date(one['on'] as String?)),
-              saidOf(strings, one['withheld'] == true ? one['note'] : one['state']),
-            ],
-            onTap: _opens(context, one['href'] as String?),
-          ),
-      ],
-    );
-  }
-
-  VoidCallback? _opens(BuildContext context, String? href) {
-    final conversation = int.tryParse(
-      Uri.tryParse(href ?? '')?.queryParameters['conversation'] ?? '',
-    );
-
-    return conversation == null
-        ? legalLink(context, href, auth: widget.auth, filters: widget.filters)
-        : () => _open(conversation);
   }
 }
 
@@ -205,11 +104,9 @@ class _WorkspaceState extends State<_Workspace> {
 /// written.
 class _Talk extends StatefulWidget {
   const _Talk({
-    super.key,
     required this.auth,
     required this.filters,
     required this.entity,
-    required this.answered,
     this.conversation,
     this.speaker,
   });
@@ -217,9 +114,6 @@ class _Talk extends StatefulWidget {
   final AuthController auth;
   final FiltersController filters;
   final Json entity;
-
-  /// Told once something was answered.
-  final VoidCallback answered;
   final int? conversation;
   final Speaker? speaker;
 
@@ -229,6 +123,8 @@ class _Talk extends StatefulWidget {
 
 class _TalkState extends State<_Talk> with Acts {
   final _question = TextEditingController();
+  final _box = FocusNode();
+  final _earlier = GlobalKey<AsyncSectionState<Json>>();
 
   /// The last thing asked, which is brought to the top of the screen so that its answer is read from
   /// where it begins.
@@ -247,6 +143,9 @@ class _TalkState extends State<_Talk> with Acts {
   /// Null until the server has said whether anything can be asked at all.
   AssistantStatus? _standing;
   AskCapability _offers = AskCapability.none;
+
+  /// Both have answered, or will not: until then the page keeps the place of what leads it.
+  bool _isKnown = false;
 
   Speaker? _speaker;
   bool _speaks = false;
@@ -274,6 +173,7 @@ class _TalkState extends State<_Talk> with Acts {
     // A voice still reading an answer its reader has left is a voice nobody can stop.
     _speaker?.hush();
     _question.dispose();
+    _box.dispose();
     super.dispose();
   }
 
@@ -281,23 +181,30 @@ class _TalkState extends State<_Talk> with Acts {
   /// out is not offered, and a question can be written all the same.
   Future<void> _learn() async {
     final assistant = widget.auth.assistant;
-    unawaited(
-      assistant.status().then((standing) {
-        if (mounted) setState(() => _standing = standing);
-      }, onError: (Object _) {}),
+    final standing = assistant.status().then<AssistantStatus?>(
+      (standing) => standing,
+      onError: (Object _) => null,
     );
 
+    var speaks = false;
     try {
       final known = await assistant.capabilities();
       if (!mounted) return;
-      setState(() => _offers = known.ask);
-      if (!known.voice.output) return;
-
-      final speaks = await _voice.speaks(Strings.of(context).locale.languageCode);
-      if (mounted) setState(() => _speaks = speaks);
+      _offers = known.ask;
+      speaks = known.voice.output;
     } on ApiException {
-      return;
+      // The question can be written without them.
     }
+    final now = await standing;
+    if (!mounted) return;
+    setState(() {
+      _standing = now;
+      _isKnown = true;
+    });
+    if (!speaks) return;
+
+    final has = await _voice.speaks(Strings.of(context).locale.languageCode);
+    if (mounted) setState(() => _speaks = has);
   }
 
   void _hush() {
@@ -416,7 +323,7 @@ class _TalkState extends State<_Talk> with Acts {
       _turns = [..._turns.where((turn) => !turn.pending), reply.question, reply.message];
     });
     if (!mounted) return;
-    if (answered) widget.answered();
+    if (answered) unawaited(_earlier.currentState?.refresh());
     if (mine != _thread) return;
     widget.auth.openQuestions.seen(place, one);
 
@@ -440,176 +347,390 @@ class _TalkState extends State<_Talk> with Acts {
     await _voice.say(spokenText(answer.blocks), language);
   }
 
+  String _said(String key, [Json? values]) =>
+      Strings.of(context)('legal.workspace.ask.$key', values);
+
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final offered = _offers.intentsFor(AskSubject.legalEntity);
+    final begins = _turns.isEmpty && _opening == null;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (_closed)
-          NoteBox(
-            tone: Urgency.warning,
-            title: strings('assistant.notReady'),
-            lines: _standing!.blockers,
-          ),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
-            child: Column(
+    return Sides([
+      if (!begins)
+        ..._talk(context)
+      else if (!_isKnown)
+        ...gripped(context, above: _comingLead, below: _comingBox)
+      else if (_closed) ...[
+        ...gripped(context, above: _shut, below: _without),
+        _about(context),
+      ] else ...[
+        ...gripped(context, above: _offered, below: _writes),
+        _about(context),
+      ],
+      Aside(
+        AsyncSection<Json>(
+          key: _earlier,
+          load: () => WorkspaceRepository(
+            widget.auth.api,
+            idOf(widget.entity['id']),
+          ).history(kinds: const ['consultation'], perPage: 8),
+          builder: _before,
+        ),
+      ),
+      if (!(begins && _isKnown && _closed))
+        Aside(RowPanel(children: [..._ways(context), _full(context)]))
+      else
+        Aside(RowPanel(children: [_full(context)])),
+    ]);
+  }
+
+  // ─── Before the first question ───
+
+  List<({String intent, String words})> get _questions => [
+    for (final intent in _offers.intentsFor(AskSubject.legalEntity))
+      (intent: intent, words: _offers.labelFor(intent)),
+  ];
+
+  Widget _name(BuildContext context, TextStyle? style) => Semantics(
+    header: true,
+    child: ProseText(
+      _said('title', {'name': named(legalEntityName(Strings.of(context), widget.entity))}),
+      style: style,
+    ),
+  );
+
+  /// What can be asked at once, each running down into the box.
+  Widget _offered(Cuts? grip) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    padding: _questions.isEmpty ? Tile.room : Tile.room.copyWith(bottom: 0),
+    child: Builder(
+      builder: (context) => _questions.isEmpty
+          ? AboveGrip(grip, child: _name(context, context.type.headlineSmall))
+          : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
               children: [
-                ..._shown(context),
-                if (busy)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        strings('ask.thinking'),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                  ),
-                if (offered.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        for (final intent in offered)
-                          ActionChip(
-                            label: Text(_offers.labelFor(intent)),
-                            onPressed: busy || _closed ? null : () => _ask(intent: intent),
-                          ),
-                      ],
-                    ),
-                  ),
-                const Divider(),
-                const SizedBox(height: 14),
-                if (refusals.isNotEmpty) ...[RefusalNote(refusals), const SizedBox(height: 12)],
-                _composer(context),
-                const SizedBox(height: 4),
-                if (_turns.isNotEmpty || _opening != null)
-                  LinkText(strings('legal.workspace.ask.start'), onTap: _startAgain),
-                LinkText(
-                  strings('legal.workspace.ask.full'),
-                  onTap: () => openPage<void>(
-                    context,
-                    AssistantScreen(auth: widget.auth, filters: widget.filters),
-                  ),
+                _name(context, context.type.labelLarge),
+                StreamedQuestions(
+                  _questions,
+                  grip: grip,
+                  onAsk: busy ? null : (intent) => _ask(intent: intent),
                 ),
               ],
             ),
+    ),
+  );
+
+  /// The box one writes in, with its act under the thumb.
+  Widget _writes(Cuts? grip) => Tile(
+    rank: Rank.signal,
+    grip: grip,
+    padding: Tile.room.copyWith(top: grip == null ? null : 0),
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          BesideGrip(
+            grip,
+            child: ExcludeSemantics(
+              child: Text(Strings.of(context)('assistant.ask'), style: context.type.labelLarge),
+            ),
+          ),
+          if (refusals.isNotEmpty) RefusalNote(refusals),
+          _field(context),
+          ValueListenableBuilder(
+            valueListenable: _question,
+            builder: (context, written, _) => Wrap(
+              spacing: Space.two,
+              runSpacing: Space.two,
+              children: [
+                Act(
+                  Strings.of(context)('assistant.send'),
+                  kind: ActKind.main,
+                  // Without a word in it the box is what is wanted first.
+                  onPressed: written.text.trim().length < 2 ? _box.requestFocus : _ask,
+                ),
+                if (_turns.isNotEmpty || _opening != null)
+                  Act(_said('start'), onPressed: _startAgain),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _field(BuildContext context) => ValueListenableBuilder(
+    valueListenable: _question,
+    builder: (context, written, _) {
+      final typed = written.text.trim();
+      final large = context.type.titleLarge;
+
+      return Semantics(
+        label: Strings.of(context)('assistant.ask'),
+        child: TextField(
+          controller: _question,
+          focusNode: _box,
+          minLines: 2,
+          maxLines: 6,
+          style: large,
+          cursorColor: context.shades.text,
+          textInputAction: TextInputAction.send,
+          textDirection: typed.isEmpty ? null : directionOf(typed),
+          onSubmitted: (_) => _ask(),
+          decoration: InputDecoration(
+            hintText: _said('placeholder'),
+            hintMaxLines: 6,
+            hintStyle: large?.copyWith(color: context.shades.text2),
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            filled: false,
+            contentPadding: EdgeInsets.zero,
           ),
         ),
+      );
+    },
+  );
+
+  Widget _about(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: Space.two),
+    child: ProseText(_said('body'), style: context.type.bodySmall),
+  );
+
+  // ─── While nothing can be asked ───
+
+  Widget _why(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.two,
+    children: [
+      Semantics(
+        header: true,
+        child: Text(Strings.of(context)('assistant.notReady'), style: context.type.headlineSmall),
+      ),
+      for (final blocker in _standing!.blockers) ProseText(blocker, style: context.type.bodyMedium),
+    ],
+  );
+
+  /// Why, and under it what will run into the box once it is there.
+  Widget _shut(Cuts? grip) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    padding: _questions.isEmpty ? Tile.room : Tile.room.copyWith(bottom: 0),
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _why(context),
+          const SizedBox(height: Space.five),
+          _name(context, context.type.labelLarge),
+          if (_questions.isEmpty)
+            AboveGrip(grip)
+          else
+            StreamedQuestions(_questions, grip: grip, onAsk: null),
+        ],
+      ),
+    ),
+  );
+
+  /// What can be read about the company all the same.
+  Widget _without(Cuts? grip) => Tile(
+    grip: grip,
+    padding: Tile.room.copyWith(top: grip == null ? null : 0),
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BesideGrip(
+            grip,
+            child: Semantics(
+              header: true,
+              child: Text(
+                Strings.of(context)('legal.workspace.without'),
+                style: context.type.labelLarge,
+              ),
+            ),
+          ),
+          ..._ways(context),
+        ],
+      ),
+    ),
+  );
+
+  // ─── While it is not known which ───
+
+  Widget _comingLead(Cuts? grip) => ExcludeSemantics(
+    child: Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Space.five,
+        children: [
+          const Shape(width: 180),
+          for (final width in const [200.0, 160.0, 140.0, 220.0, 150.0])
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 64),
+              child: Shape(height: 24, width: width),
+            ),
+          AboveGrip(grip),
+        ],
+      ),
+    ),
+  );
+
+  Widget _comingBox(Cuts? grip) => Tile(
+    grip: grip,
+    padding: Tile.room.copyWith(top: grip == null ? null : 0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Space.three,
+      children: [
+        BesideGrip(grip, child: const Shape(width: 96)),
+        const Shape(height: 22),
+        const Shape(height: 22, width: 180),
+        const Shape(height: 44, width: 88, radius: Corner.inner),
+      ],
+    ),
+  );
+
+  // ─── Once something was asked ───
+
+  /// The turns, or what stands in their place, and after them the box again.
+  List<Widget> _talk(BuildContext context) {
+    final last = _turns.lastIndexWhere((turn) => turn.isUser);
+
+    return [
+      if (_closed)
+        Tile(
+          rank: Rank.lead,
+          child: Builder(builder: _why),
+        ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(Space.three, Space.two, Space.three, Space.two),
+        child: _name(context, context.type.titleSmall),
+      ),
+      if (_opening case final state?)
+        Tile(child: _instead(context, state))
+      else
+        for (final (index, turn) in _turns.indexed)
+          KeyedSubtree(
+            key: index == last ? _asked : ValueKey((turn.id, index)),
+            child: AnswerTurn(
+              message: turn,
+              auth: widget.auth,
+              filters: widget.filters,
+              onRead: !turn.isUser && _speaks && spokenText(turn.blocks).isNotEmpty
+                  ? () => _readOut(turn)
+                  : null,
+              reading: _reading == turn.id,
+            ),
+          ),
+      if (busy) Tile(child: UnderWay(Strings.of(context)('ask.thinking'))),
+      if (busy || _closed)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Act(_said('start'), onPressed: _startAgain),
+        )
+      else ...[
+        if (_opening != LoadState.loading)
+          Wrap(
+            spacing: Space.two,
+            runSpacing: Space.two,
+            children: [
+              for (final one in _questions)
+                Act(one.words, onPressed: () => _ask(intent: one.intent)),
+            ],
+          ),
+        _writes(null),
+      ],
+    ];
+  }
+
+  Widget _instead(BuildContext context, LoadState state) => state == LoadState.loading
+      ? const PanelSkeleton(rows: 4, panel: false, scrollable: false)
+      : StateBlock(
+          state: state,
+          title: state == LoadState.empty ? _said('notHere') : null,
+          body: state == LoadState.empty ? _said('notHereBody') : null,
+          onRetry: switch (_conversation) {
+            final id? when state != LoadState.empty && state.canBeAskedAgain => () => _goOn(id),
+            _ => null,
+          },
+        );
+
+  // ─── Beside it ───
+
+  /// What was asked before, but for what is open.
+  Widget _before(BuildContext context, Json answer) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final all = rowsOf(answer['data']);
+    if (all.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: Space.two),
+        child: ProseText(strings('legal.workspace.earlier.none'), style: context.type.bodySmall),
+      );
+    }
+    final rows = [
+      for (final one in all)
+        if (_conversation == null || _named(one['href']) != _conversation) one,
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+
+    return RowPanel(
+      title: strings('legal.workspace.earlier.title'),
+      children: [
+        for (final one in rows)
+          EntryRow(
+            name: saidOf(strings, one['title']) ?? saidOf(strings, one['what']) ?? '',
+            about: together(strings, [
+              isolated(formats.date(one['on'] as String?)),
+              if (saidOf(strings, one['withheld'] == true ? one['note'] : one['state'])
+                  case final stands?)
+                amidLine(stands),
+            ]),
+            goesOn: true,
+            onTap: _opens(context, one['href'] as String?),
+          ),
       ],
     );
   }
 
-  /// The turns, or what stands in their place while there are none.
-  List<Widget> _shown(BuildContext context) {
+  int? _named(Object? href) =>
+      int.tryParse(Uri.tryParse('${href ?? ''}')?.queryParameters['conversation'] ?? '');
+
+  VoidCallback? _opens(BuildContext context, String? href) => switch (_named(href)) {
+    final conversation? => () => _goOn(conversation),
+    _ => legalLink(context, href, auth: widget.auth, filters: widget.filters),
+  };
+
+  Widget _full(BuildContext context) => EntryRow(
+    name: _said('full'),
+    lead: const SignMark(Signs.talk),
+    goesOn: true,
+    onTap: () =>
+        openPage<void>(context, AssistantScreen(auth: widget.auth, filters: widget.filters)),
+  );
+
+  List<Widget> _ways(BuildContext context) {
     final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
-    String said(String key, [Json? values]) => strings('legal.workspace.ask.$key', values);
-
-    if (_opening case final state?) {
-      return [
-        if (state == LoadState.loading)
-          const PanelSkeleton(rows: 4, panel: false, scrollable: false)
-        else
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 20),
-            child: StateBlock(
-              state: state,
-              title: state == LoadState.empty ? said('notHere') : null,
-              body: state == LoadState.empty ? said('notHereBody') : null,
-              onRetry: switch (_conversation) {
-                final id? when state != LoadState.empty && state.canBeAskedAgain => () => _goOn(id),
-                _ => null,
-              },
-            ),
-          ),
-        const SizedBox(height: 14),
-      ];
-    }
-
-    if (_turns.isEmpty) {
-      final name = legalEntityName(strings, widget.entity);
-
-      return [
-        Semantics(
-          header: true,
-          child: ProseText(said('title', {'name': named(name)}), style: text.titleLarge),
-        ),
-        const SizedBox(height: 4),
-        ProseText(said('body'), style: text.bodyMedium),
-        const SizedBox(height: 16),
-      ];
-    }
-
-    final last = _turns.lastIndexWhere((turn) => turn.isUser);
+    final (auth, filters) = (widget.auth, widget.filters);
 
     return [
-      for (final (index, turn) in _turns.indexed)
-        KeyedSubtree(
-          key: index == last ? _asked : ValueKey((turn.id, index)),
-          child: AnswerTurn(
-            message: turn,
-            auth: widget.auth,
-            filters: widget.filters,
-            onRead: !turn.isUser && _speaks && spokenText(turn.blocks).isNotEmpty
-                ? () => _readOut(turn)
-                : null,
-            reading: _reading == turn.id,
-          ),
-        ),
+      EntryRow(
+        name: strings('legal.workspace.tabs.reviews'),
+        lead: const SignMark(Signs.people),
+        goesOn: true,
+        onTap: () => openAndReturn(context, ExecutiveReviewsScreen(auth: auth, filters: filters)),
+      ),
+      EntryRow(
+        name: strings('legal.workspace.tabs.history'),
+        lead: const SignMark(Signs.history),
+        goesOn: true,
+        onTap: () => openAndReturn(context, LegalHistoryScreen(auth: auth, filters: filters)),
+      ),
     ];
-  }
-
-  Widget _composer(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return ValueListenableBuilder(
-      valueListenable: _question,
-      builder: (context, written, _) {
-        final typed = written.text.trim();
-
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _question,
-                enabled: !busy && !_closed,
-                minLines: 1,
-                maxLines: 5,
-                textInputAction: TextInputAction.send,
-                textDirection: typed.isEmpty ? null : directionOf(typed),
-                onSubmitted: (_) => _ask(),
-                decoration: InputDecoration(
-                  labelText: strings('assistant.ask'),
-                  hintText: strings('legal.workspace.ask.placeholder'),
-                  hintMaxLines: 6,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            FilledButton(
-              // Beside a field the theme's full width would leave it none.
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(64, 50),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-              ),
-              onPressed: busy || _closed || typed.length < 2 ? null : _ask,
-              child: busy ? const PressedMark(size: 16) : Text(strings('assistant.send')),
-            ),
-          ],
-        );
-      },
-    );
   }
 }

@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 199 | 945 | 572 |
-| A flow in bands (`flow`) | 46 | 1450 | 922 |
+| Ruled paper (`paper`) | 199 | 945 | 573 |
+| A flow in bands (`flow`) | 47 | 1451 | 923 |
 | A heading that states the finding (`finding`) | 83 | 137 | 98 |
-| Any of the three | 328 | 1737 of 3706 | 1047 |
+| Any of the three | 329 | 1737 of 3706 | 1048 |
 
 ## Where mending reaches furthest
 
@@ -173,6 +173,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/jurisdiction_screen.dart:224`: "Percentages of something the platform cannot read" (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:229`: "No place has that name." (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:99`: "No country is on record yet" (1 lines)
+- flow, `screens/legal/question_streams.dart:185`: a shape with edges that curve (1 lines)
 - finding, `screens/legal/rule_version_screen.dart:624`: "Cases it has to pass" (1 lines)
 - finding, `screens/legal/rules_screen.dart:199`: "Nobody is preparing a rule." (1 lines)
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
@@ -652,6 +653,7 @@ Built of the new parts, and not finished:
 - `phone:legal/SourceScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:legal/SourcesScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:StatusScreen`: paper ×2, flow ×2; first kit/rows.dart:158
+- `phone:legal/WorkspaceScreen`: paper ×2, flow ×1; first kit/rows.dart:158
 - `phone:WriteRuleScreen`: flow ×2; first kit/draw/drawing.dart:522
 - `phonesheet:filters.apply@compliance_reports`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phonesheet:ItsDraft._begin`: flow ×2; first kit/draw/drawing.dart:522
@@ -692,7 +694,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOn`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:WorkHeld`: flow ×2; first kit/draw/drawing.dart:522
 
-And 119 that wait for their redesign.
+And 118 that wait for their redesign.
 
 ## Strategy (226 of 354 lines)
 

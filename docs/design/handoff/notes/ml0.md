@@ -36,5 +36,9 @@ For whoever has the server: the Arabic for evidence that stands says that it pro
 - `work_rows.dart` holds what they share: `WorkTurn` (one matter at a time on the signal), `WorkRow`, `DuePosts`, `WaitedBand`, `StagesOnWay`.
 - `LegalPage(pick:)` puts a choice of the whole page beside the row of pages.
 - Not seen: the inbox and everybody's work at 1024 after the last change and in large letters, a first day, a reader; the sheet of filters of everybody's work; attempts made from outside.
-- WorkspaceScreen is as it was. Thought for it: the question leads in black with its field, the questions on offer stand on the signal; where the assistant is off it says so in one line and shows no field that takes nothing.
 - The proofs 52972015023, 52976332630 and 52963962109 are unread.
+
+**Stands:** WorkspaceScreen (`/legal/workspace`): the questions in black, their threads running into the box on lime (`question_streams.dart`); the assistant switched off, which is what the server of the tree says, has dotted threads and what can be read without it gripping in; an open conversation has the answers on the page, then the questions, then the box.
+- To see it switched on, start the app with answers by hand: `SHOT_GIVE="/ai/status=FILE,/memory=FILE,/ai/conversations/7=FILE" phone.sh ml0 8533`; the files lie in `/tmp/premier-v4/tmp/shots/ml0/w/` (`status.json`, `memory.json`, `c7.json`).
+- The web shows a figure under four of the questions. The app does not: its page of the release before read neither the duties nor the risks here, and `_phone.md` allows no new reading.
+- Not seen: an answer while it is being waited for, an earlier conversation that could not be fetched, the tablet with something asked before, a reader.
