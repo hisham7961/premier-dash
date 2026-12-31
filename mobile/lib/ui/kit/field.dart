@@ -118,11 +118,15 @@ class NamedField extends StatelessWidget {
     this.help,
     this.wrong,
     this.isAsked = true,
+    this.saysItsName = false,
   });
 
   final String name;
   final Widget child;
   final String? help;
+
+  /// The child is heard by this name already, and a group of the same name around it would say it twice.
+  final bool saysItsName;
 
   /// What is wrong with what was written, said at the field.
   final String? wrong;
@@ -142,7 +146,10 @@ class NamedField extends StatelessWidget {
           child: Text(name, style: context.type.labelLarge?.copyWith(color: shades.text2)),
         ),
         const SizedBox(height: Space.two),
-        Semantics(label: name, explicitChildNodes: child is! TextField, child: child),
+        if (saysItsName)
+          child
+        else
+          Semantics(label: name, explicitChildNodes: child is! TextField, child: child),
         if (wrong ?? help case final words?)
           Padding(
             padding: const EdgeInsets.only(top: Space.one),
