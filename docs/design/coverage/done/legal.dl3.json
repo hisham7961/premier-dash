@@ -1737,7 +1737,13 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Who it is for and how long it stays open lead, and who came in stands beside as dots out of the links given. An ended room says so in words, its unused days hatched, none of it drawn as lateness."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by the word for whether the room is open, under its name; how many days are left stands right below the word, and on a phone the two lines of the name come first."
+      }
+    ]
   },
   "web:legal.data-rooms": {
     "rethought": {

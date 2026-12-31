@@ -55,11 +55,24 @@ const places = computed(() => inOrder(one.value).map((place, at) => ({
     <StateBlock v-if="missing" state="empty" :title="t('legal.filing.layouts.notHere')" :body="t('legal.filing.published.notHere')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
       <PublishedStanding kind="layouts" :one="one" :dialog="dialog" :facts="facts"><FileStrip v-if="places.length > 0" :places="places" /></PublishedStanding>
-      <LayoutPreview :one="one" />
-      <LayoutFile :one="one" :may-change="mayChange" :dialog="dialog" />
-      <LayoutPlaces :one="one" :vocabulary="record.data.value.data.vocabulary" :may-change="mayChange" :dialog="dialog" />
+      <!-- A line of such a file is short and so is what holds for all of it: they share a row, and the records stand beside their places. -->
+      <div class="parts" :class="{ 'parts--beside': one.kind === 'fixed' }">
+        <LayoutPreview :one="one" />
+        <LayoutFile :one="one" :may-change="mayChange" :dialog="dialog" />
+        <LayoutPlaces :one="one" :vocabulary="record.data.value.data.vocabulary" :may-change="mayChange" :dialog="dialog" />
+      </div>
       <PublishedFiles v-if="one.kind === 'xml'" kind="layouts" :one="one" :may-change="mayChange" :dialog="dialog" @changed="record.load()" />
     </ResourceState>
     <LegalDialog :dialog="dialog" />
   </LegalPage>
 </template>
+
+<style scoped>
+.parts { display: grid; gap: var(--frame-gap); min-inline-size: 0; }
+.parts > * { min-inline-size: 0; }
+@media (min-width: 1100px) {
+    .parts--beside { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+    .parts--beside > :nth-child(1), .parts--beside > :nth-child(4) { grid-column: span 2; }
+    .parts--beside > :nth-child(3) { align-self: start; }
+}
+</style>

@@ -1016,7 +1016,13 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "A2 and the name behind it now read in their order in Arabic, where the number had slipped to the far end. The ruler and the sample of thirty characters agree place by place."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by how the description stands and by one line of the file drawn to scale; its first figure is the day of the periods, which stands under them on a phone."
+      }
+    ]
   },
   "web:legal.filing.report": {
     "rethought": {

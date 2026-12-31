@@ -131,6 +131,7 @@ const release = () => ({
 });
 const extend = () => ({
     title: t('legal.room.extend.title'),
+    about: asWritten(room.value.name),
     body: t('legal.room.extend.body'),
     action: t(meta.value.agrees_alone ? 'legal.room.extend.title' : 'legal.room.release.ask'),
     size: 'sm',
@@ -142,6 +143,7 @@ const extend = () => ({
 
 const end = () => ({
     title: t('legal.room.end.title'),
+    about: asWritten(room.value.name),
     body: t('legal.room.end.body'),
     action: t('legal.room.end.title'),
     danger: true,
@@ -155,6 +157,7 @@ const end = () => ({
 const made = ref(null);
 const makeLink = () => ({
     title: t('legal.room.link.make'),
+    about: asWritten(room.value.name),
     body: t('legal.room.link.body'),
     action: t('legal.room.link.make'),
     said: t('legal.room.link.made'),

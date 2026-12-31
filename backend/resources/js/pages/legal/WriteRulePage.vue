@@ -222,7 +222,7 @@ const title = computed(() => (sheet.value
             <NothingYet v-else :text="t('legal.law.looksAtNothing')" />
           </SheetPart>
 
-          <SheetPart :title="t('legal.law.asks')" :note="t('legal.law.asksNote')">
+          <SheetPart :title="t('legal.law.asks')" :note="root.parts.length > 0 ? t('legal.law.asksNote') : reads.length === 0 ? t('legal.law.looksFirst') : null">
             <ConditionEditor :node="root" :reads="reads" :offers="offers" />
           </SheetPart>
 
