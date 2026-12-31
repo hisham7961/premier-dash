@@ -93,8 +93,9 @@ const about = computed(() => [
 .lanes__key .lanes__late::before { background: var(--amber); }
 .lane__off { display: block; }
 .lanes ul { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
-.lanes li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 11rem); align-items: center; gap: 0 var(--space-5); padding-block: var(--space-4); }
-.lane__who { min-width: 0; }
+.lanes li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 11rem); align-items: center; gap: 0 var(--space-5); padding-block: var(--space-3); }
+/* What a guardian is for stands beside its lane and what is told of it, so that a row is no higher than its words. */
+.lane__who { grid-row: span 2; align-self: start; min-width: 0; }
 .lane__who strong { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .lane__who small, .lane__told, .lane__found small { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .lane__told { grid-column: 2 / -1; }
@@ -110,6 +111,8 @@ const about = computed(() => [
 .lane__bead.is-next { background: var(--tile); box-shadow: inset 0 0 0 2.5px var(--mark); }
 @media (max-width: 760px) {
     .lanes li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+    .lane__who { grid-row: 1; }
+    .lane__found { grid-row: 3; }
     .lane__told { grid-column: 1; grid-row: 4; }
     .lane { grid-row: 2; }
 }
