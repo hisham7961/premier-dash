@@ -782,8 +782,11 @@ void main() {
         ),
       );
       // The first of them: Majed, who has a desk already.
+      final desks = screen.times('desk 1,');
       await tester.tap(find.text('Majed').first);
       await screen.settle();
+      // The sheet says where he sits now, for his row lies under it.
+      expect(screen.times('desk 1,'), desks + 1);
       await screen.tap('Desk');
       await screen.tap('Whichever the office chooses');
       await screen.tap('Give this desk');

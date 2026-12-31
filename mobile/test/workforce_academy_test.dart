@@ -538,6 +538,29 @@ void main() {
       );
     });
 
+    testWidgets('and what has to be known say how they begin where there are none', (tester) async {
+      const none = {
+        'data': <Object>[],
+        'links': {'next': null},
+        'meta': {
+          'current_page': 1,
+          'last_page': 1,
+          'total': 0,
+          'may': {'teach': true},
+        },
+      };
+      final screen = await open(
+        tester,
+        _exercises,
+        answers: {'$office/academy/exercises': none, '$office/academy/curricula': none},
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Set an exercise'), findsOneWidget);
+      expect(screen.says('Nothing was put together yet.'), isTrue);
+      await screen.tap('Put one together');
+      expect(find.byType(CurriculumForm), findsOneWidget);
+    });
+
     testWidgets('and a paper are put together as what has to be known', (tester) async {
       final screen = await open(
         tester,

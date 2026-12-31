@@ -622,7 +622,7 @@ Map<String, String> stillNeeded(Strings strings, String step, Json answers) => {
   if (step == 'who')
     for (final part in const ['name', 'title'])
       if (_wordsOr(answers[part]) == null && _wordsOr(answers['${part}_ar']) == null)
-        strings.isArabic ? '${part}_ar' : part: studioSay(strings, 'fields.$part'),
+        strings.isArabic ? '${part}_ar' : part: strings('legal.frame.needed'),
 };
 
 /// What is sent for a step. An amount or a limit that was emptied is sent as none.
