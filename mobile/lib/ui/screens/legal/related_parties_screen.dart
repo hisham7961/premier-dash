@@ -182,16 +182,17 @@ class _Dealt extends StatelessWidget {
                   child: _Party(
                     party,
                     isRead: withoutBooks(meta) == null,
+                    // Whoever may check it finds it on the signal below, and nobody else has a row for it there.
+                    isToldUnchecked: act == null && party['is_confirmed'] != true,
                     most: most,
                     onTap: () => onOpen(party),
                   ),
                 ),
             ]),
-            FractionallySizedBox(
-              widthFactor: grip == null ? 1 : 0.46,
-              alignment: AlignmentDirectional.centerStart,
+            AboveGrip(
+              grip,
               child: act == null
-                  ? const SizedBox(height: Space.six)
+                  ? null
                   : ActRow([act], done: (_) => SectionedPage.refresh(context)),
             ),
           ],
@@ -202,12 +203,21 @@ class _Dealt extends StatelessWidget {
 }
 
 class _Party extends StatelessWidget {
-  const _Party(this.party, {required this.isRead, required this.most, required this.onTap});
+  const _Party(
+    this.party, {
+    required this.isRead,
+    required this.isToldUnchecked,
+    required this.most,
+    required this.onTap,
+  });
 
   final Json party;
 
   /// Whether there are books that could name it. Where there are none, what was done is not known.
   final bool isRead;
+
+  /// Whether it is said here that nobody checked it.
+  final bool isToldUnchecked;
 
   /// The largest of all amounts, by its currency.
   final Map<String, double> most;
@@ -232,21 +242,23 @@ class _Party extends StatelessWidget {
       children: [
         EntryRow(
           name: partyName(strings, party),
-          about: together(strings, [
-            strings('legal.crossBorder.party.basis.${party['basis']}'),
-            if (party['basis_note'] != null) named(party['basis_note']),
-            amidLine(periodOf(context, party)),
-          ]),
+          about: [
+            together(strings, [
+              strings('legal.crossBorder.party.basis.${party['basis']}'),
+              if (party['basis_note'] != null) named(party['basis_note']),
+              amidLine(periodOf(context, party)),
+            ]),
+            if (done.isEmpty)
+              isRead
+                  ? strings('legal.crossBorder.party.nothingDone')
+                  : '${strings('legal.crossBorder.party.done')}: ${strings('legal.crossBorder.supply.notSaid')}',
+          ].join('\n'),
+          state: isToldUnchecked
+              ? NewsMark(provenanceOf(strings, party).words, news: News.watch)
+              : null,
           goesOn: true,
           onTap: onTap,
         ),
-        if (done.isEmpty)
-          Text(
-            isRead
-                ? strings('legal.crossBorder.party.nothingDone')
-                : '${strings('legal.crossBorder.party.done')}: ${strings('legal.crossBorder.supply.notSaid')}',
-            style: quiet,
-          ),
         for (final currency in {for (final one in counted) '${one['currency']}'})
           Bars(
             [
@@ -314,36 +326,39 @@ class _Unchecked extends StatelessWidget {
               ),
             ShortList(first: 3, [
               for (final (index, (party, isProposed)) in waiting.indexed)
-                Padding(
-                  padding: const EdgeInsets.only(top: Space.two),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: Space.one,
-                    children: [
-                      NameText(
-                        partyName(strings, party),
-                        style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.three),
-                      ),
-                      Text(
-                        inTurn([
-                          provenanceOf(strings, party).words,
-                          together(strings, [
-                            strings('legal.crossBorder.party.basis.${party['basis']}'),
-                            amidLine(periodOf(context, party)),
+                if (mayWrite || isProposed)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.two),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Space.one,
+                      children: [
+                        NameText(
+                          partyName(strings, party),
+                          style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.three),
+                        ),
+                        Text(
+                          // Whoever is on the register stands above with why it is one and since when.
+                          inTurn([
+                            provenanceOf(strings, party).words,
+                            if (isProposed)
+                              together(strings, [
+                                strings('legal.crossBorder.party.basis.${party['basis']}'),
+                                amidLine(periodOf(context, party)),
+                              ]),
                           ]),
-                        ]),
-                        style: context.type.bodySmall,
-                      ),
-                      if (mayWrite)
-                        ActRow([
-                          index == 0
-                              ? acts.confirm(party, proposed: isProposed).leading
-                              : acts.confirm(party, proposed: isProposed),
-                          if (isProposed) acts.refuse(party),
-                        ], done: (_) => SectionedPage.refresh(context)),
-                    ],
+                          style: context.type.bodySmall,
+                        ),
+                        if (mayWrite)
+                          ActRow([
+                            index == 0
+                                ? acts.confirm(party, proposed: isProposed).leading
+                                : acts.confirm(party, proposed: isProposed),
+                            if (isProposed) acts.refuse(party),
+                          ], done: (_) => SectionedPage.refresh(context)),
+                      ],
+                    ),
                   ),
-                ),
             ]),
           ],
         );

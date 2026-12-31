@@ -367,12 +367,9 @@ class _Compared extends StatelessWidget {
               ),
             if (there.length > 1)
               DrawingKey([for (final (name, _, hue) in there) (name, hue(context.hues).hue)]),
-            FractionallySizedBox(
-              widthFactor: grip == null ? 1 : 0.46,
-              alignment: AlignmentDirectional.centerStart,
-              child: lines.isEmpty
-                  ? const SizedBox(height: Space.five)
-                  : ProseText(lines.join('\n'), style: quiet),
+            AboveGrip(
+              grip,
+              child: lines.isEmpty ? null : ProseText(lines.join('\n'), style: quiet),
             ),
           ],
         );

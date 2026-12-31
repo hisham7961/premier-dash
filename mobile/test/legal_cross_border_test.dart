@@ -1426,7 +1426,7 @@ void main() {
       'Who has not been checked',
       '1 of them has not been checked against a document.',
       'Second Trading FZ',
-      'Stated, not confirmed. Common ownership',
+      'Stated, not confirmed',
     ]);
     expect(
       page.says('No two entities are linked, so each ledger is shown from one side only.'),

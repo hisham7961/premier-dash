@@ -12,7 +12,6 @@ import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'choosing.dart' show Choice, chooseOne;
 import 'company_words.dart';
-import 'paper_pieces.dart';
 import 'searched_list.dart' show PagedRows;
 
 /// What a file of one kind has to say: the columns every row fills and those that hold only where they apply, each as one
@@ -304,21 +303,9 @@ class _FileRowsState extends State<FileRows> {
   };
 
   @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-          child: Semantics(
-            header: true,
-            child: Text(widget.title, style: Theme.of(context).textTheme.titleMedium),
-          ),
-        ),
-        PagedRows(first: _first, page: (page) async => _page(page), row: widget.row),
-      ],
-    ),
+  Widget build(BuildContext context) => RowPanel(
+    title: widget.title,
+    children: [PagedRows(first: _first, page: (page) async => _page(page), row: widget.row)],
   );
 }
 
@@ -347,22 +334,18 @@ class WrongLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
+    final problems = [
+      for (final problem in rowsOf(row['problems']))
+        [
+          if (nameOf(strings, problem['column']) case final column?) named(column),
+          textIn(strings, problem),
+        ].join(': '),
+    ].join('\n');
 
-    return PanelRow(
-      children: [
-        // As a spreadsheet numbers it, so with no marks between its digits.
-        if (row['line'] case final line?)
-          Text('$called ${isolated('$line')}', style: theme.textTheme.titleSmall),
-        for (final problem in rowsOf(row['problems']))
-          ProseText(
-            [
-              if (nameOf(strings, problem['column']) case final column?) named(column),
-              textIn(strings, problem),
-            ].join(': '),
-            style: theme.textTheme.bodyMedium,
-          ),
-      ],
-    );
+    // As a spreadsheet numbers it, so with no marks between its digits.
+    return switch (row['line']) {
+      final line? => EntryRow(name: '$called ${isolated('$line')}', about: problems),
+      null => ProseText(problems, style: context.type.bodyMedium),
+    };
   }
 }

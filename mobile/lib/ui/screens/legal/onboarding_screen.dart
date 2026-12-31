@@ -211,7 +211,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with Acts {
                     : () => _comeInBy('${one['key']}'),
               ),
             // The head of the next piece goes on beside this foot.
-            if (grip != null) const SizedBox(height: Space.six),
+            if (grip != null) AboveGrip(grip),
           ],
         ),
       ),
@@ -303,7 +303,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with Acts {
       if (refusals.isNotEmpty) RefusalNote(refusals),
       Act(
         strings(_alike.isEmpty ? 'legal.onboarding.begin' : 'legal.onboarding.alike.another'),
-        kind: ActKind.main,
+        // The signal is with the company somebody left half entered, as long as there is one.
+        kind: BegunCompanies.areIn(start) ? ActKind.bone : ActKind.main,
         isWide: true,
         onPressed: busy ? null : () => _send(context, start),
       ),
@@ -458,7 +459,6 @@ class _Alike extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     String t(String key, [Map<String, String> put = const {}]) =>
         strings('legal.onboarding.alike.$key', put);
 
@@ -471,27 +471,25 @@ class _Alike extends StatelessWidget {
         action: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final one in found) ...[
-              const Divider(height: 20),
-              Text(isolated(legalEntityName(strings, one)), style: theme.textTheme.titleSmall),
-              const SizedBox(height: 2),
-              ProseText(_why(strings, one), style: theme.textTheme.bodySmall),
-              if (_act(context, one) case (final words, final whose, final press))
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    onPressed: press,
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(48, 44),
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                    ),
-                    child: Text(
-                      t(words),
-                      semanticsLabel: t(whose, {'name': named(legalEntityName(strings, one))}),
+            for (final one in found)
+              EntryRow(
+                name: isolated(legalEntityName(strings, one)),
+                about: _why(strings, one),
+                beneath: switch (_act(context, one)) {
+                  null => null,
+                  (final words, final whose, final press) => Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    // Which company it is about is heard with the press, where several stand under each other.
+                    child: Semantics(
+                      button: true,
+                      label: t(whose, {'name': named(legalEntityName(strings, one))}),
+                      onTap: press,
+                      excludeSemantics: true,
+                      child: Act(t(words), kind: ActKind.bone, onPressed: press),
                     ),
                   ),
-                ),
-            ],
+                },
+              ),
           ],
         ),
       ),

@@ -240,7 +240,7 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
                   onChoose: (kind) => busy ? null : _choose(null, holds: kind),
                 ),
               if (looked != null)
-                ..._found(context, holds, looked, isGripped: grip != null)
+                ..._found(context, holds, looked, grip: grip)
               else if (taken != null)
                 ..._done(context, holds, taken)
               else ...[
@@ -280,7 +280,8 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
   Widget _way(BuildContext context) {
     final at = _taken != null
         ? 3
-        : _looked != null
+        // One that cannot be taken in as it is is still being looked at.
+        : _looked?['may_be_taken_in'] == true
         ? 2
         : _file != null
         ? 1
@@ -354,7 +355,7 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
   ];
 
   /// What will come of the file, a dot for each of its rows by what it is.
-  List<Widget> _found(BuildContext context, String holds, Json looked, {required bool isGripped}) {
+  List<Widget> _found(BuildContext context, String holds, Json looked, {Cuts? grip}) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final counts = mapOf(looked['counts']);
@@ -383,9 +384,8 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
         style: _large(context),
       ),
       if (wrong.isNotEmpty || looked['may_be_taken_in'] == true)
-        FractionallySizedBox(
-          widthFactor: isGripped && kinds.isEmpty ? 0.46 : 1,
-          alignment: AlignmentDirectional.centerStart,
+        AboveGrip(
+          kinds.isEmpty ? grip : null,
           child: ProseText(
             _t(
               isAsking
@@ -402,9 +402,8 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
           kinds,
           says: formats.list([for (final (words, n, _) in kinds) '$words ${formats.count(n)}']),
         ),
-        FractionallySizedBox(
-          widthFactor: isGripped ? 0.46 : 1,
-          alignment: AlignmentDirectional.centerStart,
+        AboveGrip(
+          grip,
           child: Wrap(
             spacing: Space.four,
             runSpacing: Space.one,

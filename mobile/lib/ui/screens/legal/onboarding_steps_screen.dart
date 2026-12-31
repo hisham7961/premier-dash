@@ -402,9 +402,8 @@ class _Parts extends StatelessWidget {
                     ),
                 ],
               ),
-              FractionallySizedBox(
-                widthFactor: grip == null ? 1 : 0.46,
-                alignment: AlignmentDirectional.centerStart,
+              AboveGrip(
+                grip,
                 child: ProseText(
                   [
                     strings('legal.onboarding.gone', {

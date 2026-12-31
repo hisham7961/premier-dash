@@ -186,7 +186,11 @@ void main() {
 
     expect(page.says('What it is for: Not recorded'), isTrue);
     expect(page.says('Last day: 31 Jan 2027'), isTrue);
-    expect(page.reads(['The first leave to end', 'Example planner', '31 Jan 2027']), isTrue);
+    // How far that is stands between them, and changes with the day of the test.
+    expect(
+      page.reads(['The first leave to end', '', 'Example planner', 'Last day: 31 Jan 2027']),
+      isTrue,
+    );
     expect(page.says('Has no permission for the legal pages yet'), isTrue);
     expect(page.reads(['Owners', 'Nobody']), isTrue);
     expect(page.says('2 more companies let people in. They are not among yours'), isTrue);

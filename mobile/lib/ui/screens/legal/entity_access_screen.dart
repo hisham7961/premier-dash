@@ -73,6 +73,8 @@ class EntityAccessScreen extends StatelessWidget {
       for (final grant in grants)
         if (grant['stands'] != true && grant['ended'] != null) grant,
     ];
+    // Whoever leaves first stands whole in the piece that says so, and in no row besides.
+    final first = standing.where((grant) => grant['expires_at'] != null).firstOrNull;
     // Most were let in with nothing said of them, and that is said once over their names.
     final bare = [
       for (final grant in standing)
@@ -81,14 +83,20 @@ class EntityAccessScreen extends StatelessWidget {
     ];
     final known = [
       for (final grant in standing)
-        if (!bare.contains(grant)) grant,
+        if (grant != first && !bare.contains(grant)) grant,
     ];
 
     Widget lead([Cuts? grip]) => _Reach(access, standing: standing, grip: grip);
-    Widget first([Cuts? grip]) => _LeaveNext(standing, says: _name, grip: grip);
+    Widget next([Cuts? grip]) => _LeaveNext(
+      first,
+      isAnybody: standing.isNotEmpty,
+      says: _name,
+      terms: (context, grant) => _terms(context, strings, access, grant),
+      grip: grip,
+    );
 
     return [
-      if (Gripping.isFor(context)) Gripping(above: lead, below: first) else ...[lead(), first()],
+      if (Gripping.isFor(context)) Gripping(above: lead, below: next) else ...[lead(), next()],
       if (known.isNotEmpty)
         RowPanel(
           title: t('byName'),
@@ -198,25 +206,34 @@ class EntityAccessScreen extends StatelessWidget {
             ),
       state: isBegun && !isShut ? null : NewsMark(t('opensNothing'), news: News.watch),
       isOpen: isOpen,
-      within: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.three,
-        children: [
-          if (!isBegun || isShut)
-            ProseText(t(isBegun ? 'noPages' : 'notBegun'), style: context.type.bodyMedium),
-          ProseText(
-            [
-              _kind(strings, access, grant),
-              if (grant['purpose'] == null) _purpose(strings, grant),
-              if (until == null) t('noEnd'),
-            ].join('\n'),
-            style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
-          ),
-          ActRow([
-            RecordAct.asking(t('takeBack'), () => _takeBackSheet(context, access, grant)),
-          ], done: (_) => RecordPage.of(context).again()),
-        ],
-      ),
+      within: (context) => _terms(context, strings, access, grant),
+    );
+  }
+
+  /// Which kind of leave it is, what it does not open yet, and the act that ends it.
+  Widget _terms(BuildContext context, Strings strings, Json access, Json grant) {
+    String t(String key) => strings('legal.access.$key');
+    final isBegun = grant['stands'] == true;
+    final isShut = mapOf(grant['person'])['opens_the_centre'] != true;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        if (!isBegun || isShut)
+          ProseText(t(isBegun ? 'noPages' : 'notBegun'), style: context.type.bodyMedium),
+        ProseText(
+          [
+            _kind(strings, access, grant),
+            if (grant['purpose'] == null) _purpose(strings, grant),
+            if (grant['expires_at'] == null) t('noEnd'),
+          ].join('\n'),
+          style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+        ),
+        ActRow([
+          RecordAct.asking(t('takeBack'), () => _takeBackSheet(context, access, grant)),
+        ], done: (_) => RecordPage.of(context).again()),
+      ],
     );
   }
 
@@ -430,9 +447,8 @@ class _Reach extends StatelessWidget {
               ways,
               says: formats.list([for (final (name, n, _) in ways) '$name ${formats.count(n)}']),
             ),
-            FractionallySizedBox(
-              widthFactor: grip == null ? 1 : 0.46,
-              alignment: AlignmentDirectional.centerStart,
+            AboveGrip(
+              grip,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: Space.one,
@@ -464,54 +480,59 @@ class _Reach extends StatelessWidget {
   }
 }
 
-/// Whose leave ends first and how far that is, or that none of them ends on a day.
+/// Whose leave ends first, how far that is and what it was given for, with the act that ends it sooner; or that nobody's ends on a day.
 class _LeaveNext extends StatelessWidget {
-  const _LeaveNext(this.standing, {required this.says, this.grip});
+  const _LeaveNext(
+    this.first, {
+    required this.isAnybody,
+    required this.says,
+    required this.terms,
+    this.grip,
+  });
 
-  /// By their last day, the nearest first.
-  final List<Json> standing;
+  /// The leave with the nearest last day, where any has one.
+  final Json? first;
+
+  /// Whether anybody at all was let in by name.
+  final bool isAnybody;
   final String Function(Strings strings, Json person) says;
+  final Widget Function(BuildContext context, Json grant) terms;
   final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final ends = [
-      for (final grant in standing)
-        if (DateTime.tryParse('${grant['expires_at']}') case final day?) (grant, day),
-    ];
+    String t(String key) => strings('legal.access.$key');
 
     return Tile(
-      block: ends.isEmpty ? null : (hues) => hues.amber,
+      block: first == null ? null : (hues) => hues.amber,
       grip: grip,
       child: Builder(
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.two,
           children: [
-            BesideGrip(
-              grip,
-              child: Headline(
-                strings(standing.isEmpty ? 'legal.access.byName' : 'legal.access.leaveNext'),
-              ),
-            ),
-            if (ends.firstOrNull case (final grant, final day)?) ...[
+            BesideGrip(grip, child: Headline(t(isAnybody ? 'leaveNext' : 'byName'))),
+            if (first case final grant?) ...[
+              if (DateTime.tryParse('${grant['expires_at']}') case final day?)
+                Text(
+                  EndsDrawn.far(strings, day.difference(DateTime.now()).inDays),
+                  style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.five),
+                ),
               NameText(
                 says(strings, mapOf(grant['person'])),
-                style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.four),
+                style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.three),
               ),
+              if (grant['purpose'] case final why?)
+                NameText(isolated('$why'), style: context.type.bodyMedium),
               Text(
-                together(strings, [
-                  EndsDrawn.far(strings, day.difference(DateTime.now()).inDays),
-                  isolated(formatsOf(context).date('${grant['expires_at']}')),
-                ]),
+                '${t('lastDay')}: ${isolated(formatsOf(context).date('${grant['expires_at']}'))}',
                 style: context.type.bodyMedium,
               ),
+              terms(context, grant),
             ] else
               ProseText(
-                strings(
-                  standing.isEmpty ? 'legal.access.nobodyByName' : 'legal.access.nobodyLeaves',
-                ),
+                t(isAnybody ? 'nobodyLeaves' : 'nobodyByName'),
                 style: context.type.bodyMedium,
               ),
           ],
