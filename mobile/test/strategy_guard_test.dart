@@ -585,7 +585,7 @@ void main() {
           'POST $_at/remedies/3/choose': {'data': <String, dynamic>{}},
         },
       );
-      expect(screen.lines, contains('1 of 4'));
+      expect(besideOneAnother(tester), 4);
       expect(screen.says('50,610.000'), isTrue);
       expect(screen.lines, contains('Quantity sold +5%'));
       // A cost is the word of whoever wrote it down, an old one is told as old, and the others are not known.

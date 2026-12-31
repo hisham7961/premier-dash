@@ -182,3 +182,18 @@ The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every l
 - `dialog:workforce.cost.budgets.changeTitle`: who, for how much and why first, the limits few set are folded with their usual value; opened by a name in force and Change
 
 **Left.** Not opened: `DivisionPart` and its window, `WaitingForMoney`, `ComingLine`, `file.title` of the costs. `assistant` (the foot of its lead with six kinds waiting) was not begun. `quality` at 1920: the two pieces at its foot are about half empty.
+
+## 31 December, the rest of what the judges sent back: the assistant, the schedules, the division
+
+**Stands now.** `assistant`: what is written stands at the foot of the lead however high the pieces beside it are (`TalkWith bare` stretches), what waits shares the height of its piece among its kinds, and two kinds or fewer are read in large figures; what holds always is a list of lines. `DivisionPart`: the rule of today leads as a sentence over the amount as one band, a piece for each company in the order of the hues and hatched what is undivided, and the table with the same hues stands beside it; its window names the division of today. `ScheduleRow` at 390: where the last time is said once under the list, the day stands beside the hour.
+
+**How to look.** No office of `pd_dw2` is a group and the owner has no assistant there: both were seen with the invented answers of `testing/workforceCost.mjs` (`DIVISION`) and `testing/workforceTalk.mjs` put in by the browser. Schedule 23 is proposed and shows `WeekOfIt`.
+
+**Words that fit, for whoever closes the lines** (all seen in the pictures; not written into the register):
+- `part:workforce/cost/DivisionPart`: the amount is one band cut among the companies, hatched what nobody carries, under the rule of today as its sentence; the table beside it has the same hues
+- `dialog:workforce.cost.division.change`: names the division of today under its title, asks how, from which day and why, and a part for each company only where it is divided by parts; opened by Change the division
+- `part:workforce/cost/WaitingForMoney`: how many tasks wait leads on lime with a dot for each, why they wait is said once, then the first three by name and the step to a budget; on graphite for whoever may not ask
+- `part:workforce/ops/ComingLine`: the next times stand along one line under their day, the hour as the figure, with who does it; one under the other at 390
+- `part:marks/OpenThreads`: dotted threads run out from the reader and end open, one for each kind nothing was said of; none where the pieces stack
+
+**Settled.** `memory` and `schedules` name no piece half empty (`room.mjs`, 31 December). The open lines of `memory` and `assistant` against 52941885469 want reasons and no mend: the form of `memory` sends every field, and the lines of `assistant` belong to pages the tour went on to.

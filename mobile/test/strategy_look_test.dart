@@ -934,7 +934,7 @@ void main() {
       await screen.tap('What it rests on');
 
       expect(screen.timesRead('$_at/watch-changes/1'), 1);
-      expect(screen.lines, contains('Velvet Lipstick: 4.000 KWD'));
+      expect(screen.lines, contains('“Velvet Lipstick: 4.000 KWD”'));
     });
   });
 

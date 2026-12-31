@@ -467,9 +467,11 @@ class LegalScreen {
     await settle();
   }
 
-  Future<void> tap(String label) async {
-    final found = _saying(label);
-    expect(found, findsWidgets, reason: 'nothing to press says "$label"');
+  /// The last that says it, or the [first].
+  Future<void> tap(String label, {bool first = false}) async {
+    final every = _saying(label);
+    expect(every, findsWidgets, reason: 'nothing to press says "$label"');
+    final found = first ? every.first : every;
     // What is in view is pressed where it stands: a day of a calendar would be moved out of its month.
     if (found.last.hitTestable().evaluate().isEmpty) {
       await tester.ensureVisible(found.last);

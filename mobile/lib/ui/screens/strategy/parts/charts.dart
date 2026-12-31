@@ -1099,3 +1099,230 @@ class _Sheet extends Painted {
       );
   }
 }
+
+/// A competitor with how close they stand, by the place they have among all whose closeness was worked out.
+typedef Near = ({int place, Map<String, dynamic> rival, double score});
+
+/// We in the middle of the ground line, and round us whoever competes: the nearer a ball, the more both have
+/// in common. A finger on a ball chooses it.
+class NearUs extends StatelessWidget {
+  const NearUs(
+    this.all, {
+    super.key,
+    required this.us,
+    required this.chosen,
+    required this.onChoose,
+    required this.nameOf,
+    this.high = 148,
+  });
+
+  final List<Near> all;
+  final String us;
+  final int chosen;
+  final ValueChanged<int> onChoose;
+  final String Function(Near one) nameOf;
+  final double high;
+
+  static const _ball = 15.0;
+  static const _own = 24.0;
+
+  /// Where a ball lies. A hundred of a hundred touches us, nought lies on the outer line.
+  static Offset at(int index, int count, double score, Size size) {
+    final middle = Offset(size.width / 2, size.height - _own);
+    final turn = math.pi * (0.88 - 0.76 * (count == 1 ? 0.5 : index / (count - 1)));
+    // On the outer line, whose half is as high as the drawing and wider than that.
+    final (wide, tall) = (size.width / 2 - _ball, size.height - _own - _ball);
+    final (across, up) = (tall * math.cos(turn), wide * math.sin(turn));
+    final far = wide * tall / math.sqrt(across * across + up * up);
+    final way = _own + _ball + 4 + (far - _own - _ball - 4) * (1 - score.clamp(0, 100) / 100);
+
+    return middle + Offset(math.cos(turn) * way, -math.sin(turn) * way);
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final size = Size(room.maxWidth, high);
+
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (press) {
+          var (best, least) = (chosen, double.infinity);
+          for (final (index, one) in all.indexed) {
+            final far = (at(index, all.length, one.score, size) - press.localPosition).distance;
+            if (far < least) (best, least) = (index, far);
+          }
+          if (least < 44) onChoose(best);
+        },
+        child: CustomPaint(size: size, painter: _Near(this, context)),
+      );
+    },
+  );
+}
+
+class _Near extends Painted {
+  _Near(this.of, super.context);
+
+  final NearUs of;
+
+  @override
+  List<Object?> get drawn => [of.chosen, of.us, for (final one in of.all) one.score];
+
+  @override
+  List<(Rect, String)> heard(Size size) => [
+    for (final (index, one) in of.all.indexed)
+      (
+        Rect.fromCircle(
+          center: NearUs.at(index, of.all.length, one.score, size),
+          radius: NearUs._ball + 6,
+        ),
+        of.nameOf(one),
+      ),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final middle = Offset(size.width / 2, size.height - NearUs._own);
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size);
+    for (final (index, part) in const [1.0, 0.72, 0.44].indexed) {
+      canvas.drawArc(
+        Rect.fromCenter(
+          center: middle,
+          width: size.width * part,
+          height: (size.height - NearUs._own) * 2 * part,
+        ),
+        math.pi,
+        math.pi,
+        false,
+        Paint()
+          ..style = index == 0 ? PaintingStyle.fill : PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = index == 0 ? hues.track : shades.text3.withValues(alpha: 0.35),
+      );
+    }
+    for (final (index, one) in of.all.indexed) {
+      final (at, isChosen) = (NearUs.at(index, of.all.length, one.score, size), index == of.chosen);
+      final hue = hues.sky;
+      canvas.drawLine(
+        middle,
+        at,
+        Paint()
+          ..strokeWidth = isChosen ? 3 : 1.5
+          ..color = hue.hue.withValues(alpha: isChosen ? 1 : 0.4),
+      );
+      canvas.drawCircle(at, NearUs._ball + 3, Paint()..color = shades.tile);
+      canvas.drawCircle(
+        at,
+        NearUs._ball,
+        Paint()..color = isChosen ? hue.hue : hue.behind(shades.tile, 0.45).hue,
+      );
+      words(
+        canvas,
+        '${one.place}',
+        at - Offset(0, line / 2),
+        color: isChosen ? hue.on : shades.text,
+        isStrong: true,
+      );
+    }
+    canvas
+      ..drawCircle(middle, NearUs._own, Paint()..color = shades.text)
+      ..restore();
+    words(canvas, of.us, middle - Offset(0, line / 2), color: shades.tile, isStrong: true);
+  }
+}
+
+/// What moved, one after the other from left to right: what fell hangs under the line and what rose stands on
+/// it, as far as it moved. A finger chooses one.
+class Moves extends StatelessWidget {
+  const Moves(
+    this.moves, {
+    super.key,
+    required this.says,
+    required this.chosen,
+    required this.ends,
+    required this.onChoose,
+  });
+
+  /// In percent, with their sign.
+  final List<double> moves;
+  final List<String> says;
+  final int chosen;
+
+  /// The first day and the last.
+  final (String, String) ends;
+  final ValueChanged<int> onChoose;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) => GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (press) => onChoose(
+        (press.localPosition.dx / room.maxWidth * moves.length).floor().clamp(0, moves.length - 1),
+      ),
+      child: CustomPaint(
+        size: Size(room.maxWidth, 128),
+        painter: _Moves(moves, says, chosen, ends, context),
+      ),
+    ),
+  );
+}
+
+class _Moves extends Painted {
+  _Moves(this.moves, this.says, this.chosen, this.ends, super.context);
+
+  final List<double> moves;
+  final List<String> says;
+  final int chosen;
+  final (String, String) ends;
+
+  @override
+  List<Object?> get drawn => [chosen, ends, ...moves];
+
+  Rect _at(int index, Size size) {
+    final (most, least) = (moves.fold(0.0, math.max), moves.fold(0.0, math.min));
+    final room = size.height - line - 20;
+    final whole = math.max(most - least, 1);
+    final nought = 14 + room * most / whole;
+    final step = size.width / moves.length;
+    final wide = math.min(step - 6, 26.0);
+    final far = moves[index] / whole * room;
+    final left = step * index + (step - wide) / 2;
+
+    return Rect.fromLTRB(
+      left,
+      math.min(nought, nought - far),
+      left + wide,
+      math.max(nought, nought - far),
+    );
+  }
+
+  @override
+  List<(Rect, String)> heard(Size size) => [
+    for (final (index, said) in says.indexed) (_at(index, size).inflate(4), said),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final first = _at(0, size);
+    final nought = moves.first < 0 ? first.top : first.bottom;
+    for (final (index, move) in moves.indexed) {
+      final hue = move < 0 ? hues.coral : hues.teal;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(_at(index, size), const Radius.circular(Corner.mark)),
+        Paint()..color = index == chosen ? hue.hue : hue.hue.withValues(alpha: 0.4),
+      );
+    }
+    canvas.drawLine(
+      Offset(0, nought),
+      Offset(size.width, nought),
+      Paint()
+        ..color = shades.text2
+        ..strokeWidth = 2,
+    );
+    final foot = size.height - line;
+    words(canvas, ends.$1, Offset(0, foot), align: TextAlign.left);
+    words(canvas, ends.$2, Offset(size.width, foot), align: TextAlign.right);
+  }
+}

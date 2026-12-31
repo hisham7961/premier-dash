@@ -392,6 +392,11 @@ test('pages that are proven on many machines are dealt out once each, and what n
     assert.deepEqual(telephones('device sales device/ios').map(({ system }) => system), ['android', 'ios']);
     assert.deepEqual([parts('device', app), telephones('legal:page-2$')], [[], []]);
     assert.deepEqual(parts('device/ios legal:page-2$', app).map(({ center }) => center), ['legal']);
+    // For each window the app is made ready anew, which takes as long as going through some screens: more of them go together than pages of the web.
+    const many = ['page', 'screen'].flatMap((kind) => Array.from({ length: 30 }, (_, at) => ({ kind, name: `${kind}-${at}`, center: 'strategy' })));
+    const [web, phone] = ['strategy', 'phone/strategy'].map((asked) => parts(asked, many));
+    assert.deepEqual([web, phone].map((some) => some.reduce((sum, { pages }) => sum + pages, 0)), [30, 30]);
+    assert.ok(phone.length < web.length, `${phone.length} parts of the app, ${web.length} of the web`);
     assert.throws(() => telephones('device/desk'));
     // So is what both releases are looked at for besides what they say.
     assert.deepEqual(looks('look/speed device legal look/access').map(({ look, part }) => `${look} ${part}`), ['speed 1/1', 'access 1/2', 'access 2/2']);

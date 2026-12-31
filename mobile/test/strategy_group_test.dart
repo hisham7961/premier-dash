@@ -648,8 +648,9 @@ void main() {
     expect(screen.says('19,800.000'), isTrue);
     expect(screen.says('25,550.000'), isTrue);
     expect(screen.lines, containsAll(['If it goes worse', 'As planned', 'If it goes better']));
-    expect(screen.says('Later money is counted at 9% a year'), isTrue);
     expect(screen.says('Rent: the plan has nothing for month 24'), isTrue);
+    await screen.tap('How it is worked out');
+    expect(screen.says('Later money is counted at 9% a year'), isTrue);
   });
 
   testWidgets('a step that sounds like money says that none moves, and a refusal stands there', (
