@@ -138,7 +138,11 @@ class _PricesState extends State<_Prices> {
             ProseText(t('noneMeans')),
             if (acts != null)
               ActBar(first: acts.propose('floor'), others: [acts.propose('differs')], isStep: true),
-            if (audit != null) WordLink.on(t('openAudit'), onPressed: audit),
+            if (audit != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: WordLink.on(t('openAudit'), onPressed: audit),
+              ),
           ],
         ),
       );

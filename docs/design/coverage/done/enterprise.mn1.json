@@ -25,7 +25,13 @@
       "by": "mn1",
       "on": "2026-12-31"
     },
-    "exceptions": []
+    "exceptions": [],
+    "with": {
+      "phonepart:HoursWithout": {
+        "words": "the time without each on one line from an hour to a year, the body as large as what goes through it, a ring where nobody said how much",
+        "looked": "drawn on the phone, its four soonest at first and all of them after a press"
+      }
+    }
   },
   "phone:ImprovementScreen": {
     "rethought": {

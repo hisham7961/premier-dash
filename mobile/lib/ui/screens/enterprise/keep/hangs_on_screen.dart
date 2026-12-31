@@ -189,14 +189,15 @@ class _ThingsState extends State<_Things> {
               : null,
           children: [
             for (final (name, kind, things, ties) in asked.skip(1))
-              FoldRow(
-                name: name,
-                about: kind,
-                isOpen: _mayKeep,
-                within: (context) => _mayKeep
-                    ? _yesOrNo(strings, things: things, ties: ties)
-                    : ProseText(t('found')),
-              ),
+              if (_mayKeep)
+                FoldRow(
+                  name: name,
+                  about: kind,
+                  isOpen: true,
+                  within: (context) => _yesOrNo(strings, things: things, ties: ties),
+                )
+              else
+                EntryRow(name: name, about: kind),
           ],
         ),
       for (final weight in _weights)
@@ -428,7 +429,7 @@ class _ThingsState extends State<_Things> {
     bool isFirm = false,
   }) => ActBar(
     firm: isFirm,
-    isEven: true,
+    isEven: isFirm,
     first: pressAct(
       keepSay(strings, 'confirm'),
       send: () => keep.decide(isYes: true, things: things, ties: ties),
