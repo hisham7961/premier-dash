@@ -52,5 +52,6 @@ Stands (part 6 of 6): `procedure` (the steps as one road, as broad as the cases 
 - Shared: a field of rows with `startsEmpty` lets its only row be taken out again (`RowsField`).
 - `links.test.mjs`: `ProcedurePage` left the list of pages that do not ask, for it asks now.
 - To look at it: `look.mjs` with `pc.mjs?flow|kept|due|draft|flowdraft|waits|then|withheld|none|rule|paper|long|read|broken|slow|refused` on `/enterprise/excellence/procedures/1?entity=1`. Of company 1 number 7 is a draft, 3 waits, the others hold; no source tells of cases.
+- RUN 52951217411: procedure, procedure.new, procedure.writing. Not read yet.
 - Not looked at: the first day of a house, 1280 wide, a version whose words were taken away.
 - The five older proofs are fetched (`told.sh`), and `still.mjs` over their pages says 108 compared, 37 whole. Most of what it names is the choice of companies and days, which the frame of the release before had on `agreement` and `agreements`. Nothing is settled of it yet.
