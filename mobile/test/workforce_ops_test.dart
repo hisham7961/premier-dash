@@ -381,6 +381,31 @@ void main() {
       // Today is asked for by no date, for it is another one once it is over.
       expect(screen.asked.last.query, isEmpty);
     });
+
+    testWidgets('that is over says at its foot that the day after it is not kept', (tester) async {
+      const why = 'What was set for the day after is not kept.';
+      final screen = await open(
+        tester,
+        _day,
+        answers: {
+          '$office/day': (Asked one) => withData(kept('ops')['$office/day'], {
+            'day': one.query['on'] ?? '2026-12-22',
+            'is_over': one.query['on'] != null,
+            if (one.query['on'] != null) ...{
+              'tomorrow': null,
+              'why_no_tomorrow': {'key': 'not_kept', 'en': why, 'ar': why},
+            },
+          }),
+        },
+      );
+      expect(screen.lines, contains('Tomorrow'));
+
+      await screen.tap('The day before');
+      expect(screen.says('The day after it: what was set for the day after is not kept.'), isTrue);
+      expect(screen.says(why), isFalse);
+      expect(screen.lines, isNot(contains('Tomorrow')));
+      expect(screen.says('It went wrong three times.'), isTrue);
+    });
   });
 
   group('the schedules', () {

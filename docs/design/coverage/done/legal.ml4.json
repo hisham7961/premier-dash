@@ -31,6 +31,11 @@
     },
     "with": {
       "phonepart:HoldsAlong": "A lane for each engagement: whole while it stands, hatched before it begins, an outline once it is over"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Forty days in large figures over the lane of the engagement that ends first; the two requests that wait grip into it on lime and what waits for approval lies on sky. Everybody invited stands under the step of their account, Invite at the foot. Seen in both languages, 360 with large letters, the tablet in two columns, the form that engages somebody and the sheet of all pages."
     }
   },
   "phone:CrossBorderScreen": {
@@ -54,7 +59,7 @@
     "judged": {
       "by": "judge-ml4",
       "on": "2026-12-31",
-      "words": "Parcels on the border itself: thirteen hatched ones stand on the line, four blue ones beyond it, and the next to be described waits on lime with its amount; the eight pages behind are presses and no longer a column of rows."
+      "words": "Thirteen parcels stand on the border itself and four beyond it, and the largest undescribed one is on lime with its sum. Seen in the last quarter of 2026, in an empty quarter that says so, and for a company whose books name no party; search and the picks of direction lie in the head of the documents."
     }
   },
   "phone:CrossingScreen": {
@@ -72,7 +77,7 @@
     "judged": {
       "by": "judge-ml4",
       "on": "2026-12-31",
-      "words": "One supply from end to end, the goods over the parties, and an end nobody knows is an open ring on a hatched line; the direction is the largest word, the lime piece names the one country that is missing."
+      "words": "One line from door to door with who sent and who received under it. Confirm and Correct stand together on the lime since this round, so the act no longer lay alone on the ground of a tablet; with an end missing, Correct leads. Seen at 390, 360 with large letters and 1024."
     }
   },
   "phone:EngagementScreen": {
@@ -94,7 +99,12 @@
       },
       "phonepart:AssignedPart": "Rows that open to who gave it and taking it back; what most of them agree on is said once under them"
     },
-    "exceptions": []
+    "exceptions": [],
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The days left over the band with both sides' questions on it, then the one answer that is due, with its reason and its button. Seen running, late (adviser 2) and ended early, where what could have been opened is folded now. The answer window names the request; every line of the proof was held against the page."
+    }
   },
   "phone:ExpansionStudyScreen": {
     "rethought": {
@@ -279,7 +289,7 @@
     "judged": {
       "by": "judge-ml4",
       "on": "2026-12-31",
-      "words": "Not yet, in the largest letters of the page, then nine marks for what the market asks and the two that are missing on lime with whom to give them to; eight parts on record say by name what lies in them; class, dates and correction were opened and are there."
+      "words": "Not yet, in the largest letters, over nine beads for what Kuwait asks; what is missing is on lime with somebody to give it to. The rows inside the folds stand apart by room since this round. Classes, roles and claims were opened, light and dark."
     }
   },
   "phone:ProductMakersScreen": {
@@ -329,7 +339,7 @@
     "judged": {
       "by": "judge-ml4",
       "on": "2026-12-31",
-      "words": "The product carries its name on black and says how many countries buy it with no file in force; each country has its bar on one scale, coral or teal, with what is wrong and the press that opens a file for it; the reader without rights keeps all of it but the presses."
+      "words": "One country where it sells without a file in force leads, and under it each market with its sales as a bar in the hue of its state. Seen for two products, one with nothing open, on the tablet and with large letters; the form that opens another market was opened."
     }
   },
   "phone:ProductRecallScreen": {
@@ -659,6 +669,11 @@
     "seen": {
       "by": "ml4",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Ended early in large letters, who ended it and when, and the band full up to that day and hatched to the day it was meant to last. What is kept of the adviser's work is said in the last line. Seen as the lawyer whose engagement was cut off."
     }
   },
   "phonepart:CostBudget": {
@@ -670,6 +685,11 @@
     "seen": {
       "by": "ml4",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "What is left leads over a bar that turns amber past the mark of the notice, with budget and spent as a pair; the months say how many went over. Seen with a budget by an invented answer in both languages, and without one, where that is said large with the act that sets it."
     }
   },
   "phonepart:CostText": {
@@ -697,6 +717,11 @@
     "seen": {
       "by": "ml4",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Three moments of one record, each over its own characters, folded away under the question which version this is about. Opened on an answered question in Arabic: the characters break inside the piece and run from left to right."
     }
   },
   "phonepart:Exchange": {
@@ -708,6 +733,11 @@
     "seen": {
       "by": "ml4",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Amber over the band, sky under it, hatched until the day each is needed, coral once it is late: whose turn it is shows without a word. Seen on the engagement, on the portal and on an engagement where one request is late."
     }
   },
   "phonepart:FindList": {
@@ -735,6 +765,11 @@
     "seen": {
       "by": "ml4",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The closing of November, with its company, is one line with an arrow between the reason and the answer; seen on lime on the request for the signed stock count, in both languages."
     }
   },
   "phonepart:GivenLead": {
@@ -858,6 +893,11 @@
     "seen": {
       "by": "ml4",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The address breaks at its own strokes and stays whole at one and a half times the text; the day it works until stands under the black piece in the ink of a note."
     }
   },
   "phonepart:LogByDay": {
@@ -972,6 +1012,22 @@
       "words": "The answer in its hue: teal when it settles, amber when something must be answered first, lime when whoever asked still has to close it. The foot says who and when."
     }
   },
+  "phonepart:StatusWord": {
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "One word with its own sign, coral for non-compliant and amber for at risk, between whom a duty is owed to and its day. Seen on a recall with three duties by an invented answer, in both languages."
+    },
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The state of a duty is one word with its own sign, alone under the duty and beside its day, in place of a filled plate among the facts. Its hue comes from one table for the whole centre, and a usual state is a quiet word without a hue"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:SupplyWay": {
     "rethought": {
       "by": "ml4",
@@ -1079,6 +1135,11 @@
     "seen": {
       "by": "ml4",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The link lies on black with Copy on lime. Pressing Close without copying does not close it: the sheet says in amber that it cannot be shown again, and the word turns into Close without it. Pressed at 390 and seen at 360 with large letters, with an invented link."
     }
   },
   "phonesheet:PortalPartScreen._press": {
@@ -1131,7 +1192,12 @@
       "by": "ml4",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Write a note and Add a document are lime under the thumb where nothing else is asked; on the requests, where the lime belongs to the answer that came, the same bar is black. Three lists seen as the adviser."
+    }
   },
   "phonetabs:PortalReportsScreen.build": {
     "rethought": {
@@ -1145,7 +1211,12 @@
       "by": "ml4",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The bar says Reports alone, and the pill on the black piece changes from the dates to the registers with the count and the beads under it. Both seen on the world that gives the adviser four reports."
+    }
   },
   "phonetabs:PortalScreen.ListenableBuilder": {
     "rethought": {

@@ -23,7 +23,11 @@ import { useI18n } from '../../../i18n/index.js';
 import { useRivalForms } from '../../../composables/useRivalForms.js';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 
-const props = defineProps({ rival: { type: Object, required: true } });
+const props = defineProps({
+    rival: { type: Object, required: true },
+    /** Their kind, their countries and their address, where the head of the page has no room for them. */
+    who: { type: String, default: null },
+});
 const emit = defineEmits(['changed']);
 const { t, locale } = useI18n();
 const auth = useAuthStore();
@@ -89,7 +93,7 @@ const sayTerms = () => dialog.ask(() => {
 </script>
 
 <template>
-  <Gripping form="step" :rows="[232, 190]">
+  <Gripping form="step" :rows="[170, 190]">
     <template #lead="{ grips }"><ClosenessTile :rival="rival" :grips="grips" /></template>
     <template #beside="{ grips }">
       <NeedsYou v-if="news.data.value" :title="word('lately')" :items="lately" :nothing="t('strategy.rivals.changes.none')" :grips="grips" :more="{ label: t('strategy.rivals.directory.allChanges'), to: `/strategy/competitors/${rival.id}?tab=changes` }">
@@ -101,7 +105,7 @@ const sayTerms = () => dialog.ask(() => {
   </Gripping>
 
   <div class="pair">
-    <CenterRegion :title="word('who')">
+    <CenterRegion :title="word('who')" :subtitle="who">
       <template v-if="mayJudge" #actions>
         <UiButton size="sm" @click="sayKind">{{ word('changeKind') }}</UiButton>
         <UiButton size="sm" @click="sayTerms">{{ word('changeTerms') }}</UiButton>

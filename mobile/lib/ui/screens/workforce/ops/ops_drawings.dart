@@ -519,6 +519,9 @@ class DueWay extends StatelessWidget {
 
   static const double _gap = 3;
 
+  /// The least between two days written beside each other.
+  static const double _apart = Space.two;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -546,6 +549,26 @@ class DueWay extends StatelessWidget {
         final each = _each.firstWhere((n) => top / n <= 10, orElse: () => _each.last);
         final wide = ((room.maxWidth - (columns - 1) * _gap) / columns).clamp(4.0, 13.0);
         final where = columns == 1 ? 0.0 : before / (columns - 1);
+        final (from, to) = (dayOf(context, first), dayOf(context, last));
+        final now = strings('legal.when.today');
+        final (hasFirst, hasLast) = (where > 0.3, where < 0.7 && last != today);
+        double wideOf(String words) {
+          final written = TextPainter(
+            text: TextSpan(text: words, style: small),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout();
+          final width = written.width;
+          written.dispose();
+
+          return width;
+        }
+
+        double stand(String words) => (room.maxWidth - wideOf(words)) * where;
+        final marked = Align(
+          alignment: Alignment(where * 2 - 1, -1),
+          child: Text(now, style: small?.copyWith(color: context.shades.text)),
+        );
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -587,29 +610,35 @@ class DueWay extends StatelessWidget {
                   ),
               ],
             ),
-            Stack(
-              children: [
-                // Holds the height of a line, however large the letters are.
-                Text(' ', style: small),
-                if (where > 0.3)
-                  Align(
-                    alignment: Alignment.topLeft,
-                    child: Text(dayOf(context, first), style: small),
-                  ),
-                Align(
-                  alignment: Alignment(where * 2 - 1, -1),
-                  child: Text(
-                    strings('legal.when.today'),
-                    style: small?.copyWith(color: context.shades.text),
-                  ),
-                ),
-                if (where < 0.7 && last != today)
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: Text(dayOf(context, last), style: small),
-                  ),
-              ],
-            ),
+            // The two ends stand beside today where all of them have room, and under it with large letters.
+            if (stand(now) - _apart >= (hasFirst ? wideOf(from) : 0) &&
+                stand(now) + wideOf(now) + _apart <= room.maxWidth - (hasLast ? wideOf(to) : 0))
+              Stack(
+                children: [
+                  if (hasFirst)
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Text(from, style: small),
+                    ),
+                  marked,
+                  if (hasLast)
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: Text(to, style: small),
+                    ),
+                ],
+              )
+            else ...[
+              marked,
+              Row(
+                textDirection: TextDirection.ltr,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  if (first != today) Text(from, style: small) else const SizedBox.shrink(),
+                  if (last != today) Text(to, style: small),
+                ],
+              ),
+            ],
             if (each > 1) Text(opsPhone(strings, 'disc', {'n': '$each'}), style: small),
           ],
         );
