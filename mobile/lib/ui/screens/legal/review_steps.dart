@@ -108,7 +108,7 @@ class _Step extends StatelessWidget {
     final mark = isDone || said == null
         ? null
         : NewsMark(said, news: newsOfSignal(reviewStepSignal(state['code'])));
-    final number = _Number(at);
+    final number = StepNumber(at);
 
     // One that was withheld or never reached has its name, its state and why, and nothing to open.
     final isWithheld = step['withheld'] == true;
@@ -191,22 +191,6 @@ class _Step extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Where a step stands in the review.
-class _Number extends StatelessWidget {
-  const _Number(this.at);
-
-  final int at;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: Space.five,
-    child: Text(
-      formatsOf(context).count(at),
-      style: FigureSize.head.style(context).copyWith(color: context.shades.text3),
-    ),
-  );
 }
 
 /// A sentence for one thing a step found, which leads to the record it is about: a full bead where it is open, a ring where

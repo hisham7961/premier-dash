@@ -10,6 +10,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
+import 'act_sheet.dart' show formatsOf;
 
 /// Its conclusion and why; that it is under way; or how it ended without one, and why.
 ({String word, String? why}) standingOf(Strings strings, Json review) {
@@ -128,6 +129,22 @@ class FoundBead extends StatelessWidget {
               width: 2,
             )
           : bead(context, context.hues.coral.hue),
+    ),
+  );
+}
+
+/// Which step it is, before its name, in a review by the executives and in a run of the officer.
+class StepNumber extends StatelessWidget {
+  const StepNumber(this.at, {super.key});
+
+  final int at;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: Space.five,
+    child: Text(
+      formatsOf(context).count(at),
+      style: FigureSize.head.style(context).copyWith(color: context.shades.text3),
     ),
   );
 }

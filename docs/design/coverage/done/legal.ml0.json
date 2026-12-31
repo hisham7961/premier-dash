@@ -216,6 +216,25 @@
       "on": "2026-12-31"
     }
   },
+  "phone:OfficerRunScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What did this run of the officer leave behind for me, and what could it not do?",
+      "leads": "How it ended in large words on black, over its nine steps drawn as a course: a bead for each thing a step left, a ring under the line for each it could not do",
+      "why": "Seven facts stood between the ending and what was left undone, and every step was written out with up to 200 records. Now the steps are one drawing the finger reads, what could not be done grips into it on amber, the steps are numbered rows as in the drawing that open on their records, records of one name are one line with their count, and the facts are at the foot; on a tablet the steps stand beside."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RunCourse": {
+        "words": "Its steps from left to right, sky for what was made, teal for what moved on, amber rings for what was left undone; a press or a drag reads one step beneath",
+        "looked": "ml0 pressed the eighth step in Arabic on the dark phone, and the test presses the last of four"
+      }
+    }
+  },
   "phone:OutsideScreen": {
     "rethought": {
       "by": "ml0",
@@ -380,6 +399,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:FootNote": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "What a record of the officer or a review rests on is one small sentence at the foot, under everything it holds true for, and no longer a box before the first answer."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:LeadPress": {
     "rethought": {
       "by": "ml0",
@@ -429,6 +459,17 @@
       "by": "ml0",
       "on": "2026-12-31",
       "why": "A mark and a word under the name of the need, where a framed chip stood at the end of its line and pressed the name into two"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:StepNumber": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The number of a step stood in words before its name in the review of the executives; the run of the officer counts the same way now, so one large quiet figure serves both and ties a row to its place in the drawing."
     },
     "seen": {
       "by": "ml0",
