@@ -14,4 +14,8 @@
 
 **Wants words.** At 390 the first figure of `brands`, `channels`, `reputation`, `rivalsChanges`, `rivalsCompare`, `rivals` and `rival` stands under 45 % of the window, because a drawing or a name leads: their lines have no `exceptions` for `old clothes` yet.
 
-**Left.** `LEFT.md`, "The strategy": the lime of `channels`, `coverage` and `decisions` keeps empty ground; the reasons of `entry`, `expansion`, `incident`, `portfolioCapital`, `opportunity`, `paper`, `site`, `analysis` and of the pages of `ds1`; boxes in a box in `know/ConflictPairs`; the row of the filter on `expansion` at 390.
+**Third hand (31 December).** Reasons: the one that matched every request of `ds1` is gone, 35 narrow ones stand in its place, 9 in `ds0`, 20 in `ds2`; `still.mjs strategy '^strategy\.'` names one page (`portfolioCapital`). The words of 53036851966 were read. `opportunity`: with no sign and no sum named, why it could be ours (`ChanceWhy`) and the sides nobody judged stand under the next step, so that the lime is as high as its words. `analyses`: the pair is 288 high and no longer 428. `officer`: the work of a day in up to three columns. `guard`: the remedies as high as their count. `ConflictPairs`: a thread for each side, whole where it is confirmed, dashed where it waits, and no box. Corners of the strategy are tokens.
+
+**A class on `RowList` does nothing**: the part has several roots, so a scoped rule of its parent does not reach it; `WorkLines` puts a box round it.
+
+**Left.** See `LEFT.md`, "The strategy". Not come to: the failing, coming and first-day states of `incident`, `guard`, `guardian`, `site`; the window of a point of an `analysis`; the critical day of `briefing`; `onboarding` closed, offline and old; the dialog of `exclusions`.

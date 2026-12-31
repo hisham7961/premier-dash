@@ -52,7 +52,7 @@ const drawn = computed(() => {
 .fits .is-no { background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 5px); }
 .fits a:hover { transform: scale(1.18); }
 .fits__axis { display: flex; align-items: start; direction: ltr; margin: 0; }
-.fits__axis i { flex: 1 1 0; block-size: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--ring-rest), var(--rest-lit)); }
+.fits__axis i { flex: 1 1 0; block-size: 8px; border-radius: var(--corner-pill); background: linear-gradient(90deg, var(--ring-rest), var(--rest-lit)); }
 .fits__unknown { inline-size: 74px; flex: none; font-size: var(--type-0); color: var(--text-3); }
 .fits__ends { direction: ltr; display: flex; justify-content: space-between; margin: var(--space-1) 0 0; font-size: var(--type-1); color: var(--text-2); }
 .fits figcaption { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-block-start: var(--space-3); font-size: var(--type-1); color: var(--text-2); }

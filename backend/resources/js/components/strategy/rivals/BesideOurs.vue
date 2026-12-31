@@ -47,7 +47,7 @@ const drawn = computed(() => props.groups.map((group) => ({ ...group, rows: grou
 
 <style scoped>
 .beside { position: relative; display: grid; gap: var(--space-3); padding-block-end: var(--space-2); }
-.beside::before { content: ''; position: absolute; z-index: 1; inset-block: 26px 0; inset-inline-start: calc(var(--zero) - 4px); inline-size: 8px; border-radius: 4px; background: var(--text); }
+.beside::before { content: ''; position: absolute; z-index: 1; inset-block: 26px 0; inset-inline-start: calc(var(--zero) - 4px); inline-size: 8px; border-radius: var(--corner-pill); background: var(--text); }
 .beside__ends { position: relative; block-size: 24px; margin: 0; font-size: var(--type-1); color: var(--text-3); }
 .beside__ends > * { position: absolute; display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
 .beside__ends > span:first-child { inset-inline-start: 0; }
@@ -62,7 +62,7 @@ const drawn = computed(() => props.groups.map((group) => ({ ...group, rows: grou
 .beside ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .beside li { position: relative; block-size: 32px; }
 .beside li > * { position: absolute; }
-.beside__reach { inset-block: 4px; border-radius: 12px; }
+.beside__reach { inset-block: 4px; border-radius: var(--corner-small); }
 .is-below .beside__reach { inset-inline-end: calc(100% - var(--zero) + 8px); background: linear-gradient(var(--coral-lit), var(--coral-deep)); }
 .is-above .beside__reach { inset-inline-start: calc(var(--zero) + 8px); background: linear-gradient(var(--teal-lit), var(--teal-deep)); }
 .is-same .beside__reach { inset-inline-start: calc(var(--zero) + 8px); inline-size: 24px !important; background: var(--rest-lit); }

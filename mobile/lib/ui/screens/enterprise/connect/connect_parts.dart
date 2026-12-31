@@ -17,6 +17,7 @@ import '../../strategy/parts/asked_acts.dart';
 import '../hub/hub_parts.dart' show codeOf, told;
 
 export '../hub/hub_parts.dart' show codeOf, told;
+export 'what_it_asks.dart';
 
 String centerSay(Strings strings, String key, [Map<String, Object?>? args]) =>
     strings('enterprise.center.$key', args);
@@ -24,6 +25,10 @@ String centerSay(Strings strings, String key, [Map<String, Object?>? args]) =>
 /// The name of a provider, a kind of data, a right: `name` and `name_ar`.
 String namedOf(Strings strings, Object? one) =>
     inLanguage(strings, mapOf(one)['name'], mapOf(one)['name_ar']) ?? '';
+
+/// An account that is on its way: described, and not yet switched on.
+bool isBegun(Json account) =>
+    const {'draft', 'validated', 'authorised', 'tested'}.contains(account['state']);
 
 /// `<key>` and `<key>_ar` of one record.
 String? wordOf(Strings strings, Object? one, String key) =>
@@ -229,42 +234,6 @@ PageAct sureAct(
   send: (_) => send(),
   done: done,
 );
-
-/// What a provider asks before it can be read, in its own words: where the right is given, which boxes are ticked,
-/// and which never.
-class WhatItAsks extends StatelessWidget {
-  const WhatItAsks(this.connector, {super.key, this.withNeeds = false});
-
-  final Json connector;
-  final bool withNeeds;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    String t(String key) => centerSay(strings, 'provider.$key');
-    final connect = mapOf(connector['connect']);
-    final reads = listOf(connect['reads']);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (wordOf(strings, connect, 'how') case final how?) FactRow(t('how'), value: how),
-        if (reads.isNotEmpty)
-          FactRow(t('tick'), child: Text(isolated(reads.join(', ')), textAlign: TextAlign.end)),
-        FactRow(t('never'), value: wordOf(strings, connect, 'wide') ?? t('neverAll')),
-        if (withNeeds)
-          FactRow(
-            t('needs'),
-            value: formats.list([
-              for (final one in [...rowsOf(connect['settings']), ...rowsOf(connect['secrets'])])
-                namedOf(strings, one),
-            ]),
-          ),
-      ],
-    );
-  }
-}
 
 /// The days between the first and the last that were read, with those that are missing left open in it.
 class DaysLine extends StatelessWidget {

@@ -36,11 +36,11 @@ const drawn = computed(() => props.scales.map((one) => {
 .scales li { display: grid; gap: var(--space-2); }
 .scales p { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--type-2); line-height: var(--leading-head); }
 .scales b { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.scales__room { position: relative; display: block; block-size: 18px; border-radius: 9px; background: color-mix(in srgb, currentColor 14%, transparent); }
-.scales i { position: absolute; inset-block: 0; inset-inline-start: 0; min-inline-size: 6px; border-radius: 9px; background: currentColor; }
+.scales__room { position: relative; display: block; block-size: 18px; border-radius: var(--corner-pill); background: color-mix(in srgb, currentColor 14%, transparent); }
+.scales i { position: absolute; inset-block: 0; inset-inline-start: 0; min-inline-size: 6px; border-radius: var(--corner-pill); background: currentColor; }
 .scales .is-due { background: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 6px); opacity: .55; }
 .scales .is-over i:not(.is-due) { background: var(--coral-hue); }
-.scales em { position: absolute; inset-block: -4px; inline-size: 4px; margin-inline-start: -4px; border-radius: 2px; background: currentColor; }
+.scales em { position: absolute; inset-block: -4px; inline-size: 4px; margin-inline-start: -4px; border-radius: var(--corner-pill); background: currentColor; }
 .scales small { font-size: var(--type-1); line-height: var(--leading-head); opacity: .85; }
 .scales.is-slim { gap: var(--space-3); }
 .scales.is-slim li { grid-template-columns: minmax(max-content, 1fr) minmax(0, auto); align-items: baseline; gap: var(--space-1) var(--space-3); }
