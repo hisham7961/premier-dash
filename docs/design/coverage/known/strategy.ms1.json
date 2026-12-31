@@ -495,7 +495,7 @@
     },
     {
       "page": "^strategy/group/CompareScreen$",
-      "what": "^\\d+\\.\\d+ AED \"وكان\"$",
+      "what": "^\\d+(\\.\\d+)? AED \"وكان\"$",
       "after": "^آخر (ثلاثة أشهر كاملة|شهر كامل)",
       "why": "The company that is pressed is read under the vessels, and the walk does not press the second one again after it chose other days. Pressed by hand after the last three months, Cedarline Trading says of its profit, its revenue, its cash and what it is owed and owes what each was before, in its own currency."
     },
@@ -530,6 +530,94 @@
       "what": "^\"أبرز ما يميزك رُوجع بعد التنفيذ تيرازيل كير يعرض الآن Tirazel Bright Serum 30 ml\\. اختاره O|^\"راقب عن قرب اختير شركة مرسونة .*\" is \"شركة مرسونة|^2027-01-20 \"يُراجع في\" stands under another name: \"مراجعته في\"$|^2026-12-04 \"اختاره Owner في\" stands under another name",
       "after": "^ردودنا",
       "why": "The answer that is to be looked at next leads Our answers: its day largest, then what was chosen, for which change, why, and who chose it on which day. The others are rows of their name, state, change and last day, and a press opens the answer, where who chose it, when and why stand on its course of days."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(قُرئ ولا جديد|الصفحة لم تعد موجودة|تعذرت القراءة)\"( is \\*-\\d\\d-\\d\\d now)?$|^the link to /AssetScreen was called ",
+      "why": "The day a page was read and what came of it close its row as before, for all six of the invented company; the two that could not be read and the one that is gone lead the page as well, with the same day, so the first link to a page is now one of those."
+    },
+    {
+      "page": "^BrandScreen$",
+      "what": "^POST /strategy/companies/\\d+/brands/decisions\\?companies\\[\\]=\\d+ sends \\{\"because\":\"[^\"]*\",\"ids\":\\[\\d+\\],\"what\":\"archive\"\\} and sent ",
+      "why": "Archiving sends the brand whose page is open and the reason that was written, to the same address; the walk opened the page of another brand."
+    },
+    {
+      "page": "^strategy/know/BrandsScreen$",
+      "what": "^POST /strategy/companies/\\d+/offers/decisions\\?companies\\[\\]=\\d+ sends \\{\"ids\":\\[\\d+\\],\"what\":\"(confirm|refuse)\"\\} and sent ",
+      "why": "One offer is answered on its own row and several with the box over the list that ticks all; the walk pressed the row first. Both send the ids that are ticked to the same address."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(آخر نجاح|قُرئ ولم يتغير|جرى البحث)\"$",
+      "why": "When a thing was last seen stands in its row as Seen: with the day and the hour, and what the last try came to beside it; one that was tried later says that try with its own day."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \".* عُثر عليه في\"$",
+      "why": "The finds of one site stand together under its name; the row opens on each of them with its kind, its answer and the day it was found on, and leads to its page. The walk opened one of these rows."
+    },
+    {
+      "page": "^ResearchScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"بحث عن [^\"]*\" stands under another name: \"\"$",
+      "why": "Each search is a row of what it was for with its day beneath, 1 December 2026, and its finds as its figure; Search for is said once over the list."
+    },
+    {
+      "page": "^RivalAnswerScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"مراجعته في\" stands under another name: \"يُراجع في\"$|^\"راقب عن قرب اختير، الخطوة 1 من 3 .*\" is ",
+      "why": "The day an answer is looked at again leads its page under is looked at on; the answer that was chosen, its step and the change it is for stand there too, and the walk held the link to that change against it."
+    },
+    {
+      "page": "^RivalChangesScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(شوهد|شوهد وقبله في)\"( is \\*-\\d\\d-\\d\\d now)?$",
+      "why": "All 25 changes stand in the list with the day each was seen on and the day before it, laid side by side in both releases one by one; the weightiest leads the page as well, so the days are counted in another order."
+    },
+    {
+      "page": "^RivalChangesScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"اختاره Owner في\"$|^20\\d\\d-\\d\\d-\\d\\d \"يُراجع في\" stands under another name: \"مراجعته في\"$",
+      "after": "^ردودنا",
+      "why": "The answer that is to be looked at next leads Our answers: its day largest, then what was chosen, for which change, why, and who chose it on which day. The others are rows of their name, state, change and last day, and a press opens the answer, where who chose it, when and why stand on its course of days."
+    },
+    {
+      "page": "^RivalItemScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"حتى\"$",
+      "after": "^ما يستند إليه",
+      "why": "What a price rests on opens from the link in its own row, as before, with the days it was so from and to; the walk did not press it again."
+    },
+    {
+      "page": "^RivalItemScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d KWD \"بقي عند KWD من إلى\" stands under another name: ",
+      "why": "That the price stayed at 8.400 KWD from 16 October to 14 December stands as the same sentence, at the head of the page."
+    },
+    {
+      "page": "^RivalItemScreen$",
+      "what": "^GET /strategy/companies/\\d+/rivals/\\d+(/items/\\d+)?\\?companies\\[\\]=\\d+$|^GET /strategy/companies/\\d+/rivals/\\d+/evidence\\?companies\\[\\]=\\d+&id=\\d+&of=price, by a press$",
+      "why": "The page asks for the rival and the item at the same addresses for the item it is opened on. Each of the eight prices has its link What it rests on, which asks for that price; the walk of this release did not press one."
+    },
+    {
+      "page": "^RivalScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"حدّده Owner في\" is 20\\d\\d-\\d\\d-\\d\\d now$",
+      "why": "Who said how a rival stands to us, and on which day, stands under Where they stand as before; the walk opened the page of another rival, whose day is another."
+    },
+    {
+      "page": "^RivalsScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"آخر قراءة\" stands under another name: ",
+      "why": "When a rival was last read closes its row as before; the day of the newest change leads the page and is the same one."
+    },
+    {
+      "page": "^strategy/fetch/SourcesScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"((صفحتان|صفحة واحدة|صفحات) آخر قراءة|آخر نجاح|ردّ الموقع بخطأ من جهته)\"",
+      "why": "All twelve sites stand under Sites with how many pages are read of each and the day and the hour of the last reading, the same line as before, held against it one by one. In the release before they were read under the heading of the way over them."
+    },
+    {
+      "page": "^strategy/group/CompareScreen$",
+      "what": "\"كيف كان أداؤها\" is -?\\d+(\\.\\d+)?% now$",
+      "after": "^آخر (ثلاثة أشهر كاملة|شهر كامل)",
+      "why": "The figures of each company for the days that are chosen stand under the vessels for the one that is pressed; the walk chose other days and did not press the companies again, so it held the first percentage of the page against them."
+    },
+    {
+      "page": "^strategy/group/CompareScreen$",
+      "what": "^GET /strategy/group/(performance|regions)\\?companies\\[\\]=\\d+&entities=1,2&from=20\\d\\d-\\d\\d-01&to=20\\d\\d-\\d\\d-\\d\\d, by a press$",
+      "why": "The last whole month and the last three are choices in the sheet of the days, worked out as before; a test chooses one and holds the two days that are asked for."
     }
   ]
 }

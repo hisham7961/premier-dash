@@ -171,6 +171,7 @@ class WatchedRow extends StatelessWidget {
     this.withList = false,
     this.tellsState = true,
     this.tellsTrouble = true,
+    this.tellsLast = false,
   });
 
   final Json item;
@@ -187,9 +188,16 @@ class WatchedRow extends StatelessWidget {
   /// Not where the piece over the list tells it already.
   final bool tellsTrouble;
 
+  /// With what became of the last try, also where all went well: read and unchanged is news of its own.
+  final bool tellsLast;
+
   @override
   Widget build(BuildContext context) {
     final stood = stoodOf(item);
+    final last = mapOf(item['last']);
+    final trouble = words.trouble(item, inRow: true);
+    final isTold = tellsLast && tellsTrouble && codeOf(item['stands']) != 'suggested';
+    final wasSeenThen = last['asked_at'] != null && last['asked_at'] == item['seen_at'];
 
     return EntryRow(
       lead: StoodMark(stood),
@@ -204,10 +212,13 @@ class WatchedRow extends StatelessWidget {
         ]),
         words.line([
           words.seen(item, inRow: true),
+          if (isTold && wasSeenThen) words.said(last['reason']) ?? words.said(last['came_to']),
           if (stood.isLookedAt) words.next(item, inRow: true),
         ]),
-        if (tellsTrouble) ?words.trouble(item, inRow: true),
-        if (stood.isLookedAt && mapOf(item['last'])['asked_at'] == null) words('coverage.notTried'),
+        if (tellsTrouble) ?trouble,
+        if (isTold && !wasSeenThen)
+          if (words.tried(item, inRow: true) case final tried? when tried != trouble) tried,
+        if (stood.isLookedAt && last['asked_at'] == null) words('coverage.notTried'),
       ].where((one) => one.isNotEmpty).join('\n'),
       beneath: switch (days) {
         final days? => SeenLane(

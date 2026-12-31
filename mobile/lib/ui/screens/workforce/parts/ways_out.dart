@@ -41,11 +41,23 @@ class WaysOut extends StatelessWidget {
               final said?,
               final open?,
             ))
-              LinkLine(said, open),
+              LinkLine(
+                said,
+                open,
+                // Where not all that is missing is given there, it says what is.
+                below: onlyTheWay && all.any((other) => other['to'] != one['to'])
+                    ? QuietLine(_isFor(strings, all, one['to']))
+                    : null,
+              ),
         ],
       ],
     );
   }
+
+  static String _isFor(Strings strings, List<Json> all, Object? to) => {
+    for (final one in all)
+      if (one['to'] == to) ?inLanguage(strings, one['text'], one['text_ar']),
+  }.map(isolated).join(strings.isArabic ? '، ' : ', ');
 }
 
 /// Who put the work to rest, when and why, how far that reaches, and where it is lifted. Whoever may not read the

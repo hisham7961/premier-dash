@@ -214,3 +214,24 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - MineScreen: seen as the owner and as `workforce_colleague` (work given to them, with Accept). Nothing else changed.
 - CallMeetingScreen: an hour of today after eleven at night was one that had begun; 23:59 is offered then.
 - QuestionsScreen: a step begins at its first line, also with large letters (`_goTo`). The forms of a paper (with what is needed first missing), a curriculum and a lesson were seen: `/workforce/academy/materials?office=1` `TAP='Add a paper|Go on'`, `/workforce/academy/exercises?office=1` `TAP='جمع منهج'`, `/workforce/lessons/1?office=1` `TAP='Actions|Change|Go on|Go on'`. Not seen in a picture: a refusal of the server and a record changed meanwhile (the tests hold both), and the form of an exercise.
+
+**The small parts, last hours of 31 December** (each looked at in the app; their words in the register are still to be written, `mine.mjs mw0 --words`):
+
+- `WarnLine` has its sign beside the first line of its words (before, only its colour said that it warns). `StateMark` is drawn by `SaidMark`: one way to draw a state.
+- `EventLine`: whoever did several things in one minute is named at the first of them, and the level all of them speak of as well.
+- `RunSteps` (`work/order_parts.dart`): the state and the moment most of the steps share stand once under them (`UsualLine`).
+- `GiveRemark`: the four answers are equally large, a sign over its word, two to a line where a word would break; what they send and ask is as it was.
+- `WorkQuality` takes the checks and the review as `quality/review_parts.dart` draws them now (dots for the checks, how a review was done behind one press); nothing of it is drawn twice here.
+- `HeldLines`: what is drawn begins at one edge in every line. `FacesToChoose` grows with the letters and answers the finger.
+- Looked at and left as they are: StandingLead, WhoseHead, WhoFace, WhoLine, Portraits, DuePick with its calendar, `whoLegend`, LessonFigures, LessonThread, BetterWay, WorkOfSomebody, CostOf, RefLines, DayHead, SkillsField, LevelField, StepFields, the key to the signs in its code (each sign once), BudgetsScreen, `FootButton` on the page of the strategy's office. 
+- `EachMinute` is held by "an open page … is read again each minute, for as long as it is open" in `workforce_ops_test.dart` (tower, day, health).
+- `calls.py wt/before .`: no call to the server is gone.
+- To look: `/workforce/lessons/2?office=1`, `/3`; `/workforce/work/7?office=1` with `DRAG=900`; `/workforce/work?office=1&to=d14` with `TAP='الجميع بالأسماء'` or `TAP='tip:workforce.phone.work.give.otherDay'`; `/workforce/studio/versions/76?office=1&step=skills` and `&step=level`.
+
+**The last five parts, night of 31 December** (each looked at in the app; their words in the register and the reasons are still to be written by whoever closes the piece):
+
+- BehindIt: rows of `FacedRow` (new there: `goesOn`) in a `RowPanel`. Who it is and the office stand at one edge; "AI employee" is said by the head and by the face for whoever hears it, no longer in each row (a reason for the walk: `worksOn`, on the pages of the law, the strategy and the assistant). The same employee by name and title in several offices is one row that leads to each office. Of a list of tasks the title leads, then who has it, with the ways to them, to the work and to its result. `/legal/officer` has it from the server; work and tasks were seen with answers by hand (`SHOT_GIVE=/who-works-on=…,/work-behind=…`, files in `tmp/shots/mw0/`).
+- CameOut: a sentence the server says twice stands once; the first is in full ink. Under one another (`isOfSeveral`, TalkWith) each result says its first sentence and folds the rest behind "Show all", as the web's `brief` does. `/workforce/employees/3?office=1` `TAP='محادثة|wait:2' DRAG=800`. Of a meeting it was not seen with a result: `pd_mw0` has none.
+- WaysOut: where several things are missing and one way does not serve them all, it says under it what it is for (`onlyTheWay`). `/workforce/skills/group_portfolio?office=1`.
+- OpenDepartment: what can be opened stands in sight in the sheet, and is chosen where only one is left; what it does is said beside the button. `/workforce/studio/versions/76?office=1&step=where` `TAP='القسم ليس في القائمة؟|wait:1'`.
+- PressedMark: has the ink of its ground, is heard, and stands still for less movement. "Load more" of CountScreen and of the towers beside each other keeps its button, which turns (`Act(isUnderWay:)`), so nothing moves. PressedMark stands now on AccountRolesScreen alone. None of this was seen in a picture; tests hold the mark, none holds the two buttons.

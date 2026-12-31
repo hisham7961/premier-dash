@@ -6,16 +6,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/enterprise/enterprise_desk.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
-import '../../../widgets/metrics.dart' show Notice;
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/asked_acts.dart';
+import 'connect_parts.dart' show Ways;
+
+/// The one that waits for a yes, those that were decided, or both.
+enum StorageShown { all, waiting, others }
 
 class StorageOfAccount extends StatelessWidget {
   const StorageOfAccount({
@@ -24,7 +25,12 @@ class StorageOfAccount extends StatelessWidget {
     required this.account,
     required this.life,
     this.decided,
+    this.part = StorageShown.all,
+    this.grip,
   });
+
+  final StorageShown part;
+  final Cuts? grip;
 
   final EnterpriseDesk desk;
   final int account;
@@ -32,8 +38,6 @@ class StorageOfAccount extends StatelessWidget {
   /// `GET accounts/{account}/life` of it.
   final Json life;
   final VoidCallback? decided;
-
-  static const _look = {'asked': Signal.warning, 'approved': Signal.positive};
 
   @override
   Widget build(BuildContext context) {
@@ -63,49 +67,69 @@ class StorageOfAccount extends StatelessWidget {
       after: decided,
     );
 
-    return RowsCard(
-      title: t('title'),
-      note: t('says'),
-      head: [
-        if (waiting != null) ...[
-          Notice(
-            tone: PremierColors.of(context).warning,
-            icon: Signs.warning,
-            title: t('waits'),
-            body: t('waitsSays', {'host': isolated('${waiting['host']}')}),
-          ),
-          if (mayDecide)
-            ActBar(
-              first: act(waiting, 'approve', 'approved'),
-              others: [act(waiting, 'refuse', 'refused')],
-            ),
-        ],
-      ],
-      rows: [
-        for (final one in storages)
-          RowTile(
-            title: isolated('${one['host']}'),
-            chips: [
-              StateChip(
-                inLanguage(strings, one['says'], one['says_ar']) ?? '',
-                _look['${one['state']}'] ?? Signal.none,
+    Widget waits(Json one) => Tile(
+      rank: mayDecide ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(t('waits'))),
+            ProseText(t('waitsSays', {'host': isolated('${one['host']}')})),
+            if (mayDecide)
+              ActBar(
+                first: act(one, 'approve', 'approved'),
+                others: [act(one, 'refuse', 'refused')],
               ),
-            ],
-            lines: [
-              if (one['seen_at'] != null)
-                t('met', {'at': isolated(formats.dateTime('${one['seen_at']}'))}),
-              if (one['decided_by'] != null)
-                t('decided', {
-                  'name': isolated('${one['decided_by']}'),
-                  'at': isolated(formats.dateTime('${one['decided_at']}')),
-                }),
-            ],
-            acts: [
-              // The one that waits is decided above, where it is asked for.
-              if (mayDecide && one != waiting)
-                one['state'] == 'approved'
-                    ? act(one, 'takeBack', 'takenBack')
-                    : act(one, 'approve', 'approved'),
+          ],
+        ),
+      ),
+    );
+    // The one that waits and is decided by this reader stands above, where it is asked for.
+    final rest = [
+      for (final one in storages)
+        if (one != waiting || part == StorageShown.all) one,
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (waiting != null && part != StorageShown.others) waits(waiting),
+        if (part != StorageShown.waiting && rest.isNotEmpty)
+          RowPanel(
+            title: t('title'),
+            about: t('says'),
+            children: [
+              for (final one in rest)
+                EntryRow(
+                  name: isolated('${one['host']}'),
+                  state: NewsMark(
+                    inLanguage(strings, one['says'], one['says_ar']) ?? '',
+                    news: switch (one['state']) {
+                      'asked' => News.watch,
+                      'approved' => News.good,
+                      _ => News.calm,
+                    },
+                  ),
+                  about: [
+                    if (one['seen_at'] != null)
+                      t('met', {'at': isolated(formats.dateTime('${one['seen_at']}'))}),
+                    if (one['decided_by'] != null)
+                      t('decided', {
+                        'name': isolated('${one['decided_by']}'),
+                        'at': isolated(formats.dateTime('${one['decided_at']}')),
+                      }),
+                  ].join('\n'),
+                  beneath: mayDecide && one != waiting
+                      ? Ways([
+                          one['state'] == 'approved'
+                              ? act(one, 'takeBack', 'takenBack')
+                              : act(one, 'approve', 'approved'),
+                        ])
+                      : null,
+                ),
             ],
           ),
       ],

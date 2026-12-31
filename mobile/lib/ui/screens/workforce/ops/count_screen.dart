@@ -246,15 +246,14 @@ class _RowsState extends State<_Rows> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (hasMore && _isAsking)
-          const Padding(
-            padding: EdgeInsets.all(Space.three),
-            child: Center(child: PressedMark()),
-          )
-        else if (hasMore)
+        if (hasMore)
           Builder(
-            builder: (within) =>
-                Act(strings('app.more'), isWide: true, onPressed: () => _more(within)),
+            builder: (within) => Act(
+              strings('app.more'),
+              isWide: true,
+              isUnderWay: _isAsking,
+              onPressed: () => _more(within),
+            ),
           ),
         UsualLine(said),
         const SizedBox(height: Space.one),

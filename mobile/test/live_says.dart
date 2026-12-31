@@ -64,6 +64,7 @@ typedef _State = ({
   List<_Place> free,
   bool isShut,
   bool hasSent,
+  bool isOther,
   Set<String> again,
 });
 
@@ -96,8 +97,34 @@ class _Teller {
   final _unfolded = <String>{};
 
   /// Pages that a press led to, and the way there. One that no address opens is told at the end.
-  final _later = <String, ({_Stop stop, List<_Step> steps})>{};
+  final _later = <String, ({_Stop stop, List<_Step> steps, bool isSame})>{};
   final _ways = <Json>[];
+
+  /// What the release before pressed on each page, and what each page asked for when it was opened (`TOUR_WENT`). The same
+  /// is chosen here and the same record opened: of two hundred figures or eight parts of a page a few are gone through.
+  late final _went = switch (_env['TOUR_WENT']) {
+    final file? => jsonDecode(File(file).readAsStringSync()) as Json,
+    _ => const <String, dynamic>{},
+  };
+  var _pressedThen = const <String>{};
+
+  /// What was pressed on the page itself, and what is still to be pressed there as a choice made it.
+  var _triedHere = <String>{};
+  final _due = <_State>[];
+
+  Set<String> _wentTo(String page, String what, [String? address]) => {
+    for (final key in [?address, page.split(' ').last])
+      ...((_went[key] as Json?)?[what] as List? ?? const []).cast<String>(),
+  };
+
+  static final _marks = RegExp('[\u200e\u200f\u2066-\u2069]');
+
+  bool _isWent(_Place place) {
+    final words = place.words.replaceAll(_marks, '').replaceFirst(RegExp(r'…$'), '').trim();
+
+    return words.length > 1 &&
+        _pressedThen.any((one) => one.startsWith(words) || words.startsWith(one));
+  }
 
   /// The first record of each kind, in the order of the addresses. It is gone through whole and the others in part, and
   /// it is the same one in every release, whichever share of the walk comes to it first.
@@ -163,6 +190,7 @@ class _Teller {
           one['page']! as String,
           () => (
             stop: stop,
+            isSame: one['same'] == true,
             steps: [
               for (final step in (one['steps']! as List).cast<Json>())
                 (
@@ -176,7 +204,7 @@ class _Teller {
       }
     }
     while (_later.isNotEmpty) {
-      final MapEntry(key: page, value: (:stop, :steps)) = _later.entries.first;
+      final MapEntry(key: page, value: (:stop, :steps, isSame: _)) = _later.entries.first;
       _later.remove(page);
       if (_done.contains(page) || _isTold(page)) continue;
       if (!(tour._only?.hasMatch(page) ?? true)) continue;
@@ -207,6 +235,7 @@ class _Teller {
     _sights.clear();
     _ways.clear();
     _unfolded.clear();
+    _due.clear();
     _client.forget();
     _presses = _left = 0;
     _clock
@@ -227,10 +256,14 @@ class _Teller {
       'classes': classes,
       'asks': _asks(),
     });
-    if (!_isTold(other) && !_later.containsKey(other)) {
-      _later[other] = (stop: stop, steps: steps);
+    final asked = {for (final one in _asks()) _asksFor(one)};
+    final isSame = _wentTo(other, 'asks').any(asked.contains);
+    if (!_isTold(other) &&
+        (isSame && _later[other]?.isSame != true || !_later.containsKey(other))) {
+      _later[other] = (stop: stop, steps: steps, isSame: isSame);
       _ways.add({
         'page': other,
+        if (isSame) 'same': true,
         'stop': stop.name,
         'steps': [
           for (final (:way, :words, :nth) in steps) {'way': way, 'words': words, 'nth': nth},
@@ -241,14 +274,36 @@ class _Teller {
     return true;
   }
 
+  /// An address that was asked, without for whom, since when, and how many of what comes. `asksFor` in `tour-phone.mjs`
+  /// says the same of what the release before asked.
+  static String _asksFor(Json one) {
+    final [path, ...rest] = '${one['to']}'.split('?');
+    final asked = [
+      for (final each in rest.join('?').split('&'))
+        if (each.isNotEmpty) Uri.decodeQueryComponent(each),
+    ];
+
+    return [
+      path.replaceFirst(RegExp(r'^/api/v\d+'), ''),
+      ...asked.where((each) => !_ofWhom.hasMatch(each)).toList()..sort(),
+    ].join(' ');
+  }
+
+  static final _ofWhom = RegExp(
+    r'^(?:entity|office|companies(?:\[\])?|currency|range|start|end|tax|tax_basis|limit|direction|sort|page|per_page)=',
+  );
+
   Future<void> _tell(_Stop stop, String page) async {
     _page = page;
+    _pressedThen = _wentTo(page, 'words', stop.address);
     // A page that has an address was told under it. A row of the menu says no more than where it leads.
     final isNew = tour._isFirst('page $page');
     if (stop.address == null && !isNew) return _write(stop, page, led: true);
     final isFirst = stop.address == null || _firsts.contains(stop.address);
+    // A further record is gone through in part, and what the release before pressed on this one is within that part.
+    final then = (_went[stop.address] as Json?)?['words'] as List? ?? const [];
     _most = !isFirst
-        ? _mostToldAgain
+        ? _mostToldAgain + 2 * math.min(then.length, 12)
         : _isAfterPages
         ? _mostForPages
         : _mostTold;
@@ -266,8 +321,9 @@ class _Teller {
     }
   }
 
-  /// What takes how long, for whoever asks with `TOUR_TRACE`.
+  /// What takes how long, for whoever asks with `TOUR_TRACE`. Whoever watches over the walk hears that it goes on.
   void _trace(String words) {
+    File('${tour._directory}/alive-${tour._share.first}').writeAsStringSync('$_presses');
     if (_env['TOUR_TRACE'] case final file?) {
       File(file).writeAsStringSync('${_clock.elapsedMilliseconds} $words\n', mode: FileMode.append);
     }
@@ -344,6 +400,7 @@ class _Teller {
   }) async {
     final form = _Form();
     final tried = <String>{};
+    if (path.isEmpty) _triedHere = tried;
     final said = <String>{};
     final states = <_State>[
       (
@@ -353,6 +410,7 @@ class _Teller {
         free: const [],
         isShut: false,
         hasSent: false,
+        isOther: false,
         again: const {},
       ),
       ...folds,
@@ -393,12 +451,13 @@ class _Teller {
         final place = _inTurn(places).where((one) => _isUntried(one, tried)).firstOrNull;
         if (place == null) break;
         final isFold = !_isAfterPages && _shut().any((one) => one.at == place.at);
-        if (_isOver || isMenu && choices >= _choicesTold) {
+        if (_isOver || isMenu && choices >= _choicesTold && !_isWent(place)) {
           if (!isMenu) _left++;
           continue;
         }
         final kind = _bare(place.way);
         if ((chosen[kind] ?? 0) >= _choicesTold &&
+            !_isWent(place) &&
             places.where((one) => _bare(one.way) == kind).length > _fewChoices) {
           continue;
         }
@@ -434,7 +493,7 @@ class _Teller {
           // It closed what it stands on: a choice was made, or a form was left.
           choices++;
           if (_client.wrote.isEmpty) chosen.update(kind, (many) => many + 1, ifAbsent: () => 1);
-          if (!_isElsewhere(stop, way, now, _page) && !_isAfterPages) await _sight(now);
+          if (!_isElsewhere(stop, way, now, _page) && !_isAfterPages) await _chosen(stop, way, now);
           isMoved = true;
         } else {
           await _whole();
@@ -443,6 +502,8 @@ class _Teller {
           } else {
             final words = tour._words();
             isMoved = !setEquals(words, seen);
+            // Where much of what stood here is gone, its parts hold something else under the names they had.
+            final isOther = seen.where((one) => !words.contains(one)).length * 3 > seen.length;
             final free = _free().toList();
             final isNext =
                 !_isAfterPages &&
@@ -451,7 +512,7 @@ class _Teller {
                 gone < _stepsTold &&
                 (depth > 1 || _leadsOn.hasMatch(place.words)) &&
                 !said.containsAll(words) &&
-                seen.where((one) => !words.contains(one)).length * 3 > seen.length;
+                isOther;
             final again = {
               if (isNext)
                 for (final one in free)
@@ -475,7 +536,7 @@ class _Teller {
               final untried = free
                   .where((one) => !_isTried(one, tried) || again.contains(one.way))
                   .toList();
-              final isShut = !_isAfterPages && _hasFolded();
+              final isShut = !_isAfterPages && _stillShut(_unfolded, isChosen: isOther).isNotEmpty;
               if (untried.isNotEmpty && (state.far < deepest || again.isNotEmpty) || isShut) {
                 states.add((
                   steps: way,
@@ -484,6 +545,7 @@ class _Teller {
                   free: untried,
                   isShut: isShut,
                   hasSent: _client.wrote.isNotEmpty,
+                  isOther: isOther,
                   again: again,
                 ));
               }
@@ -493,12 +555,16 @@ class _Teller {
             if (_client.wrote.isEmpty && !_isAfterPages && _isOtherUnder(under)) {
               chosen.update(kind, (many) => many + 1, ifAbsent: () => 1);
               await tour._back(depth - 1);
-              await _sight([...now, 'under it'], asks: const []);
+              await _chosen(stop, way, [...now, 'under it'], asks: const []);
               isMoved = true;
             }
           }
         }
         tour._auth.setApiLocale(tour._language);
+        if (path.isEmpty) {
+          states.addAll(_due);
+          _due.clear();
+        }
         if (isMoved) _trace('back');
         if (isMoved && !await _return(stop, state.steps, depth)) {
           // They are not tried by being counted: whoever pressed [steps] may still come to them.
@@ -516,8 +582,14 @@ class _Teller {
           (form.askers.length > many || fields > own)) {
         form.holders.add(state.steps.last);
       }
-      if (!isLost && !_isAfterPages && _hasFolded()) {
-        final found = await _unfold(stop, state.steps, state.path, state.far);
+      if (!isLost && !_isAfterPages && _stillShut(_unfolded, isChosen: state.isOther).isNotEmpty) {
+        final found = await _unfold(
+          stop,
+          state.steps,
+          state.path,
+          state.far,
+          isChosen: state.isOther,
+        );
         if (found != null) states.addAll(found);
       }
     }
@@ -686,6 +758,37 @@ class _Teller {
   List<_Place> _inTurn(List<_Place> places) =>
       _open.last is PageRoute<dynamic> || _fields().isNotEmpty ? places : _byName(places);
 
+  /// The page as a choice made it, with what is folded there now: what lay in it before the choice was other rows. What
+  /// the release before pressed is pressed there too, where nothing before the choice had that name, and so is a press that
+  /// came with the choice and is no row of a list.
+  Future<void> _chosen(_Stop stop, List<_Step> steps, List<String> path, {List<Json>? asks}) async {
+    await _sight(path, asks: asks);
+    final places = _free().toList();
+    final free = places
+        .where((one) => !_isTried(one, _triedHere))
+        .where(
+          (one) =>
+              _isWent(one) ||
+              places.where((other) => _bare(other.way) == _bare(one.way)).length < 3,
+        )
+        .toList();
+    if (free.isNotEmpty) {
+      _due.add((
+        steps: steps,
+        path: path,
+        far: _deepest,
+        free: free,
+        isShut: false,
+        hasSent: false,
+        isOther: false,
+        again: const {},
+      ));
+    }
+    if (_stillShut(_unfolded, isChosen: true).isNotEmpty) {
+      await _unfold(stop, steps, path, _deepest, isChosen: true);
+    }
+  }
+
   /// What the page under a sheet says. A choice can be made on a sheet that stays open, and shows under it alone.
   Set<String> _saidUnder() => switch (_open) {
     [..., final ModalRoute<dynamic> page, final sheet] when sheet is! PageRoute<dynamic> => {
@@ -706,9 +809,10 @@ class _Teller {
     return under.any((one) => !now.contains(one));
   }
 
-  static List<_Place> _byName(List<_Place> places) {
-    String bare(_Place one) => one.words.replaceAll(RegExp('[\u2066-\u2069\u200e\u200f]'), '');
-    return places.toList()..sort((a, b) => bare(a).compareTo(bare(b)));
+  List<_Place> _byName(List<_Place> places) {
+    String turn(_Place one) => '${_isWent(one) ? 0 : 1} ${one.words.replaceAll(_marks, '')}';
+    final turns = {for (final one in places) one: turn(one)};
+    return places.toList()..sort((a, b) => turns[a]!.compareTo(turns[b]!));
   }
 
   /// What a choice makes of the page under it is that page's own, however often the list it is made on was told: whom it
@@ -717,10 +821,10 @@ class _Teller {
     final (depth, under) = (_open.length, _saidUnder());
     final words = MaterialLocalizations.of(tour._navigator.context);
     final tried = <String>{words.closeButtonLabel, words.cancelButtonLabel};
-    for (var made = 0; made < _choicesTold - 1 && !_isOver;) {
+    for (var made = 0; !_isOver;) {
       final places = _free().where((one) => !tried.contains(one.words)).toList();
       final place = _byName(places).where((one) => _isUntried(one, tried)).firstOrNull;
-      if (place == null) return;
+      if (place == null || made >= _choicesTold - 1 && !_isWent(place)) return;
       final stage = tour._auth.stage;
       final now = [...path, place.words];
       _presses++;
@@ -746,7 +850,7 @@ class _Teller {
       }
       await _whole();
       if (_client.asked.isNotEmpty || !setEquals(tour._words(), seen)) {
-        await _sight(now);
+        await _chosen(stop, [...steps, (way: place.way, words: place.words, nth: -1)], now);
         made++;
       }
       tour._auth.setApiLocale(tour._language);
@@ -791,7 +895,9 @@ class _Teller {
     }
     await _sight(path, form: form, asks: asks, pictures: true);
     final depth = _open.length;
-    final folds = !isMenu && _hasFolded() ? await _unfold(stop, steps, path, far + 1) : null;
+    final folds = !isMenu && _stillShut(_unfolded).isNotEmpty
+        ? await _unfold(stop, steps, path, far + 1)
+        : null;
     if (folds != null && !await _return(stop, steps, depth)) return;
     if (far < _deepest || !isMenu && _fields().isNotEmpty) {
       await _within(stop, steps, path, depth, far + 1, isMenu: isMenu, folds: folds ?? const []);
@@ -840,16 +946,41 @@ class _Teller {
 
   static String _named(_Place place) => '${_bare(place.way)} ${place.words}';
 
-  /// Whether something is folded here that was opened nowhere on this page.
-  bool _hasFolded() => _shut().any((one) => !_unfolded.contains(_named(one)));
+  /// What is folded here and was not opened [before]. After a choice a part of the page holds something else under the
+  /// same name, and is opened again; of many rows alike each is what it was.
+  List<_Place> _stillShut(Set<String> before, {bool isChosen = false}) {
+    final shut = _shut();
+    final alike = <String, int>{};
+    for (final one in shut) {
+      alike.update(_bare(one.way), (many) => many + 1, ifAbsent: () => 1);
+    }
+
+    return [
+      for (final one in shut)
+        if (!before.contains(_named(one)) || isChosen && alike[_bare(one.way)]! <= _fewChoices) one,
+    ];
+  }
 
   /// Opens whatever is folded where it stands, all of it at once, and takes that down: the rows of a list are drawn by
   /// one line of code, and the press of one of them says nothing of what the others hold. [steps] lead to what is open.
   /// Says what each of them brought, for whoever presses it, and null where nothing was folded. What is opened where it
   /// stands leads nowhere, so it is no nearer to what lies too [far].
-  Future<List<_State>?> _unfold(_Stop stop, List<_Step> steps, List<String> path, int far) async {
+  Future<List<_State>?> _unfold(
+    _Stop stop,
+    List<_Step> steps,
+    List<String> path,
+    int far, {
+    bool isChosen = false,
+  }) async {
     final depth = _open.length;
-    final outer = {for (final one in _shut()) _bare(one.way)};
+    // What was opened on this page already says what it said then.
+    final before = path.isEmpty ? const <String>{} : {..._unfolded};
+    final known = <String>{};
+    List<_Place> shut() => [
+      for (final one in _stillShut(before, isChosen: isChosen))
+        if (!known.contains(_named(one))) one,
+    ];
+    final outer = {for (final one in shut()) _bare(one.way)};
     final found = <_State>[];
     var isOpened = false;
     // How many of the outermost were gone through. On a page longer than what is looked at they are opened a few at a
@@ -857,13 +988,16 @@ class _Teller {
     var from = 0;
     while (outer.isNotEmpty && _clock.elapsed < _longestTold) {
       _client.asked.clear();
-      var known = {for (final one in _free()) _named(one)};
+      var seen = {for (final one in _free()) _named(one)};
       var ways = <_Place>[];
       var at = from;
       var opened = 0;
       var isWhole = false;
-      while (true) {
-        final next = _shut().skip(at).firstOrNull;
+      // What opens where it stands leaves the rest where it was. A link that says "Show all" may take a filter away.
+      (double, int) stands() => (tour._height, Object.hashAllUnordered(tour._words()));
+      final stood = {stands()};
+      while (_clock.elapsed < _longestTold) {
+        final next = shut().skip(at).firstOrNull;
         isWhole = next == null && tour._height < _longest;
         if (next == null) break;
         final isOuter = outer.contains(_bare(next.way));
@@ -871,21 +1005,32 @@ class _Teller {
         if (isOuter) from++;
         _unfolded.add(_named(next));
         _trace('unfold ${path.join(' > ')} > ${next.words}');
+        final words = tour._words();
         await tester.tapAt(next.at);
         await tour._settle();
         if (_open.length < depth) return found;
         if (_open.length > depth) await tour._back(depth);
         await tour._stretch();
+        final gone = words.difference(tour._words()).length;
+        final isRound = !stood.add(stands()) && gone > 0;
+        if (isRound || gone * 3 > words.length) {
+          // Where one closes what another opened, each is taken down as it stands open.
+          if (isRound) await _sight([...path, 'folded']);
+          known.add(_named(next));
+          at = from = opened = 0;
+          if (!await _return(stop, steps, depth)) return found;
+          continue;
+        }
         // What opens something of its own over the page stands as it stood, and is told where it is pressed.
-        final still = _shut().skip(at).firstOrNull;
+        final still = shut().skip(at).firstOrNull;
         if (still != null && (still.at - next.at).distance < 1) {
           at++;
         } else {
           opened++;
           ways = isOuter ? [next] : [...ways, next];
           final free = _free().toList();
-          final brought = free.where((one) => !known.contains(_named(one))).toList();
-          known = {for (final one in free) _named(one)};
+          final brought = free.where((one) => !seen.contains(_named(one))).toList();
+          seen = {for (final one in free) _named(one)};
           if (brought.isNotEmpty) {
             found.add((
               steps: [...steps, for (final one in ways) (way: one.way, words: one.words, nth: 0)],
@@ -894,6 +1039,7 @@ class _Teller {
               free: brought,
               isShut: false,
               hasSent: false,
+              isOther: false,
               again: const {},
             ));
           }
@@ -943,12 +1089,14 @@ class _Teller {
   static String _bare(String way) =>
       RegExp(r'^.*[A-Za-z](?:Screen|Sheet|Dialog)(?= |$)').stringMatch(way) ?? way;
 
-  /// One row of many that are drawn by the same line of code stands for all of them.
-  static bool _isUntried(_Place place, Set<String> tried) =>
-      tried.add('${place.line} ${place.words}') && tried.add(place.way);
+  /// One row of many that are drawn by the same line of code stands for all of them, and with it whatever the release
+  /// before pressed here.
+  bool _isUntried(_Place place, Set<String> tried) =>
+      tried.add('${place.line} ${place.words}') && (tried.add(place.way) || _isWent(place));
 
-  static bool _isTried(_Place place, Set<String> tried) =>
-      tried.contains('${place.line} ${place.words}') || tried.contains(place.way);
+  bool _isTried(_Place place, Set<String> tried) =>
+      tried.contains('${place.line} ${place.words}') ||
+      tried.contains(place.way) && !_isWent(place);
 
   /// What can be pressed on the page itself, without the tabs that stand under every page.
   Iterable<_Place> _free() {
