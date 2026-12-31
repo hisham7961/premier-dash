@@ -6,7 +6,6 @@
  *   node tools/screens/proof/parts.mjs 'legal:^legal\.(risk|duty)'       some pages of one, by a pattern of their names
  *   node tools/screens/proof/parts.mjs 'phone/sales phone/legal:^Risk'   the same of the app: its screens
  *   node tools/screens/proof/parts.mjs 'everything phone/everything'
- *   node tools/screens/proof/parts.mjs 'world'                           no page: the invented world itself is handed out, for a machine that has none
  *   node tools/screens/proof/parts.mjs --telephones 'device/android device/ios'   the telephones the app itself is gone through on
  *   node tools/screens/proof/parts.mjs --looks 'look/access look/speed look/films look/guide look/room look/rights'   what else both releases are looked at for
  *
@@ -39,7 +38,7 @@ const LOOKS = {
     'look/rights': ['for each reader who may see a part of it', 4],
 };
 const isOf = (group) => (word) => word === group || word.startsWith(`${group}/`);
-const isNoPage = (word) => word === 'world' || isOf('device')(word) || isOf('look')(word);
+const isNoPage = (word) => isOf('device')(word) || isOf('look')(word);
 /** The words of one group that somebody asked for: all there are, where the group itself is named. */
 const wordsOf = (group, all, asked) => [...new Set(asked.split(/\s+/).filter(isOf(group)).flatMap((word) => (word === group ? Object.keys(all) : [word])))].map((word) => {
     if (!all[word]) throw new Error(`There is no "${word}": ${Object.keys(all).join(', ')}.`);
@@ -59,7 +58,7 @@ export const looks = (asked) => wordsOf('look', LOOKS, asked).flatMap((word) => 
 export function parts(asked, register, together = TOGETHER, minutes = {}, most = ONE_PART) {
     const [pages, screens] = ['page', 'screen'].map((of) => register.filter(({ kind, gone }) => kind === of && !gone));
     const centersOf = (some) => [...new Set(some.map(({ center }) => center))];
-    const [others, some] = [asked.split(/\s+/).filter((word) => isNoPage(word) && [telephones(word), looks(word)]), asked.split(/\s+/).filter((word) => word && !isNoPage(word))];
+    const [others, some] = [[...telephones(asked), ...looks(asked)], asked.split(/\s+/).filter((word) => word && !isNoPage(word))];
     const words = some.flatMap((word) => (word === 'everything' ? centersOf(pages) : word === `${PHONE}everything` ? centersOf(screens).map((one) => PHONE + one) : [word]));
     if (words.length === 0 && others.length > 0) return [];
     if (words.length === 0) throw new Error(`Say what is to be proven: everything, or ${centersOf(pages).join(', ')}.`);

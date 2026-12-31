@@ -46,7 +46,16 @@ export const ENTERPRISE_CENTER = {
 
 export const enterprisePageAt = (path) => pageAt(ENTERPRISE_CENTER, path);
 
-export const enterpriseNavigation = (opens, path) => navigationOf(ENTERPRISE_CENTER, opens, path);
+/** The area a page stands behind, for one whose address does not begin with its area's: `/enterprise/leaks/9` is read in the treasury. */
+function areaOf(path) {
+    const isIn = (address) => path === address || path.startsWith(`${address}/`);
+    let page = EVERY_PAGE.map((one) => ({ one, at: one.to.split('/:')[0] })).filter(({ at }) => at !== ENTERPRISE_HOME && isIn(at)).sort((a, b) => b.at.length - a.at.length)[0]?.one;
+    while (page && page.group === undefined) page = EVERY_PAGE.find(({ id }) => id === page.within);
+
+    return page?.to ?? path;
+}
+
+export const enterpriseNavigation = (opens, path) => navigationOf(ENTERPRISE_CENTER, opens, enterprisePageAt(path) ? path : areaOf(path));
 
 /**
  * The tower where the center is theirs, and the place it is turned on for whoever may, which is there while it is off.

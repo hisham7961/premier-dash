@@ -48,6 +48,10 @@ Every section but the first is one piece of the last round; its designer reads t
 - On a phone what can be done on a page stands at the end of the row of what it is asked for, where that row holds one choice at most and both have room (`composables/useRoomInRow.js`, `#row-acts`): seen on seven pages, and every other page with an act is looked at once at 390.
 - An empty register keeps the act that fills it, and what the page offers besides (`set/empty.mjs` names what is missing). Mended by it: the first experiment, the empty tables to fill in, the first official source, what each category of accounts means.
 - A page that is closed to its reader says the reasons the server lists (`whyClosed` in `lib/refusals.js` and in the app's `ApiException`).
+- A drawing whose marks open by a press is one stop of the tab key, and the arrow keys go from mark to mark, each called by its words: `marks/Arches` and `marks/Reflection` show how (a listbox and its options). At 390 a mark that opens is 24 px at least, or only those with something to open stand there (`ReviewDays`). Every other drawing with marks that open is looked at once.
+- Words that stand back take the third ink and never an opacity (`ReviewList` does): `CallsOfMonth`, `HoursOfDay` fade by opacity, which is right for dots alone.
+- A list at 390 whose drawing waits behind a press leaves its black head half empty: what the drawing answers is said in the head in one line (`/workforce/quality/reviews`). A part that opens `across` leaves the room beside its count free.
+- `/legal/monitoring` (one line for each day of the looks in order) and `/cash-flow` (a period in which a figure is not known keeps its row) were mended with their checks on 31 December and read as text only: somebody looks at both in a browser.
 
 ## Home, finance, trade and settings (`rh0`)
 

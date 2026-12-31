@@ -94,6 +94,7 @@ const end = (one) => dialog.ask({
           <UiButton @click="propose('floor')">{{ word('floor') }}</UiButton>
           <UiButton variant="secondary" @click="propose('differs')">{{ word('differs') }}</UiButton>
         </template>
+        <OpenableLink :to="{ path: '/enterprise/commerce', query: { view: 'commerce.audit', ...entity } }">{{ word('openAudit') }}</OpenableLink>
       </NothingYet>
       <template v-else>
         <Gripping v-if="lanes.length > 0" form="step" :stacked="isBoth" :wide="8" :rows="isBoth ? [170, 110] : [240]">

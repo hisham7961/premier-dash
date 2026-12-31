@@ -1306,23 +1306,6 @@ jobs:
           path: ${{ runner.temp }}/world
           key: ${{ steps.name.outputs.world }}
 
-      # `pages=world` proves nothing: it hands the world out, so that a machine on which the pages are worked at need not make it for half an hour.
-      - name: Take it to hand it out
-        if: contains(inputs.pages, 'world') && steps.made.outputs.cache-hit == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/world
-          key: ${{ steps.name.outputs.world }}
-
-      - name: Hand it out
-        if: contains(inputs.pages, 'world')
-        uses: actions/upload-artifact@v4
-        with:
-          name: world
-          path: ${{ runner.temp }}/world
-          if-no-files-found: error
-          retention-days: 7
-
   proof:
     name: Proof — ${{ matrix.name }}
     needs: proof-world

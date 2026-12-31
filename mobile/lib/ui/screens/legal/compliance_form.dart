@@ -18,6 +18,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart' show calledApart;
 import '../../../theme/app_theme.dart';
 import '../../kit/field.dart' show FindField;
+import '../../kit/fold.dart' show FoldRow;
 import '../../kit/sheet.dart' show pickDay;
 import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
@@ -149,6 +150,20 @@ class _QuestionSheetState extends State<QuestionSheet> with Acts {
   late final Answers _answers = formValues(widget.questions, widget.held);
   late Future<Map<String, List<Option>>> _lists;
 
+  /// What nobody has to say now and nothing was said of yet. Held as the form opened, so that no field moves under the hand.
+  late final Set<String> _mayWait = {
+    for (final one in widget.questions)
+      if (!one.required && !one.completes && !one.isAsked && _isEmpty(_answers[one.key])) one.key,
+  };
+
+  static bool _isEmpty(Object? answer) => switch (answer) {
+    null => true,
+    final String words => words.trim().isEmpty,
+    final Iterable<Object?> many => many.isEmpty,
+    final Map<Object?, Object?> parts => parts.values.every(_isEmpty),
+    _ => false,
+  };
+
   /// Required questions that were open when somebody pressed the button.
   Set<String> _empty = const {};
   bool _asked = false;
@@ -190,8 +205,36 @@ class _QuestionSheetState extends State<QuestionSheet> with Acts {
       final beside = besideQuestions(strings, refused, {for (final one in questions) one.key});
       final completes = [
         for (final one in questions)
-          if (one.completes && !one.required) one.label,
+          if (one.completes && !one.required && _isEmpty(_answers[one.key])) one.label,
       ];
+      // What decides stands in sight. In a longer form the rest is one line that names it, until somebody wants it.
+      // One that asks for nothing narrows what is shown: there every choice stands in sight.
+      final waits = questions.length < 5 || !questions.any((one) => one.required)
+          ? const <Question>[]
+          : [
+              for (final one in questions)
+                if (_mayWait.contains(one.key)) one,
+            ];
+      final isWrong = waits.any((one) => beside[one.key] != null || _empty.contains(one.key));
+      Widget asked(Question question) => _Asked(
+        key: ValueKey(question.key),
+        repository: widget.repository,
+        question: question,
+        answer: _answers[question.key],
+        options: [
+          if (_listOf(question) case final list?)
+            ...lists.data![list]!
+          else
+            for (final one in question.options) ('${one['value']}', said(strings, one)),
+        ],
+        error:
+            beside[question.key] ??
+            (_empty.contains(question.key) ? strings('legal.compliance.form.needed') : null),
+        onChanged: (value) => setState(() {
+          _answers[question.key] = value;
+          _empty = {..._empty}..remove(question.key);
+        }),
+      );
 
       return ActSheet(
         title: widget.title,
@@ -229,26 +272,23 @@ class _QuestionSheetState extends State<QuestionSheet> with Acts {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             for (final question in questions)
-              _Asked(
-                key: ValueKey(question.key),
-                repository: widget.repository,
-                question: question,
-                answer: _answers[question.key],
-                options: [
-                  if (_listOf(question) case final list?)
-                    ...lists.data![list]!
-                  else
-                    for (final one in question.options) ('${one['value']}', said(strings, one)),
-                ],
-                error:
-                    beside[question.key] ??
-                    (_empty.contains(question.key)
-                        ? strings('legal.compliance.form.needed')
-                        : null),
-                onChanged: (value) => setState(() {
-                  _answers[question.key] = value;
-                  _empty = {..._empty}..remove(question.key);
-                }),
+              if (!waits.contains(question)) asked(question),
+            if (waits.length == 1)
+              asked(waits.single)
+            else if (waits.isNotEmpty)
+              FoldRow(
+                // What is wrong in it is seen where it stands.
+                key: ValueKey(isWrong),
+                isOpen: isWrong,
+                name: strings('legal.frame.mayWait'),
+                about: isWrong
+                    ? null
+                    : formatsOf(context).list([for (final one in waits) one.label]),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.three,
+                  children: [for (final one in waits) asked(one)],
+                ),
               ),
           ],
         ],
