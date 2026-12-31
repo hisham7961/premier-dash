@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37496,
-    "web_count": 34241,
+    "count": 37497,
+    "web_count": 34242,
     "handset_count": 23497,
     "keys": [
         "abc.bandCount",
@@ -14082,6 +14082,7 @@
         "legal.entities.group.registered.one",
         "legal.entities.group.registered.other",
         "legal.entities.group.registeredOne",
+        "legal.entities.itsPages",
         "legal.entities.kind.planned",
         "legal.entities.kind.registered",
         "legal.entities.manyConnections",
