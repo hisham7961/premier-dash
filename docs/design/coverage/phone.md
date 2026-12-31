@@ -1008,12 +1008,13 @@ Counts of everything are in `web.md`.
 | ····· | `phoneform:brands_screen` | form | screens/brands_screen.dart, on 3 pages |  |
 | ····· | `phoneform:user_form_screen` | form | screens/user_form_screen.dart, on 2 pages |  |
 
-## Between the centers (5 lines, 0 surfaces within them)
+## Between the centers (6 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `phonesheet:hint.index` | sheet | widgets/metric_hint.dart, on 493 pages |  |
-| rs··· | `phonesheet:ranking.exportAll` | sheet | widgets/ranking.dart, on 3 pages |  |
+| ····· | `phonesheet:ranking.export` | sheet | widgets/ranking.dart, on 3 pages |  |
 | rs··· | `phonesheet:ranking.order` | sheet | widgets/ranking.dart, on 3 pages |  |
 | ····· | `phonetabs:OwnPage.build` | tabs | widgets/own_page.dart, on 22 pages |  |
+| ····· | `phonesheet:ranking.exportAll` | gone | widgets/ranking.dart |  |
 | ····· | `phonesheet:RankingPanel._metricName` | gone | widgets/ranking.dart |  |
