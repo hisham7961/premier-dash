@@ -121,9 +121,15 @@ class _RivalScreenState extends State<RivalScreen> {
     final pairs = pairsOf(rowsOf(mapOf(prices.said?['data'])['rows']));
     // Of whom nothing on offer is known there is nothing to lay beside ours, and no place to keep.
     final waits = (shareOf(rival['items']) ?? 0) > 0 ? prices.place(context, height: 120) : null;
-    Widget lead([Cuts? grip]) => _Head(rival, reader: reader, moved: moved, grip: grip);
+    Widget lead([Cuts? grip]) => _Head(
+      rival,
+      reader: reader,
+      moved: moved,
+      grip: grip,
+      comparesBelow: pairs.isNotEmpty || waits != null,
+    );
     Widget below([Cuts? grip]) =>
-        PricesBesideOurs(pairs, reader: reader, grip: grip, instead: waits);
+        PricesBesideOurs(pairs, of: widget.id, reader: reader, grip: grip, instead: waits);
     if (pairs.isEmpty && waits == null) return lead();
 
     return Gripping.isFor(context)
@@ -305,13 +311,22 @@ class _EnteredOnTheWeb extends StatelessWidget {
 
 /// Whether they are followed, since when it has been said, and what may be decided about them.
 class _Head extends StatelessWidget {
-  const _Head(this.rival, {required this.reader, required this.moved, this.grip});
+  const _Head(
+    this.rival, {
+    required this.reader,
+    required this.moved,
+    required this.comparesBelow,
+    this.grip,
+  });
 
   final Json rival;
   final RivalReader reader;
 
   /// What changed at them last.
   final Beside moved;
+
+  /// Their prices stand under this and lead to the comparison themselves.
+  final bool comparesBelow;
   final Cuts? grip;
 
   @override
@@ -397,8 +412,7 @@ class _Head extends StatelessWidget {
               ],
             ),
             ?PriceMoved.of(context, last),
-            if (effect != null)
-              AtStart(WordLink.on(rivalSays(context, 'changes.effect'), onPressed: effect)),
+            if (effect != null) LinkLine(rivalSays(context, 'changes.effect'), effect),
           ] else if (moved.said != null)
             ProseText(rivalSays(context, 'changes.none'))
           else if (moved.place(context, height: 96) case final waits?)
@@ -416,7 +430,7 @@ class _Head extends StatelessWidget {
           if (twins.isNotEmpty) ProseText(t('twins')),
           for (final twin in twins)
             if (reader.tap(context, '/strategy/competitors/${twin['id']}') case final open?)
-              AtStart(WordLink.on(isolated('${twin['name']}'), onPressed: open))
+              LinkLine(isolated('${twin['name']}'), open)
             else
               ProseText(isolated('${twin['name']}')),
           ActBar(
@@ -452,8 +466,8 @@ class _Head extends StatelessWidget {
               ],
             ],
           ),
-          if (compare != null && pairsOf(rowsOf(rival['beside'])).isEmpty)
-            AtStart(WordLink.on(rivalSays(context, 'one.compare'), onPressed: compare)),
+          if (compare != null && !comparesBelow)
+            LinkLine(rivalSays(context, 'one.compare'), compare),
         ]),
       ),
     );
@@ -1076,7 +1090,7 @@ class RivalItemScreen extends StatelessWidget {
                 child: ProseText(_nameOf(strings, one), style: context.type.titleLarge),
               ),
               if (open != null)
-                AtStart(WordLink.on(_nameOf(strings, whose), onPressed: open))
+                LinkLine(_nameOf(strings, whose), open)
               else
                 ProseText(_nameOf(strings, whose), style: context.type.bodySmall),
             ],
