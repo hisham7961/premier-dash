@@ -4,19 +4,19 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 176 | 938 | 712 |
-| A flow in bands (`flow`) | 57 | 2311 | 1632 |
+| Ruled paper (`paper`) | 176 | 939 | 716 |
+| A flow in bands (`flow`) | 57 | 2316 | 1640 |
 | A heading that states the finding (`finding`) | 87 | 157 | 118 |
-| Any of the three | 320 | 2391 of 3866 | 1666 |
+| Any of the three | 320 | 2396 of 3871 | 1674 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1240 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1240 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1245 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1245 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:167`: a line between one row and the next (373 lines)
+- paper, `kit/rows.dart:167`: a line between one row and the next (374 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -91,8 +91,8 @@ A place in a shared part goes from every surface at once.
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1240 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1240 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1245 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1245 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -1508,7 +1508,7 @@ Built of the new parts, and not finished:
 
 And 38 that wait for their redesign.
 
-## Enterprise center (V7) (190 of 273 lines)
+## Enterprise center (V7) (195 of 278 lines)
 
 Built of the new parts, and not finished:
 
@@ -1601,6 +1601,8 @@ Built of the new parts, and not finished:
 - `phone:TolerancesScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:AccountsScreen`: finding ×1, flow ×2; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phone:ViewPage`: paper ×2, flow ×2; first screens/enterprise/views/sources.dart:160
+- `phone:KeptScenarioScreen`: flow ×2; first kit/draw/drawing.dart:528
+- `phone:QuestionScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phonepart:SourcesFound`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phonepart:SourceEntry`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:Ways`: flow ×2; first kit/draw/drawing.dart:528
@@ -1631,8 +1633,14 @@ Built of the new parts, and not finished:
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:TableRowTile`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:ViewBlockCard`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phonepart:CaseLane`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:CasesLead`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:LinesOfCases`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phonepart:WhatMoves`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phonepart:ToldBlocks`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phonepart:AgainstIt`: flow ×2; first kit/draw/drawing.dart:528
 
-And 71 that wait for their redesign.
+And 68 that wait for their redesign.
 
 ## Settings and administration (42 of 53 lines)
 
