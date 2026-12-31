@@ -102,7 +102,10 @@ class FileAnswer extends StatelessWidget {
               spacing: Space.two,
               children: [
                 Text(said('may'), style: context.type.titleSmall),
-                Text(said('answer.$selling'), style: FigureSize.lead.style(context)),
+                Text(
+                  strings('legal.products.file.answer.$selling'),
+                  style: FigureSize.lead.style(context),
+                ),
                 for (final limit in rowsOf(file['restrictions']))
                   if (limit['in_force'] == true)
                     _Against(
@@ -125,7 +128,7 @@ class FileAnswer extends StatelessWidget {
             SmallWords([
               selling == 'not_yet'
                   ? strings.plural('legal.products.file.selling.not_yet', open)
-                  : said('selling.$selling'),
+                  : strings('legal.products.file.selling.$selling'),
               if (selling == 'yes' || selling == 'no')
                 inLanguage(strings, status['reason'], status['reason_ar']),
             ]),
