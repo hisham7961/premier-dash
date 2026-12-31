@@ -24,7 +24,7 @@ import 'law_pieces.dart' show IfAny;
 import 'legal_links.dart';
 import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart';
-import 'risk_words.dart' show amountIn;
+import 'risk_words.dart';
 import 'tax_pieces.dart' show settled;
 
 /// Every decision on record about the fine of a risk, the one that waits first.
@@ -61,7 +61,7 @@ class RiskFine extends StatelessWidget {
     final standing = mapOrNull(fine['standing']);
     final payments = rowsOf(fine['payments']);
     final onATax = standing?['on_a_tax'] == true;
-    final on = FineActs(context, desk);
+    final on = FineActs(context, desk, about: riskTitle(strings, risk));
     final id = idOf(risk['id']);
     final ledger = onATax
         ? legalLink(
@@ -140,7 +140,6 @@ class CaseFine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final acts = FineActs(context, desk);
     final link = linkerOf(context, desk);
 
     return RowPanel(
@@ -155,7 +154,7 @@ class CaseFine extends StatelessWidget {
             goesOn: risk['to'] != null,
             onTap: risk['to'] == null ? null : link('${risk['to']}'),
             beneath: ActRow([
-              acts.record(
+              FineActs(context, desk, about: riskTitle(strings, risk)).record(
                 idOf(risk['id']),
                 standing: mapOrNull(risk['standing']),
                 inCase: idOf(one['id']),

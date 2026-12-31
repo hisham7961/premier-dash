@@ -113,7 +113,7 @@ const notes = computed(() => [
 </script>
 
 <template>
-  <LegalPage parted :title="title" :record="one ? word(`kind.${one.kind}`) : word('name')" :under="under" entity period>
+  <LegalPage :title="title" :record="one ? word(`kind.${one.kind}`) : word('name')" :under="under" entity period>
     <template v-if="one && mayWrite" #actions>
       <UiButton size="sm" :loading="opening === 'change'" @click="acts.change(one)">{{ word('change') }}</UiButton>
     </template>
