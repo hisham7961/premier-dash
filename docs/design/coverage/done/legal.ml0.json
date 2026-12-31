@@ -172,17 +172,6 @@
       "on": "2026-12-31"
     }
   },
-  "phonepart:SmallWords": {
-    "rethought": {
-      "by": "ml0",
-      "on": "2026-12-31",
-      "why": "What belongs to the thing named above it, in small lines that keep their order, in the quieter ink of whichever ground they stand on"
-    },
-    "seen": {
-      "by": "ml0",
-      "on": "2026-12-31"
-    }
-  },
   "phonepart:UncoveredPlaces": {
     "rethought": {
       "by": "ml0",
@@ -199,17 +188,6 @@
       "by": "ml0",
       "on": "2026-12-31",
       "why": "The country and the activity are one choice beside the pages and one sheet with two fields; a narrowed one stands filled and is taken back where it stands"
-    },
-    "seen": {
-      "by": "ml0",
-      "on": "2026-12-31"
-    }
-  },
-  "phonepart:legal/area_pieces/PartLead": {
-    "rethought": {
-      "by": "ml0",
-      "on": "2026-12-31",
-      "why": "The piece that leads a front room: one thing in large letters, what it is under it, and what presses beside it gripping in"
     },
     "seen": {
       "by": "ml0",

@@ -20,11 +20,12 @@
 - `uncoveredIn(places)`: a place in which every subject has a rule is not named among those without one.
 - In a test a press on something that is now a round button is still `LegalScreen.tap(label)`: it looks for the words of a Tooltip too.
 
-Look at it: `drawn.sh ml0 OUT.jpg '/legal' ar-light-390,en-dark-390 HEIGHT=2400`. Not seen: the first day (`pd_first`), a narrowed country with long words, a company that is only planned with its note over the lead, a tower with nothing confirmed wrong, the folds of the shares and the amounts opened.
+Look at it: `drawn.sh ml0 OUT.jpg '/legal' ar-light-390,en-dark-390 HEIGHT=2400`. Not seen: the first day (`pd_first`), a company that is only planned with its note over the lead, a tower with nothing confirmed wrong, the folds of the shares and the amounts opened.
 
-**Proof 52963962109** (31 December): ControlTowerScreen, and StatusScreen as it was before it was thought anew; not read yet.
-**Proof 52967100323** (31 December): StatusScreen, CalendarScreen as they stand now; not read yet. 52963962109 was still queued.
+**Proof 52963962109** (31 December): fetched. StatusScreen in it is the older one. **ControlTowerScreen has 166 lines without a reason yet.** To look at before a reason is written: “No total” (`legal.tower.notAdded`) is gone from the rows of the amounts; the place of a company with nothing measured (Kuwait, Delaware) is no longer in its row; the ways to a closing period and to a case behind “Show all 12” of audit readiness. The rest looks meant (Approved rules: In force is the usual state; a finding begins with its number; one press for the group and the page).
+**Proof 52967100323** (31 December): StatusScreen, CalendarScreen: read, reasons in `known/legal.ml0.json`. Two lines of CalendarScreen are left open: “رجوع” twice before and once now on the tablet, and a “2” read twice before under Dates. Found by it and mended after it: what a date rests on (our own date, recorded and not checked) was not drawn on the chosen day; an opened month says how far off a day is once at the head of the day.
 Meant, for the reasons: “Checked” beside a date is gone, since it is the usual state; “Any status” stands in the line of the filters once something is narrowed; “Due” before the day of a duty is gone, the end of the row is its day; the counts of nought are gone from the piece that leads.
 Also meant: the company and the period are no longer in a row of their own; the group and the page are named once; the sentence about the books is at the foot; “Kuwait” is gone from the subjects without a rule where each of its subjects has one.
 Kept in `pd_ml0`: two decisions about the tax ledger of company 1 that ml0 made up to see `RegisterAtRest` (the database does not let a decision be deleted); the register itself is on again.
 For whoever has the server: the Arabic for evidence that stands says that it proves the duty was met, also on evidence that shows it was not (duty 12).
+**Proof 52972015023** (31 December): DutyScreen, and StatusScreen and TaxPositionScreen under the changed frame; not read yet.
