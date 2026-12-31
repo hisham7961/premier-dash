@@ -598,20 +598,15 @@
   },
   "web:workforce.people": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "Which of my colleagues is here today, and who carries what?",
-      "leads": "The colleagues as a wall of large faces, each with how they stand today and the work they carry; how they stand together is told beside it.",
-      "why": "Before, a table with seven columns, of which three were empty for most rows. A person is recognised by the face and the name, so the wall is the page, and what had been a heading is a word with the person it holds of."
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Who of us is in this office, what is each one's part, and who works for whom?",
+      "leads": "Their number, and whoever leads the office with a line that comes down on everybody who works for them",
+      "why": "Four equal faces each said the name of the same manager; the line says it now and the name is written only where nobody of the office stands over somebody. In a hand the line runs down beside the team. Whoever has left stands without lines, with the last day."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Four colleagues side by side with letters large, their part and their manager. As none has said how they stand it is one line under them, no second list of the same names. Behind the press: nobody has left yet."
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "web:workforce.performance": {

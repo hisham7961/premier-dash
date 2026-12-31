@@ -21,6 +21,17 @@
       "on": "2026-12-31"
     }
   },
+  "part:workforce/people/ColleagueBranch": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "One person and whoever works for them: the line leaves the larger face at half its height, runs over the team and comes down on each; the manager's name is spoken as the name of the list, so that nobody hears less than is seen."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
   "part:workforce/quality/ResultInWhole": {
     "rethought": {
       "by": "rw0",
