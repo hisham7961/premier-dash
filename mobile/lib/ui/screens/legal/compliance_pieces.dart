@@ -1033,7 +1033,7 @@ class FewRows extends StatelessWidget {
         ],
         // The way to the others stands clear of the last row, and not behind a second line.
         if (more.isNotEmpty)
-          Padding(padding: const EdgeInsets.fromLTRB(10, Space.one, 10, 6), child: more.single),
+          Padding(padding: const EdgeInsets.fromLTRB(18, Space.one, 18, 6), child: more.single),
       ],
     ),
   );
@@ -1091,7 +1091,8 @@ class FootButton extends StatelessWidget {
     };
     final button = TextButton(
       onPressed: onTap,
-      style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
+      // It begins where the text above it begins.
+      style: TextButton.styleFrom(padding: EdgeInsets.zero),
       child: mark == null
           ? Text(words)
           : Row(
