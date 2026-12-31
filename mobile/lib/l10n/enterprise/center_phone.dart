@@ -25,6 +25,8 @@ const Map<String, String> centerPhoneEn = {
   'enterprise.center.phone.forgotten': 'What was found of it was cleared.',
   'enterprise.center.phone.diagnosis': 'A file for support is taken in the browser.',
   'enterprise.center.phone.lastReadings': 'The last readings, the newest at the right',
+  'enterprise.center.phone.everyRight': 'All {n}',
+  'enterprise.center.phone.sensitiveOnes': 'Sensitive {n}',
 };
 
 const Map<String, String> centerPhoneAr = {
@@ -53,4 +55,6 @@ const Map<String, String> centerPhoneAr = {
   'enterprise.center.phone.forgotten': 'مُسح كل ما وُجد منه.',
   'enterprise.center.phone.diagnosis': 'يؤخذ ملف الدعم من المتصفح.',
   'enterprise.center.phone.lastReadings': 'آخر القراءات، وأحدثها إلى اليمين',
+  'enterprise.center.phone.everyRight': 'الكل {n}',
+  'enterprise.center.phone.sensitiveOnes': 'الحساسة {n}',
 };
