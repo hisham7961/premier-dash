@@ -131,6 +131,25 @@
       }
     }
   },
+  "phone:DataRoomsScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which rooms can somebody outside come into today, until when, and what waits to be opened?",
+      "leads": "The days left until the first open room closes, large on black, over its span from the first day to the last",
+      "why": "Four rooms stood as equal rows of five lines and the open one was the third; now the open rooms lead by their days, those that wait for approval grip in, on lime for whoever may agree alone, and the rest are listed without them"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:DataRoomsScreen._make": {
+        "words": "the sheet that makes a room is asked from the button under the thumb and keeps its few questions",
+        "looked": "held by legal_advisers_test, which opens it from the list and sends it"
+      }
+    }
+  },
   "phone:DocumentScreen": {
     "rethought": {
       "by": "ml3",
