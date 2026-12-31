@@ -247,20 +247,26 @@ class RefusalNote extends StatelessWidget {
         );
 }
 
-/// Something that takes longer than a moment, while it does.
+/// Something that takes longer than a moment, while it does: what is being done in words, and under them a bar in the
+/// hue of what runs. How far it is nobody knows, so the bar names no share; where the reader wants less movement the
+/// words stand alone.
 class UnderWay extends StatelessWidget {
   const UnderWay(this.doing, {super.key});
 
   final String doing;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 6,
-    children: [
-      const LinearProgressIndicator(),
-      Text(doing, style: Theme.of(context).textTheme.bodySmall),
-    ],
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Text(doing, style: context.type.labelLarge),
+        if (!MediaQuery.disableAnimationsOf(context))
+          ExcludeSemantics(child: LinearProgressIndicator(color: context.hues.aqua.hue)),
+      ],
+    ),
   );
 }
 
