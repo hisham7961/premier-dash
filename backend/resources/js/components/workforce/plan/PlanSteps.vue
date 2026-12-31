@@ -99,6 +99,6 @@ const usual = computed(() => {
 .is-wide { grid-template-columns: repeat(var(--columns), minmax(0, 5fr)) minmax(0, 4fr); grid-template-rows: auto 1fr 0 auto; gap: var(--space-5) var(--space-6); }
 .is-wide .parts__column { grid-row: 1 / 4; grid-template-rows: subgrid; align-content: stretch; gap: inherit; }
 .is-wide.has-alone { grid-template-rows: auto auto 1fr auto; }
-.is-wide ul { align-content: space-evenly; }
+.is-wide ul { align-content: space-evenly; justify-items: start; }
 .is-wide .joined { grid-row: 2 / -1; align-self: center; grid-template-columns: minmax(0, 1fr); }
 </style>

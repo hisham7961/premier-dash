@@ -1,7 +1,7 @@
 <script setup>
 /*
  * A plan before it begins: who does what and what waits for what, drawn large on the piece that leads; beside it what the page says of it in `says`, and what
- * is missing with whoever could do it; under them what was understood, its limits and what it will not do.
+ * is missing with whoever could do it, or that nothing is, at the foot of the drawing; under them what was understood, its limits and what it will not do.
  */
 import { computed } from 'vue';
 import Gripping from '../../layout/Gripping.vue';
@@ -42,13 +42,13 @@ const isUnderstood = computed(() => Boolean(props.plan.understood.purpose) || pr
     <Gripping v-if="hasSteps" form="step" stacked>
       <template #lead="{ grips }">
         <Tile rank="lead" :title="title ?? word('plan.title')" :grips="grips">
-          <div class="plan__course"><p class="plan__short">{{ isolateFigures(inShort) }}</p><PlanSteps :plan="plan" /></div>
+          <div class="plan__course"><p class="plan__short">{{ isolateFigures(inShort) }}</p><PlanSteps :plan="plan" /><p v-if="!hasGaps" class="plan__whole">{{ word('missing.none') }}</p></div>
         </Tile>
       </template>
       <template #beside="{ grips }">
         <slot name="says" :grips="grips"><Tile hue="graphite" :title="word('terms.cost')" :grips="grips"><p class="plan__cost">{{ isolateFigures(inLocale(plan.cost, 'text', locale)) }}</p></Tile></slot>
       </template>
-      <Tile :title="word('missing.title')"><MissingPart :plan="plan" :may="may" :busy="busy" @settle="$emit('settle', $event)" /></Tile>
+      <Tile v-if="hasGaps" :title="word('missing.title')"><MissingPart :plan="plan" :may="may" :busy="busy" @settle="$emit('settle', $event)" /></Tile>
     </Gripping>
     <div class="plan__under">
       <Tile v-if="isUnderstood" :title="word('understood.title')"><UnderstoodPart :plan="plan" :rest="hasSteps" /><slot name="correct" /></Tile>
@@ -59,8 +59,9 @@ const isUnderstood = computed(() => Boolean(props.plan.understood.purpose) || pr
 
 <style scoped>
 .plan { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-content: start; }
-.plan__course { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); grid-template-rows: auto 1fr; flex: 1 1 auto; }
+.plan__course { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); grid-template-rows: auto 1fr auto; flex: 1 1 auto; }
 .plan__short, .plan__cost { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.plan__whole { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .plan__short { max-inline-size: 24ch; }
 .plan__under { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--space-2); }
 .plan__under > * { grid-column: auto; }

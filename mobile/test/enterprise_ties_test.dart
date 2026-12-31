@@ -349,10 +349,11 @@ void main() {
       );
 
       expect(screen.says('Waits for an answer'), isTrue);
-      expect(screen.says('Actions'), may);
+      // The question stands open with both answers in sight.
+      expect(screen.says('Yes, tie them'), may);
+      expect(screen.says('Take them apart'), may);
 
       if (may) {
-        await screen.tap('Actions');
         await screen.tap('Yes, tie them');
         await screen.enter('Why', 'The amount is that of this order');
         await screen.send('Yes, tie them');
