@@ -77,8 +77,8 @@
       "by": "ms1",
       "on": "2026-12-31",
       "question": "Does this change touch us, and what could we do about it?",
-      "leads": "The change in one sentence with both prices, and how far theirs lies from ours now gripping in",
-      "why": "What could be done stood last, under all assumptions; it follows the two prices directly now, each choice a row that opens for what speaks against it"
+      "leads": "The change in one sentence with both prices, and how far theirs lies from ours now beside it",
+      "why": "What could be done follows the two prices, each choice a row that opens for what speaks against it. The cases of our sales lie on one scale under our own figures, our offer and the distance are not said a second time, and what limits it all is folded"
     },
     "seen": {
       "by": "ms1",
@@ -299,9 +299,9 @@
     "rethought": {
       "by": "ms1",
       "on": "2026-12-31",
-      "question": "What moved at them, when, and which way?",
-      "leads": "The newest price that moved, over a line on which fallen prices hang and risen ones stand",
-      "why": "Two sentences and four filters stood before the first change; a finger on the drawing tells each move, and a row opens for its reasons and what it rests on. That it was observed is said only where it was not"
+      "question": "What moved at them, what may follow, and when do we look at our answer again?",
+      "leads": "In each part its answer: the newest price that moved over all moves, how many are only watched with the first of them to be given to somebody, and the day the nearest answer of ours is looked at",
+      "why": "What may follow stood as five rows that all said to watch, and an answer as five grey lines. A kind and what it means are said once over its rows, the first to watch can be made a task at once, and an answer is a line with its day while the nearest one leads with its steps"
     },
     "seen": {
       "by": "ms1",
@@ -669,6 +669,28 @@
       "words": "The page that is closed to us with the day of the last try and why it failed, Look now and the way to how it is followed. Without the right, or on a list that rests, it is coral and has no act."
     }
   },
+  "phonepart:CarriedLead": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "All we carry is a dot each in the hue of our role in its brand, and a ring where no paper proves that role: how much of it rests on our word alone is seen before the first row"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ChangeList": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "A change is its sentence with the days it was seen on, a point in the hue of its way and a mark only where it weighs a lot; the two prices, the reasons and what it rests on open under it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:ChangesInTime": {
     "rethought": {
       "by": "ms1",
@@ -683,6 +705,17 @@
       "by": "judge-ms1",
       "on": "2026-12-31",
       "words": "Nine moves from November to December: fallen prices hang in coral, risen ones stand in teal, the pressed one is bright and its sentence stands over the drawing."
+    }
+  },
+  "phonepart:CountryMarks": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The countries of a role are marks beside each other in place of a sentence for each, whole where a document proves it and an outline where none does"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
     }
   },
   "phonepart:DaysOver": {
@@ -737,7 +770,7 @@
     "rethought": {
       "by": "ms1",
       "on": "2026-12-31",
-      "why": "The assumptions follow what could be done, and keep a case of one's own beside the usual ones"
+      "why": "The cases were cards to be swiped and could not be held against each other: they are bars on one scale now, what was counted full and what is supposed hatched, and a figure no case has is said once with its reason"
     },
     "seen": {
       "by": "ms1",
@@ -979,6 +1012,17 @@
       "words": "A half ring with us at its foot; the numbers in the balls are the same that stand before the names in the list, and the nearest is the brightest."
     }
   },
+  "phonepart:OutlookList": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Each kind stands under its own word with what it means, said once, and a row says only what is missing for more. On the page of one competitor it has no lead, for that page has its own"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PageCourse": {
     "rethought": {
       "by": "ms1",
@@ -1048,6 +1092,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "New: the exact words on black, one under another, and the beginning on lime gripping into them beside what it may take. Where each word is from was repeated under every search and is said once for all of them"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PriceLead": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "What we ask and what we were paid stand on one piece under two names, and why they stay apart is said at its foot and no longer between two pieces of the page"
     },
     "seen": {
       "by": "ms1",
@@ -1140,6 +1195,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:RoleLead": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "What we are to a brand is the largest word of its page, its name under it and where that holds as marks; what can be done with the brand stands on the same piece"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:RunPiles": {
     "rethought": {
       "by": "ms1",
@@ -1177,6 +1243,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "The parts are lines with their count that open where they stand, the chosen one by itself; those with nothing in them share one line, which stands open where something still has to be written"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SeenLane": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The days since the last visit are a lane that ends today, calm until the next visit was due and amber after it: how late something is was two dates before that somebody had to subtract"
     },
     "seen": {
       "by": "ms1",
@@ -1224,6 +1301,17 @@
       "by": "judge-ms1",
       "on": "2026-12-31",
       "words": "The first closed place with its day and one press to read it again; the two others are rows that lead to their record, all on the one lime of the page."
+    }
+  },
+  "phonepart:StageBar": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The steps of one way as beads of one line, those behind it teal and the one it stands on sky, with the number of the step in words, so that how far something has come is seen before it is read"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
     }
   },
   "phonepart:StandLines": {
@@ -1274,6 +1362,17 @@
       "words": "One small stone for one statement: the hue is whose word it is, the outline that nobody confirmed it, the hatching that it is disputed or not known. The same on the piles, in rows and beside the lead."
     }
   },
+  "phonepart:StoodMark": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "One shape for each way a followed thing can stand, the same in the counts, the rows and the lists, so that late, held back and never seen are told apart without their colour"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:StoodMarks": {
     "rethought": {
       "by": "ms1",
@@ -1288,6 +1387,17 @@
       "by": "judge-ms1",
       "on": "2026-12-31",
       "words": "A cross and two clocks in one line say how three things stand, from the worst on. They wrap where there are many and keep their size at large letters."
+    }
+  },
+  "phonepart:UnprovenRoles": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Brands without a paper for our role stood among all others with a quiet word. They have one amber block beside the lead, by name, and lead to the brand where the paper is missing"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
     }
   },
   "phonepart:VerdictMark": {
@@ -1482,6 +1592,19 @@
       "by": "judge-ms1",
       "on": "2026-12-31",
       "words": "The making of a version asks for one note and says over it that it is kept as it is and that advice is looked at again. Two acts, the making the wide one. Seen dark in English."
+    }
+  },
+  "phonesheet:phone.case": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Two shares are all it asks, sales first and our own price after it, which may stay empty; the press says that the case is worked out, and nothing of it is kept",
+      "question": "What would it come to if our own sales moved by another share than the usual ones?",
+      "leads": "The share our sales move by, alone at the top, with how a fall is written under it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
     }
   }
 }

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/papers.dart' show Json;
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Act, ActKind;
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/product_cases_screen.dart';
@@ -1273,6 +1274,37 @@ void main() {
     // What nobody wrote down is left out and not drawn as an empty line.
     expect(page.lines, isNot(contains('Scope')));
   });
+
+  testWidgets(
+    'a list with nothing in it says what it is for, and its first one is what the page asks for',
+    (tester) async {
+      Act adds(WidgetTester tester) =>
+          tester.widget<Act>(find.widgetWithText(Act, 'Record a party'));
+      final page = await _open(tester, _theMakers, {'/legal/product-parties': _makers(const [])});
+      _inOrder(page, [
+        'Nobody is recorded yet.',
+        'Who makes, imports and represents your products',
+        'Record a party',
+      ]);
+      expect(adds(tester).kind, ActKind.main);
+
+      // Who records nobody is told the same and offered nothing.
+      final reading = await _open(
+        tester,
+        _theMakers,
+        {'/legal/product-parties': _makers(const [])},
+        permissions: const ['legal.view'],
+      );
+      expect(reading.lines, contains(contains('Nobody is recorded yet.')));
+      expect(reading.lines, isNot(contains('Record a party')));
+
+      // With somebody on record it is one act among others.
+      await _open(tester, _theMakers, {
+        '/legal/product-parties': _makers([_maker()]),
+      });
+      expect(adds(tester).kind, ActKind.bone);
+    },
+  );
 
   testWidgets('a site with nothing in force asks for its certificate, of whoever may record one', (
     tester,

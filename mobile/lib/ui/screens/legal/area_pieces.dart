@@ -103,15 +103,7 @@ class LeadsOn extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional.centerStart,
-    child: Transform.translate(
-      offset: Offset(
-        Directionality.of(context) == TextDirection.rtl ? Space.three : -Space.three,
-        0,
-      ),
-      child: _goes
-          ? WordLink.on(words, onPressed: onPressed)
-          : WordLink(words, onPressed: onPressed),
-    ),
+    child: _goes ? WordLink.on(words, onPressed: onPressed) : WordLink(words, onPressed: onPressed),
   );
 }
 

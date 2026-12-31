@@ -34,7 +34,11 @@ class Act extends StatelessWidget {
     this.isUnderWay = false,
     this.isWide = false,
     this.harms = false,
+    this.isAtEdge = false,
   });
+
+  /// Its words begin where the text over it begins, and keep to that edge where they break.
+  final bool isAtEdge;
 
   final String words;
   final VoidCallback? onPressed;
@@ -67,10 +71,10 @@ class Act extends StatelessWidget {
       style: ButtonStyle(
         minimumSize: WidgetStatePropertyAll(Size(isWide ? double.infinity : 44, isWide ? 50 : 44)),
         padding: WidgetStatePropertyAll(
-          EdgeInsets.symmetric(
+          EdgeInsetsDirectional.symmetric(
             horizontal: kind == ActKind.plain ? Space.three : 18,
             vertical: Space.two,
-          ),
+          ).copyWith(start: isAtEdge ? 0 : null),
         ),
         backgroundColor: WidgetStatePropertyAll(off && kind != ActKind.plain ? shades.up : ground),
         foregroundColor: WidgetStatePropertyAll(off ? shades.text3 : ink),
@@ -95,7 +99,7 @@ class Act extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(end: Space.two),
               child: Icon(sign, size: 18),
             ),
-          Flexible(child: Text(words, textAlign: TextAlign.center)),
+          Flexible(child: Text(words, textAlign: isAtEdge ? TextAlign.start : TextAlign.center)),
           if (after != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(start: Space.one),
@@ -240,6 +244,7 @@ class WordLink extends StatelessWidget {
       words,
       onPressed: onPressed,
       kind: ActKind.plain,
+      isAtEdge: true,
       sign: switch (isOpen) {
         true => Signs.up,
         false => Signs.down,

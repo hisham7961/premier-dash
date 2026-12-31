@@ -78,6 +78,29 @@
       "words": "292 unread over seven days of points; mended here: the press stands in the foot of the black piece, unread is a point before the hour and no word on each row, an English line keeps its full stop"
     }
   },
+  "phone:screens/_AskSheet": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What can be asked about what lies on my screen, and what is the answer?",
+      "leads": "The questions this page offers, as rows directly over the box; once one is asked, the figure that answers it",
+      "why": "It stood over most of the page with chips at its head, an empty tray in its middle and the box far below; now it is as high as its questions, so the figure behind stays in sight, and the questions stand under the thumb. An answer is read from its head and no longer from its last source, what else may be asked is one line over the box, and a refusal is said in the sheet, where a word at the foot of the page behind lay under it."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:AskAboutButton.showAskSheet": {
+        "words": "As high as what it holds until something is asked, then four fifths of the window",
+        "looked": "the round sign on the first piece of the home page, drawn by phone.sh with answers by hand"
+      },
+      "phoneform:ask_sheet": {
+        "words": "One box and one lime disc beside it; the disc goes quiet while an answer is on its way",
+        "looked": "the same sheet, with a question asked, refused and held back"
+      }
+    }
+  },
   "phoneform:assistant_screen": {
     "rethought": {
       "by": "mb0",

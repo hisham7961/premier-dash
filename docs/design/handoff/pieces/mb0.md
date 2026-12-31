@@ -27,7 +27,7 @@ On the pages of the way in (`login_screen`, `way_back_screens`) the names of the
 What was seen since (30 December): in an answer of the assistant the blocks that are whole reports come after all others (`assistant_screen.dart`, where the blocks of an answer are laid out, and `ConversationScreen`), as on the web: the sentence that answers is not read under a page of figures.
 
 **Words said before and nowhere now (31 December).** For each: say in what words and where the page tells the same now (look at the page), or it goes back. The piece is not closed before this is done.
-- `suppliers.committedNote`, `ordersCount`, `lifetimeCommitted`, `periodCommitted`, `periodBilled`, `periodPaid`, `openCommitments`, `awaitingReceipt`, `recentBills`: nine of one page, the names of its figures.
-- `purchases.receiptStatus`; `whatIf.changePercent`, `run`, `breakEvenTitle`; `products.trend`; `segments.selectHint`; `explorer.nothingYet`, `nothingYetBody`; `exports.starting`; `auth.lead`.
+- `suppliers.committedNote`, `ordersCount`, `lifetimeCommitted`, `periodCommitted`, `periodBilled`, `periodPaid`, `openCommitments`, `recentBills`: eight of one page, the names of its figures.
+- `purchases.receiptStatus`; `whatIf.changePercent`, `breakEvenTitle`; `products.trend`; `segments.selectHint`; `explorer.nothingYet`, `nothingYetBody`; `exports.starting`; `auth.lead`.
 
 `calls.py` (every call of the server the app could make before) and `unsaid-phone.py /tmp/premier-v4/wt/before .` are run in the tree of the piece before it is closed.

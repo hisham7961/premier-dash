@@ -521,32 +521,6 @@ class LeadWord extends StatelessWidget {
   );
 }
 
-/// What a page is about and whose, over everything else on it.
-class PageHead extends StatelessWidget {
-  const PageHead({super.key, required this.title, this.lines = const []});
-
-  final String title;
-  final List<String?> lines;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 3,
-        children: [
-          Semantics(header: true, child: Text(title, style: theme.textTheme.headlineSmall)),
-          for (final line in lines.nonNulls)
-            if (line.isNotEmpty) ProseText(line, style: theme.textTheme.bodyMedium),
-        ],
-      ),
-    );
-  }
-}
-
 // ─── Rows ───
 
 /// A titled list: what it holds, one act of its own, and its rows under hairlines.
