@@ -5572,8 +5572,6 @@
 {"id":"phonepart:BarList","kind":"drawing","name":"BarList","file":"widgets/metrics.dart","center":"shared","why":"it is on no screen that is known","met":false},
 {"id":"phonepart:ChartReveal","kind":"part","name":"ChartReveal","file":"widgets/motion.dart","center":"shared","on":["enterprise/plan/BudgetScreen","ViewPage","DashboardsScreen","KeptScenarioScreen","QuestionScreen","WhatIfScreen"]},
 {"id":"phonepart:ChartSweep","kind":"part","name":"ChartSweep","file":"widgets/motion.dart","center":"shared","on":["enterprise/plan/BudgetScreen","ViewPage","DashboardsScreen","KeptScenarioScreen","QuestionScreen","WhatIfScreen"]},
-{"id":"phonepart:FigureFade","kind":"part","name":"FigureFade","file":"widgets/motion.dart","center":"shared"},
-{"id":"phonepart:PanelReveal","kind":"part","name":"PanelReveal","file":"widgets/motion.dart","center":"shared"},
 {"id":"phonepart:OldNote","kind":"part","name":"OldNote","file":"widgets/old_note.dart","center":"shared","onPages":8},
 {"id":"phonepart:OwnPage","kind":"part","name":"OwnPage","file":"widgets/own_page.dart","center":"shared","onPages":10},
 {"id":"phonepart:ClosedPage","kind":"part","name":"ClosedPage","file":"widgets/own_page.dart","center":"shared","why":"no press led to it","met":false,"onPages":22},

@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 245 | 129 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1725 | 1290 | 2008 | 5 |
+| Parts | 1725 | 1288 | 2006 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3504 | 2102 | 3815 | 41 |
+| All | 3504 | 2100 | 3813 | 41 |
 
 13 that the release before had and this one has not.
 
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 72 | 111 | 266 | 301 |
 | Enterprise center (V7) (`enterprise`) | 229 | 72 | 192 | 256 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 458 | 4 | 999 | 1463 |
+| Between the centers (`shared`) | 458 | 4 | 997 | 1461 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
