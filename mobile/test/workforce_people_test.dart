@@ -711,6 +711,32 @@ void main() {
     expect(closed.says('Quality to watch'), isFalse);
   });
 
+  testWidgets('the rows after the first page are reached to the last one', (tester) async {
+    final screen = await open(
+      tester,
+      'employees',
+      size: const Size(390, 700),
+      answers: {
+        '$_office/employees': (Asked one) {
+          final page = int.parse(one.query['page'] ?? '1');
+
+          return {
+            'data': [
+              for (var at = page * 10; at < page * 10 + 10; at++)
+                {...employeeRow, 'id': at, 'name': 'Employee $at', 'name_ar': 'موظف $at'},
+            ],
+            'meta': {'current_page': page, 'last_page': 3, 'total': 30, 'per_page': 10},
+          };
+        },
+      },
+    );
+    expect(screen.says('Employee 39'), isFalse);
+    for (var at = 0; at < 6; at++) {
+      await screen.readOn();
+    }
+    expect(screen.says('Employee 39'), isTrue);
+  });
+
   testWidgets('an answer of the office that was left is dropped', (tester) async {
     final late = Completer<Object>();
     final screen = await open(
