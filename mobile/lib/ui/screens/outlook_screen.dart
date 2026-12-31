@@ -269,8 +269,6 @@ class _Body extends StatelessWidget {
           if (one != null && one != grain) onGrain(one);
         },
       ),
-      // Where nothing could be carried forward the way is what may be changed, and no piece below asks for it.
-      if (!forecast.projection.available) _way(context),
     ]);
   }
 
@@ -364,11 +362,15 @@ class _Body extends StatelessWidget {
                     }),
                     style: quiet,
                   ),
-              ] else
+              ] else ...[
                 Text(
                   projection.reasonText(arabic) ?? strings('metric.noData'),
                   style: context.type.titleMedium,
                 ),
+                // Where nothing could be carried forward another way is what may help, and no piece below asks for it.
+                const SizedBox(height: Space.three),
+                Align(alignment: AlignmentDirectional.centerStart, child: _way(context)),
+              ],
               const SizedBox(height: Space.three),
               ForecastChart(forecast: forecast, waitsForFinger: next != null),
               if (grip != null) const SizedBox(height: Space.two),

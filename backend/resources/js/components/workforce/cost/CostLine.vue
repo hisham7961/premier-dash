@@ -1,5 +1,5 @@
 <script setup>
-/* One call that was paid for: for what, by whom and when, and its amount. The rest opens under it, by the last word of its line. What nearly every row repeats is left to the list. */
+/* One call that was paid for: for what, by whom and at what hour, and its amount. The rest opens under it, by the last word of its line. What nearly every row repeats is left to the list. */
 import { computed } from 'vue';
 import MoneyText from '../../MoneyText.vue';
 import OneLine from '../shared/OneLine.vue';
@@ -7,7 +7,7 @@ import OpenableName from '../../OpenableName.vue';
 import UiButton from '../../UiButton.vue';
 import { comma } from '../../../lib/bilingual.js';
 import { calledIn, pageOfEmployee, pageOfOrder, written } from '../../../lib/workforce/cost.js';
-import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatNumber, formatTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -21,6 +21,8 @@ const props = defineProps({
     /** The kind of research nearly all of them share is said under the list. */
     isUsualSource: Boolean,
     mayBill: Boolean,
+    /** The clock of the office: the row says the hour, its day stands over it. */
+    zone: { type: String, required: true },
 });
 const emit = defineEmits(['bill']);
 const { t, tn, locale } = useI18n();
@@ -43,7 +45,7 @@ const facts = computed(() => [
       <OpenableName :to="row.deployment && pageOfEmployee(row.deployment.id)"><bdi>{{ nameOf(row.deployment, 'deployment') ?? t('workforce.cost.none.deployment') }}</bdi></OpenableName>
       <span v-for="line in [nameOf(row.skill, 'skill'), isUsualSource ? null : nameOf(row.source, 'source')].filter(Boolean)" :key="line">{{ line }}</span>
       <span v-if="!isUsual">{{ paid }}</span>
-      <time :datetime="row.at">{{ formatDateTime(row.at, locale) }}</time>
+      <time :datetime="row.at">{{ formatTime(row.at, locale, zone) }}</time>
       <details class="more"><summary>{{ say('details') }}</summary><dl><div v-for="[name, value] in facts" :key="name"><dt>{{ name }}</dt><dd>{{ isolateFigures(value) }}</dd></div></dl></details>
     </template>
     <template #end>

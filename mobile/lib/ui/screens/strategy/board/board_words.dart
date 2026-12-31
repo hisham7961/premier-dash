@@ -141,6 +141,9 @@ class BoardWords {
 
   String? day(Object? at) => at is String ? formats.date(at) : null;
 
+  /// The same in a row of a list, without the year everybody knows.
+  String? dayInRow(Object? at) => at is String ? formats.dayInList(at) : null;
+
   String? moment(Object? at) => at is String ? formats.dateTime(at) : null;
 
   /// From one day to another as a name, for a sentence that brings its own preposition.

@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
+import '../../../../models/papers.dart' show amidLine;
 import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/figure_text.dart' show isolateFiguresInProse;
 import 'who.dart';
@@ -136,7 +137,7 @@ class UsualLine extends StatelessWidget {
     final strings = Strings.of(context);
     final words = [
       for (final one in said.nonNulls)
-        if (one.isNotEmpty) one,
+        if (one.isNotEmpty) amidLine(one),
     ];
     if (words.isEmpty) return const SizedBox.shrink();
 

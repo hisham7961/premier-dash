@@ -1,5 +1,5 @@
-/// Setting a schedule or moving one, a question at a time: what comes again, who does it, what is done each time and
-/// when. Its next times are shown before anything is kept, and what stands here already is said at once.
+/// Setting a schedule or moving one: the sentence it becomes stands over the questions, and its words lead to them. One
+/// question is open at a time, its next times are shown before anything is kept, and what stands here already is said at once.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,17 +10,17 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide Choice, openPage;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/choosing.dart' show pickAsk;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show Choice;
+import '../academy/led_list.dart' show LedPair;
 import '../memory/memory_words.dart' show anywhere;
-import '../parts/asking.dart' show QuietLine;
 import '../parts/foot.dart';
+import '../parts/moments.dart';
 import '../parts/who.dart';
 import '../studio/studio_parts.dart' show StepFields;
 import '../work/work_words.dart' show neededOf, workPhone, workSay;
@@ -28,6 +28,7 @@ import '../workforce_page.dart';
 import 'ops_parts.dart';
 import 'ops_words.dart';
 import 'schedule_acts.dart' show hourAsk;
+import 'sentence_to_set.dart';
 
 /// Opens the questions over [page] and reads that again once they are put away: for a new one, for a [fit] that is
 /// taken over, or for a [schedule] that stands.
@@ -93,6 +94,7 @@ class _SetScheduleScreenState extends State<SetScheduleScreen> {
       },
       auth: widget.auth,
       filters: widget.filters,
+      hasSides: true,
       foot: FootBar(_foot),
       regions: (context, office) {
         final ops = opsOf(office, widget.filters);
@@ -244,7 +246,13 @@ class _QuestionsState extends State<_Questions> {
     setState(() => _at = step);
     await WidgetsBinding.instance.endOfFrame;
     if (_top.currentContext case final top? when top.mounted) {
-      await Scrollable.ensureVisible(top, alignment: 0.1);
+      // The sentence is seen again with each question under it.
+      final page = Scrollable.of(top).position;
+      if (MediaQuery.disableAnimationsOf(top)) {
+        page.jumpTo(page.minScrollExtent);
+      } else if (page.pixels > page.minScrollExtent) {
+        await page.animateTo(page.minScrollExtent, duration: Time.quick, curve: spring);
+      }
     }
   }
 
@@ -291,12 +299,12 @@ class _QuestionsState extends State<_Questions> {
   Object? get _called {
     final name = _words('name');
     if (name != null) return {'en': name, 'ar': name};
-    if (_method case final method? when !_isProject) {
-      return {'en': method['name'], 'ar': method['name_ar']};
-    }
     final known = _now ?? widget.fit;
     final isAsBefore = !_typed.contains('method') && !_typed.contains('question');
     if (known != null && isAsBefore) return known['work'] ?? known['names'];
+    if (_method case final method? when !_isProject) {
+      return {'en': method['name'], 'ar': method['name_ar']};
+    }
     final question = _words('question');
 
     return question == null ? null : {'en': question, 'ar': question};
@@ -310,6 +318,16 @@ class _QuestionsState extends State<_Questions> {
     'who': _who,
     'for': _now?['for'],
     'work': _called,
+  };
+
+  /// The same with a question where a word was not said yet.
+  Json _soFar(Strings strings) => {
+    ..._asked,
+    if (_who == null && _isNew) 'who': {'name': opsPhone(strings, 'ask.blankWho')},
+    if (_called == null)
+      'work': {
+        for (final language in const ['en', 'ar']) language: opsPhone(strings, 'ask.blankWork'),
+      },
   };
 
   /// One of the same that stands here: the same work of the same employee, or a summary.
@@ -388,7 +406,7 @@ class _QuestionsState extends State<_Questions> {
     };
   }
 
-  List<FormAsk> _more(Strings strings) {
+  List<FormAsk> _further(Strings strings) {
     String t(String key) => opsSay(strings, 'form.$key');
 
     return [
@@ -454,20 +472,25 @@ class _QuestionsState extends State<_Questions> {
     };
   }
 
-  Map<String, String> _missing(Strings strings) => {
-    ...neededOf(strings, _asks(strings, _at), _answers),
-    if (_at == 'kind' &&
+  Map<String, String> _missing(Strings strings, String at) => {
+    ...neededOf(strings, _asks(strings, at), _answers),
+    if (at == 'kind' &&
         !_isProject &&
         _chosen('method') == null &&
         _words('question') == null &&
         _now?['skill'] == null)
       'question': opsPhone(strings, 'ask.kindMissing'),
-    if (_at == 'when' && _words('on_month') != null && !_hasTimes)
+    if (at == 'when' && _words('on_month') != null && !_hasTimes)
       'on_month': opsPhone(strings, 'ask.dayMissing'),
   };
 
+  /// A question can be gone to once all before it are answered.
+  bool _isOpen(Strings strings, String step) => _steps
+      .take(_steps.indexOf(step))
+      .every((one) => _missing(strings, one).isEmpty && (one != 'who' || _who != null));
+
   Future<void> _next(Strings strings) async {
-    final errors = _missing(strings);
+    final errors = _missing(strings, _at);
     setState(() => _errors = errors);
     if (errors.isNotEmpty) return;
     if (_at != 'look') return _goTo(_steps[_steps.indexOf(_at) + 1]);
@@ -510,6 +533,12 @@ class _QuestionsState extends State<_Questions> {
     final at = steps.indexOf(_at).clamp(0, steps.length - 1);
     final isLast = _at == 'look';
     final isIdle = isLast && _now != null && _changed().isEmpty;
+    Widget asked(Cuts? grip) => isLast ? _lookedOver(strings, grip) : _question(strings, grip);
+    final after = isLast
+        ? _more(context, strings)
+        : _at == 'when' && _hasTimes
+        ? Tile(block: (hues) => hues.sky, child: _times(strings))
+        : null;
     final mayGoOn = !(isNobody && _at == 'who') && !isIdle;
 
     return AsksBeforeLeaving(
@@ -537,24 +566,20 @@ class _QuestionsState extends State<_Questions> {
               (_) async => _goTo(steps[at - 1]).ignore(),
             ),
         ],
+        says: isLast && _now == null ? opsSay(strings, 'form.addBody') : null,
         child: Column(
           key: _top,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.two,
           children: [
-            QuietLine(workPhone(strings, 'give.step', {'n': at + 1, 'of': steps.length})),
             if (_wasChanged)
               NoteBox(tone: Urgency.warning, lines: [opsPhone(strings, 'ask.changed')]),
-            if (_now?['of_the_terms'] == true)
-              QuietLine(opsSay(strings, 'form.termsBody'))
-            else if (_now != null)
-              QuietLine(opsSay(strings, 'form.changeBody')),
-            _question(context, strings),
-            if (_now != null)
-              SectionCard(
-                title: opsPhone(strings, 'ask.isNow'),
-                child: ProseText(rhythmSaid(strings, _now!)),
-              ),
+            if (MediaQuery.sizeOf(context).width >= Sides.window)
+              Sides([_sentence(strings, null), Aside(asked(null)), ?after])
+            else ...[
+              LedPair(above: (grip) => _sentence(strings, grip), below: asked),
+              ?after,
+            ],
           ],
         ),
       ),
@@ -563,47 +588,235 @@ class _QuestionsState extends State<_Questions> {
 
   bool get isNobody => _isNew && widget.told.staff.isEmpty;
 
-  Widget _question(BuildContext context, Strings strings) {
-    Widget fields(List<FormAsk> asks, String at) => StepFields(
-      key: ValueKey(at),
-      asks: asks,
-      answers: _answers,
-      errors: _errors,
-      onChanged: _say,
+  /// What it becomes, said as it will stand; of one that is changed also as it stands now.
+  Widget _sentence(Strings strings, Cuts? grip) => Tile(
+    rank: Rank.lead,
+    title: opsSay(strings, 'schedule.what'),
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final isNow = _now == null
+            ? null
+            : _changed().isEmpty
+            ? Text(opsPhone(strings, 'ask.nothing'), style: context.type.bodySmall)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(opsPhone(strings, 'ask.isNow'), style: context.type.bodySmall),
+                  ProseText(rhythmSaid(strings, _now!), style: context.type.bodySmall),
+                ],
+              );
+        // Their name is in the sentence.
+        final who = switch (Somebody.from(_who)) {
+          final who? => Row(
+            spacing: Space.two,
+            children: [
+              WhoFace(who, size: 36, isMarked: false),
+              Expanded(child: ProseText(who.title(strings) ?? '', style: context.type.bodySmall)),
+            ],
+          ),
+          null => null,
+        };
+        final foot = isNow ?? who;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            SentenceToSet(
+              _soFar(strings),
+              steps: _steps,
+              at: _at,
+              isOpen: (step) => _isOpen(strings, step),
+              onGo: (step) => _goTo(step).ignore(),
+            ),
+            if (isNow != null) ?who,
+            if (grip case final cut?) AboveGrip(cut, child: foot) else ?foot,
+          ],
+        );
+      },
+    ),
+  );
+
+  Widget _head(BuildContext context, Strings strings, Cuts? grip) {
+    final steps = _steps;
+    final head = Headline(
+      opsPhone(strings, 'ask.$_at'),
+      about: workPhone(strings, 'give.step', {
+        'n': steps.indexOf(_at).clamp(0, steps.length - 1) + 1,
+        'of': steps.length,
+      }),
     );
 
-    return SectionCard(
-      title: opsPhone(strings, 'ask.$_at'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: switch (_at) {
-          'who' => [_people(strings)],
-          'kind' => [
-            if (_who case final who?) WhoLine(who, size: 36),
-            if (!_isProject) _kinds(strings),
-            ..._already(strings),
-            fields(_asks(strings, _at), _at),
-          ],
-          'when' => [fields(_asks(strings, _at), _at), if (_hasTimes) _times(strings)],
-          'look' => [
-            ProseText(rhythmSaid(strings, _asked), style: Theme.of(context).textTheme.titleMedium),
-            if (_now != null && _changed().isEmpty) QuietLine(opsPhone(strings, 'ask.nothing')),
-            ..._already(strings),
-            if (_hasTimes) _times(strings),
-            Folded(
-              title: opsPhone(strings, 'ask.more'),
-              subtitle: QuietLine(opsPhone(strings, 'ask.moreSays')),
-              bare: true,
-              children: [fields(_more(strings), 'more')],
-            ),
-            if (_now == null) QuietLine(opsSay(strings, 'form.addBody')),
-          ],
-          _ => [fields(_asks(strings, _at), _at), if (!_isWork) ..._already(strings)],
-        },
-      ),
-    );
+    return grip == null ? head : BesideGrip(grip, child: head);
   }
+
+  /// The one question that is open.
+  Widget _question(Strings strings, Cuts? grip) => Tile(
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          _head(context, strings, grip),
+          ...switch (_at) {
+            'who' => [_people(context, strings)],
+            'kind' => [
+              for (final ask in _asks(strings, 'kind'))
+                if (ask.name == 'comes_to') _field(strings, ask),
+              if (!_isProject) _kinds(strings),
+              ..._already(strings),
+              for (final ask in _asks(strings, 'kind'))
+                if (ask.name != 'comes_to') _field(strings, ask),
+            ],
+            _ => [
+              for (final ask in _asks(strings, _at)) _field(strings, ask),
+              if (_at == 'what' && !_isWork) ..._already(strings),
+            ],
+          },
+          if (_now?['of_the_terms'] == true)
+            Text(opsSay(strings, 'form.termsBody'), style: context.type.bodySmall)
+          else if (_now != null)
+            Text(opsSay(strings, 'form.changeBody'), style: context.type.bodySmall),
+        ],
+      ),
+    ),
+  );
+
+  /// It is looked over by the days it would come.
+  Widget _lookedOver(Strings strings, Cuts? grip) => Tile(
+    block: (hues) => hues.sky,
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [_head(context, strings, grip), if (_hasTimes) _times(strings)],
+      ),
+    ),
+  );
+
+  /// What stands here already, and what may be left as it is, with what it is set to.
+  Widget _more(BuildContext context, Strings strings) => RowPanel(
+    children: [
+      ..._already(strings),
+      FoldRow(
+        name: opsPhone(strings, 'ask.more'),
+        about: together(strings, [
+          ?_words('name'),
+          if (_isWork && _answers['priority'] != null)
+            workSay(strings, 'priority.${_answers['priority']}'),
+          if (_answers['from_on'] case final day?)
+            '${opsSay(strings, 'form.from')} ${dayOf(context, day)}',
+          amidLine(opsPhone(strings, 'ask.moreSays')),
+        ]),
+        isAboutKept: false,
+        within: (context) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.two),
+          child: StepFields(
+            asks: _further(strings),
+            answers: _answers,
+            errors: _errors,
+            onChanged: _say,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  /// Few choices stand in sight; a text and an hour have their box.
+  Widget _field(Strings strings, FormAsk ask) {
+    void say(Object? answer) => _say(ask.name, answer);
+    final (chosen, error) = ('${_answers[ask.name] ?? ''}', _errors[ask.name]);
+    String t(String key) => opsSay(strings, 'form.$key');
+
+    return switch (ask.name) {
+      'does' => _choices(ask.name, [
+        ('work', t('doing.work'), opsPhone(strings, 'ask.workSays')),
+        ('day_end', t('doing.day_end'), opsPhone(strings, 'ask.dayEndSays')),
+      ]),
+      'comes_to' => _choices(
+        ask.name,
+        label: t('comesTo'),
+        hint: t('comesToHint'),
+        // Not chosen, it is one piece of work.
+        chosen: _isProject ? 'project' : 'work',
+        [
+          for (final to in const ['work', 'project']) (to, t('comesToA.$to'), null),
+        ],
+      ),
+      'every' => ChoiceKeys(
+        [
+          for (final every in [
+            'day',
+            'workday',
+            if (_isWork) ...['week', 'month', 'quarter'],
+          ])
+            (every, t('rhythm.$every')),
+        ],
+        label: t('every'),
+        chosen: chosen,
+        onChoose: say,
+        least: 128,
+        error: error,
+      ),
+      'on_week' => ChoiceKeys(
+        [
+          // The week of the office begins on Sunday.
+          for (final day in const [7, 1, 2, 3, 4, 5, 6])
+            ('$day', opsSay(strings, 'every.names.$day')),
+        ],
+        label: t('onWeek'),
+        chosen: chosen,
+        onChoose: say,
+        least: 74,
+        error: error,
+      ),
+      'on_month' => ChoiceKeys(
+        [for (var day = 1; day <= 28; day++) ('$day', isolated('$day'))],
+        label: t('onMonth'),
+        hint: t('onMonthHint'),
+        chosen: chosen,
+        onChoose: say,
+        least: 36,
+        error: error,
+        isInOrder: true,
+      ),
+      _ => StepFields(
+        key: ValueKey(ask.name),
+        asks: [ask],
+        answers: _answers,
+        errors: _errors,
+        onChanged: _say,
+      ),
+    };
+  }
+
+  Widget _choices(
+    String name,
+    List<(String, String, String?)> choices, {
+    String? label,
+    String? hint,
+    String? chosen,
+  }) => Builder(
+    builder: (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
+      children: [
+        if (label != null) Text(label, style: context.type.bodySmall),
+        for (final (value, words, about) in choices)
+          ChoiceRow(
+            words,
+            about: about,
+            isRinged: true,
+            isChosen: value == (chosen ?? _answers[name]),
+            onTap: () => _say(name, value),
+          ),
+        if (hint != null) Text(hint, style: context.type.bodySmall),
+      ],
+    ),
+  );
 
   Widget _times(Strings strings) => NextTimes(
     widget.ops,
@@ -628,34 +841,42 @@ class _QuestionsState extends State<_Questions> {
       ),
   ];
 
-  Widget _people(Strings strings) => widget.told.staff.isEmpty || !widget.told.mayGive
-      ? ProseText(opsSay(strings, widget.told.mayGive ? 'form.nobodyYet' : 'form.notToGive'))
-      : Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final one in widget.told.staff)
-              Semantics(
-                button: true,
-                selected: one['id'] == _answers['who'],
-                child: InkWell(
-                  onTap: () {
-                    _say('who', one['id']);
-                    _goTo('kind').ignore();
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Row(
-                      spacing: 8,
-                      children: [
-                        Expanded(child: WhoLine(one, size: 40)),
-                        if (one['id'] == _answers['who']) const Icon(Signs.check, size: 20),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        );
+  /// Whoever can be given it, under their department.
+  Widget _people(BuildContext context, Strings strings) {
+    if (widget.told.staff.isEmpty || !widget.told.mayGive) {
+      return ProseText(opsSay(strings, widget.told.mayGive ? 'form.nobodyYet' : 'form.notToGive'));
+    }
+    final rooms = <String, List<(Json, Somebody)>>{};
+    for (final one in widget.told.staff) {
+      if (Somebody.from(one) case final who?) {
+        (rooms[who.department(strings) ?? ''] ??= []).add((one, who));
+      }
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final MapEntry(key: room, value: some) in rooms.entries) ...[
+          if (room.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.two, bottom: Space.one),
+              child: Text(room, style: context.type.bodySmall),
+            ),
+          for (final (one, who) in some)
+            ChoiceRow(
+              isolated(who.name(strings)),
+              about: who.title(strings),
+              lead: WhoFace(who, isMarked: false),
+              isChosen: one['id'] == _answers['who'],
+              onTap: () {
+                _say('who', one['id']);
+                _goTo('kind').ignore();
+              },
+            ),
+        ],
+      ],
+    );
+  }
 
   /// The kinds of work they have the skills for. One that needs an answer each time cannot come by itself, and one
   /// that stands here already says so.
