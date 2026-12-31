@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 200 | 934 | 551 |
-| A flow in bands (`flow`) | 46 | 1424 | 894 |
+| Ruled paper (`paper`) | 200 | 936 | 554 |
+| A flow in bands (`flow`) | 46 | 1424 | 897 |
 | A heading that states the finding (`finding`) | 82 | 138 | 96 |
-| Any of the three | 328 | 1710 of 3689 | 1010 |
+| Any of the three | 328 | 1710 of 3696 | 1013 |
 
 ## Where mending reaches furthest
 
@@ -17,7 +17,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (356 lines)
 - flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (356 lines)
 - paper, `screens/legal/searched_list.dart:762`: a line over each row (208 lines)
-- paper, `kit/rows.dart:158`: a line between one row and the next (180 lines)
+- paper, `kit/rows.dart:158`: a line between one row and the next (183 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (97 lines)
@@ -28,9 +28,9 @@ A place in a shared part goes from every surface at once.
 - paper, `components/layout/StoryPart.vue:35`: .part--open::before lies on ruled paper (38 lines)
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
 - flow, `components/current/streams.js:31`: a shape with edges that curve (33 lines)
+- paper, `screens/legal/paper_pieces.dart:846`: a line between one row and the next (31 lines)
 - paper, `components/strategy/RowsByKind.vue:47`: .kinds--pairs section + section has a line of its own (30 lines)
 - flow, `components/Threads.vue:51`: a shape with edges that curve (30 lines)
-- paper, `screens/legal/paper_pieces.dart:656`: a line between one row and the next (30 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - finding, `components/strategy/know/DecideChosen.vue:28`: "{n} wait for your word" (27 lines)
 - paper, `components/workforce/plan/MissingPart.vue:74`: .gaps li has a line of its own (27 lines)
@@ -204,7 +204,7 @@ Built of the new parts, and not finished:
 
 And 2 that wait for their redesign.
 
-## Dashboard and analysis (76 of 192 lines)
+## Dashboard and analysis (76 of 193 lines)
 
 Built of the new parts, and not finished:
 
@@ -444,7 +444,7 @@ Built of the new parts, and not finished:
 
 And 34 that wait for their redesign.
 
-## Legal and compliance (354 of 820 lines)
+## Legal and compliance (354 of 826 lines)
 
 Built of the new parts, and not finished:
 
@@ -609,8 +609,9 @@ Built of the new parts, and not finished:
 - `phone:ComplianceRunScreen`: finding ×1, paper ×2, flow ×2; first screens/legal/compliance_run_screen.dart:88
 - `phone:ComplianceScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:ControlTowerScreen`: paper ×1, flow ×2; first kit/rows.dart:158
-- `phone:CorrespondenceScreen`: paper ×3, flow ×2; first screens/legal/paper_pieces.dart:656
+- `phone:CorrespondenceScreen`: paper ×3, flow ×2; first screens/legal/paper_pieces.dart:846
 - `phone:DiscoveryScreen`: flow ×2; first kit/draw/drawing.dart:522
+- `phone:DocumentScreen`: paper ×2, flow ×2; first screens/legal/paper_pieces.dart:846
 - `phone:DocumentsScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:EntitiesComparedScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:EntitiesScreen`: paper ×1, flow ×2; first kit/rows.dart:158
@@ -625,11 +626,12 @@ Built of the new parts, and not finished:
 - `phone:IndustryCoverageScreen`: paper ×1, flow ×2; first screens/legal/searched_list.dart:762
 - `phone:JurisdictionScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/jurisdiction_screen.dart:224
 - `phone:JurisdictionsScreen`: finding ×2, flow ×2; first screens/legal/jurisdictions_screen.dart:99
+- `phone:LetterScreen`: paper ×2, flow ×2; first screens/legal/paper_pieces.dart:846
 - `phone:MonitoringScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:SubjectScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:legal/OnboardingScreen`: flow ×2; first kit/draw/drawing.dart:522
 - `phone:OnboardingStepsScreen`: paper ×2, flow ×2; first kit/rows.dart:158
-- `phone:RecordPage`: paper ×1; first screens/legal/paper_pieces.dart:656
+- `phone:RecordPage`: paper ×1; first screens/legal/paper_pieces.dart:846
 - `phone:legal/PresenceScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:RelatedPartiesScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:RelatedPartyScreen`: paper ×1, flow ×2; first kit/rows.dart:158
@@ -644,9 +646,10 @@ Built of the new parts, and not finished:
 - `phone:StatusScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:WriteRuleScreen`: flow ×2; first kit/draw/drawing.dart:522
 - `phonesheet:filters.apply@compliance_reports`: paper ×2, flow ×2; first kit/rows.dart:158
+- `phonesheet:LetterPart.Column`: flow ×2, paper ×1; first kit/draw/drawing.dart:522
 - `phonesheet:filters.title@searched_list`: paper ×2; first kit/rows.dart:158
 - `phonetabs:MonthsPanel.listOf`: finding ×1, paper ×1, flow ×2; first screens/legal/company_months.dart:342
-- `phonetabs:GuardrailPolicyForm.build`: paper ×1, flow ×2; first screens/legal/paper_pieces.dart:656
+- `phonetabs:GuardrailPolicyForm.build`: paper ×1, flow ×2; first screens/legal/paper_pieces.dart:846
 - `phonetabs:LookScreen.build`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phonepart:CompaniesFound`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:BehindOwners`: paper ×1; first kit/rows.dart:158
@@ -662,17 +665,17 @@ Built of the new parts, and not finished:
 - `phonepart:legal/FileNeeds`: paper ×1; first kit/rows.dart:158
 - `phonepart:AtTheGate`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:AllAtTheGate`: flow ×2; first kit/draw/drawing.dart:522
-- `phonepart:GuardrailPolicyForm`: paper ×1, flow ×2; first screens/legal/paper_pieces.dart:656
+- `phonepart:GuardrailPolicyForm`: paper ×1, flow ×2; first screens/legal/paper_pieces.dart:846
 - `phonepart:TryPolicy`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:HowReached`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phonepart:LookInFull`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:BegunCompanies`: flow ×2; first kit/draw/drawing.dart:522
-- `phonepart:FoldedParts`: paper ×1; first screens/legal/paper_pieces.dart:656
+- `phonepart:FoldedParts`: paper ×1; first screens/legal/paper_pieces.dart:846
 - `phonepart:SearchedList`: paper ×2; first kit/rows.dart:158
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:762
 
-And 131 that wait for their redesign.
+And 128 that wait for their redesign.
 
 ## Strategy (216 of 346 lines)
 
