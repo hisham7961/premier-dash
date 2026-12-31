@@ -22,7 +22,7 @@ import 'act_sheet.dart';
 import 'compliance_form.dart';
 import 'each_company.dart';
 import 'legal_modules.dart';
-import 'paper_pieces.dart' show Desk, WhoseLine;
+import 'paper_pieces.dart' show Desk, NamedAbove, WhoseLine;
 
 /// Whose file a compliance page reads and what its reader may do there, handed on to every page
 /// opened from it.
@@ -103,6 +103,7 @@ class ComplianceDesk {
     required List<Question> questions,
     required Future<Json> Function(Json sent) save,
     List<Json> held = const [],
+    String? about,
     String? note,
     String? action,
     bool danger = false,
@@ -122,6 +123,7 @@ class ComplianceDesk {
         ],
         held: held,
         save: save,
+        about: about,
         note: note,
         action: action,
         danger: danger,
@@ -226,17 +228,37 @@ PageAct reviewAct(ComplianceDesk desk, Strings strings, String subject, {require
       ),
     );
 
-/// Where somebody else decides, for a thing that waits for them.
+/// That a second person decides, who that may be, and the way to where they do it. [then] is what follows once they have.
 class WhereDecided extends StatelessWidget {
-  const WhereDecided(this.desk, {super.key});
+  const WhereDecided(this.desk, {super.key, this.then});
 
   final ComplianceDesk desk;
+  final PageAct? then;
 
   @override
-  Widget build(BuildContext context) => LinkLine(
-    Strings.of(context)('legal.compliance.decision.where'),
-    () => desk.open(context, LegalModule.approvals.screen(desk.auth, desk.filters)),
-  );
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        ProseText(strings('legal.compliance.decision.second'), style: context.type.bodyMedium),
+        Wrap(
+          spacing: Space.two,
+          runSpacing: Space.two,
+          children: [
+            Act(
+              strings('legal.compliance.decision.where'),
+              onPressed: () =>
+                  desk.open(context, LegalModule.approvals.screen(desk.auth, desk.filters)),
+            ),
+            if (then case final act?) ActBar(others: [act]),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 Future<PageAct?> _chosenOf(BuildContext context, List<PageAct> acts) async {
@@ -265,7 +287,11 @@ class ActBar extends StatefulWidget {
     this.others = const [],
     this.firm = true,
     this.isEven = false,
+    this.isFolded = false,
   });
+
+  /// Even one of them stands behind the word for what else can be done: seldom wanted, and not to be pressed by chance.
+  final bool isFolded;
 
   /// All of them stand in one line and are as wide as each other: a yes and a no.
   final bool isEven;
@@ -346,13 +372,13 @@ class _ActBarState extends State<ActBar> with Acts {
                     child: Text(one.label, textAlign: TextAlign.center),
                   ),
               // One more is as short as the word it would be hidden behind.
-              if (others.length == 1 && widget.firm)
+              if (others.length == 1 && widget.firm && !widget.isFolded)
                 OutlinedButton(
                   style: outlined,
                   onPressed: busy ? null : () => _do(others.single),
                   child: Text(others.single.label, textAlign: TextAlign.center),
                 )
-              else if (others.length == 1)
+              else if (others.length == 1 && !widget.isFolded)
                 TextButton(
                   style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
                   onPressed: busy ? null : () => _do(others.single),
@@ -524,13 +550,16 @@ class RowsCard extends StatelessWidget {
   Widget _within(BuildContext context) {
     final theme = Theme.of(context);
     final small = theme.textTheme.bodySmall;
+    // The line that opened it has said its name already, and what can be done about it then stands beneath.
+    final isNamed = title != null && NamedAbove.says(context, title!);
+    final shown = isNamed ? null : title;
     final clear = MediaQuery.textScalerOf(context).scale(14);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Where nothing is said over the rows there is no head, and no hollow in its place.
-        if (title != null ||
+        if (shown != null ||
             (note ?? '').isNotEmpty ||
             head.isNotEmpty ||
             empty != null && rows.isEmpty)
@@ -539,7 +568,7 @@ class RowsCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (title case final title?)
+                if (shown case final title?)
                   Row(
                     children: [
                       Expanded(child: Headline(title)),
@@ -569,7 +598,7 @@ class RowsCard extends StatelessWidget {
           FewRows(rows, most: few)
         else
           for (final (at, row) in rows.indexed) ...[
-            at == 0 && title != null ? const RowLine() : const SizedBox(height: Space.one),
+            at == 0 && shown != null ? const RowLine() : const SizedBox(height: Space.one),
             row,
           ],
         if (foot.isNotEmpty) ...[
@@ -583,6 +612,15 @@ class RowsCard extends StatelessWidget {
             ),
           ),
         ],
+        if (isNamed)
+          if (action case (final words, final onTap)?)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(18, 4, 18, 14),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Act(words, onPressed: onTap),
+              ),
+            ),
       ],
     );
   }
@@ -1060,6 +1098,31 @@ class DateDue extends StatelessWidget {
   }
 }
 
+/// A day somebody has to act on: what it is, when, and how many whole days are left to it.
+typedef EntryDay = ({String key, String name, String on, int left});
+
+/// The days of one entry, the one that comes first in front. The server counts those left until it ends in the zone of the
+/// duty, and its word is taken.
+List<EntryDay> datesOf(Strings strings, Json record, Json kind) {
+  final names = mapOf(kind['dates']);
+
+  return [
+    for (final key in EntryDates._dated)
+      if (record[key] case final String on)
+        (
+          key: key,
+          name: switch (said(strings, names[key])) {
+            '' => strings('legal.compliance.date.$key'),
+            final words => words,
+          },
+          on: on,
+          left: key == 'ends_on' && record['days_left'] != null
+              ? countOf(record['days_left'])
+              : daysUntil(on),
+        ),
+  ]..sort((one, other) => one.on.compareTo(other.on));
+}
+
 /// The dates of one entry that somebody has to act on, each with what it is.
 class EntryDates extends StatelessWidget {
   const EntryDates(this.record, this.kind, {super.key});
@@ -1078,24 +1141,9 @@ class EntryDates extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final small = Theme.of(context).textTheme.bodySmall;
-    final names = mapOf(kind['dates']);
-    String nameOf(String key) {
-      final words = said(strings, names[key]);
-
-      return words.isEmpty ? strings('legal.compliance.date.$key') : words;
-    }
-
     final dates = [
-      for (final key in _dated)
-        if (record[key] case final String on)
-          DateDue(
-            on,
-            what: nameOf(key),
-            days: key == 'ends_on' && record['days_left'] != null
-                ? countOf(record['days_left'])
-                : null,
-            settled: record['standing'] == 'ended',
-          ),
+      for (final one in datesOf(strings, record, kind))
+        DateDue(one.on, what: one.name, days: one.left, settled: record['standing'] == 'ended'),
     ];
 
     return switch (dates) {

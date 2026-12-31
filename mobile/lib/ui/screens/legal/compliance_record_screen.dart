@@ -13,9 +13,10 @@ import '../../../models/compliance_forms.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart' show placeOf;
 import '../../../models/work.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
+import 'compliance_dates.dart' show farOff;
 import 'compliance_evidence.dart';
 import 'compliance_lists.dart';
 import 'compliance_notices.dart';
@@ -25,7 +26,8 @@ import 'compliance_register.dart';
 import 'compliance_workflows.dart' show RunsAbout, beginSteps;
 import 'contract_pieces.dart' show ItsDraft;
 import 'listed_mark.dart';
-import 'paper_pieces.dart' show QuoteText;
+import 'paper_pieces.dart' show NamedAbove, QuoteText;
+import 'place_parts.dart';
 import 'work_pieces.dart';
 
 class ComplianceEntryScreen extends StatelessWidget {
@@ -53,36 +55,69 @@ class ComplianceEntryScreen extends StatelessWidget {
         final deadlines = rowsOf(record['deadlines']);
         final requirements = rowsOf(record['requirements']);
 
+        final evidence = rowsOf(record['evidence']);
+        final own = mapOrNull(record['document']);
+        final decided = mapOrNull(record['decided']);
+        final waits = decided?['state'] == 'pending';
+        final read = record['from_its_paper'] == null ? null : mapOf(record['from_its_paper']);
+        final unread = rowsOf(read?['readings']).where((one) => one['state'] == 'waits').length;
+        final papers = evidence.length + (own == null ? 0 : 1);
+
         return [
           PageHead(
             title: entryName(strings, kind, record),
             lines: [said(strings, record, 'kind_label'), desk.entityName(strings)],
           ),
           _Stands(desk, record, kind),
+          if (waits) _Decision(desk, decided!),
           if (rowsOf(record['work']) case final work when work.isNotEmpty)
             WorkOn(work, auth: desk.auth),
           if (rowsOf(record['runs']) case final runs when runs.isNotEmpty) RunsAbout(desk, runs),
           if (deadlines.isNotEmpty) _Clocks(deadlines, settled: record['standing'] == 'ended'),
-          if (mapOrNull(record['decided']) case final decided?) _Decision(desk, decided),
           if (mapOrNull(meta['notices']) case final words?) NoticesCard(desk, record, words),
           _Says(desk, record, kind),
-          if (record['from_its_paper'] != null)
-            ReadInItsPaper(
-              desk,
-              record,
-              replace: (context, taken) => _newVersion(context, desk, record, taken),
-            ),
           // No engagement opens the drafts of a business to an adviser.
           if (record['kind'] == 'contract' && !desk.auth.fromOutside) ItsDraft(desk.center, record),
           for (final child in rowsOf(record['registers_under'])) _Under(desk, record, child),
           if (requirements.isNotEmpty)
             RequirementsCard(desk, requirements, words: mapOf(meta['words']), open: true),
-          EvidenceCard(
-            desk,
-            rowsOf(record['evidence']),
-            subject: 'compliance-records/$id',
-            own: mapOrNull(record['document']),
-            adding: strings('legal.compliance.evidence.onFile'),
+          Tile(
+            padding: const EdgeInsets.symmetric(vertical: Space.two),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (decided != null && !waits)
+                  PartOfPlace(
+                    name: strings('legal.compliance.decision.title'),
+                    stands: said(strings, decided),
+                    child: _Decision(desk, decided),
+                  ),
+                if (read != null)
+                  PartOfPlace(
+                    name: strings('legal.compliance.paperRead.title'),
+                    stands: unread == 0 ? null : formatsOf(context).count(unread),
+                    isOpen: unread > 0,
+                    child: ReadInItsPaper(
+                      desk,
+                      record,
+                      replace: (context, taken) => _newVersion(context, desk, record, taken),
+                    ),
+                  ),
+                PartOfPlace(
+                  name: strings('legal.compliance.evidence.title'),
+                  stands: papers == 0
+                      ? strings('legal.compliance.evidence.none')
+                      : strings.plural('legal.compliance.evidence.papers', papers),
+                  child: EvidenceCard(
+                    desk,
+                    evidence,
+                    subject: 'compliance-records/$id',
+                    own: own,
+                    adding: strings('legal.compliance.evidence.onFile'),
+                  ),
+                ),
+              ],
+            ),
           ),
         ];
       },
@@ -139,57 +174,152 @@ class _Stands extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
+    final dates = datesOf(strings, record, kind);
+    final isOver = record['standing'] == 'ended';
+    final bar = desk.mayWrite ? _acts(strings) : null;
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          Wrap(
-            spacing: 10,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              StateChip(said(strings, record, 'standing_label'), signalOf(record['standing'])),
-              Text(said(strings, record, 'status_label'), style: text.bodyMedium),
-              if (kind['versioned'] == true)
-                ProseText(
-                  strings('legal.compliance.evidence.version', {
-                    'n': formatsOf(context).count(countOf(record['version'])),
-                  }),
-                  style: text.bodyMedium,
-                ),
-            ],
-          ),
-          if (referenceOf(strings, kind, record) case final reference?)
-            ProseText(reference, style: text.bodyMedium),
-          if (EntryDates.any(record)) EntryDates(record, kind),
-          for (final sentence in wrongWith(strings, kind, record))
-            ProseText(
-              sentence,
-              style: text.bodyMedium?.copyWith(color: PremierColors.of(context).warning),
-            ),
-          for (final mark in rowsOf(record['listed']))
-            ListedMark(
-              mark,
-              name: '${mark['name']}',
-              entity: desk.entityId,
-              auth: desk.auth,
-              filters: desk.filters,
-            ),
-          for (final (key, other) in const [
-            ('newerVersion', 'superseded_by_id'),
-            ('olderVersion', 'supersedes_id'),
-          ])
-            if (record[other] case final version?)
-              LinkLine(
-                strings('legal.compliance.entry.$key'),
-                () =>
-                    openEntry(context, desk, version, area: said(strings, record, 'module_label')),
+    // What is over waits for no day, and an entry without one keeps what may be done under its standing.
+    if (dates.isEmpty || isOver) return _lead(context, null, bar);
+    if (Gripping.isFor(context)) {
+      return Gripping(
+        above: (grip) => _lead(context, grip, null),
+        below: (grip) => _next(context, dates, bar, grip),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [_lead(context, null, null), _next(context, dates, bar, null)],
+    );
+  }
+
+  /// Its standing over the time it holds for, and what is wrong with it.
+  Widget _lead(BuildContext context, Cuts? grip, Widget? bar) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final ends = DateTime.tryParse('${record['ends_on']}');
+    final from = DateTime.tryParse('${record['starts_on'] ?? record['effective_on']}');
+    final wrong = wrongWith(strings, kind, record);
+    final statuses = rowsOf(kind['statuses']);
+    final known = [
+      // The first of its register is the usual one.
+      if (statuses.isEmpty || statuses.first['value'] != record['status'])
+        said(strings, record, 'status_label'),
+      if (kind['versioned'] == true)
+        strings('legal.compliance.evidence.version', {
+          'n': formats.count(countOf(record['version'])),
+        }),
+      ?referenceOf(strings, kind, record),
+      if (record['known_at'] case final String at)
+        '${strings('legal.compliance.date.known_at')} ${isolated(formats.dateTime(at))}',
+    ];
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            Text(said(strings, record, 'standing_label'), style: FigureSize.lead.style(context)),
+            if (from != null && ends != null && ends.isAfter(from))
+              LifeLine(
+                from: from,
+                to: ends,
+                starts: formats.date('${record['starts_on'] ?? record['effective_on']}'),
+                ends: formats.date('${record['ends_on']}'),
+                happened: [
+                  for (final key in const ['due_on', 'review_on'])
+                    if (DateTime.tryParse('${record[key]}') case final day?
+                        when day.isAfter(from) && day.isBefore(ends))
+                      day,
+                ],
+                on: record['standing'] == 'ended' ? null : DateTime.now(),
               ),
-          if (desk.mayWrite) _acts(strings),
-        ],
+            if (wrong.isNotEmpty)
+              StateLine([for (final sentence in wrong) Caution(title: sentence)]),
+            for (final mark in rowsOf(record['listed']))
+              ListedMark(
+                mark,
+                name: '${mark['name']}',
+                entity: desk.entityId,
+                auth: desk.auth,
+                filters: desk.filters,
+              ),
+            for (final (key, other) in const [
+              ('newerVersion', 'superseded_by_id'),
+              ('olderVersion', 'supersedes_id'),
+            ])
+              if (record[other] case final version?)
+                EntryRow(
+                  name: strings('legal.compliance.entry.$key'),
+                  goesOn: true,
+                  onTap: () => openEntry(
+                    context,
+                    desk,
+                    version,
+                    area: said(strings, record, 'module_label'),
+                  ),
+                ),
+            if (known.isNotEmpty || grip != null)
+              FractionallySizedBox(
+                widthFactor: grip == null ? 1 : 0.46,
+                alignment: AlignmentDirectional.centerStart,
+                // As high as what grips in beside it, so that the drawing keeps clear.
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  child: ProseText(known.join('\n'), style: context.type.bodySmall),
+                ),
+              ),
+            ?bar,
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The day that comes first, how far it is, and what is done about it.
+  Widget _next(BuildContext context, List<EntryDay> dates, Widget? bar, Cuts? grip) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final first = dates.first;
+    final waits =
+        desk.mayWrite &&
+        (mapOf(record['may'])['confirm'] == true ||
+            mapOf(record['may'])['ask_for_decision'] == true);
+    final isNear = first.left <= 30 || signalOf(record['standing']) == Signal.warning;
+
+    return Tile(
+      rank: waits ? Rank.signal : Rank.usual,
+      block: waits
+          ? null
+          : first.left < 0
+          ? (hues) => hues.coral
+          : isNear
+          ? (hues) => hues.amber
+          : null,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(first.name)),
+            Text(farOff(strings, first.left), style: FigureSize.lead.style(context)),
+            ProseText(
+              [
+                isolated(formats.date(first.on)),
+                for (final one in dates.skip(1))
+                  '${one.name} ${isolated(formats.date(one.on))}'
+                      '${strings.isArabic ? '،' : ','} ${farOff(strings, one.left)}',
+              ].join('\n'),
+              style: context.type.bodyMedium,
+            ),
+            ?bar,
+          ],
+        ),
       ),
     );
   }
@@ -311,7 +441,6 @@ class _Decision extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
 
     String step(String key, Object? name, Object? moment) =>
         strings('legal.compliance.decision.$key', {
@@ -319,28 +448,30 @@ class _Decision extends StatelessWidget {
           'moment': isolated(formatsOf(context).dateTime('$moment')),
         });
 
-    return SectionCard(
-      title: strings('legal.compliance.decision.title'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 7,
-        children: [
-          StateChip(said(strings, decided), signalOf(decided['state'])),
-          for (final (key, name, moment) in const [
-            ('requested', 'requested_by', 'requested_at'),
-            ('decided', 'decided_by', 'decided_at'),
-          ])
-            if (decided[moment] != null)
-              ProseText(step(key, decided[name], decided[moment]), style: text.bodySmall),
-          if (decided['reason'] case final String why)
-            ProseText(isolated(why), style: text.bodyMedium),
-          if (decided['changed_since'] == true)
-            ProseText(
-              strings('legal.compliance.decision.changedSince'),
-              style: text.bodyMedium?.copyWith(color: PremierColors.of(context).warning),
-            ),
-          if (decided['state'] == 'pending') WhereDecided(desk),
-        ],
+    final waits = decided['state'] == 'pending';
+    final title = strings('legal.compliance.decision.title');
+
+    return Tile(
+      block: waits ? (hues) => hues.orchid : null,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            if (!NamedAbove.says(context, title)) Headline(title),
+            Text(said(strings, decided), style: context.type.titleLarge),
+            for (final (key, name, moment) in const [
+              ('requested', 'requested_by', 'requested_at'),
+              ('decided', 'decided_by', 'decided_at'),
+            ])
+              if (decided[moment] != null)
+                ProseText(step(key, decided[name], decided[moment]), style: context.type.bodySmall),
+            if (decided['reason'] case final String why) QuoteText(isolated(why)),
+            if (decided['changed_since'] == true)
+              StateLine([Caution(title: strings('legal.compliance.decision.changedSince'))]),
+            if (waits) WhereDecided(desk),
+          ],
+        ),
       ),
     );
   }
@@ -365,118 +496,138 @@ class _Says extends StatelessWidget {
       'moment': isolated(formats.dateTime('$moment')),
     });
 
-    return SectionCard(
+    // The day it begins and the days it waits for are drawn over it, and so is its number.
+    final shown = {
+      for (final key in const ['starts_on', 'effective_on', 'ends_on', 'due_on', 'review_on'])
+        if (record[key] != null) key,
+    };
+    final fields = [
+      for (final field in rowsOf(kind['fields']))
+        if (!shown.contains(field['key']) &&
+            !('${record['reference'] ?? ''}'.isNotEmpty &&
+                lines[field['key']]?['value'] == record['reference']))
+          field,
+    ];
+    final unwritten = [
+      for (final field in fields)
+        if (_isUnwritten(lines[field['key']])) said(strings, field),
+    ];
+
+    return Tile(
       title: strings('legal.compliance.entry.says'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.four,
         children: [
-          for (final field in rowsOf(kind['fields'])) _field(context, field, lines[field['key']]),
-          for (final (label, words) in [
-            ('form.country', said(strings, record['jurisdiction'], 'name')),
-            ('registration.authority', said(strings, record['authority'], 'name')),
-            (
-              'form.owner',
-              mapOf(record['owner'])['name'] == null
-                  ? strings('legal.compliance.nobody')
-                  : isolated('${mapOf(record['owner'])['name']}'),
-            ),
-            (
-              'form.citation',
-              record['citation_withheld'] == true ? strings('legal.compliance.withheld') : '',
-            ),
-            (
-              'entry.confirmedBy',
-              record['confirmed_at'] == null
-                  ? ''
-                  : byOn(record['confirmed_by'], record['confirmed_at']),
-            ),
-            (
-              'form.retainUntil',
-              record['retain_until'] == null ? '' : formats.date('${record['retain_until']}'),
-            ),
-            (
-              'entry.erasedOn',
-              record['personal_data_erased_at'] == null
-                  ? ''
-                  : formats.date('${record['personal_data_erased_at']}'),
-            ),
-            ('entry.recordedBy', byOn(record['recorded_by'], record['recorded_at'])),
-          ])
-            if (words.isNotEmpty) FactRow(strings('legal.compliance.$label'), value: words),
-          if (_passage(strings, record) case final passage?) ...[
-            const SizedBox(height: 8),
-            if (record['citation_withheld'] != true)
-              Text(
-                strings('legal.compliance.form.citation'),
-                style: Theme.of(context).textTheme.bodySmall,
+          Pairs([
+            for (final field in fields)
+              if (!_isUnwritten(lines[field['key']]))
+                (said(strings, field), _answer(context, field, lines[field['key']]!)),
+            for (final (label, words) in [
+              ('form.country', said(strings, record['jurisdiction'], 'name')),
+              ('registration.authority', said(strings, record['authority'], 'name')),
+              (
+                'form.owner',
+                mapOf(record['owner'])['name'] == null
+                    ? strings('legal.compliance.nobody')
+                    : isolated('${mapOf(record['owner'])['name']}'),
               ),
-            passage,
-          ],
+              (
+                'form.citation',
+                record['citation_withheld'] == true ? strings('legal.compliance.withheld') : '',
+              ),
+              (
+                'entry.confirmedBy',
+                record['confirmed_at'] == null
+                    ? ''
+                    : byOn(record['confirmed_by'], record['confirmed_at']),
+              ),
+              (
+                'form.retainUntil',
+                record['retain_until'] == null ? '' : formats.date('${record['retain_until']}'),
+              ),
+              (
+                'entry.erasedOn',
+                record['personal_data_erased_at'] == null
+                    ? ''
+                    : formats.date('${record['personal_data_erased_at']}'),
+              ),
+            ])
+              if (words.isNotEmpty) (strings('legal.compliance.$label'), words),
+          ]),
+          if (_passage(strings, record) case final passage?)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                if (record['citation_withheld'] != true)
+                  Text(
+                    strings('legal.compliance.form.citation'),
+                    style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                  ),
+                passage,
+              ],
+            ),
+          ProseText(
+            [
+              if (unwritten.isNotEmpty)
+                strings('legal.compliance.entry.unwritten', {'fields': formats.list(unwritten)}),
+              '${strings('legal.compliance.entry.recordedBy')} '
+                  '${byOn(record['recorded_by'], record['recorded_at'])}',
+            ].join('\n'),
+            style: context.type.bodySmall,
+          ),
         ],
       ),
     );
   }
 
-  /// What was recorded in one field. A value kept from this reader says so, one that was erased
-  /// says that, and one nobody recorded is told apart from both.
-  Widget _field(BuildContext context, Json field, Json? line) {
-    final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
-    final label = said(strings, field);
+  /// Nobody recorded anything in it. One kept from this reader, and one that was erased, say so in their place.
+  static bool _isUnwritten(Json? line) {
     final value = line?['value'];
-    final type = field['type'];
-    FactRow quiet(String key) =>
-        FactRow(label, value: strings('legal.compliance.$key'), quiet: true);
 
-    if (line?['withheld'] == true) return quiet('withheld');
+    return line?['withheld'] != true &&
+        line?['erased'] != true &&
+        (value == null || value == '' || (value is List && value.isEmpty));
+  }
+
+  /// What was recorded in one field.
+  Object _answer(BuildContext context, Json field, Json line) {
+    final strings = Strings.of(context);
+    final value = line['value'];
+    if (line['withheld'] == true) return strings('legal.compliance.withheld');
     if (value == null || value == '' || (value is List && value.isEmpty)) {
-      return quiet(line?['erased'] == true ? 'erased' : 'notRecorded');
+      return strings('legal.compliance.erased');
     }
 
-    return switch (type) {
-      'amount' => FactRow(
-        label,
-        child: MoneyText(
-          mapOf(value)['amount'],
-          currency: mapOf(value)['currency'] as String?,
-          style: text.titleMedium?.copyWith(fontSize: TypeStep.two),
-        ),
+    return switch (field['type']) {
+      'amount' => MoneyText(
+        mapOf(value)['amount'],
+        currency: mapOf(value)['currency'] as String?,
+        style: context.type.titleMedium,
       ),
-      'url' => FactRow(
-        label,
-        child: SelectableText(
-          '$value',
-          textDirection: TextDirection.ltr,
-          style: text.bodyMedium?.copyWith(color: PremierColors.of(context).brand),
-        ),
+      'url' => SelectableText(
+        '$value',
+        textDirection: TextDirection.ltr,
+        style: context.type.bodyMedium,
       ),
-      'records' => FactRow(
-        label,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final one in rowsOf(value))
-              LinkLine(
-                isolated(said(strings, one)),
-                () => openEntry(context, desk, one['id']),
-                below: one['standing'] == 'current'
-                    ? null
-                    : Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: StateChip(
-                          said(strings, one, 'standing_label'),
-                          signalOf(one['standing']),
-                        ),
-                      ),
-              ),
-          ],
-        ),
+      'records' => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final one in rowsOf(value))
+            EntryRow(
+              name: isolated(said(strings, one)),
+              state: one['standing'] == 'current'
+                  ? null
+                  : NewsMark(said(strings, one, 'standing_label'), news: newsOf(one['standing'])),
+              goesOn: true,
+              onTap: () => openEntry(context, desk, one['id']),
+            ),
+        ],
       ),
-      _ => FactRow(
-        label,
-        value: formatsOf(context)
-            .list([for (final word in valueWords(strings, field, value)) isolated(word)]),
-      ),
+      _ => formatsOf(
+        context,
+      ).list([for (final word in valueWords(strings, field, value)) isolated(word)]),
     };
   }
 }
