@@ -164,6 +164,11 @@
       "page": "^RivalsScreen$",
       "what": "^POST /strategy/companies/\\d+/rivals\\?",
       "why": "The form of a new competitor is the same. The tour chose a kind in it this time, and with a kind the form sends the kind and the reason for it, as it did before whenever one was chosen."
+    },
+    {
+      "page": "^(RivalChangesScreen|EffectScreen|RivalAnswerScreen)$",
+      "what": "^(\"(Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة)\" \\(button\\)|(Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة))$",
+      "why": "The row of the pages of Market intelligence over a change of a competitor: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
     }
   ]
 }

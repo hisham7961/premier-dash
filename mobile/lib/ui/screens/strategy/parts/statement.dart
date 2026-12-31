@@ -16,7 +16,7 @@ import 'facts.dart';
 import 'figures.dart' show daysNamed;
 import 'lights.dart';
 import 'said.dart';
-import 'words.dart' show beside;
+import 'words.dart' show PartsBelow, beside;
 
 /// One thing that is said, what it says, and what that rests on. Two sources that disagree stand under
 /// one another, and neither replaces the other.
@@ -318,9 +318,15 @@ class _Evidence extends StatelessWidget {
 /// What the center could not look into, or what the profile leaves open: `[{said: {text, text_ar}}]` or the
 /// sentences themselves. One line says how much that is, a ring for each, and opens on the sentences.
 class GapsNote extends StatelessWidget {
-  const GapsNote(this.gaps, {super.key});
+  const GapsNote(this.gaps, {super.key, this.note, this.way});
 
   final Object? gaps;
+
+  /// What follows from them for this page, over them.
+  final String? note;
+
+  /// Where they are written.
+  final Widget? way;
 
   @override
   Widget build(BuildContext context) {
@@ -335,7 +341,11 @@ class GapsNote extends StatelessWidget {
         figureText: Formats(strings.locale.languageCode).count(open.length),
         beneath: lightsOf([for (final _ in open) null]),
         isOpen: open.length == 1,
-        within: (_) => SaidLines(open),
+        within: (_) => PartsBelow(spacing: Space.two, [
+          if (note case final words?) ProseText(words),
+          SaidLines(open),
+          ?way,
+        ]),
       ),
     );
   }
