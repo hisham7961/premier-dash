@@ -27,7 +27,6 @@ import '../../models/analysis.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
-import 'primitives.dart';
 import 'reading.dart';
 import 'states.dart';
 

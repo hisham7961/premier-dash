@@ -172,11 +172,14 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
       grip: grip,
       high: isOpen ? 104 : 172,
       says: strings('dashboard.trend'),
-      plots: plotsOf(
-        strings,
-        trend['points'] as List? ?? const [],
-        grain: trend['granularity']?.toString(),
-      ),
+      // Days on which nothing was sold are no drawing.
+      plots: series.current.decimal?.isZero ?? false
+          ? const []
+          : plotsOf(
+              strings,
+              trend['points'] as List? ?? const [],
+              grain: trend['granularity']?.toString(),
+            ),
     );
     Widget waiting(Cuts? grip) => _Quotations(
       worth: quotations!,

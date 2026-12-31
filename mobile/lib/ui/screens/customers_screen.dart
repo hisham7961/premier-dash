@@ -208,54 +208,62 @@ class _CustomersScreenState extends State<CustomersScreen> {
 
         return PageBody(
           pieces: [
-            if (chosen == null)
-              lead(null)
-            else if (Gripping.isFor(context))
-              Gripping(above: lead, below: named)
-            else ...[
-              lead(null),
-              named(null),
-            ],
-            if (chosen != null)
-              RowPanel(
-                title: strings('segments.inSegment', {'segment': chosen.labelText(arabic)}),
-                children: [
-                  for (final member in segmentation.inSegment(chosen.id))
-                    EntryRow(
-                      name: member.name ?? '—',
-                      // The two measurements behind the first two scores. The scores themselves are not repeated
-                      // here: three bare digits need a legend, and the figures they came from do not.
-                      about: member.daysSinceOrder == 0
-                          ? strings('segments.orderedToday')
-                          : strings.plural('segments.daysAgo', member.daysSinceOrder, {
-                              'count': formats.count(member.daysSinceOrder),
-                            }),
-                      under: strings.plural('customers.ordersCount', member.orders, {
-                        'count': formats.count(member.orders),
-                      }),
-                      figure: MoneyText(
-                        member.revenue,
-                        currency: member.currency,
-                        decimals: moneyDecimals([member.currencyDecimals]),
-                        style: EntryRow.figureStyle(context),
-                      ),
-                      goesOn: true,
-                      onTap: () => openPage(
-                        context,
-                        CustomerDetailScreen(
-                          auth: widget.auth,
-                          filters: widget.filters,
-                          id: member.id,
-                          title: member.name ?? '',
+            Sides([
+              if (chosen == null)
+                lead(null)
+              else if (Gripping.isFor(context))
+                Gripping(above: lead, below: named)
+              else
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [lead(null), named(null)],
+                ),
+              if (chosen != null)
+                Aside(
+                  RowPanel(
+                    title: strings('segments.inSegment', {'segment': chosen.labelText(arabic)}),
+                    children: [
+                      for (final member in segmentation.inSegment(chosen.id))
+                        EntryRow(
+                          name: member.name ?? '—',
+                          // The two measurements behind the first two scores. The scores themselves are not repeated
+                          // here: three bare digits need a legend, and the figures they came from do not.
+                          about: member.daysSinceOrder == 0
+                              ? strings('segments.orderedToday')
+                              : strings.plural('segments.daysAgo', member.daysSinceOrder, {
+                                  'count': formats.count(member.daysSinceOrder),
+                                }),
+                          under: strings.plural('customers.ordersCount', member.orders, {
+                            'count': formats.count(member.orders),
+                          }),
+                          figure: MoneyText(
+                            member.revenue,
+                            currency: member.currency,
+                            decimals: moneyDecimals([member.currencyDecimals]),
+                            style: EntryRow.figureStyle(context),
+                          ),
+                          goesOn: true,
+                          onTap: () => openPage(
+                            context,
+                            CustomerDetailScreen(
+                              auth: widget.auth,
+                              filters: widget.filters,
+                              id: member.id,
+                              title: member.name ?? '',
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                ],
+                    ],
+                  ),
+                ),
+              Aside(
+                Tile(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.one),
+                  child: SegmentRulesPanel(segmentation: segmentation),
+                ),
               ),
-            Tile(
-              padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.one),
-              child: SegmentRulesPanel(segmentation: segmentation),
-            ),
+            ]),
           ],
         );
       },

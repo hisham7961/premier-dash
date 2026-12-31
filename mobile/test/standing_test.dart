@@ -20,7 +20,6 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:premier_dashboard/ui/kit/kit.dart' show ScopePick, Signs;
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
 import 'package:premier_dashboard/core/env.dart';

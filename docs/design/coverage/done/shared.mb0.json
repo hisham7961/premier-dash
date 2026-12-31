@@ -1,4 +1,26 @@
 {
+  "phonepart:RankingPanel": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "What it is grouped by and ranked on stay in sight, the order is a pick in the head with the length of the list in its sheet, and a row is two lines: the bar and how far it moved share the second one, on one scale"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:TradingCalendar": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Up to seven weeks the days stand under their weekdays with their number in them, and the share of each weekday stands over its own days; the squares filled a third of the block before"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
   "phonesheet:list.view@list_screens": {
     "rethought": {
       "by": "mb0",
@@ -6,6 +28,32 @@
       "why": "The sheet that turns a register to another part of itself: each part has one line that says which records it holds and of which days, and it closes on the choice. The orders have it now with four parts.",
       "question": "Which part of this register do I want to see?",
       "leads": "The part that is shown now, marked, with the others under it as rows for the thumb"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:ranking.exportAll": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The kinds of file for the ranking with one switch for all rows instead of the shown ones, under the thumb and without a second step",
+      "question": "In which kind of file, and only what is shown or all of it?",
+      "leads": "The switch that takes all rows with their number, then the three kinds of file"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:ranking.order": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The order of the rows and how many of them are shown are asked in one sheet, since both only change how the same answer is read",
+      "question": "In which order, and how many rows of the ranking?",
+      "leads": "The seven orders with the one that holds marked, and under them five lengths of the list in one line"
     },
     "seen": {
       "by": "mb0",

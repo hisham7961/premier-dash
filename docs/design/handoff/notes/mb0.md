@@ -26,23 +26,11 @@ Every step of the way back, of stopping it and of the second factor with invente
 - A lead of a `PagedList` may be a pair: the lower piece takes `Cuts(topStart: grip.topStart, bottomEnd: outer)` and so holds the rows as well.
 - The release before is `954a9be3a` (`wt/before`). There the web read `/orders` (also narrowed by `invoice_status` and `state`) and `/customers` with `sort` (`revenue`, `balance`, `last_order`, `name`, `orders`) and `view`; `/sales` read its own answer alone, so the sales page of the app may not ask for what waits to be invoiced.
 
-`SalesScreen` (`analytics_screens.dart`), not begun. It leads as the home page does, and then says the same amount twice more with and without tax.
-1. Black: the value over its days. Gripping into it on lime: the open quotations out of `totals.open_quotations` (value, `meta.records` as `CountDots`), with "Show them" to `OrdersScreen(lens: OrderLens.quotations)`, only where `opensPage('orders')`.
-2. One violet block in place of two empty ones: the orders as `CountDots`, the average beside them.
-3. Without tax, tax, with tax become one `FoldRow` that says the tax and opens the sum; the units, which cannot be added up, the second.
-4. `RankingPanel` begins with two rows of picks before its first name; two picks in one line and the rest in a sheet would do.
-
-`CustomersScreen`, not begun. In the invented world everybody owes, so a count of who owes says nothing.
-1. `Bodies` stay; over them `Segments` "Bought / Owe" changes the size and the hue of the bodies (orchid, coral), the `sort` of the register (`balance`) and the figure its rows lead with, only with `finance.view_receivables`.
-2. A row has two lines: name with the figure of the order, under it the place, the orders and the other figure; the third line goes.
-3. The segments are a page of the old look: black lead with the scored, `Bars` in it, those that may be lost gripping into it, the members of the first one that needs somebody open under it.
-
-`CustomerDetailScreen`, not begun.
-1. Black: the open balance over its five ages (`aging`, not `Ages`, which starts on white). On lime the oldest late age with what can be done. Without the right to see balances what was ordered since the beginning leads.
-2. Violet: ordered since the beginning, `LifeLine` from the first order to today with a bead for each of `recent_orders`; the period's three figures as rows.
-3. Where they stand: three rows of five dots instead of nine lines (`SegmentCard`). How they pay: days before and after the due date on one line (`PaymentCard`).
-4. Orders, invoices, payments, products are one piece with `Segments`; a row says what is still open. Facts as `Pairs`.
-5. Calling and writing are not possible in the app as it is: there is no `url_launcher` in `pubspec.yaml`. Copying the number is.
+`SalesScreen`, `CustomersScreen` and `CustomerDetailScreen` stand.
+- Sales: `_Quotations` (lime) grips into the days, `_Orders` (violet) is the count with its dots and the average, the tax and the units are `FoldRow`. `RankingPanel` has two picks in sight and the order with the length of the list in one sheet behind the pick in its head. `TradingCalendar` is a month under its weekdays up to seven weeks and lies along its weeks above that.
+- Customers: `_byBalance` changes the bodies, the `sort` and the figure of the rows at once. The segments are the other side of the page, reached at the foot of the black piece, and the way back of the phone returns to the list first. `SegmentBars.hueOf` is the one table of hues for a segment, `mayBeLost` those that open first.
+- A customer: `_Overdue` copies the number (nothing calls or writes, by the word of the lead), `_Ordered` is the `LifeLine`, `_Papers` holds the four kinds of papers and asks for the products only when they are first looked at.
+- `tokens-first.json` does not lie on this machine, so the first day of a house was not looked at for these three; a period without trade was (`RANGE=yesterday`).
 
 ## What is left
 - `OrdersScreen` with nothing in it says so twice ("0 orders" and the sentence), as every `PagedList` does; its refused and waiting states were not looked at in pictures.
