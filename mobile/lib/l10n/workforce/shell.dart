@@ -53,9 +53,15 @@ const Map<String, String> shellEn = {
   'workforce.shell.saved.kept': 'The view was saved.',
   'workforce.shell.saved.note':
       'A view keeps the page, the office and what it is narrowed to. Only you see it.',
+  'workforce.shell.saved.part': 'Part of the office',
+  'workforce.shell.saved.now': 'Shown now',
   'workforce.shell.saved.gone': 'Its page is not open to you now',
-  'workforce.shell.held.paused': 'This office is paused. No work begins until it goes on again, and everything already done can be read.',
-  'workforce.shell.held.stopped': 'This office was stopped. Work under way was ended, nothing begins, and everything already done can be read.',
+  'workforce.shell.held.pausedName': 'This office is paused',
+  'workforce.shell.held.stoppedName': 'This office was stopped',
+  'workforce.shell.held.paused':
+      'No work begins until it goes on again, and everything already done can be read.',
+  'workforce.shell.held.stopped':
+      'Work under way was ended, nothing begins, and everything already done can be read.',
   'workforce.shell.held.way': 'Open emergency control',
   'workforce.shell.closed.offTitle': 'The center is off',
   'workforce.shell.closed.offBody': 'No employee works and no page opens until it is turned on. The rest of the application is as it was.',
@@ -130,6 +136,9 @@ const Map<String, String> shellEn = {
   'workforce.shell.settings.groupCompanies': 'Companies of the group',
   'workforce.shell.settings.groupHint': 'Choose two or more. You hold all of their books.',
   'workforce.shell.settings.toEmergency': 'Go on in emergency control',
+  'workforce.shell.settings.without': 'No office yet',
+  'workforce.shell.settings.eachHas':
+      'Every company has its office. A group of them can have one of its own.',
   'workforce.shell.settings.elsewhere': 'Set elsewhere',
   'workforce.shell.settings.links.users': 'People and their permissions',
   'workforce.shell.settings.links.companies': 'Companies and their books',
@@ -185,11 +194,14 @@ const Map<String, String> shellAr = {
   'workforce.shell.saved.dropped': 'حُذف العرض.',
   'workforce.shell.saved.kept': 'حُفظ العرض.',
   'workforce.shell.saved.note': 'يحفظ العرض الصفحة والمكتب وما ضُيّق عليه. ولا يراه غيرك.',
+  'workforce.shell.saved.part': 'جزء من المكتب',
+  'workforce.shell.saved.now': 'معروض الآن',
   'workforce.shell.saved.gone': 'صفحته غير مفتوحة لك الآن',
-  'workforce.shell.held.paused':
-      'هذا المكتب موقوف مؤقتاً. لا يبدأ فيه عمل حتى يُستأنف، وكل ما أُنجز متاح للقراءة.',
+  'workforce.shell.held.pausedName': 'هذا المكتب موقوف مؤقتاً',
+  'workforce.shell.held.stoppedName': 'أُوقف هذا المكتب',
+  'workforce.shell.held.paused': 'لا يبدأ فيه عمل حتى يُستأنف، وكل ما أُنجز متاح للقراءة.',
   'workforce.shell.held.stopped':
-      'أُوقف هذا المكتب. أُنهي ما كان جارياً من الأعمال ولا يبدأ جديد، وكل ما أُنجز متاح للقراءة.',
+      'أُنهي ما كان جارياً من الأعمال ولا يبدأ جديد، وكل ما أُنجز متاح للقراءة.',
   'workforce.shell.held.way': 'فتح التحكم في الطوارئ',
   'workforce.shell.closed.offTitle': 'المركز متوقف',
   'workforce.shell.closed.offBody':
@@ -266,6 +278,8 @@ const Map<String, String> shellAr = {
   'workforce.shell.settings.groupCompanies': 'شركات المجموعة',
   'workforce.shell.settings.groupHint': 'اختر شركتين أو أكثر، بين يديك كل دفاترها.',
   'workforce.shell.settings.toEmergency': 'المتابعة في التحكم في الطوارئ',
+  'workforce.shell.settings.without': 'بلا مكتب بعد',
+  'workforce.shell.settings.eachHas': 'لكل شركة مكتبها. وللمجموعة منها مكتب خاص بها.',
   'workforce.shell.settings.elsewhere': 'يُضبط في مكان آخر',
   'workforce.shell.settings.links.users': 'الأشخاص وصلاحياتهم',
   'workforce.shell.settings.links.companies': 'الشركات ودفاترها',

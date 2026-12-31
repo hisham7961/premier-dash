@@ -496,7 +496,14 @@ class AreaSwitch extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Space.two,
         children: [
-          AreaSwitch(group: group, page: page, onTap: onTap, about: about, beside: beside),
+          AreaSwitch(
+            group: group,
+            page: page,
+            onTap: onTap,
+            about: about,
+            beside: beside,
+            isNamedAbove: true,
+          ),
           held,
         ],
       );

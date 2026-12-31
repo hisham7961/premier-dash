@@ -296,7 +296,7 @@ class _ReportState extends State<_Report> {
           within: (_) =>
               MissingLines(missing, note: strings('legal.duty.missingIntro'), link: link),
         ),
-      if (rowsOf(uncovered['jurisdictions']) case final places when places.isNotEmpty)
+      if (uncoveredIn(uncovered['jurisdictions']) case final places when places.isNotEmpty)
         FoldRow(
           name: strings('legal.duty.uncovered'),
           about: liesIn(strings, [

@@ -13,13 +13,33 @@ import '../kit/kit.dart';
 
 /// Every page somebody meets before they are in, while one thing is asked of them.
 class Door extends StatelessWidget {
-  const Door({super.key, required this.asks, this.says, required this.child, this.foot = const []});
+  const Door({
+    super.key,
+    required this.asks,
+    this.says,
+    this.head = const HouseWords(),
+    this.steps,
+    this.reach = 1,
+    this.isCut = false,
+    required this.child,
+    this.foot = const [],
+  });
 
   /// What is asked, in two or three words.
   final String asks;
 
   /// What has to be known before it is answered.
   final String? says;
+
+  /// What stands over the letter: the word of the house, or the way back with the name of what is under way.
+  final Widget head;
+
+  /// Which of how many steps this is, counted from nought.
+  final (int, int)? steps;
+
+  /// How far the current of the letter has come, and whether the letter is cut ([HouseCurrent]).
+  final double reach;
+  final bool isCut;
 
   /// The fields and the act.
   final Widget child;
@@ -32,68 +52,85 @@ class Door extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Asked over the scaffold, which takes the keyboard out of what stands in it.
+    final isWriting = MediaQuery.viewInsetsOf(context).bottom > 0;
     final isWide = MediaQuery.sizeOf(context).width >= _wide;
 
     return DoorGround(
       child: LayoutBuilder(
-        builder: (context, room) => isWide ? _beside(context, room) : _beneath(context, room),
+        builder: (context, room) =>
+            isWide ? _beside(context, room) : _beneath(context, room, isWriting: isWriting),
       ),
     );
   }
 
   /// The letter over what is asked. What is asked is never cut: the letter gives way to it, and to the keyboard.
-  Widget _beneath(BuildContext context, BoxConstraints room) => SingleChildScrollView(
-    reverse: true,
-    physics: const ClampingScrollPhysics(),
-    child: ConstrainedBox(
-      constraints: BoxConstraints(minHeight: room.maxHeight),
-      child: IntrinsicHeight(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // It runs on under what is asked.
-                  Positioned.fill(
-                    bottom: -_under,
-                    child: HouseCurrent(
-                      beneath: EdgeInsetsDirectional.only(
-                        // Larger words take more of the room over it.
-                        top:
-                            MediaQuery.viewPaddingOf(context).top * 0.6 +
-                            (MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.25) - 1) * 180,
-                        bottom: _under,
+  ///
+  /// It is read from its top, each step of several anew. While somebody writes it is held at its foot, where the act is.
+  Widget _beneath(BuildContext context, BoxConstraints room, {required bool isWriting}) =>
+      SingleChildScrollView(
+        key: ValueKey(steps),
+        reverse: isWriting && steps == null,
+        physics: const ClampingScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: room.maxHeight),
+          child: IntrinsicHeight(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      // It runs on under what is asked.
+                      Positioned.fill(
+                        bottom: -_under,
+                        child: HouseCurrent(
+                          reach: reach,
+                          isCut: isCut,
+                          beneath: EdgeInsetsDirectional.only(
+                            // Larger words take more of the room over it.
+                            top:
+                                MediaQuery.viewPaddingOf(context).top * 0.6 +
+                                // A name beside the way back runs over the whole line.
+                                (head is DoorBack && (head as DoorBack).title != null ? 52 : 0) +
+                                (MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.25) - 1) *
+                                    180,
+                            bottom: _under,
+                          ),
+                        ),
                       ),
-                    ),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: head is HouseWords ? 132 : 0),
+                        child: SafeArea(
+                          bottom: false,
+                          child: Padding(padding: const EdgeInsets.all(Space.five), child: head),
+                        ),
+                      ),
+                    ],
                   ),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 132),
-                    child: const SafeArea(
-                      bottom: false,
-                      child: Padding(padding: EdgeInsets.all(Space.five), child: HouseWords()),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                _Asked(this, isRisen: true),
+              ],
             ),
-            _Asked(this, isRisen: true),
-          ],
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   static const double _under = 96;
 
   Widget _beside(BuildContext context, BoxConstraints room) => Stack(
     children: [
-      const Positioned.fill(
-        child: HouseCurrent(aside: 0, beneath: EdgeInsetsDirectional.only(top: 72, end: 460)),
+      Positioned.fill(
+        child: HouseCurrent(
+          aside: 0,
+          reach: reach,
+          isCut: isCut,
+          beneath: const EdgeInsetsDirectional.only(top: 72, end: 460),
+        ),
       ),
-      const SafeArea(
-        child: Padding(padding: EdgeInsets.all(Space.seven), child: HouseWords()),
+      SafeArea(
+        child: Padding(padding: const EdgeInsets.all(Space.seven), child: head),
       ),
       PositionedDirectional(
         end: 0,
@@ -166,6 +203,46 @@ class HouseWords extends StatelessWidget {
   }
 }
 
+/// The way back from the door, and what is under way there. Where nothing is named, the house says its word under it.
+class DoorBack extends StatelessWidget {
+  const DoorBack({super.key, required this.says, required this.onBack, this.title});
+
+  /// Where it leads.
+  final String says;
+  final VoidCallback? onBack;
+  final String? title;
+
+  @override
+  Widget build(BuildContext context) {
+    final back = RoundAct(Signs.goBack, says: says, onPressed: onBack);
+    if (title case final name?) {
+      return MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.25,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.three,
+          children: [
+            back,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: Space.two),
+                child: Text(name, style: context.type.titleMedium),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      spacing: Space.three,
+      children: [back, const HouseWords()],
+    );
+  }
+}
+
 /// The piece on which it is asked.
 class _Asked extends StatelessWidget {
   const _Asked(this.door, {required this.isRisen});
@@ -201,13 +278,31 @@ class _Asked extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (!isRisen) const Spacer(),
+            if (door.steps case (final at, final of))
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.four),
+                child: Semantics(
+                  label: '${Strings.of(context)('recover.steps')} ${at + 1}/$of',
+                  child: WayMarks([
+                    for (var n = 0; n < of; n++)
+                      n < at
+                          ? 'done'
+                          : n == at
+                          ? 'now'
+                          : 'open',
+                  ], high: 6),
+                ),
+              ),
             Semantics(header: true, child: Text(door.asks, style: context.type.headlineSmall)),
             if (door.says case final words?)
               Padding(
                 padding: const EdgeInsets.only(top: Space.one),
-                child: Text(
-                  words,
-                  style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+                child: Semantics(
+                  liveRegion: door.steps != null,
+                  child: Text(
+                    words,
+                    style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+                  ),
                 ),
               ),
             const SizedBox(height: Space.four),

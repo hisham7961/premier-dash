@@ -8,6 +8,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' show RowSides;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -234,7 +235,9 @@ class AroundIt extends StatelessWidget {
           RowsCard(
             title: workSay(strings, 'around.$name'),
             most: 6,
-            rows: [for (final one in rows) OrderRow(lineOf(strings, one), tap: tap)],
+            rows: [
+              for (final one in rows) RowSides(18, child: OrderRow(lineOf(strings, one), tap: tap)),
+            ],
           ),
       ],
     );

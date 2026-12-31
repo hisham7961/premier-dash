@@ -75,6 +75,16 @@ List<String> needsNow(Json counts) => [
     if ((countIn(counts, key) ?? 0) > 0) key,
 ];
 
+/// Whether a number of [needsSomebody] says that something is wrong, and not only that a word of somebody is waited for.
+bool isWrong(String key) => !const {
+  'approvals.for_you',
+  'quality.for_you',
+  'projects.to_decide',
+  'schedules.proposed',
+  'work.needs_answer',
+  'work.needs_approval',
+}.contains(key);
+
 /// Those whose first rows are read out beside the numbers.
 List<String> readOut(List<String> needs) => [
   for (final key in needs)

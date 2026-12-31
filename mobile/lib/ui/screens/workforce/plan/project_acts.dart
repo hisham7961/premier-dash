@@ -3,13 +3,13 @@
 /// (`may`), and a result that is decided elsewhere has no button here.
 library;
 
+import '../../../../core/api_client.dart' show ApiException;
 import '../../../../data/workforce/chief_repository.dart';
 import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
-import '../../../../core/api_client.dart' show ApiException;
 import '../../legal/act_sheet.dart';
 import '../../legal/choosing.dart' show severalAsk;
 import '../../legal/compliance_pieces.dart' show PageAct;

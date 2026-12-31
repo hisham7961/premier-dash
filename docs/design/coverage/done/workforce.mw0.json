@@ -1,0 +1,260 @@
+{
+  "phone:CountScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What are these pieces, and who holds them?",
+      "leads": "The number that was pressed, and under it a face for everybody who holds some with a disc for each; pressed, the list shows theirs alone",
+      "why": "The list repeated one state and one reason in every row. Both are said once under it, the rows keep what differs, and the holders above them answer whom to ask."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:CountedRow": "Work, employees, requests and reviews are rows of one build, each beginning with the face or the sign of what it is.",
+      "phonepart:WaitsSince": {
+        "words": "Where nobody holds any, the days they have waited run from left to right with a disc for each.",
+        "looked": "mw0 drew the requests and the reviews at 390 and 360 with large letters"
+      },
+      "phonepart:UsualLine": {
+        "words": "What more than half of the rows say stands here once, and a row that says otherwise says so itself.",
+        "looked": "mw0 drew the requests at 390"
+      }
+    }
+  },
+  "phone:DayScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What became of this day, and what does the next one bring?",
+      "leads": "The day in one sentence on ink, over the open work by the days it is due with today marked; what tomorrow brings grips into it on sky",
+      "why": "A field for the date, two buttons and four equal lists stood before any answer. The arrows stand beside the date now, the late pieces lie in coral left of today, and the open work folds by its state."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:which": {
+        "words": "The calendar opens from the date itself and holds the days that can be told.",
+        "looked": "mw0 pressed the date at 390"
+      },
+      "phonepart:DueWay": {
+        "words": "A disc a piece over its day, what is past its day left of today and in coral.",
+        "looked": "mw0 drew two days at 390, 360, 834 and 1024"
+      }
+    }
+  },
+  "phone:MineScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What do people and employees want from me first?",
+      "leads": "What is asked, a line for each kind with the faces of whoever waits; the first of it by itself on lime with its act",
+      "why": "Five tabs, four of them often empty, hid what was asked behind a press. Kinds with nothing in them take no line now, the first piece can be done at once, and the others follow office by office."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ActsMark": {
+        "words": "What else can be done with a row stands behind a mark at its end, not as a button under every row.",
+        "looked": "mw0 pressed the mark of a row at 390"
+      }
+    }
+  },
+  "phone:OrderScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "How does this piece of work stand, and what came of it?",
+      "leads": "Its state as one word over its steps as beads, with whoever has it; its question on lime, or its result, grips into it",
+      "why": "State, reason, steps and result lay in five cards of one weight. The word and the beads tell it in one look, the answer is written where the question stands, and what was asked in full folds away."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WorkIsHeld": {
+        "words": "Who stopped it, how far that reaches and why is part of how it stands, with the way to lift it.",
+        "looked": "mw0 drew work that is held at 390"
+      },
+      "phonepart:AnswerHere": "The question and the field that answers it are one piece on lime, so nobody looks for where to reply.",
+      "phonepart:RunSteps": {
+        "words": "Each step in words under the beads: what it gave, when, and why one was left out.",
+        "looked": "mw0 drew finished and blocked work at 834"
+      },
+      "phonepart:RunsBefore": {
+        "words": "Earlier attempts are one folded line until somebody asks for them.",
+        "looked": "held by its test, for no work of the example has a second attempt"
+      },
+      "phonepart:AroundIt": "What it waits for and its parts are rows with the faces of whoever has them.",
+      "phonepart:SaidOfIt": "What was asked and answered keeps the words and the order in which they were said.",
+      "phonepart:AimOfIt": {
+        "words": "What was asked in full folds, because its purpose stands at the head already.",
+        "looked": "mw0 drew it open at 390 and 834"
+      },
+      "phonepart:StepBeads": {
+        "words": "A bead a step, full where it is behind, amber or coral where it went wrong, and none where nobody counts.",
+        "looked": "mw0 drew finished, blocked and reviewed work at 390"
+      }
+    }
+  },
+  "phone:WorkforcePage": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Which office am I in, and which page of it?",
+      "leads": "The page's name with its office under it, pressed to change the office; one row holds the pages and what else is chosen",
+      "why": "Office, narrowing and kept views used to take a line each over every page. The office stands under the name now and the rest are marks in the row of pages, so the page itself begins higher."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:OfficeBar.setState": "Narrowing stands behind one mark until something is chosen, and is then said in words in a line of its own.",
+      "phonesheet:workforce.shell.saved": {
+        "words": "Kept views open from a mark in the row of pages, with the one field that keeps this one.",
+        "looked": "mw0 pressed the mark on the tower at 390"
+      },
+      "phonepart:ClosedOffice": {
+        "words": "One sentence says why the office is closed, in the place where the page would stand.",
+        "looked": "mw0 read it in the test of the frame"
+      },
+      "phonepart:HeldNote": {
+        "words": "That an office is held is said once over the page and never again in its rows.",
+        "looked": "mw0 read it in the test of the frame"
+      },
+      "phonepart:OfficeBar": "It draws no row of its own any more: it hands the page its office and its marks.",
+      "phonepart:WorkforceNav": "The pages of the matter stand in one row that also carries the marks of what is chosen."
+    }
+  },
+  "phone:workforce/ops/TowerScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Where does the open work stand, and what of it needs me?",
+      "leads": "The number of open pieces on ink, each station a line of discs with the faces that stand there; what waits for the reader grips into it on lime",
+      "why": "Fifteen equal numbers became one drawing of the way the work takes. The first thing that waits for the reader is told whole with its act, what is wrong is one coral block, and the rest folds."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:NeedRow": {
+        "words": "One thing that needs somebody, told as what it is and why, with the way to it.",
+        "looked": "mw0 drew the tower at 390 and 834"
+      },
+      "phonepart:WorkWay": {
+        "words": "The stations in their order, a disc a piece, and at each the faces of whoever stands there now.",
+        "looked": "mw0 drew the tower at 390 and 834"
+      },
+      "phonepart:OfficesWay": {
+        "words": "All offices on one scale in the colours of the stations, so the fullest and the one that is stuck are seen first.",
+        "looked": "mw0 drew all offices at 390, 834 and 1024"
+      },
+      "phonepart:CountGrid": {
+        "words": "Numbers of one matter beside each other, each the way to its own list.",
+        "looked": "mw0 drew the tower at 390 and 834"
+      },
+      "phonepart:CountLine": "A number that is not pressing keeps one quiet line that leads to its list.",
+      "phonepart:TowersBeside": {
+        "words": "The offices are compared in one drawing first; then each has a tile with what needs somebody there and what its day cost.",
+        "looked": "mw0 chose all offices at 390, 834 and 1024"
+      }
+    }
+  },
+  "phonepart:DayEdge": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "The number of the day over its weekday, large enough to run the eye down."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:EachMinute": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "It draws nothing: it asks for the page again each minute while that is open."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FacedRow": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "The one row of the centre: whose it is stands as a face at its beginning, the name, how it differs, and nothing the list has said already."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:OrderRow": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Work begins with the face of whoever has it; its stage and reason are left out where the list says them for all."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ScheduleRow": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "A schedule begins with the face of whoever does it, and says its state only where it is not simply on."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:StepsDone": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "The count in words stays under the beads and is said only of work whose steps the server counts."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:TimesAhead": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "A day is written once at the edge, and everything that comes on it stands beside it by its hour and face."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:workforce/ops/TimeLine": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "One time of a schedule under the name of its day, left to the page of the schedules alone."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  }
+}
