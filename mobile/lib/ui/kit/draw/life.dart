@@ -19,6 +19,7 @@ class LifeLine extends StatelessWidget {
     required this.starts,
     required this.ends,
     this.happened = const [],
+    this.awaited = const [],
     this.on,
   });
 
@@ -29,6 +30,9 @@ class LifeLine extends StatelessWidget {
   final String starts;
   final String ends;
   final List<DateTime> happened;
+
+  /// Days inside it that have not come: a ring each, amber, where what happened is a full bead.
+  final List<DateTime> awaited;
   final DateTime? on;
 
   @override
@@ -49,9 +53,10 @@ class LifeLine extends StatelessWidget {
               painter: _Life(
                 context,
                 [for (final day in happened) at(day)]..sort(),
+                [for (final day in awaited) at(day)]..sort(),
                 on == null ? null : at(on!),
               ),
-              size: Size(double.infinity, happened.isEmpty ? 44 : 84),
+              size: Size(double.infinity, happened.isEmpty && awaited.isEmpty ? 44 : 84),
             ),
             Row(
               spacing: Space.three,
@@ -75,19 +80,22 @@ class LifeLine extends StatelessWidget {
 }
 
 class _Life extends Painted {
-  _Life(super.context, this.beads, this.on);
+  _Life(super.context, this.beads, this.rings, this.on);
 
   final List<double> beads;
+  final List<double> rings;
   final double? on;
 
   @override
-  List<Object?> get drawn => [...beads, on];
+  List<Object?> get drawn => [...beads, '', ...rings, on];
 
   @override
   void paint(Canvas canvas, Size size) {
     const lane = 14.0;
     const round = Radius.circular(lane / 2);
-    final top = on == null ? size.height - lane : (size.height - lane) / (beads.isEmpty ? 2 : 1);
+    final top = on == null
+        ? size.height - lane
+        : (size.height - lane) / (beads.isEmpty && rings.isEmpty ? 2 : 1);
     final until = on == null ? size.width : (on! * size.width).clamp(lane, size.width);
 
     if (until < size.width) {
@@ -108,6 +116,17 @@ class _Life extends Painted {
       final y = top - bead - 5 - high * (bead * 2 + 2);
       if (y < bead) continue;
       canvas.drawCircle(Offset(last, y), bead, Paint()..color = own.hue);
+    }
+
+    for (final one in rings) {
+      canvas.drawCircle(
+        Offset((one * size.width).clamp(bead, size.width - bead), top - bead - 7),
+        bead - 1,
+        Paint()
+          ..color = hues.amber.hue
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5,
+      );
     }
 
     if (on != null) {
