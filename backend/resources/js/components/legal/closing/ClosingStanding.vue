@@ -24,7 +24,7 @@ const props = defineProps({
 /** How many open steps the lead names. The checklist has them all. */
 const MOST = 4;
 const { t, tn, locale } = useI18n();
-const { nameOf, downName, sign, turnDown } = useClosingActs(computed(() => props.one));
+const { nameOf, downName, its, sign, turnDown } = useClosingActs(computed(() => props.one));
 
 const readiness = computed(() => props.one.readiness);
 const waiting = computed(() => props.one.waiting);
@@ -157,13 +157,14 @@ const act = computed(() => {
 const word = (stage) => t(`legal.closing.signing.ask${stage === 'review' ? 'Review' : 'Approval'}`);
 
 const ask = (stage) => ({
-    title: word(stage), action: word(stage), said: t('legal.closing.signing.askedSaid'),
+    title: word(stage), about: its(), action: word(stage), said: t('legal.closing.signing.askedSaid'),
     body: [t(`legal.closing.signing.${stage}Asked`), stage === 'approval' && props.one.scope === 'year' && t('legal.closing.signing.yearAsked')].filter(Boolean).join(' '),
     send: () => api.ask(props.one.id, stage),
 });
 
 const reopen = () => ({
     title: t('legal.closing.signing.reopen'),
+    about: its(),
     action: t('legal.closing.signing.reopen'),
     body: t('legal.closing.signing.reopenBody'),
     said: t('legal.closing.signing.reopenSaid'),

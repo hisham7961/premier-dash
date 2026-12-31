@@ -457,7 +457,7 @@ class ResearchRunScreen extends StatelessWidget {
           BesideGrip(grip, child: Text(words('run.found'), style: context.type.titleSmall)),
           ProseText(
             found.isNotEmpty
-                ? words.formats.list(found)
+                ? words.formats.list(amidLines(found))
                 : words(isOpenRun.contains(state) ? 'run.nothingYet' : 'run.nothingFound'),
           ),
           if (leadsOn)

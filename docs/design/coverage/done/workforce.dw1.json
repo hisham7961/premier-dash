@@ -270,24 +270,25 @@
   },
   "web:workforce.rooms.versions": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-29",
-      "question": "How did the office stand before, and do we want it back?",
-      "leads": "The version in force across the whole width, every earlier one by its number with what made it",
-      "why": "The versions stay as they are; two of them lie side by side once they are compared"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "How is the office arranged now, what brought it here, and can I go back?",
+      "leads": "The floor that the arrangement in force changed, drawn from above with the changed room outlined, and beside it on blue its number, who made it and what it changed in the one before",
+      "why": "The form for two versions stood first and said nothing until filled. Now the house in force leads, drawn. A comparison opens over the list, with the way back at the plan of the earlier one, and what is in force becomes one line. The versions stand under what brought them about, said once, and a dot for each desk shows how the office grew."
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-29"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:VersionsPage.floor": "The floor whose two pictures are compared"
     },
-    "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "Version in force across the full width on blue, the others two to a row by large number with what made them. Two chosen lay both plans side by side under one choice of floor with what changed in words; on a phone both buttons of a version share one row."
-    }
+    "exceptions": [
+      {
+        "what": "late",
+        "why": "On a phone the drawn floor leads and the number of the version stands under it"
+      }
+    ]
   },
   "web:workforce.skill": {
     "rethought": {
