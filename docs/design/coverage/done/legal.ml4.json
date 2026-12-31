@@ -49,7 +49,8 @@
       "phonepart:PlacesBoard": {
         "words": "The answers were chips at the end of grey lines, a subject at a time; now a column is a place and a colour its answer",
         "looked": "ml4, on /legal/expansion/2, /1 and /4 in both languages and grounds, two and three places, a tablet, and 360 with large letters where a field says whose it is"
-      }
+      },
+      "phonesheet:legal.expansion.rulesOn": "The day of the rules was a bordered field between the lead and the answers; it is a pick over the page that says the day in words and opens the wheel of the system"
     }
   },
   "phone:ProductFileScreen": {
