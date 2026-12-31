@@ -71,11 +71,14 @@ class ProductMakersScreen extends StatelessWidget {
 
     return PlainPage(
       title: strings('legal.products.tabs.parties'),
+      about: strings('legal.products.parties.subtitle'),
+      hasSides: true,
       adding: !auth.may('legal.manage_documents')
           ? null
           : (label: strings('legal.products.parties.add'), sheet: () => _add(context), then: null),
       regions: (context) => [
         FindList(
+          hasSides: true,
           title: strings('legal.products.parties.listed'),
           hint: mayFind ? strings('legal.products.parties.search') : null,
           ask: ProductFilesRepository(auth.api).parties,
