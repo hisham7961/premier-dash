@@ -401,49 +401,54 @@ class _Devices extends StatelessWidget {
       return RowPanel(
         title: strings('secondFactor.devices'),
         about: strings('secondFactor.devicesBody'),
+        // Whoever looks for a stranger finds the ones used last; the old ones are behind their number.
         children: [
-          for (final session in _latestFirst(rowsOf(answer['data'])))
-            Padding(
-              key: ValueKey(session['id']),
-              padding: const EdgeInsets.symmetric(vertical: Space.one),
-              // Beside each other, and under each other where the letters are large.
-              child: Flex(
-                direction: isLarge ? Axis.vertical : Axis.horizontal,
-                crossAxisAlignment: isLarge ? CrossAxisAlignment.start : CrossAxisAlignment.center,
-                mainAxisSize: isLarge ? MainAxisSize.min : MainAxisSize.max,
-                spacing: isLarge ? 0 : Space.two,
-                children: [
-                  Flexible(
-                    flex: isLarge ? 0 : 1,
-                    fit: isLarge ? FlexFit.loose : FlexFit.tight,
-                    child: EntryRow(
-                      name: named(session['name']),
-                      about: session['last_used_at'] == null
-                          ? strings('secondFactor.since', {'when': when(session['created_at'])})
-                          : strings('secondFactor.lastUsed', {
-                              'when': when(session['last_used_at']),
-                            }),
-                      state: session['current'] == true
-                          ? NewsMark(
-                              strings('secondFactor.thisDevice'),
-                              news: News.good,
-                              sign: Signs.phone,
-                            )
-                          : null,
+          ShortList(first: 6, [
+            for (final session in _latestFirst(rowsOf(answer['data'])))
+              Padding(
+                key: ValueKey(session['id']),
+                padding: const EdgeInsets.symmetric(vertical: Space.one),
+                // Beside each other, and under each other where the letters are large.
+                child: Flex(
+                  direction: isLarge ? Axis.vertical : Axis.horizontal,
+                  crossAxisAlignment: isLarge
+                      ? CrossAxisAlignment.start
+                      : CrossAxisAlignment.center,
+                  mainAxisSize: isLarge ? MainAxisSize.min : MainAxisSize.max,
+                  spacing: isLarge ? 0 : Space.two,
+                  children: [
+                    Flexible(
+                      flex: isLarge ? 0 : 1,
+                      fit: isLarge ? FlexFit.loose : FlexFit.tight,
+                      child: EntryRow(
+                        name: named(session['name']),
+                        about: session['last_used_at'] == null
+                            ? strings('secondFactor.since', {'when': when(session['created_at'])})
+                            : strings('secondFactor.lastUsed', {
+                                'when': when(session['last_used_at']),
+                              }),
+                        state: session['current'] == true
+                            ? NewsMark(
+                                strings('secondFactor.thisDevice'),
+                                news: News.good,
+                                sign: Signs.phone,
+                              )
+                            : null,
+                      ),
                     ),
-                  ),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: isLarge ? double.infinity : 136),
-                    // As wide as its word, so that it stands at the end of the row.
-                    child: IntrinsicWidth(
-                      child: ActRow(done: (_) => SectionedPage.refresh(context), [
-                        RecordAct(strings('app.signOut'), () => _end(session), quiet: true),
-                      ]),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: isLarge ? double.infinity : 136),
+                      // As wide as its word, so that it stands at the end of the row.
+                      child: IntrinsicWidth(
+                        child: ActRow(done: (_) => SectionedPage.refresh(context), [
+                          RecordAct(strings('app.signOut'), () => _end(session), quiet: true),
+                        ]),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+          ]),
         ],
       );
     },
