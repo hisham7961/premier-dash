@@ -107,37 +107,6 @@ class NeedsSomebody extends StatelessWidget {
   }
 }
 
-/// [all] as they come, those beside each other of whom [of] says the same taken together.
-List<(String, List<Figure>)> alike(Iterable<Figure> all, String Function(Figure one) of) {
-  final groups = <(String, List<Figure>)>[];
-  for (final one in all) {
-    final said = of(one);
-    if (groups.lastOrNull?.$1 == said) {
-      groups.last.$2.add(one);
-    } else {
-      groups.add((said, [one]));
-    }
-  }
-
-  return groups;
-}
-
-/// A state as its sign and its word, over whoever stands so.
-class StandsSo extends StatelessWidget {
-  const StandsSo(this.sign, this.said, {super.key});
-  final OfficeSign sign;
-  final String said;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    spacing: Space.two,
-    children: [
-      SignMark(sign, size: 20),
-      Expanded(child: ProseText(said, style: context.type.titleSmall)),
-    ],
-  );
-}
-
 /// How everybody in view stands: a line for each state, with its sign, the faces of whoever stands so, and how many
 /// they are. A press on one leaves only them.
 class HowAllStand extends StatelessWidget {
