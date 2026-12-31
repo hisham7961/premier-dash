@@ -326,9 +326,12 @@ test('a measure there is no room for is said, and the field shows what holds', a
     page.close();
 });
 
+/** Two versions between which nothing changed. */
+const unchanged = (from, to) => ({ from: { version: version(from), layout: invented() }, to: { version: version(to), layout: invented() }, floors: { added: [], removed: [] }, building: [], rooms: [] });
+
 test('from any page of the list, going back names the version in force and counts no newer one as seen', async () => {
     let now = 41;
-    const answers = { ...houseAnswers(), [`${O}/layout`]: () => ({ data: house({ version: version(now, { holds: true }) }) }), [`${O}/layout/versions`]: { data: [version(4)], meta: { current_page: 2, last_page: 2, per_page: 25, total: 40 } },
+    const answers = { ...houseAnswers(), [`${O}/layout`]: () => ({ data: house({ version: version(now, { holds: true }) }) }), [`${O}/layout/versions`]: { data: [version(4)], meta: { current_page: 2, last_page: 2, per_page: 25, total: 40 } }, [`${O}/layout/compare`]: () => ({ data: unchanged(now - 1, now) }),
         [`POST ${O}/layout/versions/4/restore`]: ({ body }) => (body.seen === now ? { data: house() } : refusal(409, { message: 'x', problems: ['another_was_published'], details: [{ code: 'another_was_published', en: 'Somebody published the office since.', ar: 'نشر أحد المكتب.' }] })()) };
     const page = await open('/workforce/rooms/versions?page=2', answers);
     const send = () => page.fire(page.all('button').filter((piece) => clean(piece.text()) === 'Go back to this').at(-1), 'click');
@@ -344,6 +347,16 @@ test('from any page of the list, going back names the version in force and count
     assert.match(clean(page.text()), /Version 42, .*by Omar Saleh/);
     await send();
     assert.equal(sent(page).at(-1)[2].seen, 42);
+    page.close();
+});
+
+test('the arrangement in force leads, drawn, with what it changed in the one before it', async () => {
+    const page = await open('/workforce/rooms/versions', houseAnswers());
+    await page.until(() => /What it changed in version 2/.test(clean(page.text())));
+    const line = () => page.all('button').find((piece) => clean(piece.text()) === 'Finance: furnished differently');
+    await page.fire(line(), 'click');
+    assert.equal(String(line().props['aria-pressed']), 'true', 'the line leads to its room in the plan');
+    assert.ok(sent(page).length === 0, 'nothing is changed by looking');
     page.close();
 });
 

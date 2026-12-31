@@ -526,7 +526,8 @@ class _ActRowState extends State<ActRow> with Acts {
           onPressed: press,
           child: words,
         ),
-        // A line around it and no ground: a word that can be pressed, and never the heading of what comes after it.
+        // A line around it and no ground: a word that can be pressed, and never the heading of what comes after it. At
+        // the foot of a piece that something grips into it begins at the edge of the text and has the arrow of a way on.
         RecordAct(quiet: true) => TextButton(
           style: TextButton.styleFrom(
             minimumSize: size,
@@ -534,7 +535,16 @@ class _ActRowState extends State<ActRow> with Acts {
             side: isAtEdge ? null : BorderSide(color: context.shades.edge),
           ),
           onPressed: press,
-          child: words,
+          child: isAtEdge
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: Space.one,
+                  children: [
+                    Flexible(child: words),
+                    const Icon(Signs.onward, size: 16),
+                  ],
+                )
+              : words,
         ),
         _ => OutlinedButton(
           style: OutlinedButton.styleFrom(minimumSize: size, padding: padding),

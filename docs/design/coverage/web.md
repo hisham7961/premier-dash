@@ -9,7 +9,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Dialogs and forms over a page | 717 | 0 | 343 | 1 |
 | Questions before an act | 155 | 8 | 81 | 0 |
 | Forms in a page | 57 | 21 | 37 | 4 |
-| Filters and searches | 140 | 30 | 100 | 0 |
+| Filters and searches | 140 | 29 | 100 | 0 |
 | Side panels | 38 | 0 | 32 | 0 |
 | Steps and wizards | 37 | 0 | 19 | 0 |
 | Outside pages | 23 | 0 | 23 | 20 |
@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 245 | 129 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1725 | 1291 | 2007 | 5 |
+| Parts | 1726 | 1295 | 2008 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3504 | 2101 | 3814 | 41 |
+| All | 3505 | 2104 | 3815 | 41 |
 
 13 that the release before had and this one has not.
 
@@ -40,12 +40,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
-| Legal and compliance (`legal`) | 579 | 281 | 882 | 852 |
+| Legal and compliance (`legal`) | 579 | 280 | 884 | 852 |
 | Strategy (`strategy`) | 77 | 137 | 282 | 402 |
 | AI workforce and virtual office (`workforce`) | 72 | 109 | 269 | 302 |
-| Enterprise center (V7) (`enterprise`) | 229 | 72 | 192 | 256 |
+| Enterprise center (V7) (`enterprise`) | 229 | 72 | 194 | 256 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 458 | 4 | 997 | 1461 |
+| Between the centers (`shared`) | 458 | 4 | 998 | 1462 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -918,7 +918,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.exercises` | T3 Register | `/workforce/academy/exercises` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.feedback` | T3 Register | `/workforce/academy/feedback` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.rooms.arrange` | T14 Virtual office | `/workforce/rooms/arrange` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:workforce.rooms.versions` | T13 Structure | `/workforce/rooms/versions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.rooms.versions` | T13 Structure | `/workforce/rooms/versions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.costs.budgets` | T3 Register | `/workforce/costs/budgets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.costs.lines` | T3 Register | `/workforce/costs/lines` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.costs.load` | T3 Register | `/workforce/costs/load` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1586,11 +1586,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·kj | `dialog:VersionsPage.backTitle` | dialog | pages/workforce/arrange/VersionsPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `dialog:workforce.chief.understood.correct` | dialog | pages/workforce/chief/AskPage.vue, on 3 pages |  |
 | ···kj | `dialog:workforce.cost.budgets.changeTitle` | dialog | pages/workforce/cost/BudgetsPage.vue, on 3 pages |  |
-| ···kj | `dialog:BudgetsPage.act` | dialog | pages/workforce/cost/BudgetsPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ···kj | `dialog:file.title` | dialog | pages/workforce/cost/CostPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ···kj | `dialog:workforce.cost.lines.billTitle` | dialog | pages/workforce/cost/LinesPage.vue, on 3 pages |  |
+| rs·k· | `dialog:BudgetsPage.act` | dialog | pages/workforce/cost/BudgetsPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| rs·k· | `dialog:file.title` | dialog | pages/workforce/cost/CostPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| rs·k· | `dialog:workforce.cost.lines.billTitle` | dialog | pages/workforce/cost/LinesPage.vue, on 3 pages |  |
 | rs·kj | `dialog:ApprovalPage.act` | dialog | pages/workforce/gov/ApprovalPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ···kj | `dialog:workforce.gov.emergency.liftTitle` | dialog | pages/workforce/gov/EmergencyPage.vue, on 3 pages |  |
+| rs·k· | `dialog:workforce.gov.emergency.liftTitle` | dialog | pages/workforce/gov/EmergencyPage.vue, on 3 pages |  |
 | ···k· | `dialog:workforce.gov.emergency.turnOnTitle` | dialog | pages/workforce/gov/EmergencyPage.vue, on 3 pages |  |
 | rs·kj | `dialog:workforce.memory.preferences.changeTitle` | dialog | pages/workforce/memory/PreferencesPage.vue, on 3 pages |  |
 | rs·kj | `dialog:workforce.memory.preferences.removeTitle` | question | pages/workforce/memory/PreferencesPage.vue, on 3 pages |  |
@@ -1675,7 +1675,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·kj | `filter:PieceFields` | filter | components/workforce/arrange/PieceFields.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `filter:RoomFields` | filter | components/workforce/arrange/RoomFields.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `panel:Workshop` | panel | components/workforce/arrange/Workshop.vue, on 3 pages |  |
-| ···kj | `filter:MonthPicker` | filter | components/workforce/cost/MonthPicker.vue, on 4 pages |  |
+| rs·k· | `filter:MonthPicker` | filter | components/workforce/cost/MonthPicker.vue, on 4 pages |  |
 | rs·kj | `filter:WhereItWent` | filter | components/workforce/cost/WhereItWent.vue, on 3 pages |  |
 | ···k· | `steps:StepsTaken` | steps | components/workforce/gov/StepsTaken.vue, on 3 pages |  |
 | rs·kj | `filter:KeptPart` | filter | components/workforce/memory/KeptPart.vue, on 3 pages |  |

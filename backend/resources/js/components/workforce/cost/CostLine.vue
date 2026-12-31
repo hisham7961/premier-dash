@@ -69,7 +69,10 @@ const facts = computed(() => [
 .more dt { color: var(--text-3); }
 .more dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
 @media (max-width: 640px) {
-    .amount { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--space-2); }
+    /* In a hand the amount keeps its column beside the name, so that amounts are read under each other. */
+    .call:has(> :deep(.one__end)) { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; }
+    .call > :deep(.one__end) { grid-column: 3; flex-direction: column; align-items: end; }
+    .call:has(.more[open]) > :deep(.one__end) { grid-row: 1; }
     /* A name is as high as the word that opens the line stands from it. */
     .call :deep(a) { padding-block: var(--space-1); }
 }

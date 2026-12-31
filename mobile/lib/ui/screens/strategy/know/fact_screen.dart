@@ -91,13 +91,23 @@ class _FactListState extends State<FactList> {
   String _restsOn(Json one) {
     final (strings, words) = (widget.desk.strings, widget.desk.words);
 
+    final how = _amid(sentenceOf(strings, one['found_as']));
+    final day = switch (one['last_found_on']) {
+      final String day => amidLine(
+        strings('strategy.know.says.foundOn', {'day': formatsOf(context).dayInList(day)}),
+      ),
+      _ => null,
+    };
+    // A way of finding that takes sentences of its own comes last, or the day would read as a part of them.
+    final isTold = how.contains('. ');
+
     return words.together([
       amidLine(
         words.nameOf('standings', one['is_disputed'] == true ? 'conflicting' : one['standing']),
       ),
-      _amid(sentenceOf(strings, one['found_as'])),
-      if (one['last_found_on'] case final String day)
-        amidLine(strings('strategy.know.says.foundOn', {'day': formatsOf(context).dayInList(day)})),
+      if (isTold) day,
+      how,
+      if (!isTold) day,
     ]);
   }
 
@@ -498,23 +508,33 @@ class _FactScreenState extends State<FactScreen> {
                   style: context.type.headlineMedium,
                 ),
               ),
-              Row(
-                spacing: Space.two,
+              // Its state goes under whose word it is where both have no room beside each other.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: Space.four,
+                runSpacing: Space.one,
                 children: [
-                  Stone(
-                    one['is_disputed'] == true ? Word.open : wordOf(one['standing']),
-                    size: const Size(22, 22),
-                    isSettled: one['state'] == 'confirmed',
-                  ),
-                  Expanded(
-                    child: Text(
-                      words.nameOf(
-                            'standings',
-                            one['is_disputed'] == true ? 'conflicting' : one['standing'],
-                          ) ??
-                          '',
-                      style: context.type.titleSmall,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: Space.two,
+                    children: [
+                      Stone(
+                        one['is_disputed'] == true ? Word.open : wordOf(one['standing']),
+                        size: const Size(22, 22),
+                        isSettled: one['state'] == 'confirmed',
+                      ),
+                      Flexible(
+                        child: Text(
+                          words.nameOf(
+                                'standings',
+                                one['is_disputed'] == true ? 'conflicting' : one['standing'],
+                              ) ??
+                              '',
+                          style: context.type.titleSmall,
+                        ),
+                      ),
+                    ],
                   ),
                   NewsMark(
                     words.nameOf('fact_states', one['state']) ?? '',

@@ -19,4 +19,9 @@
 - Not seen in the running app, only in tests: a document not settled, an amount left out, documents withheld from a reader. A treaty already concluded (its rate and article) and a company whose own books are read were not seen at all.
 - `whyMissing` and `basesOf` (tax_pieces.dart) part what is missing, which stays on the lead, from what an estimate rests on, which goes into the fold at the foot.
 
-**Left of the first part:** TreatiesScreen, TreatyScreen, as they were. The pages of the web for them were looked at: withholding leads with one scale of billed, withheld and to withhold; treaties with the two countries as blocks joined by a band. A treaty opens on `/legal/cross-border/treaties/1` in the app.
+**Stands:** TreatiesScreen (`/legal/cross-border/treaties`; the choice of the country by `TAP='الكويت'`): `TreatyWays` (`treaty_pieces.dart`) draws the country with its ways to the others; the version that waits (`waitingVersion`) grips in and leads to its treaty, on lime only for whoever has the next step (`isMyStep`). The act itself is not on this page, since what it rests on stands with the treaty.
+- Meant: the list of pairs is the drawing; the country it is seen from is the `pick` of the frame; a treaty in force says it with its rates in the register and has no word there.
+
+**Stands:** TreatyScreen (`/legal/cross-border/treaties/1`; a version opens with `TAP='Example 2020'`): `RatesOverVersions` draws a band for each payment under the same terms, at most three versions, days from left to right in both languages.
+- Meant: withdrawing lies in the fold of the version in force; the steps of the version that waits stand on lime and not again in its fold; relief and note are folded in the form of a version.
+- Not seen in the running app, only in tests: no treaty at all, a version that was checked and one whose approval waits, a withdrawn one. Not seen at all: a treaty without a version, several countries with a treaty, more than twelve nobody looked at, a page without a country.

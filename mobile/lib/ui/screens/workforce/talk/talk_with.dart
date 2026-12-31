@@ -12,7 +12,6 @@ import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
 import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart' show ProseText, isolated;
 import '../../../widgets/states.dart';
