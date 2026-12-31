@@ -20,7 +20,7 @@ export default {
     },
     figures: { spent: 'Spent', reported: 'Reported by providers', estimated: 'Estimated by us', held: 'Held for calls under way', expected: 'Expected by the end of the month' },
     room: {
-        pages: { one: '{n} page', other: '{n} pages' }, dot: 'Free pages read', readOnly: 'Pages read by day, this month',
+        pages: { one: '{n} page', other: '{n} pages' }, dot: 'Free pages read', readOnly: 'Pages read by day, this month', noDay: 'No page was read and nothing was spent on any day of this month so far.',
     },
     still: {
         stands: 'Research stands still',
@@ -56,7 +56,7 @@ export default {
         unit: 'Of what',
         of: '{taken} of {most}',
     },
-    told: { title: 'Copies, tries and failures this month', kept_copies: 'Answered from copies kept', retries: 'Repeated tries', refusals: 'Pages that refused', failures: 'Failures' },
+    told: { title: 'Copies, tries and failures this month', kept_copies: 'Answered from copies kept', retries: 'Repeated tries', refusals: 'Pages that refused', failures: 'Failures', noughts: 'None this month: {list}.' },
     work: {
         each: 'Each stands for {n}.', title: 'By kind of work this month', none: 'No research was done this month.', calls: 'Paid calls', tokens: 'Tokens', searches: 'Searches' },
     days: { title: 'Cost by day, this month', label: 'Cost of research by day in US dollars' },
