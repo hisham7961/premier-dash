@@ -1140,7 +1140,7 @@ A part that only one page uses stands in the line of that page.
 | rs·kj | `part:recovery/RecoveryLink` | part | components/recovery/RecoveryLink.vue, on 2 pages, not reached: no press led to it |  |
 | rs·kj | `part:recovery/WayBack` | part | components/recovery/WayBack.vue, on 2 pages, not reached: no press led to it |  |
 
-## Between the centers (1003 lines, 0 surfaces within them)
+## Between the centers (1004 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1474,6 +1474,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:strategy/chances/ChanceTasks` | part | components/strategy/chances/ChanceTasks.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:strategy/chances/ChanceWaits` | part | components/strategy/chances/ChanceWaits.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:strategy/chances/ChanceWay` | part | components/strategy/chances/ChanceWay.vue, on 2 pages, not reached: no press led to it |  |
+| ····· | `part:strategy/chances/ChanceWhy` | part | components/strategy/chances/ChanceWhy.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:strategy/chances/ChanceWork` | part | components/strategy/chances/ChanceWork.vue, on 2 pages |  |
 | rs··j | `part:strategy/chances/ChanceWorth` | part | components/strategy/chances/ChanceWorth.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:strategy/chances/PaperList` | part | components/strategy/chances/PaperList.vue, on 3 pages |  |

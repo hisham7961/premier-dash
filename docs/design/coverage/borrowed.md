@@ -5,15 +5,15 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 175 | 912 | 682 |
-| A flow in bands (`flow`) | 54 | 1592 | 1117 |
+| A flow in bands (`flow`) | 54 | 1593 | 1117 |
 | A heading that states the finding (`finding`) | 87 | 157 | 118 |
-| Any of the three | 316 | 1799 of 3843 | 1261 |
+| Any of the three | 316 | 1800 of 3844 | 1261 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1049 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (508 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (508 lines)
 - paper, `kit/rows.dart:167`: a line between one row and the next (348 lines)
@@ -87,7 +87,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/strategy/plans/PlanTop.vue:40`: "The plan: {state}" (19 lines)
 - finding, `components/strategy/plans/ScenarioCases.vue:60`: "The last twelve months as they were and under each scenario" (18 lines)
 - flow, `components/Threads.vue:54`: a shape with edges that curve (30 lines)
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1049 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
@@ -1279,7 +1279,7 @@ Built of the new parts, and not finished:
 
 And 6 that wait for their redesign.
 
-## Between the centers (623 of 1468 lines)
+## Between the centers (624 of 1469 lines)
 
 Built of the new parts, and not finished:
 
@@ -1568,4 +1568,4 @@ Built of the new parts, and not finished:
 - `phonepart:PaymentCard`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:SegmentBars`: flow ×2; first kit/draw/drawing.dart:528
 
-And 339 that wait for their redesign.
+And 340 that wait for their redesign.
