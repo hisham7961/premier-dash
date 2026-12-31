@@ -776,7 +776,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:workforce/office/VersionsScreen` | screen | screens/workforce/office/versions_screen.dart | empty |
 | r···· | `phone:CountScreen` | screen | screens/workforce/ops/count_screen.dart | empty |
 | | `phonepart:CountedRow`, `phonepart:WaitsSince`* | part | in it | |
-| r···· | `phone:DayScreen` | screen | screens/workforce/ops/day_screen.dart | empty |
+| r···j | `phone:DayScreen` | screen | screens/workforce/ops/day_screen.dart | empty |
 | | `phonesheet:which` | picker | in it | |
 | | `phonepart:DueWay`* | part | in it | |
 | ····· | `phone:workforce/ops/HealthScreen` | screen | screens/workforce/ops/health_screen.dart | empty, refused, waiting |
@@ -784,7 +784,7 @@ Counts of everything are in `web.md`.
 | | `phonepart:CameTo` | part | in it | |
 | ····· | `phone:SchedulesScreen` | screen | screens/workforce/ops/schedules_screen.dart | empty, waiting |
 | ····· | `phone:SetScheduleScreen` | screen | screens/workforce/ops/set_schedule.dart | empty |
-| r···· | `phone:workforce/ops/TowerScreen` | screen | screens/workforce/ops/tower_screen.dart | empty, waiting |
+| r···j | `phone:workforce/ops/TowerScreen` | screen | screens/workforce/ops/tower_screen.dart | empty, waiting |
 | | `phonepart:NeedRow`*, `phonepart:WorkWay`*, `phonepart:OfficesWay`*, `phonepart:CountGrid`*, `phonepart:CountLine`, `phonepart:TowersBeside`* | part | in it | |
 | r···· | `phone:workforce/parts/QuestionsScreen` | screen | screens/workforce/parts/questions.dart | empty, refused |
 | r···· | `phone:EmployeeScreen` | screen | screens/workforce/people/employee_screen.dart | empty, sending |
@@ -851,7 +851,7 @@ Counts of everything are in `web.md`.
 | | `phonepart:EmptyPlace`*, `phonepart:MyAssistant`*, `phonepart:WayToWork`*, `phonepart:NoAssistantYet`*, `phonepart:WaitsForMe`*, `phonepart:MaySeeAndUse`*, `phonepart:HoldsAlways`* | part | in it | |
 | r···· | `phone:GiveWorkScreen` | screen | screens/workforce/work/give_work.dart | empty, refused |
 | | `phonepart:SentenceField`*, `phonepart:WhomPiece`* | part | in it | |
-| r···· | `phone:MineScreen` | screen | screens/workforce/work/mine_screen.dart | empty, waiting |
+| r···j | `phone:MineScreen` | screen | screens/workforce/work/mine_screen.dart | empty, waiting |
 | | `phonepart:ActsMark`* | part | in it | |
 | r···· | `phone:OrderScreen` | screen | screens/workforce/work/order_screen.dart | empty |
 | | `phonepart:WorkIsHeld`*, `phonepart:AnswerHere`, `phonepart:RunSteps`*, `phonepart:RunsBefore`*, `phonepart:AroundIt`, `phonepart:SaidOfIt`, `phonepart:AimOfIt`*, `phonepart:StepBeads`* | part | in it | |
