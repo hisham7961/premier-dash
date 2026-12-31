@@ -75,3 +75,5 @@
 **Next:** `tech/PlansScreen`, `tech/PlanScreen`, then part 9. For them: the web is `pages/enterprise/tech/PlansPage.vue` with `components/enterprise/tech/HowFar.vue` and `WithoutPlan.vue`; "from 0.000000 to 60.000000" is to read 0 to 60 and "Not available" of a plan wants its reason; the words `howFar`, `withoutPlan`, `withoutPlanMeans`, `noneInForce` are in the app; `inHeaps` and `stateChip` of `tech_parts.dart` are used by the two plans alone now.
 
 RUN 53036923918 (asked 31 December): the seven pages before and the two of the procedures. Not read yet.
+
+RUN 53046743894 (asked 31 December): the six pages of parts 5 to 7 and the two rules of supply and costs, first window. Not read yet. The two bars of a count against the books were mended after it began.
