@@ -121,9 +121,12 @@
 - `ScatterField` has no numbers: a finger holds one and its row comes up. No view of `pd_ms0` holds such a block; it was drawn from invented figures.
 - `CompareCards` is as high as the card in view, on a phone and with several beside each other.
 - `FormSheet` and `AskSheet` take `usual:`, the names of what is set as most are: it stands folded with what each is set to. `asksFirst`, `askingAct` and `actAsking` take `about:` and `mayWait:`. No page but the lists of what is watched uses them yet. `askAct` cannot name its record under the title.
-- Named and not polished: `RecordHead` of `know/know_parts.dart`, `PartsBelow`, `WhileUnderWay` (draws nothing).
+- Named and not polished: `RecordHead` of `know/know_parts.dart`; `PartsBelow` (a column and no more, and the brands of ms1 use it); `WhileUnderWay` (draws nothing).
 - Not opened in a picture: the sheet of the rest of the filters, the sheets of `actAsking` and `asksFirst`, `ClosedCenter` for a centre that is off.
 - `pd_ms0` holds three requests on `/enterprise/cases/tolerances?entity=1`, two to be answered by the owner, one of his own.
+
+**Not joined and not proven yet:** everything after 5fb34baf5. `proof.sh` stops at two tests of `strategy_know_test.dart` that fail with the brands as ms1 joined them (f08dc9ea6): the note of a right to a brand lies in a closed fold, and the page asks for the brands twice, also where a link narrowed them. Both belong to ms1. Once they hold, hand over with
+`proof.sh ms0 'phone/enterprise:^(enterprise/ties/CasesScreen|enterprise/ties/CaseScreen|TolerancesScreen|WayScreen)$' 'phone/strategy:^(IncidentsScreen|WatchlistsScreen|strategy/markets/ExpansionScreen|PlansScreen|PortfolioScreen)$' 'phone/legal:^(DocumentsScreen)$'`
 
 **The proof over the shared parts:** 52969567705 (FindScreen, the comparison of the rivals, CapitalOptionScreen, EntryScreen, MarketScreen, OpportunityScreen, PaperScreen, PlanScreen, AnalysisScreen, IncidentScreen, HealthScreen, SessionScreen, the tower of several companies, ResearchScreen). For the pages in both it stands in the place of 52958530268, 52839894303 and 52824424309. "The one before" and "The next one" over compared cards are gone on purpose: the names over the cards take one there.
 
