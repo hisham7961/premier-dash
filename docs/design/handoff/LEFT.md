@@ -103,10 +103,12 @@ Every section but the first is one piece of the last round; its designer reads t
 - `ds0`: judged whole. A `NeedsYou` with one short sentence keeps much empty ground (`/strategy/officer`): it shrinks to its words or carries a second fact. `still.mjs` names a few openings of the brief and the decisions as gone that open by hand. Seen only with answers put in: `BoardInbox.doIt`, `acts.*`, both windows of an outcome, `ModelWords` in a brief, `VersionDifferences`, a filled `riskChange`.
 - A look at `BriefingsPage` and `BoardInbox` for the band (`RegisterNarrow`).
 - State word in `RowList`, plurals and "of 5" are wanted by the phone as well.
-- `ds2`, to be looked at: the kinds place in the market, scenarios and capital of an `analysis` with nothing written; `opportunity` with a tall request on the lime (`/strategy/pipeline/95`, 1440) leaves a gap between the stations and the score; several windows of `portfolioCapital`; of `incident`, `guard`, `guardian` and `site` the first-day states, and a page that is paused or left out. Two answers of the server wait for the owner (`/strategy/analyses/4`, and the look at the figures of an analysis of forces): the pages say what the server says.
+- `ds2`, to be looked at: the kinds place in the market, scenarios and capital of an `analysis` with nothing written; several windows of `portfolioCapital`; of `incident`, `guard` and `guardian` the first-day states, and a page that is paused or left out. Two answers of the server wait for the owner (`/strategy/analyses/4`, and the look at the figures of an analysis of forces): the pages say what the server says.
 - Where a reader's rights hold something back, a row that is empty for them does not say "nothing open" (`guard` says "Nothing that you may see"): every page that counts by row beside a `withheld` total is looked at for it.
 
 - `strategy.entry` and `paper` at 390 (5,130 and 5,830 px): three amounts with thousands and a minus stand as two and one, because the currency is written in each; a figure that leaves its currency to the head of its line would let all three stand in one row (`CompareTable`, `figures`).
+- `strategy.analyses`: a kind of analysis is called "New analysis: Five forces" and shows besides what it is for, which axe names (`AnalysisKinds`). The name is what the proof knows the press by, so it changes together with a line under `renamed`.
+- A record of the strategy with a name of three lines moves what stands under the head by some 40 px at 390 when its name comes (`shift.mjs`, 0.057): the head knows no name before the answer. It is the frame's (`rh0`).
 - The lime of `strategy.incident` names the ways that stand compared right under it; at a desk one of the two could go.
 
 ## The workforce (`rw0`)

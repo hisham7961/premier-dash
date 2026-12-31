@@ -15,6 +15,7 @@ import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import MovedField from '../../../components/strategy/look/MovedField.vue';
 import NeedsYou from '../../../components/layout/NeedsYou.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import SeenLanes from '../../../components/strategy/look/SeenLanes.vue';
@@ -119,6 +120,7 @@ const hasFollowed = computed(() => (!isDrawn.value && lanes.value.length > 0) ||
 
 <template>
   <RecordState page :resource="list" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[176, 150]" @retry="again" /></template>
     <StrategyPage v-if="one" :title="inLocale(one, 'name', locale)" :subtitle="one.is_the_centers ? word('suggestedSubtitle') : null">
       <template v-if="mayWatch" #actions>
         <DecisionBar :acts="acts" :act="act" @done="list.load()" />

@@ -10,6 +10,8 @@ import BriefHead from '../../../components/strategy/office/BriefHead.vue';
 import FigureText from '../../../components/ui/FigureText.vue';
 import GravityField from '../../../components/strategy/office/GravityField.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
+import PageBody from '../../../components/PageBody.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import StateBlock from '../../../components/StateBlock.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
@@ -38,6 +40,7 @@ const figures = computed(() => (gravestOf(brief.value.sections) ? figuresOf(brie
 <template>
   <StateBlock v-if="read.error.value?.status === 404" state="empty" page :title="t('strategy.office.brief.missing')" :body="t('strategy.office.brief.missingBody')" :retryable="false" />
   <ResourceState v-else page :resource="read" :rows="8">
+    <template #coming="{ state: comes, closed, again }"><PageBody><PageComing :state="comes" :told="closed" form="step" :wide="7" :rows="[230, 190]" words @retry="again" /></PageBody></template>
     <StrategyPage v-if="brief" :title="sentenceOf(brief.title, locale)">
       <div class="brief">
         <Gripping form="step" :rows="[230, 190]" stacked>

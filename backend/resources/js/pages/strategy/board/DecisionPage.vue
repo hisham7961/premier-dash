@@ -12,6 +12,7 @@ import DecisionStanding from '../../../components/strategy/board/DecisionStandin
 import DecisionVersions from '../../../components/strategy/board/DecisionVersions.vue';
 import DecisionWork from '../../../components/strategy/board/DecisionWork.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
@@ -65,6 +66,7 @@ const at = (name) => ({ query: { ...(route.query.entity ? { entity: route.query.
 
 <template>
   <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="7" :rows="[205, 218]" words @retry="again" /></template>
     <StrategyPage v-if="one" :title="titleOf(one, locale)" :subtitle="sentenceOf(one.kind_name, locale)">
       <DecisionStanding :one="one" :may-prepare="mayPrepare" :forms="forms" @ask="ask" @done="done" />
       <WhoWorksOn kind="decision" :which="one.id" />
