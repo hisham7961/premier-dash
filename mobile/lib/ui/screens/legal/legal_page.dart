@@ -76,6 +76,7 @@ class LegalPage extends StatefulWidget {
     this.floatingAction,
     this.foot,
     this.stillTakes = StillTakes.nothing,
+    this.hasSides = false,
   });
 
   final LegalModule module;
@@ -115,6 +116,10 @@ class LegalPage extends StatefulWidget {
   /// What can still be written here while this register is turned off. Only the tax registers are
   /// read while they are off, and the page says that this one is.
   final StillTakes stillTakes;
+
+  /// Its regions are laid in two columns (`Sides`) where the window has room for them: what leads and waits on one side,
+  /// the rest beside it.
+  final bool hasSides;
 
   @override
   State<LegalPage> createState() => _LegalPageState();
@@ -243,6 +248,7 @@ class _LegalPageState extends State<LegalPage> {
     scope: _fromOutside ? null : ScopePill(filters: widget.filters, compact: true),
     floatingAction: _rests ? null : widget.floatingAction,
     foot: widget.foot,
+    hasSides: widget.hasSides,
     body: _body,
   );
 
