@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Balance, Finger;
-import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show RowTile;
+import 'package:premier_dashboard/ui/screens/strategy/markets/expansion_drawn.dart' show PartsLead;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
 import 'legal_screen.dart';
@@ -180,6 +180,8 @@ void main() {
 
       expect(screen.lines, contains('5 markets'));
       expect(screen.lines, contains('22 entries, 4 gaps'));
+      // Nobody wrote anything down for Qatar, and that is said of a suggestion with its gaps.
+      expect(screen.lines, contains(endsWith('Nothing yet, 0 gaps')));
       // Nobody wrote anything down for Muscat, and that is no count of nought.
       expect(screen.lines, contains('Followed, nothing known yet'));
       expect(screen.lines, contains('Muscat'));
@@ -508,8 +510,10 @@ void main() {
         permissions: const ['strategy.view'],
       );
       expect(screen.lines, contains('63.6 of 100'));
+      // Those nothing is known of stand behind one line that names them.
+      await screen.tap('Nothing that counts is known yet of:');
       expect(screen.times('Too little known'), 5);
-      expect(screen.lines, contains('Law: Not looked into'));
+      expect(screen.says('law: not looked into'), isTrue);
       expect(screen.says('0 of 100'), isFalse);
       expect(
         screen.lines,
@@ -519,7 +523,7 @@ void main() {
       );
       expect(screen.says('In front: Kuwait, 63.6 of 100.'), isTrue);
       await tester.tap(
-        find.descendant(of: find.byType(RowTile), matching: find.textContaining('Kuwait')).first,
+        find.descendant(of: find.byType(PartsLead), matching: find.textContaining('Kuwait')).first,
       );
       await screen.settle();
       expect(screen.says('Why Kuwait stands where it does'), isTrue);
