@@ -146,7 +146,7 @@ class _Stands extends StatelessWidget {
         'status_reason',
       ])
         if (said(strings, asked, key) case final why when why.isNotEmpty) why,
-      if (standing && asked['applicability'] == 'applies' && _last == null)
+      if (standing && asked['applicability'] != 'does_not_apply' && _last == null)
         strings('legal.compliance.requirement.notAssessed'),
     ];
 
