@@ -493,8 +493,8 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:BooksRightsPart` | part | screens/legal/books_rights.dart, on 2 pages |  |
 | rs··· | `phonepart:SupplyWay` | part | screens/legal/border_gate.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:StageChip` | part | screens/legal/case_acts.dart |  |
-| ····· | `phonepart:StageOfCase` | part | screens/legal/case_rows.dart, on 3 pages, not reached: no press led to it |  |
-| ····· | `phonepart:CaseFileRow` | part | screens/legal/case_rows.dart, on 3 pages, not reached: no press led to it |  |
+| ····j | `phonepart:StageOfCase` | part | screens/legal/case_rows.dart, on 3 pages, not reached: no press led to it |  |
+| ····j | `phonepart:CaseFileRow` | part | screens/legal/case_rows.dart, on 3 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Passage` | part | screens/legal/changed_text.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:NothingToAsk` | part | screens/legal/choosing.dart, on 3 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:CompaniesFound` | part | screens/legal/companies_screen.dart, on 2 pages |  |
@@ -594,7 +594,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:OfficerMark` | part | screens/legal/officer_pieces.dart, on 9 pages |  |
 | rs··· | `phonepart:FootNote` | part | screens/legal/officer_pieces.dart, on 3 pages |  |
 | rs··· | `phonepart:BegunCompanies` | part | screens/legal/onboarding_screen.dart, on 3 pages |  |
-| ····· | `phonepart:legal/one_case/CaseLead` | part | screens/legal/one_case.dart, on 2 pages, not reached: no press led to it |  |
+| ····j | `phonepart:legal/one_case/CaseLead` | part | screens/legal/one_case.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:StatementsPanel` | part | screens/legal/own_books.dart, on 2 pages |  |
 | ····· | `phonepart:OwnChecks` | part | screens/legal/own_books.dart, on 2 pages |  |
 | rs··· | `phonepart:RecordShape` | part | screens/legal/paper_pieces.dart, not reached: it is on no screen that is known |  |
@@ -637,9 +637,9 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:RecordTrail` | part | screens/legal/record_trail.dart, on 4 pages, not reached: no press led to it |  |
 | ····· | `phonepart:RestNotice` | part | screens/legal/register_at_rest.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:ConclusionWord` | part | screens/legal/review_pieces.dart, on 5 pages, not reached: no press led to it |  |
-| ····· | `phonepart:BeadKey` | part | screens/legal/review_pieces.dart, on 2 pages, not reached: no press led to it |  |
-| ····· | `phonepart:FoundBead` | part | screens/legal/review_pieces.dart, on 5 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:StepNumber` | part | screens/legal/review_pieces.dart, on 2 pages, not reached: no press led to it |  |
+| ····j | `phonepart:BeadKey` | part | screens/legal/review_pieces.dart, on 2 pages, not reached: no press led to it |  |
+| ····j | `phonepart:FoundBead` | part | screens/legal/review_pieces.dart, on 5 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:StepNumber` | part | screens/legal/review_pieces.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:PenaltyAmount` | part | screens/legal/risk_words.dart |  |
 | ····· | `phonepart:LegalDeadline` | part | screens/legal/risk_words.dart |  |
 | ····· | `phonepart:legal/scenario_words/StandingChip` | part | screens/legal/scenario_words.dart, on 140 pages |  |
@@ -675,7 +675,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:WorkTurn` | part | screens/legal/work_rows.dart, on 6 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:WorkInTurn` | part | screens/legal/work_rows.dart, on 2 pages, not reached: no press led to it |  |
 
-## Strategy (202 lines, 0 surfaces within them)
+## Strategy (203 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -745,6 +745,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:RestOfRecord` | part | screens/strategy/know/brands_drawn.dart, on 5 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:RoleLead` | part | screens/strategy/know/brands_drawn.dart, on 5 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:PriceLead` | part | screens/strategy/know/brands_drawn.dart, on 5 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:PaidFor` | part | screens/strategy/know/brands_drawn.dart, on 5 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:FactList` | part | screens/strategy/know/fact_screen.dart, on 3 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:ChangeHistory` | part | screens/strategy/know/know_parts.dart, on 6 pages |  |
 | rs··· | `phonepart:IsItSo` | part | screens/strategy/know/know_parts.dart, on 7 pages |  |
@@ -851,7 +852,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:EvidenceList` | part | screens/strategy/parts/statement.dart, on 51 pages |  |
 | rs··j | `phonepart:AddressLine` | part | screens/strategy/parts/statement.dart, on 51 pages |  |
 | rs··j | `phonepart:GapsNote` | part | screens/strategy/parts/statement.dart, on 16 pages |  |
-| ····· | `phonepart:WithTheRest` | part | screens/strategy/parts/the_rest.dart, on 7 pages |  |
+| rs··· | `phonepart:WithTheRest` | part | screens/strategy/parts/the_rest.dart, on 7 pages |  |
 | rs··j | `phonepart:strategy/parts/WaysOut` | part | screens/strategy/parts/ways.dart, on 265 pages |  |
 | rs··j | `phonepart:PartsBelow` | part | screens/strategy/parts/words.dart, on 52 pages |  |
 | rs··· | `phonepart:ListNote` | part | screens/strategy/parts/words.dart, on 25 pages |  |

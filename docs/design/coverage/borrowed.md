@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 183 | 871 | 626 |
+| Ruled paper (`paper`) | 182 | 871 | 626 |
 | A flow in bands (`flow`) | 52 | 1571 | 1067 |
 | A heading that states the finding (`finding`) | 85 | 144 | 105 |
-| Any of the three | 320 | 1757 of 3813 | 1184 |
+| Any of the three | 319 | 1757 of 3814 | 1184 |
 
 ## Where mending reaches furthest
 
@@ -657,7 +657,7 @@ Built of the new parts, and not finished:
 - `phone:EntityAccessScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:EntityFileScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:EverybodysWorkScreen`: finding ×1, paper ×1; first screens/legal/everybodys_work_screen.dart:243
-- `phone:ExecutiveReviewScreen`: paper ×2, flow ×2; first kit/rows.dart:158
+- `phone:ExecutiveReviewScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:ExecutiveReviewsScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:legal/ExpansionScreen`: paper ×1; first kit/rows.dart:158
 - `phone:ExpansionStudyScreen`: paper ×2; first screens/legal/paper_pieces.dart:851
@@ -776,7 +776,7 @@ Built of the new parts, and not finished:
 
 And 75 that wait for their redesign.
 
-## Strategy (235 of 397 lines)
+## Strategy (235 of 398 lines)
 
 Built of the new parts, and not finished:
 

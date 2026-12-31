@@ -1127,6 +1127,17 @@
       "words": "A teal bar from the first knot to an open ring at our last visit, running from left to right in Arabic as well, with both days written under its ends."
     }
   },
+  "phonepart:PaidFor": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "What we were paid on average, taken out of the piece of the price we ask: violet with the amount large where the books know the product, plain with the reason where they do not."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PairLane": {
     "rethought": {
       "by": "ms1",
@@ -1190,7 +1201,7 @@
     "rethought": {
       "by": "ms1",
       "on": "2026-12-31",
-      "why": "What we ask and what we were paid stand on one piece under two names, and why they stay apart is said at its foot and no longer between two pieces of the page"
+      "why": "The price we ask leads alone, each with where it holds, its day and who says so; what we were paid left this piece for one of its own that grips into it, so the two amounts are two things to the eye as well."
     },
     "seen": {
       "by": "ms1",
@@ -1492,7 +1503,7 @@
     "rethought": {
       "by": "ms1",
       "on": "2026-12-31",
-      "why": "Brands without a paper for our role stood among all others with a quiet word. They have one amber block beside the lead, by name, and lead to the brand where the paper is missing"
+      "why": "Brands without a paper for our role have one amber block beside the lead: two words in its head, the sentence over the whole width where it is true of all, and only those nobody has said anything of by name."
     },
     "seen": {
       "by": "ms1",
@@ -1652,6 +1663,17 @@
       "by": "judge-ms1",
       "on": "2026-12-31",
       "words": "One sentence in the words of the company that also says that nothing else shows it yet, in place of three labels."
+    }
+  },
+  "phonepart:WithTheRest": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The rest of a list that came with its page: the first rows stand at once, the next page of them is asked for from its foot with how many there are in all, a row that moved between two pages stands once, and an act that reads the record again begins the list anew."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
     }
   },
   "phonepart:WordsItMayUse": {

@@ -246,4 +246,54 @@ void main() {
       expect(page.lines, contains(en('legal.applies.toDuty')));
     },
   );
+
+  testWidgets(
+    'where only the first of the waiting duties were read, no thing is counted over all',
+    (tester) async {
+      const staff = {
+        'called': {'en': 'Number of employees', 'ar': 'عدد الموظفين'},
+        'why': {'en': 'Nobody has recorded this.', 'ar': 'لم يسجله أحد.'},
+      };
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.discovery,
+        page: (auth, filters) => WhatAppliesScreen(auth: auth, filters: filters),
+        answers: {
+          '/legal/discovery/1': {
+            'data': {
+              'company': {..._first, 'is_planned': false},
+              'today': '2026-12-31',
+              'counts': _counts(yes: 1, unknown: 40),
+              'topics': const <Json>[],
+              'pass': null,
+              'not_worked_out': const <Json>[],
+              'unspoken': const {'places': <Json>[]},
+              'rows': [
+                for (final id in [2, 3])
+                  {
+                    'id': id,
+                    'title': {'en': 'Duty $id', 'ar': 'Duty $id'},
+                    'topic': const {'key': 'employment'},
+                    'place': const {'id': 1, 'name': 'Kuwait', 'name_ar': 'الكويت'},
+                    'period_key': '2026',
+                    'answer': 'unknown',
+                    'because': const {'en': 'Why.', 'ar': 'Why.'},
+                    'missing': const [staff],
+                    'rules': const <Json>[],
+                  },
+              ],
+            },
+            'meta': const {'total': 41, 'current_page': 1, 'last_page': 21},
+          },
+        },
+      );
+
+      expect(page.lines, contains(en('legal.inbox.firstOnly', {'shown': '2', 'total': '40'})));
+      expect(
+        page.lines,
+        isNot(contains('2')),
+        reason: 'two of the two that were read, not of the forty',
+      );
+    },
+  );
 }
