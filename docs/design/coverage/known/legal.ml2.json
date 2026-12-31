@@ -768,6 +768,59 @@
       "page": "^legal/SourceScreen$",
       "what": "^\"اقرأ\" to /TextScreen$|^GET /legal/sources/119/texts/10\\?",
       "why": "The button \"Read\" stands with each text on record, first of the three acts under it; the text is asked for when it is opened."
+    },
+    {
+      "page": "^WriteRuleScreen$",
+      "what": "^إن خلت من الشروط سرت على الجميع في هذا المكان\\.$|^With no condition it holds for everybody in this place\\.$",
+      "why": "The clause on the black piece over the step says it of the rule as it stands: no condition, it holds for everybody in this place. The step says it still where there is something to look at and no condition."
+    },
+    {
+      "page": "^WriteRuleScreen$",
+      "what": "^نوع الجواب$|^\"(سجل الشركة نفسها|رقم يُحسب من الدفاتر|يذكره من يسأل|عملية البيع نفسها|بند مدوَّن واحد|الشركة نفسها|ماذا)\"|^\"مأخوذ من (سجل الشركة نفسها|الشركة نفسها)\" is ",
+      "after": "أضف ما تنظر إليه",
+      "why": "The same form stands behind the same button on the step on whom it holds for: \"مأخوذ من\" opens the six places, and once one is chosen \"ماذا\" and \"نوع الجواب\" stand under it. Opened by hand on rule 132 down to the choice."
+    },
+    {
+      "page": "^TextScreen$",
+      "what": "^Example rules, fourth edition$|^Article # ?\\. (A warehouse holds|Audited accounts|A data register)|^[123] \"Article (A warehouse|Audited accounts|A data register)|/legal/(sources/119(/texts)?|changes)\\?companies",
+      "why": "The walk opened the text of source 113 where it opened that of source 119 before: another law on the same page. Source 119 has its text Example rules, fourth edition, with the button that reads it."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "^من أصل # التزامات مفتوحة في السجل$|^\"⁨?شركة خط الأرز لتجارة|^\"نطاق العرض الإمارات|^\"عرض الكل\"|^[56] \"من أصل التزامات|^\"بحسب (الشركة|النشاط) |^\"(الاستيراد والتصدير|الخدمات|المكمّلات الغذائية) لا قاعدة|^GET /legal/(discovery|obligations/matrix|entities/1/activities|product-priorities)\\?companies",
+      "after": "الإمارات العربية المتحدة",
+      "why": "A row of a place with one company opens what applies to that company there, with its own count, its share and its duties; the whole page is narrowed to a place from the pill of the countries at the head, whose sheet holds place and activity, and asks the same then."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "^1 \"لا أحد يستطيع الجزم بعد\"",
+      "why": "Of one company in one place it leads the amber piece of the page the row opens, with the subject nobody can decide; over all places the amber piece says six and names the companies."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^الفترة$|^\"غير شامل الضريبة\" is |^\"1 ديسمبر 2026",
+      "after": "الشركات المعروضة",
+      "why": "The sheet of company, days and tax behind the button of the companies: each question has its name over its pills, and the days somebody chose stand under the pill for days of their own."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^GET /(dashboard|sales|finance|inventory)\\?.*tax_basis=including_tax",
+      "why": "The other tax basis is chosen in that sheet and asked for once it is confirmed; the four places behind an opened page wait until the reader comes back to them."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "^GET /legal/(discovery|obligations/matrix)\\?companies\\[\\]=1&jurisdiction_id=2,",
+      "why": "The page narrowed to one place asks this when the place is chosen in the sheet of the pill of the countries at the head, and shows its five of six; the row of a place opens the duties of the company there instead. Chosen by hand: the Emirates."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "^GET /legal/(entities/1/activities|product-priorities)\\?companies\\[\\]=1",
+      "why": "IndustriesScreen asks both when it opens. The way to it stands under By activity: a company whose activity nobody researched leads there from its row, and the walk pressed a row of a place before."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^GET /legal/obligations/matrix\\?companies\\[\\]=1,",
+      "why": "Only the page What applies asks this. The pages of the centre are opened from the pill at the head of the page of the companies, by the same names, where the release before had them as chips in a row."
     }
   ]
 }

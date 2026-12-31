@@ -8,6 +8,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "The serum of the rival fell from 6.900 to 5.750: one sentence with both amounts and the share, how large and when it was seen under it, and a fold for what it rests on."
     }
   }
 }
