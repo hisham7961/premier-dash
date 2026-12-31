@@ -555,20 +555,19 @@ class HiddenByOpening extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 6,
-      children: [
-        ProseText(
-          strings.plural('legal.view.hidden', hidden, {'opens': opensWith}),
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        TextButton(
-          onPressed: onAll,
-          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(48, 48)),
-          child: Text(strings('legal.view.showHidden')),
-        ),
-      ],
+    // A piece of its own: no sentence lies on the bare ground between two others.
+    return Tile(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          ProseText(
+            strings.plural('legal.view.hidden', hidden, {'opens': opensWith}),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          WordLink(strings('legal.view.showHidden'), onPressed: onAll),
+        ],
+      ),
     );
   }
 }

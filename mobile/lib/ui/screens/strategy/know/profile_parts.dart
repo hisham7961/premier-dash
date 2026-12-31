@@ -267,7 +267,7 @@ class DifferenceRows extends StatelessWidget {
               t('restsOtherwise', {
                 'says': now,
                 'before': words.nameOf('standings', before['standing']) ?? '',
-                'after': words.nameOf('standings', after['standing']) ?? '',
+                'after': amidLine(words.nameOf('standings', after['standing'])),
               }),
             ]
           : [
