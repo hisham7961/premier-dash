@@ -205,7 +205,7 @@ class _Stage extends Painted {
         top,
         math.max(math.max(a, b), math.min(a, b) + 3),
         size.height,
-        const Radius.circular(6),
+        const Radius.circular(Corner.mark),
       );
     }
 

@@ -95,7 +95,7 @@ class _Facing extends Painted {
   @override
   void paint(Canvas canvas, Size size) {
     const apart = 5.0;
-    const corner = Radius.circular(10);
+    const corner = Radius.circular(Corner.small);
     final half = size.width / 2 - apart;
     void side(double share, {required bool isLeft}) {
       Rect lane(double from, double to) => isLeft
@@ -114,7 +114,7 @@ class _Facing extends Painted {
         // A difference too small to be seen on this scale keeps a mark all the same.
         final area = RRect.fromRectAndRadius(
           lane(math.min(from, 1 - 4 / half), 1),
-          Radius.circular(math.min(10, math.max(2, (1 - share) * half / 3))),
+          Radius.circular(math.min(Corner.small, math.max(2, (1 - share) * half / 3))),
         );
         canvas.drawRRect(area, Paint()..color = gap.hue.withValues(alpha: 0.22));
         hatch(canvas, area, color: gap.hue);
