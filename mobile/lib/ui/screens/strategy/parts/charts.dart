@@ -1518,6 +1518,69 @@ class _Lengths extends Painted {
   }
 }
 
+/// How far the result moves with one thing: from its lowest to its highest on the scale all of them share, with a stroke
+/// where the plan stands. It grows the way the page is read.
+class Swing extends StatelessWidget {
+  const Swing(this.amounts, {super.key, required this.scale, this.planned});
+
+  final List<double> amounts;
+
+  /// From the least to the most of all that stand under each other.
+  final (double, double) scale;
+  final double? planned;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: const Size(double.infinity, Space.five), painter: _Swing(this, context));
+}
+
+class _Swing extends Painted {
+  _Swing(this.of, super.context) : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final Swing of;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [...of.amounts, of.scale, of.planned, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Swing(:amounts, :scale, :planned) = of;
+    final (least, most) = scale;
+    double x(double value) {
+      final at = 2 + (most == least ? 0.5 : (value - least) / (most - least)) * (size.width - 4);
+
+      return isRight ? size.width - at : at;
+    }
+
+    const round = Radius.circular(Corner.mark);
+    RRect part(double from, double to, double inset) => RRect.fromLTRBR(
+      math.min(x(from), x(to)),
+      inset,
+      math.max(x(from), x(to)),
+      size.height - inset,
+      round,
+    );
+    final (low, high) = (amounts.reduce(math.min), amounts.reduce(math.max));
+    canvas.drawRRect(
+      RRect.fromLTRBR(0, size.height / 2 - 1, size.width, size.height / 2 + 1, round),
+      Paint()..color = hues.track,
+    );
+    final middle = (planned ?? low).clamp(low, high).toDouble();
+    if (middle > low) notYet(canvas, part(low, middle, 3), color: hues.coral.hue);
+    if (high > middle) notYet(canvas, part(middle, high, 3), color: hues.teal.hue);
+    if (planned case final at?) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(x(at), size.height / 2), width: 3, height: size.height),
+          round,
+        ),
+        Paint()..color = shades.text,
+      );
+    }
+  }
+}
+
 /// The months that were, solid, and those to come, hatched, on one line from left to right in both languages. It is
 /// read as a whole, before it is opened for its figures.
 class MonthsRun extends StatelessWidget {

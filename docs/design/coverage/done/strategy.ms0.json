@@ -1890,11 +1890,6 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
-    },
-    "judged": {
-      "by": "judge-ms0",
-      "on": "2026-12-31",
-      "words": "On the paper about small packs the selling price reaches from edge to edge and the first outlay hardly leaves the stroke of the plan: the question is answered before a figure is read. Seen in Arabic, where it grows from the right, in English and at 360 with large letters."
     }
   },
   "phonepart:RecordSection": {
@@ -2055,6 +2050,17 @@
       "by": "judge-ms0",
       "on": "2026-12-31",
       "words": "Three outlines of rising height beside the word not known read as nothing reached; the filled steps for low, medium and high were read in the source."
+    }
+  },
+  "phonepart:Swing": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "How far the result moves with one thing, drawn from its lowest to its highest on the scale of all that stand under it, with a stroke where the plan is; hatched, for none of it has happened. It takes the place of four amounts a row."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
     }
   },
   "phonepart:ViewBar": {

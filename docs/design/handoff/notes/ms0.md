@@ -164,9 +164,9 @@
 
 **To look at it:** `/strategy/plans/1?entity=1` (in force, one waits), `…&version=7` (to be answered), `…&version=6` and `/strategy/plans/4?entity=1` (drafts held up), `/strategy/plans/2?entity=1` (ended), `/strategy/decisions`, `/strategy/decisions?view=decisions`, `?view=requests`, `/strategy/decisions/requests/331?entity=1` (waits), `/323` (refused), `/strategy`, `/strategy?entities=1%2C2`, `/strategy/officer`, `/strategy/workspace`, `/strategy/office`, `/strategy/briefing`, `/strategy/briefing?show=settings`, `/strategy/briefings`, `/strategy/briefings/72?entity=1` (weekly), `/strategy/briefings/79?entity=1` (one event), `/strategy/war-room`, `/strategy/war-room/3?entity=1`, `/strategy/health`, `/strategy/initiatives`, `/strategy/onboarding`, `/strategy/settings`, `/strategy/papers`, `/strategy/papers/4`, `/strategy/pipeline/88` (just found), `/95` (waits), `/94` (under way), `/58` (turned down).
 
-**The shared parts, judged on 31 December:** every line `mine.mjs ms0` names has its words and its judge.
+**The shared parts, judged on 31 December:** every line `mine.mjs ms0` names has its words, and its judge but for two: `ProjectLevers` and `Swing` (`parts/charts.dart`), which the judge drew anew and somebody else judges.
 
-- `ProjectLevers`: a stretch for each thing on one scale, coral under the plan and teal over it; its four steps open under it.
+- `ProjectLevers`: a stretch for each thing on one scale, coral under the plan and teal over it; its four steps open under it. Look: `/strategy/papers/4` `TAP=strategy.parts.project.sensitivity`.
 - `EvidenceList` says once over a side how all of it is known; `AddressLine` stands at the edge the reader begins at.
 - `ScatterField` follows the finger and names the one it holds. No page of `pd_ms0` holds such a block; the parts no page shows were drawn from a test of their own that wrote a picture (`layer.toImage` in the app that is up).
 - `AsyncSection` is as high as what it says, so every sheet that waits for its choices (`ReadySheet`, some fifty) stands at the foot of the window.
