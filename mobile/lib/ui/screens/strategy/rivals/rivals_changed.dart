@@ -15,6 +15,11 @@ import '../parts/said.dart';
 import 'rival_words.dart';
 import 'rivals_drawn.dart';
 
+/// A sentence of the server as the name of a row: it runs the way of the reader's language, also where it
+/// begins with a name in the other one.
+String sentenceRow(Strings strings, String said) =>
+    strings.isArabic ? asSaid(strings, said) : '\u2066$said\u2069';
+
 /// When a change was seen, and on which day before that it was not there yet.
 String seenOf(BuildContext context, Json one) {
   final day = dayOf(context, one['seen_on']);
@@ -44,7 +49,7 @@ class LatelyChanged extends StatelessWidget {
         for (final one in changes)
           Matter(
             key: one['id'] as Object,
-            what: asSaid(strings, sentenceOf(strings, one['said']) ?? ''),
+            what: sentenceRow(strings, sentenceOf(strings, one['said']) ?? ''),
             due: seenOf(context, one),
             figure: PriceMoved.of(context, one),
             onOpen: reader.tap(context, '/strategy/changes?change=${one['id']}'),
@@ -199,4 +204,142 @@ class AtStart extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Align(alignment: AlignmentDirectional.centerStart, child: child);
+}
+
+/// Cheaper than before is coral, dearer teal, as beside our own price; what moved no price is an outline.
+HueStep? hueOfChange(BuildContext context, Json one) => switch (shareOf(one['percent'])) {
+  null || 0 => null,
+  < 0 => context.hues.coral,
+  _ => context.hues.teal,
+};
+
+/// What moved at them, day after day: a price that fell hangs under the line and one that rose stands on it,
+/// as far as it moved. The one that is held is told over the drawing, the newest at first.
+class ChangesInTime extends StatefulWidget {
+  const ChangesInTime(this.changes, {super.key, required this.reader});
+
+  /// The newest first, as the server gives them.
+  final List<Json> changes;
+  final RivalReader reader;
+
+  @override
+  State<ChangesInTime> createState() => _ChangesInTimeState();
+}
+
+class _ChangesInTimeState extends State<ChangesInTime> {
+  int? _chosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final all = [
+      for (final one in widget.changes.reversed)
+        if (shareOf(one['percent']) != null) one,
+    ];
+    final at = (_chosen ?? all.length - 1).clamp(0, all.length - 1);
+    final one = all[at];
+    final open = widget.reader.tap(context, '/strategy/changes?change=${one['id']}');
+
+    return Tile(
+      rank: Rank.lead,
+      title: strings('strategy.phone.rivals.moved'),
+      about: seenOf(context, one),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.three, [
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.25,
+            child: Text(
+              sentenceRow(strings, sentenceOf(strings, one['said']) ?? ''),
+              textAlign: readersEdge(context),
+              style: context.type.headlineSmall,
+            ),
+          ),
+          LayoutBuilder(
+            builder: (context, room) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (press) => setState(
+                () => _chosen = (press.localPosition.dx / room.maxWidth * all.length).floor().clamp(
+                  0,
+                  all.length - 1,
+                ),
+              ),
+              child: CustomPaint(
+                size: Size(room.maxWidth, 128),
+                painter: _Moves(
+                  [for (final each in all) shareOf(each['percent'])!.toDouble()],
+                  [for (final each in all) sentenceOf(strings, each['said']) ?? ''],
+                  at,
+                  (
+                    dayOf(context, all.first['seen_on']) ?? '',
+                    dayOf(context, all.last['seen_on']) ?? '',
+                  ),
+                  context,
+                ),
+              ),
+            ),
+          ),
+          if (open != null)
+            AtStart(WordLink.on(rivalSays(context, 'changes.effect'), onPressed: open)),
+        ]),
+      ),
+    );
+  }
+}
+
+class _Moves extends Painted {
+  _Moves(this.moves, this.says, this.chosen, this.ends, super.context);
+
+  final List<double> moves;
+  final List<String> says;
+  final int chosen;
+  final (String, String) ends;
+
+  @override
+  List<Object?> get drawn => [chosen, ends, ...moves];
+
+  Rect _at(int index, Size size) {
+    final (most, least) = (moves.fold(0.0, math.max), moves.fold(0.0, math.min));
+    final room = size.height - line - 20;
+    final whole = math.max(most - least, 1);
+    final nought = 14 + room * most / whole;
+    final step = size.width / moves.length;
+    final wide = math.min(step - 6, 26.0);
+    final far = moves[index] / whole * room;
+    final left = step * index + (step - wide) / 2;
+
+    return Rect.fromLTRB(
+      left,
+      math.min(nought, nought - far),
+      left + wide,
+      math.max(nought, nought - far),
+    );
+  }
+
+  @override
+  List<(Rect, String)> heard(Size size) => [
+    for (final (index, said) in says.indexed) (_at(index, size).inflate(4), said),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final first = _at(0, size);
+    final nought = moves.first < 0 ? first.top : first.bottom;
+    for (final (index, move) in moves.indexed) {
+      final hue = move < 0 ? hues.coral : hues.teal;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(_at(index, size), const Radius.circular(Corner.mark)),
+        Paint()..color = index == chosen ? hue.hue : hue.hue.withValues(alpha: 0.4),
+      );
+    }
+    canvas.drawLine(
+      Offset(0, nought),
+      Offset(size.width, nought),
+      Paint()
+        ..color = shades.text2
+        ..strokeWidth = 2,
+    );
+    final foot = size.height - line;
+    words(canvas, ends.$1, Offset(0, foot), align: TextAlign.left);
+    words(canvas, ends.$2, Offset(size.width, foot), align: TextAlign.right);
+  }
 }

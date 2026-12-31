@@ -15,7 +15,6 @@ import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
-import '../office/brief_points.dart' show asSaid;
 import '../parts/asking.dart';
 import '../parts/listing.dart';
 import '../parts/record.dart';
@@ -372,7 +371,7 @@ class _Head extends StatelessWidget {
               children: [
                 Text(strings('strategy.phone.rivals.last'), style: context.type.labelLarge),
                 Text(
-                  asSaid(strings, sentenceOf(strings, last['said']) ?? ''),
+                  sentenceRow(strings, sentenceOf(strings, last['said']) ?? ''),
                   textAlign: readersEdge(context),
                   style: context.type.headlineSmall,
                 ),
@@ -1029,6 +1028,10 @@ class RivalItemScreen extends StatelessWidget {
         if (match != asked) match,
     ];
     final now = readings.lastOrNull;
+    // An offer of the last day stands beside the list price and never under its word.
+    final onOffer = readings
+        .where((one) => one['kind'] == 'offer' && one['seen_on'] == now?['seen_on'])
+        .lastOrNull;
 
     Widget lead([Cuts? grip]) => Tile(
       rank: Rank.lead,
@@ -1082,6 +1085,15 @@ class RivalItemScreen extends StatelessWidget {
               title: t('listPrices'),
               readings: history.readings,
               method: [if (history.isConverted) rivalSays(context, 'chart.converted')],
+            ),
+          if (onOffer != null)
+            NameAndFigure(
+              least: 90,
+              way: Directionality.of(context),
+              children: [
+                Text(sentenceOf(strings, onOffer['kind_label']) ?? ''),
+                Text(moneyOf(onOffer['amount']) ?? '', style: context.type.titleMedium),
+              ],
             ),
         ]),
       ),

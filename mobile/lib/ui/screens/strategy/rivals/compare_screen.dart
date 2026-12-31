@@ -330,16 +330,21 @@ class _PricesState extends State<_Prices> {
               : ProseText(t('none')),
         ),
       if (rivals.isNotEmpty) ...[
-        for (final row in rows)
-          _OfferCard(
-            row,
-            rivals: rivals,
-            reader: reader,
-            price: _price,
-            onFull: _inFull == null
-                ? () => setState(() => _inFull = '${mapOf(row['offer'])['key']}')
-                : null,
-          ),
+        RowPanel(
+          title: rivalSays(context, 'phone.ours'),
+          children: [
+            for (final row in rows)
+              _OfferCard(
+                row,
+                rivals: rivals,
+                reader: reader,
+                price: _price,
+                onFull: _inFull == null
+                    ? () => setState(() => _inFull = '${mapOf(row['offer'])['key']}')
+                    : null,
+              ),
+          ],
+        ),
         if (_inFull != null && rows.length == 1)
           _InFull(rows.single, rivals: rivals, reader: reader, price: _price),
       ],
@@ -440,10 +445,17 @@ class _OfferCard extends StatelessWidget {
     ];
     final isGathered = without.length > 1;
 
-    return SectionCard(
-      title: _nameOf(strings, offer),
-      subtitle: rivalSays(context, 'words.item_kinds.${offer['kind']}'),
-      child: PartsBelow(spacing: 12, [
+    final compared = cells.where((cell) => cell['state'] == 'compares').length;
+
+    return FoldRow(
+      name: _nameOf(strings, offer),
+      about: beside(strings, [
+        rivalSays(context, 'words.item_kinds.${offer['kind']}'),
+        strings('strategy.phone.rivals.compared', {'n': countOf(context, compared)}),
+      ]),
+      figureText: moneyOf(mapOf(offer['price'])['amount']),
+      isOpen: onFull == null,
+      within: (context) => PartsBelow(spacing: 12, [
         _ours(context, mapOrNull(offer['price'])),
         if (cells.length > without.length || !isGathered)
           CompareCards(
@@ -476,7 +488,6 @@ class _OfferCard extends StatelessWidget {
     final days = daysTold(strings, row['realized_days']);
 
     return PartsBelow(spacing: 4, [
-      Text(rivalSays(context, 'phone.ours'), style: Theme.of(context).textTheme.titleSmall),
       if (stated != null)
         FactRow(
           t('stated', {'day': dayOf(context, stated['on'])}),

@@ -73,9 +73,10 @@ class NearUs extends StatelessWidget {
   static Offset at(int index, int count, double score, Size size) {
     final middle = Offset(size.width / 2, size.height - _own);
     final turn = math.pi * (0.88 - 0.76 * (count == 1 ? 0.5 : index / (count - 1)));
-    final far =
-        math.cos(turn).abs() * (size.width / 2 - _ball) +
-        math.sin(turn) * (size.height - _own - _ball);
+    // On the outer line, whose half is as high as the drawing and wider than that.
+    final (wide, tall) = (size.width / 2 - _ball, size.height - _own - _ball);
+    final (across, up) = (tall * math.cos(turn), wide * math.sin(turn));
+    final far = wide * tall / math.sqrt(across * across + up * up);
     final way = _own + _ball + 4 + (far - _own - _ball - 4) * (1 - score.clamp(0, 100) / 100);
 
     return middle + Offset(math.cos(turn) * way, -math.sin(turn) * way);

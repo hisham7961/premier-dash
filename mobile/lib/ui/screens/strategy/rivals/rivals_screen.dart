@@ -274,30 +274,34 @@ class _NearestState extends State<_Nearest> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.two,
           children: [
-            InkWell(
-              onTap: open,
-              child: Row(
-                spacing: Space.two,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ProseText(nameOf(one), style: context.type.titleLarge),
-                        ProseText(
-                          beside(strings, [codedOf(strings, one.rival['kind']), known]),
-                          style: context.type.bodySmall,
-                        ),
-                      ],
+            // A long name is set large already: it grows by a quarter at most, so that the drawing stays in sight.
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.25,
+              child: InkWell(
+                onTap: open,
+                child: Row(
+                  spacing: Space.two,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ProseText(nameOf(one), style: context.type.titleLarge),
+                          ProseText(
+                            beside(strings, [codedOf(strings, one.rival['kind']), known]),
+                            style: context.type.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  Text(
-                    pointsText(strings, fit['value']) ?? '',
-                    textDirection: TextDirection.ltr,
-                    style: FigureSize.high.style(context),
-                  ),
-                  if (open != null) const Icon(Signs.goOn, size: 20),
-                ],
+                    Text(
+                      pointsText(strings, fit['value']) ?? '',
+                      textDirection: TextDirection.ltr,
+                      style: FigureSize.high.style(context),
+                    ),
+                    if (open != null) const Icon(Signs.goOn, size: 20),
+                  ],
+                ),
               ),
             ),
             NearUs(

@@ -1,0 +1,234 @@
+{
+  "phone:EffectScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Does this change touch us, and what could we do about it?",
+      "leads": "The change in one sentence with both prices, and how far theirs lies from ours now gripping in",
+      "why": "What could be done stood last, under all assumptions; it follows the two prices directly now, each choice a row that opens for what speaks against it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:RivalAnswerScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What did we choose, and what is to be done with it now?",
+      "leads": "The chosen answer with how far it is on its way",
+      "why": "The two acts stood under nine rows of facts; the day to look again and what comes next stand on lime with both answers under the thumb"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:RivalChangesScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What moved at them, when, and which way?",
+      "leads": "The newest price that moved, over a line on which fallen prices hang and risen ones stand",
+      "why": "Two sentences and four filters stood before the first change; a finger on the drawing tells each move, and a row opens for its reasons and what it rests on. That it was observed is said only where it was not"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:RivalItemScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Is this item of theirs cheaper than ours, and is it the same thing?",
+      "leads": "How far its price lies from ours, over the months of its price",
+      "why": "The table of nine facts stood before the price; it is folded, every reading as well, and whether the two are the same is asked on lime with the likely answer first"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:RivalScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What did they do last, and how do their prices lie beside ours?",
+      "leads": "The last change at them in its sentence, with the price it was and the price it is",
+      "why": "Six tabs became six named rows that open where they stand, each with how much lies in it; the prices of theirs hang from the line of our price and grip into the lead"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:RivalsScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Who takes customers from us, and what did they change lately?",
+      "leads": "The nearest competitor with their score, and everybody whose closeness is known as a ball round us",
+      "why": "The count, the sentence and the three changes in rows gave way to one drawing; the weightiest change grips in on lime with the price before and now; whoever is only named stands apart with what they lack said once"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:LatelyChanged": {
+        "words": "The changes that weighed most, one at a time, with what the price was and is",
+        "looked": "ms1 drew the list of competitors, where it grips into the lead"
+      },
+      "phonepart:PlaceMark": {
+        "words": "The number a competitor has in the drawing, before their row",
+        "looked": "ms1 drew the list of competitors and looked at the first four rows"
+      }
+    }
+  },
+  "phone:strategy/rivals/CompareScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Where are they cheaper than us, and by how much?",
+      "leads": "The price farthest under ours in figures, and every other pair on the same scale",
+      "why": "Cards that had to be swiped one by one hid who is cheapest; all pairs hang from one line now, and each offer of ours opens for its limits. The kind of price and who is shown are one line of picks"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:strategy.phone.rivals.price": "List price or price of an offer, chosen with one press",
+      "phonesheet:phone.choose": "Offers and competitors are chosen from the line over the lead",
+      "phonesheet:differences": "What limits a comparison and what merely differs, read over the offer it is about"
+    }
+  },
+  "phonepart:AtStart": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "A way on stands where the reader begins instead of in the middle of its piece"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ChangesInTime": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Prices that moved, day after day, hanging or standing as far as they moved, told by the finger"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:EffectFigures": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The assumptions follow what could be done, and keep a case of one's own beside the usual ones"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FromOurs": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Our price is the line in the middle; cheaper lies before it, dearer behind, an outline where nobody checked the two"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:NearUs": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "We in the middle and each competitor as near as both have in common, chosen with a finger"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PairLane": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "One of theirs beside one of ours: the distance in words, its mark from the line of our price, both amounts on their shared basis"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PriceLine": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The months of a price stand on the black piece of the item, under how far it lies from ours"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PriceMoved": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "What a price was and is as two bars on one scale, named by their kind where the kind changed"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PricesBesideOurs": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "All prices of one competitor on one scale, gripping into what changed at them last"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:RivalPrice": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "A price as recorded stands under the name of its kind on the row that opened, and no longer in a list of its own"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:strategy/rivals/MatchTile": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Where it is the question of its page it stands on lime and its likely answer is the main act"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  }
+}
