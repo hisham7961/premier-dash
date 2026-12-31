@@ -186,7 +186,6 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - Mended: `DuePosts` lies down as rows once letters are larger than a fifth over the usual (words broke inside themselves, and it ran over); a policy every operation of a lane meets is said once over them (`guardrail_gate.dart`); a contract row takes one line fewer; without a template the button that writes one is the main one.
 - To look: a text of six articles is `/legal/sources/113` with `TAP='legal.source.read|اقرأ النص الجديد'`; why an operation would be refused `/legal/guardrails?entity=1` with `TAP='ستُرفض'`; a new rule `/legal/rules/packs/64?version=38` with `TAP='legal.law.writeRule|legal.law.stepNext'`.
 - Back: IncidentScreen (`ms2`), the old page: a column of label and value before the figure. The web leads with what was found over the course of the figure.
-- Handed over: 53017146867 (the seven and GuardrailsScreen), not read.
 - Not judged: ApprovalChip (not seen drawn), IndustriesScreen, MonitoringScreen, legal/GovernanceScreen, PackScreen (not of this part).
 
 **IncidentScreen, 31 December (night)** stands (`strategy/guard/incident_screen.dart`, `remedies_part.dart`; it was of `ms2`, whose paper says so now).
@@ -205,7 +204,7 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 **The last rests, 31 December (late night)**
 - GuardianScreen (`guard/guardian_parts.dart`: `GuardianQuestions`, `GuardianPast`): one group for each outcome of the last look, open where it has something to say, else a line of names. What it watches by, its earlier looks, how it was set and what was asked are a line each; a change that waits stands open. GuardiansScreen: three or more with nothing open, or that were never turned on, are one line of names.
 - ComplianceAreaScreen: the report builder (`/legal/controls/compliance_reports?entity=1`) and the evidence (`compliance_evidence`) have the shape of the report an adviser is given (`GivenReport`): a dot for each line, its file on lime, the package and the kept reports before the lines (`besides:`). `GivenLine` says up to three things of a line and leaves a company's name its capital; the adviser reads the same.
-- Kit: `AboveGrip.isAround(context)`: a quiet act of `ActRow` beside the cut corner is words at the edge of the text, with no line around it (`test/kit_test.dart`).
+- A quiet act of `ActRow` keeps to the edge of the text where it breaks as well (`test/kit_test.dart`).
 - Governance on the first day (company 4): the name stands over its sentence; nothing to mend. write_rule_screen.dart has AboveGrip already. The other files with 0.46 are left to `rp0`, as the lead wrote.
 - New in the proof of these pages: "Told from:" is said once over the questions, "Actions" of a report is gone (its files stand in sight), the lines of a report say their day first.
 - Not seen: a report with a file being written, a guardian with judged incidents, one with a change that waits (tests only), large letters of the evidence.

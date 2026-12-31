@@ -170,7 +170,7 @@ Widget _addCertificate(BuildContext context, AuthController auth, _Placed at) {
 
   return AskSheet(
     title: said('addCertificate'),
-    about: _siteName(strings, at.site),
+    body: _siteName(strings, at.site),
     action: strings('app.save'),
     asks: (_) => [
       pickAsk(
@@ -196,7 +196,6 @@ Widget _withdraw(Strings strings, AuthController auth, Json row) {
 
   return AskSheet(
     title: said('withdrawTitle'),
-    about: _certificateName(strings, row),
     body: said('withdrawIntro'),
     action: said('withdraw'),
     danger: true,

@@ -621,7 +621,8 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    Widget act(String name) => ActRow([RecordAct(name, () async => null, quiet: true)]);
+    Widget act(String name, {bool isQuiet = true}) =>
+        ActRow([RecordAct(name, () async => null, quiet: isQuiet)]);
     await tester.pumpWidget(
       host(
         Gripping(
@@ -631,7 +632,7 @@ void main() {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                act('Elsewhere'),
+                act('Elsewhere', isQuiet: false),
                 const Text('Text'),
                 AboveGrip(grip, child: act('Show ended ones too')),
               ],
