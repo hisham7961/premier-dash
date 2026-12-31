@@ -108,8 +108,8 @@ class Act extends StatelessWidget {
 }
 
 /// The words of an act that is being done, with a mark that turns in front of them.
-class UnderWay extends StatelessWidget {
-  const UnderWay(this.words, {super.key});
+class TurningWords extends StatelessWidget {
+  const TurningWords(this.words, {super.key});
 
   final Widget words;
 

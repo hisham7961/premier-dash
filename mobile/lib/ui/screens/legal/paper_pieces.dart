@@ -511,7 +511,7 @@ class _ActRowState extends State<ActRow> with Acts {
       final size = Size(wide ? double.infinity : 0, wide ? 48 : 44);
       const padding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
       final said = Text(one.label, textAlign: TextAlign.center);
-      final words = busy && _pressed == one.label ? UnderWay(said) : said;
+      final words = busy && _pressed == one.label ? TurningWords(said) : said;
       final press = busy ? null : () => _do(one);
 
       return switch (one) {
