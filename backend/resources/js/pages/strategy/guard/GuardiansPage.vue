@@ -44,7 +44,7 @@ const isOfSources = computed(() => off.value.some((one) => one.is_connected));
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed ?? {}" form="step" :rows="[760, 200]" @retry="again" /></template>
       <template v-if="now">
         <AlertBanner v-if="!now.is_working" :body="word('paused')" />
-        <Gripping v-if="begin.length > 0" form="step" stacked :wide="8" :rows="[240, 120]">
+        <Gripping v-if="begin.length > 0" class="first" form="step" stacked :wide="8" :rows="[240, 120]">
           <template #lead="{ grips }"><WatchLanes :guard="now" :grips="grips" /></template>
           <template #beside="{ grips }"><GuardFirst :begin-with="begin" :grips="grips" /></template>
           <Tile hue="teal" :title="word('remedies')" :wide="4" to="/strategy/remediation"><p class="going">{{ formatNumber(now.remedies_going, { locale }) }}</p><DotCount :count="now.remedies_going" :lines="2" large /></Tile>
@@ -69,6 +69,8 @@ const isOfSources = computed(() => off.value.some((one) => one.is_connected));
 </template>
 
 <style scoped>
+/* The remedies are as high as their count, and the data under them take what the lanes leave. */
+.first > :deep(.gripping__others) { grid-template-rows: auto minmax(min-content, 1fr); }
 .going { margin: 0 0 var(--space-3); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
 .data-note { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .part, .off ul { margin: 0; padding: 0; list-style: none; }
