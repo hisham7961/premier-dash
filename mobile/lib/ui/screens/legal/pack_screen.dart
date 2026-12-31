@@ -210,17 +210,14 @@ class _SubjectState extends State<_Subject> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(strings('legal.law.inForceFrom'), style: context.type.bodySmall),
-                      // A day is read in one line, however long its month is.
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: MediaQuery.withClampedTextScaling(
-                          maxScaleFactor: 1.25,
-                          child: Text(
-                            isolated(formats.date(since)),
-                            softWrap: false,
-                            style: FigureSize.lead.words(context),
-                          ),
+                      MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 1.25,
+                        child: Text(
+                          isolated(formats.date(since)),
+                          // The day of a long month stays in one line.
+                          style:
+                              (formats.date(since).length > 12 ? FigureSize.high : FigureSize.lead)
+                                  .words(context),
                         ),
                       ),
                     ],
