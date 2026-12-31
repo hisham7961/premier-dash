@@ -26,6 +26,7 @@ import '../../core/formats.dart';
 import '../../data/file_source.dart';
 import '../../l10n/strings.dart';
 import '../../models/ask_about.dart' show AskCapability;
+import '../../models/answer_figure.dart';
 import '../../models/assistant.dart';
 import '../../models/papers.dart' show inLanguage, named;
 import '../../state/app_state.dart';
@@ -37,10 +38,12 @@ import '../widgets/states.dart';
 import 'assistant_files.dart';
 import 'assistant_voice.dart';
 import 'customers_screen.dart';
+import 'legal/act_sheet.dart' show UnderWay;
 import 'legal/answer_offer.dart';
 import 'legal/legal_basis.dart';
 import 'legal/legal_links.dart';
 import 'legal/paper_pieces.dart' show LinkText;
+import 'legal/question_streams.dart' show StreamedQuestions;
 import 'record_detail_screens.dart';
 import 'reports_screen.dart';
 import 'suppliers_screen.dart';
@@ -86,92 +89,66 @@ class _AssistantScreenState extends State<AssistantScreen> {
     );
   }
 
-  /// What it is for and the way to ask lead; where it cannot be asked yet, why grips into that. Then what was asked
-  /// before.
+  /// The questions that can be put at once run down into the way to ask, on black; what was asked last grips into it, or
+  /// why nothing can be asked yet. Then what was asked before that.
   Widget _front(BuildContext context, _Opening opening, LoadState state) {
     final strings = Strings.of(context);
     final isReady = opening.status.ready;
+    final (last, earlier) = switch (opening.conversations) {
+      [final first, ...final rest] when isReady => (first, rest),
+      final all => (null, all),
+    };
     final work = legalLink(
       context,
       '/strategy/workspace',
       auth: widget.auth,
       filters: widget.filters,
     );
-
-    Widget lead([Cuts? grip]) => Tile(
-      rank: Rank.lead,
-      grip: grip,
-      child: Builder(
-        builder: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            DecoratedBox(
-              decoration: Skin.of(
-                context,
-                stuff: Stuff.block,
-                hue: context.hues.aqua,
-                shape: const CircleBorder(),
-                isLifted: false,
-              ),
-              child: SizedBox.square(
-                dimension: 52,
-                child: Icon(Signs.sparkle, size: 24, color: context.hues.aqua.on),
-              ),
-            ),
-            const SizedBox(height: Space.four),
-            Semantics(
-              header: true,
-              child: Text(strings('assistant.openerTitle'), style: context.type.headlineSmall),
-            ),
-            const SizedBox(height: Space.two),
-            ProseText(
-              strings('assistant.openerBody'),
-              style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
-            ),
-            const SizedBox(height: Space.four),
-            FilledButton.icon(
-              onPressed: isReady ? () => _open(null) : null,
-              icon: const Icon(Signs.talkAdd, size: 18),
-              label: Text(strings('assistant.new')),
-            ),
-            if (grip?.bottomEnd case final notch?) SizedBox(height: notch.height),
-          ],
-        ),
-      ),
-    );
-    Widget why([Cuts? grip]) => Tile(
-      block: (hues) => hues.amber,
-      grip: grip,
-      padding: Tile.room.copyWith(top: grip == null ? null : 0),
-      child: Builder(
-        builder: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.two,
-          children: [
-            BesideGrip(
-              grip,
-              child: Semantics(
-                header: true,
-                child: Text(strings('assistant.notReady'), style: context.type.titleSmall),
-              ),
-            ),
-            ProseText(opening.status.blockers.join(' '), style: context.type.bodyMedium),
-          ],
-        ),
-      ),
-    );
+    final below = !isReady
+        ? ([Cuts? grip]) => _why(opening.status.blockers, grip)
+        : last == null
+        ? null
+        : ([Cuts? grip]) => _last(last, grip);
 
     return PageBody(
       pieces: [
-        if (isReady)
-          lead()
+        if (below == null)
+          _lead(isReady: isReady)
         else if (Gripping.isFor(context))
-          Gripping(above: lead, below: why, share: 0.38, deep: 66)
+          Gripping(
+            above: (grip) => _lead(isReady: isReady, grip: grip),
+            below: below,
+            share: 0.42,
+            deep: 66,
+          )
         else
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,
-            children: [lead(), why()],
+            children: [
+              _lead(isReady: isReady),
+              below(),
+            ],
+          ),
+        if (earlier.isNotEmpty)
+          RowPanel(
+            title: last == null ? strings('assistant.conversations') : null,
+            children: [
+              for (final conversation in earlier)
+                EntryRow(
+                  name: _titleOf(strings, conversation),
+                  about: strings.plural('assistant.turns', conversation.messageCount, {
+                    'n': '${conversation.messageCount}',
+                  }),
+                  // Only what may no longer be named has a mark: that the others are conversations, all of them are.
+                  lead: conversation.titleWithheld
+                      ? SignMark(Signs.lock, hue: (hues) => hues.mute)
+                      : null,
+                  figure: _when(conversation),
+                  goesOn: true,
+                  onTap: () => _open(conversation.id),
+                ),
+            ],
           ),
         if (work case final open?)
           RowPanel(
@@ -179,45 +156,191 @@ class _AssistantScreenState extends State<AssistantScreen> {
               EntryRow(name: strings('strategy.cso.fromAssistant'), goesOn: true, onTap: open),
             ],
           ),
-        if (opening.conversations.isNotEmpty)
-          RowPanel(
-            children: [
-              for (final conversation in opening.conversations)
-                EntryRow(
-                  // Three states, not two. A withheld title is not an absent one: the
-                  // conversation has a name and this reader may no longer be told it,
-                  // and saying "Untitled" would be the application lying about why. The title
-                  // is the reader's own first question, which may run the other way from the
-                  // interface.
-                  name: conversation.titleWithheld
-                      ? strings('assistant.titleWithheld')
-                      : conversation.title.isEmpty
-                      ? strings('assistant.untitled')
-                      : conversation.title,
-                  about: strings.plural('assistant.turns', conversation.messageCount, {
-                    'n': '${conversation.messageCount}',
-                  }),
-                  lead: SignMark(Signs.talk, hue: (hues) => hues.aqua),
-                  goesOn: true,
-                  onTap: () => _open(conversation.id),
-                ),
-            ],
+        Tile(
+          rank: Rank.quiet,
+          child: ProseText(
+            strings('assistant.openerBody'),
+            style: context.type.bodySmall?.copyWith(color: context.shades.text2),
           ),
+        ),
       ],
     );
   }
 
-  Future<void> _open(int? id) async {
+  Widget _lead({required bool isReady, Cuts? grip}) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              Strings.of(context)('assistant.openerTitle'),
+              style: context.type.headlineMedium,
+            ),
+          ),
+          const SizedBox(height: Space.three),
+          StreamedQuestions(
+            examplesOf(Strings.of(context)),
+            onAsk: isReady
+                ? (matter) => _open(
+                    null,
+                    draft: examplesOf(Strings.of(context))
+                        .firstWhere((one) => one.intent == matter)
+                        .words,
+                  )
+                : null,
+          ),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: context.hues.lime.hue,
+              foregroundColor: context.hues.lime.on,
+              minimumSize: const Size.fromHeight(56),
+            ),
+            onPressed: isReady ? () => _open(null) : null,
+            icon: const Icon(Signs.talkAdd, size: 20),
+            label: Text(Strings.of(context)('assistant.new')),
+          ),
+          if (grip?.bottomEnd case final notch?) SizedBox(height: notch.height),
+        ],
+      ),
+    ),
+  );
+
+  Widget _why(List<String> blockers, Cuts? grip) => Tile(
+    block: (hues) => hues.amber,
+    grip: grip,
+    padding: Tile.room.copyWith(top: grip == null ? null : 0),
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          BesideGrip(
+            grip,
+            child: Semantics(
+              header: true,
+              child: Text(
+                Strings.of(context)('assistant.notReady'),
+                style: context.type.titleSmall,
+              ),
+            ),
+          ),
+          ProseText(blockers.join(' '), style: context.type.bodyMedium),
+        ],
+      ),
+    ),
+  );
+
+  /// The conversation of last, to go on with.
+  Widget _last(Conversation last, Cuts? grip) => Semantics(
+    button: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _open(last.id),
+      child: Tile(
+        block: (hues) => hues.aqua,
+        grip: grip,
+        padding: Tile.room.copyWith(top: grip == null ? null : 0),
+        child: Builder(
+          builder: (context) {
+            final strings = Strings.of(context);
+            final title = _titleOf(strings, last);
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                BesideGrip(
+                  grip,
+                  child: Text(strings('assistant.conversations'), style: context.type.titleSmall),
+                ),
+                Row(
+                  spacing: Space.three,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        textDirection: directionOf(title),
+                        textAlign: Directionality.of(context) == TextDirection.rtl
+                            ? TextAlign.right
+                            : TextAlign.left,
+                        style: context.type.titleLarge,
+                      ),
+                    ),
+                    const Icon(Signs.onward, size: 24),
+                  ],
+                ),
+                Row(
+                  spacing: Space.three,
+                  children: [
+                    ?_when(last),
+                    Flexible(
+                      child: Text(
+                        strings.plural('assistant.turns', last.messageCount, {
+                          'n': '${last.messageCount}',
+                        }),
+                        style: context.type.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    ),
+  );
+
+  /// Three states, not two. A withheld title is not an absent one: the conversation has a name and this reader may no
+  /// longer be told it, and saying "Untitled" would be the application lying about why. The title is the reader's own
+  /// first question, which may run the other way from the interface.
+  String _titleOf(Strings strings, Conversation one) => one.titleWithheld
+      ? strings('assistant.titleWithheld')
+      : one.title.isEmpty
+      ? strings('assistant.untitled')
+      : one.title;
+
+  /// The hour of one that was gone on with today, the day of any other.
+  Widget? _when(Conversation one) => one.lastMessageAt == null
+      ? null
+      : Builder(
+          builder: (context) {
+            final formats = Formats(Strings.of(context).locale.languageCode);
+            final iso = one.lastMessageAt!.toUtc().toIso8601String();
+            final now = DateTime.now().toUtc().toIso8601String();
+
+            return Text(
+              formats.date(iso) == formats.date(now) ? formats.time(iso) : formats.dayInList(iso),
+              style: context.type.bodySmall,
+            );
+          },
+        );
+
+  Future<void> _open(int? id, {String? draft}) async {
     await openPage<void>(
       context,
-      ConversationScreen(auth: widget.auth, filters: widget.filters, conversation: id),
+      ConversationScreen(
+        auth: widget.auth,
+        filters: widget.filters,
+        conversation: id,
+        draft: draft,
+      ),
     );
     if (!mounted) return;
     _view.currentState?.refresh();
   }
 }
 
-/// One conversation: the turns so far, and the box to add another.
+/// The questions anybody can begin with, each with what it is about.
+List<({String intent, String words})> examplesOf(Strings strings) => [
+  for (final (at, matter) in const ['sold', 'goods', 'owed', 'runs'].indexed)
+    (intent: matter, words: strings('assistant.example${at + 1}')),
+];
+
 /// What a conversation is about where a page of the app opened it, and what that page hears of it. It is
 /// one of the reader's own conversations like any other.
 class ConversationAbout {
@@ -279,6 +402,7 @@ class ConversationScreen extends StatefulWidget {
     this.conversation,
     this.about,
     this.first,
+    this.draft,
     this.microphone,
     this.speaker,
   });
@@ -293,6 +417,9 @@ class ConversationScreen extends StatefulWidget {
   /// A question somebody chose on the page this was opened from. It is asked at once.
   final String? first;
 
+  /// A question that stands in the box when the page opens, to be read and changed. It is not asked.
+  final String? draft;
+
   /// The microphone and the voice, injectable so the screen can be tested without a device.
   /// Null means the real ones, built on first use — a recorder is not created until somebody
   /// presses the button, so a reader who never speaks never has one.
@@ -304,7 +431,8 @@ class ConversationScreen extends StatefulWidget {
 }
 
 class _ConversationScreenState extends State<ConversationScreen> {
-  final _question = TextEditingController();
+  late final _question = TextEditingController(text: widget.draft);
+  final _box = FocusNode();
   final _scroll = ScrollController();
 
   List<ChatMessage> _messages = const [];
@@ -421,6 +549,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     _microphone?.dispose();
     _speaker?.hush();
     _question.dispose();
+    _box.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -1034,7 +1163,24 @@ class _ConversationScreenState extends State<ConversationScreen> {
     final agreed = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        content: Text(strings('assistant.deleteAsk')),
+        title: Text(strings('assistant.delete')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.three,
+          children: [
+            // Which one: what was asked in it first, for the page lies under the window.
+            if (_messages.where((one) => one.isUser).firstOrNull?.content case final first?)
+              Text(
+                first,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                textDirection: directionOf(first),
+                style: dialog.type.titleSmall,
+              ),
+            Text(strings('assistant.deleteAsk')),
+          ],
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialog).pop(false),
@@ -1101,6 +1247,20 @@ class _ConversationScreenState extends State<ConversationScreen> {
             Expanded(
               child: _loading
                   ? const PanelSkeleton(panel: false, rows: 4)
+                  : _messages.isEmpty && widget.about == null && _loadFailure == null
+                  // At the foot, where the questions run into the box they fill.
+                  ? ListView(
+                      reverse: true,
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                      children: [
+                        _Beginning(
+                          onAsk: (words) {
+                            _question.text = words;
+                            _box.requestFocus();
+                          },
+                        ),
+                      ],
+                    )
                   : ListView(
                       controller: _scroll,
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
@@ -1159,6 +1319,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                 : null,
                             reading: _reading == message.id,
                           ),
+                        if (_sending) UnderWay(strings('assistant.thinking')),
                         // Who of the workforce answered last, for whoever may open its page.
                         if (_messages.lastOrNull?.answeredBy?['agent'] case final String agent)
                           BehindIt.of(
@@ -1248,105 +1409,128 @@ class _ConversationScreenState extends State<ConversationScreen> {
             if (!_isClosed)
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-                // One piece to write on: the words over its whole width, and what goes with them under them.
-                child: Tile(
-                  padding: const EdgeInsets.all(Space.two),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Semantics(
-                        label: widget.about?.placeholder ?? strings('assistant.placeholder'),
-                        child: TextField(
-                          controller: _question,
-                          enabled: !_sending,
-                          minLines: 1,
-                          maxLines: 4,
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (_) => _ask(),
-                          decoration: InputDecoration(
-                            hintText: widget.about?.placeholder ?? strings('assistant.placeholder'),
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            disabledBorder: InputBorder.none,
-                            filled: false,
-                            isDense: true,
-                            contentPadding: const EdgeInsets.fromLTRB(
-                              10,
-                              Space.three,
-                              10,
-                              Space.two,
-                            ),
+                // One piece to write on. While a conversation is read it is one line; once somebody writes, the words have
+                // its whole width and what goes with them stands under them.
+                child: ListenableBuilder(
+                  listenable: Listenable.merge([_box, _question]),
+                  builder: (context, _) {
+                    final writes = _box.hasFocus || _question.text.isNotEmpty || _messages.isEmpty;
+                    final tools = <Widget>[
+                      // Only where the server accepts files at all. A paperclip that leads to a
+                      // refusal is worse than no paperclip.
+                      if (_limits.usable)
+                        IconButton(
+                          tooltip: strings('assistant.attach'),
+                          // Held to a 44pt tap target but no wider: two icons and a button either
+                          // side of the box left the box itself too narrow to read a question in.
+                          visualDensity: VisualDensity.standard,
+                          style: IconButton.styleFrom(
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
+                          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                          padding: EdgeInsets.zero,
+                          onPressed: _sending || _uploading ? null : _attach,
+                          icon: _uploading
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                                )
+                              : const Icon(Signs.clip, size: 20),
                         ),
-                      ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          // Only where the server accepts files at all. A paperclip that leads to a
-                          // refusal is worse than no paperclip.
-                          if (_limits.usable)
-                            IconButton(
-                              tooltip: strings('assistant.attach'),
-                              // Held to a 44pt tap target but no wider: two icons and a button either
-                              // side of the box left the box itself too narrow to read a question in.
-                              visualDensity: VisualDensity.standard,
-                              style: IconButton.styleFrom(
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                              padding: EdgeInsets.zero,
-                              onPressed: _sending || _uploading ? null : _attach,
-                              icon: _uploading
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-                                    )
-                                  : const Icon(Signs.clip, size: 20),
-                            ),
-                          // Only where the owner's gateway has a model approved to hear confidential
-                          // audio. A microphone that is always there and always refuses is worse than
-                          // none, so the button is absent rather than disabled.
-                          //
-                          // It starts a recording and never ends one. While the microphone is live the
-                          // strip above owns both ways out, because one recording with two stop
-                          // buttons in two places is how a reader ends up pressing neither.
-                          if (_hears && !_listening)
-                            IconButton(
-                              tooltip: strings('assistant.speak'),
-                              visualDensity: VisualDensity.standard,
-                              style: IconButton.styleFrom(
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                              padding: EdgeInsets.zero,
-                              onPressed: _canListen ? _listen : null,
-                              icon: const Icon(Signs.mic, size: 20),
-                            ),
-                          const Spacer(),
-                          FilledButton(
-                            // The app's filled buttons are full-width by theme (`Size.fromHeight`),
-                            // which beside a field means infinite width and no layout at all. Here
-                            // the label sizes it and only the tap target is held to a minimum, so a
-                            // longer word — or a reader at 1.5× text — still gets a whole button.
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size(64, 50),
-                              padding: const EdgeInsets.symmetric(horizontal: 14),
-                            ),
-                            onPressed: _sending ? null : _ask,
-                            child: _sending
-                                ? const SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-                                  )
-                                : Text(strings('assistant.send')),
+                      // Only where the owner's gateway has a model approved to hear confidential
+                      // audio. A microphone that is always there and always refuses is worse than
+                      // none, so the button is absent rather than disabled.
+                      //
+                      // It starts a recording and never ends one. While the microphone is live the
+                      // strip above owns both ways out, because one recording with two stop
+                      // buttons in two places is how a reader ends up pressing neither.
+                      if (_hears && !_listening)
+                        IconButton(
+                          tooltip: strings('assistant.speak'),
+                          visualDensity: VisualDensity.standard,
+                          style: IconButton.styleFrom(
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
+                          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                          padding: EdgeInsets.zero,
+                          onPressed: _canListen ? _listen : null,
+                          icon: const Icon(Signs.mic, size: 20),
+                        ),
+                    ];
+                    final send = FilledButton(
+                      // The app's filled buttons are full-width by theme (`Size.fromHeight`),
+                      // which beside a field means infinite width and no layout at all. Here
+                      // the label sizes it and only the tap target is held to a minimum, so a
+                      // longer word — or a reader at 1.5× text — still gets a whole button.
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(64, 48),
+                        backgroundColor: context.hues.lime.hue,
+                        foregroundColor: context.hues.lime.on,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                      ),
+                      onPressed: _sending ? null : _ask,
+                      child: _sending
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                            )
+                          : Text(strings('assistant.send')),
+                    );
+
+                    return Tile(
+                      padding: const EdgeInsets.all(Space.two),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Semantics(
+                                  label:
+                                      widget.about?.placeholder ?? strings('assistant.placeholder'),
+                                  child: TextField(
+                                    controller: _question,
+                                    focusNode: _box,
+                                    autofocus: widget.draft != null,
+                                    enabled: !_sending,
+                                    minLines: 1,
+                                    maxLines: 4,
+                                    textInputAction: TextInputAction.send,
+                                    onSubmitted: (_) => _ask(),
+                                    decoration: InputDecoration(
+                                      hintText:
+                                          widget.about?.placeholder ??
+                                          strings(
+                                            _messages.isEmpty
+                                                ? 'assistant.placeholder'
+                                                : 'assistant.askOn',
+                                          ),
+                                      border: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                      focusedBorder: InputBorder.none,
+                                      disabledBorder: InputBorder.none,
+                                      filled: false,
+                                      isDense: true,
+                                      contentPadding: const EdgeInsets.fromLTRB(
+                                        10,
+                                        Space.three,
+                                        10,
+                                        Space.two,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (!writes) ...[...tools, const SizedBox(width: Space.one), send],
+                            ],
+                          ),
+                          if (writes) Row(children: [...tools, const Spacer(), send]),
                         ],
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ),
             Padding(
@@ -1359,6 +1543,43 @@ class _ConversationScreenState extends State<ConversationScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A conversation in which nothing was asked yet: what an answer is made of, and the questions anybody can begin with,
+/// which run down into the box they fill.
+class _Beginning extends StatelessWidget {
+  const _Beginning({required this.onAsk});
+
+  final ValueChanged<String> onAsk;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final examples = examplesOf(strings);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Space.two, Space.four, Space.two, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(strings('assistant.openerTitle'), style: context.type.headlineMedium),
+          ),
+          const SizedBox(height: Space.two),
+          ProseText(
+            strings('assistant.openerBody'),
+            style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+          ),
+          const SizedBox(height: Space.four),
+          StreamedQuestions(
+            examples,
+            onAsk: (matter) => onAsk(examples.firstWhere((one) => one.intent == matter).words),
+          ),
+        ],
       ),
     );
   }
@@ -1398,11 +1619,12 @@ class AnswerTurn extends StatelessWidget {
 
     if (message.isUser) {
       final about = message.askedAbout;
+      final isRight = Directionality.of(context) == TextDirection.rtl;
 
       return Padding(
-        padding: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.fromLTRB(Space.two, Space.three, Space.two, Space.three),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // What the reader was looking at when they asked, above the question.
             //
@@ -1414,7 +1636,7 @@ class AnswerTurn extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Wrap(
-                  alignment: WrapAlignment.end,
+                  alignment: WrapAlignment.start,
                   spacing: 8,
                   runSpacing: 2,
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -1446,7 +1668,7 @@ class AnswerTurn extends StatelessWidget {
                             ],
                           ],
                         ),
-                        textAlign: TextAlign.end,
+                        textAlign: isRight ? TextAlign.right : TextAlign.left,
                         textDirection: directionOf(about.label),
                         style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
                       ),
@@ -1479,23 +1701,17 @@ class AnswerTurn extends StatelessWidget {
                 ),
               ),
 
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.three),
-              constraints: const BoxConstraints(maxWidth: 320),
-              // What was asked is written in the reader's own ink, and what was answered stands on a piece.
-              decoration: BoxDecoration(
-                color: context.shades.text,
-                borderRadius: BorderRadius.circular(Corner.inner),
-              ),
-              // The reader's own words, which may run the other way from the interface: a
-              // question typed in English on an Arabic phone is laid out as English, or its
-              // question mark ends up at the head of the line.
+            // The reader's own words, which may run the other way from the interface: a question typed in English on an
+            // Arabic phone is laid out as English, or its question mark ends up at the head of the line. It stands on
+            // the page itself as the heading of what was answered, which stands on a piece.
+            Semantics(
+              header: true,
               child: Text(
                 message.content,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: context.shades.page.withValues(alpha: message.pending ? 0.75 : 1),
+                style: context.type.titleLarge?.copyWith(
+                  color: message.pending ? context.shades.text2 : null,
                 ),
-                textAlign: TextAlign.start,
+                textAlign: isRight ? TextAlign.right : TextAlign.left,
                 textDirection: directionOf(message.content),
               ),
             ),
@@ -1508,7 +1724,7 @@ class AnswerTurn extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Wrap(
-                  alignment: WrapAlignment.end,
+                  alignment: WrapAlignment.start,
                   spacing: 8,
                   runSpacing: 2,
                   children: [
@@ -1557,38 +1773,80 @@ class AnswerTurn extends StatelessWidget {
         }),
     ];
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: Tile(
-        padding: const EdgeInsets.fromLTRB(Space.four, Space.four, Space.four, Space.three),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (message.refused)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: StatusChip(
-                    strings('assistant.refused'),
-                    tone: PremierColors.of(context).warning,
-                  ),
+    // The first figure answers, so it leads in the colour of what it is about. Whole reports come after all that was
+    // said, or the sentence that answers would be read under a page of them.
+    final measured = message.blocks.where((one) => one.type == 'figures' && one.figures.isNotEmpty);
+    final leads = message.refused ? null : measured.firstOrNull;
+    final [first, ...others] = leads?.figures ?? [(label: '', value: '')];
+    final blocks = [
+      for (final one in message.blocks)
+        if (one != leads && one.type != 'report') one,
+      for (final one in message.blocks)
+        if (one.type == 'report') one,
+    ];
+    // Beside the figure in the piece under it stands the second one, or how much was looked up.
+    final beside = others.firstOrNull;
+    final isWhole = leads == null || !Gripping.isFor(context);
+
+    Widget said([Cuts? grip]) => Tile(
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (grip != null)
+            BesideGrip(
+              grip,
+              child: beside != null
+                  ? _Named(beside)
+                  : Text(
+                      facts.firstOrNull ?? '',
+                      style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                    ),
+            ),
+          if (grip != null) const SizedBox(height: Space.three),
+          if (message.refused)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.two),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: StatusChip(
+                  strings('assistant.refused'),
+                  tone: PremierColors.of(context).warning,
                 ),
               ),
+            ),
 
-            for (final block in message.blocks)
-              AnswerBlockView(block: block, auth: auth, filters: filters, turn: message.id),
+          if (grip == null ? others : others.skip(1) case final rest when rest.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.three),
+              child: Wrap(
+                spacing: Space.five,
+                runSpacing: Space.three,
+                children: [for (final one in rest) _Named(one)],
+              ),
+            ),
 
-            if (message.legal case final legal?) LegalBasis(legal, auth: auth, filters: filters),
+          for (final (at, block) in blocks.indexed)
+            AnswerBlockView(
+              block: block,
+              auth: auth,
+              filters: filters,
+              turn: message.id,
+              isFirst: at == 0 && leads == null,
+            ),
 
-            if (message.sources.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
+          if (message.legal case final legal?) LegalBasis(legal, auth: auth, filters: filters),
+
+          if (message.sources.isNotEmpty)
+            FoldRow(
+              name: strings('assistant.readFrom'),
+              figureText: Formats(strings.locale.languageCode).count(message.sources.length),
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final source in message.sources)
-                    _SourceChip(
+                    _SourceRow(
                       source: source,
                       name: citedFrom(strings, message.legal, source.label, source.entityId),
                       auth: auth,
@@ -1596,41 +1854,99 @@ class AnswerTurn extends StatelessWidget {
                     ),
                 ],
               ),
-            ],
+            ),
 
-            if (facts.isNotEmpty || onRead != null) ...[
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Expanded(
-                    child: FactsLine(
-                      facts,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.subtle,
-                        fontSize: TypeStep.zero,
-                      ),
-                    ),
+          if (facts.isNotEmpty || onRead != null)
+            Row(
+              children: [
+                Expanded(
+                  child: FactsLine(
+                    grip != null && beside == null ? facts.skip(1).toList() : facts,
+                    style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
                   ),
+                ),
 
-                  // Read aloud, on this handset: no model, no network, no approval. The prose
-                  // and the figures are read; the table is not, because twelve rows of numbers
-                  // with no column names, spoken, is worse than silence.
-                  if (onRead != null)
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: reading
-                          ? strings('assistant.readAloudStop')
-                          : strings('assistant.readAloud'),
-                      onPressed: onRead,
-                      icon: Icon(
-                        reading ? Signs.stop : Signs.sound,
-                        size: 18,
-                        color: reading ? PremierColors.of(context).brand : colors.subtle,
-                      ),
-                    ),
-                ],
+                // Read aloud, on this handset: no model, no network, no approval. The prose
+                // and the figures are read; the table is not, because twelve rows of numbers
+                // with no column names, spoken, is worse than silence.
+                if (onRead != null)
+                  RoundAct(
+                    reading ? Signs.stop : Signs.sound,
+                    says: reading
+                        ? strings('assistant.readAloudStop')
+                        : strings('assistant.readAloud'),
+                    onPressed: onRead,
+                    isChosen: reading,
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+    Widget figure([Cuts? grip]) =>
+        _LeadingFigure(first, matter: matterOf(message.sources), grip: grip);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.five),
+      child: leads == null
+          ? said()
+          : isWhole
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [figure(), said()],
+            )
+          : Gripping(above: figure, below: said, share: 0.45, deep: 62),
+    );
+  }
+}
+
+/// The figure that answers, on the colour of what it is about, with how it moved under it.
+class _LeadingFigure extends StatelessWidget {
+  const _LeadingFigure(this.one, {required this.matter, this.grip});
+
+  final ({String label, String value}) one;
+  final AnswerMatter matter;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final said = figureOf(one.value);
+
+    return Tile(
+      block: (hues) => switch (matter) {
+        AnswerMatter.sold => hues.violet,
+        AnswerMatter.owed => hues.coral,
+        AnswerMatter.money => hues.azure,
+        AnswerMatter.goods => hues.amber,
+        AnswerMatter.people => hues.orchid,
+        AnswerMatter.other => hues.mute,
+      },
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(one.label, textDirection: directionOf(one.label), style: context.type.titleMedium),
+            const SizedBox(height: Space.two),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: _Measured(
+                text: said.figure,
+                style: FigureSize.lead.style(context),
+                isLarge: true,
               ),
-            ],
+            ),
+            AboveGrip(
+              grip,
+              child: said.moved == null
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(top: Space.two),
+                      child: _Moved(said),
+                    ),
+            ),
           ],
         ),
       ),
@@ -1638,10 +1954,74 @@ class AnswerTurn extends StatelessWidget {
   }
 }
 
+/// How it moved: a triangle, the sign, and the server's own words of what it is held against.
+class _Moved extends StatelessWidget {
+  const _Moved(this.said);
+
+  final AnswerFigure said;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: Space.two,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Text(
+        switch (said.isUp) {
+          true => '▲ ${said.moved}',
+          false => '▼ ${said.moved}',
+          null => said.moved!,
+        },
+        textDirection: TextDirection.ltr,
+        style: context.type.titleSmall,
+      ),
+      if (said.against case final against? when against.isNotEmpty)
+        Text(against, textDirection: directionOf(against), style: context.type.bodySmall),
+    ],
+  );
+}
+
+/// One more figure of an answer under its name.
+class _Named extends StatelessWidget {
+  const _Named(this.one);
+
+  final ({String label, String value}) one;
+
+  @override
+  Widget build(BuildContext context) {
+    final said = figureOf(one.value);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          one.label,
+          textDirection: directionOf(one.label),
+          style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: _Measured(text: said.figure, style: context.type.titleMedium),
+        ),
+        if (said.moved != null) _Moved(said),
+      ],
+    );
+  }
+}
+
 /// One block, drawn by type. A type this build does not know never reaches here: the model
 /// layer drops it rather than guessing.
 class AnswerBlockView extends StatelessWidget {
-  const AnswerBlockView({super.key, required this.block, this.auth, this.filters, this.turn});
+  const AnswerBlockView({
+    super.key,
+    required this.block,
+    this.auth,
+    this.filters,
+    this.turn,
+    this.isFirst = false,
+  });
+
+  /// Whether it is the first that is said and no figure stands over it: then the words are the answer.
+  final bool isFirst;
 
   final AnswerBlock block;
 
@@ -1665,6 +2045,8 @@ class AnswerBlockView extends StatelessWidget {
     final colors = PremierColors.of(context);
     final theme = Theme.of(context);
 
+    final bars = block.type == 'table' ? barsOf(block) : null;
+
     switch (block.type) {
       case 'paragraph':
         return Padding(
@@ -1674,7 +2056,9 @@ class AnswerBlockView extends StatelessWidget {
           child: Text(
             block.text,
             // The answer itself, and not what stands beside one.
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface),
+            style: (isFirst ? context.type.titleMedium : context.type.bodyLarge)?.copyWith(
+              color: theme.colorScheme.onSurface,
+            ),
             textDirection: directionOf(block.text),
           ),
         );
@@ -1714,20 +2098,7 @@ class AnswerBlockView extends StatelessWidget {
           child: Wrap(
             spacing: 22,
             runSpacing: 10,
-            children: [
-              for (final figure in block.figures)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      figure.label,
-                      style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                    ),
-                    const SizedBox(height: 2),
-                    _Measured(text: figure.value, style: theme.textTheme.titleMedium),
-                  ],
-                ),
-            ],
+            children: [for (final figure in block.figures) _Named(figure)],
           ),
         );
 
@@ -1762,11 +2133,6 @@ class AnswerBlockView extends StatelessWidget {
                   defaultVerticalAlignment: TableCellVerticalAlignment.middle,
                   children: [
                     TableRow(
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(color: colors.subtle.withValues(alpha: 0.3)),
-                        ),
-                      ),
                       children: [
                         for (final column in block.columns)
                           _HeadCell(
@@ -1776,10 +2142,10 @@ class AnswerBlockView extends StatelessWidget {
                           ),
                       ],
                     ),
-                    for (final row in block.rows)
+                    for (final (at, row) in block.rows.indexed)
                       TableRow(
                         children: [
-                          for (final column in block.columns)
+                          for (final (place, column) in block.columns.indexed)
                             Padding(
                               padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
                               child: column.kind == 'metric'
@@ -1792,13 +2158,20 @@ class AnswerBlockView extends StatelessWidget {
                                     )
                                   : column.kind == 'mark'
                                   ? _Mark(row[column.key])
-                                  : Text(
-                                      _said(strings, block, column.kind, row[column.key]),
-                                      style: theme.textTheme.bodyMedium,
-                                      // A customer named in Arabic and one named in Latin
-                                      // sit in the same column; each reads in its own.
-                                      textDirection: directionOf(
+                                  : _WithBar(
+                                      bar: place == 0 ? bars?.elementAt(at) : null,
+                                      child: Text(
                                         _said(strings, block, column.kind, row[column.key]),
+                                        style: theme.textTheme.bodyMedium,
+                                        // Over its bar, which grows from where the page is read.
+                                        textAlign: Directionality.of(context) == TextDirection.rtl
+                                            ? TextAlign.right
+                                            : TextAlign.left,
+                                        // A customer named in Arabic and one named in Latin
+                                        // sit in the same column; each reads in its own.
+                                        textDirection: directionOf(
+                                          _said(strings, block, column.kind, row[column.key]),
+                                        ),
                                       ),
                                     ),
                             ),
@@ -1807,7 +2180,8 @@ class AnswerBlockView extends StatelessWidget {
                   ],
                 )
               else
-                for (final row in block.rows) _WideRow(block: block, row: row),
+                for (final (at, row) in block.rows.indexed)
+                  _WideRow(block: block, row: row, bar: bars?.elementAt(at)),
 
               if (block.truncated)
                 Padding(
@@ -2053,7 +2427,9 @@ String _said(Strings strings, AnswerBlock block, String kind, String? value) {
 /// column, named and written under it. Longer than a table and never cropped, which is the trade this app
 /// makes everywhere a figure meets a narrow screen.
 class _WideRow extends StatelessWidget {
-  const _WideRow({required this.block, required this.row});
+  const _WideRow({required this.block, required this.row, this.bar});
+
+  final ({double share, bool isEstimate})? bar;
 
   final AnswerBlock block;
   final Map<String, String> row;
@@ -2082,7 +2458,14 @@ class _WideRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (title.isNotEmpty)
-            Text(title, style: theme.textTheme.titleSmall, textDirection: directionOf(title)),
+            _WithBar(
+              bar: bar,
+              child: Text(
+                title,
+                style: theme.textTheme.titleSmall,
+                textDirection: directionOf(title),
+              ),
+            ),
           for (final mark in marks)
             Padding(padding: const EdgeInsets.only(top: 4), child: _Mark(mark)),
           for (final column in named.skip(1))
@@ -2143,27 +2526,83 @@ class _Mark extends StatelessWidget {
 }
 
 class _Measured extends StatelessWidget {
-  const _Measured({required this.text, this.style});
+  const _Measured({required this.text, this.style, this.isLarge = false});
 
   final String text;
   final TextStyle? style;
 
+  /// Its places and its currency stand as small beside it as those of any figure that leads.
+  final bool isLarge;
+
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.ltr,
-    child: Text(
-      text,
-      style: (style ?? const TextStyle()).copyWith(
-        fontFeatures: const [FontFeature.tabularFigures()],
+  Widget build(BuildContext context) {
+    final (whole, rest) = readAs(text);
+
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Text.rich(
+        TextSpan(
+          text: whole,
+          children: [
+            TextSpan(
+              text: rest,
+              style: isLarge
+                  ? context.type.titleMedium?.copyWith(fontWeight: FontWeight.w400)
+                  : TextStyle(color: context.shades.text2),
+            ),
+          ],
+        ),
+        style: (style ?? const TextStyle()).copyWith(
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+/// The name of a row over a bar as long as what was measured of it, against the longest. An estimate is hatched.
+class _WithBar extends StatelessWidget {
+  const _WithBar({required this.bar, required this.child});
+
+  final ({double share, bool isEstimate})? bar;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final bar = this.bar;
+    if (bar == null) return child;
+    final hue = context.hues.violet.hue;
+    const round = BorderRadius.all(Radius.circular(3));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: Space.one,
+      children: [
+        child,
+        ExcludeSemantics(
+          child: FractionallySizedBox(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: bar.share.clamp(0.02, 1),
+            child: SizedBox(
+              height: 6,
+              child: bar.isEstimate
+                  ? Hatched(radius: round, color: hue)
+                  : DecoratedBox(
+                      decoration: BoxDecoration(color: hue, borderRadius: round),
+                    ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// A record the application cited. Opens the screen for its kind, or its page in the legal center,
 /// and is a plain label for a kind that has none — never a guess at a route.
-class _SourceChip extends StatelessWidget {
-  const _SourceChip({
+class _SourceRow extends StatelessWidget {
+  const _SourceRow({
     required this.source,
     required this.name,
     required this.auth,
@@ -2205,16 +2644,7 @@ class _SourceChip extends StatelessWidget {
       _ => legalLink(context, source.href, auth: auth, filters: filters),
     };
 
-    return ActionChip(
-      avatar: Icon(open == null ? Signs.paper : Signs.link, size: 15),
-      label: Text(
-        name,
-        style: const TextStyle(fontSize: TypeStep.zero),
-        textDirection: directionOf(source.label),
-      ),
-      onPressed: open,
-      visualDensity: VisualDensity.compact,
-    );
+    return EntryRow(name: name, goesOn: open != null, onTap: open);
   }
 
   void _push(BuildContext context, Widget screen) {
