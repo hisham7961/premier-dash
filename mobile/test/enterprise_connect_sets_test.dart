@@ -9,10 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' hide Asked;
 import 'package:premier_dashboard/ui/screens/enterprise/connect/holders_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/hosts_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/keeping_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/stops_screen.dart';
 
 import 'enterprise_screen.dart';
+import 'legal_screen.dart' show LegalScreen;
 
 final _told = jsonDecode(
   File('../backend/resources/js/testing/enterpriseConnect.json').readAsStringSync(),
@@ -272,5 +274,131 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Forget a person'));
     await screen.settle();
     expect(screen.says('This cannot be undone.'), isTrue);
+  });
+
+  Map<String, dynamic> server(
+    int id,
+    String host,
+    String state, {
+    List<String> may = const [],
+    String? decidedBy,
+  }) => {
+    ..._copy((_told['hosts']['data'] as List).first),
+    'id': id,
+    'host': host,
+    'why': 'What $host is for',
+    'state': state,
+    'state_label': switch (state) {
+      'asked' => 'Waits for a second person',
+      'approved' => 'Approved',
+      _ => 'Declined',
+    },
+    'may': may,
+    'decided_by': decidedBy,
+    'decided_at': decidedBy == null ? null : '2026-12-28T05:14:08.000000Z',
+  };
+
+  Future<LegalScreen> openHosts(
+    WidgetTester tester,
+    List<Object> hosts, {
+    List<String> permissions = _all,
+    Map<String, Object> also = const {},
+  }) => openEnterprise(
+    tester,
+    page: (auth, filters) => HostsScreen(auth: auth, filters: filters),
+    permissions: permissions,
+    size: const Size(390, 6000),
+    answers: {
+      '$_at/hosts': {'data': hosts},
+      ...also,
+    },
+  );
+
+  testWidgets('every server is a way to the gate, and says who named it and who decided', (
+    tester,
+  ) async {
+    final screen = await openHosts(tester, [
+      server(1, 'prices.own.example', 'asked', may: ['approve', 'refuse', 'take_back']),
+      server(2, 'store.own.example', 'approved', may: ['take_back'], decidedBy: 'Huda'),
+      server(3, 'old.own.example', 'refused', decidedBy: 'Huda'),
+    ]);
+    expect(screen.says('May be asked'), isTrue);
+    expect(screen.says('of 3 named'), isTrue);
+    for (final state in ['Waits for a second person 1', 'Approved 1', 'Declined 1']) {
+      expect(screen.says(state), isTrue, reason: state);
+    }
+    // What waits for the reader is told in full without a press.
+    expect(screen.says('Waits for your word'), isTrue);
+    expect(screen.says('What prices.own.example is for'), isTrue);
+    expect(screen.says('Named by Salem, 27 Dec 2026'), isTrue);
+
+    expect(screen.says('What store.own.example is for'), isFalse);
+    await screen.tap('store.own.example');
+    expect(screen.says('What store.own.example is for'), isTrue);
+    expect(screen.says('Decided by Huda, 28 Dec 2026'), isTrue);
+    expect(find.text('Take away'), findsNWidgets(2));
+    await screen.tap('old.own.example');
+    expect(find.text('Take away'), findsNWidgets(2));
+  });
+
+  testWidgets('a server is approved, declined and taken away by the answer it is asked for', (
+    tester,
+  ) async {
+    const may = ['approve', 'refuse', 'take_back'];
+    for (final (act, says, method, path, body) in const [
+      ('Approve', 'Accounts of this company may be asked', 'PUT', '/7/decision', '{approve: true}'),
+      ('Decline', 'is asked nothing', 'PUT', '/7/decision', '{approve: false}'),
+      ('Take away', 'Nothing is asked there from then on.', 'DELETE', '/7', 'null'),
+    ]) {
+      final screen = await openHosts(
+        tester,
+        [server(7, 'prices.own.example', 'asked', may: may)],
+        also: {
+          'PUT $_at/hosts/7/decision': {'data': <String, Object>{}},
+          'DELETE $_at/hosts/7': {'data': <String, Object>{}},
+        },
+      );
+      await screen.tap(act);
+      expect(screen.says(says), isTrue, reason: act);
+      expect(screen.asked.where((one) => one.method != 'GET'), isEmpty, reason: act);
+      await screen.send(act);
+      final sent = screen.asked.where((one) => one.method != 'GET').single;
+      expect(sent.method, method);
+      expect(sent.path, '$_at/hosts$path');
+      expect('${sent.body}', body);
+    }
+  });
+
+  testWidgets('a server is named with what it is for, also as the first of them', (tester) async {
+    final screen = await openHosts(
+      tester,
+      const [],
+      also: {
+        'POST $_at/hosts': {'data': <String, Object>{}},
+      },
+    );
+    expect(screen.says('No server was named yet.'), isTrue);
+    expect(screen.says('only after a second person has approved it'), isTrue);
+    await screen.tap('Name a server');
+    expect(screen.says('It is asked nothing until a second person has approved it.'), isTrue);
+    await screen.enter('Server', ' prices.shop.example ');
+    await screen.enter('What for', 'Our price list');
+    await screen.send('Name a server');
+    final sent = screen.asked.where((one) => one.method == 'POST').single;
+    expect(sent.path, '$_at/hosts');
+    expect('${sent.body}', '{host: prices.shop.example, why: Our price list}');
+  });
+
+  testWidgets('whoever may only look sees what waits for somebody else and no act', (tester) async {
+    final screen = await openHosts(
+      tester,
+      [server(1, 'prices.own.example', 'asked')],
+      permissions: const ['enterprise.view'],
+    );
+    expect(screen.says('Waits for somebody else'), isTrue);
+    expect(screen.says('Named by Salem'), isTrue);
+    for (final act in ['Approve', 'Decline', 'Take away', 'Name a server']) {
+      expect(find.text(act), findsNothing, reason: act);
+    }
   });
 }

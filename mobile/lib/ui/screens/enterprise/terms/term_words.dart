@@ -87,3 +87,105 @@ List<(String, List<String>)> inNumbers(BuildContext context, Json term, List<Jso
 /// The weekday the server calls [day]: 0 for Sunday to 6 for Saturday.
 String weekdayOf(Strings strings, int day) =>
     weekdayName(day == 0 ? 7 : day, strings.isArabic ? 'ar' : 'en');
+
+/// The promise itself: its figure, or null where nobody read one, and what belongs to it in a few words. [isWords] where
+/// the figure is a name and no number.
+({String? figure, String says, bool isWords}) gistOf(BuildContext context, Json term) {
+  final strings = Strings.of(context);
+  final body = mapOf(term['body']);
+  String t(String key, [Map<String, Object?>? args]) => termSay(strings, key, args);
+  String number(Object? value) => quantityOf(formatsOf(context), value);
+  String share(Object? value) => isolated('${number(value)}%');
+  String money(Object? value) => isolated('${number(value)} ${body['currency'] ?? ''}'.trim());
+  String days(Object? value) => isolated(
+    strings.plural('enterprise.keep.lasts.days', int.tryParse('$value') ?? 0, {'n': number(value)}),
+  );
+  String reached(Object? value) =>
+      body['measure'] == 'pieces' ? isolated(t('pieces', {'n': number(value)})) : money(value);
+  String gives(Json one) =>
+      one['percent'] != null ? share(one['percent']) : money(one['each'] ?? one['sum']);
+  bool has(String key) => body[key] != null;
+
+  final (String? figure, List<String?> says, bool isWords) = switch (mapOf(term['kind'])['value']) {
+    _ when rowsOf(body['steps']).isNotEmpty => () {
+      final steps = rowsOf(body['steps']);
+      final (first, last) = (steps.first, steps.last);
+
+      return (
+        steps.length == 1
+            ? gives(first)
+            : isolated(t('range', {'from': gives(first), 'to': gives(last)})),
+        [
+          if (first['each'] != null) t('eachOne'),
+          t(first['is_over'] == true ? 'above' : 'fromStep', {'from': reached(first['from'])}),
+          if (has('by')) t('over.${body['by']}'),
+        ],
+        false,
+      );
+    }(),
+    'payment' => (
+      has('days') ? days(body['days']) : null,
+      [
+        if (has('early_percent') && has('early_days'))
+          t('early', {'percent': share(body['early_percent']), 'days': days(body['early_days'])}),
+      ],
+      false,
+    ),
+    'delivery' => (
+      has('days') ? days(body['days']) : null,
+      [if (body['of_work'] == true) t('ofWork')],
+      false,
+    ),
+    'exclusive' => () {
+      final all = body['countries'] as List? ?? const [];
+
+      return (
+        all.isEmpty
+            ? null
+            : all
+                  .take(2)
+                  .map((code) => countryIn(strings, code))
+                  .join(strings.isArabic ? '، ' : ', '),
+        [
+          if (all.length > 2) t('andCountries', {'n': number(all.length - 2)}),
+        ],
+        true,
+      );
+    }(),
+    'price_list' => (has('currency') ? '${body['currency']}' : null, [t('pricesIn')], false),
+    'service_level' => (has('percent') ? share(body['percent']) : null, [t('ofTime')], false),
+    'credit' => (
+      has('percent') ? share(body['percent']) : null,
+      [
+        if (has('per')) t('per.${body['per']}'),
+        if (has('most_percent')) t('atMost', {'n': share(body['most_percent'])}),
+      ],
+      false,
+    ),
+    'least_quantity' => (
+      has('least') ? reached(body['least']) : null,
+      [if (has('by')) t('over.${body['by']}')],
+      false,
+    ),
+    _ => (
+      has('percent') || has('fixed')
+          ? [
+              if (has('percent')) share(body['percent']),
+              if (has('fixed')) money(body['fixed']),
+            ].join(' + ')
+          : null,
+      [
+        if (has('per')) t('per.${body['per']}'),
+        if (has('least_each')) t('atLeast', {'n': money(body['least_each'])}),
+        if (has('most_each')) t('atMost', {'n': money(body['most_each'])}),
+      ],
+      false,
+    ),
+  };
+
+  return (
+    figure: figure == null ? null : isolated(figure),
+    says: says.whereType<String>().join(strings.isArabic ? '، ' : ', '),
+    isWords: isWords,
+  );
+}
