@@ -48,10 +48,6 @@ class ComplianceRequirementScreen extends StatelessWidget {
         final evidence = rowsOf(asked['evidence']);
 
         return [
-          PageHead(
-            title: isolated(said(strings, asked, 'title')),
-            lines: [said(strings, asked, 'source_label'), desk.entityName(strings)],
-          ),
           _Stands(desk, asked, words),
           if (rowsOf(asked['work']) case final work when work.isNotEmpty)
             WorkOn(work, auth: desk.auth),
@@ -105,6 +101,11 @@ class _Stands extends StatelessWidget {
   DateTime? get _last => DateTime.tryParse('${asked['last_reviewed_on']}');
   DateTime? get _again => DateTime.tryParse('${asked['next_review_on']}');
 
+  /// The day it is looked at again, where one is set for something the company has to do.
+  String? get _looksAgain => asked['applicability'] == 'applies' && _last != null
+      ? asked['next_review_on'] as String?
+      : null;
+
   /// It is asked of the company, and either nobody has looked yet or the day to look again has come.
   bool get _isDue =>
       asked['retired_at'] == null &&
@@ -117,7 +118,8 @@ class _Stands extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasNext = asked['retired_at'] == null && (_isDue || asked['due_on'] != null);
+    final hasNext =
+        asked['retired_at'] == null && (_isDue || asked['due_on'] != null || _looksAgain != null);
     if (!hasNext) return _lead(context, null, hasActs: true);
     if (Gripping.isFor(context)) {
       return Gripping(above: (grip) => _lead(context, grip), below: (grip) => _next(context, grip));
@@ -156,7 +158,11 @@ class _Stands extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.four,
           children: [
-            Text(requirementChip(strings, asked).words, style: FigureSize.lead.style(context)),
+            RecordName(
+              isolated(said(strings, asked, 'title')),
+              about: [said(strings, asked, 'source_label'), desk.entityName(strings)],
+            ),
+            LeadWord(requirementChip(strings, asked).words),
             if (standing && asked['applicability'] == 'applies') ...[
               ReadingLane(
                 read: _last,
@@ -168,28 +174,21 @@ class _Stands extends StatelessWidget {
                     asked['next_review_on'] is String &&
                     daysUntil('${asked['next_review_on']}') < 0,
               ),
-              if (_last != null)
-                ProseText(
-                  [
-                    strings('legal.compliance.requirement.lastLook', {
-                      'date': isolated(formats.date('${asked['last_reviewed_on']}')),
-                    }),
-                    if (asked['next_review_on'] case final String on)
-                      strings('legal.compliance.requirement.nextReview', {
-                        'date': isolated(formats.date(on)),
-                      }),
-                  ].join('\n'),
-                  style: context.type.bodyMedium,
-                ),
             ],
             for (final why in reasons) ProseText(why, style: context.type.bodyMedium),
             FractionallySizedBox(
               widthFactor: grip == null ? 1 : 0.46,
               alignment: AlignmentDirectional.centerStart,
               child: ProseText(
-                strings('legal.compliance.ownedBy', {
-                  'name': owner == null ? strings('legal.compliance.nobody') : isolated('$owner'),
-                }),
+                [
+                  if (standing && asked['applicability'] == 'applies' && _last != null)
+                    strings('legal.compliance.requirement.lastLook', {
+                      'date': isolated(formats.date('${asked['last_reviewed_on']}')),
+                    }),
+                  strings('legal.compliance.ownedBy', {
+                    'name': owner == null ? strings('legal.compliance.nobody') : isolated('$owner'),
+                  }),
+                ].join('\n'),
                 style: context.type.bodySmall,
               ),
             ),
@@ -200,12 +199,16 @@ class _Stands extends StatelessWidget {
     );
   }
 
-  /// The look that is due, on the signal where the reader may make it, or the day it has to be done by.
+  /// The look that is due, on the signal where the reader may make it; else the day it has to be done by, or the day
+  /// of the next look, which is teal where all is in order.
   Widget _next(BuildContext context, Cuts? grip) {
     final strings = Strings.of(context);
-    final on = asked['due_on'] as String?;
-    final left = on == null ? null : daysUntil(on);
+    final due = asked['due_on'] as String?;
     final again = asked['next_review_on'] as String?;
+    final on = due ?? (_isDue ? null : _looksAgain);
+    final left = on == null ? null : daysUntil(on);
+    // Both days are told where both are set.
+    final after = due == null || _isDue ? null : _looksAgain;
 
     return Tile(
       rank: _isDue && desk.mayWrite ? Rank.signal : Rank.usual,
@@ -213,8 +216,10 @@ class _Stands extends StatelessWidget {
           ? null
           : left != null && left < 0
           ? (hues) => hues.coral
-          : _isDue || left != null && left <= 30
+          : _isDue || due != null && left! <= 30
           ? (hues) => hues.amber
+          : due == null && signalOf(asked['status']) == Signal.positive
+          ? (hues) => hues.teal
           : null,
       grip: grip,
       child: Builder(
@@ -228,17 +233,24 @@ class _Stands extends StatelessWidget {
                 strings(
                   left == null
                       ? 'legal.compliance.requirement.lookDue'
+                      : due == null
+                      ? 'legal.compliance.requirement.nextReviewOn'
                       : 'legal.compliance.requirement.dueOn',
                 ),
                 about: left == null && again != null ? farOff(strings, daysUntil(again)) : null,
               ),
             ),
             if (left != null) ...[
-              Text(farOff(strings, left), style: FigureSize.lead.style(context)),
+              LeadWord(farOff(strings, left)),
               ProseText(
                 [
                   isolated(formatsOf(context).date(on!)),
-                  if (asked['due_is_set_by_law'] == true) strings('legal.compliance.due.setByLaw'),
+                  if (due != null && asked['due_is_set_by_law'] == true)
+                    strings('legal.compliance.due.setByLaw'),
+                  if (after != null)
+                    strings('legal.compliance.requirement.nextReview', {
+                      'date': isolated(formatsOf(context).date(after)),
+                    }),
                 ].join('\n'),
                 style: context.type.bodyMedium,
               ),
@@ -269,6 +281,7 @@ class _Stands extends StatelessWidget {
       (context) => desk.ask(
         context,
         title: word(key),
+        about: isolated(said(strings, asked, 'title')),
         questions: questions,
         save: (sent) => repository.reviseRequirement(_id, {...change, ...sent}),
       ),
@@ -280,6 +293,7 @@ class _Stands extends StatelessWidget {
             (context) => desk.ask(
               context,
               title: word('assess'),
+              about: isolated(said(strings, asked, 'title')),
               note: word('assessNote'),
               questions: assessmentQuestions(
                 strings,
@@ -301,6 +315,7 @@ class _Stands extends StatelessWidget {
           (context) => desk.ask(
             context,
             title: word('revise'),
+            about: isolated(said(strings, asked, 'title')),
             note: entered ? null : word('lawKeepsItsWords'),
             questions: requirementEdits(strings, asked),
             held: requirementHeld(asked),
@@ -475,6 +490,7 @@ class _Assessments extends StatelessWidget {
 
     return Tile(
       title: strings('legal.compliance.requirement.assessments'),
+      about: last == null ? null : _by(context, last),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
@@ -489,7 +505,6 @@ class _Assessments extends StatelessWidget {
                 ),
               ),
             ..._found(last),
-            ProseText(_by(context, last), style: context.type.bodySmall),
           ],
           for (final one in earlier)
             FoldRow(
@@ -551,6 +566,7 @@ class _Controls extends StatelessWidget {
               () => desk.ask(
                 context,
                 title: word('linkControl'),
+                about: isolated(said(strings, asked, 'title')),
                 questions: controlLinkQuestions(strings),
                 save: (sent) => desk.repository.linkControl(id, sent['control'] as int),
               ),

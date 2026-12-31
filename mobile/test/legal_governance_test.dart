@@ -363,6 +363,7 @@ void main() {
         ),
       );
 
+      await page.tap('Changes of standing it could make');
       expect(page.times('No decision on record names such a change.'), 1);
       expect(page.says('Dormant'), isFalse);
     });
@@ -382,6 +383,7 @@ void main() {
         ),
       );
 
+      await page.tap('Changes of standing it could make');
       page.inOrder([
         'Changes of standing it could make',
         'In liquidation',
@@ -577,19 +579,25 @@ void main() {
   });
 
   group('A decision that is written down', () {
+    // Any decision is begun beside the decisions. Lower down, who may sign has a button of the same words for its own kinds.
+    Future<void> writeOne(LegalScreen page, List<String> then) async {
+      await page.tester.tap(find.text('Write down a decision').first);
+      await page.settle();
+      for (final press in then) {
+        await page.tap(press);
+      }
+    }
+
     const acts = '$_at/governance-acts';
     const title = 'Appoint a representative';
 
     testWidgets('is a draft first, and opens on its own page', (tester) async {
-      final page = await open(
-        tester,
-        {
-          ...recordOf(),
-          'POST $acts': (201, {'data': draftOf()}),
-          '$acts/71': {'data': draftOf()},
-        },
-        then: ['Write down a decision', 'Another decision', 'Save the draft'],
-      );
+      final page = await open(tester, {
+        ...recordOf(),
+        'POST $acts': (201, {'data': draftOf()}),
+        '$acts/71': {'data': draftOf()},
+      });
+      await writeOne(page, const ['Another decision', 'Save the draft']);
       expect(page.says('Still needed: Title, in English, Decided by'), isTrue);
       expect(page.written, isEmpty);
 
@@ -613,26 +621,22 @@ void main() {
     });
 
     testWidgets('of a meeting keeps each line of it, and who was there', (tester) async {
-      final page = await open(
-        tester,
-        {
-          ...recordOf(
-            facts: [
-              holding('Owner One', '60', {'id': 501}),
-            ],
-          ),
-          'POST $acts': (201, {'data': draftOf()}),
-          '$acts/71': {'data': draftOf()},
-        },
-        then: [
-          'Write down a decision',
-          'Shareholders\u2019 meeting',
-          'Decided by',
-          'An extraordinary general meeting',
-          'How it was decided',
-          'At a meeting',
-        ],
-      );
+      final page = await open(tester, {
+        ...recordOf(
+          facts: [
+            holding('Owner One', '60', {'id': 501}),
+          ],
+        ),
+        'POST $acts': (201, {'data': draftOf()}),
+        '$acts/71': {'data': draftOf()},
+      });
+      await writeOne(page, const [
+        'Shareholders\u2019 meeting',
+        'Decided by',
+        'An extraordinary general meeting',
+        'How it was decided',
+        'At a meeting',
+      ]);
       await page.enter('Title, in English', 'Meeting of the year');
       await page.day('Decided on', '12/01/2026');
       await page.enter('What was decided', 'The accounts of the year');

@@ -47,7 +47,6 @@ class ComplianceRunScreen extends StatelessWidget {
             .firstOrNull;
 
         return [
-          PageHead(title: title, lines: [desk.entityName(strings)]),
           if (now != null && Gripping.isFor(context))
             Gripping(
               above: (grip) => _way(context, run, steps, words, grip),
@@ -94,6 +93,7 @@ class ComplianceRunScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
+            RecordName(title, about: [desk.entityName(strings)]),
             Semantics(
               label: strings('legal.compliance.workflow.doneOf', {
                 'done': formats.count(done),
