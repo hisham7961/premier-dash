@@ -948,6 +948,16 @@
       "page": "^MineScreen$",
       "what": "^\"[^\"]*\\d+ (ديسمبر|Dec) 2026[،,] \\d\\d:\\d\\d[^\"]*\" is \"",
       "why": "Since when a piece waits stands with its age in days beside the date, for 3 days (28 Dec, 09:01), so the year of a day near enough not to be taken for another is not written; an older one keeps it."
+    },
+    {
+      "page": "^SkillScreen$",
+      "what": "^\"الزملاء\" to /PeopleScreen",
+      "why": "The colleagues are another page of the same group; the bar over this page (Workforce Management, Skills) opens the list of its pages with them in it."
+    },
+    {
+      "page": "^EmergencyScreen$",
+      "what": "^\"سجل الإجراءات\" to /TrailScreen",
+      "why": "The trail is another page of Governance and Control; the bar over this page opens the list of its pages with the trail in it."
     }
   ],
   "renamed": [
