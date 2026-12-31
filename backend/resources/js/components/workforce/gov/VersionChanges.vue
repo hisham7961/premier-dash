@@ -8,7 +8,11 @@ import { digitsAsSet } from '../../../lib/workforce/cost.js';
 import { namesOf } from '../../../lib/workforce/gov.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ version: { type: Object, required: true } });
+const props = defineProps({
+    version: { type: Object, required: true },
+    /** It stands in the piece of what a request rests on, and has no ground of its own. */
+    within: { type: Boolean, default: false },
+});
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.gov.changes.${key}`, values);
@@ -18,14 +22,19 @@ const levelOf = (level) => (level === null ? word('none') : t(`workforce.parts.l
 const listed = (many) => formatList(namesOf(many, locale.value), locale.value);
 const SPANS = ['month', 'day', 'run'];
 const amounts = (budget) => SPANS.filter((span) => budget?.[span]).map((span) => ({ span, value: budget[span], currency: budget.currency }));
+const called = computed(() => (isFirst.value ? word('first') : word('title', { n: number(props.version.before) })));
 /** Of a first version everything is new, and stands above already. */
 const changes = computed(() => (isFirst.value ? [] : props.version.changes));
 const paid = computed(() => amounts(props.version.budget));
 </script>
 
 <template>
-  <WorkforceRegion :title="isFirst ? word('first') : word('title', { n: number(version.before) })" :subtitle="isFirst ? word('firstNote') : null">
+  <component :is="within ? 'div' : WorkforceRegion" v-bind="within ? {} : { title: called, subtitle: isFirst ? word('firstNote') : null }">
     <div class="both">
+    <div v-if="within" class="cost">
+      <h3>{{ called }}</h3>
+      <p v-if="isFirst">{{ word('firstNote') }}</p>
+    </div>
     <dl v-if="changes.length > 0" class="changes">
       <div v-for="one in changes" :key="one.what">
         <dt>{{ word(`what.${one.what}`) }}</dt>
@@ -46,7 +55,7 @@ const paid = computed(() => amounts(props.version.budget));
       <p v-else>{{ word('costsNothing') }}</p>
     </div>
     </div>
-  </WorkforceRegion>
+  </component>
 </template>
 
 <style scoped>
