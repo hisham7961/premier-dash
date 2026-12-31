@@ -22,9 +22,10 @@ import '../../legal/market_pieces.dart' show quantityOf;
 import '../enterprise_links.dart';
 import '../enterprise_page.dart';
 import '../links/match_parts.dart' show saidBy;
-import 'agreements_screen.dart' show termSignals;
 import 'term_form.dart';
 import 'term_words.dart';
+
+const termSignals = {'verified': Signal.positive, 'asked': Signal.warning, 'draft': Signal.info};
 
 class AgreementScreen extends StatelessWidget {
   const AgreementScreen(this.term, {super.key, required this.auth, required this.filters});
