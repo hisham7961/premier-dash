@@ -364,7 +364,7 @@ void main() {
     /// transcribing spinner instead, which reads as a timeout rather than as the stalled
     /// upload it is.
     Future<void> stopAndSend(WidgetTester tester, _VoiceClient client) async {
-      await tester.tap(find.widgetWithIcon(IconButton, Signs.stop));
+      await tester.tap(find.widgetWithText(FilledButton, 'Stop and transcribe'));
 
       for (var i = 0; i < 40 && client.uploaded.isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 16));
@@ -426,7 +426,7 @@ void main() {
       expect(find.text('0:00'), findsOneWidget);
       // Both ways out are offered, in the strip the reader is looking at.
       expect(find.text('Discard'), findsOneWidget);
-      expect(find.widgetWithIcon(IconButton, Signs.stop), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Stop and transcribe'), findsOneWidget);
 
       await tester.tap(find.text('Discard'));
       await tester.pumpAndSettle();
@@ -443,7 +443,7 @@ void main() {
       // two places, one of them the same control that began the recording, is how a reader
       // ends up pressing neither — and the web has the same single strip for the same reason.
       expect(find.widgetWithIcon(IconButton, Signs.mic), findsNothing);
-      expect(find.widgetWithIcon(IconButton, Signs.stop), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Stop and transcribe'), findsOneWidget);
       expect(find.text('Discard'), findsOneWidget);
 
       await tester.tap(find.text('Discard'));

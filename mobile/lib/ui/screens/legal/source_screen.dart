@@ -183,7 +183,7 @@ class _Source {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.four,
             children: [
-              Text(saidOf(strings, worded['health']) ?? '', style: FigureSize.high.style(context)),
+              Text(saidOf(strings, worded['health']) ?? '', style: FigureSize.high.words(context)),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: Space.one),
                 child: laneOf(source, high: 26),

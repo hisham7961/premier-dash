@@ -443,7 +443,7 @@ class _ThatDay extends StatelessWidget {
               _standing(strings) ?? notThere ?? '',
               style: _standing(strings) == null
                   ? context.type.headlineMedium?.copyWith(fontSize: TypeStep.four, height: 1.3)
-                  : FigureSize.lead.style(context),
+                  : FigureSize.lead.words(context),
             ),
             if (formed != null && formed.isBefore(on)) ...[
               const SizedBox(height: Space.four),

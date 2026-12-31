@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37441,
+    "count": 37443,
     "web_count": 34235,
-    "handset_count": 23338,
+    "handset_count": 23347,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -3058,6 +3058,7 @@
         "assistant.placeholder",
         "assistant.readAloud",
         "assistant.readAloudStop",
+        "assistant.readFrom",
         "assistant.recording",
         "assistant.recordingCancel",
         "assistant.recordingStop",
@@ -29050,6 +29051,7 @@
         "strategy.phone.know.waitsFacts",
         "strategy.phone.know.waitsOffers",
         "strategy.phone.know.whichIsSo",
+        "strategy.phone.look.answerIt",
         "strategy.phone.look.drawn",
         "strategy.phone.look.itsPage",
         "strategy.phone.look.openList",
