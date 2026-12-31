@@ -107,7 +107,8 @@ class HoldsAlong extends StatelessWidget {
               ),
             ),
           _lane(context, one, isFirst: leads != null && index == 0, at: at),
-          ?one.beneath,
+          // What the last one lets be done stands under the days, which are of the lanes.
+          if (index < each.length - 1) ?one.beneath,
         ],
         // Time runs from left to right, a day is written the way its language writes it.
         if (hasToday)
@@ -133,6 +134,7 @@ class HoldsAlong extends StatelessWidget {
               ],
             ),
           ),
+        ?each.last.beneath,
       ],
     );
   }

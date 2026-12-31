@@ -260,7 +260,8 @@ class GivenLead extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.four,
           children: [
-            ScopeLine(picks),
+            // Two at most: they go into a second line before one of them runs out of the piece.
+            Wrap(spacing: Space.two, runSpacing: Space.two, children: picks),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Space.one,

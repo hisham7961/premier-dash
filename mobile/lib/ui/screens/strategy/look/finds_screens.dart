@@ -738,7 +738,8 @@ class ExclusionsScreen extends StatelessWidget {
             ),
           ],
         ),
-      ...rest,
+      // The next ones may belong to any of the pieces above, so the way to them is a piece of its own.
+      if (rest.isNotEmpty) Tile(child: PartsBelow(spacing: Space.one, rest)),
     ]);
   }
 

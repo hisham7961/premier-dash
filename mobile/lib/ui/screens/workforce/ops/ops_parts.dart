@@ -251,18 +251,22 @@ class CameTo extends StatelessWidget {
 
 /// One schedule in a line: its rhythm as a sentence, how it stands, when it comes next and what came of the last time.
 class ScheduleRow extends StatelessWidget {
-  const ScheduleRow(this.schedule, {super.key, required this.tap});
+  const ScheduleRow(this.schedule, {super.key, required this.tap, this.usual});
 
   /// A line of `GET schedules`.
   final Json schedule;
   final Tap tap;
+
+  /// What the list says once at its foot of how the last time went: a row leaves out each of it that is so here too.
+  final LastTime? usual;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final stands = standsAs(schedule);
     final last = mapOrNull(schedule['last']);
-    final missed = (schedule['missed_in_a_row'] as num? ?? 0).toInt();
+    final missed = lastTimeOf(context, schedule);
+    final isUsual = last != null && usual?.cameTo != null && missed.cameTo == usual?.cameTo;
 
     return FacedRow(
       name: scheduleCalled(strings, schedule),
@@ -282,16 +286,48 @@ class ScheduleRow extends StatelessWidget {
             '${thereOf(context, schedule['next_there'], schedule['next_at'])}',
           ),
         if (last != null) ...[
-          QuietLine('${opsSay(strings, 'schedules.last')}: ${dayOf(context, last['slot'])}'),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StateMark(StateOf.turn, last['came_to'], why: saidIn(strings, last['why'])),
-          ),
+          if (missed.day != usual?.day) QuietLine(missed.day!),
+          if (!isUsual)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: StateMark(StateOf.turn, last['came_to'], why: saidIn(strings, last['why'])),
+            ),
           if (rowsOf(last['ways']).isNotEmpty) WaysOut(last['ways'], tap: tap),
         ] else if (stands == 'on')
           QuietLine(opsSay(strings, 'schedules.never')),
-        if (missed > 1) WarnLine(strings.plural('workforce.ops.schedules.missedInARow', missed)),
+        if (missed.inARow case final often? when often != usual?.inARow) WarnLine(often),
       ],
     );
   }
+}
+
+/// How the last time of a schedule went, in the words of its row: the day, what came of it and why, and how often in a row
+/// it was missed.
+typedef LastTime = ({String? day, String? cameTo, String? inARow});
+
+LastTime lastTimeOf(BuildContext context, Json schedule) {
+  final strings = Strings.of(context);
+  final last = mapOrNull(schedule['last']);
+  final missed = (schedule['missed_in_a_row'] as num? ?? 0).toInt();
+  final state = last == null ? null : stateWord(strings, StateOf.turn, last['came_to']);
+  final why = last == null ? null : saidIn(strings, last['why']);
+
+  return (
+    day: last == null
+        ? null
+        : '${opsSay(strings, 'schedules.last')}: ${dayOf(context, last['slot'])}',
+    cameTo: state == null ? null : (why == null ? state : '$state. $why'),
+    inARow: missed > 1 ? strings.plural('workforce.ops.schedules.missedInARow', missed) : null,
+  );
+}
+
+/// What more than half of these schedules say of their last time.
+LastTime usualTimeOf(BuildContext context, List<Json> schedules) {
+  final all = [for (final one in schedules) lastTimeOf(context, one)];
+
+  return (
+    day: usualOf([for (final one in all) one.day]),
+    cameTo: usualOf([for (final one in all) one.cameTo]),
+    inARow: usualOf([for (final one in all) one.inARow]),
+  );
 }

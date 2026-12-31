@@ -147,7 +147,8 @@ class _DirectoryState extends State<_Directory> {
         notes: (answer) => [
           if (mapOf(answer['meta'])['withheld'] == true) strings('strategy.parts.region.withheld'),
         ],
-        firstStep: (context) => _reader.mayManage ? ActBar(first: _naming(context)) : null,
+        firstStep: (context) =>
+            _reader.mayManage ? ActBar(isStep: true, first: _naming(context)) : null,
         together: (rows, _) => _Rivals(rows, reader: _reader),
         row: (one) => _Rival(one, reader: _reader),
       ),

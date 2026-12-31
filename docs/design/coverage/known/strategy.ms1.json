@@ -47,7 +47,7 @@
     },
     {
       "page": "^strategy/know/BrandsScreen$",
-      "what": "^\"Show all\"|\" is \"|المنتجات العناوين|Products in it Addresses|^the link to /BrandScreen was called",
+      "what": "^\"Show all\"|المنتجات العناوين|Products in it Addresses|^the link to /BrandScreen was called",
       "why": "A brand is a line with the hue of our role, its role and country, and the number of its products as its figure; the addresses are said where there are any, and the brand nothing proves stands first in the piece that asks for its proof."
     },
     {
@@ -92,7 +92,7 @@
     },
     {
       "page": "^(RivalScreen|RivalItemScreen)$",
-      "what": "^/(RivalScreen|RivalItemScreen)$|Belquora|Sells to the same homes|halvenda\\.example|^GET /strategy/companies/\\d+/rivals/\\d+|^(PATCH|POST) /strategy/companies/\\d+/rivals/\\d+/?|stands under another name|\" is (####-##-##|\\d+%?|2026-10-16|60%|100) now|^\\S+ \"(الكويت|الأسواق المشتركة|Markets in common|حدّده Owner في|Said by Owner on|المعروف مما يُحتسب|of what counts is known)\"",
+      "what": "^/(RivalScreen|RivalItemScreen)$|Belquora|Sells to the same homes|halvenda\\.example|^GET /strategy/companies/\\d+/rivals/\\d+|^(PATCH|POST) /strategy/companies/\\d+/rivals/\\d+/?|\" is (####-##-##|\\d+%?|2026-10-16|60%|100) now|^\\S+ \"(الكويت|الأسواق المشتركة|Markets in common|حدّده Owner في|Said by Owner on|المعروف مما يُحتسب|of what counts is known)\"",
       "why": "The nearest competitor and the last change stand at the head of the page now, so the tour opens another competitor and another of their products than before. What was told of the first is told on its own record in the same places, and what was sent for it is sent for the one that is open."
     },
     {
@@ -127,12 +127,12 @@
     },
     {
       "page": "^strategy/rivals/CompareScreen$",
-      "what": "(قد يحل محل عرضك|أحد الطرفين لا يذكر|السعران من أسابيع مختلفة|العلامة: لديك|يذكرها عرض|\" is \")",
+      "what": "(قد يحل محل عرضك|أحد الطرفين لا يذكر|السعران من أسابيع مختلفة|العلامة: لديك|يذكرها عرض)",
       "why": "Each of our products is a line with how far the prices of the others lie from it, on one scale for the page. The product is opened for its pairs, and a pair for its limits and differences in the same words; the tour opens the first ones, the others hold theirs."
     },
     {
       "page": "^RivalsScreen$",
-      "what": "(أهم ما تغيّر لديهم|What weighed most at them lately|عروض شوهدت|Items seen|مدى القرب|How close|تغييرات مهمة|Weighty changes|يذكر مكاناً جديداً|names a new place|\\((button|link)\\)|\" is |^the link to )",
+      "what": "(أهم ما تغيّر لديهم|What weighed most at them lately|عروض شوهدت|Items seen|مدى القرب|How close|تغييرات مهمة|Weighty changes|يذكر مكاناً جديداً|names a new place|\\((button|link)\\)|^the link to )",
       "why": "The nearest competitors stand on a drawing with us in the middle and the weighty changes one behind the other under it, each with Open. A competitor in the list is a line with its number on the drawing, its kind, its countries and its score, and says how much was seen and changed only where something was."
     },
     {
@@ -144,11 +144,6 @@
       "page": "^RivalScreen$",
       "what": "^\"(نظرة عامة|التغييرات|ما شوهد)",
       "why": "The record has no tabs any more: what leads is the last change, and each part is a line with how much lies in it that opens at one press. The overview is the page itself."
-    },
-    {
-      "page": "^RivalsScreen$",
-      "what": "^\"[\\u0600-\\u06FF() -]+\"$",
-      "why": "The names of the countries are the choices of the filters of the centre and of the form of a new competitor. The two are opened one at a time now, so the tour meets each name once on a page; the list of countries is the same whole list in both."
     },
     {
       "page": "^strategy/rivals/CompareScreen$",
@@ -245,6 +240,31 @@
       "page": "^RivalChangesScreen$",
       "what": "^POST /strategy/companies/\\d+/views\\?.*\"page\":\"strategy\\.rivalsChanges\"",
       "why": "Saving a view from this page sends the same, out of the sheet of the saved views in the frame; the tour pressed it on another page this time."
+    },
+    {
+      "page": "^(RivalsScreen|strategy/know/BrandsScreen)$",
+      "what": "^\"(نطاق العرض كل ما هو مسجل|Shown for Everything on record)\" is \"(نطاق العرض|Shown for)\" now",
+      "why": "What the page is shown for stands behind the mark with the funnel beside the pages of the group. That everything on record is shown is the usual case and has no word; another choice is named in its sheet."
+    },
+    {
+      "page": "^RivalsScreen$",
+      "what": "^\"(تيرازيل كير يقدّم عرضاً على|شركة مرسونة لتجارة وتوزيع|Tirazel Care has Tirazel Bright Serum|Marsoona Beauty and Health Supplies)[^\"]*\" is \"",
+      "why": "The weighty changes at competitors lie one behind the other on the lime piece: the front one says its days in full and draws both prices, the one behind it shows its sentence and Open, and its days stand on the page of the change it leads to."
+    },
+    {
+      "page": "^strategy/know/BrandsScreen$",
+      "what": "^\"Mirzalune Professional Hair and Scalp[^\"]*\" is \"Mirzalune",
+      "why": "The row of a brand names our role and its country and has the number of its products as its figure; that the brand is confirmed is the usual case and has no word, and its addresses are named where it has any."
+    },
+    {
+      "page": "^strategy/rivals/CompareScreen$",
+      "what": "^\"(السعر المعلن|List price)\" is \"(السعر: السعر المعلن|Price: List price)\" now",
+      "why": "Which price is compared is one pick over the piece that leads. It says to whoever hears the page what it chooses, Price, before what is chosen, List price."
+    },
+    {
+      "page": "^RivalScreen$",
+      "what": "^(2026-11-14|2026-12-14) \"(آخر مشاهدة|آخر قراءة)\" stands under another name",
+      "why": "The two days between which the last change was seen stand at the head of the competitor, over its prices, as Seen and Before that; the day a page was last read stands in What was seen."
     }
   ]
 }

@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/formats.dart';
 import '../../core/api_client.dart';
 import '../../l10n/strings.dart';
+import '../../models/papers.dart' show amidLine;
 import '../../models/analysis.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
@@ -638,8 +639,8 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
                 strings('ranking.summary', {
                   'shown': Formats(arabic ? 'ar' : 'en').count(result.rows.length),
                   'total': Formats(arabic ? 'ar' : 'en').count(result.totalGroups),
-                  'metric': _metricName(_metric, arabic),
-                  'order': strings('ranking.$_order'),
+                  'metric': amidLine(_metricName(_metric, arabic)),
+                  'order': amidLine(strings('ranking.$_order')),
                 }),
                 if ((result.definition(_metric)?.isMoney ?? false) &&
                     result.conditions.currency != null)

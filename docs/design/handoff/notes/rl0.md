@@ -97,3 +97,8 @@
 - `closing.period`: the next filing is not said a second time among the facts where it has the sky piece.
 - `clothes.md` calls `closing.period` (852 px) and `jurisdiction` (368 to 390 px) late at 390: a sentence and the seal lead there; the exception is to be written into their lines if the next proof still names it.
 - Not reached: reasons of the pages outside those twelve against the open page, the dialogs of `officer`, `product`, `agreement`, `data-room`, `portal.papers`, `engagement`; 53006794665, 53006906260, 53008588381, 53008661979 had no answer.
+
+**Judged once more (31 December, 18:45):** 53006794665 and 53006906260 are worked through; `still.mjs` names nothing on 65 pages of the law, `enterprise.agreement` and `dashboards`. All windows of `officer`, `product`, `engagement` (1440 and 390), `agreement`, `data-room`, `portal.papers` (390) were opened; `audit.check` was seen with something found, on three checks. Mended:
+- `enterprise.agreement`: a fee with a least and a most is drawn as a span with its amount marked (`PromiseDrawing`, form `between`); its lead stood empty. The numbers of a term have no lines between them.
+- The walk presses another line of the window of companies and days than before: "من", "إلى" under Custom and `PUT /companies/selection` were named gone on fourteen pages. Both were pressed in both releases and are the same; one reason holds for the pages of the law, other centers will meet it.
+- `page` of a reason is held to the whole name: `^legal\\..+`, not `^legal\\.`.

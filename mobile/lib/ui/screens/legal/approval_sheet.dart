@@ -363,6 +363,9 @@ class _Asking extends StatelessWidget {
         const SizedBox(height: Space.four),
         for (final line in decided.why)
           if (wordsOfLine(strings, line['text']) case final why when why != '$note') ...[
+            // A purpose is no reason: it is called by its name.
+            if (!isLabelled(line, const {'Reason given'}))
+              Text(wordsOfLine(strings, line['label']), style: theme.textTheme.bodyMedium),
             QuoteText(why),
             const SizedBox(height: Space.two),
           ],
@@ -539,10 +542,23 @@ class _Matter extends StatelessWidget {
         if (what != null && what['kind'] == 'list') ...[
           for (final one in rowsOf(what['items']))
             Text(wordsOfLine(strings, one), style: context.type.titleLarge),
+          if (((what['more'] as num?)?.toInt() ?? 0) > 0)
+            ProseText(
+              strings('legal.approval.andMore', {
+                'n': formatsOf(context).count(what['more'] as num?),
+              }),
+              style: quiet,
+            ),
         ],
         if (decided.whose case final whose?) ...[const SizedBox(height: Space.one), line(whose)],
-        if (decided.over case final over?)
+        if (decided.over case final over?) ...[
+          // The days of a period speak for themselves; those something is in force are called so.
+          if (!isLabelled(over, const {'Period', 'Year'})) ...[
+            const SizedBox(height: Space.two),
+            Text(wordsOfLine(strings, over['label']), style: quiet),
+          ],
           ProseText(lineInWords(strings, over) ?? '', style: context.type.bodyLarge),
+        ],
         if (decided.amount case final amount?) ...[
           const SizedBox(height: Space.four),
           Text(wordsOfLine(strings, amount['label']), style: quiet),
