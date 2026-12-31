@@ -158,6 +158,8 @@ test('the page of the day leads with what the day came to, then what is critical
     const text = view.text();
 
     assert.ok(text.indexOf('Points in this brief') >= 0 && text.indexOf('Points in this brief') < text.indexOf('Critical in the last two days'));
+    const order = ['Points in this brief', 'Critical in the last two days', 'What waits for you', 'What the guardians found', 'What it was written from'].map((words) => text.lastIndexOf(words));
+    assert.ok(order.every((at, i) => at >= 0 && (i === 0 || order[i - 1] < at)), `what is critical comes before the rest: ${order.join()}`);
     assert.match(text, /Hamad Al-Mutairi took it on/);
     await view.click('Take it on: Sales of the shop fell three weeks in a row, 22% below the weeks before.');
     assert.equal(view.asked.filter(({ path, method }) => method === 'POST' && path === `${AT}/briefs/12/acknowledge`).length, 1);
