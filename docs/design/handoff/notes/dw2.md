@@ -128,3 +128,5 @@ The run of the seventh part is 52872238339 (`governance`).
 **How to look.** `pd_dw2` has two assistants asked for by hand: the owner's (`d70`, set to work in the database) and that of `workforce_counsel` (a draft); `workforce_manager` has none. The world of the proof has none at all, so it sees the empty state alone. Many waits, nothing waits, nothing to allow, paused, in review, three pieces of open work and a failed answer were seen with invented answers put in by the browser.
 
 **Left.** The proofs named under "Left" of the seventh part are still read by nobody, and the words for the parts of `memory` and the shell of the centre are still missing. `settings` says "On" under every office although all of them are.
+
+The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every line has its reason, and it named no fault and no old clothes; 52867873769, 52862220943, 52856827936 and 52850622980 are still to be read.
