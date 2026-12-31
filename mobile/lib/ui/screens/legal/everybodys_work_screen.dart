@@ -16,19 +16,19 @@ import '../../../models/papers.dart';
 import '../../../models/records.dart';
 import '../../../models/work.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/choice_menu.dart' show legalEntityName;
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart';
+import '../../widgets/choice_menu.dart' show legalEntityName, showChoiceSheet;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart';
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'paper_pieces.dart';
 import 'searched_list.dart';
 import 'work_pieces.dart';
+import 'work_rows.dart';
 
 class EverybodysWorkScreen extends StatelessWidget {
   const EverybodysWorkScreen({
@@ -51,6 +51,7 @@ class EverybodysWorkScreen extends StatelessWidget {
     title: Strings.of(context)('legal.everybody.title'),
     auth: auth,
     filters: filters,
+    hasSides: true,
     follows: const {ViewPart.place},
     regions: (context, subject) => [
       AsyncSection<(Json, Json)>(
@@ -184,62 +185,190 @@ class _EverybodysState extends State<_Everybodys> {
     };
   }
 
+  int _count(String name) => (mapOf(_meta['counts'])[name] as num?)?.toInt() ?? 0;
+
+  Future<void> Function()? _leads(Object? address) =>
+      legalLink(context, address as String?, auth: widget.auth, filters: widget.filters);
+
+  RecordAct? _gives(Strings strings, Json item) => handOn(
+    strings,
+    widget.auth,
+    item['hand_on'],
+    title: item['is_title_withheld'] == true ? null : saidOf(strings, item['title']),
+  );
+
+  /// The piece on the signal, which is not said a second time beneath.
+  Object? _standing;
+
+  /// What nobody has, of the rows that came with the page.
+  late List<Json> _adrift = _nobodysOf(widget.answer);
+
+  static List<Json> _nobodysOf(Json answer) => [
+    for (final item in rowsOf(answer['data']))
+      if (workIsAdrift(item)) item,
+  ];
+
+  @override
+  void didUpdateWidget(_Everybodys old) {
+    super.didUpdateWidget(old);
+    if (identical(old.answer, widget.answer)) return;
+    _adrift = _nobodysOf(widget.answer);
+    if (!_adrift.any((item) => item['key'] == _standing)) _standing = null;
+  }
+
+  Object? get _told => _filters.isEmpty ? (_standing ?? _adrift.firstOrNull?['key']) : null;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final counts = mapOf(_meta['counts']);
-    int count(String name) => (counts[name] as num?)?.toInt() ?? 0;
-    final small = Theme.of(context).textTheme.bodySmall;
+    final isNone = _count('total') == 0;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (count('total') > 0)
-          LeadFigure(
-            label: strings('legal.everybody.stillToDo'),
-            metric: counted(counts['total']),
-            kind: MetricKind.count,
-            scope: [
-              for (final (name, words) in const [
-                ('unassigned', 'legal.everybody.count.unassigned'),
-                ('overdue', 'legal.inbox.count.overdue'),
-                ('blocked', 'legal.everybody.count.blocked'),
-                ('next_7_days', 'legal.inbox.count.next_7_days'),
-              ])
-                if (count(name) > 0) ProseText(strings.plural(words, count(name)), style: small),
-            ],
-          ),
-        // What is over can be asked for where nothing is left to do.
-        NarrowedBy(
-          said: _said(strings),
-          onMore: () => _more(strings),
-          onDrop: (name) => _narrow({..._filters, name: ''}),
+    return Sides([
+      if (!isNone)
+        ...gripped(
+          context,
+          above: (grip) => _lead(strings, grip),
+          below: _filters.isEmpty && _count('unassigned') > 0 && _adrift.isNotEmpty
+              ? (grip) => _nobodys(strings, grip)
+              : null,
         ),
-        if (count('total') == 0 && _filters.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 28),
-            child: StateBlock(
-              state: LoadState.empty,
-              title: strings('legal.everybody.none'),
-              body: strings(
-                widget.view.isEmpty ? 'legal.everybody.noneBody' : 'legal.view.nothing',
+      Aside(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            // What is over can be asked for where nothing is left to do.
+            _picks(strings),
+            if (isNone && _filters.isEmpty)
+              Tile(
+                child: Blank(
+                  title: strings('legal.everybody.none'),
+                  body: strings(
+                    widget.view.isEmpty ? 'legal.everybody.noneBody' : 'legal.view.nothing',
+                  ),
+                  sign: Signs.check,
+                ),
+              )
+            else
+              AsyncSection<Json>(
+                key: ValueKey('$_filters'),
+                initial: _filters.isEmpty ? widget.answer : null,
+                rows: 4,
+                load: _ask,
+                builder: _list,
               ),
-            ),
-          )
-        else
-          FoundList(
-            title: _said(strings)['state'] ?? strings('legal.everybody.stillToDo'),
-            all: strings('legal.inbox.showAll'),
-            onAll: _filters.isEmpty ? null : () => _narrow(const {}),
-            child: AsyncSection<Json>(
-              key: ValueKey('$_filters'),
-              initial: _filters.isEmpty ? widget.answer : null,
-              rows: 4,
-              load: _ask,
-              builder: _list,
-            ),
+          ],
+        ),
+      ),
+    ]);
+  }
+
+  /// How much is still to do and when it falls due.
+  Widget _lead(Strings strings, Cuts? grip) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          Headline(strings('legal.everybody.stillToDo'), beside: LeadCount(_count('total'))),
+          DuePosts(
+            [
+              for (final one in rowsOf(_meta['due_states']))
+                ('${one['code']}', saidOf(strings, one) ?? '', _count('${one['code']}')),
+            ],
+            chosen: _filters['due'],
+            onChoose: (due) => _narrow({..._filters, 'due': _filters['due'] == due ? '' : due}),
           ),
+          AboveGrip(
+            grip,
+            child: SmallWords([
+              if (_count('blocked') > 0)
+                strings.plural('legal.everybody.count.blocked', _count('blocked')),
+              // Said on the signal where that stands beneath.
+              if (_count('unassigned') > 0 && grip == null)
+                strings.plural('legal.everybody.count.unassigned', _count('unassigned')),
+            ]),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  /// What nobody has, one after another, given to somebody where it stands. On the signal only for whoever may give it.
+  Widget _nobodys(Strings strings, Cuts? grip) => WorkTurn(
+    grip: grip,
+    rank: _adrift.any((item) => _gives(strings, item) != null) ? Rank.signal : Rank.usual,
+    keys: [for (final item in _adrift) '${item['key']}'],
+    isCounted: _adrift.length == _count('unassigned'),
+    onTurn: (at) => setState(() => _standing = _adrift[at]['key']),
+    title: (_) => strings.plural('legal.everybody.count.unassigned', _count('unassigned')),
+    builder: (context, at) => WorkInTurn(
+      _adrift[at],
+      whose: _whose,
+      holder: _adrift[at]['holder'] != null,
+      open: _leads(_adrift[at]['link']),
+    ),
+    act: (at) => [_gives(strings, _adrift[at])],
+    foot: (context, at) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        WorkCame(_adrift[at], link: _leads),
+        if (_adrift.length < _count('unassigned'))
+          LeadsOn(strings('legal.inbox.showAll'), () => _narrow({'person': nobodys})),
+      ],
+    ),
+  );
+
+  /// One entity needs no name beside every line of it.
+  bool get _whose => _filters['entity'] == null && widget.entities.length > 1;
+
+  /// Who has it and what kind of work it is are chosen in one press each; the rest is a sheet.
+  Widget _picks(Strings strings) {
+    final said = _said(strings);
+
+    Future<void> choose(String name, String title, List<(String, String, String?)> choices) async {
+      final chosen = await showChoiceSheet<String>(
+        context,
+        title: title,
+        value: _filters[name],
+        choices: choices,
+      );
+      if (chosen != null && mounted) _narrow({..._filters, name: chosen});
+    }
+
+    ScopePick pick(String name, String title, List<(String, String, String?)> choices) => ScopePick(
+      label: title,
+      value: said[name] ?? title,
+      onTap: () => choose(name, title, choices),
+      onClear: said[name] == null ? null : () => _narrow({..._filters, name: ''}),
+    );
+
+    return Wrap(
+      spacing: Space.two,
+      runSpacing: Space.two,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        pick('person', strings('legal.everybody.person'), [
+          (nobodys, strings('legal.everybody.nobody'), null),
+          ...peopleChoices(rowsOf(_meta['people'])),
+        ]),
+        pick('work', strings('legal.everybody.work'), [
+          for (final row in rowsOf(_meta['works']))
+            ('${row['code']}', saidOf(strings, row) ?? '', null),
+        ]),
+        for (final MapEntry(key: name, value: words) in said.entries)
+          if (!const {'person', 'work'}.contains(name))
+            ScopePick(
+              label: strings('filters.title'),
+              value: words,
+              onTap: () => _more(strings),
+              onClear: () => _narrow({..._filters, name: ''}),
+            ),
+        RoundAct(Signs.tune, says: strings('filters.title'), onPressed: () => _more(strings)),
+        if (_filters.isNotEmpty)
+          WordLink(strings('legal.inbox.showAll'), onPressed: () => _narrow(const {})),
       ],
     );
   }
@@ -247,40 +376,77 @@ class _EverybodysState extends State<_Everybodys> {
   Widget _list(BuildContext context, Json answer) {
     final strings = Strings.of(context);
     final meta = mapOf(answer['meta']);
-    // One entity needs no name beside every line of it.
-    final whose = _filters['entity'] == null && widget.entities.length > 1;
-
-    Future<void> Function()? leads(Object? address) =>
-        legalLink(context, address as String?, auth: widget.auth, filters: widget.filters);
 
     return PagedRows(
       first: answer,
       page: _ask,
-      row: (item) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          WorkWords(item, whose: whose, link: leads, open: leads(item['link']), everybodys: true),
-          if (item['hand_on'] != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: ActRow([
-                handOn(
-                  strings,
-                  widget.auth,
-                  item['hand_on'],
-                  title: item['is_title_withheld'] == true ? null : saidOf(strings, item['title']),
-                ),
-              ], done: (said) => workDone(context, said)),
-            ),
-        ],
-      ),
+      line: (_) => const SizedBox.shrink(),
+      row: (item) => _row(strings, item, null),
+      together: (rows) => _groups(strings, rows),
       notes: (_) => [
         if (meta['is_cut'] == true)
           strings('legal.everybody.latestOnly', {
             'n': formatsOf(context).count(idOf(meta['limit'])),
           }),
       ],
-      empty: StateBlock(state: LoadState.empty, title: strings('legal.inbox.noneMatch')),
+      empty: Tile(
+        child: Blank(title: strings('legal.inbox.noneMatch'), room: Room.row),
+      ),
+    );
+  }
+
+  Widget _row(Strings strings, Json item, Object? usual) => WorkRow(
+    item,
+    whose: _whose && mapOf(item['entity'])['id'] != usual,
+    link: _leads,
+    open: _leads(item['link']),
+    // Narrowed to what nobody has or to one state, no row says that of itself again.
+    holder: _filters['person'] != nobodys,
+    saysState: _filters['state'] == null,
+    acts: [_gives(strings, item)],
+  );
+
+  /// By when it falls due, as it is listed. What is over has no such day any more and stands under its state.
+  Widget _groups(Strings strings, List<Json> rows) {
+    final left = [
+      for (final item in rows)
+        if (item['key'] != _told) item,
+    ];
+    final groups = byDue([
+      for (final item in left)
+        if (!isSettled(item['state'])) item,
+    ]);
+    final over = [
+      for (final item in left)
+        if (isSettled(item['state'])) item,
+    ];
+
+    Widget panel(String title, List<Json> items, {int? all}) {
+      final usual = _whose ? usualEntity(context, items) : null;
+
+      return RowPanel(
+        title: title,
+        about: usual?.says,
+        beside: all == null
+            ? null
+            : Text(formatsOf(context).count(all), style: context.type.titleSmall),
+        children: [for (final item in items) _row(strings, item, usual?.id)],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        for (final group in groups)
+          panel(
+            saidOf(strings, group.words) ?? '',
+            group.items,
+            all: _filters.isEmpty ? _count('${group.words['code']}') : null,
+          ),
+        if (over.isNotEmpty)
+          panel(_said(strings)['state'] ?? saidOf(strings, over.first['state']) ?? '', over),
+      ],
     );
   }
 }

@@ -8,11 +8,10 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/records.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show ChoiceRow;
+import 'package:premier_dashboard/ui/kit/kit.dart' show ChoiceRow, EntryRow, FoldRow, RoundAct;
 import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/legal/inbox_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
-import 'package:premier_dashboard/ui/screens/legal/market_pieces.dart' show WaysOn;
 
 import 'layout_fit.dart';
 import 'legal_duties.dart';
@@ -187,37 +186,55 @@ Future<LegalScreen> _open(
   String locale = 'en',
   double textScale = 1,
   Brightness brightness = Brightness.light,
-}) => openLegalScreen(
-  tester,
-  LegalModule.inbox,
-  answers: {_inbox: answer, _recurring: recurring ?? _rounds(), ...more},
-  page: (auth, filters) {
-    if (companies.isNotEmpty) {
-      filters
-        ..setCanCombine(true)
-        ..setAvailable(companies, landing: [for (final one in companies) one.id]);
-    }
+}) async {
+  final page = await openLegalScreen(
+    tester,
+    LegalModule.inbox,
+    answers: {_inbox: answer, _recurring: recurring ?? _rounds(), ...more},
+    page: (auth, filters) {
+      if (companies.isNotEmpty) {
+        filters
+          ..setCanCombine(true)
+          ..setAvailable(companies, landing: [for (final one in companies) one.id]);
+      }
 
-    return InboxScreen(auth: auth, filters: filters, task: task);
-  },
-  permissions: permissions,
-  entities: legalEntities(entities),
-  locale: locale,
-  textScale: textScale,
-  brightness: brightness,
-);
+      return InboxScreen(auth: auth, filters: filters, task: task);
+    },
+    permissions: permissions,
+    entities: legalEntities(entities),
+    locale: locale,
+    textScale: textScale,
+    brightness: brightness,
+  );
+  await _unfold(tester, page);
+
+  return page;
+}
+
+/// Opens every line that holds more under it, so that a test reads all there is on the page.
+Future<void> _unfold(WidgetTester tester, LegalScreen page) async {
+  final folds = find.byWidgetPredicate((widget) => widget is FoldRow && !widget.isOpen);
+  for (var at = 0; at < folds.evaluate().length; at++) {
+    final name = find.descendant(of: folds.at(at), matching: find.byType(Text)).first;
+    await tester.ensureVisible(name);
+    await tester.pump();
+    await tester.tap(name);
+    await page.settle();
+  }
+}
 
 Map<String, String> _asked(LegalScreen page, [String path = _inbox]) => {
   for (final MapEntry(:key, :value) in page.last(path).query.entries)
     if (!key.startsWith('companies')) key: value,
 };
 
-/// The arrows of the work itself, and not those of the ways on at the foot of the page.
+/// The arrows of the work itself: not those that turn to the next piece, nor the one to everybody's work at the foot.
 Finder _waysIn() => find.byElementPredicate(
   (element) =>
       element.widget is Icon &&
       (element.widget as Icon).icon == Signs.onward &&
-      element.findAncestorWidgetOfExactType<WaysOn>() == null,
+      element.findAncestorWidgetOfExactType<RoundAct>() == null &&
+      element.findAncestorWidgetOfExactType<EntryRow>()?.name != 'Everybody’s work',
 );
 
 void main() {
@@ -380,7 +397,7 @@ void main() {
     expect(_asked(page, _recurring), {'entity': '2'});
     expect(page.reads(['Waiting for you', '2']), isTrue, reason: 'how much there is stays');
 
-    await tester.tap(find.byTooltip('Clear').first);
+    await tester.tap(find.byTooltip('Show everything').first);
     await page.settle();
     expect(_asked(page).containsKey('entity'), isFalse);
   });
@@ -497,7 +514,7 @@ void main() {
       },
     );
 
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Start').first);
+    await tester.tap(find.widgetWithText(FilledButton, 'Start'));
     await page.settle();
     final lines = page.lines;
     expect(
