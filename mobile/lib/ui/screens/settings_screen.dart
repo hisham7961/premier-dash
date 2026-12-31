@@ -473,16 +473,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     label: strings('settings.privacy'),
                     value: _privacyUrl(widget.auth.serverBase),
                   ),
-                  Transform.translate(
-                    offset: Offset(
-                      Directionality.of(context) == TextDirection.rtl ? Space.three : -Space.three,
-                      0,
-                    ),
-                    child: WordLink.on(
-                      strings('settings.licences'),
-                      onPressed: () =>
-                          showLicensePage(context: context, applicationName: strings('app.name')),
-                    ),
+                  WordLink.on(
+                    strings('settings.licences'),
+                    onPressed: () =>
+                        showLicensePage(context: context, applicationName: strings('app.name')),
                   ),
                 ],
               ),
