@@ -39,7 +39,7 @@ const several = (side) => new Set(props.flows.flatMap((flow) => flow[side] ?? []
     <!-- A side that cannot be read is not a side with nothing. -->
     <template v-for="side in ['ours', 'theirs']" :key="side" #[`cell-${side}`]="{ row }">
       <LedgerTotals v-if="row[side]" :totals="row[side]" :named="several(side)" />
-      <span v-else class="under">{{ t('legal.crossBorder.supply.notSaid') }}</span>
+      <span v-else class="unsaid">{{ t('legal.crossBorder.supply.notSaid') }}</span>
     </template>
     <template #cell-difference="{ row }">
       <ul class="differences">
@@ -51,5 +51,5 @@ const several = (side) => new Set(props.flows.flatMap((flow) => flow[side] ?? []
 
 <style scoped>
 .differences { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-weight: 500; }
-.under { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.unsaid { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

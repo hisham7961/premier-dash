@@ -407,7 +407,12 @@
       "by": "rl0",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Seen on privacy at 1440 and 390: a white piece under the days, with the hatched mark of what is not known, the sentence that nobody determined it, why it is not guessed, and the one act that records the answer. It is no longer lost among the registers."
+    }
   },
   "panel:RegistrationsPanel": {
     "rethought": {
@@ -491,6 +496,11 @@
       "by": "dl2",
       "on": "2026-12-30",
       "words": "dl2 looked at it in the invented world, on the area of privacy under one country"
+    },
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Seen under the days of privacy and under each of its registers, with counts written into the browser: one quiet line with its mark says how many name no country and how many no activity, so that a short list does not pass for a whole one. In Arabic it takes the dual."
     }
   },
   "part:legal/compliance/AppliesHere": {
@@ -679,6 +689,11 @@
       "by": "dl2",
       "on": "2026-12-30",
       "words": "dl2 looked at the paper of a contract with three things read in it, wide in Arabic and at 390 in the dark, with answers written into the browser by hand, for the invented world holds none"
+    },
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Seen with a lease in which three things were read, the answer written into the browser: what was read stands left with its two acts, the clause itself right in the size of reading, with its page and what the entry says today. What is dealt with is folded under its count."
     }
   },
   "part:legal/compliance/RecordDeadlines": {

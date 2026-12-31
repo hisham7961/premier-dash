@@ -500,7 +500,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/advisors/ActivityList`, `part:legal/advisors/AssignedPart`*, `part:legal/advisors/EngagedBeside`*, `part:legal/advisors/NotesPart`, `part:legal/advisors/RequestRows`, `part:legal/advisors/WorkFile`* | part | in it | |
 | r···j | `web:legal.entity-file` | T3 Register | `/legal/entities/:entity/from-file/:holds(facts\|evidence\|duties)?` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `form:FileColumns`* | form | in it | |
-| r···· | `web:legal.entity-day` | T12 Calendar and timeline | `/legal/entities/:entity/on/:day(\d{4}-\d{2}-\d{2})?` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.entity-day` | T12 Calendar and timeline | `/legal/entities/:entity/on/:day(\d{4}-\d{2}-\d{2})?` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/entity/TurningDays`* | part | in it | |
 | r···j | `web:legal.entity-access` | T3 Register | `/legal/entities/:entity/access` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.access.give`, `dialog:legal.access.takeBack` | dialog | in it | |
@@ -626,7 +626,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/entity/CompanyPlates`*, `part:legal/entity/PlannedCompanies`* | part | in it | |
 | r···j | `web:legal.onboarding` | T7 Form and steps | `/legal/onboarding` | loading, error, forbidden, offline, old, off, sending, done, refused, waiting |
 | | `part:legal/entity/AlikeCompanies`* | part | in it | |
-| r···· | `web:legal.risks` | T3 Register | `/legal/risks` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.risks` | T3 Register | `/legal/risks` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `tabs:PenaltyForecast.ahead` | tabs | in it | |
 | | `filter:RisksPage` | filter | in it | |
 | | `part:legal/risk/CriticalBreaches`, `part:legal/risk/PenaltyForecast` | part | in it | |
@@ -639,9 +639,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/scenario/ScenarioRoads`* | part | in it | |
 | r···j | `web:legal.approvals` | T4 Work queue | `/legal/approvals` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/approvals/RequestList` | part | in it | |
-| r···· | `web:legal.workspace` | T4 Work queue | `/legal/workspace` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.workspace` | T4 Work queue | `/legal/workspace` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/workspace/OpenMatters`* | part | in it | |
-| r···· | `web:legal.officer` | T11 Conversation | `/legal/officer` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.officer` | T11 Conversation | `/legal/officer` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.officer.leave.changeTitle`, `dialog:legal.officer.leave.nowTitle`, `dialog:legal.officer.leave.endTitle`, `dialog:legal.officer.suggestions.riskTitle`, `dialog:legal.officer.suggestions.declineTitle` | dialog | in it | |
 | | `part:legal/officer/OfficerLeave`, `part:legal/officer/OfficerMayDo`, `part:legal/officer/OfficerRuns`, `part:legal/officer/OfficerSuggestions` | part | in it | |
 | r···j | `web:legal.thresholds` | T9 Settings | `/legal/thresholds` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
@@ -789,7 +789,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `panel:KnowledgePanel` | panel | components/legal/compliance/panels/KnowledgePanel.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `panel:MarketsPanel` | panel | components/legal/compliance/panels/MarketsPanel.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `panel:PartiesPanel` | panel | components/legal/compliance/panels/PartiesPanel.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `panel:RegimePanel` | panel | components/legal/compliance/panels/RegimePanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `panel:RegimePanel` | panel | components/legal/compliance/panels/RegimePanel.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `panel:RegistrationsPanel` | panel | components/legal/compliance/panels/RegistrationsPanel.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `filter:ReportsPanel` | filter | components/legal/compliance/panels/ReportsPanel.vue, on 3 pages, not reached: no press led to it |  |
 | rs··j | `panel:ReportsPanel` | panel | components/legal/compliance/panels/ReportsPanel.vue, on 3 pages, not reached: no press led to it |  |
@@ -1283,7 +1283,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | rs··j | `tabs:DateFilterSheet.taxBasis` | tabs | components/DateFilterSheet.vue, on 423 pages |  |
-| rs·k· | `tabs:ProofFields.modelValue.from` | tabs | components/legal/letters/ProofFields.vue, on 5 pages |  |
+| rs·kj | `tabs:ProofFields.modelValue.from` | tabs | components/legal/letters/ProofFields.vue, on 5 pages |  |
 | rs··j | `tabs:PaperMoney.way.key` | tabs | components/strategy/chances/PaperMoney.vue, on 2 pages |  |
 | rs··j | `tabs:LaidOptions.by` | tabs | components/strategy/group/LaidOptions.vue, on 3 pages, not reached: no press led to it |  |
 | rs··j | `tabs:ImportRecord.state` | tabs | components/strategy/know/ImportRecord.vue, on 2 pages |  |
@@ -1633,7 +1633,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:SearchField` | filter | components/legal/SearchField.vue, on 62 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `filter:ViewChoices` | filter | components/legal/ViewChoices.vue, on 423 pages |  |
 | rs··j | `filter:ViewPicker` | filter | components/legal/ViewPicker.vue, on 137 pages |  |
-| rs·k· | `filter:FilePicker` | filter | components/legal/documents/FilePicker.vue, on 7 pages |  |
+| rs·kj | `filter:FilePicker` | filter | components/legal/documents/FilePicker.vue, on 7 pages |  |
 | rs··j | `steps:Stations` | steps | components/marks/Stations.vue, on 22 pages |  |
 | rs··j | `form:SavedViews` | form | components/strategy/SavedViews.vue |  |
 | rs··j | `steps:StageBar` | steps | components/strategy/StageBar.vue, on 5 pages |  |

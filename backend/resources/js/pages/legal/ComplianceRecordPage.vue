@@ -170,7 +170,7 @@ const addUnder = (child) => actions.ask({
         <template #step>
           <UiButton v-if="waits === 'confirm'" size="sm" variant="primary" :loading="busy === 'confirm'" @click="confirm">{{ t('legal.compliance.entry.confirm') }}</UiButton>
           <UiButton v-else-if="waits === 'ask'" size="sm" variant="primary" @click="askDecision">{{ t('legal.compliance.decision.ask') }}</UiButton>
-          <router-link v-else to="/legal/approvals" class="link">{{ t('legal.compliance.decision.where') }}</router-link>
+          <router-link v-else to="/legal/approvals" class="where">{{ t('legal.compliance.decision.where') }}</router-link>
         </template>
         <template v-if="mayWrite" #acts>
           <UiButton v-if="record.may.revise" size="sm" @click="revise">{{ t('legal.compliance.revise') }}</UiButton>
@@ -197,10 +197,10 @@ const addUnder = (child) => actions.ask({
               <dd><DeclaredValue :field="field" :line="line(field.key)" :place="place" /></dd>
             </div>
           </dl>
-          <p v-if="blank.length > 0" class="quiet">{{ t('legal.compliance.notRecorded') }}: {{ formatList(blank, locale) }}</p>
+          <p v-if="blank.length > 0" class="aside">{{ t('legal.compliance.notRecorded') }}: {{ formatList(blank, locale) }}</p>
           <div v-if="wasRead(record)" class="cited">
-            <p class="quiet">{{ t('legal.compliance.form.citation') }}</p>
-            <span v-if="record.citation_withheld" class="quiet">{{ t('legal.compliance.withheld') }}</span>
+            <p class="aside">{{ t('legal.compliance.form.citation') }}</p>
+            <span v-if="record.citation_withheld" class="aside">{{ t('legal.compliance.withheld') }}</span>
             <QuoteText :passage="passageOf(record)" />
           </div>
           <dl class="fields fields--about"><div v-for="[label, words] in about" :key="label"><dt>{{ label }}</dt><dd>{{ words }}</dd></div></dl>
@@ -209,21 +209,21 @@ const addUnder = (child) => actions.ask({
         <SheetPart v-if="record.decided && !(waits === 'ask' && record.decided.state === 'none')" beside :title="t('legal.compliance.decision.title')">
           <div class="decided">
             <StatusChip :tone="toneOf(record.decided.state)" :label="said(record.decided, locale)" />
-            <p v-if="record.decided.requested_at" class="quiet">{{ t('legal.compliance.decision.requested', { name: quoted(record.decided.requested_by), moment: formatDateTime(record.decided.requested_at, locale) }) }}</p>
-            <p v-if="record.decided.decided_at" class="quiet">{{ t('legal.compliance.decision.decided', { name: quoted(record.decided.decided_by), moment: formatDateTime(record.decided.decided_at, locale) }) }}</p>
-            <p v-if="record.decided.reason" class="quiet"><bdi>{{ record.decided.reason }}</bdi></p>
+            <p v-if="record.decided.requested_at" class="aside">{{ t('legal.compliance.decision.requested', { name: quoted(record.decided.requested_by), moment: formatDateTime(record.decided.requested_at, locale) }) }}</p>
+            <p v-if="record.decided.decided_at" class="aside">{{ t('legal.compliance.decision.decided', { name: quoted(record.decided.decided_by), moment: formatDateTime(record.decided.decided_at, locale) }) }}</p>
+            <p v-if="record.decided.reason" class="aside"><bdi>{{ record.decided.reason }}</bdi></p>
             <p v-if="record.decided.changed_since" class="warn">{{ t('legal.compliance.decision.changedSince') }}</p>
           </div>
         </SheetPart>
 
         <SheetPart v-for="child in record.registers_under" :key="child.key" beside :title="said(child, locale, 'plural')">
           <template v-if="mayWrite" #acts><UiButton size="sm" @click="addUnder(child)">{{ t('legal.compliance.addTo') }}</UiButton></template>
-          <p v-if="!record.under_it.some((one) => one.kind === child.key)" class="quiet">{{ t('legal.compliance.noEntries') }}</p>
+          <p v-if="!record.under_it.some((one) => one.kind === child.key)" class="aside">{{ t('legal.compliance.noEntries') }}</p>
           <ul v-else class="under">
             <li v-for="one in record.under_it.filter((entry) => entry.kind === child.key)" :key="one.id">
               <div class="under__what">
                 <p class="under__head"><router-link :to="recordPlace(workspace, one.module, one.id, entityId)" class="under__name">{{ entryName(child, one, { t, locale }) }}</router-link> <StatusChip :tone="toneOf(one.standing)" :label="said(one, locale, 'standing_label')" /></p>
-                <span v-if="wordingOf(one)" class="quiet" dir="auto">{{ wordingOf(one) }}</span>
+                <span v-if="wordingOf(one)" class="aside" dir="auto">{{ wordingOf(one) }}</span>
                 <QuoteText v-if="wasRead(one)" :passage="passageOf(one)" />
                 <span v-for="finding in one.findings" :key="finding.key" class="warn">{{ locale === 'ar' ? finding.ar : finding.en }}</span>
               </div>
@@ -238,7 +238,7 @@ const addUnder = (child) => actions.ask({
 
         <SheetPart beside :title="t('legal.compliance.evidence.title')">
           <template v-if="mayWrite" #acts><UiButton size="sm" @click="attach">{{ t('legal.compliance.evidence.add') }}</UiButton></template>
-          <p v-if="record.evidence.length === 0 && !record.document" class="quiet">{{ t('legal.compliance.evidence.none') }}</p>
+          <p v-if="record.evidence.length === 0 && !record.document" class="aside">{{ t('legal.compliance.evidence.none') }}</p>
           <EvidenceList v-if="record.document" :evidence="[{ id: 'own', document: record.document, version: record.document.version, replaced_since: !record.document.is_current }]" :entity="entityId" />
           <EvidenceList v-if="record.evidence.length > 0" :evidence="record.evidence" :entity="entityId" :may-remove="mayWrite" @remove="detach" />
         </SheetPart>
@@ -254,8 +254,8 @@ const addUnder = (child) => actions.ask({
 </template>
 
 <style scoped>
-.link { font-size: var(--type-1); color: var(--text); text-decoration-line: underline; }
-.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
+.where { font-size: var(--type-1); color: var(--text); text-decoration-line: underline; }
+.aside { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
 .warn { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--watch); }
 .decided { display: grid; justify-items: start; gap: var(--space-1); }
 .fields { display: grid; gap: var(--space-4) var(--space-6); margin: 0; }

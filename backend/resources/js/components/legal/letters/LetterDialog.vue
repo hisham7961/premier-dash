@@ -96,7 +96,7 @@ async function save() {
     :open="open"
     :title="t('legal.letter.record')"
     :action="t('legal.letter.form.save')"
-    :body="t('legal.letter.form.body')"
+    :body="proof.from === 'reference' ? null : t('legal.letter.form.body')"
     size="lg"
     :busy="busy"
     :refusals="missing.length > 0 ? missing : refusals"
