@@ -433,12 +433,6 @@
             "why": "The words bend with the number beside them, one proposed schedule and two proposed schedules, as the server counts them; the link is the same"
         },
         {
-            "page": "^workforce\\.(work)$",
-            "what": "( to /(workforce|legal|strategy)/|إجمالاً|عاجل|^E[A-Z]$|^صفحة # من #$|محللة العملاء|مراقبة تكاليف الذكاء الاصطناعي|^فشل$|رفضت المراجعة النتيجة|^GET /workforce/offices/\\d+/tasks\\?.*part=open)",
-            "after": "البحث عن عمل",
-            "why": "After Show all work the list is all 71 pieces in three pages with their state, people and links; the tour had chosen the office first and its press on the search did not come to pass, which was tried by hand in both languages"
-        },
-        {
             "page": "^workforce\\.(work\\.item)$",
             "what": "^POST /workforce/offices/\\d+/orders/59/(redirect|reassign|cancel)",
             "why": "The windows that redirect, hand on and call off a piece of work open from its head and hold every field; with this one the tour ended before it pressed them, on others of the same page they are sent"

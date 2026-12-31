@@ -32,6 +32,7 @@ class ForecastChart extends StatelessWidget {
     required this.forecast,
     this.height = 150,
     this.waitsForFinger = false,
+    this.atRest,
   });
 
   final Forecast forecast;
@@ -39,6 +40,9 @@ class ForecastChart extends StatelessWidget {
 
   /// The figure over it is the first that is still to come, so it reads no other until a finger is on it.
   final bool waitsForFinger;
+
+  /// What stands over it until then.
+  final Widget? atRest;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +81,7 @@ class ForecastChart extends StatelessWidget {
       ],
       high: height,
       waitsForFinger: waitsForFinger,
+      atRest: atRest,
       measure: Measure(currency: forecast.currency, decimals: forecast.currencyDecimals),
       says: formats.facts([
         // One that holds estimates alone has nothing measured in it, and is not said to count some.

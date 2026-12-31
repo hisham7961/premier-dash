@@ -111,9 +111,9 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The workforce (`rw0`)
 
-- `dw2` is closed (31 December, 14:29): every line of it passes. Left with it: `workforce.approvals`, and the tests under `components/workforce` and `lib/workforce` (office, plans, studio, ways) that nobody read against the release before.
+- `dw2` is closed (31 December, 14:29): every line of it passes. Left with it: `workforce.approvals`.
 - Named by the last judge of `dw2` (31 December, 13:44): at 390 the frame takes four to six rows before a page of the centre begins (title, area and page, office and month, the act, the parts), so its lead starts 230 to 330 px down. Hold it against the same pages in the app and against `docs/design/handoff/pictures`: what can share a row does, and nothing of it goes.
-- The same judge judged `dw2` by its pictures and opened the release before only for `costs`: one pass with a short context over the reasons of `workforce.{dw0,dw2,dp0}` in `known/` and over the tests they changed, before the closing. `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, `ComingLine`, `OpenThreads` and three windows of a project (`ask_for_yes`, `change`, `older`) want a judgement.
+- The same judge judged `dw2` by its pictures and opened the release before only for `costs`: one pass with a short context over the reasons of `workforce.{dw0,dw2,dp0}` in `known/`, before the closing (the tests they changed are read). `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, `ComingLine`, `OpenThreads` and three windows of a project (`ask_for_yes`, `change`, `older`) want a judgement.
 - `workforce.approvals`: Read in 52959847952 that the ways to requests 391 and 392 are there again, and see to the call to `offices/1/now`. `workforce.settings` was asked for again in 53029533045.
 - `dw1`: `/admin/errors` and the academy's exercises keep the version in one sentence; nothing else is open.
 - `dw0` (at work): some 120 lines of `results.item`, 32 of `work.item`, 60 of `work`, 70 of `employee` and ten of `mine` in the comparison want a look and a reason; the windows of promote, move, transfer and retire in the other corners.
@@ -207,6 +207,9 @@ Every section but the first is one piece of the last round; its designer reads t
   - Look on every page for an earlier value or a planned day that is dropped once there is a newer one: the two true losses of `ms1` were of that kind (mended).
 - 94 lines of old shared parts of the law's screens stand open in the register since `ml0` closed: `rp0` says of each what replaced it.
 - Two drawings of one grid take their order from one list: the grid of a risk was mirrored against the grid of all risks (mended by `ml0`); `hangs_on_screen.dart:589` keeps a list of its own, not looked at.
+- `LegalPage` on a tablet without `hasSides` centres its body while the title and the company stay at the edges of the window (the last judge of `ml4`): the head follows the body, or every page of the law takes `hasSides`. One look at each place of the law on the tablet at the closing.
+- Two saves are sent by no walk and by tests alone: `POST packs/#/versions` (PackScreen) and `PUT research/foreign_ownership` (ExpansionSubjectScreen); by the notes of `ml4` both were pressed by hand.
+- The web, `components/legal/law/Differences.vue`: a cell that begins with "nothing" in English begins with a small letter (`legal.law.saidNothing`); the app writes it as the beginning of a line.
 
 ## Register
 

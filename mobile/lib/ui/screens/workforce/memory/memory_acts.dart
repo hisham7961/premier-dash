@@ -129,12 +129,17 @@ PageAct addAct(Strings strings, MemoryRepository memory, Json meta) {
 const _order = ['approve', 'correct', 'refuse', 'end', 'hold', 'release', 'forget'];
 
 /// What may be done with [item], as its own address gives it.
-List<PageAct> itemActs(Strings strings, MemoryRepository memory, Json item) {
+List<PageAct> itemActs(Strings strings, MemoryRepository memory, Json item) => [
+  for (final (_, act) in namedItemActs(strings, memory, item)) act,
+];
+
+/// The same, each with what the server calls it.
+List<(String, PageAct)> namedItemActs(Strings strings, MemoryRepository memory, Json item) {
   final may = listOf(item['may']);
 
   return [
     for (final name in _order)
-      if (may.contains(name)) _act(strings, memory, item, name),
+      if (may.contains(name)) (name, _act(strings, memory, item, name)),
   ];
 }
 

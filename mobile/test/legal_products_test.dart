@@ -1581,6 +1581,30 @@ void main() {
     }
   });
 
+  testWidgets('work on a report of harm is sent to the report, to one who can open it', (
+    tester,
+  ) async {
+    final page = await _open(tester, _theReport, {
+      '/legal/product-adverse-events/1': _report({'company_id': 1}),
+      '/legal/tasks/people': (Asked request) {
+        expect((request.query['kind'], request.query['company']), ('report_action', '1'));
+
+        return {
+          'data': [
+            {'id': 8, 'name': 'Third Person'},
+          ],
+        };
+      },
+      'POST /legal/product-adverse-events/1/tasks': _report(),
+    });
+    await page.tap('Add a task');
+    await page.enter('Task', 'Call the clinic');
+    await page.tap('Responsible');
+    await page.tap('Third Person');
+    await page.tap('Save');
+    expect(_sent(page), {'title': 'Call the clinic', 'responsible_user_id': 8});
+  });
+
   testWidgets('the register opens on what is still open, and shows the rest when asked', (
     tester,
   ) async {

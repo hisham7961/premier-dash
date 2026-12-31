@@ -25,6 +25,13 @@ const Map<String, String> centerPhoneEn = {
   'enterprise.center.phone.forgotten': 'What was found of it was cleared.',
   'enterprise.center.phone.diagnosis': 'A file for support is taken in the browser.',
   'enterprise.center.phone.lastReadings': 'The last readings, the newest at the right',
+  'enterprise.center.phone.everyRight': 'All {n}',
+  'enterprise.center.phone.sensitiveOnes': 'Sensitive {n}',
+  'enterprise.center.phone.everyAccount': 'Every account',
+  'enterprise.center.phone.everyKind': 'Every kind',
+  'enterprise.center.phone.usuallyKept': '{usual}, where a kind does not say otherwise.',
+  'enterprise.center.phone.kindsKeptOne': 'One kind of data, a line',
+  'enterprise.center.phone.kindsKept': '{n} kinds of data, a line for each',
 };
 
 const Map<String, String> centerPhoneAr = {
@@ -53,4 +60,14 @@ const Map<String, String> centerPhoneAr = {
   'enterprise.center.phone.forgotten': 'مُسح كل ما وُجد منه.',
   'enterprise.center.phone.diagnosis': 'يؤخذ ملف الدعم من المتصفح.',
   'enterprise.center.phone.lastReadings': 'آخر القراءات، وأحدثها إلى اليمين',
+  'enterprise.center.phone.everyRight': 'الكل {n}',
+  'enterprise.center.phone.sensitiveOnes': 'الحساسة {n}',
+  'enterprise.center.phone.everyAccount': 'كل الحسابات',
+  'enterprise.center.phone.everyKind': 'كل الأنواع',
+  'enterprise.center.phone.usuallyKept': '{usual}، ما لم يقل النوع غير ذلك.',
+  'enterprise.center.phone.kindsKeptOne': 'نوع واحد من البيانات، بخط',
+  'enterprise.center.phone.kindsKeptTwo': 'نوعان من البيانات، لكل منهما خط',
+  'enterprise.center.phone.kindsKeptFew': '{n} أنواع من البيانات، لكل منها خط',
+  'enterprise.center.phone.kindsKeptMany': '{n} نوعاً من البيانات، لكل منها خط',
+  'enterprise.center.phone.kindsKept': '{n} نوع من البيانات، لكل منها خط',
 };

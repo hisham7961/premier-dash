@@ -136,13 +136,15 @@ class ProductReportScreen extends StatelessWidget {
               Aside(_RecallsFrom(report, auth: auth, filters: filters, mayOpen: mayOpen)),
             _Person(report),
             Aside(_Known(report, correct: mayWork(report) ? () => correct(report) : null)),
-            CaseFollows(
-              report,
-              auth: auth,
-              filters: filters,
-              prepare: mayRead && auth.may('legal.manage_documents')
-                  ? (body) => api.addToReport(id, 'letters', body)
-                  : null,
+            Aside(
+              CaseFollows(
+                report,
+                auth: auth,
+                filters: filters,
+                prepare: mayRead && auth.may('legal.manage_documents')
+                    ? (body) => api.addToReport(id, 'letters', body)
+                    : null,
+              ),
             ),
             CaseWork(
               said('work'),
