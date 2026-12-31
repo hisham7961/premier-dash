@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37615,
-    "web_count": 34278,
+    "count": 37616,
+    "web_count": 34279,
     "handset_count": 23884,
     "keys": [
         "abc.bandCount",
@@ -26990,6 +26990,7 @@
         "strategy.know.brand.nameProof",
         "strategy.know.brand.noAssets",
         "strategy.know.brand.noOffers",
+        "strategy.know.brand.noPaper",
         "strategy.know.brand.noProof",
         "strategy.know.brand.noRole",
         "strategy.know.brand.noRoles",
