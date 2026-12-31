@@ -620,8 +620,8 @@ Counts of everything are in `web.md`.
 | r···· | `phone:OfferScreen` | screen | screens/strategy/know/registers_screens.dart | waiting |
 | r···· | `phone:AssetsScreen` | screen | screens/strategy/know/registers_screens.dart | empty, waiting |
 | r···· | `phone:AssetScreen` | screen | screens/strategy/know/registers_screens.dart | waiting |
-| ····· | `phone:FindsScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
-| ····· | `phone:FindScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
+| r···· | `phone:FindsScreen` | screen | screens/strategy/look/finds_screens.dart | empty, waiting |
+| r···· | `phone:FindScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
 | r···· | `phone:ExclusionsScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
 | ····· | `phone:ResearchScreen` | screen | screens/strategy/look/research_screens.dart | empty |
 | ····· | `phone:ResearchRunScreen` | screen | screens/strategy/look/research_screens.dart | empty, waiting |
