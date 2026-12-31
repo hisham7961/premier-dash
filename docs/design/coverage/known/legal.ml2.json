@@ -1140,6 +1140,28 @@
       "what": "2027-01-30 \"موعده بعد يوماً\"",
       "after": "جميع الشركات",
       "why": "30 January stands at the end of the row of that return, without the year that runs, with In 29 days under it."
+    },
+    {
+      "page": "^legal/PresenceScreen$",
+      "what": "^\"(إضافة شركة|إعدادات الضرائب|أعمالي)\" to /(legal/OnboardingScreen|TaxSettingsScreen|InboxScreen)$",
+      "after": "عبر الحدود والتوسّع",
+      "why": "The same press opens the sheet of all pages of the centre, where these three stand under their groups by the same names."
+    },
+    {
+      "page": "^SupplyKindsScreen$",
+      "what": "^لا نتائج لهذا البحث\\.$",
+      "why": "A company without a product was told that its search had found nothing, with no search on the page; it is told now that its books hold no products."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^\".* \\(مثال\\) سارية (من يسري عليه القانون|ما يلزم المنتج|نسبة ضريبية|متى يجب|موعد|إقرار واجب التقديم|إعفاء أو تخفيف|مدة حفظ السجلات)",
+      "why": "That a version is in force stands in large letters on the black piece with its day; a rule of it says its state only where it is another one."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "\\(مثال\\)\" is \"[^\"]* \\(مثال\\) (ما يلزم المنتج|مدة حفظ السجلات|من يسري عليه القانون|إقرار واجب التقديم|إعفاء أو تخفيف)",
+      "after": "قل إن قاعدتين واجب واحد",
+      "why": "In the choice of the two rules that are one duty each rule has its kind and the number of its cases under its name, so that two of one name can be told apart."
     }
   ],
   "renamed": [
