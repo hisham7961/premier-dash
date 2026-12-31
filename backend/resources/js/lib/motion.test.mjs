@@ -36,9 +36,10 @@ test('times and spring are the ones of the design, in the stylesheet and here', 
 
 test('every time and easing is defined once, and only once', () => {
     // Whichever sheet comes later wins: a second one would leave the first, and the test above, saying what no page does.
-    const sheets = readdirSync(new URL('../../css/', import.meta.url)).filter((name) => name.endsWith('.css')).map((name) => read(`../../css/${name}`)).join('\n');
+    const styles = (folder) => readdirSync(new URL(folder, import.meta.url), { recursive: true }).filter((name) => /\.(?:css|vue)$/.test(name)).map((name) => read(`${folder}${name}`));
+    const sheets = [...styles('../../css/'), ...styles('../')].join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
     for (const name of ['--spring', '--enter', '--exit', ...Object.keys(TIME).map((one) => `--time-${one}`)]) {
-        const definitions = [...sheets.matchAll(new RegExp(`^\\s*${name}\\s*:`, 'gm'))];
+        const definitions = [...sheets.matchAll(new RegExp(`(?<![\\w-])${name}['"]?\\s*:`, 'g'))];
         assert.equal(definitions.length, 1, `${name} is defined ${definitions.length} times`);
     }
 });

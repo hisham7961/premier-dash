@@ -75,7 +75,18 @@ test('the one act of a page and the act that cannot be undone carry their words,
     assert.match(button, /\.btn--danger \{[^}]*background:\s*var\(--danger-fill\);[^}]*color:\s*var\(--text-on-brand\)/);
     // The pointer paints the fill that was measured, and nothing is laid over either of them.
     assert.match(button, /\.btn--danger:hover[^{]*\{ background: var\(--danger-fill-hover\); \}/);
-    assert.doesNotMatch(button, /filter:\s*brightness/);
+    assert.doesNotMatch(button, /filter:/);
+    assert.doesNotMatch(button, /[;{]\s*opacity:/, 'made pale, its words are pale as well');
+
+    // The other two are lit by a share of another colour, and are measured as they then stand.
+    for (const [rank, fill, ink, least] of [['signal', '--signal', '--on-signal', 7], ['primary', '--bone', '--on-bone', 4.5]]) {
+        const [, share, other] = new RegExp(`\\.btn--${rank}:hover[^{]*\\{ background: color-mix\\(in srgb, var\\(${fill}\\) (\\d+)%, (#fff|var\\(--edge\\))\\); \\}`).exec(button) ?? assert.fail(`what ${rank} is under the pointer is not known`);
+        for (const [theme, tokens] of THEMES) {
+            const lit = `rgba(${[1, 3, 5].map((at) => parseInt(tokens[fill].slice(at, at + 2), 16)).join(', ')}, ${share / 100})`;
+            const measured = ratio(tokens[ink], over(lit, other === '#fff' ? '#ffffff' : tokens['--edge']));
+            assert.ok(measured >= least, `${theme}: ${rank} under the pointer is ${measured.toFixed(2)}:1, below ${least}:1`);
+        }
+    }
 });
 
 test('a control at rest and under the pointer carries its words, on the page as on a tile', () => {
@@ -91,6 +102,8 @@ test('the sign of a banner is seen on the ground the banner has', () => {
     const banner = source('AlertBanner');
     assert.match(banner, /\.banner \{[^}]*background: var\(--up\)/);
     assert.match(banner, /\.banner__mark \{[^}]*color: var\(--text-2\)/);
+    assert.doesNotMatch(banner, /(?:opacity|filter):/, 'the mark is seen as it was measured');
+    assert.match(banner, /const MARKS = \{ info: 'info', success: 'check', warning: 'alert', danger: 'grave' \};/, 'and says how grave it is without its colour');
     for (const [tone, ink] of [['success', '--good'], ['warning', '--watch'], ['danger', '--critical']]) {
         assert.match(banner, new RegExp(`\\.banner--${tone} \\.banner__mark \\{ color: var\\(${ink}\\)`), tone);
     }
