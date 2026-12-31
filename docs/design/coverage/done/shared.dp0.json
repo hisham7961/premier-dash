@@ -28,6 +28,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "It names the one office in its question, says that its records stay, and asks for a ground; red for off, plain for on, so that two switches of different reach are not taken for one another."
     }
   },
   "dialog:SettingsPage.turnCenter": {
@@ -41,6 +46,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "It says what stops for everybody before it asks for the ground, and turning off is the red act. The word on the button is the word on the page."
     }
   },
   "dialog:app.leaving.title": {
@@ -54,6 +64,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "It names what would be lost by its page, keeping on writing is the main act and leaving is the quiet one, and a second Escape goes back to the form with every word still in it. Looked at in four corners on the rules of quality."
     }
   },
   "dialog:legal.handOver.title": {
@@ -175,6 +190,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "Three fields for each of three risks in rows, the ground for the change at the end and required, and the act named for what it does. On a phone the fields come one by one with the risk in each name."
     }
   },
   "dialog:workforce.shell.settings.openFor": {
@@ -188,6 +208,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "One sentence and one act: the office of the named company is made switched off and its records stay apart. Nothing is asked that is known already."
     }
   },
   "dialog:workforce.shell.settings.openGroup": {
@@ -201,6 +226,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "The name in two languages beside each other, then the companies as a list to tick, eight of them without a scroll at 1440, and what a group may see said under it before it is made."
     }
   },
   "file:Reconciliation.export": {
@@ -214,6 +244,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "Opened as a sheet: a mark for the encoding, fifteen columns, each code beside its words, one row a check, and the same bytes whether asked in Arabic or English. A sheet for reckoning on, and no ornament in it. The run in it was made up for the look."
     }
   },
   "filter:EntityPicker": {
@@ -389,6 +424,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "What happened and who stand open in the row, and the two days come out from the third under the row without moving the list. In both languages at 1440, and on a phone as a sheet with all four."
     }
   },
   "filter:ViewBar": {
@@ -485,13 +525,18 @@
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
-      "why": "What the fields come to stands on black beside them with the act under it; in a hand it is a bar at the foot with its line and the act. Both pieces have the lit edge of every other. It is seen in the gallery alone, for no page builds on it yet.",
+      "why": "What the fields come to stands on black beside them with the act under it; in a hand it is a bar at the foot with its line and the act. Both pieces have the lit edge of every other. The page of a new improvement builds on it.",
       "question": "What will it do if I write this?",
       "leads": "the fields, with the effect beside them"
     },
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "On the new improvement the form is on one side and what comes of it on the other, and it follows what is typed. Sent empty, each field says what it wants and the button says how many. On a phone the effect is a bar at the foot with an edge of its own, which it had not in the dark before."
     }
   },
   "form:PlainForm": {
@@ -649,6 +694,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "The effect opened from its bar on a phone: it lies over the form with a lit edge, says its line once, and closes back to the field that was left. Before, the name stood twice and the panel melted into the ground."
     }
   },
   "panel:Sheet": {
@@ -872,6 +922,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "One frame around every page: rail, name, row of pages, then the page. Going from the law to the workforce changed the page and the centre in the rail and nothing else moved. Without a connection it says in one bar that the figures were loaded earlier; the way to the page comes first under Tab, on 1440 and 390. The bar now keeps the edges of the pieces under it on a phone."
     }
   },
   "part:AskButton": {
@@ -1075,6 +1130,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "Six figures of one company in a row on its page and in the figures of a closing: the money leads by its size, noughts are quiet, and one remark under them names what is not available instead of a dash with no reason."
     }
   },
   "part:FigureValue": {
@@ -1150,6 +1210,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "A sheet at the foot on a phone and a small box in the middle of a wide window, over a dimmed form that is still to be read behind it, with two acts and no third thing to decide."
     }
   },
   "part:MoneyText": {
@@ -1364,6 +1429,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "Seen in the gallery, for the world holds no process: steps as stations, a branch where two ways part, the turn back drawn as a loop, and the names clear of the lines in Arabic and English. At 375 the turns stand under one another."
     }
   },
   "part:TablePager": {
@@ -1903,6 +1973,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "A group that is not there says so and leads to all groups, in Arabic light and in English dark on a phone; a group that is there opens its frame with the name, and the row of its pages stays while one goes from one to the next."
     }
   },
   "part:current/Streams": {
@@ -3355,6 +3430,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "Each office is a door: open with its light on while it works, two leaves for a group, a dashed plan for a company without one. One office alone fills the corridor with its name at the size of a lead; a reader without the right sees the doors and no act."
     }
   },
   "part:workforce/gov/TrailDays": {
@@ -3366,6 +3446,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "The day stands large at the side, whoever acted once for all that follows, the hour, then the act in words with its record in grey; what an act changed reads under it. A day with two acts keeps the same shape."
     }
   },
   "part:workforce/gov/TrailScore": {
@@ -3377,6 +3462,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "A line for each person and a dot for each act in its order over the days, so one sees at once who did most and when it was quiet. A press on a person narrows the list under it."
     }
   },
   "part:workforce/quality/ChecksByWeight": {
@@ -3388,6 +3478,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "The checks in three columns by what a failure weighs, critical first, and over each column whether anybody may pass over it. Before it was one table in which every check weighed the same."
     }
   },
   "part:workforce/quality/DesksWaiting": {
@@ -3399,6 +3494,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "Whose desk holds how many results, each result the face of the employee who made it; the reader's own row is ringed in lime. With one result waiting it still reads as a desk and not as a hole."
     }
   },
   "part:workforce/quality/Verdicts": {
@@ -3410,6 +3510,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "Accepted, returned and refused as one band by their share, each figure under its colour with its word. With a single refusal the band is wholly red and says one, which is true."
     }
   },
   "part:workforce/quality/WhoLooks": {
@@ -3421,6 +3526,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "Three risks beside each other, and under each a rising step for how much of a look it wants, violet where a person must look. The share drawn for a second look is a bar with its per cent in words."
     }
   },
   "part:workforce/shared/StateMark": {

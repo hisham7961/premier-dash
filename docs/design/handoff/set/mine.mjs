@@ -10,8 +10,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { registerHooks } from 'node:module';
-registerHooks({ load(url, context, next) { const own = url.endsWith('/docs/design/surfaces.mjs') ? readFileSync(new URL(url), 'utf8') : null; return own && !own.includes('onceRead') ? { format: 'module', shortCircuit: true, source: readFileSync('/tmp/premier-v4/tools/surfaces.fast.mjs', 'utf8') } : next(url, context); } });
+import './quick.mjs';
 const root = process.cwd(), [key, ...flags] = process.argv.slice(2);
 const { register, standing } = await import(pathToFileURL(join(root, 'docs/design/coverage.mjs')).href);
 const lines = standing(await register(root));

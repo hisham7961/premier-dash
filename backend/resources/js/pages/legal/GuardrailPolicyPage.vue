@@ -243,6 +243,7 @@ const mayGoBackTo = (version) => may.value.may_write && proposed.value === null 
     <ActDialog
       :open="doing !== null"
       :title="doing ? t(`legal.guardrail.acts.${doing.act}.act`) : ''"
+      :about="title"
       :body="doing ? t(`legal.guardrail.acts.${doing.act}.does`, { n: doing.version?.version_number ?? '' }) : null"
       :action="doing ? t(`legal.guardrail.acts.${doing.act}.act`) : ''"
       :danger="['refuse', 'end', 'finish'].includes(doing?.act)"

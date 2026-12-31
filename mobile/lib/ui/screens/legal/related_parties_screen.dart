@@ -6,6 +6,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/money.dart';
 import '../../../data/cross_border_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/cross_border.dart';
@@ -13,13 +14,10 @@ import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show StateChip;
 import 'crossing_screen.dart';
 import 'dated_records.dart';
 import 'legal_modules.dart';
@@ -78,74 +76,40 @@ class _Register extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final acts = PartyActs(context, auth, entity);
     final mayWrite = auth.may('legal.manage_entities');
     final meta = mapOf(answer['meta']);
     final parties = rowsOf(answer['data']);
-    final proposals = rowsOf(meta['proposals']);
-    final open = parties.where((one) => one['is_confirmed'] != true).length;
-    String said(String key) => strings('legal.crossBorder.party.$key');
+    final waiting = [
+      for (final one in rowsOf(meta['proposals'])) (one, true),
+      for (final one in parties)
+        if (one['is_confirmed'] != true) (one, false),
+    ];
+    Widget lead([Cuts? grip]) => _Dealt(
+      parties,
+      meta: meta,
+      grip: grip,
+      act: mayWrite ? acts.declare() : null,
+      onOpen: (party) => openAndReturn(
+        context,
+        RelatedPartyScreen(auth: auth, entity: entity, period: period, id: idOf(party['id'])),
+      ),
+    );
+    Widget unchecked([Cuts? grip]) =>
+        _Unchecked(waiting, acts: acts, mayWrite: mayWrite, grip: grip);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        LeadFigure(
-          label: said('lead'),
-          metric: counted(parties.length),
-          kind: MetricKind.count,
-          scope: [
-            if (open > 0)
-              ProseText(strings.plural('legal.crossBorder.party.unconfirmed', open), style: small),
-            ProseText(inLanguage(strings, meta['note'], meta['note_ar']) ?? '', style: small),
-          ],
-        ),
-        Panel(
-          title: said('register'),
-          rows: [
-            if (parties.isEmpty) NothingYet(said('none')),
-            for (final party in parties)
-              _Party(
-                party,
-                isRead: withoutBooks(meta) == null,
-                onTap: () => openAndReturn(
-                  context,
-                  RelatedPartyScreen(
-                    auth: auth,
-                    entity: entity,
-                    period: period,
-                    id: idOf(party['id']),
-                  ),
-                ),
-              ),
-          ],
-          foot: mayWrite
-              ? ActRow([acts.declare()], done: (_) => SectionedPage.refresh(context))
-              : null,
-        ),
-        if (proposals.isNotEmpty)
-          Panel(
-            title: strings('legal.crossBorder.supply.proposals'),
-            note: strings('legal.crossBorder.supply.proposalsNote'),
-            rows: [
-              for (final one in proposals)
-                PanelRow(
-                  children: [
-                    DatedRecord(
-                      one,
-                      says: partyName(strings, one),
-                      note: strings('legal.crossBorder.party.basis.${one['basis']}'),
-                      acts: [
-                        if (mayWrite) ...[acts.confirm(one, proposed: true), acts.refuse(one)],
-                      ],
-                      done: (_) => SectionedPage.refresh(context),
-                    ),
-                  ],
-                ),
-            ],
-          ),
+        if (waiting.isEmpty)
+          lead()
+        else if (Gripping.isFor(context))
+          Gripping(above: lead, below: unchecked)
+        else ...[
+          lead(),
+          unchecked(),
+        ],
         AsyncSection<Json>(
           load: CrossBorderRepository(auth.api, entity).links,
           builder: (context, links) =>
@@ -163,55 +127,244 @@ class _Register extends StatelessWidget {
   }
 }
 
+/// What was done in one kind of movement, where this reader may see it.
+Decimal? _amountOf(Json one) => figureOf(one['amount'])?.decimal;
+
+/// Every party by its name, why it is one, and what was done with it in the period as bars on one scale.
+class _Dealt extends StatelessWidget {
+  const _Dealt(this.parties, {required this.meta, required this.onOpen, this.act, this.grip});
+
+  final List<Json> parties;
+  final Json meta;
+  final void Function(Json party) onOpen;
+  final RecordAct? act;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String said(String key) => strings('legal.crossBorder.party.$key');
+    // Bars are held against each other only in one currency.
+    final most = <String, double>{};
+    for (final party in parties) {
+      for (final one in rowsOf(party['dealings'])) {
+        final (currency, amount) = ('${one['currency']}', double.tryParse('${_amountOf(one)}'));
+        if (amount != null && amount.abs() > (most[currency] ?? 0)) most[currency] = amount.abs();
+      }
+    }
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            Headline(
+              said('lead'),
+              beside: parties.isEmpty
+                  ? null
+                  : Text(
+                      formatsOf(context).count(parties.length),
+                      style: FigureSize.head.style(context),
+                    ),
+            ),
+            if (parties.isEmpty)
+              Text(
+                said('none'),
+                style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.four, height: 1.4),
+              ),
+            ShortList(first: 4, [
+              for (final party in parties)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Space.four),
+                  child: _Party(
+                    party,
+                    isRead: withoutBooks(meta) == null,
+                    // Whoever may check it finds it on the signal below, and nobody else has a row for it there.
+                    isToldUnchecked: act == null && party['is_confirmed'] != true,
+                    most: most,
+                    onTap: () => onOpen(party),
+                  ),
+                ),
+            ]),
+            AboveGrip(
+              grip,
+              child: act == null
+                  ? null
+                  : ActRow([act], done: (_) => SectionedPage.refresh(context)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Party extends StatelessWidget {
-  const _Party(this.party, {required this.isRead, required this.onTap});
+  const _Party(
+    this.party, {
+    required this.isRead,
+    required this.isToldUnchecked,
+    required this.most,
+    required this.onTap,
+  });
 
   final Json party;
 
   /// Whether there are books that could name it. Where there are none, what was done is not known.
   final bool isRead;
+
+  /// Whether it is said here that nobody checked it.
+  final bool isToldUnchecked;
+
+  /// The largest of all amounts, by its currency.
+  final Map<String, double> most;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    final (:words, :signal) = provenanceOf(strings, party);
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
     final done = [
       for (final flow in flows) ...rowsOf(party['dealings']).where((one) => one['flow'] == flow),
     ];
+    final counted = [
+      for (final one in done)
+        if (_amountOf(one) != null) one,
+    ];
+    String what(Json one) => strings('legal.crossBorder.flow.${one['flow']}');
 
-    return RecordRow(
-      title: partyName(strings, party),
-      quiet: party['name'] == null,
-      end: StateChip(words, signal),
-      lines: [
-        inTurn([
-          strings('legal.crossBorder.party.basis.${party['basis']}'),
-          named(party['basis_note']),
-        ]),
-        periodOf(context, party),
-        if (done.isEmpty)
-          isRead
-              ? strings('legal.crossBorder.party.nothingDone')
-              : '${strings('legal.crossBorder.party.done')}: ${strings('legal.crossBorder.supply.notSaid')}',
-      ],
-      onTap: onTap,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
       children: [
-        for (final one in done)
-          FigureRow(
-            start: Text(strings('legal.crossBorder.flow.${one['flow']}'), style: small),
-            end: switch (figureOf(one['amount'])) {
-              final amount? => MetricText(amount),
-              null => Text(
-                strings.plural('legal.crossBorder.ledger.is', (one['count'] as num).toInt()),
-                style: small,
-              ),
-            },
+        EntryRow(
+          name: partyName(strings, party),
+          about: [
+            together(strings, [
+              strings('legal.crossBorder.party.basis.${party['basis']}'),
+              if (party['basis_note'] != null) named(party['basis_note']),
+              amidLine(periodOf(context, party)),
+            ]),
+            if (done.isEmpty)
+              isRead
+                  ? strings('legal.crossBorder.party.nothingDone')
+                  : '${strings('legal.crossBorder.party.done')}: ${strings('legal.crossBorder.supply.notSaid')}',
+          ].join('\n'),
+          state: isToldUnchecked
+              ? NewsMark(provenanceOf(strings, party).words, news: News.watch)
+              : null,
+          goesOn: true,
+          onTap: onTap,
+        ),
+        for (final currency in {for (final one in counted) '${one['currency']}'})
+          Bars(
+            [
+              for (final one in counted)
+                if ('${one['currency']}' == currency)
+                  Bar(what(one), _amountOf(one), news: _hueOf(one, context.hues).hue),
+            ],
+            most: most[currency],
+            measure: Measure(
+              currency: currency,
+              decimals: (mapOf(counted.first['amount'])['decimals'] as num?)?.toInt(),
+            ),
           ),
+        for (final one in done)
+          if (!counted.contains(one))
+            Text(
+              '${what(one)}: ${strings.plural('legal.crossBorder.ledger.is', (one['count'] as num).toInt())}',
+              style: quiet,
+            ),
       ],
     );
   }
+
+  /// What was sold, what came in, and what went out.
+  static HueStep _hueOf(Json one, Spectrum hues) => switch (one['flow']) {
+    'sold' => hues.violet,
+    'received' => hues.azure,
+    _ => hues.coral,
+  };
+}
+
+/// Whom somebody named as related and nobody checked, and whom the platform only suggests, each with its answer.
+class _Unchecked extends StatelessWidget {
+  const _Unchecked(this.waiting, {required this.acts, required this.mayWrite, this.grip});
+
+  /// Each with whether it is only suggested. Never empty.
+  final List<(Json, bool)> waiting;
+  final PartyActs acts;
+  final bool mayWrite;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    rank: mayWrite ? Rank.signal : Rank.usual,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final open = waiting.where((one) => !one.$2).length;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.crossBorder.party.toCheck'))),
+            if (open > 0)
+              ProseText(
+                strings.plural('legal.crossBorder.party.unconfirmed', open),
+                style: context.type.bodyMedium,
+              ),
+            if (open < waiting.length)
+              ProseText(
+                strings('legal.crossBorder.supply.proposalsNote'),
+                style: context.type.bodyMedium,
+              ),
+            ShortList(first: 3, [
+              for (final (index, (party, isProposed)) in waiting.indexed)
+                if (mayWrite || isProposed)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.two),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Space.one,
+                      children: [
+                        NameText(
+                          partyName(strings, party),
+                          style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.three),
+                        ),
+                        Text(
+                          // Whoever is on the register stands above with why it is one and since when.
+                          inTurn([
+                            provenanceOf(strings, party).words,
+                            if (isProposed)
+                              together(strings, [
+                                strings('legal.crossBorder.party.basis.${party['basis']}'),
+                                amidLine(periodOf(context, party)),
+                              ]),
+                          ]),
+                          style: context.type.bodySmall,
+                        ),
+                        if (mayWrite)
+                          ActRow([
+                            index == 0
+                                ? acts.confirm(party, proposed: isProposed).leading
+                                : acts.confirm(party, proposed: isProposed),
+                            if (isProposed) acts.refuse(party),
+                          ], done: (_) => SectionedPage.refresh(context)),
+                      ],
+                    ),
+                  ),
+            ]),
+          ],
+        );
+      },
+    ),
+  );
 }
 
 /// The links between the owner's entities, and the step each is waiting for. It takes two people to
@@ -239,47 +392,49 @@ class _Links extends StatelessWidget {
     final mayApprove = auth.may('legal.approve_actions');
     Future<void> again(Object _) => SectionedPage.refresh(context);
 
-    return Panel(
+    return RowPanel(
       title: strings('legal.crossBorder.link.title'),
-      note: links.isEmpty ? null : inLanguage(strings, meta['note'], meta['note_ar']),
-      rows: [
-        if (links.isEmpty) NothingYet(strings('legal.crossBorder.link.none')),
+      about: links.isEmpty ? null : inLanguage(strings, meta['note'], meta['note_ar']),
+      foot: mayAsk ? ActRow([acts.askLink()], done: again) : null,
+      children: [
+        if (links.isEmpty)
+          ProseText(strings('legal.crossBorder.link.none'), style: context.type.bodyMedium),
         for (final link in links)
-          RecordRow(
-            title: strings('legal.crossBorder.link.between', {
+          EntryRow(
+            name: strings('legal.crossBorder.link.between', {
               'one': isolated(nameOf(strings, rowsOf(link['entities']).first) ?? ''),
               'other': isolated(nameOf(strings, rowsOf(link['entities']).last) ?? ''),
             }),
-            chips: [
-              StateChip(
-                strings('legal.crossBorder.link.state.${link['state']}'),
-                linkSignal(link['state']),
-              ),
-            ],
-            lines: [
-              link['revoked_because'] == null
-                  ? named(link['purpose'])
-                  : strings('legal.crossBorder.link.revokedBecause', {
-                      'why': named(link['revoked_because']),
-                    }),
-            ],
-            children: [
-              if (link['state'] == 'requested')
-                ApprovalStep(
-                  auth: auth,
-                  filters: filters,
-                  approval: mapOrNull(link['approval']),
-                  may: mayApprove,
-                  ask: acts.askLink(),
-                  carryOut: acts.approveLink(link),
-                  done: again,
-                )
-              else if (link['state'] == 'in_force' && mayApprove)
-                ActRow([acts.revokeLink(link)], done: again),
-            ],
+            about: link['revoked_because'] == null
+                ? together(strings, [
+                    if (link['state'] == 'in_force')
+                      strings('legal.crossBorder.link.state.in_force'),
+                    named(link['purpose']),
+                  ])
+                : strings('legal.crossBorder.link.revokedBecause', {
+                    'why': named(link['revoked_because']),
+                  }),
+            state: link['state'] == 'in_force'
+                ? null
+                : NewsMark(
+                    strings('legal.crossBorder.link.state.${link['state']}'),
+                    news: link['state'] == 'requested' ? News.watch : News.calm,
+                  ),
+            beneath: link['state'] == 'requested'
+                ? ApprovalStep(
+                    auth: auth,
+                    filters: filters,
+                    approval: mapOrNull(link['approval']),
+                    may: mayApprove,
+                    ask: acts.askLink(),
+                    carryOut: acts.approveLink(link),
+                    done: again,
+                  )
+                : link['state'] == 'in_force' && mayApprove
+                ? ActRow([acts.revokeLink(link)], done: again)
+                : null,
           ),
       ],
-      foot: mayAsk ? ActRow([acts.askLink()], done: again) : null,
     );
   }
 }
@@ -328,30 +483,38 @@ class _Dealings extends StatelessWidget {
         if (meta['names_withheld'] == true) strings('legal.shared.namesWithheld'),
         if (meta['amounts_withheld'] == true) strings('legal.shared.amountsWithheld'),
       ],
-      row: (row, meta) => RecordRow(
-        title: isolated('${row['name']}'),
-        end: switch (figureOf(row['amount'])) {
-          final amount? => MetricText(amount),
-          null => null,
-        },
-        lines: [
-          if (meta['names_withheld'] != true) partyName(strings, row['party']),
-          inTurn([
-            together(strings, [
-              strings('legal.crossBorder.flow.${row['flow']}'),
-              formats.date('${row['on']}'),
-              if (row['reference'] != null) isolated('${row['reference']}'),
-            ]),
-            if (row['reverses'] == true) strings('legal.crossBorder.party.reverses'),
+      row: (row, meta) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.four),
+        child: EntryRow(
+          name: isolated('${row['name']}'),
+          figure: switch (figureOf(row['amount'])) {
+            final amount? => Figure(amount),
+            null => null,
+          },
+          about: together(strings, [
+            strings('legal.crossBorder.flow.${row['flow']}'),
+            formats.date('${row['on']}'),
+            if (row['reference'] != null) isolated('${row['reference']}'),
+            if (meta['names_withheld'] != true && parties.length > 1)
+              partyName(strings, row['party']),
           ]),
-        ],
-        // A payment is not a supply, so nothing crossed a border with it.
-        onTap: row['what'] != 'document'
-            ? null
-            : () => openAndReturn(
-                context,
-                CrossingScreen(auth: auth, entity: entity, about: 'documents', id: idOf(row['id'])),
-              ),
+          state: row['reverses'] == true
+              ? NewsMark(strings('legal.crossBorder.party.reverses'), news: News.calm)
+              : null,
+          goesOn: row['what'] == 'document',
+          // A payment is not a supply, so nothing crossed a border with it.
+          onTap: row['what'] != 'document'
+              ? null
+              : () => openAndReturn(
+                  context,
+                  CrossingScreen(
+                    auth: auth,
+                    entity: entity,
+                    about: 'documents',
+                    id: idOf(row['id']),
+                  ),
+                ),
+        ),
       ),
     );
   }

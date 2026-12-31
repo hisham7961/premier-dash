@@ -172,6 +172,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "Three kinds of the filed paper opened: the PDF on one page with its parts under black heads, the sheet with its columns wide enough to read, the XML whole. A filing whose file is gone answers that it is not found."
     }
   },
   "file:LegalCorrespondence.evidence": {

@@ -1,4 +1,43 @@
 {
+  "dialog:enterprise.keep.askTitle": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "why": "The first day and the day to look at it again stand under the name of what is asked for and its version, so that nobody asks for the wrong one.",
+      "question": "From which day should this version hold, and when is it looked at again?",
+      "leads": "The first day, today unless something else is written, beside the day of the next look"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:enterprise.keep.changeDraft": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "why": "Opens on the steps and no longer on a box of prose, and minutes of an hour or more are read back in hours or days.",
+      "question": "Which step of the draft has to be said otherwise?",
+      "leads": "The steps as they are written, each with who does it and by when"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:enterprise.keep.planTitle": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "why": "What is gone comes before the name of the plan, then who answers and the steps; what may be lost, the words around it and the papers wait behind one line.",
+      "question": "What is gone on the day this plan is for, and what do people do then?",
+      "leads": "The thing it is for, chosen already where the reader came from it"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
   "dialog:enterprise.marketing.change.title": {
     "rethought": {
       "by": "dn3",
@@ -23,6 +62,19 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-30"
+    }
+  },
+  "dialog:enterprise.terms.changeTitle": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "why": "The figures come first in the order of the clause, then who owes it and its days; whom it is with by another way, the days to ask and what it replaces wait under the rest.",
+      "question": "Does each box say what the clause in front of me says?",
+      "leads": "The passage itself under the name of the term, and the figures of the clause under it"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
     }
   },
   "dialog:useBudgetForms.after": {
@@ -84,6 +136,19 @@
       "question": "What is to hold instead?",
       "leads": "The budget and its year under the title, then the way it is spread and the new amount",
       "why": "Opened from a budget without versions it begins empty, from one that holds with its amount, and names it either way."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:useBudgetForms.write": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "why": "It is the second window of writing a budget and carries what was chosen in the first, so the amounts are all that is asked, and what they come to stands beside them.",
+      "question": "How much is planned for each of its periods?",
+      "leads": "The amounts, given as one total that is spread or period by period"
     },
     "seen": {
       "by": "dn3",
@@ -184,6 +249,113 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-30"
+    }
+  },
+  "steps:PromiseDrawing": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "why": "A promise that grows by steps is drawn as rising columns, each with the amount it begins at, so that the next step is seen and not looked up in a list.",
+      "question": "How far has what was counted come on the steps of this promise?",
+      "leads": "Columns that rise with each step, full as far as was counted and hatched where nobody has come yet"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
+  "web:enterprise.agreement": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "What does this clause come to, until when can I count on it, and what is still owed on it?",
+      "leads": "The promise as one large figure over the drawing its kind has: steps, days, a least, a share",
+      "why": "Two grey columns and a row of seven equal figures became one promise that is drawn, filled as far as was counted; the days are one line with the notice hatched; the figures are marked inside the words of the contract and those that are not there carry a sign; worked out and credited stand face to face; ending it waits behind More."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "dialog:AgreementPage.askTitle": {
+        "words": "Names the term, and the figures nobody finds in its words, before somebody else is asked",
+        "looked": "dn3, from the lime of a ready draft"
+      },
+      "dialog:AgreementPage.dropTitle": {
+        "words": "Names the draft and says that reading the contract again does not bring it back",
+        "looked": "dn3, from More of a draft"
+      },
+      "dialog:AgreementPage.takeUp": {
+        "words": "One press on the piece that says it was dropped",
+        "looked": "dn3, with a dropped term"
+      },
+      "dialog:AgreementPage.endTitle": {
+        "words": "Begins with the last day on record; red, and says that it is final",
+        "looked": "dn3, from More of a term in force"
+      },
+      "dialog:AgreementPage.creditTitle@AgreementPage": {
+        "words": "Four boxes in the order of the paper, the end of the period filled in",
+        "looked": "dn3, by Enter a credit in English"
+      },
+      "dialog:AgreementPage.creditTitle@AgreementPage~2": {
+        "words": "The credit notes of the books to choose from, with number, day and amount",
+        "looked": "dn3, in the pages with notes of the books"
+      },
+      "dialog:AgreementPage.takeBackTitle": {
+        "words": "Names the number of the paper that no longer counts",
+        "looked": "dn3, by Take back at CN-2201"
+      },
+      "part:enterprise/terms/OnePeriod": {
+        "words": "What follows and what was credited stand face to face with the gap hatched; the orders behind them are folded",
+        "looked": "dn3, with one period and with three"
+      },
+      "part:enterprise/terms/TermDays": {
+        "words": "New: the run of a term with today on it, notice hatched amber before the end, the days to ask as an outline behind it",
+        "looked": "dn3, with and without a last day"
+      },
+      "part:enterprise/terms/ThePassage": {
+        "words": "The words at reading size, with every figure the term took from them marked",
+        "looked": "dn3, with a passage in Arabic and one that is gone"
+      },
+      "part:enterprise/terms/WhatItSaysInNumbers": {
+        "words": "Each field by its name; a figure that is not in the passage carries a sign",
+        "looked": "dn3, on terms 6 and 11"
+      }
+    }
+  },
+  "web:enterprise.agreements": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "Which promise in our contracts is gone next, and what does each of them say in figures?",
+      "leads": "The day the next promises end, over a stair of everything that still holds from today on",
+      "why": "The list named kinds and days without a figure. The promise itself now leads each row, what holds is drawn as a stair that steps down on each last day, drafts moved to lime beside it, the shared contract and first day are said once, the old and dropped ones are folded, and the choice of a contract went into the bar."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "dialog:AgreementsPage.readTitle@AgreementsPage": {
+        "words": "The one contract there is stands chosen already; what becomes of its clauses is said beside the button",
+        "looked": "dn3, by the press Read a contract at 390 in Arabic"
+      },
+      "dialog:AgreementsPage.writeTitle": {
+        "words": "The sentence itself stands in the window, and one choice makes a draft of it",
+        "looked": "dn3, by Make a draft at a sentence of a chosen contract"
+      },
+      "dialog:AgreementsPage.readTitle@AgreementsPage~2": {
+        "words": "What was found, known before and left out, a line each, after the reading",
+        "looked": "dn3, in the test that reads a contract"
+      },
+      "part:enterprise/terms/HoldingStairs": {
+        "words": "New: a bar from today to its last day for each promise, the soonest on top, so that every step down is a day something is gone",
+        "looked": "dn3, in all four windows and with eighteen promises"
+      },
+      "part:enterprise/terms/TermRows": {
+        "words": "New: the figure of the promise first, then its name and whom it is with, then the day",
+        "looked": "dn3, at 1440 and 390 in both languages"
+      }
     }
   },
   "web:enterprise.budget": {
@@ -417,6 +589,82 @@
       }
     }
   },
+  "web:enterprise.plan": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "It is gone: what do we do now, who does it, and does this plan work?",
+      "leads": "How soon work goes on, with the first three steps large and planted on the hours there are",
+      "why": "A row of seven facts and a list in small type became something that can be read in a fright: the time, three large steps with who does each, then the others. Never tried, due, a draft or a decision each take the lime with their one act; who is called is a piece of its own; a draft shows only what it would change; handing over and ending wait behind More."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "dialog:enterprise.keep.trialTitle": {
+        "words": "How it was tried and on which day come first, what was played and found next, how it did, and what should follow waits behind a line",
+        "looked": "dn3, Write down a trial on the lime piece, English at 1440"
+      },
+      "dialog:enterprise.keep.decideTitle": {
+        "words": "Names the trial and its day and repeats what was proposed, so that the decision is written over it",
+        "looked": "dn3, Decide on the lime piece with a trial that waits, dark at 390"
+      },
+      "dialog:enterprise.keep.handTitle": {
+        "words": "One choice of a person under the name of the plan, with what that person decides from then on",
+        "looked": "dn3, More in the head, then Hand it over"
+      },
+      "dialog:enterprise.keep.endTitle": {
+        "words": "One reason under the name of the plan, a red button, and beside it that versions and trials stay to be read",
+        "looked": "dn3, More in the head, then End it, English at 768"
+      },
+      "steps:WhatIsDone": {
+        "words": "Three large steps and then the rest in two columns, for nobody reads a list of ten when the card is down",
+        "looked": "dn3, seen with three steps and with seven, on both grounds"
+      },
+      "part:enterprise/keep/FirstHours": {
+        "words": "The hours from gone to back as one band with a numbered flag for each step, coral where a step would come too late",
+        "looked": "dn3, seen tried, untried, without an agreed time and with two steps at one moment"
+      },
+      "part:enterprise/keep/PapersOf": {
+        "words": "The papers follow the words of the plan in one piece with who answers for it; a closed one is told of and not named",
+        "looked": "dn3, seen with one open and one closed paper"
+      },
+      "part:enterprise/keep/TrialsOf": {
+        "words": "How it did leads each trial, and the time it took is a bar against the time that was promised",
+        "looked": "dn3, seen with a trial that held, one that failed and one at a table"
+      },
+      "part:enterprise/keep/VersionAgainst": {
+        "words": "Two versions in full made the reader compare; now a step carries a word only where it is new, changed or left out",
+        "looked": "dn3, seen as a draft beside the version in force"
+      }
+    }
+  },
+  "web:enterprise.plans": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "Would work go on again before it hurts, and which plan is only a promise?",
+      "leads": "Each plan as a column up to the time it promises, under the line of how long the company can bear it",
+      "why": "The time a plan promises was a word in a row; now it is drawn against what the company can bear, and three plans that come too late are seen at once. The plan that wants somebody is on lime, or the first thing nobody planned for; the plans and what has none stand beside each other, and one owner of all is said once."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "part:enterprise/keep/BackInTime": {
+        "words": "Drawn because the finding lies between two times: what stands over the line is coral, what nobody tried is hatched; on a phone the columns lie down",
+        "looked": "dn3, seen with five plans and with three that were tried"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The first window is led by the drawing of the plans against their limit; its hours stand under the columns they belong to."
+      }
+    ]
+  },
   "web:enterprise.price_rules": {
     "rethought": {
       "by": "dn3",
@@ -594,5 +842,44 @@
         "why": "In a hand the answer is by what each bill is divided, in words: the measures lead as names with their bills under them, and the first figure, a weight of the score, stands in the second piece."
       }
     ]
+  },
+  "web:enterprise.things_we_need": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "What would stop us first if it were gone tomorrow, and what holds then?",
+      "leads": "Everything the company hangs on, on rings of an hour, a day, a week and a month, coral where nothing holds",
+      "why": "A long list of grey boxes became one drawing of how long the company can be without each, with the first unprotected thing on lime and the way to write its plan; what the center found is answered on that same piece; all rows stand in one list by how soon they hurt, their two columns named once, and four small acts of every row went behind More."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "dialog:enterprise.keep.addTitle": {
+        "words": "Kind and name first, then how much it matters and how long it can be gone; minutes are read back as hours and days, share and remark wait behind one line",
+        "looked": "dn3, Add something in the head of the page, 1440"
+      },
+      "dialog:enterprise.keep.changeThing": {
+        "words": "Named by the thing it changes, what is written already stands open with its share, and 60 minutes say one hour under their box",
+        "looked": "dn3, More in the first row, then Change, 1280"
+      },
+      "dialog:enterprise.keep.tieThing": {
+        "words": "Says how before it asks for the other thing, and asks how ready it is only where that one could take over",
+        "looked": "dn3, More in the first row, then Connect, dark at 1280"
+      },
+      "dialog:enterprise.keep.riskDo": {
+        "words": "Two choices under the name of the thing, how bad and how likely, and beside the button that the risk goes to its register",
+        "looked": "dn3, More in the first row, then Open a risk, 390"
+      },
+      "part:enterprise/keep/ThingRow": {
+        "words": "One thing in four places: what it is and is tied to, the share through it as a bar, how long we go without it, its plan",
+        "looked": "dn3, seen in every window of the page, pointed at from the drawing"
+      },
+      "part:enterprise/keep/WithoutIt": {
+        "words": "A round field of time instead of a column of figures: size is the share, hue says whether something holds, a ring that the share was never told",
+        "looked": "dn3, seen with ten things and with eight, at 1440 and 390"
+      }
+    }
   }
 }

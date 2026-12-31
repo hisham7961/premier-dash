@@ -23,7 +23,7 @@ test('what was found is asked about, and what stands says what hangs on it and t
         [`POST ${at}/continuity/decide`]: ({ body }) => { sent.push(body); return told([]); },
     });
     for (const words of ['Found, and not confirmed', 'Wallet', 'Payment gateway', '80', 'of payments taken', 'What hangs on it: Being paid', 'Nothing is named that could take over.', 'Write a plan']) assert.ok(read(page).includes(words), words);
-    await page.click('Confirm');
+    await page.click('Confirm: Wallet');
     page.close();
     assert.deepEqual(sent, [{ is_yes: true, things: [{ id: 1, lock_version: 1 }], ties: [] }]);
 });
@@ -38,6 +38,7 @@ test('what could take over is said with how ready it is, and a thing is connecte
     const sent = [];
     const page = await open('hangs-on', { [`${at}/continuity/things`]: told([thing(3, 'Payment gateway'), thing(4, 'Wallet')], [{ id: 8, lock_version: 1, thing: 3, on: 4, how: 'instead', state: 'stands', readiness: 'named', readiness_title: said('Only named'), because: null }]), [`POST ${at}/continuity/ties`]: ({ body }) => { sent.push(body); return { data: { id: 9 } }; } });
     assert.ok(read(page).includes('Could take over: Wallet (Only named)'));
+    await page.click('More: Payment gateway');
     await page.click('Connect');
     await page.fill('The other', '4');
     await page.click('Connect them');
@@ -47,7 +48,7 @@ test('what could take over is said with how ready it is, and a thing is connecte
 
 test('a plan nobody tried says so, tells what is not agreed, and starts nothing', async () => {
     const page = await open('plans/5', { [`${at}/continuity/plans/5`]: { data: plan() } });
-    for (const words of ['Nobody has tried this plan.', '4 hours', 'not agreed', 'Call the carrier', 'within 30 minutes', 'Nothing of it is started from here.', 'Nobody has tried it yet.']) assert.ok(read(page).includes(words), words);
+    for (const words of ['Nobody has tried this plan.', '4 hours', 'not agreed', 'Call the carrier', 'within 30 minutes', 'Nothing of it is started from here.', 'Never tried']) assert.ok(read(page).includes(words), words);
     page.close();
 });
 

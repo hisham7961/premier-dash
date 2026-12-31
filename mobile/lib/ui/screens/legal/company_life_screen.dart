@@ -507,11 +507,7 @@ class CaseLead extends StatelessWidget {
             const SizedBox(height: Space.three),
             panel.way(),
             const SizedBox(height: Space.three),
-            FractionallySizedBox(
-              widthFactor: grip == null ? 1 : 0.46,
-              alignment: AlignmentDirectional.centerStart,
-              child: ProseText(foot, style: context.type.bodySmall),
-            ),
+            AboveGrip(grip, child: ProseText(foot, style: context.type.bodySmall)),
           ],
         );
       },

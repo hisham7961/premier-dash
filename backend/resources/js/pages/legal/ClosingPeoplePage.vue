@@ -144,7 +144,7 @@ const mayTakeBack = computed(() => auth.can('admin.manage_users'));
 .enough { margin: 0; font-size: var(--type-6); line-height: var(--leading-head); }
 .says { max-inline-size: 70ch; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .books { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-4); }
-.books button { display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--reach); padding-inline: var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--control); color: var(--text); font: inherit; font-size: var(--type-1); cursor: pointer; }
+.books button { display: flex; align-items: center; gap: var(--space-2); min-block-size: 44px; padding-inline: var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--control); color: var(--text); font: inherit; font-size: var(--type-1); cursor: pointer; }
 .books button[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); font-weight: var(--weight-name); }
 .books i { inline-size: 9px; block-size: 9px; border-radius: var(--corner-pill); background: var(--coral-hue); }
 .short { margin: var(--space-3) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--critical); }
