@@ -120,4 +120,13 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - `gov/governance_parts.dart`: `LevelsToStandOn`, `RuleRow`, `TimeLeft`, `Because` (somebody's words in their own direction). An act a rule narrows says so in its bead, with "in part" where the rule is not for everybody.
 - To look: `/workforce/emergency?office=1`, `TAP='إيقاف المكتب'`, `TAP='What rested before'`, `AS=workforce_colleague`; `/workforce/governance?office=1`, `TAP='Prepares'`. Not seen in a picture: emergency with nothing at rest, with an office stopped, a switch that is off; governance on a tablet, as another reader, its two sheets, and its steps with large letters after the names were made to shrink.
 
-**TrailScreen, OfficeSettingsScreen, QuestionsScreen: not begun; OfficeScreen: no words yet** (keeps its design). Thought out from the web: the trail leads with its count and a line of dots for each person over the days, then the days, each with who did what under one face; the settings lead with the offices as doors, the center on teal with its state, then those without an office.
+**TrailScreen, OfficeSettingsScreen and QuestionsScreen** stand (31 December).
+
+- `gov/trail_days.dart`: `TrailScore` (a line of dots for everybody over the days; a name or a day pressed keeps its acts), `TrailDays` (day, person, act, each said once). Up to six acts are told on black without the drawing. The trail of the database is only added to: nothing in it can be changed to see a state; the few acts were seen by raising `_few` for one picture.
+- `shell/office_doors.dart`: `DoorMark` and `OfficeDoors`. An act goes with what it brings about (`OfficeAct`), since "stop" and "turn off" are one word in Arabic. The center that is off was seen with `SHOT_GIVE=/workforce/center/offices=FILE.json`.
+- `QuestionsScreen`: the note of a form stands over the button of its last step, before that the name of the next step; `AskHead(names:, onStep:)` makes the pieces of the line lead back. `grows` is built inside the black piece and takes its ink from there.
+- To look: `/workforce/trail?office=1` (`TAP='طارق السحابي'`, `TAP='30'`), `/workforce/settings`, `/workforce/lessons/1?office=1` with `TAP='إجراءات|تعديل|متابعة'`.
+- Two tests of `workforce_settings_test.dart` press what stands in sight now ("Let it go on", the row of a company without an office) and no longer the mark behind which it lay. What is sent is held as before.
+- For the comparison, no reason is written yet: "Colleague" beside each name of the trail (heard at the face), the full date in every row (the head of the day has it), the same act over several things in a row said once; "On" under every office where all of them are (drawn and heard), "Not opened" in each row (the head of the list), "Actions" as the title of the sheet (the name of the office).
+
+**OfficeScreen: not looked at, no words yet** (keeps its design), nor its parts.
