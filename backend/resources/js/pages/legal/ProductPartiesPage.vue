@@ -143,6 +143,8 @@ const ends = computed(() => certificates.value.filter(({ row }) => row.expires_o
 })).sort((a, b) => a.days - b.days));
 const facts = computed(() => [
     { key: 'sites', label: said('sites'), metric: counted(sites.value.length), kind: 'count' },
+    // All of them in one country is a word beside their count, and no drawing of its own.
+    places.value.length === 1 && { key: 'where', label: said('where'), text: places.value[0].name, isWord: true },
     certificates.value.length > inForce.value && { key: 'over', label: said('notInForce'), metric: counted(certificates.value.length - inForce.value), kind: 'count', tone: 'danger' },
 ].filter(Boolean));
 /** The countries the sites stand in, the most first; what names none is said as not recorded. */
@@ -169,7 +171,7 @@ const placeOf = (thing) => (thing.withheld || !thing.country_code ? null : count
         <LeadArea v-if="sites.length > 0" form="step" stacked :label="said('certificates')" :metric="counted(inForce)" kind="count" :facts="facts">
           <EndsAlong v-if="ends.length > 0" :items="ends" :label="said('certificates')" />
           <template v-if="meta.last_page > 1" #foot><ListNotes :notes="[said('ofPage')]" /></template>
-          <template #beside="{ grips }">
+          <template v-if="bare.length > 0 || places.length > 1" #beside="{ grips }">
             <Tile v-if="bare.length > 0" :rank="mayWrite ? 'signal' : null" :hue="mayWrite ? null : 'coral'" :title="said('bare')" :grips="grips" :wide="12">
               <ul class="bare">
                 <li v-for="({ party, site }, i) in bare" :key="site.id">
@@ -180,7 +182,7 @@ const placeOf = (thing) => (thing.withheld || !thing.country_code ? null : count
             </Tile>
             <SitesWhere v-else :places="places" :grips="grips" />
           </template>
-          <template v-if="bare.length > 0" #others><SitesWhere :places="places" /></template>
+          <template v-if="bare.length > 0 && places.length > 1" #others><SitesWhere :places="places" /></template>
         </LeadArea>
 
         <Tile :title="said('listed')" :period="formatNumber(meta.total ?? parties.length, { locale })" :wide="12">

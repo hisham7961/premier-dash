@@ -15,6 +15,7 @@ import NothingYet from '../../components/legal/NothingYet.vue';
 import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
+import Tile from '../../components/layout/Tile.vue';
 import RuleLead from '../../components/legal/law/RuleLead.vue';
 import Sheet from '../../components/layout/Sheet.vue';
 import SheetPart from '../../components/layout/SheetPart.vue';
@@ -66,6 +67,10 @@ const versions = computed(() => sheet.value.versions.map((one) => ({
     state: said(one.worded, locale.value),
     tone: VERSION_TONES[one.status] ?? 'neutral',
 })));
+
+/** One that is over is read for what came in its place: all of them stand under the one in force then, and else in the margin. */
+const isPast = computed(() => !isLive.value && !sheet.value.path.next && versions.value.length > 1);
+const versionsBeside = computed(() => versions.value.length > 1 && !isPast.value);
 
 /* ── The way to force ──────────────────────────────────────────────────────────────────── */
 
@@ -121,6 +126,7 @@ const form = computed(() => doing.value && {
       <template #coming="{ state, told }"><PageComing :state="state" :told="told" @retry="record.load()" /></template>
       <RuleLead :sheet="sheet" :acts="acts" :busy="busy" :refusals="refusals" @act="act">
         <template v-if="mayKeep" #acts><UiButton size="sm" variant="secondary" :to="writing">{{ t('legal.source.correct') }}</UiButton></template>
+        <template v-if="isPast" #under><Tile :title="tn('legal.law.versionsOf', versions.length)" :wide="12"><RowList :rows="versions" bare /></Tile></template>
       </RuleLead>
 
       <Sheet>
@@ -144,7 +150,7 @@ const form = computed(() => doing.value && {
 
         <TryRule v-if="!auth.isFromOutside" :sheet="sheet" />
 
-        <template v-if="reads.length > 0 || versions.length > 1" #margin>
+        <template v-if="reads.length > 0 || versionsBeside" #margin>
           <section v-if="reads.length > 0" class="aside">
             <h3>{{ t('legal.law.reads') }}</h3>
             <dl class="reads">
@@ -156,7 +162,7 @@ const form = computed(() => doing.value && {
               </div>
             </dl>
           </section>
-          <section v-if="versions.length > 1" class="aside">
+          <section v-if="versionsBeside" class="aside">
             <h3>{{ tn('legal.law.versionsOf', versions.length) }}</h3>
             <RowList :rows="versions" bare />
           </section>
