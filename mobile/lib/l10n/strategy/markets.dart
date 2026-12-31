@@ -135,7 +135,8 @@ const Map<String, String> marketsEn = {
   'strategy.markets.ranking.nothingKnown': 'Nothing that counts is known yet of:',
   'strategy.markets.ranking.order': 'How the order is made',
   'strategy.markets.ranking.noneKnows': 'Not known of any of them: {parts}.',
-  'strategy.markets.beside.nobodyLookedAt': '{markets}: Nobody has looked. This does not mean there is no competition.',
+  'strategy.markets.beside.nobodyLookedAt':
+      '{markets}: Nobody has looked. This does not mean there is no competition.',
   'strategy.markets.beside.notKnownOf': 'Not known: {markets}.',
   'strategy.markets.ranking.noScore': 'Too little known',
   'strategy.markets.ranking.span': 'Between {least} and {most}, depending on what is missing',
@@ -176,7 +177,8 @@ const Map<String, String> marketsEn = {
   'strategy.markets.expansion.papersNote':
       'What a market would cost and bring, with what is still open.',
   'strategy.markets.expansion.noPapers': 'No paper is written yet. One works out cost, cash and what would stop you before anything is decided.',
-  'strategy.markets.entries.isDrawn': 'From nought to the lowest cash, with the mark at the net cash',
+  'strategy.markets.entries.isDrawn':
+      'From nought to the lowest cash, with the mark at the net cash',
   'strategy.markets.entries.heldNow': 'It was called ready, and is held back now.',
   'strategy.markets.entries.state': 'State',
   'strategy.markets.entries.lowest': 'Lowest cash',
@@ -389,6 +391,7 @@ const Map<String, String> marketsEn = {
   'strategy.markets.phone.marketsOnTheWeb': 'Markets are added and described on the web.',
   'strategy.markets.phone.numbersOnTheWeb': 'Numbers are entered and replaced on the web.',
   'strategy.markets.phone.pricesOnTheWeb': 'Costs are entered and a price is tried on the web.',
+  'strategy.markets.phone.aboutPaper': 'About this paper',
   'strategy.markets.phone.papersOnTheWeb':
       'A paper is written, revised and tried with other numbers on the web.',
   'strategy.markets.phone.partnersOnTheWeb': 'A business is added on the web.',
@@ -536,7 +539,8 @@ const Map<String, String> marketsAr = {
   'strategy.markets.ranking.nothingKnown': 'لا يُعرف بعد شيء مما يُحتسب عن:',
   'strategy.markets.ranking.order': 'كيف يُحدَّد الترتيب',
   'strategy.markets.ranking.noneKnows': 'لا يُعرف عن أي سوق منها: {parts}.',
-  'strategy.markets.beside.nobodyLookedAt': '{markets}: لم يبحث أحد بعد. هذا لا يعني أنه لا توجد منافسة.',
+  'strategy.markets.beside.nobodyLookedAt':
+      '{markets}: لم يبحث أحد بعد. هذا لا يعني أنه لا توجد منافسة.',
   'strategy.markets.beside.notKnownOf': 'غير معروف: {markets}.',
   'strategy.markets.ranking.noScore': 'المعروف قليل جداً',
   'strategy.markets.ranking.span': 'من {least} إلى {most} بحسب ما ينقص من المعلومات',
@@ -779,6 +783,7 @@ const Map<String, String> marketsAr = {
   'strategy.markets.phone.marketsOnTheWeb': 'تُضاف الأسواق ويُعدَّل وصفها على الويب.',
   'strategy.markets.phone.numbersOnTheWeb': 'تُدخَل الأرقام وتُستبدَل على الويب.',
   'strategy.markets.phone.pricesOnTheWeb': 'تُدخَل التكاليف ويُجرَّب السعر على الويب.',
+  'strategy.markets.phone.aboutPaper': 'عن هذه الدراسة',
   'strategy.markets.phone.papersOnTheWeb': 'تُكتَب الورقة وتُعدَّل وتُجرَّب بأرقام أخرى على الويب.',
   'strategy.markets.phone.partnersOnTheWeb': 'تُضاف المنشأة على الويب.',
   'strategy.markets.phone.partnerOnTheWeb':

@@ -87,10 +87,14 @@ const projectLines = {
 /// other figure is a row: as it is planned, and under it where it comes to in the two other cases. Nothing is swiped, so
 /// that no case is out of sight. What the figures rest on, and what would change them, comes last.
 class ProjectFigures extends StatelessWidget {
-  const ProjectFigures(this.figures, {super.key});
+  const ProjectFigures(this.figures, {super.key, this.title, this.about});
 
   /// `{currency, starts_on, months, cases, sensitivity, discount_rate, rests_on, counts_as_nought, …}`.
   final Json figures;
+
+  /// The name of the rows under what is left in the end, and what is said once for all of them.
+  final String? title;
+  final String? about;
 
   static const _cases = ['base', 'worst', 'best'];
 
@@ -132,7 +136,8 @@ class ProjectFigures extends StatelessWidget {
             ),
           ),
         RowPanel(
-          title: leads ? null : t('cases.${cases.firstOrNull ?? 'base'}'),
+          title: title ?? (leads ? null : t('cases.${cases.firstOrNull ?? 'base'}')),
+          about: about,
           children: [
             for (final line in lines)
               if (line != 'net_cash') _line(context, strings, cases, line),
@@ -346,15 +351,25 @@ class ProjectLevers extends StatelessWidget {
 
 /// The money that has come together, month by month, and in a sentence where it is lowest.
 class ProjectCash extends StatelessWidget {
-  const ProjectCash(this.figures, {super.key, required this.title, this.note, this.how = const []});
+  const ProjectCash(
+    this.figures, {
+    super.key,
+    this.title,
+    this.note,
+    this.how = const [],
+    this.isWithin = false,
+  });
 
   /// The figures of a plan. What is drawn is the case that is planned.
   final Json figures;
-  final String title;
+  final String? title;
   final String? note;
 
   /// How it is worked out, sentence by sentence.
   final List<String> how;
+
+  /// It stands in a piece that says the lowest and the last sum itself: the drawing alone, on that ground.
+  final bool isWithin;
 
   @override
   Widget build(BuildContext context) {
@@ -375,50 +390,54 @@ class ProjectCash extends StatelessWidget {
     String? sum(Json one) => amountSaid(strings, one['cash_so_far'], figures['currency']);
     double at(Json one) => double.parse('${one['cash_so_far']}');
 
-    return SectionCard(
-      title: title,
-      subtitle: note,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          if (known.isEmpty)
-            ProseText(strings('strategy.parts.notKnown'))
-          else ...[
-            if (known.reduce((one, other) => at(other) < at(one) ? other : one) case final lowest)
-              ProseText(
-                strings('strategy.parts.project.phone.cashSays', {
-                  'month': month(lowest),
-                  'amount': sum(lowest),
-                  'last': month(known.last),
-                  'end': sum(known.last),
-                }),
-              ),
-            if (unknown != null)
-              ProseText(
-                strings('strategy.parts.project.phone.cashUnknown', {'month': month(unknown)}),
-              ),
-            if (known.length > 1)
-              ForecastChart(
-                forecast: Forecast.from({
-                  'data': {
-                    'history': [
-                      for (final one in known)
-                        // A plan is no measurement: each month of it is somebody's estimate.
-                        {'bucket': one['month'], 'value': one['cash_so_far'], 'state': 'estimated'},
-                    ],
-                  },
-                  'meta': {
-                    'grain': 'month',
-                    'currency': figures['currency'],
-                    'currency_decimals': placesOfCurrency(figures['currency']),
-                  },
-                }),
-              ),
+    final drawn = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        if (known.isEmpty)
+          ProseText(strings('strategy.parts.notKnown'))
+        else ...[
+          if (isWithin)
+            const SizedBox.shrink()
+          else if (known.reduce((one, other) => at(other) < at(one) ? other : one)
+              case final lowest)
+            ProseText(
+              strings('strategy.parts.project.phone.cashSays', {
+                'month': month(lowest),
+                'amount': sum(lowest),
+                'last': month(known.last),
+                'end': sum(known.last),
+              }),
+            ),
+          if (unknown != null)
+            ProseText(
+              strings('strategy.parts.project.phone.cashUnknown', {'month': month(unknown)}),
+            ),
+          if (known.length > 1)
+            ForecastChart(
+              waitsForFinger: isWithin,
+              atRest: isWithin && how.isNotEmpty ? ProseText(how.join(' '), style: small) : null,
+              forecast: Forecast.from({
+                'data': {
+                  'history': [
+                    for (final one in known)
+                      // A plan is no measurement: each month of it is somebody's estimate.
+                      {'bucket': one['month'], 'value': one['cash_so_far'], 'state': 'estimated'},
+                  ],
+                },
+                'meta': {
+                  'grain': 'month',
+                  'currency': figures['currency'],
+                  'currency_decimals': placesOfCurrency(figures['currency']),
+                },
+              }),
+            ),
+          if (!isWithin || known.length < 2)
             for (final words in how) ProseText(words, style: small),
-          ],
         ],
-      ),
+      ],
     );
+
+    return isWithin ? drawn : SectionCard(title: title, subtitle: note, child: drawn);
   }
 }
