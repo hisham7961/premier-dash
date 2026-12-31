@@ -39,6 +39,19 @@
       "words": "The best page of the piece: the passages themselves lead, what went out struck in coral and what came in marked, readable at one and a half times the text on 360. What it means waits on lime, once accepted what to do about it takes that place, and a reader sees no lime at all."
     }
   },
+  "phone:ComplianceRunScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "question": "How far has this workflow come, and what is to be done now?",
+      "leads": "One of three over the steps as one band, and the step whose turn it is on lime gripping into it",
+      "why": "A list of equal step cards became the count over its band, the step of now with its day, its person and its two acts, and one line for each other step; what was done opens on its note and paper, and stopping the run lies behind the acts"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
   "phone:ComplianceScreen": {
     "rethought": {
       "by": "ml2",
@@ -299,6 +312,78 @@
       "by": "judge-ml2",
       "on": "2026-12-30",
       "words": "Thirty-seven versions stand over seven places with fourteen subjects each, so what nobody recorded is seen as a dark field and not read. The two packs being prepared grip in on lime for the owner and on plain ground for a reader; the tablet keeps one wide sheet. Before it was a count of two over a list."
+    }
+  },
+  "phone:ScenarioCompareScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "question": "Where do the scenarios I chose differ, and what stays the same whichever I take?",
+      "leads": "Only the lines that differ, each scenario by its own hue, counts as dots and amounts hatched on one scale",
+      "why": "The names stood again under every line; now they stand once at the head with a hue each, what reads the same in all moved to one sky block, and why a figure is missing is folded beneath"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:ScenarioScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "question": "What would this decision bring, and what does it still wait for?",
+      "leads": "The amount in a year over hatched bars that begin where the one before ends; without amounts, the duties as dots",
+      "why": "Six rows of facts under the figure became the drawing of what it is made of; what the rules still ask or the approval grips into it on lime, what was supposed is one sky block, what is unknown one amber block, and the long tables are folded lines that say what lies in them"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:NotKnownYet": "What nobody stated on amber, with the way back to the question beside it",
+      "phonepart:SaidOfAll": "What holds for every line of the effect is said once under it",
+      "phonepart:ScenarioLead": {
+        "words": "The figure, its bars or dots, and one line that says it is supposed",
+        "looked": "ml2 drew scenario 1 at 390 in both languages and grounds"
+      },
+      "phonepart:WhatWasSupposed": {
+        "words": "About whom, where, what and by which day's rules, with copying it at its foot",
+        "looked": "ml2 drew it under scenario 1 in both languages"
+      },
+      "phonepart:CellView": "One value of a table: a figure, an answer or words, each written its own way",
+      "phonepart:ScenarioPanel": "A table laid as rows, with what is not known named once at its foot",
+      "phonepart:WhatDiffers": "Two situations beside each other: only the duties that depend on the choice stay open",
+      "phonepart:DutiesAsked": "Folded with the count of what would apply, is not settled and would not apply",
+      "phonepart:NoRuleSays": {
+        "words": "Where the approved rules are silent, folded apart from the duties",
+        "looked": "only the test of the simulator opened it; it was not drawn"
+      },
+      "phonepart:CostsAndDates": "Folded by the names of the payments, with their day and the way to the cash flow",
+      "phonepart:WhatCouldGoWrong": "Folded with how many missed duties are of which gravity",
+      "phonepart:IfDifferent": "Folded by what was moved up and down, and what never moves as one sentence",
+      "phonepart:Reliefs": "Folded by the names of what might reduce it, never taken off a figure",
+      "phonepart:Findings": "What somebody looked up and no rule states, folded by its titles"
+    }
+  },
+  "phone:SimulatorScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "question": "Which decisions am I thinking about, how far has each come, and which one is mine to move on?",
+      "leads": "Every scenario as a bead on one of three threads, as far along as its decision has come",
+      "why": "Thirteen rows of four lines and a paragraph became one drawing by matter and stage; the scenario its author moves on grips into it on lime with its reason and act, the plan stands on teal, and the day most were worked out on is said once over the rest"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:finance.view": "The simulator of prices and costs is one quiet line at the foot, for whoever may open it",
+      "phonesheet:legal.scenario.side.title": "Two to five scenarios are ticked and set beside each other from the foot of the drawing",
+      "phonepart:Roads": {
+        "words": "Three threads with the stages of a decision at their side; a touch names the bead and opens it",
+        "looked": "ml2 drew it at 390 in both languages and grounds, and on the tablet"
+      }
     }
   },
   "phone:SubjectScreen": {

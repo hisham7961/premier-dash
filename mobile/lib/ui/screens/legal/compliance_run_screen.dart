@@ -318,10 +318,11 @@ class _Step extends StatelessWidget {
       return FoldRow(
         lead: lead,
         name: name,
-        about: switch (step['carried_out_at'] ?? step['done_at']) {
-          final String at => isolated(formats.date(at)),
-          _ => null,
-        },
+        about: [
+          wordFor(strings, words['step_states'], state),
+          if (step['carried_out_at'] ?? step['done_at'] case final String at)
+            isolated(formats.date(at)),
+        ].where((words) => words.isNotEmpty).join(strings.isArabic ? '، ' : ', '),
         within: (context) => Padding(
           padding: const EdgeInsets.only(bottom: Space.three),
           child: Column(
