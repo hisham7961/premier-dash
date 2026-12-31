@@ -20,7 +20,6 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/what_if.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
-import 'package:premier_dashboard/ui/widgets/primitives.dart';
 import 'package:premier_dashboard/ui/screens/what_if_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -269,6 +268,10 @@ void main() {
 
       expect(find.text('What if'), findsOneWidget);
       expect(find.text('Levers this engine does not model'), findsOneWidget);
+      // Named while folded, and each with its reason once opened.
+      expect(find.textContaining('Exchange rates, '), findsOneWidget);
+      await tester.tap(find.text('Levers this engine does not model'));
+      await tester.pumpAndSettle();
       expect(find.text('Exchange rates'), findsOneWidget);
       expect(find.textContaining('would move money that never left this currency'), findsOneWidget);
     });
@@ -277,43 +280,60 @@ void main() {
       await start();
       await open(tester);
 
-      await tester.tap(find.widgetWithText(FilterChip, 'Selling price'));
+      expect(find.textContaining('Added for you'), findsNothing);
+      await tester.tap(find.byTooltip('Selling price: one step more'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Added for you'), findsOneWidget);
+      // It is said beside the name of the lever that was added, and beside no other.
+      expect(find.textContaining('Added for you'), findsOneWidget);
+      expect(find.text('Sales volume  Added for you'), findsOneWidget);
       expect(find.textContaining('is itself an assumption'), findsOneWidget);
-      // Both cards are on the screen: the one chosen and the one added.
-      expect(find.widgetWithText(SectionCard, 'Sales volume'), findsOneWidget);
     });
 
     testWidgets('sends both assumptions and shows measured beside supposed', (tester) async {
       await start();
       await open(tester);
 
-      await tester.tap(find.widgetWithText(FilterChip, 'Selling price'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Run the scenario'));
+      expect(client.posted, isEmpty);
+      await tester.tap(find.byTooltip('Selling price: one step more'));
       await tester.pumpAndSettle();
 
+      // A lever that is let go of is the question, asked once.
       expect(client.posted, hasLength(1));
       final sent = (client.posted.single['assumptions'] as List).cast<Map<String, dynamic>>();
       expect(sent.map((a) => a['lever']), containsAll(['selling_price', 'sales_volume']));
       // Nought is what was said, and it was said rather than assumed.
       expect(sent.firstWhere((a) => a['lever'] == 'sales_volume')['change_percent'], '0');
 
-      expect(find.text('Result'), findsOneWidget);
+      expect(sent.firstWhere((a) => a['lever'] == 'selling_price')['change_percent'], '2');
+
+      expect(find.text('Every line'), findsOneWidget);
       expect(find.text('Baseline'), findsWidgets);
-      expect(find.text('Scenario'), findsWidgets);
+      expect(find.text('Scenario'), findsOneWidget);
+      await tester.tap(find.text('What this chain cannot tell apart'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('supposed, not recorded'), findsOneWidget);
+    });
+
+    testWidgets('a lever put back leaves no answer behind and asks nothing', (tester) async {
+      await start();
+      await open(tester);
+
+      await tester.tap(find.byTooltip('Purchase cost: one step more'));
+      await tester.pumpAndSettle();
+      expect(find.text('Every line'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Purchase cost: one step less'));
+      await tester.pumpAndSettle();
+      expect(find.text('Every line'), findsNothing);
+      expect(client.posted, hasLength(1));
     });
 
     testWidgets('the cash card refuses to look dated', (tester) async {
       await start();
       await open(tester);
 
-      await tester.tap(find.widgetWithText(FilterChip, 'Purchase cost'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Run the scenario'));
+      await tester.tap(find.byTooltip('Purchase cost: one step more'));
       await tester.pumpAndSettle();
 
       expect(find.text('Effect on cash'), findsOneWidget);
@@ -331,7 +351,7 @@ void main() {
       expect(find.text('ماذا لو'), findsOneWidget);
       expect(find.text('العوامل'), findsOneWidget);
       expect(find.text('عوامل لا يحاكيها هذا المحرّك'), findsOneWidget);
-      expect(find.text('أسعار الصرف'), findsOneWidget);
+      expect(find.textContaining('أسعار الصرف، '), findsOneWidget);
     });
   });
 }
