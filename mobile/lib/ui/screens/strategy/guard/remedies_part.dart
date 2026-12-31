@@ -174,16 +174,16 @@ class RemedyWork extends StatelessWidget {
             if (measure != null) Text(figureName(context, measure), style: theme.bodySmall),
           ],
         ),
-        FiguresOf(
-          [(_t(context, 'before'), result['before']), (_t(context, 'after'), result['after'])],
-          kind: measure?['kind'],
-          beneath: [
-            ChangeRow(
-              _t(context, 'change'),
-              result['change'],
-              inPoints: result['in_points'] == true,
-            ),
+        ChangeRow(
+          _t(context, 'change'),
+          result['change'],
+          inPoints: result['in_points'] == true,
+          figures: [
+            (_t(context, 'before'), result['before']),
+            (_t(context, 'after'), result['after']),
           ],
+          kind: measure?['kind'],
+          current: 1,
         ),
         if (beside.isNotEmpty) ...[
           Text(_t(context, 'beside'), style: theme.titleSmall),
