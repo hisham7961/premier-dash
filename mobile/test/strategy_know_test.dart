@@ -399,6 +399,36 @@ void main() {
       expect(screen.says('null'), isFalse);
     });
 
+    testWidgets(
+      'a limit in money asks for its currency beside it, a market whether it may be named',
+      (tester) async {
+        final screen = await _open(
+          tester,
+          'strategy.knowledge',
+          answers: {
+            'POST $_at/facts': _changed('facts-one', {'id': 77}),
+          },
+        );
+        await screen.tap('Add a statement');
+        await screen.tap('Part of the profile');
+        await screen.tap('Markets');
+        expect(screen.says('May be used in public searches'), isTrue);
+        expect(screen.says('What can be added later'), isFalse);
+
+        await screen.tap('Markets');
+        await screen.tap('Limits');
+        await screen.tap('Kind');
+        await screen.tap('Budget for growth');
+        await screen.enter('Amount', '60000');
+        await screen.enter('Currency', 'kwd');
+        await screen.tap('Add it');
+        expect(_sent(screen).single.body, {
+          'section': 'limits',
+          'value': {'kind': 'budget', 'amount': '60000', 'currency': 'KWD'},
+        });
+      },
+    );
+
     testWidgets('corrected, the one in its place is the one that is read', (tester) async {
       final screen = await _open(
         tester,

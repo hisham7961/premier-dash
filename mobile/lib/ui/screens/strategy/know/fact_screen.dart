@@ -375,6 +375,7 @@ class _FactScreenState extends State<FactScreen> {
           (context) => askWhy(
             context,
             title: strings('strategy.know.decide.refuse'),
+            about: desk.words.of(one).text,
             body: t('refuseBody'),
             send: (because) =>
                 desk.repository.decide('facts', [_id], isSo: false, because: because),
@@ -394,6 +395,7 @@ class _FactScreenState extends State<FactScreen> {
           (context) => askWhy(
             context,
             title: t('withdraw'),
+            about: desk.words.of(one).text,
             body: t('withdrawBody'),
             send: (because) => desk.repository.withdraw(_id, because),
           ),
@@ -439,6 +441,22 @@ class _FactScreenState extends State<FactScreen> {
         if (value != null && value.isNotEmpty) (label, value as Object),
     ];
     final before = rowsOf(one['history']);
+    // Of one that holds no more, what stands in its place is the matter, and is read without a press.
+    final isHeld = one['state'] == 'confirmed' || one['state'] == 'proposed';
+    Widget others({required bool isUnderHead}) => FewRows(most: 5, isUnderHead: isUnderHead, [
+      for (final fact in before)
+        PartsBelow([
+          EntryRow(
+            lead: Stone(wordOf(fact['standing']), isSettled: fact['state'] == 'confirmed'),
+            name: words.of(fact).text ?? strings('strategy.parts.notKnown'),
+            state: NewsMark(words.nameOf('fact_states', fact['state']) ?? '', news: News.calm),
+            about: _from(desk, fact, fact['said_on']),
+            goesOn: true,
+            onTap: () => setState(() => _id = idOf(fact['id'])),
+          ),
+          if (fact['because'] case final String why) QuoteText(why),
+        ]),
+    ]);
     Widget rests(Cuts? grip) => Tile(
       grip: grip,
       child: PartsBelow([
@@ -518,6 +536,12 @@ class _FactScreenState extends State<FactScreen> {
               ),
       ),
       if (isAsked) rests(null),
+      if (before.isNotEmpty && !isHeld)
+        RowPanel(
+          title: t('history'),
+          about: t('historyNote'),
+          children: [others(isUnderHead: true)],
+        ),
       if (rowsOf(one['tasks']) case final tasks when tasks.isNotEmpty)
         RowPanel(
           title: t('tasks'),
@@ -549,31 +573,12 @@ class _FactScreenState extends State<FactScreen> {
                   : 'isNotPublic',
             ),
           ),
-          if (before.isNotEmpty)
+          if (before.isNotEmpty && isHeld)
             FoldRow(
               name: t('history'),
               about: t('historyNote'),
               figureText: formats.count(before.length),
-              within: (_) => FewRows(most: 5, isUnderHead: false, [
-                for (final fact in before)
-                  PartsBelow([
-                    EntryRow(
-                      lead: Stone(
-                        wordOf(fact['standing']),
-                        isSettled: fact['state'] == 'confirmed',
-                      ),
-                      name: words.of(fact).text ?? strings('strategy.parts.notKnown'),
-                      state: NewsMark(
-                        words.nameOf('fact_states', fact['state']) ?? '',
-                        news: News.calm,
-                      ),
-                      about: _from(desk, fact, fact['said_on']),
-                      goesOn: true,
-                      onTap: () => setState(() => _id = idOf(fact['id'])),
-                    ),
-                    if (fact['because'] case final String why) QuoteText(why),
-                  ]),
-              ]),
+              within: (_) => others(isUnderHead: false),
             ),
           FoldRow(
             name: t('about'),
