@@ -10,6 +10,7 @@ import ListNotes from '../ListNotes.vue';
 import NameCell from '../NameCell.vue';
 import PenaltyAmount from './PenaltyAmount.vue';
 import RiskMarks from './RiskMarks.vue';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { companyOf, underItsCompany, withCompany } from '../../../lib/everyCompany.js';
 import { formatDate } from '../../../lib/format.js';
 import { inLanguage, nameIn, titleOf } from '../../../lib/legalRisk.js';
@@ -43,9 +44,12 @@ const most = (is) => props.rows.length >= 4 && props.rows.filter(is).length * 2 
 const hasNoDay = (row) => !row.statutory_deadline;
 const isDayless = computed(() => most(hasNoDay));
 const usualSure = computed(() => (most((row) => row.determination === 'possible' && !row.is_proposal) ? 'possible' : null));
-const notes = computed(() => [
-    ...usual.value, isDayless.value && t('legal.case.noDeadline'), usualSure.value && t(`legal.risk.determination.${usualSure.value}`),
-].filter(Boolean).map((state) => t('legal.frame.mostRows', { state })));
+const notes = computed(() => {
+    const said = [...usual.value, isDayless.value && t('legal.case.noDeadline'), usualSure.value && t(`legal.risk.determination.${usualSure.value}`)].filter(Boolean);
+
+    // One sentence for all of them, so that only its first word begins with a capital.
+    return said.length === 0 ? [] : [t('legal.frame.mostRows', { state: inOneLine(said.map((word, i) => (i === 0 ? word : word.charAt(0).toLocaleLowerCase(locale.value) + word.slice(1))), locale.value) })];
+});
 
 const page = (row) => ({ name: 'legal.risk', params: { risk: row.id }, query: underItsCompany(row, props.every) });
 

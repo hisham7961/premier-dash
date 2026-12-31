@@ -122,7 +122,7 @@ const isTold = computed(() => props.coming || MATTERS.some(([intent]) => known[i
   <ul class="matters" :class="{ 'matters--beside': beside, 'matters--bare': !isTold }" :style="{ '--across': matters.length }">
     <li v-for="one in matters" :key="one.intent" :class="`hue-${one.hue}`" class="matter">
       <h3 class="matter__asks">
-        <button v-if="one.label && !closed && !beside" type="button" class="matter__ask" :disabled="busy" @click="emit('ask', one.intent)">{{ one.label }}</button>
+        <button v-if="one.label && !closed && !beside" type="button" class="matter__ask" :class="`block--${one.hue}`" :disabled="busy" @click="emit('ask', one.intent)">{{ one.label }}</button>
         <template v-else>{{ one.label }}</template>
       </h3>
       <template v-if="one.says">
