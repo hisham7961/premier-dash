@@ -208,6 +208,9 @@ class _Stands extends StatelessWidget {
     return clocks.first;
   }
 
+  static int _late(Json record, EntryDay day) =>
+      record['standing'] == 'expired' && day.key == 'ends_on' ? 0 : 1;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -220,7 +223,12 @@ class _Stands extends StatelessWidget {
           on: '${clock['due_on']}',
           left: daysUntil('${clock['due_on']}'),
         ),
-      ...datesOf(strings, record, kind),
+      // What has run out is told by the day it did, and what should have come before that follows.
+      ...datesOf(strings, record, kind)..sort((one, other) {
+        final first = _late(record, one) - _late(record, other);
+
+        return first != 0 ? first : one.on.compareTo(other.on);
+      }),
     ];
     final isOver = record['standing'] == 'ended';
     final bar = desk.mayWrite ? _acts(strings) : null;
@@ -276,7 +284,11 @@ class _Stands extends StatelessWidget {
             LeadWord(said(strings, record, 'standing_label')),
             if (term != null)
               InHue(
-                (hues) => record['standing'] == 'ended' ? hues.mute : hues.teal,
+                (hues) => switch (record['standing']) {
+                  'ended' => hues.mute,
+                  'expired' => hues.coral,
+                  _ => hues.teal,
+                },
                 child: LifeLine(
                   from: term.from,
                   to: term.to,
@@ -288,7 +300,10 @@ class _Stands extends StatelessWidget {
                           when day.isAfter(term.from) && day.isBefore(term.to))
                         day,
                   ],
-                  on: record['standing'] == 'ended' ? null : DateTime.now(),
+                  // Today stands on no line that came to its end before it.
+                  on: record['standing'] == 'ended' || daysUntil('${record['ends_on']}') < 0
+                      ? null
+                      : DateTime.now(),
                 ),
               ),
             if (wrong.isNotEmpty)

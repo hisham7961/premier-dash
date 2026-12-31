@@ -195,8 +195,8 @@ void main() {
       await auth.bootstrap(biometricRequired: false);
     }
 
-    Future<void> open(WidgetTester tester, {String locale = 'en'}) async {
-      tester.view.physicalSize = const Size(900, 6000);
+    Future<void> open(WidgetTester tester, {String locale = 'en', double wide = 900}) async {
+      tester.view.physicalSize = Size(wide, 6000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
@@ -219,12 +219,31 @@ void main() {
       }
     }
 
-    testWidgets('prints the caveat before the figures, not after them', (tester) async {
+    /// Opens what lies folded under these words, the first of them that stands there.
+    Future<void> unfold(WidgetTester tester, Finder said) async {
+      await tester.ensureVisible(said.first);
+      await tester.tap(said.first);
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+
+    testWidgets('says under the lead that a plan is no record, before any other plan', (
+      tester,
+    ) async {
       await start();
-      await open(tester);
+      await open(tester, wide: 390);
 
       expect(find.text('Budgets'), findsOneWidget);
-      expect(find.text('What you planned, against what the ledger recorded.'), findsOneWidget);
+      final line = find.text('What you planned, against what the ledger recorded.');
+      expect(line, findsOneWidget);
+      final others = BudgetBook.from(_fixture('budgets')).rows.skip(1).first.subject;
+      expect(
+        tester.getTopLeft(line).dy,
+        lessThan(tester.getTopLeft(find.text(others.measureText(false)).last).dy),
+      );
+
+      await unfold(tester, line);
       expect(find.textContaining('never written to Odoo'), findsOneWidget);
     });
 
@@ -235,6 +254,11 @@ void main() {
       expect(find.text('Planned'), findsWidgets);
       expect(find.text('Actual'), findsWidgets);
       expect(find.text('Expected by today'), findsWidgets);
+      for (final fold in ['Actual', 'Expected by today']) {
+        if (find.textContaining('Straight-line: 18 of 31 days').evaluate().isEmpty) {
+          await unfold(tester, find.textContaining(fold).last);
+        }
+      }
       expect(find.textContaining('Straight-line: 18 of 31 days'), findsWidgets);
       // The word beside the colour, so a printed export carries the judgement too.
       expect(find.text('Unfavourable'), findsWidgets);
@@ -270,7 +294,8 @@ void main() {
           },
         ],
       };
-      final colors = {true: Shades.light.inflow, false: Shades.light.outflow};
+      // The lead stands on black in both themes.
+      final colors = {true: Shades.dark.inflow, false: Shades.dark.outflow};
 
       for (final (direction, welcome, word) in const [
         ('spend', true, 'Favourable'),
@@ -299,6 +324,8 @@ void main() {
       await open(tester);
 
       expect(find.text('Fiscal year 2026'), findsWidgets);
+      await unfold(tester, find.text('What you planned, against what the ledger recorded.'));
+      await unfold(tester, find.text('Year end at this rate').last);
       expect(
         find.textContaining('a year with one month set is compared against one month'),
         findsWidgets,
@@ -324,7 +351,8 @@ void main() {
       expect(find.text('الموازنات'), findsOneWidget);
       expect(find.text('ما خطّطت له، مقابل ما سجّله الدفتر.'), findsOneWidget);
       expect(find.text('المتوقَّع حتى اليوم'), findsWidgets);
-      expect(find.text('السنة المالية 2026'), findsWidgets);
+      // A heading holds the digits in their own direction.
+      expect(find.text('السنة المالية \u20662026\u2069'), findsWidgets);
     });
   });
 }

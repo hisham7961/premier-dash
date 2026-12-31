@@ -351,6 +351,7 @@ class AsyncSection<T> extends StatefulWidget {
     required this.load,
     required this.builder,
     this.title,
+    this.called,
     this.initial,
     this.rows = 3,
     this.panel = false,
@@ -368,6 +369,10 @@ class AsyncSection<T> extends StatefulWidget {
   /// For a part that is left out while there is nothing in it: what it is about. Nothing is drawn
   /// while it loads, and a failure says which part is missing.
   final String? title;
+
+  /// What the part is called, where several stand on one page: it comes in its shape as every other, and
+  /// a failure is one low piece that says which part is missing.
+  final String? called;
 
   /// An answer already in hand, drawn at once instead of asked for.
   final T? initial;
@@ -422,7 +427,9 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
 
     // Where a question may be answered with nothing, that is an answer too, and no failure.
     if (result.hasValue || (result.state == LoadState.ready && null is T)) {
+      // As high as what it says: a sheet that waits for its choices stands at the foot of the window, its act under the thumb.
       return Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (result.isStale) ...[
@@ -445,9 +452,22 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
                 PanelSkeleton(rows: widget.rows, panel: widget.panel, scrollable: false);
     }
 
+    if (widget.called case final name?) {
+      return Tile(
+        title: name,
+        child: StateBlock(
+          state: result.state,
+          body: result.error?.whyClosed,
+          onRetry: refresh,
+          isLine: true,
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 28),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
@@ -520,12 +540,22 @@ class StaleNotice extends StatelessWidget {
 
 /// What a reader sees instead of data, with the reason spelled out.
 class StateBlock extends StatelessWidget {
-  const StateBlock({super.key, required this.state, this.onRetry, this.title, this.body});
+  const StateBlock({
+    super.key,
+    required this.state,
+    this.onRetry,
+    this.title,
+    this.body,
+    this.isLine = false,
+  });
 
   final LoadState state;
   final Future<void> Function()? onRetry;
   final String? title;
   final String? body;
+
+  /// Whether it is one line in a piece that has its own name.
+  final bool isLine;
 
   @override
   Widget build(BuildContext context) {
@@ -541,6 +571,7 @@ class StateBlock extends StatelessWidget {
 
     return Blank(
       sign: icon,
+      room: isLine ? Room.row : Room.tile,
       title: title ?? strings(defaultTitle),
       body: body ?? (defaultBody == null ? null : strings(defaultBody)),
       act: retryable && onRetry != null ? Again(strings('app.retry'), onPressed: onRetry) : null,

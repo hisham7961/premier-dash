@@ -529,6 +529,7 @@ class EntryScreen extends StatelessWidget {
           ? askingAct(
               desk.t('entry.makeReady'),
               title: desk.t('entry.makeReadyTitle'),
+              about: isolated('${one['name']}'),
               body: desk.t('entry.makeReadyBody'),
               said: desk.t('entry.isReady'),
               send: (_) => decide('ready'),
@@ -545,6 +546,7 @@ class EntryScreen extends StatelessWidget {
           askingAct(
             desk.t('market.setAside'),
             title: desk.t('entry.setAsideTitle'),
+            about: isolated('${one['name']}'),
             said: desk.t('entry.isSetAside'),
             reason: true,
             send: (answers) => decide('set_aside', answers['reason']),

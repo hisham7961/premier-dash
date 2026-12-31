@@ -77,8 +77,8 @@ class ScatterAxis {
 /// Those that belong together, told apart by their shape as well as by their colour.
 typedef ScatterGroup = ({String key, String label});
 
-/// Where many stand on two axes. The finger holds one: it is ringed, the others step back, and its row comes up directly
-/// under the field with both of its values. The shapes hold apart what the colours do, and whatever has no place in the
+/// Where many stand on two axes. The finger holds one or goes from one to the next: it is ringed and named, the others step
+/// back, and its row comes up directly under the field with both of its values. The shapes hold apart what the colours do, and whatever has no place in the
 /// field is an outline in the list.
 class ScatterField extends StatefulWidget {
   const ScatterField({
@@ -159,6 +159,7 @@ class _ScatterFieldState extends State<ScatterField> {
     final balls = [
       for (final one in drawn)
         (
+          name: isolated(one.name),
           across: share(shareOf(one.across)!, acrossEnds),
           up: share(shareOf(one.up)!, upEnds),
           shape: placeOf(one),
@@ -222,6 +223,12 @@ class _ScatterFieldState extends State<ScatterField> {
                 child: LayoutBuilder(
                   builder: (context, room) => GestureDetector(
                     onTapUp: (tap) => _hold(balls, tap.localPosition, Size(room.maxWidth, _high)),
+                    onHorizontalDragUpdate: (drag) => _hold(
+                      balls,
+                      drag.localPosition,
+                      Size(room.maxWidth, _high),
+                      isDrawnAlong: true,
+                    ),
                     child: CustomPaint(
                       size: Size.infinite,
                       painter: _Field(
@@ -262,19 +269,21 @@ class _ScatterFieldState extends State<ScatterField> {
     );
   }
 
-  void _hold(List<_Ball> balls, Offset at, Size size) {
+  /// A press holds the nearest or lets it go; a finger drawn along goes from one to the next and keeps the last.
+  void _hold(List<_Ball> balls, Offset at, Size size, {bool isDrawnAlong = false}) {
     int? nearest;
     var least = 32.0;
     for (final (index, one) in balls.indexed) {
       final far = (_Field.at(one, size) - at).distance;
       if (far < least) (nearest, least) = (index, far);
     }
+    if (isDrawnAlong && (nearest == null || nearest == _held)) return;
     Feel.choose();
     setState(() => _held = nearest == _held ? null : nearest);
   }
 }
 
-typedef _Ball = ({double across, double up, int shape, Color color});
+typedef _Ball = ({String name, double across, double up, int shape, Color color});
 
 /// The shape of a group, as it stands in the picture.
 class _Mark extends StatelessWidget {
@@ -335,10 +344,10 @@ class _Field extends Painted {
 
   static Offset at(_Ball one, Size size) => _at(one.across, one.up, size);
 
-  /// A mark at the very end stands whole inside the field.
+  /// A mark at the very end stands whole inside the field, and at the top there is room for the name of the one held.
   static Offset _at(double across, double up, Size size) => Offset(
     Space.five + across * (size.width - Space.five * 2),
-    size.height - Space.five - up * (size.height - Space.five * 2),
+    size.height - Space.five - up * (size.height - Space.five - Space.seven),
   );
 
   @override
@@ -382,6 +391,7 @@ class _Field extends Painted {
             ..color = shades.text,
         );
       _ball(canvas, one, size);
+      bubble(canvas, one.name, centre - const Offset(0, _radius + 6), widest: size.width);
     }
   }
 
@@ -932,7 +942,7 @@ class MarkField extends StatelessWidget {
   static const double high = 240;
   static const double _ball = 9;
 
-  /// A mark at the very end stands whole inside the field.
+  /// A mark at the very end stands whole inside the field, and at the top there is room for the name of the one held.
   static const double _edge = Space.five;
 
   static Offset _at(double across, double up, Size size) => Offset(
@@ -1504,6 +1514,69 @@ class _Lengths extends Painted {
         );
         at += wide;
       }
+    }
+  }
+}
+
+/// How far the result moves with one thing: from its lowest to its highest on the scale all of them share, with a stroke
+/// where the plan stands. It grows the way the page is read.
+class Swing extends StatelessWidget {
+  const Swing(this.amounts, {super.key, required this.scale, this.planned});
+
+  final List<double> amounts;
+
+  /// From the least to the most of all that stand under each other.
+  final (double, double) scale;
+  final double? planned;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: const Size(double.infinity, Space.five), painter: _Swing(this, context));
+}
+
+class _Swing extends Painted {
+  _Swing(this.of, super.context) : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final Swing of;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [...of.amounts, of.scale, of.planned, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Swing(:amounts, :scale, :planned) = of;
+    final (least, most) = scale;
+    double x(double value) {
+      final at = 2 + (most == least ? 0.5 : (value - least) / (most - least)) * (size.width - 4);
+
+      return isRight ? size.width - at : at;
+    }
+
+    const round = Radius.circular(Corner.mark);
+    RRect part(double from, double to, double inset) => RRect.fromLTRBR(
+      math.min(x(from), x(to)),
+      inset,
+      math.max(x(from), x(to)),
+      size.height - inset,
+      round,
+    );
+    final (low, high) = (amounts.reduce(math.min), amounts.reduce(math.max));
+    canvas.drawRRect(
+      RRect.fromLTRBR(0, size.height / 2 - 1, size.width, size.height / 2 + 1, round),
+      Paint()..color = hues.track,
+    );
+    final middle = (planned ?? low).clamp(low, high).toDouble();
+    if (middle > low) notYet(canvas, part(low, middle, 3), color: hues.coral.hue);
+    if (high > middle) notYet(canvas, part(middle, high, 3), color: hues.teal.hue);
+    if (planned case final at?) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(x(at), size.height / 2), width: 3, height: size.height),
+          round,
+        ),
+        Paint()..color = shades.text,
+      );
     }
   }
 }
@@ -2118,4 +2191,229 @@ class _Barred extends Painted {
     RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(Corner.inner / 2)),
     color: shades.text3.withValues(alpha: 0.4),
   );
+}
+
+/// What somebody said to a thing that was found: yes, nothing yet, or no.
+enum Verdict { yes, waits, no }
+
+/// All that was found on one line from what does not fit to what fits altogether, a ball for each: full where somebody
+/// said yes, a ring where it waits, hatched where it was left out. What cannot be said to fit or not stands apart at the
+/// beginning. The finger chooses those that stand together.
+class FitField extends StatelessWidget {
+  const FitField(
+    this.finds, {
+    super.key,
+    required this.says,
+    required this.ends,
+    required this.onChoose,
+    this.chosen = const {},
+    this.lit,
+  });
+
+  /// How well each fits, of a hundred, or null where nobody can say.
+  final List<(double?, Verdict)> finds;
+  final String says;
+  final ({String least, String most, String unknown}) ends;
+
+  /// Which the finger holds, by their place in [finds].
+  final Set<int> chosen;
+  final ValueChanged<Set<int>> onChoose;
+
+  /// Those that are looked at. The others step back. Null where all of them are.
+  final Set<int>? lit;
+
+  static const double _ball = 20;
+  static const double _step = 23;
+  static const double _apart = 72;
+
+  /// The piles, each with the middle it stands on, counted from where the reader begins.
+  List<(double, List<int>)> _piles(double wide) {
+    final isApart = finds.any((one) => one.$1 == null);
+    final from = isApart ? _apart : 0.0;
+    final room = wide - from - _ball;
+    final places = math.max(1, room ~/ _step);
+    final piles = <int, List<int>>{};
+    for (final (index, (fit, _)) in finds.indexed) {
+      final at = fit == null ? -1 : (fit.clamp(0, 100) / 100 * places).round();
+      piles.putIfAbsent(at, () => []).add(index);
+    }
+    // What was said yes to at the foot, then what waits.
+    for (final pile in piles.values) {
+      pile.sort((one, other) => finds[one].$2.index - finds[other].$2.index);
+    }
+
+    return [
+      for (final MapEntry(key: at, :value) in piles.entries)
+        (at < 0 ? _ball / 2 : from + _ball / 2 + at / places * room, value),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final foot = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4).scale(TypeStep.zero);
+    final isRight = Directionality.of(context) == TextDirection.rtl;
+
+    return Semantics(
+      label: says,
+      image: true,
+      child: LayoutBuilder(
+        builder: (context, room) {
+          final piles = _piles(room.maxWidth);
+          final high = piles.fold(1, (most, pile) => math.max(most, pile.$2.length)).clamp(2, 5);
+          void at(Offset place) {
+            final from = isRight ? room.maxWidth - place.dx : place.dx;
+            var nearest = const <int>[];
+            var least = _step * 1.5;
+            for (final (middle, pile) in piles) {
+              if ((middle - from).abs() < least) (nearest, least) = (pile, (middle - from).abs());
+            }
+            if (nearest.toSet() case final held
+                when held.length != chosen.length || !held.containsAll(chosen)) {
+              onChoose(held);
+            }
+          }
+
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (press) => at(press.localPosition),
+            onHorizontalDragUpdate: (move) => at(move.localPosition),
+            child: CustomPaint(
+              size: Size(room.maxWidth, high * _step + foot * 1.5 + Space.four),
+              painter: _FitField(this, piles, isRight, foot * 1.5 + Space.one, context),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _FitField extends Painted {
+  _FitField(this.of, this.piles, this.isRight, this.foot, super.context);
+
+  final FitField of;
+  final List<(double, List<int>)> piles;
+  final bool isRight;
+  final double foot;
+
+  @override
+  List<Object?> get drawn => [
+    isRight,
+    ...of.chosen,
+    of.lit?.length,
+    ...?of.lit,
+    of.ends,
+    for (final (fit, said) in of.finds) ...[fit, said],
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    double from(double at) => isRight ? size.width - at : at;
+    final ground = size.height - foot - Space.two;
+    final isApart = of.finds.any((one) => one.$1 == null);
+    final start = isApart ? FitField._apart : 0.0;
+    void base(double begin, double end, {bool isKnown = true}) {
+      final area = RRect.fromRectAndRadius(
+        Rect.fromPoints(Offset(from(begin), ground), Offset(from(end), ground + Space.one)),
+        const Radius.circular(Corner.mark),
+      );
+      isKnown ? canvas.drawRRect(area, Paint()..color = hues.track) : notYet(canvas, area);
+    }
+
+    base(start, size.width);
+    if (isApart) base(0, start - Space.three, isKnown: false);
+    final under = ground + Space.two;
+    final (begins, ends) = isRight
+        ? (TextAlign.right, TextAlign.left)
+        : (TextAlign.left, TextAlign.right);
+    if (isApart) words(canvas, of.ends.unknown, Offset(from(0), under), align: begins);
+    words(canvas, of.ends.least, Offset(from(start), under), align: begins);
+    words(canvas, of.ends.most, Offset(from(size.width), under), align: ends);
+
+    for (final (middle, pile) in piles) {
+      const radius = FitField._ball / 2;
+      final top = ground - radius - 2;
+      // More of them than there is room for stand closer, and none is left out.
+      final step = pile.length < 2
+          ? 0.0
+          : math.min(FitField._step, (top - radius - 1) / (pile.length - 1));
+      for (final (at, index) in pile.indexed) {
+        final place = Offset(from(middle), top - at * step);
+        final isQuiet =
+            !(of.lit?.contains(index) ?? true) ||
+            (of.chosen.isNotEmpty && !of.chosen.contains(index));
+        final round = Rect.fromCircle(center: place, radius: radius);
+        switch (of.finds[index].$2) {
+          case Verdict.yes:
+            canvas.drawCircle(
+              place,
+              radius,
+              isQuiet
+                  ? (Paint()..color = hues.teal.hue.withValues(alpha: 0.3))
+                  : (Paint()..shader = hues.teal.run().createShader(round)),
+            );
+          case Verdict.waits:
+            canvas.drawCircle(
+              place,
+              radius - 1.5,
+              Paint()
+                ..color = hues.sky.hue.withValues(alpha: isQuiet ? 0.35 : 1)
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 2.5,
+            );
+          case Verdict.no:
+            notYet(
+              canvas,
+              RRect.fromRectAndRadius(round.deflate(0.5), const Radius.circular(radius)),
+              color: shades.text3.withValues(alpha: isQuiet ? 0.4 : 1),
+            );
+        }
+      }
+    }
+  }
+}
+
+/// One of those balls beside its word.
+class VerdictMark extends StatelessWidget {
+  const VerdictMark(this.said, {super.key});
+
+  final Verdict said;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: const Size.square(12), painter: _VerdictMark(said, context)),
+  );
+}
+
+class _VerdictMark extends Painted {
+  _VerdictMark(this.said, super.context);
+
+  final Verdict said;
+
+  @override
+  List<Object?> get drawn => [said];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final middle = size.center(Offset.zero);
+    switch (said) {
+      case Verdict.yes:
+        canvas.drawCircle(middle, size.width / 2, Paint()..color = hues.teal.hue);
+      case Verdict.waits:
+        canvas.drawCircle(
+          middle,
+          size.width / 2 - 1.25,
+          Paint()
+            ..color = hues.sky.hue
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5,
+        );
+      case Verdict.no:
+        notYet(
+          canvas,
+          RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(size.width / 2)),
+          color: shades.text3,
+        );
+    }
+  }
 }

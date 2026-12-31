@@ -17,6 +17,7 @@ import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'compliance_pieces.dart' show LeadWord;
 import 'law_pieces.dart' show IfAny;
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -174,28 +175,36 @@ class _Watched extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.four,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              spacing: Space.three,
-              children: [
-                Figure(counted(sums.found), kind: MetricKind.count, size: FigureSize.lead),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: Space.two),
-                    child: ProseText(
-                      together(strings, [
-                        strings('legal.monitoring.ofAll', {
-                          'n': formatsOf(context).count(rows.length),
-                        }),
-                        if (_sharedDay(context) case final day?)
-                          strings('legal.monitoring.lastOn', {'date': isolated(day)}),
-                      ]),
-                      style: context.type.bodySmall,
+            // Before the first look nobody knows whether there is anything to find.
+            if (sums.never == rows.length) ...[
+              LeadWord(strings('legal.applies.columns.unknown')),
+              ProseText(
+                strings('legal.monitoring.ofAll', {'n': formatsOf(context).count(rows.length)}),
+                style: context.type.bodySmall,
+              ),
+            ] else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: Space.three,
+                children: [
+                  Figure(counted(sums.found), kind: MetricKind.count, size: FigureSize.lead),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Space.two),
+                      child: ProseText(
+                        together(strings, [
+                          strings('legal.monitoring.ofAll', {
+                            'n': formatsOf(context).count(rows.length),
+                          }),
+                          if (_sharedDay(context) case final day?)
+                            strings('legal.monitoring.lastOn', {'date': isolated(day)}),
+                        ]),
+                        style: context.type.bodySmall,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
             Column(
               spacing: Space.three,
               children: [

@@ -235,10 +235,12 @@ class _Record extends StatelessWidget {
   /// Speaking with it, for whoever may.
   final Widget? talk;
 
+  /// Asked for by the parts that read more of them by it, and by no other.
+  int get _id => idOf(one['id']);
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final id = idOf(one['id']);
     final part = isPart == 'talk' && talk == null ? 'now' : isPart;
     // The parts stand first, so that they stay where they are while what is under them changes.
     final parts = CenterTabs(
@@ -261,15 +263,15 @@ class _Record extends StatelessWidget {
           'terms' => _terms(context, strings),
           'learned' => [
             HeldLead(one, staff: staff, tap: tap),
-            TestedPart(AcademyRepository(desk), deployment: id, tap: tap),
-            LearnedPart(MemoryRepository(desk), deployment: id, tap: tap),
+            TestedPart(AcademyRepository(desk), deployment: _id, tap: tap),
+            LearnedPart(MemoryRepository(desk), deployment: _id, tap: tap),
           ],
           'history' => [
             Tile(
               rank: Rank.lead,
               child: Builder(builder: _since),
             ),
-            HistoryPart(desk: desk, deployment: id, tap: tap),
+            HistoryPart(desk: desk, deployment: _id, tap: tap),
           ],
           _ => _now(context, strings),
         },

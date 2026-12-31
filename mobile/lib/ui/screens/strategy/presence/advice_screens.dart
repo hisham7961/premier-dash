@@ -168,6 +168,7 @@ class OneAdviceScreen extends StatelessWidget {
     final drop = actAsking(
       t('drop'),
       title: t('dropTitle'),
+      about: sentenceOf(strings, one['said']),
       done: t('isDropped'),
       danger: true,
       asks: (_) => [reasonAsked(strings)],

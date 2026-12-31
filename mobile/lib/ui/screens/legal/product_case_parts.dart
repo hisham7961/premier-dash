@@ -27,7 +27,8 @@ import 'paper_pieces.dart';
 import 'product_pieces.dart' show newsOfSignal;
 import 'work_pieces.dart';
 
-const _settled = {'compliant', 'not_applicable'};
+/// A duty that stands so asks for nothing more.
+const settledDuties = {'compliant', 'not_applicable'};
 const _letterSignals = {
   'approved': Signal.info,
   'sent': Signal.info,
@@ -118,7 +119,7 @@ class CaseFollows extends StatelessWidget {
                         on,
                         what: strings('legal.duty.due'),
                         settled:
-                            _settled.contains(duty['compliance_status']) ||
+                            settledDuties.contains(duty['compliance_status']) ||
                             duty['lifecycle_state'] == 'closed',
                       ),
                     if (prepare != null) write(said('prepare'), {'duty_id': idOf(duty['id'])}),
@@ -128,7 +129,7 @@ class CaseFollows extends StatelessWidget {
           ],
         ),
         if (letters.isEmpty)
-          _NoneYet(
+          NoneYet(
             said('letters'),
             said('lettersNone'),
             act: prepare == null
@@ -169,8 +170,8 @@ class CaseFollows extends StatelessWidget {
 }
 
 /// A part with nothing in it yet: one line with what begins it, and no empty panel.
-class _NoneYet extends StatelessWidget {
-  const _NoneYet(this.title, this.says, {this.act});
+class NoneYet extends StatelessWidget {
+  const NoneYet(this.title, this.says, {super.key, this.act});
 
   final String title;
   final String says;
@@ -204,7 +205,7 @@ class CaseWork extends StatelessWidget {
       final sheet? => ActRow([RecordAct.asking(said('addTask'), sheet)]),
       null => null,
     };
-    if (tasks.isEmpty) return _NoneYet(title, said('workNone'), act: give);
+    if (tasks.isEmpty) return NoneYet(title, said('workNone'), act: give);
 
     return RowPanel(
       title: title,

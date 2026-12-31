@@ -40,6 +40,7 @@ class ScreeningPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
+    called: Strings.of(context)('legal.compliance.screening.history'),
     load: desk.repository.screenings,
     panel: true,
     rows: 4,

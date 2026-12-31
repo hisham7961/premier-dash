@@ -714,6 +714,7 @@ class _Pages extends StatelessWidget {
                 actAsking(
                   t('leave'),
                   title: t('leaveTitle'),
+                  about: isolated('${page['address']}'),
                   body: t('leaveNote'),
                   danger: true,
                   send: (_) async {

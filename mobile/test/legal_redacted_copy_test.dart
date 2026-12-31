@@ -110,11 +110,11 @@ List<String> _drawn(WidgetTester tester) => [
   for (final sheet in _sheets(tester)) _plain(sheet.textEditingValue.text),
 ];
 
-/// What stands struck through in them, in order.
+/// What stands under a black bar in them, in order.
 List<String> _struck(WidgetTester tester) => [
   for (final sheet in tester.widgetList<SelectableText>(find.byType(SelectableText)))
     for (final piece in sheet.textSpan!.children!.cast<TextSpan>())
-      if (piece.style?.decoration == TextDecoration.lineThrough) _plain(piece.text!),
+      if (piece.style?.backgroundColor != null) _plain(piece.text!),
 ];
 
 /// Marks the words from [first] to the end of [last], as holding one and pulling its end does.
@@ -147,7 +147,6 @@ void main() {
     final page = await _open(tester, _read(_agreement));
 
     expect(page.says('Supply agreement'), isTrue);
-    expect(page.says(en('legal.redaction.subtitle')), isTrue);
     expect(_drawn(tester), hasLength(2), reason: 'a page of the paper is a sheet here');
     expect(_drawn(tester).first, contains('Example Supplier.\nExample Supplier delivers'));
     expect(_struck(tester), isEmpty);
@@ -210,6 +209,7 @@ void main() {
       await page.tap(en('legal.redaction.take'));
     }
 
+    await page.tap(en('legal.redaction.typed'));
     await type('x');
     expect(page.says(en('legal.redaction.tooShort')), isTrue);
     await type('Another Supplier');
@@ -264,11 +264,13 @@ void main() {
     await _markUp(page, 'Example Supplier');
     await page.tap(en('legal.redaction.takeSelected'));
     await page.tap(enCount('legal.redaction.places', 3));
-    await page.tap(en('legal.redaction.kind'));
+    // What it is stands on it, and is changed there.
+    await page.tap('A person');
     await page.tap('Something commercial');
     await page.tap(en('app.close'));
 
     await page.tap(en('legal.redaction.asCopied'));
+    await page.tap(en('legal.redaction.means'));
     expect(page.says('they are not in the file'), isTrue);
     expect(page.lines.where((line) => line.toLowerCase().contains('example')), isEmpty);
     final left = [
@@ -280,6 +282,7 @@ void main() {
     expect(page.says(en('legal.redaction.removed')), isTrue, reason: 'a mark is read out as words');
 
     await page.tap(en('legal.redaction.make'));
+    expect(page.says(en('legal.redaction.subtitle')), isTrue, reason: 'said beside what does it');
     // Neither what the copy is called nor why it was made may say what is not in it.
     await page.tap(en('legal.redaction.make'));
     expect(page.says(en('legal.frame.needed')), isTrue);
@@ -335,9 +338,31 @@ void main() {
     expect(page.says('A passage could still be read in the finished copy.'), isTrue);
     expect(find.text('Not theirs to know'), findsOneWidget, reason: 'what was written stays');
     await page.tap(en('app.cancel'));
-    await tester.pageBack();
+    // The way back goes from the copy to the paper, and asks before what was chosen is lost.
+    await tester.binding.handlePopRoute();
     await page.settle();
     expect(_struck(tester), hasLength(3));
+    await tester.binding.handlePopRoute();
+    await page.settle();
+    expect(page.says(en('app.leaving.lost')), isTrue);
+    await page.tap(en('app.leaving.stay'));
+    expect(_struck(tester), hasLength(3));
+  });
+
+  testWidgets('how often words stand in the paper is said before they are taken out of it', (
+    tester,
+  ) async {
+    final page = await _open(tester, _read(_agreement));
+
+    await _markUp(page, 'Example Supplier');
+    expect(page.says(enCount('legal.redaction.stands', 3)), isTrue);
+    await tester.tap(find.byTooltip(en('legal.redaction.keep')));
+    await page.settle();
+
+    await page.tap(en('legal.redaction.typed'));
+    await page.enter(en('legal.redaction.typed'), 'director');
+    expect(page.says(enCount('legal.redaction.stands', 1)), isTrue);
+    expect(_struck(tester), isEmpty);
   });
 
   testWidgets('a paper without words says what is in the way and asks for nothing', (tester) async {
@@ -399,8 +424,10 @@ void main() {
       }
     }
 
+    await page.tap(ar('legal.redaction.typed'));
     await page.enter(ar('legal.redaction.typed'), 'مؤسسة أمثلة');
     await page.tap(ar('legal.redaction.take'));
+    await page.tap(ar('app.close'));
     // Whatever the letters, the vowel marks or the word it is part of.
     expect(_struck(tester), ['مؤسسة أمثلة', 'مؤسسة امثله', 'مُؤسسة أمثلة']);
     expect(page.says('حُذفت 3 مواضع'), isTrue);
@@ -411,6 +438,7 @@ void main() {
     await page.tap(ar('app.close'));
 
     await page.tap(ar('legal.redaction.asCopied'));
+    await page.tap(ar('legal.redaction.means'));
     expect(page.says('لا تُغطّى الكلمات، بل لا تكون في الملف أصلاً.'), isTrue);
     expect(page.says('Supply agreement with Example Supplier.'), isTrue);
     expect(page.says('أمثلة'), isFalse);
@@ -438,11 +466,14 @@ void main() {
           expect(clippedIn(tester, find.byType(MaterialApp)), isEmpty, reason: '$locale: $what');
 
       fits('choosing');
+      await page.tap(say('legal.redaction.typed'));
       await page.enter(say('legal.redaction.typed'), locale == 'ar' ? 'أمثلة' : 'Example Supplier');
       // It is below the edge of so small a screen, and is scrolled to before it is pressed.
       await tester.ensureVisible(find.text(say('legal.redaction.take')));
       await tester.pump();
       await page.tap(say('legal.redaction.take'));
+      fits('what was typed');
+      await page.tap(say('app.close'));
       fits('what was taken out');
       await page.tap(locale == 'ar' ? 'حُذفت 3 مواضع' : enCount('legal.redaction.places', 3));
       fits('the list of it');

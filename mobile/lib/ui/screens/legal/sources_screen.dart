@@ -169,19 +169,21 @@ class _Registry extends StatelessWidget {
       spacing: Space.two,
       children: [
         if (sources.isEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 28),
-            child: StateBlock(
-              state: LoadState.empty,
+          Tile(
+            rank: Rank.lead,
+            child: Blank(
+              sign: Signs.book,
               title: strings(view.isEmpty ? 'legal.source.none' : 'legal.source.noneMatch'),
               body: strings(switch ((view.isEmpty, known.isEmpty)) {
                 (false, _) => 'legal.view.nothing',
                 (_, true) => 'legal.source.noPlaceBody',
                 _ => 'legal.source.noneBody',
               }),
+              act: add == null
+                  ? null
+                  : IntrinsicWidth(child: ActRow([add], done: (answer) => _done(context, answer))),
             ),
           ),
-          if (add != null) ActRow([add], fill: true, done: (answer) => _done(context, answer)),
         ] else ...[
           if (Gripping.isFor(context))
             Gripping(above: (grip) => _lead(strings, grip), below: (grip) => _waits(known, grip))

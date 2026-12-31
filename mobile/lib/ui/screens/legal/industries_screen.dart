@@ -22,6 +22,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'activity_screen.dart';
 import 'dated_records.dart';
+import 'compliance_pieces.dart' show LeadWord;
 import 'industry_coverage_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -127,6 +128,7 @@ class _Business extends StatelessWidget {
     final strings = Strings.of(context);
     final counts = requirementCounts(rowsOf(scope['requirements']));
     final read = rowsOf(scope['activities']).where((one) => one['standing'] != 'not_confirmed');
+    final isRead = read.isNotEmpty || counts.brought > 0;
     final kinds = <(String, int, HueStep Function(Spectrum))>[
       (strings('legal.industries.brought'), counts.brought, (hues) => hues.sky),
       (strings('legal.industries.regardless'), counts.regardless, (hues) => hues.mute),
@@ -143,31 +145,37 @@ class _Business extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.four,
           children: [
-            Figure(counted(counts.brought), kind: MetricKind.count, size: FigureSize.lead),
-            CountDots(
-              kinds,
-              unsure: const {2},
-              says: [
-                for (final (name, count, _) in kinds) '$name: ${formatsOf(context).count(count)}',
-              ].join(strings.isArabic ? '، ' : ', '),
-            ),
-            ExcludeSemantics(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.one,
-                children: [
-                  for (final (name, count, hue) in kinds.skip(1))
-                    Row(
-                      spacing: Space.two,
-                      children: [
-                        HueMark(hue),
-                        Expanded(child: Text(name, style: context.type.bodySmall)),
-                        Figure(counted(count), kind: MetricKind.count, size: FigureSize.dense),
-                      ],
-                    ),
-                ],
+            // Without one activity to read there is nothing a nought could be counted from.
+            if (isRead)
+              Figure(counted(counts.brought), kind: MetricKind.count, size: FigureSize.lead)
+            else
+              LeadWord(strings('legal.applies.columns.unknown')),
+            if (isRead || counts.regardless + counts.open + counts.exempt > 0) ...[
+              CountDots(
+                kinds,
+                unsure: const {2},
+                says: [
+                  for (final (name, count, _) in kinds) '$name: ${formatsOf(context).count(count)}',
+                ].join(strings.isArabic ? '، ' : ', '),
               ),
-            ),
+              ExcludeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.one,
+                  children: [
+                    for (final (name, count, hue) in kinds.skip(1))
+                      Row(
+                        spacing: Space.two,
+                        children: [
+                          HueMark(hue),
+                          Expanded(child: Text(name, style: context.type.bodySmall)),
+                          Figure(counted(count), kind: MetricKind.count, size: FigureSize.dense),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ],
             FractionallySizedBox(
               widthFactor: grip == null ? 1 : 0.46,
               alignment: AlignmentDirectional.centerStart,

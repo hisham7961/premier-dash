@@ -381,11 +381,13 @@ class MoneyActs {
   PageAct _asks(
     String key,
     Future<void> Function(String why) send, {
+    String? record,
     bool note = false,
     bool required = true,
   }) => askAct(
     _t('$key.act'),
     title: _t('$key.title'),
+    record: record,
     body: _t('$key.means'),
     asks: () async =>
         (_) => [
@@ -400,7 +402,8 @@ class MoneyActs {
     done: _t('kept'),
   );
 
-  PageAct accept(Json one) => _asks('accept', (why) => money.accept(one, why));
+  PageAct accept(Json one) =>
+      _asks('accept', (why) => money.accept(one, why), record: titleIn(strings, one['reason']));
 
   PageAct confirm(Json tie) => _asks('confirm', (why) => money.confirm(tie, why));
 
@@ -411,12 +414,17 @@ class MoneyActs {
   PageAct approve(Json request) => _asks(
     'approve',
     (note) => money.answer(request, note, yes: true),
+    record: titleIn(strings, request['about']),
     note: true,
     required: false,
   );
 
-  PageAct refuse(Json request) =>
-      _asks('refuse', (note) => money.answer(request, note, yes: false), note: true);
+  PageAct refuse(Json request) => _asks(
+    'refuse',
+    (note) => money.answer(request, note, yes: false),
+    record: titleIn(strings, request['about']),
+    note: true,
+  );
 
   PageAct propose(Json rule) {
     final now = mapOf(mapOf(rule['now'])['amount']);
