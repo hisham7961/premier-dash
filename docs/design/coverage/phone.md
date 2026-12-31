@@ -589,7 +589,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:strategy/group/CompareScreen` | screen | screens/strategy/group/compare_screen.dart | refused |
 | | `phonesheet:CompareScreen.pickOf` | sheet | in it | |
 | | `phonepart:WhatTheyExpect`*, `phonepart:DaysRefused`*, `phonepart:HowTheyDid`*, `phonepart:WhereTheySell`*, `phonepart:AddedUp`*, `phonepart:InViewLine`*, `phonepart:Vessel`*, `phonepart:Lengths`*, `phonepart:MonthsRun`* | part | in it | |
-| r···· | `phone:_RecordSheet` | sheet | screens/strategy/group/group_forms.dart, not reached: its screen was not opened | empty, sending |
+| rs··· | `phone:_RecordSheet` | sheet | screens/strategy/group/group_forms.dart, not reached: its screen was not opened | empty, sending |
 | | `phonesheet:group_forms._ask`*, `phonesheet:RecordSheet._chosen`*, `phonesheet:write.orderTitle`* | sheet | in it | |
 | ····· | `phone:PortfolioScreen` | screen | screens/strategy/group/portfolio_screen.dart | empty |
 | ····· | `phone:strategy/group/_FileSheet` | sheet | screens/strategy/group/portfolio_screen.dart, not reached: its screen was not opened | empty, refused |
@@ -687,7 +687,7 @@ Counts of everything are in `web.md`.
 | rs··· | `phonesheet:requests.title` | sheet | screens/strategy/board/decisions_lead.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:open.title` | sheet | screens/strategy/board/session_lead.dart, on 3 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:strategy.phone.room.unsettled` | sheet | screens/strategy/board/war_room_screens.dart, on 2 pages |  |
-| r···· | `phonesheet:CenterSwitch.t` | sheet | screens/strategy/center_switch.dart, on 2 pages |  |
+| rs··· | `phonesheet:CenterSwitch.t` | sheet | screens/strategy/center_switch.dart, on 2 pages |  |
 | ····· | `phonesheet:PortfolioScreen.told` | sheet | screens/strategy/group/portfolio_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:makeTitle` | sheet | screens/strategy/know/knowledge_screen.dart, on 2 pages |  |
 | rs··· | `phonesheet:statement_form.t` | sheet | screens/strategy/know/statement_form.dart, not reached: it is on no screen that is known |  |
@@ -703,7 +703,7 @@ Counts of everything are in `web.md`.
 | rs··· | `phonesheet:asking.saidIn` | sheet | screens/strategy/parts/asking.dart, not reached: it is on no screen that is known |  |
 | rs··· | `phonesheet:strategy.parts.decision.reason@decide` | sheet | screens/strategy/parts/decide.dart, not reached: it is on no screen that is known |  |
 | rs··· | `phonesheet:filters.title@listing` | sheet | screens/strategy/parts/listing.dart, on 93 pages |  |
-| rs··· | `phonesheet:legal.view.everything` | sheet | screens/strategy/parts/listing.dart, on 93 pages |  |
+| rs··· | `phonesheet:CenterList._choose` | sheet | screens/strategy/parts/listing.dart, on 93 pages |  |
 | ····· | `phonesheet:filters.title@narrowed` | sheet | screens/strategy/parts/narrowed.dart, on 2 pages |  |
 | rs··· | `phonesheet:strategy.parts.evidence.openOf` | sheet | screens/strategy/parts/statement.dart, on 53 pages |  |
 | ····· | `phonesheet:phone.case` | sheet | screens/strategy/rivals/ahead_screens.dart, on 3 pages |  |
