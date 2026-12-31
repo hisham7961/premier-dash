@@ -2154,6 +2154,54 @@
       "page": "^BriefScreen$",
       "what": "^\"Briefings\" is \"Executive management Briefings\" now",
       "why": "The button that opens the sheet of all pages says the group and the page; it took the place of the row of pages."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^(المطلوب حسمه|أين|احتماله وأثره|لم يُذكر أي هدف|الاختيار|ما هو مفترض|الافتراض الذي لا يسنده شيء يقلل الثقة في كل توصية\\.|وزن كل معيار)$",
+      "why": "The question as it was put that day opens on the page of the session: the options, each with a fold for all that was written of it and one line for what was not, that nothing was chosen, and what lies behind the question, with assumptions and weights in one sentence where none was written.",
+      "after": "السؤال$"
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"السبب\" \\(long text\\)$|^\"(كانت|كانت مفيدة)\" is |^PUT /strategy/companies/1/board-sessions/4/mark\\?",
+      "why": "Was it useful is the last fold of the session; opened it holds Give your view, whose sheet asks what it was and why. The fold was opened by hand, the sheet read in the source and not sent."
+    },
+    {
+      "page": "^AccountabilityScreen$",
+      "what": "^(يبقى في السجل ولا يُذكر لأي سؤال بعد الآن\\.|ملاحظة)$|^\"(إلغاء\" \\(button\\)|ملاحظة\" \\(long text\\))",
+      "why": "Retire stands in the opened row of an approved lesson; its sheet says this sentence, asks for the note and can be left. Opened by hand on Ask for the numbers.",
+      "after": "إيقاف$"
+    },
+    {
+      "page": "^AccountabilityScreen$",
+      "what": "^\"إيقاف\"$|^PUT /strategy/companies/1/lessons/1\\?.*\"retired\"",
+      "why": "Retire is one press further, in the row of the lesson that is approved; opened by hand and not sent."
+    },
+    {
+      "page": "^(AccountabilityScreen|strategy/plans/HealthScreen)$",
+      "what": "^POST /strategy/companies/1/views\\?.*\"page\":\"strategy\\.(accountability|health)\"",
+      "why": "Keep this view opens from the round bookmark beside the name of the page and sends the page it was opened on; the walk kept a view on another page of the centre. Read in the source, saved_views.dart, not sent."
+    },
+    {
+      "page": "^StrategySettingsScreen$",
+      "what": "^هل تريد تشغيل المركز لشركة شركة خط الأرز القابضة ش\\.م\\.ك\\.م؟$|^تُفتح صفحاته لهذه الشركة وتبدأ متابعة ما اتُّفق عليه لها\\. .*|^PUT /strategy/center/companies/3/switch\\?",
+      "why": "The switch in the row of a company opens the same question with this sentence and the reason under it, and says the word company once; opened by hand on the holding, not sent."
+    },
+    {
+      "page": "^(StrategySettingsScreen|WarRoomScreen)$",
+      "what": "^GET /strategy/companies/1/(research(/runs|/searches)?|finds|markets(/choices)?|rival-comparisons)\\?\\S*, by a press$",
+      "why": "This was asked by a page the row of pages opened by a press, Research, Finds, Markets or Rivals; each is a line in the sheet of all pages now."
+    },
+    {
+      "page": "^WarRoomScreen$",
+      "what": "^\"(تطبيق|إلغاء|مسح)\" \\(button\\)$|^\"الجلسة\" is ",
+      "why": "Session is a pick over the list; its sheet holds the four states with Show all first, which clears it, and a press narrows at once, so there is nothing to apply. Opened by hand.",
+      "after": "عوامل التصفية"
+    },
+    {
+      "page": "^strategy/chances/PapersScreen$",
+      "what": "^POST /strategy/companies/1/views\\?.*\"page\":\"strategy\\.papers\"",
+      "why": "Keep this view opens from the round bookmark beside the name of the group and sends the page it was opened on, the papers here; the walk kept a view on the plans. Read in the source, not sent."
     }
   ]
 }
