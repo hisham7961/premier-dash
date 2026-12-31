@@ -75,6 +75,73 @@
       "on": "2026-12-31"
     }
   },
+  "phone:MemoryItemScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "May this sentence be relied on, and whose word is it?",
+      "leads": "The sentence itself, large, over a band of the days it held; what a correction replaced lies thin before it.",
+      "why": "Six grey boxes, three of which said that there was nothing, became the sentence on black with what stands in its way gripping into it: lime where the reader can answer, teal where a correction leads on, amber where it is out of date, orchid for who was told. The three sentences about nothing are one line under what is known of it, and versions and what was made from it stand only where there are any."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:LifeOfIt": {
+        "words": "A band for each version on one line of days, an outline where it never held",
+        "looked": "drawn for one that waits, a corrected one, its correction and one that is over"
+      }
+    }
+  },
+  "phone:MemoryScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "What are my employees told as true, and does something wait for my yes before it is told?",
+      "leads": "Three arches round the number in use, by who is told: each thing a bead on the day it was seen, a ring where it waits; the finger names one and leads to it.",
+      "why": "The five layers were rows of words over two bars of tabs. Three of them are now arches and the presses that narrow the list; what waits longest is answered on lime beside them; the other two stand at the foot as Kept elsewhere; the rows stand under whose they are. The page takes its first answers over into the list, for every look is written into the log."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:stand": "Which of them are listed, in use or later or waiting, is one pick over the list and a sheet of seven, in place of a second bar of tabs",
+      "phonepart:KnownPart": {
+        "words": "The question leads on black with subjects to press; where to look and since when are folded",
+        "looked": "drawn at 390 in Arabic, asked by the test of a question"
+      },
+      "phonepart:KnownRow": {
+        "words": "Its day stands beside its name and its source under its words",
+        "looked": "drawn in the answer of what an employee is told"
+      },
+      "phonepart:PreviewPart": {
+        "words": "What would be told is measured on orchid first, then the words as told, then the whole text in a fold",
+        "looked": "opened by pressing a subject in English at 390"
+      },
+      "phonepart:ReadsByDay": {
+        "words": "The log stands under its days; what was told is one line that opens to the way to each, and the same look again is one row",
+        "looked": "drawn with part=reads in Arabic at 390"
+      },
+      "phonepart:TermsDrawn": {
+        "words": "Two stretches, how long a thing holds and when its text goes, once for all kinds that share them; who lets it in stands over those it is true of",
+        "looked": "drawn with part=terms before who lets it in was put over them; the tests open it since"
+      },
+      "phonepart:WaitsToBeKept": {
+        "words": "The one that waits longest, whole, with approve and refuse through the same windows as on its page",
+        "looked": "drawn on both grounds, with large letters and on a tablet; a test approves on it"
+      },
+      "phonepart:ItemWords": {
+        "words": "Its words, its kind, whose it is, how sure and who said it, all that a decision rests on",
+        "looked": "drawn on the piece that waits"
+      },
+      "phonepart:WhoHolds": {
+        "words": "The arches with their beads, and under them the three presses with their counts",
+        "looked": "drawn in both languages, on both grounds, on a tablet and with the employees chosen"
+      }
+    }
+  },
   "phone:ModelsScreen": {
     "rethought": {
       "by": "mw2",
@@ -523,6 +590,17 @@
       "by": "mw2",
       "on": "2026-12-31",
       "why": "The next hour is the figure of the block, what it is over it and its day under it, in place of a line of date and time; it is on the list of schedules and on the page of one alike."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:KnowledgeRow": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The day it was seen is its figure and its words stand under its name; whose it is and that a person said it are left out where the heading or the foot of the list says so."
     },
     "seen": {
       "by": "mw2",
