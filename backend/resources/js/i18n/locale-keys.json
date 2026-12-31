@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37480,
+    "count": 37481,
     "web_count": 34240,
-    "handset_count": 23460,
+    "handset_count": 23461,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -29132,6 +29132,7 @@
         "strategy.phone.rivals.same",
         "strategy.phone.rivals.shown",
         "strategy.phone.rivals.us",
+        "strategy.phone.rivals.watchFirst",
         "strategy.phone.room.againstIt",
         "strategy.phone.room.asAsked",
         "strategy.phone.room.forIt",

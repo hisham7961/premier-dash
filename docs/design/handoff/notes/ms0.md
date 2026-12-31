@@ -216,3 +216,10 @@
 - WatchedScreen was built anew (c33168c67) after its last proof, which opened another record as well: it is asked for again. FindsScreen, ResearchScreen and CoverageScreen as they are now run in 52996545664, of ms1.
 - Left alone, as the lead said at 15:34: TolerancesScreen (mn1; its five lines are the button of all pages and what the tour asked by it), the layout of the pages of ms2.
 - FactScreen has a lead of its own (looked at: statements 1 and 2).
+
+**What may pass, the finds, and the proofs of ms1** (31 December, 17 h)
+
+- TolerancesScreen is thought anew: eight gates on one measure (`ties/gates.dart`: open is approved, hatched is asked for, a slit is the smallest coin; the finger names each), what waits for a second person gripping in on lime (`WaitingCard(grip:)`), a kind is pressed for another amount, what one person decides alone has a piece of its own (`OneOrTwo`). `pd_ms0` has no approved amount and no request; an answer by hand is drawn with `SHOT_GIVE=/cases/tolerances=FILE.json` at `phone.sh ms0 8538`. A fifth part of a corner is `ar-light-360-1.5`, for large letters.
+- What only the phone says of the ways of the money stands in `l10n/enterprise/ties_phone.dart`; `ties.dart` is written by `phone_words.mjs` again.
+- `still.mjs` names nothing, or `gone page` alone (the tour's), for FindsScreen, FindScreen, ExclusionsScreen, SourcesScreen, WatchlistsScreen, WatchlistScreen, AssetScreen, AssetsScreen, ReadPageScreen and SiteScreen of the sources. The find of Ovantra (21), the other name (`/strategy/assets?asset=7`), the exclusions, the site 1 and the page 25 were opened by hand for it.
+- Fetched and not worked through: ResearchScreen (85), ResearchRunScreen (108), CoverageScreen (62), KnowledgeScreen (42), VersionScreen of the profile (22), FactScreen (14). `faults.md` of both runs is empty. `clothes.md` names one line in ResearchScreen, the list of years of Flutter's calendar.
