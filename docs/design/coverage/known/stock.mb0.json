@@ -208,6 +208,16 @@
       "what": "^2 \"التشغيلات\" stands under another name: \".+ المواضع\"$",
       "after": "^folded$",
       "why": "How many batches an item has in a place stands in the quiet line of that place, Batches and the number, beside what is reserved there; where a place holds none the line says nothing of them."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^GET /inventory/by-item\\?companies\\[\\]=1&direction=desc&in_stock_only=1&page=1&per_page=25&search=Written by the tour to be compared&sort=quantity, by a press$",
+      "why": "The field in the sheet behind the pick Search sends this same question, word for word, and beside it one for each shelf. The sheet is one form for every register, so the comparing does not count what the page itself asks again from it."
+    },
+    {
+      "page": "^(screens/)?ProductsScreen$",
+      "what": "^GET /products\\?companies\\[\\]=1&page=1&per_page=25&search=Written by the tour to be compared, by a press$",
+      "why": "The words are sent from the sheet behind the pick Search to the same address, together with the order the reader has chosen for the prices, which this list says in its question now."
     }
   ]
 }

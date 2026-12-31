@@ -1,5 +1,6 @@
-/// The performance of one AI employee: its measures with how sure each is, month by month, version by version,
-/// what it cost, what reviews found, and side by side with another version or a colleague of the same role.
+/// The performance of one AI employee: the measure that speaks for it with the others beside it, side by side with
+/// another version or a colleague of the same role where that is asked, the work behind it, what cannot be said yet,
+/// what reviews found, month by month, and how each measure is counted.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -9,20 +10,18 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../widgets/choice_menu.dart';
-import '../../../widgets/metrics.dart' show TrendChart;
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart' hide openPage;
+import '../../../widgets/choice_menu.dart' show showChoiceSheet;
+import '../../../widgets/primitives.dart' show isolated;
 import '../../legal/act_sheet.dart' show formatsOf;
-import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/record.dart' show RecordSection;
 import '../../strategy/parts/words.dart' show countOf;
 import '../cost/cost_words.dart' show amountSaid, lengthSaid;
-import '../parts/asking.dart' show QuietLine;
-import '../parts/who.dart';
-import '../workforce_links.dart';
+import '../ops/ops_parts.dart' show tapFrom;
 import '../workforce_page.dart';
-import 'performance_screen.dart' show DaysMenu, loadSaid;
+import 'measured_work.dart';
+import 'measures_drawn.dart';
+import 'performance_screen.dart' show DaysPick;
 import 'quality_words.dart';
 import 'review_parts.dart';
 
@@ -58,13 +57,28 @@ class _PerformanceOfScreenState extends State<PerformanceOfScreen> {
     },
   );
 
+  Future<void> _ask(
+    String label,
+    String chosen,
+    List<(String, String)> choices,
+    Map<String, String?> Function(String one) asks,
+  ) async {
+    final one = await showChoiceSheet<String>(
+      context,
+      title: label,
+      value: chosen,
+      choices: [for (final (value, name) in choices) (value, name, null)],
+    );
+    if (one != null) _set(asks(one));
+  }
+
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.performance.item',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, office) => [
-      DaysMenu(_asked['days'], onChanged: (days) => _set({'days': days})),
       RecordSection(
         key: ValueKey('$_asked'),
         missing: qualitySay(Strings.of(context), 'employee.notThere'),
@@ -88,55 +102,40 @@ class _PerformanceOfScreenState extends State<PerformanceOfScreen> {
         if ('${one['id']}' != _asked['version']) ('v${one['id']}', versionName(one['number'])),
       for (final one in rowsOf(now['others'])) ('${one['id']}', isolated(namedIn(strings, one))),
     ];
+    final ofVersion = [
+      ('', t('everyVersion')),
+      for (final one in versions) ('${one['id']}', versionName(one['number'])),
+    ];
     final other =
         _asked['with'] ??
         switch (_asked['with_version']) {
           final version? => 'v$version',
           null => '',
         };
+    String named(List<(String, String)> choices, String chosen) =>
+        (choices.where((one) => one.$1 == chosen).firstOrNull ?? choices.first).$2;
+    final version = _asked['version'] ?? '';
     final beside = mapOrNull(now['beside']);
-    VoidCallback? tap(String link) => workforceLink(
-      context,
-      '$link${link.contains('?') ? '&' : '?'}office=${office.desk.office}',
-      auth: widget.auth,
-      filters: widget.filters,
-    );
+    final tap = tapFrom(context, office, auth: widget.auth, filters: widget.filters);
     final findings = rowsOf(now['findings']);
-    final toAll = findings.isEmpty
-        ? null
-        : tap('/workforce/quality/reviews?made_by=d${widget.deployment}');
+    final months = rowsOf(now['months']);
+    final untold = _untold(strings, rowsOf(now['measures']));
+    final nothing = [
+      if (findings.isEmpty) t('noneFound'),
+      if (months.isEmpty)
+        '${t('noMonths')}${leftOutSaid(strings, listOf(now['months_left_out']).length, 'employee.monthsLeftOut')}',
+      if (versions.isEmpty) t('noVersions'),
+    ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: WhoLine(who, size: 44, onTap: tap('/workforce/employees/${widget.deployment}')),
-          ),
-        ),
-        ChoiceMenu<String>(
-          label: t('whichVersion'),
-          value: _asked['version'] ?? '',
-          choices: [
-            ('', t('everyVersion')),
-            for (final one in versions) ('${one['id']}', versionName(one['number'])),
-          ],
-          onChanged: (version) => _set({'version': version}),
-        ),
-        ChoiceMenu<String>(
-          label: t('beside'),
-          value: other,
-          choices: others,
-          onChanged: (one) => _set({
-            'with': one != null && one.startsWith('v') ? null : one,
-            'with_version': one != null && one.startsWith('v') ? one.substring(1) : null,
-          }),
-        ),
-        if (beside != null)
-          _Beside(
+    Widget lead(Cuts? grip) =>
+        MeasuresLead(now, grip: grip, toEmployee: tap('/workforce/employees/${widget.deployment}'));
+    Widget work(Cuts? grip) => _Work(now, grip: grip);
+    // Who asked for two beside each other reads them first.
+    Widget next(Cuts? grip) => beside == null
+        ? work(grip)
+        : LaidBeside(
             beside,
+            grip: grip,
             names: (
               now['version'] == null
                   ? isolated(namedIn(strings, who))
@@ -144,65 +143,185 @@ class _PerformanceOfScreenState extends State<PerformanceOfScreen> {
               others.where((one) => one.$1 == other).firstOrNull?.$2 ??
                   isolated(namedIn(strings, mapOf(beside['who']))),
             ),
-          ),
-        RowsCard(
-          title: t('measures'),
-          note:
-              '${daysSaid(context, now['from'], now['until'])}. '
-              '${qualitySay(strings, 'performance.how')}'
-              '${fewerSaid(strings, rowsOf(now['measures']))}'
-              '${leftOutSaid(strings, now['left_out'], 'measures.leftOut')}',
-          rows: [for (final one in rowsOf(now['measures'])) MeasureRow(one)],
+          );
+    final rest = <Widget>[
+      if (beside != null) work(null),
+      if (untold.isNotEmpty)
+        RowPanel(
+          key: _besideKey,
+          title: qualitySay(strings, 'performance.notYet'),
+          children: [for (final (why, names) in untold) EntryRow(name: names, about: why)],
         ),
-        SectionCard(
-          title: t('months'),
-          subtitle:
-              '${t('monthsHow')}'
-              '${leftOutSaid(strings, listOf(now['months_left_out']).length, 'employee.monthsLeftOut')}',
-          child: rowsOf(now['months']).isEmpty
-              ? ProseText(t('noMonths'))
-              : _Months(rowsOf(now['months'])),
-        ),
-        RowsCard(
+      if (findings.isNotEmpty)
+        RowPanel(
           title: t('found'),
-          empty: t('noneFound'),
-          most: 5,
-          rows: [
-            for (final one in findings) ReviewRow(one, auth: widget.auth, filters: widget.filters),
+          foot: switch (tap('/workforce/quality/reviews?made_by=d${widget.deployment}')) {
+            final open? => Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink.on(t('allReviews'), onPressed: open),
+            ),
+            _ => null,
+          },
+          children: [
+            ShortList([
+              for (final one in findings)
+                ReviewRow(one, auth: widget.auth, filters: widget.filters),
+            ]),
           ],
-          foot: [if (toAll != null) LinkLine(t('allReviews'), toAll)],
         ),
-        _Work(now),
-        RowsCard(
-          title: t('versions'),
-          empty: t('noVersions'),
-          most: 6,
-          rows: [
-            for (final one in versions)
-              RowTile(
-                title: versionName(one['number']),
-                lines: [
-                  together(strings, [
-                    strings.or(
-                      'workforce.quality.versionStates.${one['state']}',
-                      strings('strategy.parts.notKnown'),
-                    ),
-                    '${t('results')}: ${isolated(countOf(context, one['results']))}',
-                  ]),
-                ],
-              ),
+      if (months.isNotEmpty) _Months(months, leftOut: listOf(now['months_left_out']).length),
+      if (versions.length > 1) _Versions(versions, named: versionName),
+      _HowCounted(rowsOf(now['measures']), nothing: nothing),
+    ];
+    bool isAside(Widget one) => one is _Work || one is _Versions || one.key == _besideKey;
+    final isWide = MediaQuery.sizeOf(context).width >= Sides.window;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        ScopeLine([
+          DaysPick(_asked['days'], onChanged: (days) => _set({'days': days})),
+          ScopePick(
+            label: t('whichVersion'),
+            value: named(ofVersion, version),
+            onTap: () => _ask(t('whichVersion'), version, ofVersion, (one) => {'version': one}),
+          ),
+          ScopePick(
+            label: t('beside'),
+            value: '${t('beside')}: ${named(others, other)}',
+            onTap: () => _ask(
+              t('beside'),
+              other,
+              others,
+              (one) => {
+                'with': one.startsWith('v') ? null : one,
+                'with_version': one.startsWith('v') ? one.substring(1) : null,
+              },
+            ),
+          ),
+        ]),
+        if (isWide)
+          Sides([
+            lead(null),
+            Aside(next(null)),
+            for (final one in rest) isAside(one) ? Aside(one) : one,
+          ])
+        else ...[
+          if (Gripping.isFor(context))
+            Gripping(above: lead, below: next)
+          else ...[
+            lead(null),
+            next(null),
           ],
+          ...rest,
+        ],
+      ],
+    );
+  }
+}
+
+/// What cannot be said yet stands in the narrower column of a wide window.
+const _besideKey = ValueKey('notYet');
+
+/// What could not be counted, by the reason for it: the reason once, and the measures it is true of.
+List<(String, String)> _untold(Strings strings, List<Json> measures) {
+  final groups = <String, List<String>>{};
+  for (final one in measures) {
+    if (fullOf(one) != null) continue;
+    final why =
+        saidIn(strings, one['why']) ??
+        saidIn(strings, one['state']) ??
+        strings('strategy.parts.notKnown');
+    (groups[why] ??= []).add(namedIn(strings, one));
+  }
+
+  return [for (final MapEntry(:key, :value) in groups.entries) (key, together(strings, value))];
+}
+
+/// Each version with how many results it gave, on one scale.
+class _Versions extends StatelessWidget {
+  const _Versions(this.versions, {required this.named});
+
+  final List<Json> versions;
+  final String Function(Object? number) named;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return RowPanel(
+      title: qualitySay(strings, 'employee.versions'),
+      about: qualitySay(strings, 'employee.results'),
+      children: [
+        ShortList([
+          for (final one in versions)
+            EntryRow(
+              name: named(one['number']),
+              about: strings.or(
+                'workforce.quality.versionStates.${one['state']}',
+                strings('strategy.parts.notKnown'),
+              ),
+              figureText: countOf(context, one['results']),
+            ),
+        ], first: 6),
+      ],
+    );
+  }
+}
+
+/// How each measure is counted, how sure it is, its goal and what it was counted from. It is looked up and not
+/// watched, so it is folded; what is not there at all is named under it.
+class _HowCounted extends StatelessWidget {
+  const _HowCounted(this.measures, {required this.nothing});
+
+  final List<Json> measures;
+  final List<String> nothing;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final hasGoals = measures.any((one) => one['target'] != null);
+
+    return RowPanel(
+      foot: nothing.isEmpty
+          ? null
+          : Text(
+              nothing.join(' '),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
+      children: [
+        FoldRow(
+          key: const ValueKey('how'),
+          name: qualitySay(strings, 'employee.how'),
+          about: qualitySay(strings, 'performance.how'),
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              if (!hasGoals)
+                Text(
+                  '${qualitySay(strings, 'measures.goal')}: ${qualitySay(strings, 'measures.noGoal')}',
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                ),
+              for (final one in measures) MeasureTold(one, hasGoals: hasGoals),
+            ],
+          ),
         ),
       ],
     );
   }
 }
 
-/// One measure in full: what it comes to, its goal, out of how much it was counted, and how sure it is.
-class MeasureRow extends StatelessWidget {
-  const MeasureRow(this.measure, {super.key});
+/// One measure in full: what it comes to, how it is counted, its goal, out of how much, and how sure it is where that
+/// is not the usual.
+class MeasureTold extends StatelessWidget {
+  const MeasureTold(this.measure, {super.key, this.hasGoals = true});
 
   final Json measure;
+
+  /// False where no measure of the list has a goal, and that is said once over them.
+  final bool hasGoals;
 
   @override
   Widget build(BuildContext context) {
@@ -212,108 +331,65 @@ class MeasureRow extends StatelessWidget {
     final extra = mapOf(measure['extra']);
     final said = measuredSaid(context, measure);
     final target = measure['target'];
+    final state = mapOf(measure['state'])['code'];
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+    final goal = together(strings, [
+      if (target != null)
+        t(isUnwanted(measure) ? 'atMost' : 'atLeast', {'goal': goalSaid(context, target)})
+      else if (hasGoals)
+        t('noGoal'),
+      if (measure['reaches'] case final bool reaches) t(reaches ? 'reached' : 'short'),
+    ]);
+    final from = together(strings, [
+      if (measure['share'] != null) countsSaid(context, measure),
+      if (state == 'sampled')
+        t('sample', {
+          'n': countOf(context, measure['sample']),
+          'all': countOf(context, measure['of_all']),
+        }),
+      if (extra['by_people'] != null)
+        t('byWhom', {
+          'people': countOf(context, extra['by_people']),
+          'ai': countOf(context, extra['by_ai']),
+        }),
+      if (extra['came_to_nought'] case final int many when many > 0)
+        strings.plural('workforce.quality.measures.toNought', many),
+    ]);
 
-    return RowTile(
-      title: namedIn(strings, measure),
-      figure: Text(
-        said ?? strings('strategy.parts.notKnown'),
-        style: said == null
-            ? Theme.of(context).textTheme.bodySmall
-            : Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500),
-      ),
-      lines: [howIn(strings, measure)],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
       children: [
-        saidMark(strings, 'measure', measure['state']),
-        if (saidIn(strings, measure['why']) case final why?) QuietLine(why),
-        QuietLine(
-          '${t('goal')}: ${together(strings, [
-            target == null ? t('noGoal') : t(measure['more_is_better'] == true ? 'atLeast' : 'atMost', {'goal': goalSaid(context, target)}),
-            if (measure['reaches'] case final bool reaches) t(reaches ? 'reached' : 'short'),
-          ])}',
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.three,
+          children: [
+            Expanded(child: Text(namedIn(strings, measure), style: context.type.titleSmall)),
+            Text(
+              said ?? strings('strategy.parts.notKnown'),
+              style: said == null ? quiet : context.type.titleSmall,
+            ),
+          ],
         ),
-        if (together(strings, [
-              if (measure['share'] != null) countsSaid(context, measure),
-              if (mapOf(measure['state'])['code'] == 'sampled')
-                t('sample', {
-                  'n': countOf(context, measure['sample']),
-                  'all': countOf(context, measure['of_all']),
-                }),
-              if (extra['by_people'] != null)
-                t('byWhom', {
-                  'people': countOf(context, extra['by_people']),
-                  'ai': countOf(context, extra['by_ai']),
-                }),
-              if (extra['came_to_nought'] case final int many when many > 0)
-                strings.plural('workforce.quality.measures.toNought', many),
-            ])
-            case final from when from.isNotEmpty)
-          QuietLine('${t('from')}: $from'),
+        if (howIn(strings, measure) case final how?) Text(how, style: context.type.bodySmall),
+        // Too few for a share is said once, over all of them.
+        if (mapOrNull(measure['why'])?['code'] != 'too_few_to_say')
+          if (saidIn(strings, measure['why']) case final why?) Text(why, style: quiet),
+        if (goal.isNotEmpty) Text('${t('goal')}: $goal', style: quiet),
+        if (from.isNotEmpty) Text('${t('from')}: $from', style: quiet),
+        if (state != 'verified') markedIn(strings, 'measure', measure['state']),
       ],
     );
   }
 }
 
-/// Two side by side, only over the kinds of work both did. Where that says nothing, the reason stands instead.
-class _Beside extends StatelessWidget {
-  const _Beside(this.beside, {required this.names});
-
-  final Json beside;
-  final (String, String) names;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    String t(String key) => qualitySay(strings, 'beside.$key');
-    final title = qualitySay(strings, 'employee.besideTitle');
-    if (beside['comparable'] != true) {
-      return SectionCard(
-        title: title,
-        subtitle: t('not'),
-        child: ProseText(saidIn(strings, beside['why']) ?? ''),
-      );
-    }
-    final other = rowsOf(beside['other']);
-    Json? twin(Json one) => other.where((its) => its['key'] == one['key']).firstOrNull;
-    final rows = [
-      for (final one in rowsOf(beside['this']))
-        if (measuredSaid(context, one) != null ||
-            (twin(one) != null && measuredSaid(context, twin(one)!) != null))
-          (one, twin(one)),
-    ];
-
-    return RowsCard(
-      title: title,
-      note: strings.plural('workforce.quality.beside.works', listOf(beside['works']).length),
-      empty: t('nothing'),
-      rows: [
-        for (final (one, its) in rows)
-          RowTile(
-            title: namedIn(strings, one),
-            children: [
-              for (final (name, side) in [(names.$1, one), (names.$2, its)])
-                FactRow(
-                  name,
-                  value: switch (side) {
-                    final side? when measuredSaid(context, side) != null => together(strings, [
-                      measuredSaid(context, side),
-                      if (side['share'] != null) countsSaid(context, side),
-                    ]),
-                    _ => strings('strategy.parts.notKnown'),
-                  },
-                ),
-            ],
-          ),
-      ],
-    );
-  }
-}
-
-/// One measure month by month: a line of the months that were counted in the same way, and all of them below
-/// it with what each was counted from.
+/// One measure month by month: the months that were counted in the same way as columns, and all of them under it with
+/// what each was counted from.
 class _Months extends StatefulWidget {
-  const _Months(this.months);
+  const _Months(this.months, {required this.leftOut});
 
   final List<Json> months;
+  final int leftOut;
 
   @override
   State<_Months> createState() => _MonthsState();
@@ -326,9 +402,18 @@ class _MonthsState extends State<_Months> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => qualitySay(strings, 'months.$key', args);
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+    final how =
+        '${qualitySay(strings, 'employee.monthsHow')}'
+        '${leftOutSaid(strings, widget.leftOut, 'employee.monthsLeftOut')}';
     final every = [for (final month in widget.months) ...rowsOf(month['measures'])];
     final all = {for (final one in every) '${one['key']}': one};
-    if (all.isEmpty) return ProseText(qualitySay(strings, 'employee.noMonths'));
+    if (all.isEmpty) {
+      return Tile(
+        title: qualitySay(strings, 'employee.months'),
+        child: Text('${qualitySay(strings, 'employee.noMonths')} $how', style: quiet),
+      );
+    }
     final key = all.containsKey(_chosen)
         ? _chosen!
         : '${every.where((one) => one['share'] != null).firstOrNull?['key'] ?? all.keys.first}';
@@ -337,75 +422,88 @@ class _MonthsState extends State<_Months> {
         for (final one in rowsOf(month['measures']))
           if (one['key'] == key) (month: month, measure: one),
     ];
-    // Months counted in another way stand in the list and not on the line.
+    // Months counted in another way stand in the list and not among the columns.
     final alike = [
       for (final row in rows)
         if (row.month['method_version'] == rows.last.month['method_version']) row,
     ];
     String monthName(Json month) => formatsOf(context).bucket('${month['from']}', 'month');
     final shares = [for (final row in alike) row.measure['share']].nonNulls;
+    final name = namedIn(strings, all[key]!);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        ChoiceMenu<String>(
-          label: t('which'),
-          value: key,
-          choices: [
-            for (final MapEntry(:key, :value) in all.entries) (key, namedIn(strings, value)),
-          ],
-          onChanged: (one) => setState(() => _chosen = one),
-        ),
-        if (shares.length > 1) ...[
-          TrendChart(
-            points: [
-              for (final row in alike) {'bucket': row.month['from'], 'value': row.measure['share']},
-            ],
-            unit: '%',
-            decimals: shares.every((one) => (double.tryParse('$one') ?? 0) % 1 == 0) ? 0 : 1,
-            grain: 'month',
-          ),
-          for (final (index, row) in alike.indexed)
-            if (index > 0 && row.month['version'] != alike[index - 1].month['version'])
-              if (row.month['version'] != null)
-                QuietLine(
-                  t('versionFrom', {
-                    'n': countOf(context, row.month['version']),
-                    'month': monthName(row.month),
-                  }),
+    return Tile(
+      title: qualitySay(strings, 'employee.months'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          ScopeLine([
+            ScopePick(
+              label: t('which'),
+              value: name,
+              onTap: () async {
+                final one = await showChoiceSheet<String>(
+                  context,
+                  title: t('which'),
+                  value: key,
+                  choices: [
+                    for (final MapEntry(:key, :value) in all.entries)
+                      (key, namedIn(strings, value), null),
+                  ],
+                );
+                if (one != null) setState(() => _chosen = one);
+              },
+            ),
+          ]),
+          if (shares.length > 1) ...[
+            InHue(
+              (hues) => hues.sky,
+              child: Builder(
+                builder: (context) => Columns(
+                  plotsOf(strings, [
+                    for (final row in alike)
+                      {'bucket': row.month['from'], 'value': row.measure['share']},
+                  ], grain: 'month'),
+                  says: name,
+                  measure: Measure(
+                    unit: '%',
+                    decimals: shares.every((one) => (double.tryParse('$one') ?? 0) % 1 == 0)
+                        ? 0
+                        : 1,
+                  ),
                 ),
-          if (alike.length < rows.length) QuietLine(t('otherMethod')),
-        ] else
-          ProseText(t('noLine')),
-        FewRows([
-          for (final row in rows.reversed)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 2,
-                children: [
-                  FigureRow(
-                    start: Text(monthName(row.month)),
-                    end: Text(
-                      shareSaid(context, row.measure['share']) ??
-                          strings('strategy.parts.notKnown'),
-                      style: const TextStyle(fontWeight: FontWeight.w500),
-                    ),
-                  ),
-                  QuietLine(
-                    together(strings, [
-                      '${t('version')} ${countOf(context, row.month['version'])}',
-                      countsSaid(context, row.measure),
-                      saidIn(strings, row.measure['state']),
-                    ]),
-                  ),
-                ],
               ),
             ),
-        ], most: 4),
-      ],
+            for (final (index, row) in alike.indexed)
+              if (index > 0 && row.month['version'] != alike[index - 1].month['version'])
+                if (row.month['version'] != null)
+                  Text(
+                    t('versionFrom', {
+                      'n': countOf(context, row.month['version']),
+                      'month': monthName(row.month),
+                    }),
+                    style: quiet,
+                  ),
+            if (alike.length < rows.length) Text(t('otherMethod'), style: quiet),
+          ] else
+            Text(t('noLine'), style: quiet),
+          ShortList([
+            for (final row in rows.reversed)
+              EntryRow(
+                name: monthName(row.month),
+                about: together(strings, [
+                  '${t('version')} ${countOf(context, row.month['version'])}',
+                  countsSaid(context, row.measure),
+                  if (mapOf(row.measure['state'])['code'] != 'verified')
+                    amidLine(saidIn(strings, row.measure['state'])),
+                ]),
+                figureText:
+                    shareSaid(context, row.measure['share']) ?? strings('strategy.parts.notKnown'),
+              ),
+          ], first: 3),
+          Text(how, style: quiet),
+        ],
+      ),
     );
   }
 }
@@ -413,68 +511,104 @@ class _MonthsState extends State<_Months> {
 /// The work behind the measures: results, what stands open, how long a run takes, models, and what it cost.
 /// What is only a part of the cost is said to be at least that.
 class _Work extends StatelessWidget {
-  const _Work(this.now);
+  const _Work(this.now, {this.grip});
 
   final Json now;
+  final Cuts? grip;
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    String t(String key, [Map<String, Object?>? args]) =>
-        qualitySay(strings, 'employee.$key', args);
-    final cost = mapOrNull(now['cost']);
-    final unknown = cost?['unknown'] as int? ?? 0;
-    final spent = [
-      for (final one in rowsOf(cost?['spent']))
-        together(strings, [
-          amountSaid(context, one['amount'], one['currency']),
-          if (one['per_result'] case final each?)
-            t('perResult', {'amount': amountSaid(context, each, one['currency'])}),
-        ]),
-    ];
-    final models = [
-      for (final one in rowsOf(now['models']))
-        t('modelRuns', {
-          'model': isolated('${one['model']}'),
-          'n': countOf(context, one['results']),
-        }),
-    ];
+  Widget build(BuildContext context) => Tile(
+    block: (hues) => hues.sky,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        String t(String key, [Map<String, Object?>? args]) =>
+            qualitySay(strings, 'employee.$key', args);
+        final cost = mapOrNull(now['cost']);
+        final unknown = cost?['unknown'] as int? ?? 0;
+        final spent = [
+          for (final one in rowsOf(cost?['spent']))
+            together(strings, [
+              amountSaid(context, one['amount'], one['currency']),
+              if (one['per_result'] case final each?)
+                t('perResult', {'amount': amountSaid(context, each, one['currency'])}),
+            ]),
+        ];
+        final models = [
+          for (final one in rowsOf(now['models']))
+            t('modelRuns', {
+              'model': isolated('${one['model']}'),
+              'n': countOf(context, one['results']),
+            }),
+        ];
+        final versions = rowsOf(now['versions']);
+        final head = Headline(t('work'));
+        // What there is nothing of is named in one line.
+        final none = [
+          if (models.isEmpty) t('noModel'),
+          if (cost != null && spent.isEmpty && unknown == 0) t('costNothing'),
+        ];
 
-    return SectionCard(
-      title: t('work'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FactRow(t('results'), value: countOf(context, now['results'])),
-          FactRow(t('open'), value: loadSaid(strings, mapOf(now['load']))),
-          FactRow(
-            t('median'),
-            value: switch (now['median_seconds']) {
-              final num seconds => lengthSaid(strings, seconds),
-              _ => strings('strategy.parts.notKnown'),
-            },
-          ),
-          FactRow(
-            t('models'),
-            value: models.isEmpty ? t('noModel') : formatsOf(context).list(models),
-          ),
-          if (cost != null) ...[
-            FactRow(
-              t('cost'),
-              value: spent.isEmpty
-                  ? unknown > 0
-                        ? strings('strategy.parts.notKnown')
-                        : t('costNothing')
-                  : [
-                      for (final amount in spent)
-                        unknown > 0 ? t('costAtLeast', {'amount': amount}) : amount,
-                    ].join('. '),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (grip case final cut?) BesideGrip(cut, child: head) else head,
+            MergeSemantics(
+              child: Wrap(
+                spacing: Space.two,
+                crossAxisAlignment: WrapCrossAlignment.end,
+                children: [
+                  Text(countOf(context, now['results']), style: FigureSize.high.style(context)),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(t('results'), style: context.type.titleMedium),
+                  ),
+                ],
+              ),
             ),
+            Pairs([
+              (t('open'), loadSaid(strings, mapOf(now['load']))),
+              if (now['median_seconds'] case final num seconds)
+                (t('median'), lengthSaid(strings, seconds))
+              else
+                (t('median'), strings('strategy.parts.notKnown')),
+              if (versions.length == 1)
+                (
+                  t('version', {'n': countOf(context, versions.single['number'])}),
+                  strings.or(
+                    'workforce.quality.versionStates.${versions.single['state']}',
+                    strings('strategy.parts.notKnown'),
+                  ),
+                ),
+              if (models.isNotEmpty) (t('models'), formatsOf(context).list(models)),
+              if (cost != null && spent.isNotEmpty)
+                (
+                  t('cost'),
+                  [
+                    for (final amount in spent)
+                      unknown > 0 ? t('costAtLeast', {'amount': amount}) : amount,
+                  ].join('. '),
+                )
+              else if (unknown > 0)
+                (t('cost'), strings('strategy.parts.notKnown')),
+            ]),
             if (unknown > 0)
-              QuietLine(strings.plural('workforce.quality.employee.costUnknown', unknown)),
+              Text(
+                strings.plural('workforce.quality.employee.costUnknown', unknown),
+                style: context.type.bodySmall,
+              ),
+            if (none.isNotEmpty)
+              Text(
+                together(strings, [
+                  for (final (at, one) in none.indexed) at == 0 ? one : amidLine(one),
+                ]),
+                style: context.type.bodySmall,
+              ),
           ],
-        ],
-      ),
-    );
-  }
+        );
+      },
+    ),
+  );
 }

@@ -191,8 +191,7 @@ class _Settled extends StatelessWidget {
   }
 }
 
-/// The people of the office in one line that is drawn sideways, a face and a name each.
-/// Somebody out of those, a face each, pressed once.
+/// Somebody out of those of the office, in one line that is drawn sideways: a face and a name each, pressed once.
 class FacesToChoose extends StatelessWidget {
   const FacesToChoose(this.people, {super.key, required this.onChoose});
 
@@ -205,6 +204,12 @@ class FacesToChoose extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    // A name has room for as many letters when they are larger.
+    final wide = MediaQuery.textScalerOf(context).scale(_wide);
+    void choose(Json one) {
+      Feel.choose();
+      onChoose('${one['id']}');
+    }
 
     return MoreAside(
       child: SingleChildScrollView(
@@ -219,12 +224,12 @@ class FacesToChoose extends StatelessWidget {
                   label:
                       '${who.name(strings)}${strings.isArabic ? '، ' : ', '}${who.about(strings)}',
                   excludeSemantics: true,
-                  onTap: () => onChoose('${one['id']}'),
+                  onTap: () => choose(one),
                   child: InkWell(
-                    onTap: () => onChoose('${one['id']}'),
+                    onTap: () => choose(one),
                     borderRadius: BorderRadius.circular(Corner.inner),
                     child: SizedBox(
-                      width: _wide,
+                      width: wide,
                       child: Column(
                         spacing: Space.one,
                         children: [
