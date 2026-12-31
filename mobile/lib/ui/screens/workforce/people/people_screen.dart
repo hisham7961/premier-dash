@@ -324,10 +324,8 @@ class _Colleague extends StatelessWidget {
         Text(isolated(who.name(strings)), style: context.type.titleSmall),
         // Whoever hears the page is told with each that this is a person; whoever sees it reads that once, in its name.
         Text(
-          title ?? strings('workforce.parts.being.human'),
-          semanticsLabel: title == null
-              ? null
-              : together(strings, [strings('workforce.parts.being.human'), title]),
+          title ?? who.being(strings),
+          semanticsLabel: title == null ? null : together(strings, [who.being(strings), title]),
           style: context.type.bodySmall,
         ),
         if (place.isNotEmpty) Text(place, style: quiet),
