@@ -228,7 +228,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:FileSheet.build` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:FileSheet.ActSheet` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 
-## Legal and compliance (205 lines, 209 surfaces within them)
+## Legal and compliance (205 lines, 210 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -503,8 +503,7 @@ Counts of everything are in `web.md`.
 | | `phonesheet:filters.title@what_applies_screen` | sheet | in it | |
 | | `phonepart:UncoveredSubjects` | part | in it | |
 | ····· | `phone:legal/WorkspaceScreen` | screen | screens/legal/workspace_screen.dart | empty, sending, refused, waiting |
-| | `phoneform:workspace_screen@workspace_screen` | form | in it | |
-| | `phonepart:StreamedQuestions`* | part | in it | |
+| | `phonepart:Streams`*, `phonepart:QuestionBox`*, `phonepart:StreamedQuestions`* | part | in it | |
 | r···j | `phone:WriteRuleScreen` | screen | screens/legal/write_rule_screen.dart | empty, sending, refused |
 | | `phonesheet:legal.law.addCondition`*, `phonesheet:legal.law.addLook`, `phonesheet:legal.law.caseOf` | sheet | in it | |
 | | `phonepart:ConditionEditor`*, `phonepart:RuleSoFar`* | part | in it | |
@@ -578,8 +577,8 @@ Counts of everything are in `web.md`.
 | | `phonepart:ChanceRow`, `phonepart:ChanceRows`*, `phonepart:ChancesOnTheWay`*, `phonepart:NextOnTheWay`* | part | in it | |
 | r···j | `phone:strategy/cso/OfficerScreen` | screen | screens/strategy/cso/officer_screen.dart | empty, waiting |
 | | `phonepart:AsksForAYes`*, `phonepart:OfficerDay`, `phonepart:OfficerDays`, `phonepart:DaysOfWork`*, `phonepart:MandateFacts`, `phonepart:MandateWaiting`, `phonepart:OfficerMandate`, `phonepart:OneMandate`*, `phonepart:OfficerLists`, `phonepart:Dotted` | part | in it | |
-| r···j | `phone:strategy/cso/WorkspaceScreen` | screen | screens/strategy/cso/workspace_screen.dart | empty |
-| | `phoneform:workspace_screen@workspace_screen~2` | form | in it | |
+| ····j | `phone:strategy/cso/WorkspaceScreen` | screen | screens/strategy/cso/workspace_screen.dart | empty |
+| | `phoneform:workspace_screen` | form | in it | |
 | r···· | `phone:strategy/fetch/SiteScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
 | r···· | `phone:ReadPageScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
 | ····· | `phone:strategy/fetch/SourcesScreen` | screen | screens/strategy/fetch/sources_screens.dart | empty |

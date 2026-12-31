@@ -212,8 +212,16 @@
     "with": {
       "phoneform:workspace_screen@workspace_screen": "One box without a frame, its words at the size of a heading; Ask without a word in it puts the cursor there, and a refusal stands over what was written, which is kept.",
       "phonepart:StreamedQuestions": {
-        "words": "Made for this page after the streams of the web: each question draws its own part of the threads, so that they meet at any size of the letters; dotted where nothing can be asked, mirrored in Arabic.",
-        "looked": "ml0 drew it on 31 December: running with the answer of a ready assistant given by hand (SHOT_GIVE), dotted with the server's own answer that it is off; one question was pressed and refused."
+        "words": "Each question is a row that is pressed whole, before its words the bead its threads start from; dotted and not to be pressed where nothing can be asked, mirrored in Arabic.",
+        "looked": "ml0 on 31 December, with a ready assistant given by hand: a question was pressed and refused, and the box and the refusal were read."
+      },
+      "phonepart:Streams": {
+        "words": "The threads are a drawing of the kit, so that a row draws only its own part of them.",
+        "looked": "ml0 on 31 December, with a ready assistant given by hand: a question was pressed and refused, and the box and the refusal were read."
+      },
+      "phonepart:QuestionBox": {
+        "words": "The box, one piece on lime without a frame, its words at the size of a heading; Ask without a word in it puts the cursor there, and a refusal stands over what was written, which is kept.",
+        "looked": "ml0 on 31 December, with a ready assistant given by hand: a question was pressed and refused, and the box and the refusal were read."
       }
     }
   },

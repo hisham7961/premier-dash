@@ -34,6 +34,7 @@ import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show openAndReturn;
+import 'question_box.dart';
 import 'question_streams.dart';
 import 'searched_list.dart' show bringIntoView;
 
@@ -358,7 +359,7 @@ class _TalkState extends State<_Talk> with Acts {
       if (!begins)
         ..._talk(context)
       else if (!_isKnown)
-        ...gripped(context, above: _comingLead, below: _comingBox)
+        ...gripped(context, above: QuestionsComing.new, below: QuestionBoxComing.new)
       else if (_closed) ...[
         ...gripped(context, above: _shut, below: _without),
         _about(context),
@@ -421,77 +422,13 @@ class _TalkState extends State<_Talk> with Acts {
     ),
   );
 
-  /// The box one writes in, with its act under the thumb.
-  Widget _writes(Cuts? grip) => Tile(
-    rank: Rank.signal,
+  Widget _writes(Cuts? grip) => QuestionBox(
     grip: grip,
-    padding: Tile.room.copyWith(top: grip == null ? null : 0),
-    child: Builder(
-      builder: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.three,
-        children: [
-          BesideGrip(
-            grip,
-            child: ExcludeSemantics(
-              child: Text(Strings.of(context)('assistant.ask'), style: context.type.labelLarge),
-            ),
-          ),
-          if (refusals.isNotEmpty) RefusalNote(refusals),
-          _field(context),
-          ValueListenableBuilder(
-            valueListenable: _question,
-            builder: (context, written, _) => Wrap(
-              spacing: Space.two,
-              runSpacing: Space.two,
-              children: [
-                Act(
-                  Strings.of(context)('assistant.send'),
-                  kind: ActKind.main,
-                  // Without a word in it the box is what is wanted first.
-                  onPressed: written.text.trim().length < 2 ? _box.requestFocus : _ask,
-                ),
-                if (_turns.isNotEmpty || _opening != null)
-                  Act(_said('start'), onPressed: _startAgain),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-
-  Widget _field(BuildContext context) => ValueListenableBuilder(
-    valueListenable: _question,
-    builder: (context, written, _) {
-      final typed = written.text.trim();
-      final large = context.type.titleLarge;
-
-      return Semantics(
-        label: Strings.of(context)('assistant.ask'),
-        child: TextField(
-          controller: _question,
-          focusNode: _box,
-          minLines: 2,
-          maxLines: 6,
-          style: large,
-          cursorColor: context.shades.text,
-          textInputAction: TextInputAction.send,
-          textDirection: typed.isEmpty ? null : directionOf(typed),
-          onSubmitted: (_) => _ask(),
-          decoration: InputDecoration(
-            hintText: _said('placeholder'),
-            hintMaxLines: 6,
-            hintStyle: large?.copyWith(color: context.shades.text2),
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            filled: false,
-            contentPadding: EdgeInsets.zero,
-          ),
-        ),
-      );
-    },
+    words: _question,
+    focus: _box,
+    refusals: refusals,
+    onAsk: _ask,
+    onNew: _turns.isNotEmpty || _opening != null ? _startAgain : null,
   );
 
   Widget _about(BuildContext context) => Padding(
@@ -555,43 +492,6 @@ class _TalkState extends State<_Talk> with Acts {
           ..._ways(context),
         ],
       ),
-    ),
-  );
-
-  // ─── While it is not known which ───
-
-  Widget _comingLead(Cuts? grip) => ExcludeSemantics(
-    child: Tile(
-      rank: Rank.lead,
-      grip: grip,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: Space.five,
-        children: [
-          const Shape(width: 180),
-          for (final width in const [200.0, 160.0, 140.0, 220.0, 150.0])
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 64),
-              child: Shape(height: 24, width: width),
-            ),
-          AboveGrip(grip),
-        ],
-      ),
-    ),
-  );
-
-  Widget _comingBox(Cuts? grip) => Tile(
-    grip: grip,
-    padding: Tile.room.copyWith(top: grip == null ? null : 0),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: Space.three,
-      children: [
-        BesideGrip(grip, child: const Shape(width: 96)),
-        const Shape(height: 22),
-        const Shape(height: 22, width: 180),
-        const Shape(height: 44, width: 88, radius: Corner.inner),
-      ],
     ),
   );
 
