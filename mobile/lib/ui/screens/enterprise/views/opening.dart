@@ -313,7 +313,7 @@ class ViewOpening extends StatelessWidget {
                       Opening(:final matter?) => switch (tells) {
                         // The day it begins or what it comes to, where the lead has said the name of the register.
                         final column? when column.type == 'figure' => NameAndFigure(
-                          least: MediaQuery.textScalerOf(context).scale(72),
+                          least: 0,
                           way: Directionality.of(context),
                           children: [
                             Headline(column.title.of(strings)),
@@ -431,7 +431,7 @@ class _OnOneScale extends StatelessWidget {
                 // The figure of the lead stands above it, large.
                 if (at > 0)
                   NameAndFigure(
-                    least: MediaQuery.textScalerOf(context).scale(72),
+                    least: 0,
                     way: Directionality.of(context),
                     children: [
                       Text(one.title.of(strings), style: context.type.bodyMedium),
