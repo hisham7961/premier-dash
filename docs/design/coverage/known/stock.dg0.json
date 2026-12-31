@@ -95,6 +95,11 @@
       "page": "product",
       "what": "^(أين يوجد المخزون|Where the stock is)$",
       "why": "Where all of it lies in one place or none is on the shelf, the piece of what is on hand says how much there is and leads to the shelves; with two places or more a table stands under the word warehouse, one row for each."
+    },
+    {
+      "page": "products",
+      "what": "العلامة",
+      "why": "The box of this name kept only the products without a brand. That is the look \"Without a brand\" now, offered where some products have one; where none has, the line under the count says it for all of them."
     }
   ]
 }

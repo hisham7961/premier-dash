@@ -114,7 +114,7 @@ const facts = computed(() => {
       <Gripping form="step" :wide="parts.length === 0 ? 9 : 8" :rows="[340]" :fills="parts.length === 0">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="t('filesAside.scanner')" :wide="12" :grips="grips">
-            <div class="looks">
+            <div class="looks" :class="{ 'looks--clear': rows.length === 0 }">
               <Sieve :state="scanner.state.key === 'connected' ? 'answering' : scanner.state.key" :waiting="undecided.length" :decided="rows.length - undecided.length" :words="{ waits: t('filesAside.undecided'), over: t('filesAside.decided') }" />
               <div>
                 <p class="looks__state">{{ called(scanner.state) }}</p>
@@ -200,7 +200,9 @@ const facts = computed(() => {
 @media (min-width: 1000px) { .looks { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .looks__state { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .gripping--fills .looks { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-.gripping--fills .looks > :first-child { inline-size: 100%; max-inline-size: 760px; margin-block-end: calc(-1 * var(--space-8)); }
+.gripping--fills .looks > :first-child { inline-size: 100%; max-inline-size: 760px; }
+/* Where nothing fell out of it, the drawing ends higher. */
+.gripping--fills .looks--clear > :first-child { margin-block-end: calc(-1 * var(--space-8)); }
 .gripping--fills .looks > :last-child { inline-size: 100%; max-inline-size: 760px; }
 .is-gripping .looks { padding-block: var(--space-6) var(--space-3); }
 .looks__facts { margin-block-start: var(--space-3); }

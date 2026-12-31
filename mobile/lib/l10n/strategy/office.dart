@@ -558,7 +558,7 @@ const Map<String, String> officeAr = {
       'الاجتماع وإجاباته ما زالت هنا، ويبدأ السؤال التالي محادثة جديدة.',
   'strategy.office.talk.notKept': 'وصلت الإجابة، لكن تعذر ربط المحادثة بالاجتماع.',
   'strategy.office.widget.none':
-      'المركز الاستراتيجي متوقف لهذه الشركات، أو أن أيًّا منها ليس متاحاً لك بالكامل.',
+      'المركز الاستراتيجي متوقف لهذه الشركات، أو أن أيّاً منها ليس متاحاً لك بالكامل.',
   'strategy.office.widget.calm': 'لا شيء يستعجل.',
   'strategy.office.widget.calmButUnknownOne': 'لا يُعرف شيء يستعجل، وهناك أمر واحد غير معروف.',
   'strategy.office.widget.calmButUnknownTwo': 'لا يُعرف شيء يستعجل، وهناك أمران غير معروفين.',

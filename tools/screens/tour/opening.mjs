@@ -23,6 +23,8 @@ const ANSWERS = {
 /** What opens something and sends nothing. A button that sends a form is for whoever fills it in. */
 const OPENERS = ['summary', '[role="tab"]', 'button:not([type="submit"])'];
 const MOST_PRESSES = 40;
+/** The answer to a form that asks before what was changed in it is lost. */
+const LEAVES = /^(Leave without saving|الخروج دون حفظ)$/;
 
 /** One of the pages that are open at once. It keeps its window while the next is read by the same person in the same language and width. */
 export class Lane {
@@ -332,7 +334,9 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
             const tried = new Map();
             // What opened each form that lies over the page, by its place. One that came with the address has none.
             const opened = [];
-            const beginAnew = async () => { opened.length = 0; await arrive(); };
+            // Which of them hold what a press in them has changed, by the same places.
+            const changed = new Set();
+            const beginAnew = async () => { opened.length = 0; changed.clear(); await arrive(); };
             const frame = [reader, width].join(' ');
             const within = framed.has(frame) || name.startsWith('outside.') ? ['main', '[role="dialog"]'] : ['body'];
             framed.add(frame);
@@ -382,7 +386,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
             for (let count = 0; count < MOST_PRESSES; count++) {
                 const next = await mark();
                 if (next === null) {
-                    if (!await closeDialog(opened)) break;
+                    if (!await closeDialog(opened, changed)) break;
                     continue;
                 }
 
@@ -415,7 +419,10 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
                 }
                 if (after.dialogs > before.dialogs) {
                     opened[after.dialogs - 1] = pressed;
+                    changed.delete(after.dialogs - 1);
                     await walkRound(after);
+                } else if (after.dialogs === before.dialogs && after.page !== before.page) {
+                    changed.add(after.dialogs - 1);
                 }
                 await look();
                 // What was so before the press was said before it.
@@ -440,17 +447,24 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
         }
 
         /** Closes the form that is open, as a keyboard does. False where none is. */
-        async function closeDialog(opened) {
+        async function closeDialog(opened, changed) {
             const { dialogs, whose } = await stand(page);
-            if (dialogs === 0) { opened.length = 0; return false; }
+            if (dialogs === 0) { opened.length = 0; changed.clear(); return false; }
             const by = opened[dialogs - 1] ?? null;
             opened.length = dialogs - 1;
             await page.keyboard.press('Escape');
             await settled(page, pending, { heedful: false, patience: 3000 });
-            const after = await stand(page);
+            let after = await stand(page);
+            // A form in which something was changed asks before that is lost. Nobody asks over one that was only looked at.
+            if (after.dialogs > dialogs && changed.has(dialogs - 1) && await page.getByRole('button', { name: LEAVES }).click({ timeout: 2000 }).then(() => true, () => false)) {
+                await settled(page, pending, { heedful: false, patience: 3000 });
+                after = await stand(page);
+            }
+            changed.delete(dialogs - 1);
             if (after.dialogs >= dialogs) {
                 note('keyboard', `the form that ${by === null ? 'the page begins with' : `"${by}" opens`} does not close by Escape`, whose);
                 opened.length = 0;
+                changed.clear();
                 await arrive();
             } else if (after.focus < 0 && by !== null) {
                 note('keyboard', `whoever closes the form that "${by}" opens is put back at the top of the page`, whose);

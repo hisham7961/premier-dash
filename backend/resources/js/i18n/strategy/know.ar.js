@@ -52,7 +52,7 @@ export default {
             offers: 'وُجدت في المبيعات والاشتراكات.', assets: 'وُجدت على صفحات الشركة.', version: 'أنشئ إصداراً ليبدأ البحث منه.',
         },
         readyFor: 'ما يكفي له ملف الشركة', ready: { ready: 'يكفي', exploratory: 'نتائج عامة فقط', missing: 'لا يكفي' },
-        doubles: 'رقم واحد لمنتجين', double: { sku: 'رمز الصنف {number}', gtin: 'الباركود {number}' }, doubleNote: 'أحدهما على الأقل خطأ. افتح كلًّا منهما وصحّحه.', doubleOpen: 'فتح المنتج {n}',
+        doubles: 'رقم واحد لمنتجين', double: { sku: 'رمز الصنف {number}', gtin: 'الباركود {number}' }, doubleNote: 'أحدهما على الأقل خطأ. افتح كلّاً منهما وصحّحه.', doubleOpen: 'فتح المنتج {n}',
     },
     sections: {
         title: 'ما كُتب فيه',
@@ -151,7 +151,7 @@ export default {
         addTitle: 'إضافة بيان عن الشركة', add: 'إضافة', added: 'سُجّل.', correctTitle: 'تصحيح هذا البيان', correct: 'تصحيح', corrected: 'أصبح التصحيح سارياً، ويبقى ما قيل من قبل في السجل.', correctBody: 'يحل محل ما هو سارٍ الآن.', save: 'حفظ', change: 'تعديل',
         section: 'قسم الملف', what: 'الموضوع', kind: 'النوع', activity: 'النشاط', activityHint: 'اتركه فارغاً لكتابة نشاط ليس في القائمة.', country: 'الدولة', marketState: 'هل الشركة موجودة هناك؟', name: 'الاسم', currencyHint: 'ثلاثة أحرف، مثل KWD.', models: 'مصدر الدخل',
         priceLevel: 'مقارنة بالسوق', riskLevel: 'مقدار المخاطرة', amount: 'المبلغ', text: 'بكلماتك', by: 'الموعد', measure: 'كيف يُقاس', priority: 'الأولوية', language: 'اللغة', paper: 'يستند إلى هذا المستند', paperHint: 'اتركه فارغاً إذا كان من قولك أنت.', public: 'يجوز استخدامه في البحث العام', publicHint: 'عندها يمكن ذكره في عمليات البحث على الويب.',
-        brand: 'العلامة', brandName: 'اسم العلامة', offerName: 'الاسم', note: 'ملاحظة', family: 'العائلة', category: 'الفئة', sku: 'رمز الصنف', gtin: 'الباركود', gtinHint: 'الأرقام المكتوبة تحت الخطوط.', unit: 'الوحدة', pack: 'العبوة', periodEvery: 'يُدفع كل', periodUnit: 'وحدة المدة', features: 'المزايا', planLimits: 'الحدود', wordsHint: 'واحدة بعد أخرى، وأكّد كلًّا منها بمفتاح الإدخال.',
+        brand: 'العلامة', brandName: 'اسم العلامة', offerName: 'الاسم', note: 'ملاحظة', family: 'العائلة', category: 'الفئة', sku: 'رمز الصنف', gtin: 'الباركود', gtinHint: 'الأرقام المكتوبة تحت الخطوط.', unit: 'الوحدة', pack: 'العبوة', periodEvery: 'يُدفع كل', periodUnit: 'وحدة المدة', features: 'المزايا', planLimits: 'الحدود', wordsHint: 'واحدة بعد أخرى، وأكّد كلّاً منها بمفتاح الإدخال.',
         price: 'السعر', per: 'لكل', perHint: 'مثل قطعة أو شهر أو مستخدم.', priceCountry: 'لهذه الدولة فقط', priceAddress: 'الصفحة التي يظهر فيها',
         assetWhat: 'ماذا تريد أن تضيف؟', assetWhats: { address: 'صفحة أو حساب', word: 'اسم أو كلمة' }, address: 'العنوان', addressHint: 'منسوخاً من المتصفح، مثل https://example.com/shop.', assetKind: 'نوع الصفحة', assetKindHint: 'حسابات الشبكات الاجتماعية ومتاجر التطبيقات تُعرف من عنوانها.', wordKind: 'ما هو',
         assetName: 'الاسم', assetRole: 'لمن هو', assetRoleHint: 'اختر البائع لصفحة لا تديرها الشركة بنفسها.', offer: 'المنتج أو الخدمة', audience: 'الجمهور', lookedEvery: 'تكرار القراءة',
