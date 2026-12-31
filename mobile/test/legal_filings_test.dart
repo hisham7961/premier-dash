@@ -1517,15 +1517,16 @@ void main() {
         'Tax by company',
         'For the chamber',
         '1 Jul 2026 – 30 Sep 2026',
-        'Tax, by Company',
-        'Example accountant',
         'the first 2 rows of 340',
         'First Trading',
-        '1,250.500 KWD',
         '12',
+        '1,250.500 KWD',
         'Second Trading',
         'No rate is on record for this day.',
         '—',
+        // What it is made of and who put it together stand behind what it says.
+        'Tax, by Company',
+        'Example accountant',
       ]);
       expect(page.says('Nothing has been filed from here.'), isTrue);
       expect(page.says('Save it as XLSX'), isTrue);
@@ -1542,6 +1543,22 @@ void main() {
       for (final act in ['Save it as XLSX', 'Change the report', 'Delete the report']) {
         expect(theirs.says(act), isFalse, reason: act);
       }
+    });
+
+    testWidgets('the figure that is chosen stands at the end of every row', (tester) async {
+      final page = await open(
+        tester,
+        own: [customReport()],
+        more: {'$customPath/4/run': customRun()},
+      );
+      await page.tap('Tax by company');
+      expect(page.says('Orders \u206812\u2069') || page.says('Orders 12'), isTrue);
+
+      await page.tap('Tax');
+      await page.tap('Orders');
+
+      _inOrder(page, ['First Trading', 'Tax', '1,250.500 KWD', '12', 'Second Trading']);
+      expect(page.says('Orders \u206812\u2069') || page.says('Orders 12'), isFalse);
     });
 
     testWidgets('one that holds tax is taken as a file only by whoever may export tax', (
