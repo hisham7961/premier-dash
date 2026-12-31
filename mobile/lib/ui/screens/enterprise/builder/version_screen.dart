@@ -85,12 +85,17 @@ class _Version extends StatelessWidget {
       'withdraw': () => builder.withdraw(id),
       'stop': () => builder.stop(id),
     };
+    final name = strings('enterprise.builder.list.versionOf', {
+      'name': isolated(namedIn(strings, its['names'])),
+      'n': '${its['version']}',
+    });
     final acts = [
       for (final MapEntry(key: act, value: send) in sends.entries)
         if (may.contains(act))
           askAct(
             t('$act.do'),
             title: t('$act.title'),
+            record: name,
             body: t('$act.means'),
             action: t('$act.do'),
             danger: act == 'stop' || act == 'withdraw',
@@ -108,10 +113,7 @@ class _Version extends StatelessWidget {
       spacing: Space.two,
       children: [
         RowsCard(
-          title: strings('enterprise.builder.list.versionOf', {
-            'name': isolated(namedIn(strings, its['names'])),
-            'n': '${its['version']}',
-          }),
+          title: name,
           note: its['shared_says'] != null
               ? wordsOf(strings, its['shared_says'])
               : its['is_own'] == true

@@ -258,6 +258,7 @@ class _Plan extends StatelessWidget {
   PageAct _end(Strings strings) => askAct(
     keepSay(strings, 'endDo'),
     title: keepSay(strings, 'endTitle'),
+    record: isolated('${one['name']}'),
     body: keepSay(strings, 'endMeans'),
     danger: true,
     asks: () async =>

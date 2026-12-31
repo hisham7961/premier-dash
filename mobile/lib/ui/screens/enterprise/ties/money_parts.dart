@@ -402,14 +402,37 @@ class MoneyActs {
     done: _t('kept'),
   );
 
-  PageAct accept(Json one) =>
-      _asks('accept', (why) => money.accept(one, why), record: titleIn(strings, one['reason']));
+  /// [name] is what the case is about ([caseName]); how much does not agree stands beside it.
+  PageAct accept(Json one, String name) => _asks(
+    'accept',
+    (why) => money.accept(one, why),
+    record: together(strings, [name, amountSaid(strings, one['difference'])]),
+  );
 
-  PageAct confirm(Json tie) => _asks('confirm', (why) => money.confirm(tie, why));
+  /// The two records a tie holds together, and the money it is about.
+  String _tied(Json from, Json to, Object? amount) => together(strings, [
+    sideName(strings, from),
+    sideName(strings, to),
+    if (amount != null) amountSaid(strings, amount),
+  ]);
 
-  PageAct undo(Json tie) => _asks('undo', (why) => money.undo(tie, why));
+  PageAct confirm(Json tie) => _asks(
+    'confirm',
+    (why) => money.confirm(tie, why),
+    record: _tied(mapOf(tie['from']), mapOf(tie['to']), tie['amount']),
+  );
 
-  PageAct tie(Json side, Json choice) => _asks('tie', (why) => money.tie(side, choice, why));
+  PageAct undo(Json tie) => _asks(
+    'undo',
+    (why) => money.undo(tie, why),
+    record: _tied(mapOf(tie['from']), mapOf(tie['to']), tie['amount']),
+  );
+
+  PageAct tie(Json side, Json choice) => _asks(
+    'tie',
+    (why) => money.tie(side, choice, why),
+    record: _tied(side, choice, choice['amount']),
+  );
 
   PageAct approve(Json request) => _asks(
     'approve',

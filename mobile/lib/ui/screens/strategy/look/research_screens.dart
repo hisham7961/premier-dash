@@ -438,7 +438,7 @@ class ResearchRunScreen extends StatelessWidget {
     },
   );
 
-  Widget _acts(LookWords words, LookRepository repository, Object? state) {
+  Widget _acts(LookWords words, LookRepository repository, Object? state, String name) {
     final may = auth.user?.can(mayWatch) ?? false;
     final goesOn = const {'paused', 'failed', 'stopped'}.contains(state);
     final stops = const {'waiting', 'running', 'paused'}.contains(state);
@@ -456,6 +456,7 @@ class ResearchRunScreen extends StatelessWidget {
           asksFirst(
             words('run.stop'),
             title: words('run.stop'),
+            about: name,
             body: words('run.stopNote'),
             done: words('run.stopped'),
             danger: true,
@@ -477,6 +478,10 @@ class ResearchRunScreen extends StatelessWidget {
             'n': words.count(each['count']),
           }),
     ];
+    final name = words('research.one', {
+      'kind': words.said(one['kind']) ?? '',
+      'day': words.day(one['asked_on']),
+    });
     final toFinds = centerTap(context, '/strategy/finds?run_id=$id', auth: auth, filters: filters);
 
     return [
@@ -486,10 +491,7 @@ class ResearchRunScreen extends StatelessWidget {
         auth: auth,
         filters: filters,
         child: SectionCard(
-          title: words('research.one', {
-            'kind': words.said(one['kind']) ?? '',
-            'day': words.day(one['asked_on']),
-          }),
+          title: name,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
@@ -506,7 +508,7 @@ class ResearchRunScreen extends StatelessWidget {
                 if (one['is_exploratory'] == true) words('exploratory'),
               ])
                 if (line != null) ProseText(line),
-              _acts(words, repository, state),
+              _acts(words, repository, state, name),
               WhileUnderWay(isOn: _underWay.contains(state)),
             ],
           ),
