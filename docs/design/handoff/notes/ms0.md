@@ -86,7 +86,13 @@
 
 **Proofs nobody has read yet:** 52839894303 (HealthScreen, InitiativesScreen, StrategySettingsScreen, OnboardingScreen), 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen), 52794309837.
 
-**Not looked at in a picture yet:** StrategySettingsScreen at 360 with large text and on a tablet; the sheets of turning, of the purpose and of an answer; HealthScreen withheld or without a score; InitiativesScreen narrowed, or with no plan; all four for a reader who may do nothing.
+**Judged as well, before beside after:** DecisionsScreen, DecisionScreen, RequestScreen, AccountabilityScreen, PlansScreen, PlanScreen, ObjectivesScreen, HealthScreen, InitiativesScreen, OnboardingScreen, StrategySettingsScreen, AnalysesScreen, AnalysisScreen, BudgetScreen, at 390, 360 with large letters and 1024, for a company with nothing (`?entity=2`) and for `onlooker`.
+
+- The lists of the three proofs above were held against the sources: nothing was found gone for good, what is named lies in a fold, under another name or in the frame. The reasons are not written yet. `strategy.plans.health.howNote` is said by `strategy.parts.score.note` in the fold "How it is counted".
+- A sheet that answers a request, keeps or leaves out a finding or ends an analysis names it over its note (`body`).
+- `atStart` (`models/papers.dart`) gives a capital to words written for the middle of a line that begin one.
+
+**Not looked at in a picture yet:** the drawings of the four methods with figures (`MarkField`, no such analysis in `pd_ms0`), a lesson (`LessonRows`), the notes of an outcome (`OutcomeFacts`), HealthScreen withheld.
 
 **Slow machine:** a file written while the app is first being built is not taken in: `touch` it and draw again. where `phone.sh` says that it did not come up, wait until `ask.json.done` stands before asking again; a second start while the first is still ending takes its `pid` away.
 

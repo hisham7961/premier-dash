@@ -22,7 +22,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - Five short names in `Stations` stand as a tall column at 390. Facts beside each other with nothing but a gap between them go through `inOneLine`.
 - The first day of every page (`set/first-day.sh`, `set/first-day.mjs`; the rule is in `SYSTEM.md`, "All there is on a page"): the shared state and the pages of the workforce are settled (`dp0`). A page that is still one line at the top of an empty window is mended with its centre: `isFirst` of its list leaves out head, count, filters and noughts, the page says in its slot what fills it, with the first act.
 - A name that is a link in a row of a phone is 16 to 21 px high where the row itself is no press: the row is one, or the name has 24 px and room above and below.
-- A row that says the same state in every line (`/enterprise/questions`, the list of `/strategy/opportunities`): what most share is said once under the list (`useUsual`).
+- A row that says the same state in every line (the list of `/strategy/opportunities`): what most share is said once under the list (`useUsual`).
 - A piece on lime asks whether its reader can take the step on the page it leads to, and not only whether that page opens for them.
 - A form that only reads, tries or compares gives `said: null`: nothing was kept, and nothing says so (`LegalDialog`).
 - A form that stands in a page or has steps says at each box what it still needs (`composables/useNeeded.js`); so do all windows (`useForm`).
@@ -130,7 +130,6 @@ Every section but the first is one piece of the last round; its designer reads t
 
 - Parts that want a judge: `dialog:planning.refuse`, `part:planning/{WaitingRequest,DueRows}`, `part:marks/Dial`, `part:records/{PartsBand,Way,Beads}`, `part:ui/Untold`, `filter:FilePicker`, `part:legal/{FactGrid,OptionalSection}`, `part:PageCertainty`.
 - Drawings judged whose maker has not said why they are as they are: `steps:{Funnel,Waterfall,Stations}` (written with `line.mjs … --same`, so that the judgement stays); and some ninety of the parts the pages share.
-- `charts/HeatGrid` at 375 cuts a long name of a row with three dots: a name goes on in a second line.
 - Shared parts without a word of their builder: SourcesCovered, FoundBlock, PathsBlock, PointsBlock, SharesBlock, StepsBlock, TrustBlock, BigFigure, Posts, WaitedFile, CurrenciesOpening, TurnBands.
 
 ## For the closing
@@ -143,3 +142,4 @@ Every section but the first is one piece of the last round; its designer reads t
 - `legal.risks` alone takes 170 minutes of one machine: it has a part of its own.
 - The parts no page uses (`FormAndEffect`, `FormSteps`, `RangeInput`): a page that wants them takes them, or they go with their pictures in the gallery.
 - Words no page says any more (`who`, `engagedFor`, `untilDay`, `howItEnded` of the advisers, and what else `unused` names) leave the dictionaries.
+- The paper of the registers of compliance (`ComplianceReportController`, dataset `registers`) is 1010 points wide where A4 lying has 842, and says so at its head: its ten columns hold short words that differ from row to row (`dp0`).

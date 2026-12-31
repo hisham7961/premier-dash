@@ -101,6 +101,7 @@ export default {
         noneThen: 'Whoever staffs the office tests and approves it first. After that you decide what it may see.', ask: 'Ask for an assistant', notReady: 'It is there and not at work yet. Whoever staffs the office tests and approves it first. You can already decide what it may see.',
         records: 'No language model is ready. It answers out of records only: what waits for you, your messages and your meetings.',
         allows: 'What it may see and use', allowsNote: 'Nothing is allowed until you tick it. Only what you hold yourself can be ticked, and what you lose, it loses as well.', legend: 'It may use these permissions of yours', nothingToAllow: 'You hold no permission its role could use.',
+        skills: 'Skills that need it', resting: 'It rests for now. Whoever staffs the office lets it work again. You can change what it may see meanwhile.', way: 'Its way to work',
         usedFor: 'It needs this for: {skills}.', readsOnly: 'None of its skills needs it by itself.', gives: 'It may use from now on: {names}.', takes: 'It loses at once: {names}. It no longer reads what it learned there.',
         cancels: { one: '{name}: one piece of open work is cancelled.', other: '{name}: {n} pieces of open work are cancelled.' }, save: 'Save', undo: 'Undo', saved: 'Saved. It holds from now on.', since: 'As it stands since {when}',
         limits: 'What holds for it always',

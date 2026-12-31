@@ -491,7 +491,7 @@ class _Wants extends StatelessWidget {
               ),
             Text(
               beside(strings, [
-                personOf(line['person']) ?? _t(context, 'noPerson'),
+                personOf(line['person']) ?? atStart(_t(context, 'noPerson')),
                 if (dayOf(context, line['due_on']) case final day?)
                   say(context, 'goals.by', {'day': isolated(day)})
                 else

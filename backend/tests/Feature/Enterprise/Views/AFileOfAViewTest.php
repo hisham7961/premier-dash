@@ -12,6 +12,7 @@ use App\Domain\Enterprise\Views\Blocks\Column;
 use App\Domain\Enterprise\Views\Blocks\Figures;
 use App\Domain\Enterprise\Views\Blocks\Table;
 use App\Domain\Enterprise\Views\Blocks\Tile;
+use App\Domain\Enterprise\Views\Blocks\Trust;
 use App\Domain\Enterprise\Views\Building;
 use App\Domain\Enterprise\Views\Covered;
 use App\Domain\Enterprise\Views\Files\ViewTables;
@@ -75,6 +76,20 @@ final class AFileOfAViewTest extends TestCase
         $this->assertStringContainsString("'@SUM", $csv);
         $this->assertDoesNotMatchRegularExpression('/(?:^|,|"|\n)[=@]/', $csv);
         $this->assertStringContainsString('المبالغ من دون الضريبة', $this->contents($this->take(['locale' => 'ar'])->assertCreated()));
+    }
+
+    #[Test]
+    public function a_source_that_stands_in_a_table_of_the_file_is_not_told_of_above_it_as_well(): void
+    {
+        $of = static fn (string $name): Covered => new Covered(1, 'connect', null, Said::of('enterprise_ground.as_told', ['name' => $name]), Covered::PARTIAL, why: self::title('why.old'));
+        AWrittenView::named('sources', static fn (Ask $ask): Answer => Building::for($ask)
+            ->add(self::title('rests_on'), static fn (): Trust => new Trust('trust', self::title('rests_on'), [$of('A shop in the table')]))
+            ->answer([$of('A shop in the table'), $of('A shop of nobody')]), ['permissions' => [P::ENTERPRISE_VIEW_COMMERCE]]);
+        $csv = $this->contents($this->take(view: 'tower.sources')->assertCreated());
+
+        $this->assertStringContainsString('A shop of nobody: some of it is missing.', $csv);
+        $this->assertStringNotContainsString('A shop in the table: some of it is missing.', $csv);
+        $this->assertMatchesRegularExpression('/A shop in the table"?,"?some of it is missing/', $csv);
     }
 
     #[Test]

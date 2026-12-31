@@ -1,0 +1,29 @@
+{
+  "reasons": [
+    {
+      "page": "^enterprise.(creative_themes|supply_rules|cost_rules|experiments|experiment|improvement|improvement.new|leak|price_rules|project_plans|project_plan|processes|budgets|budget)$",
+      "what": "^\"(الشركات المعروضة: .*|اليوم|أمس|آخر (7 أيام|(14|30|60|90|180|365) يوماً)|هذا الأسبوع|الأسبوع الماضي|الشهر حتى تاريخه|هذا الشهر|الشهر الماضي|هذا الربع|الربع الماضي|السنة حتى تاريخها|هذه السنة|السنة الماضية|مخصص|كل الشركات|Cedarline (Medical Supplies|Trading FZ|Laboratories)|تطبيق|إلغاء)\" \\(button\\)|^\"(غير )?شامل الضريبة\" \\(tab\\)|^\"عملة التقارير\" \\(choice\\)|^(7 \"آخر أيام\"|(14|30|60|90|180|365) \"آخر يوماً\")|^الفترة$|^الافتراضية — |^تغيير الشركات التي تشملها الأرقام$|^\"إلغاء\"|^\"(اليوم|إلغاء|كل الشركات|الشركات المعروضة: [^\"]*)\" is \"",
+      "why": "No figure of these pages follows the days, the currency or the tax. The company is chosen in the command bar, by the names the center knows."
+    },
+    {
+      "page": "^enterprise.(creative_themes|supply_rules|cost_rules)$",
+      "what": "^(ما يسعه المخزن|What a store holds and costs|أي مشروع يمثله الوسم|Which project a label)",
+      "why": "What the page is for stands behind the mark at the end of the row of its pages, and is heard with that mark."
+    },
+    {
+      "page": "^enterprise.supply_rules$",
+      "what": "^(إلى ذلك الحين تُقسم كل فاتورة|Until then a bill is shared out)",
+      "why": "What holds while nothing was said is drawn as it stands today: each bill on its thread, the four weights as columns, and the stores without a limit by name."
+    },
+    {
+      "page": "^enterprise.creative_themes$",
+      "what": "\"(موضوع|Theme of) .+\" is \"(تحديد الموضوع|Give a theme): ",
+      "why": "The press is called by what it does and by the text it does it to."
+    },
+    {
+      "page": "^enterprise.creative_themes$",
+      "what": "the table \"(موضوع المواد الإعلانية|What creatives are about)\" had \\d+ rows and has \\d+|the column \"(Format|الشكل|الصيغة)\" of the table",
+      "why": "A text is one row with all its forms under its name, where every form had a row and a column of its own."
+    }
+  ]
+}

@@ -139,6 +139,65 @@
       "page": "^workforce\\.costs\\.lines$",
       "what": "^\"العروض المحفوظة\" \\(button\\)|^\"المكتب\" \\(choice\\)|^(act|field): \"(العروض المحفوظة|المكتب)\"",
       "why": "The star of the kept views stands at the end of the row of pages, and the office is chosen in the first pill of the bar, on this page as on every page of the center. Both were looked at on 30 December in Arabic, where a walk of the tour had gone on to the page of budgets before it wrote them down."
+    },
+    {
+      "page": "^workforce\\.governance$",
+      "what": "قراءة السجلات، وقراءة الأرقام|Read records, |فتح مهمة، وسؤال زميل|Open a task, |كتابة مسودة مستند، واقتراح قرار|Draft a document, |تسليم عمل وتخطيط العمل|Hand on work and |Hand over work",
+      "why": "The acts of a level were a sentence under each level; each act now lies once, by its name, on the step it is begun by itself from, and the pale tread before it is where it is done only when asked"
+    },
+    {
+      "page": "^workforce\\.governance$",
+      "what": "سارية|In force",
+      "under": "صلاحيات ممنوحة لمدة|lent for a time",
+      "why": "In force has no word: the band that runs out and the day it ends say it, and only a request has a word and a dashed outline"
+    },
+    {
+      "page": "^workforce\\.governance$",
+      "what": "البيانات: مقيّدة|Data: Restricted",
+      "under": "قواعد هذا المكتب|Rules of this office",
+      "why": "The data a rule is for stands in the row of the rule beside its verdict, on the same line as For approval only or Forbidden"
+    },
+    {
+      "page": "^workforce\\.governance$",
+      "what": "إن تُرك فارغاً|وإن تُركت? فارغ|left empty|Left empty|هذه البيانات فقط|Only this data|الكميات والنسب|التواريخ|الأسماء والأوصاف|Quantities and|Dates|Names and",
+      "under": "إضافة قاعدة|طلب صلاحيات لموظف|Set a rule|Add a rule|Ask for permissions|Lend",
+      "why": "Fields that mean all of it when they are left empty are folded at the foot of the form, and the head of the fold says so; opened, each stands with its hint and its choices as before"
+    },
+    {
+      "page": "^workforce\\.governance$",
+      "what": "العروض المحفوظة|Saved views",
+      "why": "The views that were kept are a mark in the row of the pages of the center"
+    },
+    {
+      "page": "^workforce\\.governance$",
+      "what": "field: \"(المكتب|Office)\"",
+      "why": "The office is chosen in the bar, where it stands on every page of the center"
+    },
+    {
+      "page": "^workforce\\.governance$",
+      "what": "وضعها طارق السحابي|Set by طارق السحابي",
+      "why": "All rules were set by the same person on the same day, so it is said once under them and no longer in each row"
+    },
+    {
+      "page": "^workforce\\.governance$",
+      "what": "POST /workforce/offices/1/governance/(policies|employees/3/grants)",
+      "why": "The tour writes in the fields that are in sight; those that narrow a rule or a loan are folded, and left unopened they mean all of it, as before. The address and the names of the fields are the same"
+    },
+    {
+      "page": "^workforce\\.governance$",
+      "what": "gone field: \"المكتب\"|field: \"Office\"|field: \"المكتب\"|^المكتب$",
+      "why": "The office is chosen in the bar, where it stands on every page of the center"
+    },
+    {
+      "page": "^workforce\\.governance$",
+      "what": "القسم|العلامة التجارية|النشاط|البيانات|Department|Brand|Activity|Data",
+      "after": "إضافة قاعدة|Set a rule|Add a rule",
+      "why": "The four fields that narrow a rule are folded at the foot of its form, because left empty they mean the whole office; the head of the fold says so"
+    },
+    {
+      "page": "^workforce\\.governance$",
+      "what": "GET /workforce/offices/1/now",
+      "why": "What moves in the office is asked when the page opens and by the clock of the center; the press that asked it once more was the choice of the office, which stands in the bar now"
     }
   ],
   "faults": [

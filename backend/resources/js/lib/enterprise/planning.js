@@ -20,6 +20,10 @@ export function periodsFrom(startsOn, type) {
     return Array.from({ length: 12 / LENGTH[type] }, (_, one) => [at(one * LENGTH[type]), at((one + 1) * LENGTH[type] - 1)]);
 }
 
+/** An answer to a question of yes or no, as its box holds it and as a form sends it. */
+const isYes = (said) => said === true || said === 'yes';
+const isNo = (said) => said === false || said === 'no';
+
 /** What the server is sent of a form: its amounts and pieces in the order of the periods, and only those that were asked for. */
 export function toWrite({ typed, periods }) {
     const list = (name) => periods.map((_, at) => typed[`${name}_${at}`] ?? '');
@@ -29,8 +33,8 @@ export function toWrite({ typed, periods }) {
         spread, currency, why,
         ...(member ? { member } : {}), ...(members?.length ? { members } : {}),
         ...(spread === 'by_hand' ? { amounts: list('amount') } : { total }),
-        ...(typed.with_pieces === 'yes' ? { pieces: list('pieces') } : {}),
-        ...(typed.alert_at_percent ? { alert_at_percent: Number(typed.alert_at_percent) } : {}), minds_the_pace: typed.minds_the_pace !== 'no',
+        ...(isYes(typed.with_pieces) ? { pieces: list('pieces') } : {}),
+        ...(typed.alert_at_percent ? { alert_at_percent: Number(typed.alert_at_percent) } : {}), minds_the_pace: !isNo(typed.minds_the_pace),
     };
 }
 
@@ -48,7 +52,7 @@ export function usePlanningWords() {
     const choices = (list) => (list ?? []).map(({ value, title }) => ({ value, label: typeof title === 'string' ? title : title.en ? inWords(title) : say(title) }));
 
     return {
-        t, word, say, inWords, day, span, choices,
+        t, locale, word, say, inWords, day, span, choices,
         entity: computed(() => (route.query.entity ? { entity: route.query.entity } : {})),
         toneOf: (one) => TONES[one.state.value] ?? 'neutral',
         amount: (value, { currency, decimals }) => `${formatDecimal(value, { decimals, locale: locale.value })} ${currency}`,
@@ -84,14 +88,14 @@ export function usePlanningWords() {
             return [
                 ...(isNew && !made && about.scope !== 'company' ? [{ key: 'member', type: 'choice', label: word('member'), options: choices(from.members), required: true }] : []),
                 ...(made ? [{ key: 'member', label: word('called'), required: true }, { key: 'members', type: 'several', label: word('members'), options: choices(from.members), required: true }] : []),
-                { key: 'currency', label: word('currency'), hint: word('currencyHint'), required: true },
                 { key: 'spread', type: 'choice', label: word('spread'), options: choices(from.spreads), required: true },
                 { key: 'total', type: 'number', label: word('total'), when: ({ spread }) => spread && spread !== 'by_hand', required: true },
+                { key: 'currency', label: word('currency'), hint: word('currencyHint'), required: true },
                 ...each('amount', 'amountOf', ({ spread }) => spread === 'by_hand'),
-                ...(may ? [{ key: 'with_pieces', type: 'yes_no', label: word('withPieces', { what: inWords(may) }), hint: word('withPiecesHint'), wide: true }, ...each('pieces', 'piecesOf', ({ with_pieces: isAsked }) => isAsked === 'yes')] : []),
-                { key: 'alert_at_percent', type: 'number', label: word('alertAt'), hint: word('alertAtHint') },
-                { key: 'minds_the_pace', type: 'yes_no', label: word('pace'), hint: word('paceHint') },
                 { key: 'why', type: 'long', label: word('why'), hint: word('whyHint'), required: true, wide: true },
+                ...(may ? [{ key: 'with_pieces', type: 'yes_no', rest: true, label: word('withPieces', { what: inWords(may) }), hint: word('withPiecesHint'), wide: true }, ...each('pieces', 'piecesOf', ({ with_pieces: isAsked }) => isYes(isAsked)).map((one) => ({ ...one, rest: true }))] : []),
+                { key: 'alert_at_percent', type: 'number', rest: true, start: '80', label: word('alertAt'), hint: word('alertAtHint') },
+                { key: 'minds_the_pace', type: 'yes_no', rest: true, start: 'yes', label: word('pace'), hint: word('paceHint') },
             ];
         },
     };

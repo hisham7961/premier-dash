@@ -40,6 +40,12 @@ String amidLine(String? words) => words == null || words.isEmpty
     ? words
     : '${words[0].toLowerCase()}${words.substring(1)}';
 
+/// The other way round: words written for the middle of a line that begin one here. A name in its own direction and
+/// Arabic stay as they are.
+String atStart(String words) => RegExp(r'^\p{Ll}', unicode: true).hasMatch(words)
+    ? '${words[0].toUpperCase()}${words.substring(1)}'
+    : words;
+
 /// A name inside a sentence: kept whole, and in its own direction whichever way the sentence runs.
 String named(Object? name) => name == null || '$name'.isEmpty
     ? ''

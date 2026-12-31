@@ -415,6 +415,7 @@ String aboutObjective(BuildContext context, Json one, [List<Json> themes = const
       if (theme != null) _t(context, 'theme', {'name': asSaid(theme['name'])}),
       switch (personOf(one['person'])) {
         final name? => _t(context, 'person', {'name': name}),
+        null when theme == null => atStart(_t(context, 'noPerson')),
         null => _t(context, 'noPerson'),
       },
       if (dayOf(context, one['due_on']) case final day?) _t(context, 'by', {'day': isolated(day)}),
@@ -624,9 +625,16 @@ class NoPlans extends StatelessWidget {
 
     return Tile(
       rank: Rank.lead,
-      onOpen: open == null ? null : (_) => open(),
-      openSays: say(context, 'toPlans'),
-      child: Builder(builder: (context) => LargeSentence(words, style: context.type.headlineSmall)),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.four,
+          children: [
+            LargeSentence(words, style: context.type.headlineSmall),
+            if (open != null) Act(say(context, 'toPlans'), kind: ActKind.main, onPressed: open),
+          ],
+        ),
+      ),
     );
   }
 }

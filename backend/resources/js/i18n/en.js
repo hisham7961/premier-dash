@@ -6485,7 +6485,6 @@ export default {
                 unsaved: 'You have changes that are not saved.',
                 title: 'Write the answer',
                 titleOwn: 'Write the letter',
-                leave: 'Leave without saving what you changed?',
                 sources: 'What it rests on',
                 type: 'Kind of paragraph',
                 about: 'What is missing',

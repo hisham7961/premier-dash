@@ -14,6 +14,17 @@
       "page": "^enterprise\\.commerce$",
       "what": "^(غير متاح|غير معروف|Not available|Not known|Verified|مؤكّد)$",
       "why": "How sure a figure is was a word under each of the four noughts. The mark under the sentence that leads says it once for all of them, with its reason"
+    },
+    {
+      "page": "^enterprise\\.commerce$",
+      "what": "^0 \"(ملاحظات مفتوحة|لا يمكن أن تكون مقصودة|للمدقق والمدير المالي|لمسؤول المبيعات|أسئلة بلا جواب|Open findings|Cannot be meant)\"",
+      "why": "The audit of sales was opened by hand over 30 days and over today. Each of these counts stands there with its name, noughts as well: over today no finding is open and four of the counts say 0, over 30 days they hold eleven findings. The tour read other days."
+    },
+    {
+      "page": "^enterprise\\.commerce$",
+      "what": "(المتبقي|المبيعات بعد المرتجع|ما أُعيد من هذه الطلبات|من البيع إلى المتبقي)\"",
+      "after": "العملة",
+      "why": "The orders were opened by hand in dollars: what is left, sales after returns, what was given back and every step from the sale to what is left stand there with their sums in that currency."
     }
   ]
 }
