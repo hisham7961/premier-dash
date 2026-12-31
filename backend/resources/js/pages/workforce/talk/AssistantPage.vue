@@ -63,7 +63,7 @@ const waits = computed(() => [
 </template>
 
 <style scoped>
-.mine { display: flex; flex-direction: column; gap: 10px; }
+.mine { display: flex; flex-direction: column; gap: var(--space-3); }
 .mine > * { min-width: 0; }
 .mine__limits { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 </style>
