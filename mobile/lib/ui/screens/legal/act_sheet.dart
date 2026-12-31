@@ -368,7 +368,7 @@ class ActSheet extends StatelessWidget {
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: high * 0.55),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, Space.four),
+                padding: const EdgeInsets.fromLTRB(20, Space.two, 20, Space.four),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: Space.three,
