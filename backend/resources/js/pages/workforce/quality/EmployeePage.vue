@@ -1,7 +1,7 @@
 <script setup>
 /*
  * How good the work of one AI employee is: its measures drawn on the piece that leads, beside it what it did and what it cost, then what cannot be said yet.
- * Side by side with like work, the months and what reviews found follow where there are any; how each measure is counted is folded.
+ * While nothing could be counted all of it is one piece, for a block beside it would hold noughts alone. Side by side with like work, the months and what reviews found follow where there are any; how each measure is counted is folded.
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
@@ -104,13 +104,27 @@ const monthsLeftOut = computed(() => leftOut(now.value.months_left_out?.length, 
     </template>
     <RecordState :resource="list.resource" :title="word('notThere')" :body="word('notThereBody')">
       <div v-if="now" class="parts">
-        <Gripping form="step" stacked>
+        <Tile v-if="!isCounted" class="parts__whole" rank="lead" :title="word('measures')" :period="isolateFigures(daysOf({ start: now.from, end: now.until }, locale))">
+          <div class="bare">
+            <div class="leads">
+              <div class="leads__who"><WhoLine :who="now.who" :size="44" /></div>
+              <p class="leads__none">{{ word('nothingYet') }}</p>
+              <Untold :groups="untold" />
+            </div>
+            <div class="did">
+              <h3>{{ word('work') }}</h3>
+              <FactList :facts="[{ key: 'results', label: word('results'), value: count(now.results) }, ...told]" />
+              <p v-if="noneOf" class="did__none">{{ isolateFigures(noneOf) }}</p>
+              <div class="leads__foot"><p v-if="fewer || now.left_out > 0" class="note">{{ fewer }}{{ leftOut(now.left_out, (n) => tn('workforce.quality.measures.leftOut', n)) }}</p><OpenableLink v-if="now.who.to" class="way" :to="now.who.to">{{ word('toEmployee') }}</OpenableLink></div>
+            </div>
+          </div>
+        </Tile>
+        <Gripping v-else form="step" stacked>
           <template #lead="{ grips }">
             <Tile rank="lead" :title="word('measures')" :period="isolateFigures(daysOf({ start: now.from, end: now.until }, locale))" :grips="grips">
               <div class="leads">
                 <div class="leads__who"><WhoLine :who="now.who" :size="44" /></div>
-                <MeasuresDrawn v-if="isCounted" :measures="now.measures" />
-                <template v-else><p class="leads__none">{{ word('nothingYet') }}</p><Untold :groups="untold" /></template>
+                <MeasuresDrawn :measures="now.measures" />
                 <div class="leads__foot"><p v-if="fewer || now.left_out > 0" class="note">{{ fewer }}{{ leftOut(now.left_out, (n) => tn('workforce.quality.measures.leftOut', n)) }}</p><OpenableLink v-if="now.who.to" class="way" :to="now.who.to">{{ word('toEmployee') }}</OpenableLink></div>
               </div>
             </Tile>
@@ -120,7 +134,7 @@ const monthsLeftOut = computed(() => leftOut(now.value.months_left_out?.length, 
               <div class="did"><p class="did__results"><strong class="big">{{ count(now.results) }}</strong> <span>{{ word('results') }}</span></p><FactList :facts="told" /><p v-if="noneOf" class="did__none">{{ isolateFigures(noneOf) }}</p></div>
             </Tile>
           </template>
-          <Tile v-if="isCounted && untold.length > 0" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
+          <Tile v-if="untold.length > 0" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
           <WorkforceRegion v-else-if="!isOneVersion" :title="word('versions')" :is-empty="() => now.versions.length === 0" :empty="word('noVersions')"><VersionLines :versions="now.versions" /></WorkforceRegion>
         </Gripping>
         <WorkforceRegion v-if="now.beside" :title="word('besideTitle')" :subtitle="now.beside.comparable ? isolateFigures(tn('workforce.quality.beside.works', now.beside.works.length)) : word('besideHow')"><BesidePart :beside="now.beside" :names="names" /></WorkforceRegion>
@@ -129,7 +143,7 @@ const monthsLeftOut = computed(() => leftOut(now.value.months_left_out?.length, 
           <template #actions><OpenableLink class="way" :to="`/workforce/quality/reviews?made_by=d${id}`">{{ word('allReviews') }}</OpenableLink></template>
           <ReviewList :reviews="now.findings" />
         </WorkforceRegion>
-        <WorkforceRegion v-if="isCounted && untold.length > 0 && !isOneVersion" :title="word('versions')" :is-empty="() => now.versions.length === 0" :empty="word('noVersions')"><VersionLines :versions="now.versions" /></WorkforceRegion>
+        <WorkforceRegion v-if="(!isCounted || untold.length > 0) && !isOneVersion" :title="word('versions')" :is-empty="() => now.versions.length === 0" :empty="word('noVersions')"><VersionLines :versions="now.versions" /></WorkforceRegion>
         <FoldedPart :label="word('how')" :says="t('workforce.quality.performance.how')"><MeasureTable :measures="now.measures" /></FoldedPart>
       </div>
     </RecordState>
@@ -138,10 +152,14 @@ const monthsLeftOut = computed(() => leftOut(now.value.months_left_out?.length, 
 
 <style scoped>
 .parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.parts > .parts__whole { grid-column: 1; }
 .leads { display: flex; flex-direction: column; gap: var(--space-5); flex: 1 1 auto; min-width: 0; }
 .leads__who, .leads__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .leads__foot { margin-block-start: auto; }
 .leads__none { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
+/* While nothing was counted: what cannot be said, and beside it what is known of the work. */
+.bare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--space-5) var(--space-7); }
+.did h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .did { display: grid; gap: var(--space-4); align-content: start; flex: 1 1 auto; }
 .did__results { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; font-size: var(--type-3); }
 .did__results strong { font-size: var(--type-6); font-weight: var(--weight-lead); }
