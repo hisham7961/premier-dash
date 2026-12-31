@@ -154,6 +154,7 @@ const purposes = <String, String>{
   'enterprise.hosts': 'enterprise.center.hosts.subtitle',
   'enterprise.stops': 'enterprise.center.stops.subtitle',
   'enterprise.keeping': 'enterprise.center.keeping.subtitle',
+  'enterprise.holders': 'enterprise.center.settings.holders',
   'enterprise.files': 'enterprise.files.subtitle',
   'enterprise.follows': 'enterprise.hub.rules.subtitle',
   'enterprise.messages': 'enterprise.hub.messages.subtitle',

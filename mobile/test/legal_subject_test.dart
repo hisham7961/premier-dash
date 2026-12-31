@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/models/papers.dart' show Json;
+import 'package:premier_dashboard/ui/kit/kit.dart' show LifeLine;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/pack_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart' show Desk;
@@ -238,6 +239,51 @@ void main() {
         containsPair('summary_ar', 'نسب السنة الجديدة.'),
       ),
     );
+  });
+
+  testWidgets('a version after the one that is open is sent to follow it, with its own days', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      [_live],
+      permissions: ['legal.view', _write],
+      more: {
+        'POST /legal/packs/7/versions/1/next': (
+          201,
+          {
+            'data': {'id': 9},
+          },
+        ),
+      },
+    );
+
+    await page.tap('New version');
+    await page.enter('Name of the version', '21');
+    await page.tap('Applies from');
+    await page.tap('Take this day');
+    await page.tap('New version');
+
+    final sent = page.asked.lastWhere((one) => one.method == 'POST');
+    expect(sent.path, '/legal/packs/7/versions/1/next');
+    expect(
+      sent.body,
+      allOf(containsPair('version_label', '21'), containsPair('effective_from', isNotNull)),
+    );
+  });
+
+  testWidgets('only a version that came into force, or is still to, has its day on the line', (
+    tester,
+  ) async {
+    // Its day has passed while it was being written: it never began.
+    await _open(tester, [_version(2, '21', next: _next)]);
+    expect(find.byType(LifeLine), findsNothing);
+
+    await _open(tester, [_version(2, '21', next: _next), _live]);
+    expect(tester.widget<LifeLine>(find.byType(LifeLine)).happened, [DateTime(2020)]);
+
+    await _open(tester, [_coming, _live]);
+    expect(tester.widget<LifeLine>(find.byType(LifeLine)).awaited, [DateTime(2090)]);
   });
 
   testWidgets('a version that comes to no amount says why, and that it is no nought', (

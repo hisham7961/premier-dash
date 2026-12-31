@@ -43,6 +43,8 @@ const read = useWorkforceResource((ask) => ask(`/approvals/${id}`));
 const request = computed(() => read.data.value?.data ?? null);
 const title = computed(() => inLocale(request.value, 'title', locale.value) ?? nameOf(request.value.operation, locale.value));
 const about = computed(() => request.value.about);
+const isLesson = computed(() => request.value.answered_here && about.value?.kind === 'lesson');
+const isFirst = computed(() => request.value.answered_here && about.value?.kind === 'version' && about.value.before === null);
 const waits = computed(() => request.value.status === 'pending');
 /** What stands where a button would. */
 const against = computed(() => [whyNotOf(request.value, t, locale.value), ...request.value.in_the_way.map((one) => sentenceOf(one, locale.value))].filter(Boolean));
@@ -118,17 +120,19 @@ function act(what) {
           <div v-if="acts.length > 0" class="says__acts"><UiButton v-for="[key, look] in acts" :key="key" :variant="look" @click="act(key)">{{ word(key) }}</UiButton></div>
         </Tile>
       </template>
-      <EvidencePart v-if="request.answered_here" :request="request" />
+      <EvidencePart v-if="request.answered_here" :request="request" :told="isLesson ? facts : null" />
     </Gripping>
     <template v-if="request.answered_here">
-      <VersionChanges v-if="about?.kind === 'version'" :version="about" />
-      <LessonTold v-if="about?.kind === 'lesson'" :lesson="about" />
+      <VersionChanges v-if="about?.kind === 'version' && !isFirst" :version="about" />
+      <LessonTold v-if="isLesson" :lesson="about" within />
     </template>
     <div class="ask">
       <DecidesPart :request="request" />
-      <WorkforceRegion :title="word('facts')"><FactList :facts="facts" /></WorkforceRegion>
+      <WorkforceRegion v-if="!isLesson" :title="word('facts')"><FactList :facts="facts" /></WorkforceRegion>
       <StepsTaken :steps="request.steps" />
-      <CostOf v-if="about?.kind === 'work'" what="order" :id="about.id" />
+      <!-- A first version changes nothing: what is said of it is its cost, and stands where that of any other request does. -->
+      <VersionChanges v-if="isFirst" :version="about" />
+      <CostOf v-else-if="about?.kind === 'work'" what="order" :id="about.id" />
       <WorkforceRegion v-else-if="request.answered_here && about?.kind !== 'version'" :title="word('cost')"><p class="quiet">{{ word(request.operation.key === 'workforce.budget.raise' ? 'costIsAsked' : 'costNone') }}</p></WorkforceRegion>
     </div>
     <LegalDialog :dialog="dialog" />
@@ -152,5 +156,5 @@ function act(what) {
 .says__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .ask { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-2); }
 /* Who may decide is the longest of them: what it cost stands beside it, under the two short ones. */
-@media (min-width: 1240px) { .ask { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; } .ask > :first-child { grid-row: 1 / 3; } .ask > :nth-child(4) { grid-column: 2 / -1; } }
+@media (min-width: 1240px) { .ask { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; } .ask > :first-child { grid-row: 1 / 3; } .ask > :last-child { grid-column: 2 / -1; } .ask > :nth-child(2):nth-last-child(2) { grid-column: 2 / -1; } }
 </style>

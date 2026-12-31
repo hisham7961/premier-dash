@@ -419,8 +419,8 @@ class ActSheet extends StatelessWidget {
 /// Where the name of a field goes when the field is empty.
 enum _NameGoes { inside, onEdge, above }
 
-/// In the field a name longer than it would be cut. On its edge there is a third more room, and for
-/// somebody whose text is large it is written over the field, on as many lines as it takes.
+/// In the field a name longer than it would be cut. On its edge there is a third more room. One that is longer still, and
+/// any for somebody whose text is large, is written over the field, on as many lines as it takes.
 _NameGoes _nameGoes(BuildContext context, String label, double room) {
   final scaler = MediaQuery.textScalerOf(context);
   final line = TextPainter(
@@ -434,7 +434,7 @@ _NameGoes _nameGoes(BuildContext context, String label, double room) {
   // The room the field keeps free at its two ends, and the sign at one of them.
   if (width <= room - 84) return _NameGoes.inside;
 
-  return scaler.scale(16) < 18 ? _NameGoes.onEdge : _NameGoes.above;
+  return scaler.scale(16) < 18 && width * 0.75 <= room - 48 ? _NameGoes.onEdge : _NameGoes.above;
 }
 
 /// A field under its name. The field itself still says it to somebody who listens, and pressing the
@@ -606,6 +606,7 @@ class WordsField extends StatefulWidget {
     this.error,
     this.lines = 1,
     this.number = false,
+    this.isSecret = false,
     this.offers = const [],
   });
 
@@ -617,6 +618,9 @@ class WordsField extends StatefulWidget {
   final String? error;
   final int lines;
   final bool number;
+
+  /// A key: nobody beside the reader sees it, and no keyboard learns it. One of several lines cannot be covered.
+  final bool isSecret;
 
   /// What it is usually answered with, one tap each: what is written, and the name it goes by.
   /// Anything else can still be typed.
@@ -691,12 +695,22 @@ class _WordsFieldState extends State<WordsField> {
       onChanged: widget.onChanged,
       minLines: widget.lines,
       maxLines: widget.lines == 1 ? 1 : widget.lines + 6,
+      obscureText: widget.isSecret && widget.lines == 1,
+      autocorrect: !widget.isSecret,
+      enableSuggestions: !widget.isSecret,
+      enableIMEPersonalizedLearning: !widget.isSecret,
       keyboardType: widget.number
           ? const TextInputType.numberWithOptions(decimal: true)
-          : widget.lines == 1
+          : widget.lines > 1
+          ? TextInputType.multiline
+          : widget.isSecret
+          ? TextInputType.visiblePassword
+          : null,
+      textDirection: widget.isSecret
+          ? TextDirection.ltr
+          : written.text.trim().isEmpty
           ? null
-          : TextInputType.multiline,
-      textDirection: written.text.trim().isEmpty ? null : directionOf(written.text),
+          : directionOf(written.text),
       decoration: InputDecoration(
         labelText: label,
         floatingLabelBehavior: onEdge ? FloatingLabelBehavior.always : null,

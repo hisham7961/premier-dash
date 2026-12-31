@@ -4,7 +4,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
@@ -14,16 +13,16 @@ import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show PickSheet;
-import '../../legal/paper_pieces.dart' show QuoteText;
+import '../know/brands_drawn.dart' show leading;
 import '../parts/coded.dart';
 import '../parts/decide.dart';
-import '../parts/former.dart';
-import '../parts/lights.dart' show LargeSentence;
+import '../parts/lights.dart' show LargeSentence, PointLight;
 import '../parts/listing.dart';
 import '../parts/narrowed.dart';
 import '../parts/said.dart';
 import '../parts/standing_of.dart' show LawCard;
-import '../parts/words.dart' show PartsBelow;
+import '../parts/words.dart' show PartsBelow, beside;
+import 'entry_drawn.dart';
 import 'entry_parts.dart';
 import 'expansion_drawn.dart';
 import 'market_desk.dart';
@@ -232,63 +231,47 @@ class EntryScreen extends StatelessWidget {
     },
     parts: (context, desk, one) {
       final earlier = mapOrNull(one['earlier']);
+      final shown = earlier ?? mapOf(one['newest']);
+      final toNewest = earlier == null ? null : desk.tap(context, '/strategy/expansion/$id');
+      final holds = EntryHolds(one);
 
       return [
-        _head(desk, one, isPast: earlier != null),
-        if (earlier != null) ...[
-          SectionCard(
-            title: desk.t('entry.versionOf', {'n': desk.count(earlier['version'])}),
-            subtitle: desk.t('entry.pastNote'),
-            child: switch (desk.tap(context, '/strategy/expansion/$id')) {
-              final open? => LinkLine(desk.t('entry.toNewest'), open),
-              null => const SizedBox.shrink(),
-            },
+        Sides.led([
+          leading(
+            context,
+            (grip) => EntryLead(one, shown, desk: desk, grip: grip),
+            (grip) => EntryStep(
+              one,
+              desk: desk,
+              holds: holds,
+              past: earlier,
+              toNewest: toNewest,
+              // What is decided on is the newest, and that is not what is read here.
+              acts: desk.mayPrepare && earlier == null ? _acts(desk, one, holds) : null,
+              give: desk.mayPrepare ? (ask) => _give(desk, ask) : null,
+              grip: grip,
+            ),
           ),
-          EntryPaper(desk, earlier),
-        ] else ...[
-          _holdsBack(desk, one),
-          LawCard(
-            mapOf(one['law']),
-            title: desk.t('market.law'),
-            opens: (link) => link == null ? null : desk.tap(context, link),
-          ),
-          EntryPaper(desk, mapOf(one['newest'])),
-          _asks(context, desk, one),
-        ],
-        _versions(context, desk, one, read: earlier?['version'] ?? one['version']),
-        SaidLines(one['note_on_sales'], isQuiet: true),
-        if (desk.mayPrepare) OnTheWeb(desk.t('phone.papersOnTheWeb')),
+          if (earlier == null) ...[
+            if (holds.rest case final rest when rest.isNotEmpty)
+              EntryWeighs(rest, desk: desk, isDraft: holds.isDraft),
+            if (rowsOf(one['tasks']) case final tasks when tasks.isNotEmpty)
+              _tasks(context, desk, tasks),
+            LawCard(
+              mapOf(one['law']),
+              title: desk.t('market.law'),
+              opens: (link) => link == null ? null : desk.tap(context, link),
+            ),
+          ],
+          EntryPaper(desk, shown),
+          if (earlier == null) ?_asks(context, desk, one, holds),
+          _about(context, desk, one, shown),
+        ]),
       ];
     },
   );
 
-  static List<Json> _held(Json one, {required bool isInTheWay}) => [
-    for (final each in rowsOf(one['holds_back']))
-      if ((each['is_in_the_way'] == true) == isInTheWay) each,
-  ];
-
-  Widget _head(MarketDesk desk, Json one, {required bool isPast}) => SectionCard(
-    title: isolated('${one['name']}'),
-    subtitle: desk.t('entry.about', {
-      'market': named(desk.name(one['market'])),
-      'n': desk.count(one['version']),
-    }),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        Align(alignment: AlignmentDirectional.centerStart, child: desk.state(one['state'])),
-        if (desk.byAndAt(one['decided_by'], one['decided_at']) case final by?) ProseText(by),
-        if (one['decided_because'] case final String why) QuoteText(why),
-        FormerAnswers(one['answered_before']),
-        SaidLines(one['note_on_approval'], isQuiet: true),
-        // What is decided on is the newest, and that is not what is read here.
-        if (desk.mayPrepare && !isPast) _acts(desk, one),
-      ],
-    ),
-  );
-
-  Widget _acts(MarketDesk desk, Json one) {
+  ActBar _acts(MarketDesk desk, Json one, EntryHolds holds) {
     final state = wordOf(one['state']);
     final version = idOf(one['version']);
     Future<Object?> decide(String decision, [Object? because]) async {
@@ -298,7 +281,7 @@ class EntryScreen extends StatelessWidget {
     }
 
     return ActBar(
-      first: state == 'draft' && _held(one, isInTheWay: true).isEmpty
+      first: state == 'draft' && holds.inTheWay.isEmpty
           ? askingAct(
               desk.t('entry.makeReady'),
               title: desk.t('entry.makeReadyTitle'),
@@ -328,70 +311,67 @@ class EntryScreen extends StatelessWidget {
     );
   }
 
-  Widget _holdsBack(MarketDesk desk, Json one) {
-    final (inTheWay, toWeigh) = (_held(one, isInTheWay: true), _held(one, isInTheWay: false));
+  /// What it takes, without what the step names and hands out already.
+  Widget? _asks(BuildContext context, MarketDesk desk, Json one, EntryHolds holds) {
+    final all = rowsOf(mapOf(one['newest'])['asks']);
+    final rest = [
+      for (final ask in all)
+        if (!holds.named.contains(ask['key'])) ask,
+    ];
+    if (rest.isEmpty && all.isNotEmpty) return null;
+    // Points that stand alike for the same reason are one row. An open one is given out by itself.
+    final alike = <Object, List<Json>>{};
+    for (final ask in rest) {
+      final state = wordOf(ask['state']);
+      (alike[state == 'open' ? ask['key'] as Object : (state, ask['note'])] ??= []).add(ask);
+    }
 
-    return SectionCard(
-      title: desk.t('entry.holdsBack'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          if (inTheWay.isEmpty && toWeigh.isEmpty) ProseText(desk.t('entry.nothingHolds')),
-          SaidLines(inTheWay, title: desk.t('entry.inTheWay'), isInTheWay: true),
-          SaidLines(toWeigh, title: desk.t('entry.toWeigh')),
-        ],
-      ),
-    );
-  }
-
-  Widget _asks(BuildContext context, MarketDesk desk, Json one) {
-    final tasks = rowsOf(one['tasks']);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
+    return RowPanel(
+      title: desk.t('entry.asks'),
+      about: all.isEmpty ? null : desk.t('entry.asksNote'),
       children: [
-        RowsCard(
-          title: desk.t('entry.asks'),
-          note: desk.t('entry.asksNote'),
-          empty: desk.t('entry.noAsks'),
-          rows: [
-            for (final ask in rowsOf(mapOf(one['newest'])['asks']))
-              RowTile(
-                title: desk.label(ask) ?? '',
-                chips: [desk.state(ask['state'])],
-                children: [
-                  if (ask['note'] case final String note) QuoteText(note),
-                  if (desk.mayPrepare && wordOf(ask['state']) == 'open')
-                    ActBar(firm: false, first: _give(desk, ask)),
-                ],
-              ),
-          ],
-        ),
-        if (tasks.isNotEmpty)
-          RowsCard(
-            title: desk.t('entry.tasks'),
-            rows: [
-              for (final task in tasks)
-                RowTile(
-                  title: isolated('${task['title']}'),
-                  lines: [
-                    desk.formats.facts([
-                      task['assigned_to'] == null
-                          ? desk.t('entry.taskOfNobody')
-                          : desk.t('entry.taskOf', {'name': named(task['assigned_to'])}),
-                      if (task['target_on'] != null)
-                        desk.t('entry.taskBy', {'day': desk.day(task['target_on'])}),
-                    ]),
-                  ],
-                  onTap: desk.tap(context, '/legal/inbox?task=${task['id']}'),
-                ),
-            ],
-          ),
+        if (all.isEmpty) ProseText(desk.t('entry.noAsks')),
+        ShortList([
+          for (final same in alike.values)
+            kit.EntryRow(
+              name: desk.names([for (final ask in same) desk.label(ask)]) ?? '',
+              lead: PointLight(switch (wordOf(same.first['state'])) {
+                'open' => context.hues.amber,
+                'settled' => context.hues.teal,
+                _ => null,
+              }),
+              about: beside(desk.strings, [
+                desk.label(same.first['state']) ?? '',
+                if (same.first['note'] case final String note) named(note),
+              ]),
+              beneath: desk.mayPrepare && wordOf(same.first['state']) == 'open'
+                  ? ActBar(firm: false, first: _give(desk, same.first))
+                  : null,
+            ),
+        ]),
       ],
     );
   }
+
+  Widget _tasks(BuildContext context, MarketDesk desk, List<Json> tasks) => RowPanel(
+    title: desk.t('entry.tasks'),
+    children: [
+      for (final task in tasks)
+        if (desk.tap(context, '/legal/inbox?task=${task['id']}') case final open)
+          kit.EntryRow(
+            name: isolated('${task['title']}'),
+            about: beside(desk.strings, [
+              task['assigned_to'] == null
+                  ? desk.t('entry.taskOfNobody')
+                  : desk.t('entry.taskOf', {'name': named(task['assigned_to'])}),
+              if (task['target_on'] != null)
+                amidLine(desk.t('entry.taskBy', {'day': desk.day(task['target_on'])})),
+            ]),
+            onTap: open,
+            goesOn: open != null,
+          ),
+    ],
+  );
 
   PageAct _give(MarketDesk desk, Json ask) => askingAct(
     desk.t('entry.give'),
@@ -415,33 +395,51 @@ class EntryScreen extends StatelessWidget {
     },
   );
 
-  Widget _versions(
-    BuildContext context,
-    MarketDesk desk,
-    Json one, {
-    required Object? read,
-  }) => RowsCard(
-    title: desk.t('entry.versions'),
-    note: desk.t('entry.versionsNote'),
-    most: 5,
-    rows: [
-      for (final each in rowsOf(one['versions']))
-        RowTile(
-          title: desk.t('entry.versionOf', {'n': desk.count(each['version'])}),
-          chips: [
-            if (each['version'] == one['version']) StateChip(desk.t('entry.isNewest'), Signal.none),
-          ],
-          lines: [
-            desk.byAndAt(each['made_by'], each['made_at']) ??
-                (each['made_at'] == null ? null : desk.day(each['made_at'])),
-          ],
-          onTap: each['version'] == read
-              ? null
-              : desk.tap(
-                  context,
-                  '/strategy/expansion/$id${each['version'] == one['version'] ? '' : '?version=${each['version']}'}',
-                ),
-        ),
-    ],
-  );
+  /// What the paper is about, and every version of it.
+  Widget _about(BuildContext context, MarketDesk desk, Json one, Json shown) {
+    final versions = rowsOf(one['versions']);
+    final facts = <(String, String?)>[
+      ('form.activity', shown['activity'] == null ? null : named(shown['activity'])),
+      ('form.offers', desk.names([for (final key in listOf(shown['offer_keys'])) desk.offer(key)])),
+      ('form.note', shown['note'] == null ? null : named(shown['note'])),
+    ];
+
+    return RowPanel(
+      title: desk.t('phone.aboutPaper'),
+      foot: PartsBelow(spacing: Space.two, [
+        SaidLines(one['note_on_sales'], isQuiet: true),
+        if (desk.mayPrepare) OnTheWeb(desk.t('phone.papersOnTheWeb')),
+      ]),
+      children: [
+        for (final (label, value) in facts)
+          if (value != null) FactRow(desk.t(label), value: value),
+        if (versions.isNotEmpty)
+          FoldRow(
+            name: desk.t('entry.versions'),
+            figureText: desk.count(versions.length),
+            about: desk.t('entry.versionsNote'),
+            within: (context) => ShortList([
+              for (final each in versions)
+                if (each['version'] == shown['version']
+                        ? null
+                        : desk.tap(
+                            context,
+                            '/strategy/expansion/$id${each['version'] == one['version'] ? '' : '?version=${each['version']}'}',
+                          )
+                    case final open)
+                  kit.EntryRow(
+                    name: desk.t('entry.versionOf', {'n': desk.count(each['version'])}),
+                    about: beside(desk.strings, [
+                      if (each['version'] == one['version']) desk.t('entry.isNewest'),
+                      ?(desk.byAndAt(each['made_by'], each['made_at']) ??
+                          (each['made_at'] == null ? null : desk.day(each['made_at']))),
+                    ]),
+                    onTap: open,
+                    goesOn: open != null,
+                  ),
+            ]),
+          ),
+      ],
+    );
+  }
 }

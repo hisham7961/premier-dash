@@ -3,7 +3,9 @@
     "rethought": {
       "by": "rs0",
       "on": "2026-12-31",
-      "why": "One row holds what is compared and which price; the offers and the competitors stand behind one press with their count, and in a hand the kind of price joins them there."
+      "why": "The offers and the competitors stand behind one press with their count, and in a hand the kind of price joins them there, so that one row is left before the prices.",
+      "question": "Whose prices do I lay beside which of ours?",
+      "leads": "what is compared and which price, both open in the row over the drawing"
     },
     "seen": {
       "by": "rs0",

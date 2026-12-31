@@ -97,28 +97,27 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The strategy (`rs0`)
 
-- A page of the strategy gives the pages it leads to besides into `ways` of `StrategyPage` and its one act into `actions`: `officer`, `research`, `changes` and `comparisons` still give a single way into `actions`, which has its room beside the company.
+- A page of the strategy gives the pages it leads to besides into `ways` of `StrategyPage` and its one act into `actions`: `officer`, `changes` and `comparisons` still give a single way into `actions`, which has its room beside the company.
 - `strategy.request` was looked at on `/strategy/decisions/requests/332` (31 December), both grounds, 1440 and 390: it stands. At 390 the answer begins under all that is asked, some 1,050 px down, because it is read before it is approved.
 - `ds1`: the choice of a version in the knowledge was seen by nobody; the price box of a page that is read writes 7.9 without its third decimal; the state's word in `RowList` stands 4 px high. The invented world has no calibration, better model, twin of a find, waiting table, third version, paper, earlier answer or rival on our own networks: they were judged with invented answers. Every line of its proofs has its reason (310 of 310 openings, 31 December); they name white on #a985ff in `marks/Posts.vue`, a name cut in `frame/PagesRow.vue` on `/strategy/budget` at 390 in English, and "Medium" from the server in `strategy/markets/{GapShelves,GapNames}.vue` (a value of the record: `lang`, or a reason under `faults`).
 - `ds0`: judged whole. A `NeedsYou` with one short sentence keeps much empty ground (`/strategy/officer`): it shrinks to its words or carries a second fact. `still.mjs` names a few openings of the brief and the decisions as gone that open by hand. Seen only with answers put in: `BoardInbox.doIt`, `acts.*`, both windows of an outcome, `ModelWords` in a brief, `VersionDifferences`, a filled `riskChange`.
 - A look at `BriefingsPage` and `BoardInbox` for the band (`RegisterNarrow`).
 - State word in `RowList`, plurals and "of 5" are wanted by the phone as well.
-- `strategy.budget` at 390: "Pause research" has a row of its own, because the company, "Compare side by side" and the star fill the row over it.
 - `ds2`, to be looked at: the kinds place in the market, scenarios and capital of an `analysis` with nothing written; `opportunity` with a tall request on the lime (`/strategy/pipeline/95`, 1440) leaves a gap between the stations and the score; several windows of `portfolioCapital`; of `incident`, `guard`, `guardian` and `site` the first-day states, and a page that is paused or left out. Two answers of the server wait for the owner (`/strategy/analyses/4`, and the look at the figures of an analysis of forces): the pages say what the server says.
 - Where a reader's rights hold something back, a row that is empty for them does not say "nothing open" (`guard` says "Nothing that you may see"): every page that counts by row beside a `withheld` total is looked at for it.
 
+- `strategy.entry` and `paper` at 390 (5,130 and 5,830 px): three amounts with thousands and a minus stand as two and one, because the currency is written in each; a figure that leaves its currency to the head of its line would let all three stand in one row (`CompareTable`, `figures`).
+- The lime of `strategy.incident` names the ways that stand compared right under it; at a desk one of the two could go.
+
 ## The workforce (`rw0`)
 
-- `dw2` is closed (31 December, 14:29): every line of it passes. Left with it: `workforce.approvals`, and the tests under `components/workforce` and `lib/workforce` (office, plans, studio, ways) that nobody read against the release before.
+- `dw2` is closed (31 December, 14:29): every line of it passes.
 - Named by the last judge of `dw2` (31 December, 13:44): at 390 the frame takes four to six rows before a page of the centre begins (title, area and page, office and month, the act, the parts), so its lead starts 230 to 330 px down. Hold it against the same pages in the app and against `docs/design/handoff/pictures`: what can share a row does, and nothing of it goes.
-- The same judge judged `dw2` by its pictures and opened the release before only for `costs`: one pass with a short context over the reasons of `workforce.{dw0,dw2,dp0}` in `known/` and over the tests they changed, before the closing. `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, `ComingLine`, `OpenThreads` and three windows of a project (`ask_for_yes`, `change`, `older`) want a judgement.
-- `workforce.approvals`: Read in 52959847952 that the ways to requests 391 and 392 are there again, and see to the call to `offices/1/now`. `workforce.settings` was asked for again in 53029533045.
+- The same judge judged `dw2` by its pictures and opened the release before only for `costs`: one pass with a short context over the reasons of `workforce.{dw0,dw2,dp0}` in `known/`, before the closing (the tests they changed are read). `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, `ComingLine`, `OpenThreads` and three windows of a project (`ask_for_yes`, `change`, `older`) want a judgement.
 - `dw1`: `/admin/errors` and the academy's exercises keep the version in one sentence; nothing else is open.
 - `dw0` (at work): some 120 lines of `results.item`, 32 of `work.item`, 60 of `work`, 70 of `employee` and ten of `mine` in the comparison want a look and a reason; the windows of promote, move, transfer and retire in the other corners.
 - `/workforce/costs/budgets` and `/workforce/costs/load` at 390 in the dark: axe named the contrast once, while the page came; held against the last run.
 - `dw0`, by its last judge: lines of `results.item` and `quality.item` without a reason (328 in run 52777013936), `performance` 29 and `performance.item` 11 (run 52798162312), three lines of `projects.item` nobody judged (the window that changes the plan on `/3`, asking for approval on `/5`, an older version); all of these pages were asked for again in 53029533045; the maker's words for the window that changes a budget; `DivisionPart` was mended on 1 January and wants a judge, with the dialogs `change`, `ask_for_yes`, `older` of a project (seen, nothing to mend).
-- Text on the blue of the office (`--hq-day`) taken from `--bone` is dark on dark in the light ground; `--hq-day-a` holds on both. Mended on the versions of a room; the other pieces on `--hq-on-day` have not been looked over (the judge of `rw0`, 31 December).
-- `WorkforceRegion` lays no gap between several pieces in it: a page with a pair and something under it gives the gap itself.
 
 ## The connected companies (`rn0`)
 
@@ -205,6 +204,9 @@ Every section but the first is one piece of the last round; its designer reads t
   - Look on every page for an earlier value or a planned day that is dropped once there is a newer one: the two true losses of `ms1` were of that kind (mended).
 - 94 lines of old shared parts of the law's screens stand open in the register since `ml0` closed: `rp0` says of each what replaced it.
 - Two drawings of one grid take their order from one list: the grid of a risk was mirrored against the grid of all risks (mended by `ml0`); `hangs_on_screen.dart:589` keeps a list of its own, not looked at.
+- `LegalPage` on a tablet without `hasSides` centres its body while the title and the company stay at the edges of the window (the last judge of `ml4`): the head follows the body, or every page of the law takes `hasSides`. One look at each place of the law on the tablet at the closing.
+- Two saves are sent by no walk and by tests alone: `POST packs/#/versions` (PackScreen) and `PUT research/foreign_ownership` (ExpansionSubjectScreen); by the notes of `ml4` both were pressed by hand.
+- The web, `components/legal/law/Differences.vue`: a cell that begins with "nothing" in English begins with a small letter (`legal.law.saidNothing`); the app writes it as the beginning of a line.
 
 ## Register
 

@@ -201,9 +201,12 @@ class SideTile extends StatelessWidget {
 
 /// One case of the list.
 class CaseTile extends StatelessWidget {
-  const CaseTile(this.one, {super.key, this.onTap});
+  const CaseTile(this.one, {super.key, this.onTap, this.usual});
 
   final Json one;
+
+  /// The reason that is said once over all of them, and by a row only where its own is another.
+  final Object? usual;
   final VoidCallback? onTap;
 
   @override
@@ -219,16 +222,20 @@ class CaseTile extends StatelessWidget {
         figure: MetricText(Metric.from(one['difference'])),
         state: caseMark(strings, one['state']),
         about: [
-          titleIn(strings, one['reason']),
+          if (usual == null || mapOf(one['reason'])['key'] != usual)
+            titleIn(strings, one['reason']),
           together(strings, [
             titleIn(strings, one['kind']),
             if (about['place'] != null) isolated('${about['place']}'),
             strings.plural('enterprise.ties.days', idOf(one['days'])),
           ]),
-          '${moneySay(strings, 'expected')} ${amountSaid(strings, one['expected'])}',
-          '${moneySay(strings, 'observed')} ${amountSaid(strings, one['observed'])}',
+          // The side that is not there says which way the difference goes; the other one is the figure of the row.
+          if (one['expected'] == null || one['observed'] != null)
+            '${moneySay(strings, 'expected')}: ${amountSaid(strings, one['expected'])}',
+          if (one['observed'] == null || one['expected'] != null)
+            '${moneySay(strings, 'observed')}: ${amountSaid(strings, one['observed'])}',
           if (one['waits_for_a_second'] == true) moneySay(strings, 'waitsForOther'),
-        ].where((line) => line.isNotEmpty).join(' · '),
+        ].where((line) => line.isNotEmpty).join('\n'),
         onTap: onTap,
         goesOn: onTap != null,
       ),

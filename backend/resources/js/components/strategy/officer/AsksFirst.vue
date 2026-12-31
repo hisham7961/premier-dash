@@ -54,4 +54,10 @@ const parts = computed(() => [{ key: 'first', rows: rows.value.slice(0, FIRST) }
 .asks small { font-size: var(--type-0); }
 .asks__acts { display: flex; flex: none; gap: var(--space-1); }
 .asks__many { font-size: var(--type-4); font-weight: var(--weight-figure); }
+/* In a hand the work has the line, and its day stands under it beside the two answers. */
+@media (max-width: 600px) {
+    .asks li { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: var(--space-2); }
+    .asks p { display: contents; }
+    .asks strong { grid-column: 1 / -1; line-height: var(--leading-head); }
+}
 </style>
