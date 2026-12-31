@@ -16,7 +16,7 @@ defineProps({
 </script>
 
 <template>
-  <ul class="sheets" :class="{ 'sheets--fill': fills && rows.length < 4, 'sheets--titled': fills && rows.length < 3 }">
+  <ul class="sheets" :class="{ 'sheets--fill': fills && rows.length < 4, 'sheets--titled': fills && rows.length < 3, 'sheets--one': !fills && rows.length === 1 }">
     <li v-for="row in rows" :key="row.key" class="sheet" :class="{ 'is-open': row.isOpen }">
       <span class="sheet__corner" aria-hidden="true"><Stretch :look="row.isShut ? 'open' : 'full'" :hue="hue" :round="0" /></span>
       <h3><bdi>{{ row.name }}</bdi></h3>
@@ -60,5 +60,12 @@ defineProps({
 .sheet__days { margin-block-start: var(--space-3); }
 .sheet__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-3); }
 .sheet__acts:empty { display: none; }
+/* One alone lies across its piece, and what can be done with it stands at its end. */
+@media (min-width: 641px) {
+    .sheets--one { grid-template-columns: 1fr; }
+    .sheets--one .sheet { min-block-size: 0; }
+    .sheets--one .sheet__acts { position: absolute; inset-block-end: var(--space-4); inset-inline-end: var(--space-4); padding: 0; }
+    .sheets--one .sheet:has(> .sheet__acts > *) > p { padding-inline-end: calc(var(--space-7) * 2); }
+}
 @media (max-width: 640px) { .sheet { min-block-size: 0; } }
 </style>

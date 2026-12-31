@@ -37,6 +37,7 @@ import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useTermForm } from '../../../components/enterprise/terms/useTermForm.js';
+import { drawingOf } from '../../../lib/enterprise/promises.js';
 import { useTermSays } from '../../../lib/enterprise/termSays.js';
 
 const { locale } = useI18n();
@@ -64,6 +65,7 @@ const beside = computed(() => one.value.beside.map((its) => ({
 const credits = computed(() => one.value.credits.map((its) => ({ key: its.id, its, name: its.number, about: [word('creditedOn', { on: day(its.on), for: day(its.for) }), its.is_of_the_books ? word('ofTheBooks') : null] })));
 
 /* The promise: what comes in is violet, what goes out coral. The days that run now say how far it is. */
+/* What is taken off for an early payment is said by the key of the days that are drawn. */
 const gist = computed(() => gistOf(one.value));
 const hue = computed(() => ({ they: 'violet', we: 'coral' }[one.value.owes?.value] ?? 'teal'));
 const running = computed(() => one.value.reckoning?.periods?.[0] ?? null);
@@ -117,13 +119,13 @@ const mayCredit = computed(() => one.value.may_keep && ['rebate', 'bonus', 'cred
     </template>
 
     <ResourceState :resource="read" page>
-      <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[430]" @retry="again" /></template>
-      <Gripping form="step" stacked :wide="8" :rows="waits ? [210, 200] : [430, 0]">
+      <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[290]" @retry="again" /></template>
+      <Gripping form="step" stacked :wide="8" :rows="waits ? [210, 200] : [290, 0]">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="one.owes ? say(one.owes.title) : word('promised')" :wide="12" :grips="grips">
             <div class="gist">
               <p v-if="gist.figure" class="gist__figure">{{ gist.figure }}</p>
-              <p v-if="gist.says" class="gist__says">{{ gist.says }}</p>
+              <p v-if="gist.says && !drawingOf(one, running)?.early" class="gist__says">{{ gist.says }}</p>
             </div>
             <PromiseDrawing class="gist__drawing" :term="one" :period="running" :hue="hue" />
           </Tile>

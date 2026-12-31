@@ -27,6 +27,7 @@ const props = defineProps({
 });
 defineEmits(['open', 'start']);
 const { t, locale } = useI18n();
+const alone = computed(() => (props.piece === 'missing' && props.rows.length === 1 ? props.rows[0] : null));
 /** What one company holds in whole pieces is drawn; several stand under each other as their figures. */
 const pieces = computed(() => {
     const [held, another] = props.piece === 'holds' ? props.rows : [];
@@ -38,7 +39,9 @@ const pieces = computed(() => {
 
 <template>
   <Tile v-if="piece === 'missing'" rank="signal" :title="t('legal.products.trade.soldNoFile')" :grips="grips" :wide="12">
-    <ul class="waits" :class="{ 'waits--one': rows.length === 1 }">
+    <!-- One country is the whole piece: its name above, and what can be done about it at the foot. -->
+    <p v-if="alone" class="waits__one">{{ soldTo(alone.country, locale) }}</p>
+    <ul v-else class="waits">
       <li v-for="(line, i) in rows" :key="`${line.company_id}-${line.country.code}`">
         <b class="waits__name">{{ soldTo(line.country, locale) }}</b>
         <UiButton
@@ -47,6 +50,9 @@ const pieces = computed(() => {
         >{{ t('legal.products.one.openFile') }}</UiButton>
       </li>
     </ul>
+    <template v-if="alone" #foot>
+      <UiButton size="sm" variant="primary" :loading="opening === 'file'" :aria-label="calledBy(t('legal.products.one.openFile'), soldTo(alone.country, locale))" @click="$emit('open', alone)">{{ t('legal.products.one.openFile') }}</UiButton>
+    </template>
   </Tile>
   <Tile v-else-if="piece === 'open'" hue="coral" :title="t('legal.products.openNow')" :grips="grips" :wide="12">
     <HappenedRows :rows="rows" :label="t('legal.products.openNow')" on-block />
@@ -68,8 +74,7 @@ const pieces = computed(() => {
 <style scoped>
 .waits { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .waits li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.waits--one li { display: grid; justify-items: start; }
-.waits--one .waits__name { font-size: var(--type-5); line-height: var(--leading-tight); }
+.waits__one { margin: 0; font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 .waits__name { font-size: var(--type-3); font-weight: var(--weight-name); }
 .starts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .holds { display: grid; gap: var(--space-2); margin: 0; }

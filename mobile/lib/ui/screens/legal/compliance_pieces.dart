@@ -504,14 +504,20 @@ class RecordName extends StatelessWidget {
 /// The answer of a record in a word or two, or how far its day is. It is large already and grows by a quarter at most, so
 /// that no word of it is broken.
 class LeadWord extends StatelessWidget {
-  const LeadWord(this.words, {super.key});
+  const LeadWord(this.words, {super.key, this.late = false});
 
   final String words;
+
+  /// The day it counts from is behind.
+  final bool late;
 
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 1.25,
-    child: Text(words, style: FigureSize.lead.words(context)),
+    child: Text(
+      words,
+      style: FigureSize.lead.words(context).copyWith(color: late ? context.hues.coral.ink : null),
+    ),
   );
 }
 

@@ -28,8 +28,8 @@ Meant, for the reasons: “Checked” beside a date is gone, since it is the usu
 Also meant: the company and the period are no longer in a row of their own; the group and the page are named once; the sentence about the books is at the foot; “Kuwait” is gone from the subjects without a rule where each of its subjects has one.
 Kept in `pd_ml0`: two decisions about the tax ledger of company 1 that ml0 made up to see `RegisterAtRest` (the database does not let a decision be deleted); the register itself is on again.
 For whoever has the server: the Arabic for evidence that stands says that it proves the duty was met, also on evidence that shows it was not (duty 12).
-**Proof 52972015023** (31 December): DutyScreen, and StatusScreen and TaxPositionScreen under the changed frame; not read yet.
-**Proof 52976332630** (31 December): CalendarScreen as it was mended; not read yet.
+**Proof 52972015023** (31 December): DutyScreen is read and whole with its reasons; StatusScreen and TaxPositionScreen under the changed frame are not read yet.
+**Proof 52976332630** (31 December): CalendarScreen as it was mended: read, reasons written. Left without one: “رجوع” once less on the tablet, the days of the week (30 Thu, 30 Fri, 23 Wed) and the 13 of what passed once less in English, and two presses the tour paired with others (23 “الاثنين”, the customs clearance read as the name of its company).
 
 ## Inbox, everybody's work, approvals, outside (phone)
 
@@ -103,8 +103,14 @@ For whoever has the server: the Arabic for evidence that stands says that it pro
 - Meant, for the reasons: "Period" is no label any more, the days stand over the figure; a month is named as a month and not by its first day, as on the web; the bar at the foot is gone, the file is on lime; the figures of a row but the chosen one stand under it, or open under it from three on; the name of a report is asked after what it is made of; "Estimate" of a figure all of whose rows are estimates is said once.
 - Not seen: one that cannot be run, one whose file needs a right and a reader without export (tests hold the last two), several companies in it.
 - Test changed: what it is made of is looked for after the rows (the order of the page), nothing else; one test new for the choice of the figure.
-**Not begun:** PlainPage (`market_pieces.dart`, the ground of the pages of products, makers, closing findings and coverage: `HeadBar`, a floating button that adds, `SectionedPage`; look at it on one of those).
+**Stands:** PlainPage (`market_pieces.dart`), the ground of `/legal/products/parties`, `/reports`, `/recalls` (and of the coverage of activities and the closing findings, which add nothing and keep one column): what adds is a `ThumbBar` at the foot, the page takes `about` (heard with its name) and `hasSides`; `FindList(hasSides: true)` lays its rows beside its lead. `NothingRecorded` is the bare list: on a PlainPage black with large words and the act on lime, elsewhere the usual `StateBlock`.
+- Look at it: `bash /tmp/premier-v4/tmp/shots/ml0/pp.sh OUT.jpg`; the bare list by hand: `SHOT_GIVE="/legal/product-parties=/tmp/premier-v4/tmp/shots/ml0/parties-none.json"`.
+- `ReadySheet` keeps its form to the room of the sheet: the report of harm (twelve questions) ran 20 points over the edge on a phone. That form (`reportSheet`, of ml4) still asks everything at once; `occurred_on`, `batch`, `patient_description`, `reporter_name`, `reporter_contact` could wait in the fold.
+- Meant, for the reasons: the floating button is gone, its act stands at the foot; "Nothing here" is gone from the bare list of makers, what would be its first stands there.
+- Not seen: a refusal in the sheet, a list without a connection, the coverage in two columns (its page is judged and was left alone).
 Pictures of several states in one go: a loop over `phone.sh ml0 draw … NAME=a1- TAP=…`, then `sheet.py`. The answers are read with `curl` and a token of `tokens.json` from `/api/v1/legal/…`.
 **Proof 52999787418** (31 December): RisksScreen, OfficerRunScreen, RiskScreen, legal/CasesScreen, legal/CaseScreen, ActivityScreen, LawSearchScreen, CompanyLawSearchScreen, WhatAppliesScreen; not read yet. 
 
-**KEPT** (31 December, evening): FoundPagesScreen, CenterSettingsScreen, joined and not proven yet (`proof.sh --kept ml0`). The five proofs 52999787418, 52987128968, 52972015023, 52976332630 and 52963962109 are still to be read.
+**KEPT** (31 December, evening): FoundPagesScreen, CenterSettingsScreen, CustomReportScreen, joined and not proven yet (`proof.sh --kept ml0`). The five proofs 52999787418, 52987128968, 52972015023, 52976332630 and 52963962109 are still to be read.
+**Read since:** 52976332630 and DutyScreen of 52972015023. Open in the others by `still.mjs legal '^(NAME)$' --phone` (their words are fetched, in `tmp/design/away/found/`): OfficerRunScreen 15, RiskScreen 192, RisksScreen 370, InboxScreen 156, ApprovalsScreen 125, OutsideScreen 20; most have the reason under **Meant** above and want it written as JSON for `reason.mjs legal.ml0`.
+**KEPT** (31 December, night): PlainPage with ProductMakersScreen, ProductReportsScreen and ProductRecallsScreen on it, beside FoundPagesScreen, CenterSettingsScreen, CustomReportScreen.

@@ -369,6 +369,41 @@
       "phonepart:StagesOnWay": "Three stages on one line, the one the page is about the largest"
     }
   },
+  "phone:PlainPage": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What is on this list behind a page of the law, what in it wants me first, and how do I put one more on it?",
+      "leads": "The black piece of the list with what is in force or open in it; where nothing is recorded yet, the same black piece says what its first one would be",
+      "why": "The act that adds was a pill floating over the state and the arrow of a row; it has the foot of the page to itself now and the rows go out under it. On a tablet the rows moved beside what leads. A list with nothing in it no longer opens on a sign and the words nothing here: it says on black what would be the first and what the page is for, and the act turns lime for as long"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:PlainPage._add": "Opened by the act at the foot; a long form keeps to the room of the sheet with Save under the thumb, where the report of harm ran over the edge before; what was made opens by itself, or a word says that it is saved",
+      "phonesheet:filters.title@market_pieces": "The rarer choices of a list as one sheet with one press that applies them; the choice most readers use stays over the rows and is not in it",
+      "phonetabs:PlainPage.ThumbBar": "One act over the width of the foot, 50 high, bone while the list has rows and lime while it has none; not there for a reader who adds nothing",
+      "phonepart:NothingRecorded": {
+        "words": "Tells the page around it that the list is bare: large words on black, what the page is for in small ones under them",
+        "looked": "ml0, with an answer by hand that holds no party, in both languages and on the tablet"
+      }
+    }
+  },
+  "phone:ReadySheet": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What do I have to choose from before I can answer?",
+      "leads": "The form itself, once its choices are there; until then its rows in outline",
+      "why": "Gives the form it waits for the room of the sheet and no more, so that twelve questions scroll and the act beneath them stays whole"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:RiskScreen": {
     "rethought": {
       "by": "ml0",

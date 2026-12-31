@@ -468,14 +468,6 @@ class _Tried extends StatelessWidget {
     return RowPanel(
       title: strings('legal.law.triedOut'),
       foot: act,
-      beside: NewsMark(
-        strings('legal.law.verdict.$verdict'),
-        news: switch (verdict) {
-          'passed' => News.good,
-          'failed' => News.critical,
-          _ => News.watch,
-        },
-      ),
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: Space.three),
@@ -483,6 +475,15 @@ class _Tried extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,
             children: [
+              // It has the whole line: beside the name it would break that in large letters.
+              NewsMark(
+                strings('legal.law.verdict.$verdict'),
+                news: switch (verdict) {
+                  'passed' => News.good,
+                  'failed' => News.critical,
+                  _ => News.watch,
+                },
+              ),
               MergeSemantics(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
