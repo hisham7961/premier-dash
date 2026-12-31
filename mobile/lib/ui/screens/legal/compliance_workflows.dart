@@ -8,14 +8,14 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
 import '../../../models/json.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'compliance_evidence.dart';
+import 'compliance_dates.dart' show farOff;
 import 'compliance_form.dart';
 import 'compliance_pieces.dart';
-import 'legal_links.dart';
+import 'compliance_run_screen.dart';
 
 class WorkflowsPanel extends StatelessWidget {
   const WorkflowsPanel(this.desk, {super.key});
@@ -54,7 +54,7 @@ class WorkflowsPanel extends StatelessWidget {
 }
 
 /// What one time through is for, or that the reader may not open the area it is in.
-String _isFor(Strings strings, Formats formats, Json about) => about['withheld'] == true
+String isFor(Strings strings, Formats formats, Json about) => about['withheld'] == true
     ? strings('legal.compliance.workflow.isForHidden')
     : strings('legal.compliance.workflow.isFor', {
         'what': forPeriod(strings, formats, said(strings, about, 'title'), about),
@@ -129,7 +129,8 @@ class _Workflow extends StatelessWidget {
                 ],
               ),
             ),
-        for (final run in runs) _Run(desk, run, workflow: workflow, key: ValueKey(run['id'])),
+        for (final run in runs)
+          RunRow(desk, run, workflow: workflow, isNamed: true, key: ValueKey(run['id'])),
         if (desk.mayWrite) ...[
           const SizedBox(height: 8),
           ActBar(
@@ -166,10 +167,10 @@ class _Workflow extends StatelessWidget {
   }
 }
 
-/// One time through a workflow: what it is about or which workflow it is, how far it got, whose turn
-/// it is and by when. It opens with its steps.
-class _Run extends StatelessWidget {
-  const _Run(this.desk, this.run, {super.key, required this.workflow});
+/// One time through a workflow in one row: its name, the step whose turn it is with its day, and how far it got. The
+/// whole row opens it.
+class RunRow extends StatelessWidget {
+  const RunRow(this.desk, this.run, {super.key, required this.workflow, this.isNamed = false});
 
   final ComplianceDesk desk;
   final Json run;
@@ -177,98 +178,70 @@ class _Run extends StatelessWidget {
   /// The workflow it goes through: its row on the workflow's own page, or the run itself elsewhere.
   final Json workflow;
 
+  /// The name of the workflow stands over it already, so it is called by what it is for.
+  final bool isNamed;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final text = Theme.of(context).textTheme;
     final now = mapOrNull(run['now']);
     final about = mapOrNull(run['about']);
-    String word(String key, [Map<String, Object?>? args]) =>
-        strings('legal.compliance.workflow.$key', args);
+    final (done, of) = (countOf(run['done']), countOf(run['of']));
+    final started = strings('legal.compliance.workflow.startedOn', {
+      'date': formats.date('${run['started_on']}'),
+    });
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
-        children: [
-          if (about != null)
-            _About(desk, about)
-          else if (run['title'] != null)
-            ProseText(
-              isolated(said(strings, run, 'title')),
-              style: text.bodyMedium?.copyWith(color: PremierColors.of(context).text),
-            ),
-          LinkLine(
-            word('startedOn', {'date': formats.date('${run['started_on']}')}),
-            () => desk.open(
-              context,
-              ComplianceRunScreen(
-                desk: desk,
-                id: idOf(run['id']),
-                title: said(strings, workflow, 'title'),
-              ),
-            ),
-          ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 5,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              StateChip(said(strings, run, 'state_label'), signalOf(run['state'])),
-              ProseText(
-                word('doneOf', {
-                  'done': formats.count(countOf(run['done'])),
-                  'of': formats.count(countOf(run['of'])),
-                }),
-                style: text.bodySmall,
-              ),
-            ],
-          ),
-          if (now != null) ...[
-            ProseText(
-              word('nowAt', {'step': isolated(said(strings, now, 'title'))}),
-              style: text.bodySmall,
-            ),
-            ProseText(_responsible(strings, now['owner']), style: text.bodySmall),
-            if (now['due_on'] case final String on)
-              DateDue(on, what: strings('legal.compliance.date.due_on')),
-          ],
-        ],
+    return EntryRow(
+      name: isNamed
+          ? about == null
+                ? started
+                : isFor(strings, formats, about)
+          : isolated(said(strings, workflow, 'title')),
+      about: now == null
+          ? null
+          : [
+              strings('legal.compliance.workflow.nowAt', {
+                'step': isolated(said(strings, now, 'title')),
+              }),
+              if (mapOf(now['owner'])['name'] ?? now['owner'] case final String who)
+                strings('legal.compliance.ownedBy', {'name': isolated(who)}),
+            ].join('\n'),
+      // Under way is the usual one.
+      state: run['state'] == 'running'
+          ? null
+          : NewsMark(said(strings, run, 'state_label'), news: newsOf(run['state'])),
+      figureText: switch (now?['due_on']) {
+        final String on => farOff(strings, daysUntil(on)),
+        _ => null,
+      },
+      beneath: Semantics(
+        label: strings('legal.compliance.workflow.doneOf', {
+          'done': formats.count(done),
+          'of': formats.count(of),
+        }),
+        child: InHue(
+          (hues) => hues.teal,
+          child: WayMarks([
+            for (var at = 0; at < of; at++)
+              at < done
+                  ? 'done'
+                  : at == done && now != null
+                  ? 'now'
+                  : 'open',
+          ]),
+        ),
+      ),
+      goesOn: true,
+      onTap: () => desk.open(
+        context,
+        ComplianceRunScreen(
+          desk: desk,
+          id: idOf(run['id']),
+          title: said(strings, workflow, 'title'),
+        ),
       ),
     );
-  }
-}
-
-String _responsible(Strings strings, Object? name) => strings('legal.compliance.ownedBy', {
-  'name': name == null ? strings('legal.compliance.nobody') : isolated('$name'),
-});
-
-/// What one time through is for, which opens where its reader may open it.
-class _About extends StatelessWidget {
-  const _About(this.desk, this.about);
-
-  final ComplianceDesk desk;
-  final Json about;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = _isFor(Strings.of(context), formatsOf(context), about);
-    final open = legalLink(
-      context,
-      about['link'] as String?,
-      auth: desk.auth,
-      filters: desk.filters,
-    );
-
-    return open == null
-        ? ProseText(
-            words,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: PremierColors.of(context).text),
-          )
-        : LinkLine(words, open);
   }
 }
 
@@ -282,9 +255,9 @@ class RunsAbout extends StatelessWidget {
   final List<Json> runs;
 
   @override
-  Widget build(BuildContext context) => RowsCard(
+  Widget build(BuildContext context) => RowPanel(
     title: Strings.of(context)('legal.compliance.workflow.about'),
-    rows: [for (final run in runs) _Run(desk, run, workflow: run, key: ValueKey(run['id']))],
+    children: [for (final run in runs) RunRow(desk, run, workflow: run, key: ValueKey(run['id']))],
   );
 }
 
@@ -304,156 +277,3 @@ PageAct beginSteps(ComplianceDesk desk, Strings strings, Json about) => PageAct.
     done: (_) => strings('legal.compliance.workflow.started'),
   ),
 );
-
-/// One time through a workflow, step by step.
-///
-/// The step whose turn it is carries the buttons. A step that needs approval waits for somebody
-/// else to read what was done, and one that needs a document is not done without it.
-class ComplianceRunScreen extends StatelessWidget {
-  const ComplianceRunScreen({super.key, required this.desk, required this.id, required this.title});
-
-  final ComplianceDesk desk;
-  final int id;
-
-  /// The workflow's name.
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return ComplianceRecordPage(
-      title: strings('legal.compliance.workflow.title'),
-      load: () => desk.repository.workflowRun(id),
-      notHere: strings('legal.compliance.workflow.notHere'),
-      regions: (context, answer) {
-        final run = mapOf(answer['data']);
-        final words = mapOf(mapOf(answer['meta'])['words']);
-        final formats = formatsOf(context);
-
-        return [
-          PageHead(
-            title: title,
-            lines: [
-              strings('legal.compliance.workflow.startedOn', {
-                'date': formats.date('${run['started_on']}'),
-              }),
-              desk.entityName(strings),
-            ],
-          ),
-          SectionCard(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 10,
-              children: [
-                if (mapOrNull(run['about']) case final about?) _About(desk, about),
-                StateChip(
-                  wordFor(strings, words['run_states'], run['state']),
-                  signalOf(run['state']),
-                ),
-                if (run['stopped_because'] case final String why)
-                  ProseText(isolated(why), style: Theme.of(context).textTheme.bodyMedium),
-                if (desk.mayWrite && run['state'] == 'running')
-                  ActBar(
-                    others: [
-                      PageAct.asking(
-                        strings('legal.compliance.workflow.stop'),
-                        (context) => desk.ask(
-                          context,
-                          title: strings('legal.compliance.workflow.stop'),
-                          action: strings('legal.compliance.workflow.stop'),
-                          danger: true,
-                          questions: stopQuestions(strings),
-                          save: (sent) => desk.repository.stopRun(id, sent),
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-          ),
-          RowsCard(
-            title: strings('legal.compliance.workflow.steps'),
-            rows: [for (final step in rowsOf(run['steps'])) _step(context, step, words)],
-          ),
-        ];
-      },
-    );
-  }
-
-  Widget _step(BuildContext context, Json step, Json words) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    final evidence = rowsOf(step['evidence']);
-    final wanted = step['evidence_wanted'];
-    final state = '${step['state']}';
-    String word(String key, [Map<String, Object?>? args]) =>
-        strings('legal.compliance.workflow.$key', args);
-
-    return RowTile(
-      title:
-          '${formats.count(countOf(step['position']))}. ${isolated(said(strings, step, 'title'))}',
-      quiet: state == 'waiting',
-      chips: [
-        StateChip(
-          wordFor(strings, words['step_states'], state),
-          state == 'current' ? Signal.info : signalOf(state),
-        ),
-      ],
-      lines: [
-        if (state != 'done' && (step['owner'] != null || state == 'current'))
-          _responsible(strings, mapOf(step['owner'])['name']),
-        if (step['detail'] case final String detail) isolated(detail),
-        if (wanted != null && evidence.isEmpty) word('wants', {'what': isolated('$wanted')}),
-      ],
-      children: [
-        if (step['due_on'] case final String on when state != 'done')
-          DateDue(on, what: strings('legal.compliance.date.due_on')),
-        if (evidence.isNotEmpty) EvidenceRows(desk, evidence),
-        if (step['carried_out_at'] case final String at)
-          Text(together(strings, [step['carried_out_by'], formats.dateTime(at)]), style: small),
-        if (step['note'] case final String note) ProseText(isolated(note), style: small),
-        if (state == 'awaiting_approval') WhereDecided(desk),
-        if (desk.mayWrite && state == 'current')
-          ActBar(
-            first: PageAct.asking(
-              word('markDone'),
-              (context) => desk.ask(
-                context,
-                title: said(strings, step, 'title'),
-                note: step['needs_approval'] == true ? word('goesToApproval') : null,
-                action: word('markDone'),
-                questions: stepQuestions(strings),
-                save: (sent) => desk.repository.completeStep(idOf(step['id']), sent),
-              ),
-            ),
-            others: [
-              PageAct.asking(
-                strings('legal.compliance.evidence.add'),
-                (context) => desk.ask(
-                  context,
-                  title: strings('legal.compliance.evidence.add'),
-                  note: wanted == null ? null : isolated('$wanted'),
-                  questions: evidenceQuestions(strings),
-                  save: (sent) =>
-                      desk.repository.attach('compliance-workflows/run-steps/${step['id']}', sent),
-                ),
-              ),
-            ],
-          ),
-        if (desk.mayWrite && state == 'awaiting_approval')
-          ActBar(
-            others: [
-              PageAct(word('afterApproval'), (_) async {
-                await desk.repository.completeStep(idOf(step['id']), const {});
-
-                return null;
-              }),
-            ],
-          ),
-      ],
-    );
-  }
-}

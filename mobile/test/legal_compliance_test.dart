@@ -12,7 +12,7 @@ import 'package:premier_dashboard/models/json.dart' show mapOf;
 import 'package:premier_dashboard/ui/screens/legal/compliance_links.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_record_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_requirement_screen.dart';
-import 'package:premier_dashboard/ui/screens/legal/compliance_workflows.dart';
+import 'package:premier_dashboard/ui/screens/legal/compliance_run_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
 import 'compliance_answers.dart';
@@ -1127,7 +1127,13 @@ void main() {
         answers: {'$of/compliance-workflows/runs/1': _runAnswer},
       );
 
-      inOrder(page, const ['1. Read the list', 'Done', '2. Ask for', 'Waiting for approval']);
+      // The step whose turn it is leads, and what was done before it follows with its word.
+      inOrder(page, const [
+        'Waiting for approval',
+        'Ask for the renewals',
+        '1. Read the list',
+        'Done',
+      ]);
       expect(page.says('Asks for: The new permits'), isTrue);
       expect(page.lines, contains('Open the approvals'));
       expect(page.lines, isNot(contains('Mark it done')), reason: 'nobody skips the approval');
