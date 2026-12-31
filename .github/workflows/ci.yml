@@ -18,6 +18,8 @@
 # them at a time (`docs/design/COVERAGE.md`), and is the one job that leaves files behind, for some days.
 
 name: CI
+# A run asked for by hand is called by what was asked, so that whoever asked finds his own among those of others.
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} {1}', inputs.only, inputs.pages) || '' }}
 
 on:
   # Pushes to a branch with an open pull request are already covered by `pull_request`, so
@@ -1303,6 +1305,23 @@ jobs:
         with:
           path: ${{ runner.temp }}/world
           key: ${{ steps.name.outputs.world }}
+
+      # `pages=world` proves nothing: it hands the world out, so that a machine on which the pages are worked at need not make it for half an hour.
+      - name: Take it to hand it out
+        if: contains(inputs.pages, 'world') && steps.made.outputs.cache-hit == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/world
+          key: ${{ steps.name.outputs.world }}
+
+      - name: Hand it out
+        if: contains(inputs.pages, 'world')
+        uses: actions/upload-artifact@v4
+        with:
+          name: world
+          path: ${{ runner.temp }}/world
+          if-no-files-found: error
+          retention-days: 7
 
   proof:
     name: Proof — ${{ matrix.name }}
