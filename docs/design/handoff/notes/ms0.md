@@ -73,7 +73,22 @@
 - `_unfoldAll(tester)` of `strategy_plans_test.dart` opens every `FoldRow`, also those within others.
 - `pd_ms0` holds the SWOT and the PESTLE alone. The other five methods were looked at with rows written into it, which are gone again.
 
-**Not thought anew yet:** PapersScreen, PaperScreen, PipelineScreen, OpportunityScreen. What they are to lead with, as on the web: the papers with the oldest without an answer beside all on one scale of days; the paper with its outcome over the money it needs within its budget, and the cases beside the base; the pipeline with the way of its stages; the opportunity with that way, and its next step on lime.
+**Stands as well:** PipelineScreen (`chances/pipeline_screen.dart`, `chances/chance_way.dart`, `ChanceRow` and `ChanceRows` of `chances/chance_desk.dart`).
+
+- Its stages stand on one thread that runs down (`ChancesOnTheWay`), what was only found as a field of dots; a press on one narrows the list, the lead stays. From 600 wide the names stand at their stages; on a phone they are a press away, or the lime leaves the first window. `hueOfWay` for a stage: waiting amber, refused coral, put off an outline, the rest teal.
+- `firstOnTheWay` picks what grips in on lime as the web's `firstOf` does. `?view=list` and `?view=board` are the one page now, `?view=lessons` puts the lessons first, `?stage=` presses the station.
+- A row has its place in the order at its end and how much is known under it. Why most have none is said once under the rows; the last search with its questions and the lessons are folds.
+
+**Stands as well:** PapersScreen (`chances/papers_screens.dart`, `papers_lead.dart`), PaperScreen (`paper_lead.dart`, `paper_parts.dart`) and OpportunityScreen (`chances/opportunity_screen.dart`, `chance_lead.dart`).
+
+- Papers lie on one run of days up to today (`PapersInTime`), each drawn as `StudyMark` in `hueOfPaper`. `firstPaper` picks the one on lime; it is lime only for `strategy.approve`.
+- A paper leads with its verdict, or with what it lacks. The way that is pressed brings up its cash, its figures from worst to best and what lies behind them; worst and best that are equal are not said twice. While it waits for this reader its act is "Answer it", which leads to the opportunity, where it is answered.
+- An opportunity has no tabs: `?tab=picture|basis|money|work|history` opens its part directly under what leads. The first act on lime is the stage ahead, else a sign where only a sign is missing, else who and when; the rest is behind "Actions".
+- `ChancePriority` reads the heaviest part nobody knows before a finger is on it.
+- `FootBeside(grip, child:)` (`paper_lead.dart`) is the foot of a lead beside what grips in, never lower than the corner taken out: two lines over it no longer lie behind the piece below.
+- `lightsOf`, `quietly` and `inOneLine` of `paper_lead.dart` are for folds: a row of lights, lines in small letters, facts in one line.
+- Every window of an opportunity names it over its note (`_about`).
+- Looked at: 390 in both languages, light and dark, 360 with large letters and 1024 in Arabic, `?entity=2`, and an opportunity as `onlooker`. Not looked at in a picture: a paper that lacks something, an older version (`?version=`), an opportunity with a twin or joined to another, the papers as `onlooker`.
 
 **The server answers 500** to `POST analyses/{id}/look` of a forces analysis, and to any `bcg` analysis, as soon as the company has sales: `Planning/AnalysisLook.php` and `Planning/AnalysisDrawn.php` read a `ResultRow` as an array.
 
@@ -98,4 +113,4 @@
 
 **Still as before:** The sheet "Make something of it" (`followUpAct`) opens on one choice of two behind a field, which would be two rows.
 
-**To look at it:** `/strategy/plans/1?entity=1` (in force, one waits), `…&version=7` (to be answered), `…&version=6` and `/strategy/plans/4?entity=1` (drafts held up), `/strategy/plans/2?entity=1` (ended), `/strategy/decisions`, `/strategy/decisions?view=decisions`, `?view=requests`, `/strategy/decisions/requests/331?entity=1` (waits), `/323` (refused), `/strategy`, `/strategy?entities=1%2C2`, `/strategy/officer`, `/strategy/workspace`, `/strategy/office`, `/strategy/briefing`, `/strategy/briefing?show=settings`, `/strategy/briefings`, `/strategy/briefings/72?entity=1` (weekly), `/strategy/briefings/79?entity=1` (one event), `/strategy/war-room`, `/strategy/war-room/3?entity=1`, `/strategy/health`, `/strategy/initiatives`, `/strategy/onboarding`, `/strategy/settings`.
+**To look at it:** `/strategy/plans/1?entity=1` (in force, one waits), `…&version=7` (to be answered), `…&version=6` and `/strategy/plans/4?entity=1` (drafts held up), `/strategy/plans/2?entity=1` (ended), `/strategy/decisions`, `/strategy/decisions?view=decisions`, `?view=requests`, `/strategy/decisions/requests/331?entity=1` (waits), `/323` (refused), `/strategy`, `/strategy?entities=1%2C2`, `/strategy/officer`, `/strategy/workspace`, `/strategy/office`, `/strategy/briefing`, `/strategy/briefing?show=settings`, `/strategy/briefings`, `/strategy/briefings/72?entity=1` (weekly), `/strategy/briefings/79?entity=1` (one event), `/strategy/war-room`, `/strategy/war-room/3?entity=1`, `/strategy/health`, `/strategy/initiatives`, `/strategy/onboarding`, `/strategy/settings`, `/strategy/papers`, `/strategy/papers/4`, `/strategy/pipeline/88` (just found), `/95` (waits), `/94` (under way), `/58` (turned down).
