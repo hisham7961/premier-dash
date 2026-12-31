@@ -50,8 +50,9 @@ enum FigureSize {
 
   /// The same size for an answer of words: a state, a day, how far off it is. A line of Arabic keeps room for what
   /// stands over its letters, a damma on a hamza or a tanwin on an alif, clear of the line above it; digits stand closer.
-  /// Its letters are not set closer: the signs that keep a figure in its order would take that room as well, and the
-  /// line would begin past the edge of what stands over it, or break though there is room for it.
+  /// Its letters are not set closer: the signs that keep a figure in its order would take that room as well, the line
+  /// would begin past the edge of what stands over it, and with digits in it it would be measured narrower than it is
+  /// drawn, so that its last word fell onto a line of its own.
   TextStyle words(BuildContext context) {
     final type = style(context);
 

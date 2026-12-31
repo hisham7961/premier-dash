@@ -209,6 +209,16 @@
       "page": "^ReorderScreen$",
       "what": "^\"What this list does not do How these figures are measured Nothing here writes to Odoo .*\" is \"How these figures are measured\" now$",
       "why": "In English as in Arabic: the line that opens is named by its question, and that nothing is written to Odoo is the first thing read once it is open."
+    },
+    {
+      "page": "^(OutlookScreen|WhatIfScreen|ReorderScreen|screens/BudgetsScreen)$",
+      "what": "^الشركات المعروضة: Cedarline Medical Supplies$|^\"الشركات المعروضة: Cedarline Medical Supplies\" is \"الشركات المعروضة\" now$|^1 \"الشركات المعروضة Cedarline Medical Supplies\"( stands under another name: \".+\")?$",
+      "why": "On a tablet whose figures are shown stands on the rail by the name of the company under its mark. It is heard as companies shown with the whole name as its value and opens the same choice; the button in the head that counted the companies does not stand there a second time."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^2026-12-\\d\\d \"أعلى من المعتاد\" stands under another name: \"مُسقَط\"$",
+      "why": "The rows of the unusual periods say the day without the year that everybody knows, so the walk finds the whole day only on the drawing. Each row stands under Unusual periods with what was recorded, what was expected and the gap."
     }
   ]
 }

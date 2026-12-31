@@ -273,7 +273,8 @@ class ResultRow extends StatelessWidget {
     final at = result['at'];
 
     return RowSides(
-      18,
+      // The panel of whoever made it keeps the sides of its rows itself.
+      isTheirs ? 0 : 18,
       child: FacedRow(
         name: isClosed
             ? workSay(strings, 'results.closed')
@@ -316,3 +317,10 @@ int? workIn(String? named) => switch (int.tryParse(named ?? '')) {
   final id? when id > 0 => id,
   _ => null,
 };
+
+/// A sentence that stands large: an amount and its currency go into the next line together. With large letters the two
+/// are longer than a line, and the currency would break inside.
+String amountsWhole(BuildContext context, String words) =>
+    MediaQuery.textScalerOf(context).scale(10) > 12
+    ? words
+    : words.replaceAllMapped(RegExp(r'(\d) (?=[A-Z]{3}\b)'), (found) => '${found[1]}\u00a0');

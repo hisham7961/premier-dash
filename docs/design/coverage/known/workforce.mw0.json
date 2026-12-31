@@ -948,6 +948,145 @@
       "page": "^MineScreen$",
       "what": "^\"[^\"]*\\d+ (ديسمبر|Dec) 2026[،,] \\d\\d:\\d\\d[^\"]*\" is \"",
       "why": "Since when a piece waits stands with its age in days beside the date, for 3 days (28 Dec, 09:01), so the year of a day near enough not to be taken for another is not written; an older one keeps it."
+    },
+    {
+      "page": "^SkillScreen$",
+      "what": "^\"الزملاء\" to /PeopleScreen",
+      "why": "The colleagues are another page of the same group; the bar over this page (Workforce Management, Skills) opens the list of its pages with them in it."
+    },
+    {
+      "page": "^EmergencyScreen$",
+      "what": "^\"سجل الإجراءات\" to /TrailScreen",
+      "why": "The trail is another page of Governance and Control; the bar over this page opens the list of its pages with the trail in it."
+    },
+    {
+      "page": "^(CallMeetingScreen|GiveWorkScreen)$",
+      "what": "^\".{0,3}خط الأرز الأمريكتين ذ\\.م\\.م.{0,3}، لا مكتب لها بعد\"",
+      "after": "^المكتب ",
+      "why": "Something is written on this page, so its office is named under the title and cannot be exchanged under what was typed; the office is chosen on the list one step back, with the same companies."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^\"المكتب شركة خط الأرز لتجارة المستلزمات الطبية ذ\\.م\\.م\" \\(button\\)$",
+      "why": "The office stands under the name of the page and is no button while work is being written; it is chosen on the page of the work before."
+    },
+    {
+      "page": "^CallMeetingScreen$",
+      "what": "^\"من يشارك في .* لم يُختر أحد بعد\\.\" \\(button\\)$",
+      "why": "Whoever takes part is chosen in the same sheet, opened from the place at the table; the look back at the end that named it a second time is part of the page itself now."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^(السؤال # من #|\\d \"السؤال من\" stands under another name)",
+      "why": "The questions stood one after another and were counted; they are one page now, on which each stands with its answer."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^\"(عملي|المشاريع)\" to /(MineScreen|ProjectsScreen)$",
+      "why": "The chips of the neighbouring pages stand in the sheet of all pages, which the button with the name of the centre opens."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^\"متابعة\" \\(button\\)$",
+      "why": "There is no next question to go on to: the one button at the foot names what is missing and then gives the work."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^\"(نوع العمل مراجعة المبيعات|الأولوية عادية)\" \\(button\\)$",
+      "after": "filled in",
+      "why": "These two were lines of the look back before sending that led to the question again; the kind stands in the black piece and the priority as four choices, both changed where they stand."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^\"(نوع العمل|يُحدد من الوصف|الموعد)\" is \"(نوع العمل: يُحدد من الوصف|إزالة الموعد)\"",
+      "why": "The kind says in one press what it is set to; the day is one of seven under it or any other from the calendar, and is taken away beside it once it is chosen."
+    },
+    {
+      "page": "^DepartmentScreen$",
+      "what": "^GET /workforce/offices/\\d+/employees\\?.*department=\\d+&page=1&q=",
+      "why": "A team of a handful is not searched on its own page any more; the line under it opens the list of all employees narrowed to this department, where the search stands."
+    },
+    {
+      "page": "^OrganisationScreen$",
+      "what": "^\"الأقسام التسويق\" is \"الأقسام\"",
+      "after": "فتح أقسام",
+      "why": "The field is called by its name; which departments were chosen stands in it as its value, and is heard as one."
+    },
+    {
+      "page": "^EmployeesScreen$",
+      "what": "^2 \"المستوى\"",
+      "why": "The level nearly all of them share stands once under the list; whoever works at another level says it in the row."
+    },
+    {
+      "page": "^EmployeesScreen$",
+      "what": "^GET /workforce/offices/\\d+/employees\\?companies\\[\\]=\\d+&page=2, by a press$",
+      "why": "The rows after the first page are asked for by themselves as the last row comes near, not by a press; a test reaches the last row of the third page so."
+    },
+    {
+      "page": "^EmployeesScreen$",
+      "what": "^GET /workforce/offices/\\d+/employees\\?companies\\[\\]=\\d+&page=1&q=",
+      "why": "The search is the first of the pills over the list and opens its field, which asks the same; the walk writes only into fields that stand open."
+    },
+    {
+      "page": "^EmployeesScreen$",
+      "what": "^POST /workforce/offices/\\d+/views\\?.* sends \\{\"name\":\"\",\"page\":\"workforce\\.materials\"",
+      "why": "The view is kept for the page it is kept on; the walk had gone on to the academy before it pressed the same mark there."
+    },
+    {
+      "page": "^EmployeesScreen$",
+      "what": "^\"[^\"]+\" is \"موظف ذكاء اصطناعي ",
+      "why": "The same row begins with its face, which is heard as an AI employee; name, state with its reason, title and department follow, and what nearly all share stands under the list."
+    },
+    {
+      "page": "^EmployeesScreen$",
+      "what": "^\"الأكاديمية\" (to /AcademyScreen$|is \"الأكاديمية الأوراق)",
+      "after": "^إدارة القوى العاملة",
+      "why": "The academy stands in the sheet of all pages with the sentence that says what it is for; it is the same way to the same page."
+    },
+    {
+      "page": "^ResultsScreen$",
+      "what": "^\"(المواعيد الدورية|الرسائل)\" to /",
+      "why": "The chips of the neighbouring pages stand in the sheet of all pages, which the button with the name of the centre opens."
+    },
+    {
+      "page": "^ResultsScreen$",
+      "what": "^\"[^\"]+\" is \"موظف ذكاء اصطناعي ",
+      "why": "The same row begins with the face of its maker; its title, its first sentence, who, which form and the hour follow. The day is the heading of its rows, and that it is a draft stands once under the list where nearly all are."
+    },
+    {
+      "page": "^CountScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(منذ (يوماً|أيام|يوم|ساعات)|متأخر منذ|يستحق في)\"",
+      "why": "The day stands in the same row behind for how long it has been, without the year everybody knows."
+    },
+    {
+      "page": "^CountScreen$",
+      "what": "^(# الآن$|\\d+ \"(الآن|هذه كلها وعددها)\" stands under another name)",
+      "why": "The number leads the page and is called by what it counts; the minute it was counted stands under it."
+    },
+    {
+      "page": "^CountScreen$",
+      "what": "^\"[^\"]+\" is \"موظف ذكاء اصطناعي ",
+      "why": "The same row begins with the face of whoever has it; the reason nearly all of these rows share stands once under the list, another one in its row."
+    },
+    {
+      "page": "^ResultsScreen$",
+      "what": "^GET /workforce/offices/\\d+/results\\?companies\\[\\]=\\d+&words=",
+      "why": "The search is the first of the pills over the list and opens its field, which asks the same words of the server; the walk writes only into fields that stand open."
+    },
+    {
+      "page": "^ResultsScreen$",
+      "what": "^2026-12-07 \"في\"",
+      "why": "The day a result was made on is the heading over its rows and no longer a part of each of them."
+    },
+    {
+      "page": "^CountScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"عُدّت في\"",
+      "why": "When it was counted stands once, under the number that leads the page."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^POST /workforce/offices/\\d+/orders\\?.* and sent \\{\"expects\":\\{\"result\":\"جواب في أسطر قليلة",
+      "why": "The same order: the release before sent what the kind of work expects as it was filled in, and here the walk wrote into that field, a day and a title as well, for they stand open in the same page."
     }
   ],
   "renamed": [

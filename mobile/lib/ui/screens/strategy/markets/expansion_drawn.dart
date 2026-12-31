@@ -188,7 +188,7 @@ class PartsLead extends StatelessWidget {
       about: [_about(desk, one), ?span].join('\n'),
       state: _barred(desk, one),
       figureText: points != null
-          ? desk.strings('strategy.parts.score.of', {'value': named(points)})
+          ? desk.strings('strategy.parts.score.of', {'value': points})
           : hasOrder
           ? desk.t('ranking.noScore')
           : known,

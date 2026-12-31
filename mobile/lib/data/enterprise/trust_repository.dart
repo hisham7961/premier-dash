@@ -24,7 +24,12 @@ class TrustRepository {
     {'believed': believed, 'why': why, 'lock': conflict['lock']},
   );
 
-  Future<Json> drifts() => _desk.read('trust/drifts');
+  /// Those that wait, or those somebody has looked at: as many at once as the web asks for, since a drawing holds them all.
+  Future<Json> drifts({bool isSettled = false, int page = 1}) => _desk.read('trust/drifts', {
+    'size': '50',
+    if (isSettled) 'state': 'settled',
+    if (page > 1) 'page': '$page',
+  });
 
   Future<void> looked(Object? drift, String why) =>
       _desk.post('trust/drifts/$drift/look', {'why': why});

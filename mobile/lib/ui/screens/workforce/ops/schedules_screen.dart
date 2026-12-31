@@ -686,6 +686,24 @@ class _HowOften extends StatelessWidget {
     final strings = Strings.of(context);
     final next = usualOf([for (final one in some) ScheduleLine.nextDayOf(one)]);
     final last = usualOf([for (final one in some) ScheduleLine.lastDayOf(one)]);
+    // What came late or was left out has its reason under the rows as well, where they share it.
+    final came = [
+      for (final one in some)
+        if (!isMissed(one) && _whyOf(strings, one) != null) one,
+    ];
+    final whyCame = usualOf([for (final one in came) _whyOf(strings, one)]);
+    final feet = [
+      if (!isWhyTold &&
+          some.any((one) => isMissed(one) && why != null && _whyOf(strings, one) == why))
+        [
+          why!,
+          if (often case final times? when times > 1)
+            strings.plural('workforce.ops.schedules.missedInARow', times),
+        ].join(' '),
+      if (whyCame != null)
+        '${formatsOf(context).list({for (final one in came)
+          if (_whyOf(strings, one) == whyCame) stateWord(strings, StateOf.turn, mapOf(one['last'])['came_to'])}.toList())}: $whyCame',
+    ];
 
     return RowPanel(
       title: every == null
@@ -698,17 +716,12 @@ class _HowOften extends StatelessWidget {
             '${opsSay(strings, 'schedules.last')}: ${isolated(formatsOf(context).dateShort(last))}',
           ),
       ]).nullIfEmpty,
-      foot:
-          isWhyTold ||
-              !some.any((one) => isMissed(one) && why != null && _whyOf(strings, one) == why)
+      foot: feet.isEmpty
           ? null
-          : ProseText(
-              [
-                why!,
-                if (often case final times? when times > 1)
-                  strings.plural('workforce.ops.schedules.missedInARow', times),
-              ].join(' '),
-              style: context.type.bodySmall,
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [for (final said in feet) ProseText(said, style: context.type.bodySmall)],
             ),
       children: [
         for (final one in some)
@@ -718,6 +731,7 @@ class _HowOften extends StatelessWidget {
             toldNext: next,
             toldLast: last,
             toldWhy: why,
+            toldCame: whyCame,
             toldOften: often,
           ),
       ],
@@ -739,6 +753,7 @@ class ScheduleLine extends StatelessWidget {
     this.toldNext,
     this.toldLast,
     this.toldWhy,
+    this.toldCame,
     this.toldOften,
     this.isWhole = false,
   });
@@ -751,6 +766,9 @@ class ScheduleLine extends StatelessWidget {
   final String? toldNext;
   final String? toldLast;
   final String? toldWhy;
+
+  /// Why most of those that came late or were left out did so, where the foot of the rows says it.
+  final String? toldCame;
 
   /// How many times in a row it was missed, where that is said over the rows.
   final int? toldOften;
@@ -831,7 +849,10 @@ class ScheduleLine extends StatelessWidget {
         ] else ...[
           if (lastDay != toldLast)
             QuietLine('${t('last')}: ${isolated(formatsOf(context).dateShort(lastDay))}'),
-          if (!isMark) atStart(StateMark(StateOf.turn, last['came_to'], why: isTold ? null : why)),
+          if (!isMark)
+            atStart(
+              StateMark(StateOf.turn, last['came_to'], why: isTold || why == toldCame ? null : why),
+            ),
           if ([
                 for (final way in rowsOf(last['ways']))
                   if (!rowsOf(one['ways']).any((said) => said['to'] == way['to'])) way,

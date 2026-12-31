@@ -175,7 +175,7 @@ class _Earned extends StatelessWidget {
             kind: ActKind.main,
             isWide: true,
             onPressed: () {
-              Navigator.of(context).pop();
+              Navigator.of(context, rootNavigator: true).pop();
               openPage<void>(context, AccountKindsScreen(auth: auth, filters: filters));
             },
           ),

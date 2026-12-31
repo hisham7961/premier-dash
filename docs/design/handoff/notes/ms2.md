@@ -35,7 +35,14 @@
 - `GapLead` holds the name, both sides at one size (`GapSide`) and `PlaceOverDays` (`parts/charts.dart`): the mark of the gap (`markOfGap`) stretched over the days it was seen, hatched to today where nobody has seen it for more than a day. `GapWord` is the answer, lime only while the gap waits and this reader may judge.
 - What a gap rests on stands in "About this gap" where nothing is kept, so that no sentence lies on the bare ground.
 
-**Next:** PartnersScreen and PartnerScreen (`partners_screens.dart`), then the presence.
+**Stands as well:** PartnersScreen and PartnerScreen (`partners_screens.dart`, drawn in `partners_drawn.dart`).
+
+**Settled for the partners**
+- `WayThreads` (`parts/charts.dart`): the roles from the maker to the buyer as stops, a thread for each country, a bead for whoever could take the stop, an open ring where nobody does. Teal confirmed, a ring suggested, amber also a competitor (`markOfPartner`). Those put aside hang nowhere and stand in a piece of their own below.
+- `FirstPartner` leads to the page of the partner and decides nothing there. `PartnerNext` is the step: the word on a suggestion, else the next open point (the same sheet as its row), else why it was put aside.
+- A point is answered by pressing its row. The figure `n of 100` goes into `EntryRow(figureText:)` without `named(…)`, or Arabic turns it round.
+- For the reasons: "Not known" of a point nobody looked into gave way to its ring (named in the lead); "Takes a paper …" is said once over the five it holds for; "Too little known" and "Known: 30%" stand once over their group; the papers are folded; what nobody wrote down is one line "Not known: …"; the sentence under the name of the page is in the lead.
+- `/strategy/partners/23` has answers, a contact and a risk, `/24` waits for a word, `/26` was put aside, `/2` is a competitor too.
 
 `/strategy/gaps?gap=43` waits with everything known, `/67` is confirmed, `/69` was set aside with a reason, `/1` was seen until yesterday and has nothing kept.
 
