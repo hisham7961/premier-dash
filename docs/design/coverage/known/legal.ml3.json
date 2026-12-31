@@ -9,6 +9,82 @@
       "page": "^(CompanyPartScreen|CompanyLifeScreen|CompanyDayScreen)$",
       "what": "^(سارٍ|تم التحقق|تمت|In force|Checked|Done)$",
       "why": "The usual state of a record has no word of its own: only what is late, short, unchecked or over is named, and a finished step says the day it ended."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^\"[^\"]*(Not known|غير معروف|ينتظر التحقق|To check|يحتاج إلى مراجعة|سليم|In order)[^\"]*\" is ",
+      "why": "The row of a part keeps its name and its counts in words, and a mark for each thing it is asked for; one word for the whole part is not said beside them."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^\"(Legal entity|الكيان القانوني) .*\" is \"",
+      "why": "The company is chosen in the row under the head by its name; that it is a legal entity is said by the name of the page."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^\"(Decisions What the company|القرارات ما قررته|Lifecycle Everything that happened|مسيرة الشركة كل ما حدث|As it stood on a day Choose|كما كانت في يوم معيَّن اختر)",
+      "why": "The three ways behind the record are rows by their names; what each of them holds is read on the page it opens."
+    },
+    {
+      "page": "^(EntitiesScreen|CompaniesScreen)$",
+      "what": "\"(Started and not finished|بدأ إدخالها ولم يكتمل) ",
+      "why": "That it was started and not finished is the name of the piece over the row, which begins with the company itself."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^\"\\d (شركات مسجَّلة|registered companies)\" is |^\"(1 planned company|شركة واحدة مخطَّط لها)\" is ",
+      "why": "One row leads to all the companies and says under its name how many are registered and how many are planned."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^(6000|25000|19000) KWD \".*\" stands under another name",
+      "why": "The figures of the company's own books have pieces of their own, named for the books they come from, and no longer stand under the list of the parts of its record."
+    },
+    {
+      "page": "^(EntitiesScreen|CompaniesScreen)$",
+      "what": "^(قائمة|Active)$",
+      "why": "An active company is the usual one and has no word; one that is planned, being formed or being closed says so."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^المصروفات والنتيجة$",
+      "why": "The same note names the result first, as the piece does now, and the expenses after it."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^لم تتأسس بعد، فلا يُستحق عليها شيء",
+      "why": "What a planned company is stands over the planned ones on the page of all companies, one press from here."
+    },
+    {
+      "page": "^(CompaniesScreen|EntitiesScreen)$",
+      "what": "^\"[^\"]*(Active|قائمة) (Not on Odoo|On Odoo|ليست على أودو|على أودو) [^\"]*\" is ",
+      "why": "A company is a row by its name with its place, its number and its books, and the count of what is recorded; the names of these facts and the usual state are not said on each."
+    },
+    {
+      "page": "^(CompaniesScreen|EntitiesScreen)$",
+      "what": "^\"(1 planned company|شركة واحدة مخطَّط لها) ",
+      "why": "The planned companies are rows of their own under that name, each opening its own record."
+    },
+    {
+      "page": "^CompaniesScreen$",
+      "what": "^\\d+ \"(شركات مسجَّلة|registered companies)\" stands under another name|^# (شركات مسجَّلة|registered companies)$",
+      "why": "The number of companies stands in the head of the piece that leads, with bars for what is on record of each."
+    },
+    {
+      "page": "^(EntitiesScreen|EntitiesComparedScreen|CompaniesScreen)$",
+      "what": "^\"(الشركات والحوكمة|Companies & governance|عبر الحدود والتوسّع|Cross-border & expansion|عبر الحدود|Cross-border)\" is ",
+      "why": "The part of the center and the page in it are one button now, which opens the sheet of all its pages."
+    },
+    {
+      "page": "^EntitiesComparedScreen$",
+      "what": "^\"[^\"]+\" to /",
+      "after": "عبر الحدود والتوسّع",
+      "why": "The pages of the center are opened from the one button with the name of the part and of the page; the sheet behind it lists every one of them."
+    },
+    {
+      "page": "^(CompaniesScreen|EntitiesScreen)$",
+      "what": "^\"(بحث|Search)\" \\(text\\)$",
+      "why": "Searching among the companies is the first pick over their rows; its field opens in a sheet with the keyboard up, and the words stay in sight on the pick."
     }
   ]
 }
