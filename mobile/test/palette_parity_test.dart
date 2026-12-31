@@ -71,6 +71,27 @@ void main() {
       });
     });
 
+    test(
+      'what is well, what harms and what is chosen each have the colour of that name, $name',
+      () {
+        // The screens draw with these names, so two of them changed round would tell a failure as a success.
+        for (final (meaning, color, token) in [
+          ('text', by.text, 'text'),
+          ('muted', by.muted, 'text-2'),
+          ('subtle', by.subtle, 'text-3'),
+          ('positive', by.positive, 'good'),
+          ('negative', by.negative, 'critical'),
+          ('warning', by.warning, 'watch'),
+          ('info', by.info, 'text-2'),
+          ('brand', by.brand, 'bone'),
+          ('chartTooltipBackground', by.chartTooltipBackground, 'bone'),
+          ('chartTooltipText', by.chartTooltipText, 'on-bone'),
+        ]) {
+          expect(color, drawn(of)[token], reason: '$name: $meaning is $token');
+        }
+      },
+    );
+
     test('every tone that is read clears 4.5:1 on each ground it stands on, $name', () {
       for (final (ground, behind) in [
         ('page', of.page),
