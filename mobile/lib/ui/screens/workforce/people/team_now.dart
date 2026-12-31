@@ -104,7 +104,10 @@ class TeamNow extends StatelessWidget {
                               runSpacing: Space.one,
                               children: [
                                 for (final one in some)
-                                  SizedBox(width: wide, child: _portrait(context, strings, one)),
+                                  SizedBox(
+                                    width: wide,
+                                    child: Portrait(one, open: open),
+                                  ),
                               ],
                             ),
                           ],
@@ -120,11 +123,21 @@ class TeamNow extends StatelessWidget {
       },
     ),
   );
+}
 
-  Widget _portrait(BuildContext context, Strings strings, Json one) {
+/// Somebody as a portrait over their name, for many who stand beside each other and are told apart by their faces.
+class Portrait extends StatelessWidget {
+  const Portrait(this.one, {super.key, required this.open});
+
+  final Json one;
+  final VoidCallback? Function(String? link) open;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
     final who = Somebody.from(one);
     if (who == null) return const SizedBox.shrink();
-    final onTap = open(one['to'] as String?);
+    final onTap = open(who.to);
 
     return MergeSemantics(
       child: Semantics(
@@ -149,6 +162,33 @@ class TeamNow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Several of them, as many to a line as there is room for.
+class Portraits extends StatelessWidget {
+  const Portraits(this.all, {super.key, required this.open});
+
+  final List<Json> all;
+  final VoidCallback? Function(String? link) open;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final letters = MediaQuery.textScalerOf(context).scale(1);
+      final across = (room.maxWidth / (54 * letters)).floor().clamp(3, 14);
+
+      return Wrap(
+        runSpacing: Space.two,
+        children: [
+          for (final one in all)
+            SizedBox(
+              width: room.maxWidth / across,
+              child: Portrait(one, open: open),
+            ),
+        ],
+      );
+    },
+  );
 }
 
 /// Whose work did not hold in everything, so many of so many, on the hue of what is to be watched; and that all of it

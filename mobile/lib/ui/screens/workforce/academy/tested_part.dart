@@ -41,7 +41,8 @@ class TestedPart extends StatelessWidget {
             if (tap('/workforce/academy/employees/$deployment') case final open?)
               LinkLine(word('partOpen'), open),
           ]),
-          AddedByOffice(rowsOf(mapOf(one['curriculum'])['added']), tap: tap),
+          if (rowsOf(mapOf(one['curriculum'])['added']) case final added when added.isNotEmpty)
+            AddedByOffice(added, tap: tap),
         ],
       ),
     );

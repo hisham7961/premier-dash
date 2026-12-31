@@ -37,9 +37,18 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - Lime on the work page only where somebody asks the reader something; what is given to them stands with its rows further down.
 - `drawn.sh … TAP='التالي'` presses a column of the board, `DRAG=950` shows the rows of the employees.
 
+**EmployeeScreen** stands (31 December): the parts first, each opening on a black piece of its own (`people/employee_lead.dart`: `StandingLead`, `LevelLead`, `HeldLead`, `WhoseHead`; `people/employee_terms.dart`: `SkillsPiece`, `TermsPanel`).
+
+- `Portraits(rows, open:)` and `Portrait` (`people/team_now.dart`) are people as faces beside each other, for DepartmentScreen and OrganisationScreen as well. `WorksWith` shows how one person with two parts is named once. `HeldLines(measures)` draws measures with discs.
+- `open_orders` counts what somebody has to review too; what is in its hands is `in_hand`, and `to_review` stands beside it (`handsOf`).
+- `FacedRow(sign: null)` and `OrderRow(isOwn: true)` begin with the name; `ResultRow(isTheirs: true)` leaves out who made it. `EventLine(isOfItsDay: true)` says the hour alone.
+- `askAct` and `askedIn` take `mayWait`, as `FormSheet` does.
+- `MoveSheet` and the sheet of handing over (`hand_over.dart`) stand as they were and have no words in the register yet. The suspension was looked at, retiring somebody with work in hand was not.
+- After a machine was started anew: `service postgresql start; service redis-server start`, or every answer is a 500.
+- To look: employees 5 (leads a department, all measures), 9 and 10 (review others), 14 (suspended, with a reason), 1 (a draft, an officer), `?part=terms|talk|learned|history`; its acts with `TAP='إجراءات|تعليق عمله'`.
+
 DepartmentScreen shows the new rows but was not thought anew.
 
 Thought out and not built:
-- EmployeeScreen: the segments of its parts at the very top, so that they stand still; each part has a black piece of its own. `now`: portrait 112, name large, title, state and since, what it does, three figures (`open_orders`; `load.in_review`, `load.late` of `performance`), up to four measures as discs with `theMeasure` first; the three it works with (manager, reviewer, who answers for it) grip into it on orchid as faces. Under it work and results without its own face in every row, its place as `Pairs`, those it manages and reviews as portraits (`_portrait` of `TeamNow`). `terms`: the level as four steps, what may run at once, the money, the trial; then duties folded, skills with "ready" said once, a version on its way, what it cost. `learned`: all measures as lines with discs, then tests and memory. `history`: under the number of its days. `talk` stays (`TalkWith`). The acts at the foot and `advised` stay as they are.
 - OrganisationScreen: who leads which department as faces beside each other, the departments nobody leads (8 of 10 in the example, all with `may: change`) on lime with the act for each, one under another where one stands under another; the closed ones folded; opening and adding quiet at the foot.
 - DepartmentScreen is its record: the name, its lead and manager as faces on black (nobody: lime with the act), its employees by what they are at (`TeamNow` with the figures of that department), its colleagues.

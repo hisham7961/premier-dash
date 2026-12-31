@@ -28,8 +28,9 @@ class FacedRow extends StatelessWidget {
   final String name;
   final Somebody? who;
 
-  /// Stands in the place of the face where nobody has it.
-  final IconData sign;
+  /// Stands in the place of the face where nobody has it. Without either the row begins with its name, as where every
+  /// row of a list would bear the same.
+  final IconData? sign;
 
   /// How it stands, only where the list has not said it for all.
   final List<Widget> states;
@@ -58,15 +59,16 @@ class FacedRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Space.three,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: who == null
-                ? SignMark(sign)
-                : Semantics(
-                    label: who.being(strings),
-                    child: WhoFace(who, size: _face, isMarked: false),
-                  ),
-          ),
+          if (who != null || sign != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: who == null
+                  ? SignMark(sign!)
+                  : Semantics(
+                      label: who.being(strings),
+                      child: WhoFace(who, size: _face, isMarked: false),
+                    ),
+            ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

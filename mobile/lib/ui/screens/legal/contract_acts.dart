@@ -61,14 +61,21 @@ RecordAct? nextOf(BuildContext context, OpenContract open) {
   };
 }
 
-/// What else can be done about it, beside the next thing.
+/// Changing its words, where that is not the next thing already.
+RecordAct? changing(BuildContext context, OpenContract open) =>
+    !open.mayWrite || contractStep(open.text) == ContractStep.write
+    ? null
+    : RecordAct(
+        Strings.of(context)('legal.contractText.write'),
+        () => writeContract(context, open),
+      );
+
+/// What else can be done about it, beside the next thing and its words.
 List<RecordAct> actsOn(BuildContext context, OpenContract open) {
   final strings = Strings.of(context);
   if (!open.mayWrite) return const [];
 
   return [
-    if (contractStep(open.text) != ContractStep.write)
-      RecordAct(strings('legal.contractText.write'), () => writeContract(context, open)),
     if (open.text['may_make_its_paper'] == true)
       RecordAct(strings('legal.contractText.makePaper'), () => open.act('paper')),
     RecordAct.asking(
