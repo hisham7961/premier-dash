@@ -526,7 +526,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:RowTile` | part | screens/legal/compliance_pieces.dart, on 494 pages |  |
 | ····· | `phonepart:FactRow` | part | screens/legal/compliance_pieces.dart, on 494 pages |  |
 | ····· | `phonepart:LinkLine` | part | screens/legal/compliance_pieces.dart, on 111 pages |  |
-| rs··· | `phonepart:LinksBeside` | part | screens/legal/compliance_pieces.dart, on 6 pages |  |
+| rs··j | `phonepart:LinksBeside` | part | screens/legal/compliance_pieces.dart, on 6 pages |  |
 | ····· | `phonepart:Folded` | part | screens/legal/compliance_pieces.dart, on 86 pages |  |
 | ····· | `phonepart:FirstFew` | part | screens/legal/compliance_pieces.dart, on 40 pages |  |
 | ····· | `phonepart:FewRows` | part | screens/legal/compliance_pieces.dart, on 494 pages |  |
@@ -554,7 +554,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:BookChoice` | part | screens/legal/filing_pieces.dart, on 8 pages |  |
 | ····· | `phonepart:NothingToChoose` | part | screens/legal/filing_pieces.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonepart:FineDecision` | part | screens/legal/fine_pieces.dart, on 2 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:PickField` | part | screens/legal/form_asks.dart, on 3 pages |  |
+| rs··j | `phonepart:PickField` | part | screens/legal/form_asks.dart, on 3 pages |  |
 | rs··j | `phonepart:GivenReport` | part | screens/legal/given_report.dart, on 4 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:GivenLead` | part | screens/legal/given_report.dart, on 4 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:TakeAlong` | part | screens/legal/given_report.dart, on 4 pages, not reached: no press led to it |  |
