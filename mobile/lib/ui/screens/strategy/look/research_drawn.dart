@@ -337,3 +337,173 @@ class PlannedWords extends StatelessWidget {
     ]);
   }
 }
+
+/// One research from its words to its finds: a bead for each search that was sent, each page that was read, and each find by how
+/// well it fits.
+class WayOfRun extends StatelessWidget {
+  const WayOfRun(this.one, {super.key, this.below = const [], this.grip});
+
+  final Json one;
+
+  /// What stands at its foot: why it waits, and until when.
+  final List<Widget> below;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = LookWords(context);
+    final steps = rowsOf(one['steps_in_order']);
+    final searches = steps.where((step) => step['search'] != null);
+    final pages = steps.where((step) => step['search'] == null);
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      title: words('research.one', {
+        'kind': words.said(one['kind']) ?? '',
+        'day': words.day(one['asked_on']),
+      }),
+      child: Builder(
+        builder: (context) {
+          final hues = context.hues;
+          int count(Json found) => (shareOf(found['count']) ?? 0).toInt();
+          final found = rowsOf(one['found']);
+
+          return PartsBelow(spacing: Space.four, [
+            ?stateNews(context, 'run', one['state']),
+            for (final (name, some, hue) in [
+              ('sent', searches, hues.sky),
+              ('readPages', pages, hues.aqua),
+            ])
+              if (some.isNotEmpty)
+                _part(
+                  context,
+                  words,
+                  name,
+                  some.where((step) => codeOf(step['state']) == 'done').length,
+                  [
+                    for (final step in some)
+                      switch (codeOf(step['state'])) {
+                        'done' => (hue, Bead.done),
+                        'not_done' => (hues.coral, Bead.amiss),
+                        _ => (null, Bead.ahead),
+                      },
+                  ],
+                  of: some.length,
+                ),
+            _part(context, words, 'finds', found.fold(0, (sum, one) => sum + count(one)), [
+              for (final each in found)
+                for (var at = 0; at < count(each).clamp(0, 12); at++)
+                  switch (codeOf(each['strength'])) {
+                    'strong' => (hues.teal, Bead.done),
+                    'set_aside' => (null, Bead.amiss),
+                    _ => (hues.amber, Bead.done),
+                  },
+            ]),
+            ...below,
+            if (grip != null) AboveGrip(grip),
+          ]);
+        },
+      ),
+    );
+  }
+
+  /// How many of how many, only where not all of them came to their end.
+  Widget _part(
+    BuildContext context,
+    LookWords words,
+    String name,
+    int n,
+    List<(HueStep?, Bead)> beads, {
+    int? of,
+  }) => PartsBelow(spacing: Space.two, [
+    Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: of == null || of == n
+                ? words.count(n)
+                : words('run.of', {'n': words.count(n), 'most': words.count(of)}),
+            style: context.type.headlineSmall,
+          ),
+          TextSpan(text: '  ${words('run.$name')}', style: context.type.bodyMedium),
+        ],
+      ),
+    ),
+    if (beads.isNotEmpty) Beads(beads),
+  ]);
+}
+
+/// Every step: the searches by their words, then the pages, those that came to the same under one heading.
+class StepsOfRun extends StatelessWidget {
+  const StepsOfRun(this.steps, {super.key});
+
+  final List<Json> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = LookWords(context);
+    final read = <String, List<Json>>{};
+    for (final step in steps.where((step) => step['search'] == null)) {
+      final says = <String?>{
+        words.said(step['came_to']) ?? words.said(step['kind']),
+        if (codeOf(step['state']) != 'done') words.said(step['state']),
+        words.said(step['reason']),
+      };
+      read.putIfAbsent(words.line(says), () => []).add(step);
+    }
+    final searches = steps.where((step) => step['search'] != null);
+
+    return PartsBelow(spacing: Space.two, [
+      if (searches.isNotEmpty)
+        RowPanel(
+          title: words('plan.searches'),
+          children: [
+            for (final step in searches)
+              if (mapOf(step['search']) case final search)
+                FoldRow(
+                  name: isolated('${search['words']}'),
+                  state: stateNews(context, 'step', step['state'], usual: 'done'),
+                  about: [words.where(search), ?words.said(step['reason'])].join('\n'),
+                  figure: codeOf(search['state']) == 'answered'
+                      ? Text(
+                          words.counted('run.hits', listOf(search['hits']).length),
+                          style: context.type.titleSmall,
+                        )
+                      : null,
+                  within: (context) => Padding(
+                    padding: const EdgeInsets.only(bottom: Space.three),
+                    child: PartsBelow(spacing: Space.one, [
+                      for (final line in [
+                        words.origin(search['origin']),
+                        words.line([words.said(step['kind']), words.said(step['came_to'])]),
+                        ?costOf(words, search),
+                      ])
+                        ProseText(line, style: context.type.bodySmall),
+                    ]),
+                  ),
+                ),
+          ],
+        ),
+      if (read.isNotEmpty)
+        Tile(
+          child: Builder(
+            builder: (context) => PartsBelow(spacing: Space.four, [
+              for (final MapEntry(key: says, value: some) in read.entries)
+                PartsBelow(spacing: Space.two, [
+                  Text(
+                    words('run.each', {'what': says, 'n': words.count(some.length)}),
+                    style: context.type.titleSmall,
+                  ),
+                  for (final step in some)
+                    if (step['address'] case final Object address)
+                      AddressLine('$address')
+                    else
+                      Text(words.said(step['kind']) ?? ''),
+                ]),
+            ]),
+          ),
+        ),
+    ]);
+  }
+}

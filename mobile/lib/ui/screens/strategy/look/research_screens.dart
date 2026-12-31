@@ -17,7 +17,6 @@ import '../../legal/choosing.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/searched_list.dart' show bringIntoView;
 import '../know/brands_drawn.dart' show leading;
-import '../know/know_parts.dart' show FactsCard;
 import '../parts/listing.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
@@ -380,37 +379,38 @@ class ResearchRunScreen extends StatelessWidget {
     },
   );
 
-  Widget _acts(LookWords words, LookRepository repository, Object? state) {
+  ActBar? _acts(LookWords words, LookRepository repository, Object? state) {
     final may = auth.user?.can(mayWatch) ?? false;
-    final goesOn = const {'paused', 'failed', 'stopped'}.contains(state);
-    final stops = const {'waiting', 'running', 'paused'}.contains(state);
+    final goesOn = may && const {'paused', 'failed', 'stopped'}.contains(state);
+    final stops = may && isOpenRun.contains(state);
 
-    return ActBar(
-      first: may && goesOn
-          ? doesAtOnce(
-              words('run.again'),
-              words('run.goesOn'),
-              () => repository.turnRun(id, 'again'),
-            )
-          : null,
-      others: [
-        if (may && stops)
-          asksFirst(
-            words('run.stop'),
-            title: words('run.stop'),
-            body: words('run.stopNote'),
-            done: words('run.stopped'),
-            danger: true,
-            send: (_) => repository.turnRun(id, 'stop'),
-          ),
-      ],
-    );
+    return !goesOn && !stops
+        ? null
+        : ActBar(
+            first: goesOn
+                ? doesAtOnce(
+                    words('run.again'),
+                    words('run.goesOn'),
+                    () => repository.turnRun(id, 'again'),
+                  )
+                : null,
+            others: [
+              if (stops)
+                asksFirst(
+                  words('run.stop'),
+                  title: words('run.stop'),
+                  body: words('run.stopNote'),
+                  done: words('run.stopped'),
+                  danger: true,
+                  send: (_) => repository.turnRun(id, 'stop'),
+                ),
+            ],
+          );
   }
 
   List<Widget> _record(BuildContext context, LookRepository repository, Json one) {
     final words = LookWords(context);
     final state = codeOf(one['state']);
-    final reason = words.said(one['reason']);
     final found = [
       for (final each in rowsOf(one['found']))
         if ((shareOf(each['count']) ?? 0) > 0)
@@ -420,67 +420,52 @@ class ResearchRunScreen extends StatelessWidget {
           }),
     ];
     final toFinds = centerTap(context, '/strategy/finds?run_id=$id', auth: auth, filters: filters);
+    final acts = _acts(words, repository, state);
+    final leadsOn = found.isNotEmpty && toFinds != null;
+
+    Widget lead(Cuts? grip) => WayOfRun(
+      one,
+      grip: grip,
+      below: [
+        for (final line in [
+          if (one['steps_over'] != one['steps']) stepsOf(words, one),
+          words.said(one['reason']),
+          if (words.moment(one['again_at']) case final moment?)
+            words('run.againAt', {'when': moment}),
+          if (one['is_exploratory'] == true) words('exploratory'),
+        ])
+          if (line != null) ProseText(line),
+        WhileUnderWay(isOn: _underWay.contains(state)),
+      ],
+    );
+    // What came of it, and the one step from here: to its finds, or on with it.
+    Widget next(Cuts? grip) => Tile(
+      rank: leadsOn || acts != null ? Rank.signal : Rank.usual,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.three, [
+          BesideGrip(grip, child: Text(words('run.found'), style: context.type.titleSmall)),
+          ProseText(
+            found.isNotEmpty
+                ? words.formats.list(found)
+                : words(isOpenRun.contains(state) ? 'run.nothingYet' : 'run.nothingFound'),
+          ),
+          if (leadsOn)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Act(words('run.toFinds'), kind: ActKind.main, onPressed: toFinds),
+            ),
+          ?acts,
+        ]),
+      ),
+    );
 
     return [
-      BehindIt.of(
-        'study',
-        id,
-        auth: auth,
-        filters: filters,
-        child: SectionCard(
-          title: words('research.one', {
-            'kind': words.said(one['kind']) ?? '',
-            'day': words.day(one['asked_on']),
-          }),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              Wrap(children: stateChips(context, 'run', one['state'])),
-              for (final line in [
-                words('run.steps', {
-                  'over': words.count(one['steps_over']),
-                  'all': words.count(one['steps']),
-                }),
-                reason,
-                if (words.moment(one['again_at']) case final moment?)
-                  words('run.againAt', {'when': moment}),
-                if (one['is_exploratory'] == true) words('exploratory'),
-              ])
-                if (line != null) ProseText(line),
-              _acts(words, repository, state),
-              WhileUnderWay(isOn: _underWay.contains(state)),
-            ],
-          ),
-        ),
-      ),
+      BehindIt.of('study', id, auth: auth, filters: filters, child: leading(context, lead, next)),
       if (one['is_exploratory'] == true) GapsNote(one['gaps']),
-      SectionCard(
-        title: words('run.found'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ProseText(
-              found.isNotEmpty
-                  ? words.formats.list(found)
-                  : words(
-                      const {'waiting', 'running', 'paused'}.contains(state)
-                          ? 'run.nothingYet'
-                          : 'run.nothingFound',
-                    ),
-            ),
-            if (found.isNotEmpty && toFinds != null) LinkLine(words('run.toFinds'), toFinds),
-          ],
-        ),
-      ),
+      StepsOfRun(rowsOf(one['steps_in_order'])),
       _about(words, one),
-      RowsCard(
-        title: words('run.stepsTitle'),
-        note: words('run.stepsSubtitle'),
-        empty: nothingHere(words.strings, isNarrowed: false),
-        most: 10,
-        rows: [for (final step in rowsOf(one['steps_in_order'])) _step(context, words, step)],
-      ),
     ];
   }
 
@@ -489,6 +474,11 @@ class ResearchRunScreen extends StatelessWidget {
     String unit(String unit) => taken[unit] == null && unit == 'sites'
         ? words('run.upTo', {'most': words.count(limits[unit])})
         : words('run.of', {'n': words.count(taken[unit] ?? 0), 'most': words.count(limits[unit])});
+    final used = [
+      for (final each in const ['searches', 'pages', 'sites', 'renders'])
+        if (limits[each] != null) (words('units.$each'), unit(each)),
+      (words('run.cost'), words.paid(one['cost']) ?? words('run.nothing')),
+    ];
     final facts = <(String, String?)>[
       (
         words('run.by'),
@@ -504,9 +494,6 @@ class ResearchRunScreen extends StatelessWidget {
       ),
       (words('run.words'), words.names(listOf(aim['words']))),
       (words('run.countries'), words.countries(listOf(aim['countries']))),
-      for (final each in const ['searches', 'pages', 'sites', 'renders'])
-        if (limits[each] != null) (words('units.$each'), unit(each)),
-      (words('run.cost'), words.paid(one['cost']) ?? words('run.nothing')),
       (
         words('run.profile'),
         one['profile_version'] == null
@@ -515,30 +502,18 @@ class ResearchRunScreen extends StatelessWidget {
       ),
     ];
 
-    return FactsCard(title: words('run.about'), facts: facts);
-  }
-
-  RowTile _step(BuildContext context, LookWords words, Json step) {
-    final search = mapOrNull(step['search']);
-    final kind = words.said(step['kind']) ?? '';
-
-    return RowTile(
-      title: switch (search?['words'] ?? step['address']) {
-        final Object name => isolated('$name'),
-        null => kind,
-      },
-      chips: stateChips(context, 'step', step['state']),
-      lines: [
-        words.line([
-          kind,
-          if (search != null) words.where(search),
-          words.said(step['came_to']),
-          if (search != null && codeOf(search['state']) == 'answered')
-            words.counted('run.hits', listOf(search['hits']).length),
-        ]),
-        if (search != null) words.origin(search['origin']),
-        words.said(step['reason']),
-        if (search != null) costOf(words, search),
+    return RowPanel(
+      title: words('run.about'),
+      children: [
+        for (final (name, value) in used) EntryRow(name: name, figure: Text(value)),
+        FoldRow(
+          name: words('run.by'),
+          about: facts.first.$2,
+          within: (_) => Pairs([
+            for (final (name, value) in facts.skip(1))
+              if (value != null && value.isNotEmpty) (name, value),
+          ]),
+        ),
       ],
     );
   }

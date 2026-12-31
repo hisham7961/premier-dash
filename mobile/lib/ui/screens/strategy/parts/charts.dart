@@ -2492,3 +2492,61 @@ class _RunPiles extends Painted {
     }
   }
 }
+
+/// What became of one step, or how well one find fits: full in its hue, hatched where it did not happen or was left out,
+/// an outline where its turn is still to come.
+enum Bead { done, amiss, ahead }
+
+/// A bead for each of what is counted, from where the reader begins and on into the next line.
+class Beads extends StatelessWidget {
+  const Beads(this.all, {super.key});
+
+  final List<(HueStep?, Bead)> all;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Wrap(
+      spacing: Space.two,
+      runSpacing: Space.two,
+      children: [
+        for (final (hue, bead) in all)
+          CustomPaint(size: const Size.square(20), painter: _Bead(hue, bead, context)),
+      ],
+    ),
+  );
+}
+
+class _Bead extends Painted {
+  _Bead(this.hue, this.bead, super.context);
+
+  final HueStep? hue;
+  final Bead bead;
+
+  @override
+  List<Object?> get drawn => [hue, bead];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (middle, radius) = (size.center(Offset.zero), size.width / 2);
+    final area = Offset.zero & size;
+    switch (bead) {
+      case Bead.done:
+        canvas.drawCircle(middle, radius, Paint()..shader = (hue ?? own).run().createShader(area));
+      case Bead.amiss:
+        notYet(
+          canvas,
+          RRect.fromRectAndRadius(area, Radius.circular(radius)),
+          color: hue?.hue ?? shades.text3,
+        );
+      case Bead.ahead:
+        canvas.drawCircle(
+          middle,
+          radius - 1,
+          Paint()
+            ..color = shades.text3
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+    }
+  }
+}

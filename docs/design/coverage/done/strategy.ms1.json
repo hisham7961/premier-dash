@@ -166,6 +166,19 @@
       "on": "2026-12-31"
     }
   },
+  "phone:ResearchRunScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "How far is this search, and what came of it?",
+      "leads": "From its words to its finds on black: a bead for each search that was sent, each page that was read and each find by how well it fits",
+      "why": "Its state, its finds and its limits were three grey cards of label and value and the steps a long list of sentences. The way is one drawing now; what was found grips into it on lime with the way to the finds, or with going on and stopping while it runs; the searches open on where their words are from, pages that came to the same stand under one heading, and who asked and when is folded under what it used"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:ResearchScreen": {
     "rethought": {
       "by": "ms1",
@@ -413,6 +426,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "The name itself carries the state: a hatched bar in place of a chip that would say the same in every row"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:Beads": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New drawing part: round marks that go on in the next line, full where it was done, hatched where it did not come to be, an outline where its turn is still to come"
     },
     "seen": {
       "by": "ms1",
@@ -793,6 +817,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:StepsOfRun": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: the steps were one list with a state in every row; the searches are rows that open, and the pages are gathered by what came of them, so that the usual end is said once"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:Stone": {
     "rethought": {
       "by": "ms1",
@@ -820,6 +855,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "Each visit is a stone on its day from the left to the right in both languages, full, coral, or low and grey; the day under the finger says in words what came of it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WayOfRun": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: three lines of beads from the words to the finds, each with its number; a page that did not let us in is hatched coral and a find set aside is hatched grey, and what holds the search back stands at the foot"
     },
     "seen": {
       "by": "ms1",
