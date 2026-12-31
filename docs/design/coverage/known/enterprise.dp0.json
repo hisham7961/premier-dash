@@ -25,6 +25,16 @@
       "what": "(المتبقي|المبيعات بعد المرتجع|ما أُعيد من هذه الطلبات|من البيع إلى المتبقي)\"",
       "after": "العملة",
       "why": "The orders were opened by hand in dollars: what is left, sales after returns, what was given back and every step from the sale to what is left stand there with their sums in that currency."
+    },
+    {
+      "page": "^enterprise\\.commerce$",
+      "what": "^(The last reading broke off\\.|It came by file or by hand, and nobody says how much there is\\.)$",
+      "why": "How each source stands is told in the pill of the head, opened in place, source by source, in the words of the state it has on that day. A reading older than three days is told as out of date there, with the days it covers"
+    },
+    {
+      "page": "^enterprise\\.excellence$",
+      "what": "^Two seats of the service desk that nobody has opened since the spring، وParcels that come back",
+      "why": "The remark names the one improvement it does not hold for and says of all others that they fall between two figures; every improvement stands by its name in the table over it, with both its figures"
     }
   ]
 }
