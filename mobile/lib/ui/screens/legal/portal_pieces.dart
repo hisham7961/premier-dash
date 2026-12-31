@@ -320,21 +320,40 @@ class AskedRow extends StatelessWidget {
                 ? null
                 : NewsMark(nameOf(strings, review['state_label']) ?? ''))
           : NewsMark(verdict ?? nameOf(strings, review['state_label']) ?? ''),
-      beneath: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.one,
-        children: [
-          if (review['question'] case final String question)
-            NameText(question, style: context.type.bodyMedium),
-          if (isOpen && review['wanted_by'] != null) LeftUntil(review['wanted_by']),
-          if (answeredBy(context, null, review['answered_at'], own: true) case final said?)
-            ProseText(said, style: context.type.bodySmall),
-        ],
+      beneath: _UnderName(
+        when: verdict != null,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: [
+            if (review['question'] case final String question)
+              NameText(question, style: context.type.bodyMedium),
+            if (isOpen && review['wanted_by'] != null) LeftUntil(review['wanted_by']),
+            if (answeredBy(context, null, review['answered_at'], own: true) case final said?)
+              ProseText(said, style: context.type.bodySmall),
+          ],
+        ),
       ),
       goesOn: true,
       onTap: onTap,
     );
   }
+}
+
+/// What stands under a row with a mark in front begins where its name begins.
+class _UnderName extends StatelessWidget {
+  const _UnderName(this.child, {this.when = true});
+
+  final Widget child;
+
+  /// Whether a mark stands in front of this row.
+  final bool when;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsetsDirectional.only(start: when ? HueMark.usual + Space.three : 0),
+    child: child,
+  );
 }
 
 /// Something they asked the business for, as a row: how far the day it is needed by is, while nothing came.
@@ -373,18 +392,9 @@ class WishRow extends StatelessWidget {
       ),
       state: says && !(isOpen && needed != null)
           ? NewsMark(nameOf(strings, request['state_label']) ?? '')
-          : isOpen && needed != null
-          ? switch (leftUntil(strings, needed)) {
-              (:final text, isLate: true) => NewsMark(text, news: News.critical),
-              _ => null,
-            }
           : null,
-      figureText: isOpen
-          ? switch (leftUntil(strings, needed)) {
-              (:final text, isLate: false) => text,
-              _ => null,
-            }
-          : null,
+      // Under the title in every row: beside a short one and under a long one it would jump down the list.
+      beneath: isOpen && needed != null ? _UnderName(LeftUntil(needed)) : null,
       goesOn: true,
       onTap: onTap,
     );
