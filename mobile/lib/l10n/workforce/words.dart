@@ -10,6 +10,7 @@ import 'acts.dart';
 import 'arrange.dart';
 import 'chief.dart';
 import 'cost.dart';
+import 'cost_phone.dart';
 import 'gov.dart';
 import 'gov_phone.dart';
 import 'memory.dart';
@@ -55,6 +56,7 @@ const Map<String, String> workforceEn = {
   ...chiefEn,
   ...arrangeEn,
   ...costEn,
+  ...costPhoneEn,
   ...govEn,
   ...govPhoneEn,
   ...qualityEn,
@@ -84,6 +86,7 @@ const Map<String, String> workforceAr = {
   ...chiefAr,
   ...arrangeAr,
   ...costAr,
+  ...costPhoneAr,
   ...govAr,
   ...govPhoneAr,
   ...qualityAr,
