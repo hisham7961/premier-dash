@@ -1,4 +1,30 @@
 {
+  "phone:AssetScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Can anybody open this address, and is it ours?",
+      "leads": "The door of the place with what the last visit found in large words and its day beside it",
+      "why": "Six panels of label and value became the door, the step that is due on lime (read it now, or is it ours) and whose it is in one sentence with where that was seen; belonging, evidence and history are three folds with their counts. A name or a word has no door and leads with itself"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:AssetsScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Where are we found, and can everybody open it?",
+      "leads": "How many of our places the last visit could open, over a door for each site, shop and account: ajar where it was read, crossed where nobody comes in",
+      "why": "Eight rows of five grey lines became doors that open their record; the first place nobody can open grips into them on lime with its visit under the thumb, coral for whoever may only read. The rows stand by their nature, and whose a place is is said once under them and in a row only where it is another"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:BrandScreen": {
     "rethought": {
       "by": "ms1",
@@ -201,6 +227,17 @@
       "phonesheet:differences": "What limits a comparison and what merely differs, read over the offer it is about"
     }
   },
+  "phonepart:AssetLead": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: takes the place of the head with its chips; the state is the headline, the address and its kind stand under the door, archiving stays quiet"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:AtStart": {
     "rethought": {
       "by": "ms1",
@@ -223,6 +260,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:DoorsLead": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: a door for each place in place of a mark in each row, seven beside each other without names from thirteen on; three across where letters are large"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:EffectFigures": {
     "rethought": {
       "by": "ms1",
@@ -239,6 +287,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "Our price is the line in the middle; cheaper lies before it, dearer behind, paler where nobody checked the two"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:LookAgain": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: the visit asked for on the record itself, on lime while the place cannot be opened; it was the second entry of a menu"
     },
     "seen": {
       "by": "ms1",
@@ -316,6 +375,28 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "A price as recorded stands under the name of its kind on the row that opened, and no longer in a list of its own"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ShutPlaces": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: what was the last of five lines in a row is now the matter that waits, the first by its name with the visit asked for there, up to three more under it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WhoseItIs": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: whose it is was a panel of small lines and is one sentence with what supports it under it; it grips into the door where nothing else waits"
     },
     "seen": {
       "by": "ms1",
