@@ -137,6 +137,26 @@
       "page": "^legal\\.(technology|controls)\\.record$",
       "what": "^(القرار قبل|موعد الاستحقاق|آخر موعد لسداد الرسم|آخر يوم للإشعار|التجديد قبل|تنتهي في|تاريخ الانتهاء|انتهاء وثيقة الهوية|انتهاء العضوية|نهاية الفترة|الحماية حتى|حتى|سارية حتى|إعادة التقييم قبل|تجديد الإفصاح قبل|موعد التقييم التالي|المراجعة التالية|إعادة التحقق قبل|Decide by|Due|Duty to be paid by|Last day to give notice|Renew by|Ends on|Expires on|Identity document expires|Membership ends|Period ends|Protected until|Until|Valid until|Assess again by|Declare again by|Next one due|Next review|Verify again by)$",
       "why": "The next days of an entry stand in the piece of its days beside how it stands, each named in the same words with its date and how far off it is, and are not said a second time among what the entry says."
+    },
+    {
+      "page": "^legal\\.rule\\.write$",
+      "what": "^(أين وصل|Where it stands|[^,،]+(،|,) (سوريا|Syria))$",
+      "why": "Without a draft to write into, the pack is shown here. Its lead is named by the subject of the rules over the word for how they stand, and the place stands under the title of the page; both were said a second time beside the figure."
+    },
+    {
+      "page": "^legal\\.rule\\.write$",
+      "what": "the column \"(السريان|Applies)\" of the table \"(النسخ|Versions)\"",
+      "why": "The versions of the pack lie along the days they hold for, each with its day in words at the end of its bar, so the days have no column of their own."
+    },
+    {
+      "page": "^legal\\.rule\\.write$",
+      "what": "^\"(الشركات المعروضة: كل الشركات|Companies shown: All companies)\" is ",
+      "why": "The choice of companies in the bar of the frame is called by its choice; the frame gives it that name on every page."
+    },
+    {
+      "page": "^legal\\.rule\\.write$",
+      "what": "^\"(جرّبها|Try it out)\", 2 times before and 1 now$",
+      "why": "Trying the version out is the next step and stands once, on the lime piece; beside what came of the last trial the same button stood a second time, and it comes back there once another step is next."
     }
   ],
   "renamed": [
