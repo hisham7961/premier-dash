@@ -70,6 +70,58 @@
       }
     }
   },
+  "phone:ProductRecallScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What is taken back, which lots, how far is it and what comes next?",
+      "leads": "The name of the case, its lots at the size of a figure, and the steps with the day each was reached",
+      "why": "The lot stood fourth among facts. It leads now with product and market, a lot the books do not hold is told directly under it, the next step is on lime, the work comes before the duties and letters, and the decisions are folded as a line of days."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:ProductRecallsScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Which lots are being taken back right now, and how far is each case?",
+      "leads": "How many recalls are open and the way of each, with the lots gripping in large on coral",
+      "why": "A row held five small lines and never named the lot. The lots stand large with product and market, since they are what is read out on the telephone, and how far a case is became a drawing of its four steps."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:ProductReportScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "How bad is it, how far are we with it, and what do I do now?",
+      "leads": "The severity in one large word over the product, and the four steps of the report with their days",
+      "why": "Status, severity and six facts stood in one card and the act lay at the foot. The severity leads over the way of the report, the next step stands on lime with its button, a recall opened from it is a coral piece under it, and what nobody recorded is one line."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:ProductReportsScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Is somebody being harmed by one of our products, and which report comes first?",
+      "leads": "How many reports of harm are open, and since when each of them waits, a lane each up to today",
+      "why": "The page was a filter over two equal rows. The open ones are lanes of days now, the worst of them grips in on coral with its severity large and how long it waits, and the choice of open or all went into the head of the list."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phone:legal/ProductsScreen": {
     "rethought": {
       "by": "ml4",
@@ -102,6 +154,28 @@
       "by": "ml4",
       "on": "2026-12-31",
       "why": "The second and third count of a page stood as cells as large as the first. They are small beside the figure that leads, coral only where something is wrong."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CaseFollows": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Three panels, most of them empty, said that nothing is there. The duties stay a panel, each with its authority and its day; letters that are not there yet are one line with the act that prepares one."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CaseWork": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The tasks of a report, a recall and a file are rows with who has them and by when, handing on stands under its row, and without a task it is one line with the act that gives the first."
     },
     "seen": {
       "by": "ml4",

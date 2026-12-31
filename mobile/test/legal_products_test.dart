@@ -1354,8 +1354,11 @@ void main() {
     final shown = await _open(tester, _theReport, {'/legal/product-adverse-events/1': _report()});
     _inOrder(shown, [
       'Report AE-2026-0001',
-      'Being assessed',
       'Serious',
+      'Being assessed',
+      'Next step',
+      'Assessed or closed',
+      'Move it on',
       'What happened',
       'An invented account.',
       // What nobody recorded is one line, and not a row for each of them.
@@ -1441,9 +1444,9 @@ void main() {
     await page.tap('Decisions');
     // The latest decision first.
     _inOrder(page, [
+      'Second Person',
       'Moved from Open to Investigating',
       'Held back.',
-      'Second Person',
       'First Person',
     ]);
   });
@@ -1497,7 +1500,7 @@ void main() {
       },
       permissions: const ['legal.view'],
     );
-    expect(page.says('None is open.'), isTrue);
+    _inOrder(page, ['Open reports of harm', '0', 'No report of harm is open.']);
     expect(page.says('Record a report'), isFalse);
 
     await page.tap('All');
