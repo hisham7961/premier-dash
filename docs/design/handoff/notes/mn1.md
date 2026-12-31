@@ -70,7 +70,7 @@
 - Supply: the lead and the list of counts share one answer (`counts`); where it fails the lead stands and the list asks again.
 - States by hand: `FILL=waits|look|all node docs/design/handoff/looks/su.mjs ANSWER.json DIR [en]` (ANSWER of `supply-rules`) and `node …/cr.mjs ANSWER.json DIR` (ANSWER of `cost-rules`); both print what `SHOT_GIVE` takes. The invented world has no supply rule and one cost rule that waits. Answers are at `/api/v1/enterprise/companies/1/…`.
 - **Expect in a proof:** "Holds" is the usual state and has no word; a rule for every consignment, its reason, who and "End it" open where its thread is pressed; "Until then a bill is shared out as it says itself…" is the threads to "As the bill says itself" with the hatched usual weights and "No limit is said of"; "Shares for one consignment" stands under "Rules about supply", "Say what a store holds" under the stores, "Weigh the score" on teal; a store row opens to "Change" (its sheet, filled in); the subtitle stands in the sheet of all pages.
-- Not looked at: supply with a count on lime (`FILL=look`), a count's sheet, an answer that fails, a reader without acts, the sheets of the cost rules.
+- Not looked at: an answer that fails, a reader without acts, the sheets of the cost rules.
 
 **Next:** `tech/PlansScreen`, `tech/PlanScreen`, then part 9. For them: the web is `pages/enterprise/tech/PlansPage.vue` with `components/enterprise/tech/HowFar.vue` and `WithoutPlan.vue`; "from 0.000000 to 60.000000" is to read 0 to 60 and "Not available" of a plan wants its reason; the words `howFar`, `withoutPlan`, `withoutPlanMeans`, `noneInForce` are in the app; `inHeaps` and `stateChip` of `tech_parts.dart` are used by the two plans alone now.
 

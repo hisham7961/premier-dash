@@ -470,14 +470,14 @@ class _ReckonedState extends State<_Reckoned> {
                   Pillar(
                     _title(strings, one),
                     Decimal.tryParse(
-                      '${said[one['value']] ?? (rule == null ? usual[one['value']] : 0)}',
+                      _Acts._boxed(said[one['value']] ?? (rule == null ? usual[one['value']] : 0)),
                     ),
                     (hues) => hues.teal,
                     isNotYet: rule == null,
                   ),
               ],
               high: 104,
-              measure: const Measure(unit: '%', decimals: 0),
+              measure: const Measure(unit: '%'),
               says: _say(strings, 'measured'),
               unknown: _say(strings, 'unknown'),
             ),
