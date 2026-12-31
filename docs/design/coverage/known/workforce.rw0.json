@@ -94,6 +94,17 @@
       "what": "^\"(مسح الكل|Clear all)\" cannot be pressed now",
       "after": "^(المكتب كله|The whole office)$",
       "why": "The window opens from the pill The whole office, which says that no department and no role is chosen, so there is nothing to clear and the act rests; it is pressed again as soon as one is chosen in the window, tried on both pages."
+    },
+    {
+      "page": "^workforce\\.costs\\.budgets$",
+      "what": "^0\\.055 \"(من|This month)|^0\\.025 USD \"USD في الشهر",
+      "why": "The amount of the budgets of finance (0.055) and of products (0.025) was written at the bar and again on a card under it; it stands at the bar, as 0.000 of 0.055, and once more in the terms the name of the budget opens"
+    },
+    {
+      "page": "^workforce\\.costs\\.lines$",
+      "what": "^لم يُدفع مقابل شيء في هذا الشهر\\.$",
+      "after": "^نوع المبلغ",
+      "why": "Once a kind of amount is chosen, an empty list says that nothing of this choice was paid for; that nothing at all was paid for in the month is said where no kind is chosen"
     }
   ],
   "faults": [

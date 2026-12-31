@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import FigureText from '../../ui/FigureText.vue';
 import WhoFace from '../shared/WhoFace.vue';
 import { inLocale } from '../../../lib/bilingual.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -16,6 +17,7 @@ const props = defineProps({
 });
 const chosen = defineModel({ type: String, required: true });
 const { t, locale } = useI18n();
+const narrow = useNarrow('row');
 const waiting = computed(() => props.groups.filter(({ total }) => total > 0));
 const quiet = computed(() => props.groups.filter(({ total }) => total === 0));
 /** Whoever stands behind it, each once. */
@@ -28,7 +30,7 @@ const facesOf = ({ orders }) => [...new Map(orders.filter(({ who }) => who).map(
       <li v-for="one in waiting" :key="one.what">
         <button type="button" class="asked__one" :aria-pressed="chosen === one.what" @click="chosen = one.what">
           <span>{{ inLocale(one, 'label', locale) }}</span>{{ ' ' }}<strong><FigureText :value="one.total" kind="count" /></strong>
-          <span class="asked__faces" aria-hidden="true"><WhoFace v-for="who in facesOf(one)" :key="who.id" :who="who" :size="waiting.length === 1 ? 60 : 44" /></span>
+          <span class="asked__faces" aria-hidden="true"><WhoFace v-for="who in facesOf(one)" :key="who.id" :who="who" :size="narrow ? 32 : waiting.length === 1 ? 60 : 44" /></span>
         </button>
       </li>
     </ul>
@@ -56,6 +58,14 @@ const facesOf = ({ orders }) => [...new Map(orders.filter(({ who }) => who).map(
 .asked__quiet button { min-block-size: 40px; padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); font: inherit; cursor: pointer; }
 .asked__quiet button:hover, .asked__quiet button[aria-pressed='true'] { background: var(--rest); color: var(--text); }
 .asked__faces { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: var(--space-2); }
+/* In a hand the figure stands beside the name and the faces under it, so that every kind and what is to be taken first are near each other. */
+@container asked (max-width: 420px) {
+  .asked { gap: var(--space-3); }
+  .asked .asked__one { padding: var(--space-3) var(--space-4); gap: var(--space-2) var(--space-3); }
+  .asked__one strong { grid-area: 1 / 2 / span 2; font-size: var(--type-6); }
+  .asked__one:not(:has(.asked__faces > *)) { grid-template-rows: auto 0; row-gap: 0; }
+  .asked__faces { grid-column: 1; }
+}
 @container asked (min-width: 600px) {
   .asked:not(.asked--one) .asked__one { grid-template-columns: minmax(0, 1fr) auto minmax(3ch, auto); }
   .asked:not(.asked--one) strong { grid-column: 3; text-align: end; }
