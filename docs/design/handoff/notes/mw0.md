@@ -178,7 +178,7 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 
 **Mended in the last hours of 31 December** (what the judges sent back):
 
-- EmployeesScreen: where `now` or `performance` fails its place says so and asks again; only a 403 leaves it out. Three tests hold this and that the last row of the third page is reached by scrolling (`PagedRows` keeps its press for a list in a window that cannot scroll).
+- EmployeesScreen: where `now` or `performance` fails its place says so and asks again; only a 403 leaves it out. Three tests hold this and that the last row of the third page is reached by scrolling (`PagedRows` keeps "Load more" at the foot only of a list that has neither a line nor a frame).
 - EmployeeScreen: no panel for work where nothing is in its hands; the lead says so also beside what waits for its review.
 - `momentInRow` and `dayInRow` (`parts/moments.dart`) leave out the year that runs: schedules, meetings, messages, the trail (`EventLine`), what waits for me. `momentOf` and `dayOf` stay for a record.
 - `standings.working` is "Busy", "مشغولون", in the web's dictionary too: the server counts a colleague who said so there, and not among those at work.
