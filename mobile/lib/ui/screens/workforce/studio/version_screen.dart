@@ -189,6 +189,7 @@ class _VersionState extends State<_Version> {
     return askAct(
       studioSay(strings, 'acts.discard.act'),
       title: studioSay(strings, 'acts.discard.title', {'n': _version['number']}),
+      record: isolated(ownWords(strings, _employee) ?? ''),
       body: studioSay(strings, 'acts.discard.body'),
       danger: true,
       asks: () async =>

@@ -212,6 +212,10 @@ class _Acts {
   PageAct end(Json rule) => askAct(
     _t('end'),
     title: _t('endTitle'),
+    record: together(strings, [
+      '${mapOf(rule['article'])['name'] ?? _t('everyArticle')}',
+      _title(strings, rule['kind']),
+    ]),
     body: _t('endMeans'),
     danger: true,
     asks: () async =>

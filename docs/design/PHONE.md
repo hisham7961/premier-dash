@@ -63,6 +63,7 @@ A window has one lime block, one to three others, and the rest quiet. A page has
 |---|---|---|
 | `RowPanel`, `EntryRow` | names and figures; the figure goes under a name it would break. A panel: one hairline under the head, which ends before the button where one stands in the corner; no rule between the rows, nor before the foot | `RowPanel(title: 'Position', children: [EntryRow(name: 'Cash', figure: Figure(cash))])` |
 | `NameText` | a name that keeps the way of its own script; what is set apart in it (`isolated`) does not turn the words around it | `NameText('Method: ${isolated(name)}')` |
+| `byItsNumber(words)` | words that end in their number (version 3, waiting 12): the number goes into the next line with its word and never alone, also where it was set apart | `Text(byItsNumber('Version ${isolated('3')}'))` |
 | `NameAndFigure` | that rule on its own, for a line that is not a row: the figure beside a name that would read there in two lines, under it otherwise | `NameAndFigure(least: column, way: Directionality.of(context), children: [name, figure])` |
 | `MatterRow`, `Swipe` | a row that is answered where it stands | `MatterRow(what: 'Rent', due: 'Today', acts: [...])` |
 | `Statement`, `StatementLine` | heads, lines, sums, a total; two periods beside each other where there is room; a line breaks the way a row does | `Statement(currency: 'KWD', about: 'As of 15 May', lines: [StatementLine('Revenue', figures: [m])])` — a panel keeps a head of a day and a currency without a title |
