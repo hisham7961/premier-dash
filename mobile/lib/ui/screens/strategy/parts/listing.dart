@@ -15,8 +15,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart' show mapOf;
 import '../../../../models/papers.dart';
+import '../../../../theme/tokens.dart' show Space;
 import '../../../kit/mark.dart' show News;
 import '../../../kit/page/frame.dart' show Section;
+import '../../../kit/page/lead.dart' show LeadShape;
 import '../../../kit/page/register.dart' show FindPick, RegisterLine;
 import '../../../kit/said.dart' show Blank, Caution, Shape;
 import '../../../kit/scope.dart' show ScopePick;
@@ -55,6 +57,7 @@ class CenterList extends StatefulWidget {
     this.opening,
     this.head,
     this.together,
+    this.leads,
     this.notes,
     this.counted,
     this.act,
@@ -90,6 +93,22 @@ class CenterList extends StatefulWidget {
 
   /// Draws all that are here at once, as [PagedRows.together] does.
   final Widget? Function(List<Json> rows, Map<String, String> filters)? together;
+
+  /// Draws a register that one piece leads: what the server says of all of it first, the rows after. The page lays the
+  /// one line where its rows begin, and tells it how many stand over it already, and
+  /// whether how many there are is still to be said. A drawing that leads may narrow it.
+  final Widget Function(
+    BuildContext context,
+    List<Json> rows,
+    ({
+      Json meta,
+      Map<String, String> filters,
+      Widget Function({int above, bool isCounted}) line,
+      void Function(Map<String, String> filters) narrow,
+    })
+    about,
+  )?
+  leads;
 
   /// What has to be known before the rows are read, folded into the one line the register opens with: the
   /// server's own sentences about what is counted and what is left out. They stood under the rows, where
@@ -269,18 +288,25 @@ class _CenterListState extends State<CenterList> {
   /// The one line, for whatever the register has to show just now. Each pick carries the press that takes
   /// its own narrowing back, so the button that stood in the head of the sheet and said "show all" is a
   /// row of the screen this register no longer spends.
-  Widget _line(BuildContext context, List<Json> rows, int total, List<Caution> cautions) =>
-      RegisterLine(
-        shown: rows.length,
-        total: total,
-        counts: total == 0 && rows.isEmpty
-            ? null
-            : widget.counted?.call(context, total) ??
-                  Strings.of(context).plural('list.count', total),
-        picks: _picks(context),
-        cautions: cautions,
-        act: widget.act,
-      );
+  Widget _line(
+    BuildContext context,
+    List<Json> rows,
+    int total,
+    List<Caution> cautions, {
+    int above = 0,
+    bool isCounted = true,
+  }) => RegisterLine(
+    shown: rows.length - above,
+    total: total - above,
+    counts: total - above <= 0 && rows.length <= above
+        ? null
+        : above > 0
+        ? Strings.of(context).plural('search.more', total - above)
+        : widget.counted?.call(context, total) ?? Strings.of(context).plural('list.count', total),
+    picks: _picks(context),
+    cautions: cautions,
+    act: widget.act,
+  );
 
   @override
   Widget build(BuildContext context) => Section(
@@ -296,15 +322,37 @@ class _CenterListState extends State<CenterList> {
       // still a register whose reader can widen it.
       shape: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [_line(context, const [], 0, const []), Shape.rows(6)],
+        spacing: widget.leads == null ? 0 : Space.two,
+        children: [
+          if (widget.leads != null) const LeadShape(),
+          _line(context, const [], 0, const []),
+          Shape.rows(6),
+        ],
       ),
       builder: (context, answer) => PagedRows(
         first: answer,
         page: (page) => widget.ask(_filters, page),
         row: widget.row,
-        line: (rows) => _line(context, rows, _totalOf(answer, rows), _cautions(context, answer)),
+        line: (rows) => widget.leads != null && rows.isNotEmpty
+            ? const SizedBox.shrink()
+            : _line(context, rows, _totalOf(answer, rows), _cautions(context, answer)),
         head: widget.head == null ? null : (rows) => widget.head!(rows, _filters),
-        together: widget.together == null ? null : (rows) => widget.together!(rows, _filters),
+        together: switch (widget.leads) {
+          final leads? => (rows) => leads(context, rows, (
+            meta: mapOf(answer['meta']),
+            filters: _filters,
+            line: ({above = 0, isCounted = true}) => _line(
+              context,
+              rows,
+              _totalOf(answer, rows),
+              _cautions(context, answer),
+              above: above,
+              isCounted: isCounted,
+            ),
+            narrow: (filters) => _narrow({..._filters, ...filters}),
+          )),
+          null => widget.together == null ? null : (rows) => widget.together!(rows, _filters),
+        },
         empty: switch (widget.opening) {
           final opening? when hiddenIn(answer) > 0 => HiddenByOpening(
             hiddenIn(answer),

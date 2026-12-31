@@ -197,6 +197,34 @@
       }
     }
   },
+  "phone:legal/WorkspaceScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What can I ask about this company, and what did I ask before?",
+      "leads": "The five questions that can be put with one press, in black, each with a thread in the hue of its matter; the threads run down the edge and turn lime where the box one writes in begins, with Ask under the thumb.",
+      "why": "The questions were grey chips in the middle of a card and became the rows that lead; the box left the foot of the card and is the piece on lime that grips into them. Where the assistant is switched off the reason leads, the threads are dots, the box that took nothing is gone, and the reviews and the history grip in as what can be read without it. An open conversation has no card round its answers any more; the one that is open is not listed again under Asked before, and a tablet has that list beside it."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phoneform:workspace_screen@workspace_screen": "One box without a frame, its words at the size of a heading; Ask without a word in it puts the cursor there, and a refusal stands over what was written, which is kept.",
+      "phonepart:StreamedQuestions": {
+        "words": "Each question is a row that is pressed whole, before its words the bead its threads start from; dotted and not to be pressed where nothing can be asked, mirrored in Arabic.",
+        "looked": "ml0 on 31 December, with a ready assistant given by hand: a question was pressed and refused, and the box and the refusal were read."
+      },
+      "phonepart:Streams": {
+        "words": "The threads are a drawing of the kit, so that a row draws only its own part of them.",
+        "looked": "ml0 on 31 December, with a ready assistant given by hand: a question was pressed and refused, and the box and the refusal were read."
+      },
+      "phonepart:QuestionBox": {
+        "words": "The box, one piece on lime without a frame, its words at the size of a heading; Ask without a word in it puts the cursor there, and a refusal stands over what was written, which is kept.",
+        "looked": "ml0 on 31 December, with a ready assistant given by hand: a question was pressed and refused, and the box and the refusal were read."
+      }
+    }
+  },
   "phonepart:ConfirmedFindings": {
     "rethought": {
       "by": "ml0",

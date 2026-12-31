@@ -203,13 +203,18 @@ class _LedListState extends State<LedList> {
 
 /// What leads such a list and what waits: gripping into each other where there is room for it.
 class LedPair extends StatelessWidget {
-  const LedPair({super.key, required this.above, required this.below});
+  const LedPair({super.key, required this.above, required this.below, this.isBeside = false});
+
+  /// In a wide window they stand beside each other, on a page that has two columns (`WorkforcePage(hasSides: true)`).
+  final bool isBeside;
 
   final Widget Function(Cuts? grip) above;
   final Widget Function(Cuts? grip) below;
 
   @override
-  Widget build(BuildContext context) => Gripping.isFor(context)
+  Widget build(BuildContext context) => isBeside && MediaQuery.sizeOf(context).width >= Sides.window
+      ? Sides([above(null), Aside(below(null))])
+      : Gripping.isFor(context)
       ? Gripping(above: above, below: below)
       : Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
