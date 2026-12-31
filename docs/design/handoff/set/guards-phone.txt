@@ -9,3 +9,8 @@ test/loading_states_test.dart
 test/kpi_labels_test.dart
 test/one_legal_centre_test.dart
 test/before_the_center_test.dart
+test/bounded_days_test.dart
+test/purposes_test.dart
+test/period_label_test.dart
+test/trend_grain_test.dart
+test/workforce_behind_test.dart
