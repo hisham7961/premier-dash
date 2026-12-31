@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37526,
+    "count": 37528,
     "web_count": 34247,
-    "handset_count": 23587,
+    "handset_count": 23590,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -17047,6 +17047,7 @@
         "legal.modules.workspace",
         "legal.monitoring.about",
         "legal.monitoring.allNew",
+        "legal.monitoring.allOfItNew",
         "legal.monitoring.also",
         "legal.monitoring.alsoOnRecord",
         "legal.monitoring.attempts",
@@ -17088,6 +17089,7 @@
         "legal.monitoring.never.one",
         "legal.monitoring.never.other",
         "legal.monitoring.neverOne",
+        "legal.monitoring.newOfThem",
         "legal.monitoring.next",
         "legal.monitoring.nextIs",
         "legal.monitoring.nextOn",
