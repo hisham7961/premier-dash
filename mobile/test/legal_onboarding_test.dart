@@ -201,7 +201,7 @@ void main() {
         'Where does it stand today?',
       ]);
 
-      await page.tap('First Trading Company W.L.L.');
+      await page.tap('Continue');
       expect(find.byType(OnboardingStepsScreen), findsOneWidget);
       expect(page.says('2. Who owns it'), isTrue);
     });

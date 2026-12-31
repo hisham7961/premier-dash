@@ -4,7 +4,6 @@
  * this company has none yet, or it is off, held in part or not permitted.
  */
 import { computed } from 'vue';
-import OpenableLink from '../legal/OpenableLink.vue';
 import StateBlock from '../StateBlock.vue';
 import UiButton from '../UiButton.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
@@ -31,11 +30,7 @@ const body = computed(() => t(`workforce.shell.closed.${props.why}${TURNED.inclu
 
 <template>
   <StateBlock :state="STATES[why]" page :title="t(`workforce.shell.closed.${why}Title`, called)" :body="body">
-    <OpenableLink v-if="mayTurn" class="closed__way" to="/workforce/settings">{{ t('workforce.shell.closed.toSettings') }}</OpenableLink>
+    <UiButton v-if="mayTurn" size="sm" to="/workforce/settings">{{ t('workforce.shell.closed.toSettings') }}</UiButton>
     <UiButton v-if="why === 'stranger'" size="sm" @click="$emit('forget')">{{ t('workforce.shell.closed.toOwn') }}</UiButton>
   </StateBlock>
 </template>
-
-<style scoped>
-.closed__way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
-</style>

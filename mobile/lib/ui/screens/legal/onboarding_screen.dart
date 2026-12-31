@@ -29,7 +29,6 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show openAndReturn;
 import 'onboarding_steps_screen.dart';
-import 'paper_pieces.dart';
 
 const _onOdoo = 'in_odoo';
 
@@ -153,10 +152,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> with Acts {
       auth: widget.auth,
       filters: widget.filters,
       regions: (context, _) => [
-        ProseText(
-          strings('legal.onboarding.subtitle'),
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
         AsyncSection<Json>(
           key: _start,
           rows: 5,
@@ -167,9 +162,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> with Acts {
             spacing: Space.two,
             children: [
               if (BegunCompanies.areIn(start))
-                BegunCompanies(start, auth: widget.auth, filters: widget.filters),
-              _how(context, start),
-              if (_way(start) != _onOdoo || _claimed(start) != null) _who(context, start),
+                BegunCompanies(
+                  start,
+                  auth: widget.auth,
+                  filters: widget.filters,
+                  rank: Rank.signal,
+                ),
+              if (Gripping.isFor(context))
+                Gripping(
+                  above: (grip) => _how(context, start, grip),
+                  below: (grip) => _who(context, start, grip),
+                )
+              else ...[
+                _how(context, start),
+                _who(context, start),
+              ],
             ],
           ),
         ),
@@ -177,55 +184,46 @@ class _OnboardingScreenState extends State<OnboardingScreen> with Acts {
     );
   }
 
-  /// Where the company stands today and, for one that runs on Odoo, which it is there.
-  Widget _how(BuildContext context, Json start) {
+  /// Where the company stands today, one of three.
+  Widget _how(BuildContext context, Json start, [Cuts? grip]) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final companies = _companies(start);
     final way = _way(start);
 
-    return RadioGroup<String>(
-      groupValue: way,
-      onChanged: (chosen) => _comeInBy(chosen!),
-      child: Panel(
-        title: strings('legal.onboarding.how'),
-        rows: [
-          for (final one in rowsOf(mapOf(start['meta'])['ways']))
-            RadioListTile<String>(
-              value: '${one['key']}',
-              enabled: one['key'] != _onOdoo || companies.isNotEmpty,
-              contentPadding: const EdgeInsetsDirectional.fromSTEB(6, 4, 16, 4),
-              title: Text(nameOf(strings, one) ?? '', style: theme.textTheme.titleSmall),
-              subtitle: ProseText(
-                one['key'] == _onOdoo && companies.isEmpty
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            Headline(strings('legal.onboarding.how')),
+            for (final one in rowsOf(mapOf(start['meta'])['ways']))
+              ChoiceRow(
+                nameOf(strings, one) ?? '',
+                about: one['key'] == _onOdoo && companies.isEmpty
                     ? strings('legal.onboarding.noneLeft')
                     : textIn(strings, one),
-                style: theme.textTheme.bodySmall,
+                isChosen: one['key'] == way,
+                onTap: one['key'] == _onOdoo && companies.isEmpty
+                    ? null
+                    : () => _comeInBy('${one['key']}'),
               ),
-            ),
-        ],
-        foot: way == _onOdoo
-            ? Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: ChoiceField(
-                  label: strings('legal.onboarding.which'),
-                  value: _odoo,
-                  choices: [
-                    for (final company in companies)
-                      ('${company['id']}', isolated('${company['name']}'), null),
-                  ],
-                  required: true,
-                  onChanged: (id) => _claim(context, start, id),
-                ),
-              )
-            : null,
+            // The head of the next piece goes on beside this foot.
+            if (grip != null) AboveGrip(grip),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _who(BuildContext context, Json start) {
+  /// Which company it is on Odoo, where it runs there, and what it is called.
+  Widget _who(BuildContext context, Json start, [Cuts? grip]) {
     final strings = Strings.of(context);
     final needed = strings('legal.frame.needed');
+    final isOnOdoo = _way(start) == _onOdoo;
+    final isKnown = !isOnOdoo || _claimed(start) != null;
     final country = Asking(context, widget.auth).country(
       'country',
       label: strings(
@@ -236,47 +234,81 @@ class _OnboardingScreenState extends State<OnboardingScreen> with Acts {
     ValueChanged<Object?> writes(String name) =>
         (words) => setState(() => _write({..._said, name: words}));
 
-    return SectionCard(
-      title: strings('legal.onboarding.who'),
+    return Tile(
+      grip: grip,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
+        spacing: Space.three,
         children: [
-          WordsField(
-            label: strings('legal.onboarding.nameEn'),
-            hint: strings('legal.onboarding.nameHint'),
-            value: '${_said['name'] ?? ''}',
-            error: _tried && _words('name').isEmpty ? needed : null,
-            onChanged: writes('name'),
-          ),
-          WordsField(
-            label: strings('legal.onboarding.nameAr'),
-            value: '${_said['name_ar'] ?? ''}',
-            onChanged: writes('name_ar'),
-          ),
-          country.field(
-            _said['country'],
-            writes('country'),
-            error: _tried && _said['country'] == null ? needed : null,
-          ),
-          if (_alike.isNotEmpty)
-            _Alike(
-              _alike,
-              auth: widget.auth,
-              filters: widget.filters,
-              onUse: (id) => _claim(context, start, '$id'),
-            ),
-          if (refusals.isNotEmpty) RefusalNote(refusals),
-          FilledButton(
-            onPressed: busy ? null : () => _send(context, start),
-            child: Text(
-              strings(_alike.isEmpty ? 'legal.onboarding.begin' : 'legal.onboarding.alike.another'),
-              textAlign: TextAlign.center,
+          BesideGrip(
+            grip,
+            child: Headline(
+              strings(isKnown ? 'legal.onboarding.who' : 'legal.onboarding.whichOne'),
             ),
           ),
+          if (isOnOdoo)
+            ChoiceField(
+              label: strings('legal.onboarding.which'),
+              value: _odoo,
+              choices: [
+                for (final company in _companies(start))
+                  ('${company['id']}', isolated('${company['name']}'), null),
+              ],
+              required: true,
+              onChanged: (id) => _claim(context, start, id),
+            ),
+          if (isKnown) ..._names(context, start, needed, country, writes),
         ],
       ),
     );
+  }
+
+  List<Widget> _names(
+    BuildContext context,
+    Json start,
+    String needed,
+    FormAsk country,
+    ValueChanged<Object?> Function(String name) writes,
+  ) {
+    final strings = Strings.of(context);
+    final names = [
+      WordsField(
+        label: strings('legal.onboarding.nameEn'),
+        hint: strings('legal.onboarding.nameHint'),
+        value: '${_said['name'] ?? ''}',
+        error: _tried && _words('name').isEmpty ? needed : null,
+        onChanged: writes('name'),
+      ),
+      WordsField(
+        label: strings('legal.onboarding.nameAr'),
+        value: '${_said['name_ar'] ?? ''}',
+        onChanged: writes('name_ar'),
+      ),
+    ];
+
+    return [
+      ...names,
+      country.field(
+        _said['country'],
+        writes('country'),
+        error: _tried && _said['country'] == null ? needed : null,
+      ),
+      if (_alike.isNotEmpty)
+        _Alike(
+          _alike,
+          auth: widget.auth,
+          filters: widget.filters,
+          onUse: (id) => _claim(context, start, '$id'),
+        ),
+      if (refusals.isNotEmpty) RefusalNote(refusals),
+      Act(
+        strings(_alike.isEmpty ? 'legal.onboarding.begin' : 'legal.onboarding.alike.another'),
+        // The signal is with the company somebody left half entered, as long as there is one.
+        kind: BegunCompanies.areIn(start) ? ActKind.bone : ActKind.main,
+        isWide: true,
+        onPressed: busy ? null : () => _send(context, start),
+      ),
+    ];
   }
 }
 
@@ -302,6 +334,67 @@ class BegunCompanies extends StatelessWidget {
 
   static bool areIn(Json start) => _of(start).isNotEmpty;
 
+  Widget _steps(Json one) =>
+      OnboardingStepsScreen.of(auth, filters, idOf(mapOf(one['entity'])['id']));
+
+  /// How far it came and which part is next, and on a line of its own who began it.
+  static String _far(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+
+    return [
+      [
+        strings('legal.onboarding.gone', {
+          'n': formats.count(countOf(one['gone_through'])),
+          'all': formats.count(countOf(one['parts'])),
+        }),
+        switch (mapOrNull(one['next'])) {
+          final next? => strings('legal.onboarding.next', {
+            'part': named(nameOf(strings, next) ?? ''),
+          }),
+          null => strings('legal.onboarding.onlyFinish'),
+        },
+      ].join(' '),
+      if (one['started_by'] case final String who)
+        strings('legal.onboarding.last', {
+          'who': named(who),
+          'on': formats.date('${one['last_at']}'),
+        }),
+    ].join('\n');
+  }
+
+  static List<Asked> _marks(Json one) => [
+    for (var n = 0; n < countOf(one['parts']); n++)
+      n < countOf(one['gone_through']) ? Asked.held : Asked.missing,
+  ];
+
+  /// The one left last, large and with the press that goes on, where the page is about nothing else.
+  Widget _first(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+    final name = legalEntityName(strings, mapOf(one['entity']));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        NameText(
+          isolated(name),
+          style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.four),
+        ),
+        AskedMarks(_marks(one), isLead: true),
+        ProseText(_far(context, one), style: context.type.bodySmall),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Act(
+            strings('legal.onboarding.continue'),
+            kind: ActKind.main,
+            onPressed: () => openAndReturn(context, _steps(one)),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Tile(
     rank: rank,
@@ -309,47 +402,27 @@ class BegunCompanies extends StatelessWidget {
     child: Builder(
       builder: (context) {
         final strings = Strings.of(context);
-        final formats = formatsOf(context);
+        final leads = rank == Rank.signal;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: leads ? Space.two : 0,
           children: [
             BesideGrip(grip, child: Headline(strings('legal.onboarding.unfinished'))),
-            for (final one in _of(start))
-              Semantics(
-                onTapHint: strings('legal.onboarding.continue'),
-                child: EntryRow(
-                  name: isolated(legalEntityName(strings, mapOf(one['entity']))),
-                  about: [
-                    [
-                      strings('legal.onboarding.gone', {
-                        'n': formats.count(countOf(one['gone_through'])),
-                        'all': formats.count(countOf(one['parts'])),
-                      }),
-                      switch (mapOrNull(one['next'])) {
-                        final next? => strings('legal.onboarding.next', {
-                          'part': named(nameOf(strings, next) ?? ''),
-                        }),
-                        null => strings('legal.onboarding.onlyFinish'),
-                      },
-                    ].join(' '),
-                    if (one['started_by'] case final String who)
-                      strings('legal.onboarding.last', {
-                        'who': named(who),
-                        'on': formats.date('${one['last_at']}'),
-                      }),
-                  ].join('\n'),
-                  beneath: AskedMarks([
-                    for (var n = 0; n < countOf(one['parts']); n++)
-                      n < countOf(one['gone_through']) ? Asked.held : Asked.missing,
-                  ]),
-                  goesOn: true,
-                  onTap: () => openAndReturn(
-                    context,
-                    OnboardingStepsScreen.of(auth, filters, idOf(mapOf(one['entity'])['id'])),
+            for (final (index, one) in _of(start).indexed)
+              if (leads && index == 0)
+                _first(context, one)
+              else
+                Semantics(
+                  onTapHint: strings('legal.onboarding.continue'),
+                  child: EntryRow(
+                    name: isolated(legalEntityName(strings, mapOf(one['entity']))),
+                    about: _far(context, one),
+                    beneath: AskedMarks(_marks(one)),
+                    goesOn: true,
+                    onTap: () => openAndReturn(context, _steps(one)),
                   ),
                 ),
-              ),
           ],
         );
       },
@@ -386,7 +459,6 @@ class _Alike extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     String t(String key, [Map<String, String> put = const {}]) =>
         strings('legal.onboarding.alike.$key', put);
 
@@ -399,27 +471,25 @@ class _Alike extends StatelessWidget {
         action: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final one in found) ...[
-              const Divider(height: 20),
-              Text(isolated(legalEntityName(strings, one)), style: theme.textTheme.titleSmall),
-              const SizedBox(height: 2),
-              ProseText(_why(strings, one), style: theme.textTheme.bodySmall),
-              if (_act(context, one) case (final words, final whose, final press))
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    onPressed: press,
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(48, 44),
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                    ),
-                    child: Text(
-                      t(words),
-                      semanticsLabel: t(whose, {'name': named(legalEntityName(strings, one))}),
+            for (final one in found)
+              EntryRow(
+                name: isolated(legalEntityName(strings, one)),
+                about: _why(strings, one),
+                beneath: switch (_act(context, one)) {
+                  null => null,
+                  (final words, final whose, final press) => Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    // Which company it is about is heard with the press, where several stand under each other.
+                    child: Semantics(
+                      button: true,
+                      label: t(whose, {'name': named(legalEntityName(strings, one))}),
+                      onTap: press,
+                      excludeSemantics: true,
+                      child: Act(t(words), kind: ActKind.bone, onPressed: press),
                     ),
                   ),
-                ),
-            ],
+                },
+              ),
           ],
         ),
       ),

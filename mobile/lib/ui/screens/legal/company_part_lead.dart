@@ -108,9 +108,8 @@ class PartLead extends StatelessWidget {
     spacing: Space.two,
     children: [
       AskedMarks(AskedMarks.of((count) => ((_section[count] as num?) ?? 0).toInt())),
-      FractionallySizedBox(
-        widthFactor: grip == null ? 1 : 0.46,
-        alignment: AlignmentDirectional.centerStart,
+      AboveGrip(
+        grip,
         child: ProseText(
           _section['state'] == 'healthy'
               ? strings('legal.twin.partWhole')
