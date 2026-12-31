@@ -157,6 +157,16 @@
       "page": "^legal\\.rule\\.write$",
       "what": "^\"(جرّبها|Try it out)\", 2 times before and 1 now$",
       "why": "Trying the version out is the next step and stands once, on the lime piece; beside what came of the last trial the same button stood a second time, and it comes back there once another step is next."
+    },
+    {
+      "page": "^legal\\.calendar$",
+      "what": "^(\\d+ records have no date yet|One record has no date yet|سجل واحد بلا موعد بعد|سجلان بلا موعد بعد|\\d+ سجل(ات|اً)? بلا موعد بعد)$",
+      "why": "How many have no day is the figure of the piece \"No date yet\" beside the lead, with a ring for each; it was said twice in one window."
+    },
+    {
+      "page": "^legal\\.change$",
+      "what": "^(Changed|تغيّر|Added|أُضيف|Removed|حُذف)$",
+      "why": "Where all places differ in one way the line over them says it once (\"2 passages changed\"); whoever listens still hears it at each place, and where they differ the word stands at each."
     }
   ],
   "renamed": [
