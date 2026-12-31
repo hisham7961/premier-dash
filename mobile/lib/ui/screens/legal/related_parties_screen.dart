@@ -355,7 +355,7 @@ class _Unchecked extends StatelessWidget {
                       children: [
                         NameText(
                           partyName(strings, party),
-                          style: context.type.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                          style: context.type.titleMedium,
                         ),
                         Text(
                           // Whoever is on the register stands above with why it is one and since when.
