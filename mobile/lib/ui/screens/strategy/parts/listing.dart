@@ -298,7 +298,7 @@ class _CenterListState extends State<CenterList> {
   }) => RegisterLine(
     shown: rows.length - above,
     total: total - above,
-    counts: total - above <= 0 && rows.length <= above
+    counts: !isCounted || (total - above <= 0 && rows.length <= above)
         ? null
         : above > 0
         ? Strings.of(context).plural('search.more', total - above)

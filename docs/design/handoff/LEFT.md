@@ -83,7 +83,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - `dl1`: first figure of the filing pages up to 940 px down in a hand. They are led by a day, a word or a drawing: where the proof says `late`, their line gets the exception.
 - `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay.
 - `dl2`: eight reasons of `known/legal.dl2.json` (102, 106, 112, 114, 116, 117, 119, 124), one of `legal.ml2.json` and two of `legal.rl0.json` say `"what": "."`: each names the press after which it holds, and wants the lines a proof names once it is taken out (`still.mjs`).
-- `LegalTrail` with the kind of a record beside the way back was seen at 390 on a decision of the strategy, a result of the workforce and a structure of the consolidation (one line, nothing wider than the page), and not on a record of the companies' centre.
 - A record of a company opened without `?entity` is asked for under the entity in view (`/legal/governance/1`, `/legal/documents/1`, `/legal/cross-border/transfer-pricing/1`) and answers 404 there, as in the release before.
 - Of what `rl0.tsv` (run 52982148812) names, these stay as they are: long tables and lists of one narrow column (`filings/forms/3`, `filings/taxonomies/1`, `industries`), the one line of a company without dates or credits on its band (`controls`, `technology`, `tax-ledger/credits`, `other-taxes/withholding`), and pieces under half (`calendar`, `products/recalls`, `guardrails/decisions/70`). The others were mended.
 
@@ -133,6 +132,9 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The app (`rp0`)
 
+- About forty general parts in `mobile/lib/ui/widgets`, `kit/draw/paper.dart` and `kit/draw/streams.dart` have no words in the register and no judge, and belong to no page of another piece (from the judge of `mb0`, 16:35 of 31 December): their words, a look at each where it is used, a judge.
+- `NoticeWords`: "unread" is a word on nearly every row where no day stands over the rows (the inbox of the law).
+- The full year in the quiet line of rows (`dayInList`, `momentInList`), and round presses that carry a tooltip and no key.
 - What the judges of the law name in `_phone.md` (31 December) on the pages that were built before: `isFrame: true` in the frames of the strategy, the workforce and the connected companies, `panel: true` on sections that begin with a black piece, `AsyncSection` without `called:` where a page asks several questions (`grep -rc 'AsyncSection(' mobile/lib/ui/screens`), and a nought that leads on the first day of a house; the centres of finance, home and the strategy first, for `ml2` has both.
 - 21 files of the law's centre measure the foot of an upper piece by hand (`0.46`) where `AboveGrip` is meant (from the notes of `ml2`, not counted again): `grep -rln '0\.46' mobile/lib/ui/screens`.
 - A page that leaves out a fact because it is drawn above (`_phone.md`): a look at the records of the other centres, with an entry of which nothing can be drawn.

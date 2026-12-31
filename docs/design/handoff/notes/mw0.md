@@ -78,4 +78,26 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - For the comparison: the hint under the aim ("An AI employee without a question of its own works on this") is said at the question itself; the two steps, "Back" and "Question 1 of 2" are gone with them; the note about who took part stands only where that part does. No reason is written yet.
 - To look: meetings 1 (ended), 2 (called off), 3 (asked for), 4 (planned), 5 (on; `AS=workforce_chief` has its acts); calling with `'/workforce/meetings' TAP='الدعوة إلى اجتماع|نورة|لاحقاً|سبت'`.
 
-**Not begun:** MeetingsScreen, MessageScreen, MessagesScreen and what follows them in the piece.
+**MeetingsScreen, MessagesScreen and MessageScreen** stand (31 December).
+
+- `talk/meeting_rows.dart`: `TableOfSeats` (a table whose people are not named by the answer: seats look out from under it), `Seats`, `SeatsInWords`, `MeetingDays` (rows under `DayEdge`). Round is a colleague, square an AI employee; whole while on or held, a ring while planned.
+- `CenterList(leads:)`: `about.line(isCounted: false)` leaves the count out now; it was taken and not heeded before. ResultsScreen asks for it too, where all of its results are drawn already.
+- `talk/message_parts.dart`: `MessageRow` is a `FacedRow` (`isSent`: the face of the receiver), `MessageDays`, `MessageWhole(leads:)`, `BecameWork`. `MessagesAbout` is one tile and serves six pages.
+- Lime in the inbox is the newest unread request, review or escalation. The opened message leads its page, not the first of its talk; "Answer" still answers the last.
+- In the sheet of writing the words come directly after the receiver.
+- Two offices: the app goes on with the office of the reader's last visit; give `?office=1`. The owner has no messages of his own: `AS=workforce_chief` has four unread, message 5 became work, 2 is an answer.
+- To look: `/workforce/meetings` (also `?part=past`, `?q=`, `AS=workforce_colleague`), `/workforce/messages?office=1&box=sent`. Not seen in a picture: an inbox in which nothing asks something, a message whose work gave an answer already.
+- For the comparison, no reason is written yet: the count over the meetings where all are drawn; the headings that repeated the chosen tab; the full date of a row under its day; "Planned" and "Ended" in rows where all are so.
+
+**MyAssistantScreen and OfficeApprovalsScreen** stand (31 December).
+
+- `talk/assistant_parts.dart` holds the parts of the assistant. `speakWith` and `EarlierTalks` (`talk/talk_with.dart`) open the talk from any page; `TalkWith` is only for the page of an employee now, has its old shape and no words in the register, and `EarlierTalks` neither.
+- The page of the assistant no longer reads `employees/N/talk`: what it needs of it stands in the answer of `assistant` already.
+- A skill is a full bead only when every permission it needs is ticked; one of several gives it a teal edge.
+- To look: `/workforce/assistant?office=1` with `AS=workforce_chief` (has one) and as the owner (none). In review: set `state` of `workforce_deployments` 4 in `pd_mw0`, and back to `active`. Not seen in a picture: nothing waits, nothing to allow, resting, earlier talks, a permission taken away that cancels work (a test holds it).
+- `gov/waiting_for_me.dart`: `WaitingByCenter`, `FirstToDecide`, `AfterIt`. Deciding leads to the page of the request; nothing is decided on the list.
+- The list of the other requests leaves out what waits for the reader. `_others` reads on while a page holds nothing else: with 62 waiting the page used to say that nothing else was asked, though 200 were. It gives no count, for the server counts both together.
+- To look: `/workforce/approvals?office=1`, `TAP='مركز الاستراتيجية'`, `TAP='عرض الكل|قبول اقتراح صاغه المساعد'`, `AS=workforce_colleague` (nothing waits).
+- For the comparison, no reason is written yet: "AI employee" beside title and department of the assistant (its greeting says it), "It needs this for" (heard, and drawn as beads), "Waits for a decision" in rows under "Waits for you".
+
+**Not begun:** OfficeApprovalScreen (`gov/approval_screen.dart`) and what follows it in the piece.

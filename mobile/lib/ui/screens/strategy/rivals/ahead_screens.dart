@@ -669,7 +669,10 @@ class _About extends StatelessWidget {
               style: context.type.headlineSmall,
             ),
           ),
-          if (isChange) ?PriceMoved.of(context, about),
+          if (isChange) ...[
+            ProseText(seenOf(context, about), style: context.type.bodySmall),
+            ?PriceMoved.of(context, about),
+          ],
           if (sentenceOf(strings, about['out_of_date']) case final said?)
             NoteBox(tone: Urgency.warning, lines: [said]),
           if (!isChange)
@@ -682,14 +685,13 @@ class _About extends StatelessWidget {
               if (about['weight'] != null) codedChip(context, about['weight'], signalOfWeight),
             ],
           ),
-          link(inLanguage(strings, party['name'], party['name_ar']) ?? '', whose),
-          if (item != null) link('${item['name']}', '$whose?tab=items&item=${item['id']}'),
+          LinksBeside([
+            link(inLanguage(strings, party['name'], party['name_ar']) ?? '', whose),
+            if (item != null) link('${item['name']}', '$whose?tab=items&item=${item['id']}'),
+          ]),
           ListNote(isChange ? t('asSeen') : rivalSays(context, 'ahead.means.$kind')),
           for (final (key, value) in [
-            if (isChange) ...[
-              ('seen', dayOf(context, about['seen_on'])),
-              ('before', dayOf(context, about['was_seen_on'])),
-            ] else ...[
+            if (!isChange) ...[
               ('expected', _expected(strings, about)),
               ('workedOn', dayOf(context, about['worked_on'])),
             ],
@@ -1036,8 +1038,6 @@ class RivalAnswerScreen extends StatelessWidget {
     );
     final said = sentenceOf(strings, one['about']);
     String? words(Object? value) => value is String && value.isNotEmpty ? isolated(value) : null;
-    String? who(Object? name, Object? day) =>
-        day == null ? null : beside(strings, [words(name), dayOf(context, day)]);
     final tasks = rowsOf(one['tasks']);
 
     final acts = reader.mayPrepare ? _acts(context, reader, state, said) : const <Widget>[];
@@ -1069,16 +1069,31 @@ class RivalAnswerScreen extends StatelessWidget {
             LinkLine(said, about)
           else
             ProseText(said),
+          TimeLine([
+            for (final (day, what, by, note, said) in [
+              ('chosen_at', 'chosenOn', 'chosen_by', 'because', 'because'),
+              ('carried_out_on', 'carriedOut', 'carried_out_by', 'whatWasDone', 'carried_out_note'),
+              ('looked_at_on', 'lookedAt', 'looked_at_by', 'lesson', 'lesson'),
+            ])
+              if (dayOf(context, one[day]) case final day?)
+                Happening(
+                  day,
+                  beside(strings, [t(what), words(one[by])]),
+                  about: switch (words(one[said])) {
+                    final words? => '${t(note)}: $words',
+                    null => null,
+                  },
+                ),
+            // Where a step waits, the lime piece names its day.
+            if (acts.isEmpty && one['looked_at_on'] == null)
+              if (dayOf(context, one['review_on']) case final day?)
+                Happening(day, t('reviewOn'), isNotYet: true, saysSo: true),
+          ]),
           for (final (key, value) in [
-            ('because', words(one['because'])),
             ('success', words(one['success'])),
             ('metric', one['metric'] == null ? t('noMetric') : t('metrics.${one['metric']}')),
-            ('chosenOn', who(one['chosen_by'], one['chosen_at'])),
-            ('reviewOn', dayOf(context, one['review_on'])),
-            ('carriedOut', who(one['carried_out_by'], one['carried_out_on'])),
-            ('whatWasDone', words(one['carried_out_note'])),
-            ('lookedAt', who(one['looked_at_by'], one['looked_at_on'])),
-            ('lesson', words(one['lesson'])),
+            // Why one was dropped has no day of its own.
+            if (one['looked_at_on'] == null) ('lesson', words(one['lesson'])),
           ])
             if (value != null) FactRow(t(key), value: value),
         ]),

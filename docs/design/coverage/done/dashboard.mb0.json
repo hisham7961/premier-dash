@@ -1,0 +1,130 @@
+{
+  "phonepart:CenterPattern": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The light each center has on the web lies under its block on the map, so a center is known by its ground before its name is read"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Rings of the seal, threads, dots of the swarm and circuit are told apart at 390 under four names, and none of them takes from the letters on it"
+    }
+  },
+  "phonepart:DoorGround": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The ground behind the pane is the page itself with the current on it, kept while the pane changes its step so that nothing jumps"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Chalk and black both carry the shade of the letter, and the pane covers the ends of its threads cleanly"
+    }
+  },
+  "phonepart:DoorLanguages": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The language can be changed before one is in: two words at the foot, the one in use on a ground of its own"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Seen under the sign-in with either word chosen; it does not compete with the lime above it"
+    }
+  },
+  "phonepart:DoorSays": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "What concerns the whole page is one piece over the fields with its sign; what is wrong with one field went to that field"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Read at the lock that was refused and over a password that could not be saved: what happened and what to do, in two lines on a tinted ground"
+    }
+  },
+  "phonepart:HouseCurrent": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The letter of the house written by its own threads in place of a violet band with an icon: how far the current has come tells the state, and where two sides do not fit it is cut"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Seen whole, a third, cut and as a hair line, both grounds and both readings; the seam where the threads closed into the stem was mended while judging, at the lock in Arabic it runs through now"
+    }
+  },
+  "phonepart:HouseWords": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The name of the house, a greeting by the hour and the day took the place of the slogan, and stand beside the letter and not on it"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Three quiet lines at the start of the page in Arabic and English; they never touch the bowl of the letter, at large letters neither"
+    }
+  },
+  "phonepart:WaysList": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The long menu of rows became places of the bar, four centers in colour and every page in two columns, with the field for finding one under the thumb"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Home ringed, 83 waiting on the legal block, two columns of pages; tax typed brings nine pages with where they lie, then the records. At 360 with large letters one center a row"
+    }
+  },
+  "phonepart:screens/Door": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Every page before one is in had a layout of its own; now one pane rises from the foot under the letter, as high as what it asks, and stands at the end of a wide window"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Nine pages stand on it, from one button to four fields, and none scrolls under its act at 390; at 1024 the pane stands beside the letter. In English the letter gives way where the fields need the room"
+    }
+  }
+}

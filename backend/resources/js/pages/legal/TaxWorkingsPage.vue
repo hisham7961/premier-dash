@@ -119,7 +119,7 @@ const rows = computed(() => (kept.data.value?.data ?? []).map((one) => ({
     <ResourceState :resource="worked" :rows="8">
       <NothingYet v-if="working === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <template v-else>
-        <LeadArea :form="answer.metric ? 'step' : null" :label="t(`legal.taxWork.kind.${kind}`)" :period="filingPeriodLabel(period, t)" v-bind="answer" :nothing="!answer.metric && kept.state.value === 'ready' && rows.length === 0">
+        <LeadArea class="worked" :form="answer.metric ? 'step' : null" :label="t(`legal.taxWork.kind.${kind}`)" :period="filingPeriodLabel(period, t)" v-bind="answer" :nothing="!answer.metric && kept.state.value === 'ready' && rows.length === 0">
           <WorkingDrawing v-if="answer.metric && isDrawn(working)" :working="working" />
           <WorkingHeld v-else-if="answer.metric && heldBy(working).length > 0" :working="working" />
           <template v-if="answer.metric" #beside="{ grips }">
@@ -140,6 +140,8 @@ const rows = computed(() => (kept.data.value?.data ?? []).map((one) => ({
 </template>
 
 <style scoped>
+/* One or two words that take the place of the figure stand as large as it would. */
+.worked :deep(.area__figure--words) { font-size: var(--type-5); font-weight: var(--weight-lead); }
 .said { margin: 0 0 var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
 .keep { align-self: flex-start; margin-block-start: auto; }
 </style>

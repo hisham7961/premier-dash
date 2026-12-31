@@ -119,6 +119,11 @@ class Formats {
       ? '$firstStrongIsolate${dateShort(iso)}$popDirectionalIsolate'
       : date(iso);
 
+  /// A moment in a row of a list: its day as [dayInList] writes it, and the hour.
+  String momentInList(String? iso) => _parse(iso)?.year == toBusiness(DateTime.now()).year
+      ? '$firstStrongIsolate${dateShort(iso)}${arabic ? '،' : ','} ${time(iso)}$popDirectionalIsolate'
+      : dateTime(iso);
+
   /// A month of the year by its number, as "April".
   String monthName(int month) => DateFormat('MMMM', locale).format(DateTime(2000, month));
 
