@@ -750,6 +750,8 @@ void main() {
       'with_subdomains': false,
     });
 
+    // Who named it and what can be done with it stand under its line.
+    await screen.tap('law.example.test');
     await screen.tap('Take it off');
     expect(screen.says('What was found there stays.'), isTrue);
     await screen.tap('Take it off');

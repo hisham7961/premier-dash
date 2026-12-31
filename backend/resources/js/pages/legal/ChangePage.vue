@@ -82,7 +82,7 @@ const open = (words, copy) => { reading.value = { title: inOneLine([title.value,
               <UiButton v-for="[words, copy] in texts" :key="copy.id" size="sm" variant="ghost" @click="open(words, copy)">{{ t(`legal.change.${words}`) }}</UiButton>
             </template>
             <p class="paper__what">{{ isolateFigures(howItDiffers(change.size, { t, tn, locale })) }}</p>
-            <TextComparison v-if="compared" :comparison="compared" />
+            <TextComparison v-if="compared" :comparison="compared" leads />
             <p v-else class="paper__none">{{ t('legal.change.noPlaces') }}</p>
             <aside v-if="change.suggestion" class="guess">
               <h3>{{ t('legal.change.suggestion') }}</h3>
@@ -128,7 +128,6 @@ const open = (words, copy) => { reading.value = { title: inOneLine([title.value,
 .observed p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .observed a { font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; }
 .paper__what { max-width: 28ch; margin: 0 0 var(--space-5); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
-.paper :deep(.passage__words) { font-size: var(--type-3); }
 .paper__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 /* What a model made of it: set apart by a hatched edge, because nobody has answered for it. */
 .guess { margin-block-start: var(--space-5); padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); border-inline-start: 2px dashed var(--text-3); }
@@ -136,7 +135,7 @@ const open = (words, copy) => { reading.value = { title: inOneLine([title.value,
 .guess p { margin: 0; max-width: 46rem; }
 .guess .guess__by { margin-block-start: var(--space-2); color: var(--text-2); }
 .about { display: grid; gap: var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.about div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-3); }
+.about > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-3); }
 .about dd { display: grid; margin: 0; font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .about__note { font-weight: var(--weight-text); }
 .again { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }

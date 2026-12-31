@@ -287,7 +287,7 @@ class _WritingScreenState extends State<WritingScreen> with Acts {
                   ? strings.plural('legal.letter.reply.unsupported', short)
                   // Whether a source holds what was typed since is looked up when it is saved.
                   : _w(_changed.value ? 'write.unsaved' : 'reply.sound'),
-              style: FigureSize.high.style(context).copyWith(height: 1.35),
+              style: FigureSize.high.words(context),
             ),
             AskedMarks(marks, isLead: true),
             AboveGrip(
