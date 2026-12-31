@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import AlongDays from './AlongDays.vue';
 import CenterRegister from '../CenterRegister.vue';
+import CountUnder from './CountUnder.vue';
 import DataTable from '../../DataTable.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import FirstToAnswer from './FirstToAnswer.vue';
@@ -51,14 +52,17 @@ const live = computed(() => rows.value.filter(({ one }) => !isSettled(one)).sort
 /** What waits for a yes comes first, then what has the nearest day. */
 const first = computed(() => { const open = rows.value.filter(({ one }) => !isSettled(one)); return open.find(({ one }) => one.state === 'awaiting_approval') ?? open.find(({ one }) => one.id === live.value[0]?.key) ?? null; });
 const canMove = (one) => auth.can(one.state === 'awaiting_approval' ? 'strategy.approve' : 'strategy.prepare');
+/** Those nobody has taken, said only while every question of the list is here. */
+const untaken = computed(() => (meta.value?.last_page === 1 && !filters.whose ? rows.value.filter(({ one }) => !isSettled(one) && !one.holder).length : 0));
 const grid = useTellApart(columns, rows, { keep: ['title'] });
 </script>
 
 <template>
   <div class="questions">
-  <Gripping v-if="live.length > 0" form="step" :rows="[250]" beside-first>
+  <Gripping v-if="live.length > 0" form="step" :rows="[176, 120]" beside-first>
     <template #lead="{ grips }"><Tile rank="lead" :title="word('along')" :wide="8" :grips="first ? grips : {}"><AlongDays :items="live" /></Tile></template>
     <template v-if="first" #beside="{ grips }"><FirstToAnswer :title="first.state" :name="first.title" :says="first.one.decide_by ? `${word('by')} ${first.by}` : word('noDay')" :to="decisionAt(first.id)" :way="word('openIt')" :is-yours="canMove(first.one)" :grips="grips" /></template>
+    <CountUnder v-if="untaken > 0" :title="word('untaken')" hue="amber" :count="untaken" :of="rows.filter(({ one }) => !isSettled(one)).length" />
   </Gripping>
   <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[316]" />
   <CenterRegister opening="line" :label="word('heading')" :list="list" :notes="[word('subtitle'), ...grid.notes]" :lenses="lenses" :on="filters.severity || 'all'" :withheld="meta?.some_are_withheld === true" @lens="set({ severity: $event === 'all' ? '' : $event })">

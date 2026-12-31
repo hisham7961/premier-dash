@@ -117,7 +117,7 @@ const lands = computed(() => [...one.value.rights].sort((first, second) => Boole
           <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>
           <template #beside>
             <Tile v-if="unproven" rank="signal" :title="word(unproven.has_lapsed ? 'hasLapsed' : 'notProven')" :wide="12">
-              <p class="prove"><b>{{ isolateFigures(formatFacts([know.nameOf('roles', unproven.role), unproven.country ? countryName(unproven.country, locale) : word('everywhere')], locale)) }}</b><span v-if="unproven.has_lapsed">{{ word('proofLapsed') }}</span></p>
+              <p class="prove"><b v-if="alive.length > 1">{{ isolateFigures(formatFacts([know.nameOf('roles', unproven.role), unproven.country ? countryName(unproven.country, locale) : word('everywhere')], locale)) }}</b><b v-else-if="!unproven.has_lapsed">{{ word('noPaper') }}</b><span v-if="unproven.has_lapsed">{{ word('proofLapsed') }}</span></p>
               <template v-if="may" #foot><UiButton size="sm" variant="primary" :aria-label="`${t('strategy.know.form.changeRole')}: ${word('noProof')}`" @click="dialog.ask(forms.changeRole(one, unproven))">{{ word('nameProof') }}</UiButton></template>
             </Tile>
             <PageSection :title="word('assets')">
