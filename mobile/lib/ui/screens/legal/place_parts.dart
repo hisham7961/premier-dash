@@ -4,7 +4,6 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../kit/kit.dart';
-import 'paper_pieces.dart' show NamedAbove;
 
 class PartOfPlace extends StatefulWidget {
   const PartOfPlace({
@@ -54,7 +53,7 @@ class _PartOfPlaceState extends State<PartOfPlace> {
           ),
         ),
         if (_isOpen) ...[
-          NamedAbove(widget.name, child: widget.child),
+          widget.child,
           if (widget.act case (final words, final press)?)
             Padding(
               padding: EdgeInsets.fromLTRB(Tile.room.left, 0, Tile.room.right, Space.four),

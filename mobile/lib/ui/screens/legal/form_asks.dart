@@ -466,7 +466,6 @@ class _PickSheetState extends State<PickSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               child: FilledButton(
-                key: const Key('pick-done'),
                 onPressed: _chosen.length < widget.least
                     ? null
                     : () => Navigator.of(context).pop([
