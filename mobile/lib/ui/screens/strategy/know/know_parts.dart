@@ -416,6 +416,8 @@ class _ChosenState extends State<Chosen> with Acts {
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
               title: Text(t('all')),
+              // The rows leave their state out where a box stands before them; here it is said once.
+              subtitle: Text(strings('strategy.phone.know.boxWaits')),
               value: ids.length == open.length,
               onChanged: busy ? null : (on) => setState(() => _ticked = on! ? {...open} : {}),
             ),
