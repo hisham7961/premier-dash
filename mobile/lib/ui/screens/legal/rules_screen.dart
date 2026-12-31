@@ -22,8 +22,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'bring_pack.dart';
-import 'compliance_pieces.dart' show FirstFew, LinkLine, RowTile, RowsCard;
-import 'jurisdiction_screen.dart' show RulesInForce;
+import 'jurisdiction_screen.dart' show RuleInForce;
 import 'law_pieces.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -69,80 +68,29 @@ class RulesScreen extends StatelessWidget {
     );
   }
 
-  /// The rules in force first, and then what is on record of any place. What is still being prepared
-  /// is with those who prepare it.
+  /// The same sheet, open on the place of whoever engaged them, whose subjects open on their rules. What
+  /// is still being prepared is with those who prepare it.
   List<Widget> _forAnAdviser(BuildContext context, Desk desk, LegalSubject subject) {
-    final strings = Strings.of(context);
     final place = mapOrNull(subject.entity['jurisdiction']);
 
     return [
-      if (place != null)
-        RulesInForce(
-          desk: desk,
-          place: idOf(place['id']),
-          more: LinkLine(
-            isolated(nameOf(strings, place) ?? ''),
-            () => openPlace(context, desk, place['id']),
-          ),
-        ),
-      AsyncSection<Json>(
+      AsyncSection<(Json, Json)>(
         rows: 6,
         panel: true,
-        load: () => desk.rules.subjects(subject.view),
-        builder: (context, answer) => _OnRecord(
+        load: () => bothOf(
+          desk.rules.subjects(subject.view),
+          place == null ? Future.value(const {}) : desk.rules.inForce(idOf(place['id'])),
+        ),
+        builder: (context, answers) => _Rules(
           desk: desk,
-          subjects: rowsOf(answer['data']),
-          empty: strings('legal.law.nothingOnRecord'),
+          inHand: const {},
+          subjects: rowsOf(answers.$1['data']),
+          viewed: subject.viewed,
+          theirs: place,
+          inForce: mapOf(answers.$2['data']),
         ),
       ),
-      ExplainNotes([
-        strings('legal.law.howShips'),
-        strings('legal.law.howApproved'),
-      ], title: strings('legal.law.howTitle')),
     ];
-  }
-}
-
-/// The subjects somebody wrote law for, wherever they apply.
-class _OnRecord extends StatelessWidget {
-  const _OnRecord({required this.desk, required this.subjects, required this.empty});
-
-  final Desk desk;
-  final List<Json> subjects;
-
-  /// Said where there is none.
-  final String empty;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return FirstFew(
-      count: subjects.length,
-      most: 14,
-      builder: (context, shown, rest) => RowsCard(
-        title: strings('legal.law.onRecord'),
-        empty: empty,
-        rows: [
-          for (final row in subjects.take(shown))
-            RowTile(
-              title: isolated(titleIn(strings, row) ?? ''),
-              chips: [
-                StatusChip(
-                  saidOf(strings, row['standing']) ?? '',
-                  tone: standingTone(context, mapOf(row['standing'])['code']),
-                ),
-                if (row['test_only'] == true) StatusChip(strings('legal.law.invented')),
-              ],
-              lines: [
-                nameOf(strings, row['jurisdiction']),
-                if (mapOrNull(row['version']) case final version?) versionLine(strings, version),
-              ],
-            ),
-        ],
-        foot: rest,
-      ),
-    );
   }
 }
 
@@ -152,6 +100,8 @@ class _Rules extends StatefulWidget {
     required this.inHand,
     required this.subjects,
     required this.viewed,
+    this.theirs,
+    this.inForce = const {},
   });
 
   final Desk desk;
@@ -161,13 +111,20 @@ class _Rules extends StatefulWidget {
   /// Only one place's rules are asked for.
   final bool viewed;
 
+  /// The place of whoever engaged an adviser from outside, and the rules that govern it.
+  final Json? theirs;
+  final Json inForce;
+
   @override
   State<_Rules> createState() => _RulesState();
 }
 
 class _RulesState extends State<_Rules> {
   /// The place whose law alone is read under the sheet.
-  Object? _place;
+  late Object? _place =
+      widget.subjects.any((pack) => mapOf(pack['jurisdiction'])['id'] == widget.theirs?['id'])
+      ? widget.theirs!['id']
+      : null;
 
   Desk get desk => widget.desk;
 
@@ -211,14 +168,18 @@ class _RulesState extends State<_Rules> {
     Widget waiting([Cuts? grip]) =>
         _InHand(rows: hand, total: total, act: bring, onOpen: _open, grip: grip);
     final hasSheet = widget.subjects.isNotEmpty;
-    final holds = hasSheet && hand.isNotEmpty && Gripping.isFor(context);
+    final fromOutside = desk.auth.fromOutside;
+    final below = fromOutside
+        ? (widget.theirs == null ? null : _governing)
+        : (hand.isEmpty ? null : waiting);
+    final holds = hasSheet && below != null && Gripping.isFor(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
         if (holds)
-          Gripping(above: (grip) => _sheet(context, strings, grip), below: waiting)
+          Gripping(above: (grip) => _sheet(context, strings, grip), below: below)
         else ...[
           if (hasSheet)
             _sheet(context, strings)
@@ -232,9 +193,9 @@ class _RulesState extends State<_Rules> {
                 act: hand.isEmpty ? bring : null,
               ),
             ),
-          if (hand.isNotEmpty)
-            waiting()
-          else if (hasSheet)
+          if (below != null)
+            below()
+          else if (hasSheet && !fromOutside)
             Tile(
               padding: const EdgeInsets.symmetric(horizontal: Space.five, vertical: Space.two),
               child: Blank(
@@ -244,26 +205,90 @@ class _RulesState extends State<_Rules> {
               ),
             ),
         ],
-        if (hasSheet) _rows(context, strings),
-        RowPanel(
-          children: [
-            EntryRow(
-              name: strings('legal.law.toPlaces'),
-              goesOn: true,
-              onTap: () => openPage<void>(
-                context,
-                LegalModule.jurisdictions.screen(desk.auth, desk.filters),
+        if (hasSheet || _others.isNotEmpty) _rows(context, strings),
+        if (!fromOutside) ...[
+          RowPanel(
+            children: [
+              EntryRow(
+                name: strings('legal.law.toPlaces'),
+                goesOn: true,
+                onTap: () => openPage<void>(
+                  context,
+                  LegalModule.jurisdictions.screen(desk.auth, desk.filters),
+                ),
               ),
-            ),
-          ],
-        ),
-        ?reportLine(context, 'legal_rules', auth: desk.auth, filters: desk.filters),
+            ],
+          ),
+          ?reportLine(context, 'legal_rules', auth: desk.auth, filters: desk.filters),
+        ],
         ExplainNotes([
           strings('legal.law.howShips'),
           strings('legal.law.howApproved'),
-          strings('legal.law.howModel'),
+          if (!fromOutside) strings('legal.law.howModel'),
         ], title: strings('legal.law.howTitle')),
       ],
+    );
+  }
+
+  List<Json> get _governs => rowsOf(widget.inForce['governing']);
+
+  /// Two versions that claim one day: neither is called the law.
+  List<Json> get _contested => [
+    for (final group in rowsOf(widget.inForce['ambiguous'])) ...rowsOf(group['versions']),
+  ];
+
+  List<Json> _rulesOf(Json pack) => [
+    for (final rule in _governs)
+      if (mapOf(rule['rule'])['country_pack_id'] == pack['id']) rule,
+  ];
+
+  /// The rules that hold there and belong to no subject of the sheet.
+  List<Json> get _others {
+    final known = {for (final pack in widget.subjects) pack['id']};
+    return [
+      for (final rule in _governs)
+        if (!known.contains(mapOf(rule['rule'])['country_pack_id'])) rule,
+    ];
+  }
+
+  /// How many rules govern the business that engaged this adviser, and the ones nobody can call the law.
+  Widget _governing([Cuts? grip]) {
+    final place = widget.theirs!;
+    final contested = _contested;
+
+    return Tile(
+      block: (hues) => hues.sky,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final strings = Strings.of(context);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              BesideGrip(grip, child: Headline(strings('legal.place.rulesInForce'))),
+              if (_governs.isEmpty && contested.isEmpty)
+                ProseText(strings('legal.place.noRuleNow'), style: context.type.bodyMedium)
+              else
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Digits(
+                    Decimal.tryParse('${_governs.length}'),
+                    style: FigureSize.high.style(context),
+                  ),
+                ),
+              for (final rule in contested)
+                RuleInForce(rule, desk: desk, state: News.critical, saysDays: true),
+              EntryRow(
+                name: isolated(nameOf(strings, place) ?? ''),
+                goesOn: true,
+                onTap: () => openPlace(context, desk, place['id']),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -369,22 +394,48 @@ class _RulesState extends State<_Rules> {
       // A title made of the subject and the place says nothing the two did not.
       final own = title.contains(topic) && title.contains(place) ? null : isolated(title);
       final held = line(pack);
+      final name = isolated(byPlace ? place : topic);
+      final state = _isInForce(pack)
+          ? null
+          : NewsMark(
+              saidOf(strings, pack['standing']) ?? '',
+              news: News.from(context, standingTone(context, mapOf(pack['standing'])['code'])),
+            );
+      final about = together(strings, [
+        own,
+        if (pack['test_only'] == true) strings('legal.law.invented'),
+        if (held != usual) held,
+      ]);
+      final rules = _rulesOf(pack);
+      final version = mapOf(pack['version']);
+      if (rules.isNotEmpty) {
+        return FoldRow(
+          name: name,
+          state: state,
+          about: about.ifAny,
+          figureText: formatsOf(context).count(rules.length),
+          within: (context) => Column(
+            children: [
+              for (final rule in rules)
+                RuleInForce(
+                  rule,
+                  desk: desk,
+                  saysDays:
+                      rule['effective_from'] != version['effective_from'] ||
+                      rule['effective_to'] != version['effective_to'],
+                ),
+            ],
+          ),
+        );
+      }
+      final opens = !desk.auth.fromOutside;
 
       return EntryRow(
-        name: isolated(byPlace ? place : topic),
-        state: _isInForce(pack)
-            ? null
-            : NewsMark(
-                saidOf(strings, pack['standing']) ?? '',
-                news: News.from(context, standingTone(context, mapOf(pack['standing'])['code'])),
-              ),
-        about: together(strings, [
-          own,
-          if (pack['test_only'] == true) strings('legal.law.invented'),
-          if (held != usual) held,
-        ]),
-        goesOn: true,
-        onTap: () => _open(pack['id']),
+        name: name,
+        state: state,
+        about: about.ifAny,
+        goesOn: opens,
+        onTap: opens ? () => _open(pack['id']) : null,
       );
     }
 
@@ -397,6 +448,11 @@ class _RulesState extends State<_Rules> {
       title: _place == null
           ? strings('legal.law.bySubject')
           : isolated(nameOf(strings, chosen.first['jurisdiction']) ?? ''),
+      foot: _others.isEmpty || (_place != null && _place != widget.theirs?['id'])
+          ? null
+          : Column(
+              children: [for (final rule in _others) RuleInForce(rule, desk: desk, saysDays: true)],
+            ),
       about: usual == null
           ? null
           : strings('legal.law.sameForMost', {

@@ -230,6 +230,36 @@
       "page": "^GuardrailPolicyScreen$",
       "what": "^GET /legal/guardrail-vocabulary\\?companies\\[\\]=1$",
       "why": "The words of the reasons are asked for once and kept for as long as the app is open, so only the page that is opened first asks; the request itself is the same in guardrail_repository.dart."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "أعفاها استثناء معتمد|Let go by an exemption",
+      "why": "In the key under the band of the black piece: Exempt (معفاة) with its count beside it. The longer name stood under a figure of its own in the strip of four."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "أضافها شخص|Added by a person",
+      "why": "The last line of the same key, and only where somebody added one: a nought there answered nobody."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "آخر فحص: لم تُفحص بعد",
+      "why": "By company: every row said the same, so it is said once over the rows (Last gone through), and in a row only where the companies differ."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "figure: [0-9]+ .(تنطبق|غير معروف|القواعد المعتمدة من موضوعاً)",
+      "why": "The counts of a place, a company or an activity stand in its band, each on its own part of it, and are said with their names to whoever hears the page; under the name of a place stands how many subjects have approved rules."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "الكويت تنطبق 10 غير معروف 4",
+      "why": "The row of a place with several companies opens on them in place; its counts stand in its band."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "الولايات المتحدة تنطبق 0 غير معروف 0",
+      "why": "The row stands under the same name with its subjects and its company; two noughts of a place whose only rule has nothing to say yet have no band to stand in."
     }
   ]
 }

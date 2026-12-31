@@ -28,6 +28,8 @@ class SecretField extends StatefulWidget {
     this.fills = AutofillHints.password,
     this.hint,
     this.error,
+    this.focus,
+    this.onDone,
   });
 
   final String label;
@@ -38,6 +40,10 @@ class SecretField extends StatefulWidget {
   final ValueChanged<String> onChanged;
   final String? hint;
   final String? error;
+  final FocusNode? focus;
+
+  /// Where it is the last thing that is asked, the keyboard sends it.
+  final VoidCallback? onDone;
 
   @override
   State<SecretField> createState() => _SecretFieldState();
@@ -53,6 +59,9 @@ class _SecretFieldState extends State<SecretField> {
     wrong: widget.error,
     child: TextField(
       controller: widget.controller,
+      focusNode: widget.focus,
+      textInputAction: widget.onDone == null ? null : TextInputAction.done,
+      onSubmitted: widget.onDone == null ? null : (_) => widget.onDone!(),
       obscureText: _covered,
       autofillHints: [widget.fills],
       autocorrect: false,

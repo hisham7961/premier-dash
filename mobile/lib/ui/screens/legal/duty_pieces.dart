@@ -240,11 +240,17 @@ class MissingPieces extends StatelessWidget {
     return Panel(
       title: title,
       note: note,
-      rows: [for (final piece in pieces) _line(context, strings, piece)],
+      rows: [for (final piece in pieces) lineOf(context, strings, piece, link)],
     );
   }
 
-  Widget _line(BuildContext context, Strings strings, Json piece) {
+  /// One of them: what it is, why it is wanted, what it holds up and where it is told.
+  static Widget lineOf(
+    BuildContext context,
+    Strings strings,
+    Json piece,
+    VoidCallback? Function(String address) link,
+  ) {
     final theme = Theme.of(context);
     final cure = mapOf(piece['remediation']);
     final waiting = {
@@ -271,10 +277,49 @@ class MissingPieces extends StatelessWidget {
   }
 }
 
+/// The same under the line of a panel that opens on them.
+class MissingLines extends StatelessWidget {
+  const MissingLines(this.pieces, {super.key, required this.link, this.note});
+
+  final List<Json> pieces;
+  final String? note;
+  final VoidCallback? Function(String address) link;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (note case final words? when words.isNotEmpty)
+        ProseText(words, style: context.type.bodySmall),
+      for (final piece in pieces) MissingPieces.lineOf(context, Strings.of(context), piece, link),
+    ],
+  );
+}
+
 /// Where no approved rule says anything: one line a place, its subjects in a sentence, and the dates
 /// only where part of the year is covered. Folded, since how many there are is said higher up.
 class UncoveredSubjects extends StatelessWidget {
   const UncoveredSubjects(this.places, {super.key, this.note});
+
+  /// `[{name, name_ar, is_switched_off, topics: [{topic, why, periods}]}]`
+  final List<Json> places;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    return FoldedParts([
+      (
+        title: Strings.of(context)('legal.duty.uncovered'),
+        said: note,
+        children: [UncoveredPlaces(places)],
+      ),
+    ]);
+  }
+}
+
+/// The same under the line of a panel that opens on them.
+class UncoveredPlaces extends StatelessWidget {
+  const UncoveredPlaces(this.places, {super.key, this.note});
 
   /// `[{name, name_ar, is_switched_off, topics: [{topic, why, periods}]}]`
   final List<Json> places;
@@ -299,24 +344,25 @@ class UncoveredSubjects extends StatelessWidget {
       });
     }
 
-    return FoldedParts([
-      (
-        title: strings('legal.duty.uncovered'),
-        said: note,
-        children: [
-          for (final (index, place) in places.indexed) ...[
-            if (index > 0) const SizedBox(height: 12),
-            Text(isolated(nameOf(strings, place) ?? ''), style: theme.textTheme.labelLarge),
-            if (place['is_switched_off'] == true)
-              ProseText(strings('legal.place.off.brings'), style: theme.textTheme.bodyMedium),
-            ProseText(
-              formats.list([for (final gap in rowsOf(place['topics'])) subject(gap)]),
-              style: theme.textTheme.bodyMedium,
-            ),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (note case final words?) ...[
+          ProseText(words, style: theme.textTheme.bodySmall),
+          const SizedBox(height: Space.three),
         ],
-      ),
-    ]);
+        for (final (index, place) in places.indexed) ...[
+          if (index > 0) const SizedBox(height: 12),
+          Text(isolated(nameOf(strings, place) ?? ''), style: theme.textTheme.labelLarge),
+          if (place['is_switched_off'] == true)
+            ProseText(strings('legal.place.off.brings'), style: theme.textTheme.bodyMedium),
+          ProseText(
+            formats.list([for (final gap in rowsOf(place['topics'])) subject(gap)]),
+            style: theme.textTheme.bodyMedium,
+          ),
+        ],
+      ],
+    );
   }
 }
 
