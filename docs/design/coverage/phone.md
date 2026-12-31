@@ -1023,8 +1023,8 @@ Counts of everything are in `web.md`.
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | rs··· | `phonesheet:hint.index` | sheet | widgets/metric_hint.dart, on 493 pages |  |
-| ····· | `phonesheet:ranking.export` | sheet | widgets/ranking.dart, on 3 pages |  |
+| rs··· | `phonesheet:ranking.export` | sheet | widgets/ranking.dart, on 3 pages |  |
 | rs··· | `phonesheet:ranking.order` | sheet | widgets/ranking.dart, on 3 pages |  |
 | rs··· | `phonetabs:OwnPage.build` | tabs | widgets/own_page.dart, on 22 pages |  |
-| ····· | `phonesheet:ranking.exportAll` | gone | widgets/ranking.dart |  |
+| rswkj | `phonesheet:ranking.exportAll` | gone | widgets/ranking.dart |  |
 | ····· | `phonesheet:RankingPanel._metricName` | gone | widgets/ranking.dart |  |

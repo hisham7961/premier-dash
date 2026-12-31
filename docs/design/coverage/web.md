@@ -23,7 +23,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Parts | 1727 | 1310 | 2011 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3509 | 2119 | 3821 | 41 |
+| All | 3509 | 2119 | 3821 | 42 |
 
 13 that the release before had and this one has not.
 
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 72 | 109 | 272 | 305 |
 | Enterprise center (V7) (`enterprise`) | 229 | 72 | 204 | 254 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 461 | 4 | 999 | 1466 |
+| Between the centers (`shared`) | 461 | 4 | 999 | 1465 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
