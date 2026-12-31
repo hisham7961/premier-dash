@@ -194,9 +194,12 @@ class _LaterState<T> extends State<Later<T>> {
 
 /// One line inside a piece whose further answer did not come, with the press that asks for it once more.
 class Missed extends StatelessWidget {
-  const Missed({super.key, required this.onAgain, this.isOffline = false});
+  const Missed({super.key, required this.onAgain, this.isOffline = false, this.says});
 
   final VoidCallback onAgain;
+
+  /// Where what did not come has its name over this line: what became of it, and not that the rest is missing.
+  final String? says;
   final bool isOffline;
 
   @override
@@ -208,7 +211,10 @@ class Missed extends StatelessWidget {
       runSpacing: Space.one,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(strings(isOffline ? 'state.offline' : 'state.missed'), style: context.type.bodyMedium),
+        Text(
+          isOffline ? strings('state.offline') : says ?? strings('state.missed'),
+          style: context.type.bodyMedium,
+        ),
         WordLink(strings('app.retry'), sign: Signs.sync, onPressed: onAgain),
       ],
     );

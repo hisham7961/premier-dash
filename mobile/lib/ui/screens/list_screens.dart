@@ -257,7 +257,9 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
     // Beside the rows where the window is wide enough for both, and over them where it is not.
     final isBeside = lead != null && wide >= Sides.window;
     final room = pageRoom(context, hasSides: isBeside);
-    final leads = lead != null && !isBeside && Gripping.isFor(context);
+    // Where no row stands there is no count to stand in the cut corner either: the two pieces are whole then.
+    final leads =
+        lead != null && !isBeside && (_items.isNotEmpty || isWaiting) && Gripping.isFor(context);
     final grip = leads ? SheetGrip(wide - room.horizontal) : null;
     final sides = isBeside
         ? EdgeInsetsDirectional.only(end: room.right).resolve(Directionality.of(context))

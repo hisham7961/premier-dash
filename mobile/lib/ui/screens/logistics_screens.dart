@@ -1182,10 +1182,7 @@ class _StockScreenState extends State<StockScreen> {
             ),
           if (isUnread) ...[
             const SizedBox(height: Space.two),
-            Builder(
-              builder: (context) => Text(strings('state.error'), style: context.type.bodyMedium),
-            ),
-            Again(strings('app.retry'), onPressed: _readHeadAgain),
+            Missed(says: strings('state.error'), onAgain: _readHeadAgain),
           ],
           _whatIsCounted(context, own),
         ],
