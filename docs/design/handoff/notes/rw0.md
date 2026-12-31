@@ -14,10 +14,35 @@ What stands:
 - `shared/OrderRow`: a reason that says what the state says (`SAID_BY_STATE`, by the key the server sends) is only heard; a new pair is added there and nowhere else. The page of the work says it always.
 - `work.item`: parts that are also waited for stand once (`awaited`); nobody began, or a run without a step, is a line in the lead; with nothing hanging on it the trail takes the wide column.
 - `mine`: kinds with nothing are named in one line at the foot, each still to be pressed. `employee`: portrait 320 and the state large.
+- `performance`: on a desk `quality/FellShort` leads, each employee with only the measures that are not whole and the others as faces under them; the whole table is folded under it (`MeasuresOfAll`, before those of whom nothing was counted: a test reads that order). In a hand the list with every employee leads as before. `asCell` (`lib/workforce/quality.js`) says how one measure is drawn, for both.
+- `performance.item`: what there is none of is one paragraph under the facts.
+- `exercises`: question and answer face to face, the act in the bar (in a hand at the end of the list while a draft waits), what has to be known one piece. `feedback`: the result stands on the orchid piece, the four things a remark can become are pressed on the lime and open the answer with that chosen.
+- `settings`: two doors a row in a hand (`gov/OfficeDoors`).
+- `costs.lines`: the calls stand under their days (`cost/DaysOfCalls`), a row says the hour alone; day and hour are of the office's clock (`period.zone`, `formatTime` takes a zone). A month with nothing in it offers the one before; a choice that finds nothing says so of the choice. On the first days of a real month look at `?month=` of the one before.
+- `costs.budgets`: Change opens with the new amount, over it whose budget it is and what is left; whose it is waits in the rest (`rest: 'held'` of `FormFields`, for an answer that is known and named and opens nothing). In a hand Set a budget stands at the end while one waits. `LimitsDrawn` turns the word Today over the bar in the first fifth of a month.
+- `FilterBar`: its box opens under its button, from the end where the button stands in the second half of a wide bar.
 
 To look at what the invented world does not have (a third look with two results, checks that may be set aside), the answer of `GET quality/reviews/12` was altered in the browser with a route of Playwright; nothing else reaches `TwoResults` and `asideTitle`.
 
+Judged on 1 January (Kuwait), every line of the piece that wanted a judge; what the judge learnt:
+- A whole-page picture of `snap.mjs` (`full`) can show a frame from before (`lessons` with its shapes of waiting, `performance` with its fold closed): a window as tall as the page shows it as it is.
+- `rooms.versions`: under two plans each room is a row, its name and in what it differs; in a hand the ring alone says that a room changed. On its blue, black pieces are written on in `--hq-day-a`.
+- `legal/RequestSummary`: a list of six and more is read down two columns.
+- The answer of an exercise lies on its own piece across a thin line; `AdviceReasons` has no ground of its own.
+
+Mended after that judge (1 January, Kuwait):
+- `OfficeBar`: what is chosen takes a second line and its hint says all of it. The names on performance follow the language that was changed on the page, at 390 too, both ways: six names in the other language were the walk.
+- `costs`: while no limit is used the blue piece is What is left, of the whole office (`RoomLeft`, `isUntouched`); which limit is nearest is asked again as soon as one is used.
+- `cost/DivisionPart`: the band is cut by parts of a hundred (under a dollar it had shrunk to a few px); in a hand the part stands under the company and the amount beside it. No office of the invented world is a group: `GET costs` was altered in the browser to see it.
+- `gov/VersionChanges`: what changes and what it costs beside each other, amounts as they were set (`digitsAsSet`). Seen with level, permissions and a budget given by hand.
+- `WorkforceRegion plain` lays the gap between its pieces itself; no page gives one.
+- Seen and right as they stand: the windows change, ask_for_yes and older of a project (`/projects/5`), a lesson in an approval (`/approvals/399`), the two reasons for «مسح الكل» on people and performance.
+
 What is left:
-- RUN 53032712794 (31 December): quality.item, results.item, approvals, people, skills, as they stand now. Nobody has worked through its words.
+- RUN 53038079820 is read for settings, performance, performance.item and feedback: reasons in `known/workforce.rw0.json`. The names in the other language at 390 are read again in the next run. exercises are read in 53044843120.
+- RUN 53044843120 (1 January, Kuwait): rooms.versions, exercises, lesson, lessons, work, approvals, approvals.one, employee, academyEmployee, tower and costs.lines after the judge's mends; read it instead of 53035178047 for these.
+- RUN 53040511636 (31 December, night): costs, costs.lines, costs.budgets, skills as they stand after the days of the calls and the new window Change. Nobody has worked through its words; read it instead of 53038079820 for these pages.
+- RUN 53035178047 (31 December): workforce, office, lessons, lesson, approvals.one, work, work.item, employee, mine, tower, as they stand now. Nobody has worked through its words.
+- RUN 53032712794 is read: reasons in `known/workforce.rw0.json`, the fault on skills mended. Open are 82921 «القيمة» on results.item.
 - RUN 53029533045 (31 December, before all of the above but the first three points): rooms.versions, results.item, quality.item, work.item, work, employee, mine, performance, performance.item, approvals, settings, costs, costs.lines, feedback. Nobody has worked through its words; quality.item, results.item and approvals were changed since and are read in the run after it.
-- Looked at on a sheet at 1440 in the dark and not changed in this round: settings, performance, performance.item, costs.lines, costs.budgets, feedback, exercises. Not begun: what the frame takes at 390, and the pages named in the hand-in.
+- Not begun: what the frame takes at 390, and the pages named in the hand-in.

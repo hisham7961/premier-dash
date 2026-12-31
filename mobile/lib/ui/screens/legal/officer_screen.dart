@@ -104,7 +104,11 @@ class OfficerScreen extends StatelessWidget {
                   spacing: Space.two,
                   children: [
                     if (standing['last_run'] != null) _Runs(desk: desk, api: api),
-                    _MayDo(operations: rowsOf(meta['operations']), leave: leave),
+                    _MayDo(
+                      operations: rowsOf(meta['operations']),
+                      leave: leave,
+                      note: saidOf(strings, meta['note']),
+                    ),
                     RowPanel(
                       children: [
                         if (!desk.fromOutside)
@@ -124,7 +128,6 @@ class OfficerScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    FootNote(saidOf(strings, meta['note'])),
                   ],
                 ),
               ),
@@ -403,11 +406,12 @@ class _Runs extends StatelessWidget {
 /// The one list of what it may do by itself and what always takes a person, as the server holds it:
 /// the same list that refuses whatever is not on it.
 class _MayDo extends StatelessWidget {
-  const _MayDo({required this.operations, required this.leave});
+  const _MayDo({required this.operations, required this.leave, this.note});
 
   final List<Json> operations;
 
   final Json? leave;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -418,6 +422,12 @@ class _MayDo extends StatelessWidget {
     final formats = formatsOf(context);
 
     return RowPanel(
+      foot: note == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(bottom: Space.two),
+              child: FootNote(note),
+            ),
       children: [
         FoldRow(
           name: said('alone'),

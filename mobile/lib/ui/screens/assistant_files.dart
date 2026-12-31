@@ -196,7 +196,7 @@ class AttachmentSheet extends StatelessWidget {
       children: [
         if (isFull && files.any((file) => file.readable && !carried.contains(file.id)))
           Text(
-            Strings.of(context)('assistant.tooManyCarried', {'n': '${limits.perQuestion}'}),
+            Strings.of(context).plural('assistant.tooManyCarried', limits.perQuestion),
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         for (final file in ordered)

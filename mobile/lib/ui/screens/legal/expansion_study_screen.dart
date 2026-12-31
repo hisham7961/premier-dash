@@ -76,6 +76,7 @@ class ExpansionStudyScreen extends StatelessWidget {
 
     return RecordPage<Json>(
       title: strings('legal.expansion.title'),
+      hasSides: true,
       load: () => ExpansionRepository(auth.api).study(id),
       words: () async => const {},
       notFound: (
@@ -334,8 +335,14 @@ class _Comparison extends StatelessWidget {
               record: about,
               recorded: () => _recorded(context),
             ),
-            _notes(context, strings, comparison, places),
-            if (compared.isNotEmpty) _RulesOnFile(comparison, places: places),
+            if (compared.isNotEmpty)
+              _RulesOnFile(
+                comparison,
+                places: places,
+                notes: _notes(context, strings, comparison, places),
+              )
+            else if (_notes(context, strings, comparison, places) case final notes?)
+              Tile(child: notes),
           ],
         ),
       ],
@@ -513,7 +520,7 @@ class _Comparison extends StatelessWidget {
 
   /// What a reader could take for an answer and is not one: costs they may not see, money converted
   /// at somebody's rates, and the subjects nobody and no rule says anything on.
-  Widget _notes(BuildContext context, Strings strings, Json comparison, List<Json> places) {
+  Widget? _notes(BuildContext context, Strings strings, Json comparison, List<Json> places) {
     final missing = unansweredIn(strings, comparison, places);
     final cells = [
       for (final subject in rowsOf(comparison['dimensions']))
@@ -526,29 +533,28 @@ class _Comparison extends StatelessWidget {
     });
     final list = Formats(strings.locale.languageCode).list;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          for (final note in [
-            if (cells.any((cell) => mapOf(cell['figure'])['reason'] == 'not_permitted'))
-              strings('legal.expansion.costsWithheld'),
-            if (converted && comparison['converted_with'] != null)
-              strings('legal.expansion.convertedWith', {
-                'company': named(comparison['converted_with']),
-              }),
-            if (missing.byPeople.isNotEmpty)
-              strings('legal.expansion.notLookedUp', {'subjects': list(missing.byPeople)}),
-            if (missing.byRules.isNotEmpty)
-              strings('legal.expansion.notInRules', {'subjects': list(missing.byRules)}),
-            ?wordsOf(strings, comparison, 'notice'),
-          ])
-            ProseText(note, style: Theme.of(context).textTheme.bodySmall),
-        ],
-      ),
-    );
+    final notes = [
+      if (cells.any((cell) => mapOf(cell['figure'])['reason'] == 'not_permitted'))
+        strings('legal.expansion.costsWithheld'),
+      if (converted && comparison['converted_with'] != null)
+        strings('legal.expansion.convertedWith', {'company': named(comparison['converted_with'])}),
+      if (missing.byPeople.isNotEmpty)
+        strings('legal.expansion.notLookedUp', {'subjects': list(missing.byPeople)}),
+      if (missing.byRules.isNotEmpty)
+        strings('legal.expansion.notInRules', {'subjects': list(missing.byRules)}),
+      ?wordsOf(strings, comparison, 'notice'),
+    ];
+
+    return notes.isEmpty
+        ? null
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              for (final note in notes)
+                ProseText(note, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          );
   }
 }
 
@@ -766,10 +772,13 @@ class _InBrief extends StatelessWidget {
 
 /// What each place's approved rules speak on and what they leave unsaid, topic by topic.
 class _RulesOnFile extends StatelessWidget {
-  const _RulesOnFile(this.comparison, {required this.places});
+  const _RulesOnFile(this.comparison, {required this.places, this.notes});
 
   final Json comparison;
   final List<Json> places;
+
+  /// What a reader could take for an answer and is not one, in sight under the fold.
+  final Widget? notes;
 
   @override
   Widget build(BuildContext context) {
@@ -830,7 +839,7 @@ class _RulesOnFile extends StatelessWidget {
           ],
         ],
       ),
-    ]);
+    ], foot: notes);
   }
 }
 

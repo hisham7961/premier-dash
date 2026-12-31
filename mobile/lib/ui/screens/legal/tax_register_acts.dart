@@ -103,6 +103,11 @@ class EntryActs {
       FormAsk.words(ask.name, ask.label, lines: 3, required: true),
   ];
 
+  /// What shows a credit may be named later, and lies folded until then.
+  Set<String> get _proof => register == TaxRegister.credits
+      ? const {'evidence_kind', 'evidence_reference', 'document_id'}
+      : const {};
+
   Json _claimed(Json body) => {...body, ...amountOf(body, _figure, 'currency_code')};
 
   RecordAct propose({bool primary = false}) => RecordAct.asking(
@@ -117,6 +122,7 @@ class EntryActs {
           title: _own('propose'),
           body: _said('propose'),
           action: strings('app.save'),
+          mayWait: _proof,
           held: {
             'jurisdiction_id': places
                 .where((one) => one.$1 == '${desk.subject.entity['jurisdiction_id']}')
@@ -203,6 +209,7 @@ class EntryActs {
       title: _said('reviseTitle'),
       body: _said('reviseBody'),
       action: strings('app.save'),
+      mayWait: _proof,
       // Where it was paid stays as it is, like its period. What it was paid on may be corrected.
       asks: (_) => [..._claim(), if (entry['taxed_in'] != null) _income()],
       send: (body) => _done(_step(entry, 'supersede', _claimed(body)), 'legal.taxEntry.revised'),
@@ -212,7 +219,7 @@ class EntryActs {
   Future<Json> _step(Json entry, String step, [Json body = const {}]) =>
       desk.api.step(register, idOf(entry['id']), step, body);
 
-  RecordAct ask(Json entry) => RecordAct.asking(
+  RecordAct ask(Json entry, {bool primary = false}) => RecordAct.asking(
     strings('legal.shared.askApproval'),
     () => AskSheet(
       title: strings('legal.shared.askApproval'),
@@ -220,6 +227,7 @@ class EntryActs {
       action: strings('legal.shared.ask'),
       send: (_) => _done(_step(entry, 'approval'), 'legal.shared.asked'),
     ),
+    primary: primary,
   );
 
   /// Carries out what somebody else approved.

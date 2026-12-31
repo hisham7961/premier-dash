@@ -148,9 +148,9 @@ export function formatDateTime(value, locale = 'en', zone = toldBy.value) {
 export const dayIn = (moment) => dtf('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(moment));
 
 /** 15:04 — used where the date is already obvious from context. */
-export function formatTime(value, locale = 'en') {
+export function formatTime(value, locale = 'en', zone = toldBy.value) {
     if (!value) return '—';
-    return dtf(locale, { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value));
+    return dtf(locale, { hour: '2-digit', minute: '2-digit', hour12: false }, zone).format(new Date(value));
 }
 
 /** Y-m-d in the business timezone, for sending back to the API. */

@@ -332,7 +332,11 @@ class ReadySheet<T> extends StatelessWidget {
     // The form keeps to the room of the sheet, and its act stands under the thumb however much it asks.
     builder: (_, room) => AsyncSection<T>(
       load: load,
-      rows: 4,
+      // What comes stands where its questions will, clear of the edges of the sheet.
+      shape: const Padding(
+        padding: EdgeInsets.fromLTRB(Space.four, 0, Space.four, Space.five),
+        child: PanelSkeleton(rows: 4, panel: false, scrollable: false),
+      ),
       builder: (context, known) => ConstrainedBox(
         constraints: BoxConstraints(maxHeight: room.maxHeight),
         child: builder(context, known),

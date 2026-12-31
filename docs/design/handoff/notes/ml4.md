@@ -147,3 +147,43 @@ The proof 53004202477 had not answered.
 - ExpansionScreen: whole in `still.mjs` with two reasons; both neighbours were seen in the sheet of all pages.
 - PortalPartScreen has 33 lines open in `still.mjs`, mostly days that are headings of the log now; no reasons are written.
 - `phone.sh` draws nothing while a test does not compile: the app waits for it.
+
+**Mended (31 December, 20:50 UTC).**
+- EngagementScreen: its log stands day by day with what was repeated said once (`LogByDay(adviser:, isTheirs: false)`, `LogPart(together:)`); on this page as on the portal orchid is the adviser and sky the business, in the notes too.
+- PackScreen: what several rules of a new version share (no longer in the pack) is said once over them (`_Changes` in `version_in_full.dart`). Seen on `/legal/rules/packs/9`.
+- PortalScreen: a report handed over as a file is taken from its row where its terms leave a copy (`PortalRepository.reportFile`, the address the web reads for it); a test holds both cases.
+- ExpansionStudyScreen: what the comparison leaves open no longer lies on the bare ground, it stands under the fold of the rules (`FoldedParts(foot:)`). A study is at `/legal/expansion/3` or `/2?entity=1`; `/legal/expansion/studies/1` opens the list.
+- Large letters at 360 were seen on ten pages after the changes: nothing is cut or laid over.
+- `legal_cross_border_test.dart` failed over 9720ee74c, one minute before 565503617: `PagedRows` fills a window so tall that nothing scrolls, so the second page is asked there. The page keeps this, a tablet would never come to the rows otherwise.
+- Without words: CostBudget and StatusWord (their page was not reached here). The hues of a given report hang on the English names of the states, for the server sends no code.
+- Next: read the proof of all 23 pages (`told.sh RUN`, `still.mjs legal '^(…)$' --phone --words`), then one with `WINDOWS=all`.
+
+**Mended (31 December, 21:15 UTC, the nine pages that were left).**
+- PortalPartScreen and PortalScreen: how far the day of a request is stands under its title in every row and begins where the name begins (`_UnderName`, `HueMark.usual`); before, it stood beside a short title and under a long one. A test holds it.
+- ProductMarketsScreen: where a country without a file has the act under its own name, the one for any market says `Open another market file` (`legal.products.one.openAnother`, both dictionaries); a test holds both cases. On a tablet it is as wide as its neighbours (`hasSides`).
+- AdviserScreen on a tablet: with something missing, the engagements and licences stand beside the two leading pieces; the account alone over a hole is gone. Seen: 17, 19, 20, 21.
+- CostBudget (`/legal/controls/legal_cost_forecast?entity=1`): what the sum still to be paid rests on runs under its row. Seen without a budget only.
+- Looked at and left as they stood: ProductMakersScreen (its open row, phone and tablet), CrossingScreen (phone in both languages, tablet; `Correct the description`), ExpansionSubjectScreen (Formation cost, Risks, Taxes, Dissolution, Foreign ownership with `Correct this`, and the tablet), ReviewScreen (phone, tablet, its answer window), `Describe a kind` with `What can be added later` opened (Supplier in, Customer in, The customer is a business are there), `Record a standing`.
+- StatusWord was still not seen: no case of the invented world begins a duty, not even after `QUEUE_CONNECTION=sync php artisan premier:evaluate-obligations --entity=1`. It wants an answer by hand (`SHOT_GIVE`) and then its words.
+- From 21:00 UTC it is 2027 in Kuwait: pages that open on the quarter (CrossBorderScreen, ComplianceScreen) are empty in a world made before. Choose Q4 2026 or make the world anew before judging them.
+- The proof 53035987034 was still queued at 21:15: `told.sh`, then `still.mjs legal '^(…)$' --phone --words`.
+
+**Judged (31 December, night, 1 January in Kuwait).**
+- Every line of the piece has its judge; StatusWord stands (seen with an answer by hand on a recall with three duties) and still wants the words of its maker.
+- Mended: an engagement that is over folds what could have been assigned; CrossingScreen has Confirm and Correct together on the lime, or beside `Ask the rules again` where nothing waits; no lines between the rows of ProductFileScreen, ProductMarketsScreen and the card of the markets.
+- The proof 53035987034 was read as far as it had answered (AdviserScreen, AdvisersScreen, CrossBorderScreen, EngagementScreen, PortalPartScreen, ProductFileScreen, RequestScreen, ReviewScreen): 47 reasons, each held against the page. Open: `POST /legal/advisors/20/credentials` of AdviserScreen, which the walk cannot send without the calendar; its test sends it. The other parts of that run and 53038621505 were not there yet.
+- To see a state: `SHOT_GIVE="/cost-budget=FILE,/product-recalls/1=FILE"` where the app comes up (files in `tmp/shots/ml4/give`). TAP presses the last thing that holds the words: `إنشاء رابط جديد` finds a sentence in Arabic, `Make a new link` the button.
+
+**Mended (31 December, 22:15 UTC, what came back a second time).**
+- CrossBorderScreen: a period without a document has one press to the one before it (`Show Q4 2026`, `LegalSubject.earlier`, `legal.frame.showPeriod`), a year to the year before; a company that is not on Odoo has none, for no period would have any. Other pages with `period: true` can take the same.
+- The ruled line of that page was the list of years in the system's calendar, behind `Describe a kind`, the day, the month: `YearPicker` draws two `Divider`. `pickDay` of the kit makes them invisible. The walk counts the parts and not what is seen, so `clothes.md` still names it on every page where it opens the years.
+- `Record a standing` was filled in on `/legal/advisors/20` and sent to the server of this tree: 201, and the standing stands under `The standing you were shown` with its day; the row was taken out again. The walk stops before it because the second adviser is given eight presses, and the form counts as walked there. `Correct this` of foreign ownership (`/legal/expansion/2?entity=1`) and `New version` (`/legal/rules/packs/146`) were filled in and pressed as well: both leave the app with their fields. The harness of the pictures refuses every write (405); a copy of `live_pages.dart` with a step that fills fields, run by `phone.sh ml4 tests`, does this and is deleted afterwards.
+- The proof 53035987034 is read whole. Open lines without a reason, none held against the page yet: ExpansionStudyScreen (rates of tax, counts of rules, groups of subjects), PortalScreen, legal/ProductsScreen (rows of products without a file, `Filters`), and a few of PackScreen, ProductMarketsScreen, ProductMakersScreen, ProductReportsScreen, EngagementScreen.
+
+**Mended (31 December, 22:45 UTC, the lines of the proof worked through).**
+- The first window of the whole piece (53035987034 and 53038621505, `still.mjs --phone --words`) has no open line but one, and that one is back on the page: a version that comes to no amount says why, and that this is no cost of nought (`version_effect.dart`). 45 reasons were written, each held against the page and, where it was not plain, against the release before. What `still.mjs` says without `--words` comes from walks of before 19:45 and counts for nothing.
+- Put back: under the answers of a study beside each other stands that they hold under different conditions, and of each place the condition of its own and that no expert has checked it (`PlacesBoard._under`). The study is as wide on a tablet as its list and its subjects.
+- ProductMarketsScreen: the fold of the batches says what lies in it (`legal.products.one.batchesHold`).
+- `Record a standing` is sent by the walk since 53038621505; the name of the body in Arabic lies in the fold and is held by the test. Two saves the walk does not send, for it does not choose a day in the kit's calendar or opens another subject: a new version (now held by a test with every field) and the correction of foreign ownership (held by its test).
+- Looked at and whole: CrossingScreen (from `Show Q4 2026`, both languages), PortalScreen, ProductMakersScreen with its search, EngagementScreen that is over with both folds open.
+- Next: the proof with `WINDOWS=all`. English, large letters and the tablet have not been read since the new walk; most lines there will be the English of an Arabic reason that stands already.

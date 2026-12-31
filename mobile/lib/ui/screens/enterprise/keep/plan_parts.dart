@@ -15,6 +15,7 @@ import '../links/match_parts.dart' show saidBy;
 import '../stretches.dart';
 import 'first_hours.dart';
 import 'keep_parts.dart';
+import 'step_changes.dart';
 
 int? minutesOf(Object? told) => told == null ? null : idOf(told);
 
@@ -193,27 +194,15 @@ class WhatItChanges extends StatelessWidget {
   final List<PageAct> acts;
   final List<Widget> papers;
 
-  static String _textOf(Json step) => '${step['text'] ?? ''}'.trim();
-
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => keepSay(strings, key, args);
-    final (steps, held) = (rowsOf(coming['steps']), rowsOf(now['steps']));
-
-    String? changed(Json step) {
-      final before = held.where((one) => _textOf(one) == _textOf(step)).firstOrNull;
-      if (before == null) return t('stepNew');
-
-      return ['who', 'within_minutes'].any((key) => '${before[key]}' != '${step[key]}')
-          ? t('stepOther')
-          : null;
-    }
-
-    final gone = [
-      for (final one in held)
-        if (!steps.any((step) => _textOf(step) == _textOf(one))) one,
-    ];
+    final steps = StepChanges(rowsOf(coming['steps']), rowsOf(now['steps']), const [
+      'who',
+      'within_minutes',
+    ]);
+    String about(Json step) => whoAndWhen(strings, step);
 
     const aims = [('back_within_minutes', 'backWithinIs'), ('loses_at_most_minutes', 'losesIs')];
     bool isSame(String key) => '${coming[key]}' == '${now[key]}';
@@ -224,11 +213,11 @@ class WhatItChanges extends StatelessWidget {
           ? null
           : t('heldBefore', {'span': isolated(span(strings, now[its.$1]))}),
     );
-    Widget stepOf(int at, Json step, String? word) => EntryRow(
-      name: '${at + 1}. ${isolated(_textOf(step))}',
-      about: whoAndWhen(strings, step),
-      state: word == null ? null : NewsMark(word),
-    );
+    final asBefore = [
+      for (final its in aims)
+        if (isSame(its.$1)) aim(its),
+      ...steps.same(context, about),
+    ];
 
     return RowPanel(
       title: t('whatChanges'),
@@ -241,27 +230,13 @@ class WhatItChanges extends StatelessWidget {
         ),
         for (final its in aims)
           if (!isSame(its.$1)) aim(its),
-        for (final (at, step) in steps.indexed)
-          if (changed(step) case final word?) stepOf(at, step, word),
-        for (final step in gone)
-          EntryRow(
-            name: isolated(_textOf(step)),
-            about: whoAndWhen(strings, step),
-            state: NewsMark(t('stepGone')),
-          ),
+        ...steps.changed(context, about),
         ...papers,
-        if (aims.any((its) => isSame(its.$1)) || steps.any((step) => changed(step) == null))
+        if (asBefore.isNotEmpty)
           FoldRow(
             name: t('asBefore'),
-            within: (context) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final its in aims)
-                  if (isSame(its.$1)) aim(its),
-                for (final (at, step) in steps.indexed)
-                  if (changed(step) == null) stepOf(at, step, null),
-              ],
-            ),
+            within: (context) =>
+                Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: asBefore),
           ),
       ],
     );

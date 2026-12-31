@@ -7,12 +7,14 @@
  * Whether an act is theirs is the server's answer: the page passes the acts it named and no others.
  */
 import { computed, ref } from 'vue';
+import DropMenu from '../ui/DropMenu.vue';
 import ApprovalDialog from '../legal/ApprovalDialog.vue';
 import LegalDialog from '../legal/LegalDialog.vue';
 import OpenableLink from '../legal/OpenableLink.vue';
 import RefusalNote from '../legal/RefusalNote.vue';
 import StatusChip from '../StatusChip.vue';
 import UiButton from '../UiButton.vue';
+import UiIcon from '../UiIcon.vue';
 import { inLocale } from '../../lib/bilingual.js';
 import { useAct } from '../../composables/useAct.js';
 import { useActedOn } from '../../composables/useActedOn.js';
@@ -35,6 +37,8 @@ const props = defineProps({
     approval: { type: Object, default: null },
     /** Where the request is read and decided: `{ approval, approveRequest, rejectRequest, withdrawRequest }`. Without it a link leads to its page in the decision center. */
     desk: { type: Object, default: null },
+    /** Behind one round button, with whatever `#more` puts before them: in a small window, where another act of the page stands out. */
+    menu: { type: Boolean, default: false },
 });
 /** Something was done or decided, and the page asks again. */
 const emit = defineEmits(['done']);
@@ -78,13 +82,20 @@ async function press(one) {
 </script>
 
 <template>
-  <div v-if="offered.length > 0 || isOpen" class="decide">
+  <div v-if="offered.length > 0 || isOpen || (menu && $slots.more)" class="decide" :class="{ 'decide--menu': menu }">
     <div v-if="isOpen" class="decide__waits">
       <StatusChip :tone="approval.status === 'pending' ? 'info' : 'positive'" :label="word(approval.status === 'pending' ? 'waits' : 'approved')" />
       <UiButton v-if="desk" size="sm" :variant="approval.may_decide ? 'primary' : 'secondary'" @click="opened = approval.id">{{ word(approval.may_decide ? 'decide' : 'look') }}</UiButton>
       <OpenableLink v-else class="decide__way" :to="`/strategy/decisions/requests/${approval.id}`">{{ word(approval.status === 'pending' ? 'toRequest' : 'look') }}</OpenableLink>
     </div>
-    <div v-if="offered.length > 0" class="decide__acts">
+    <DropMenu v-if="menu && (offered.length > 0 || $slots.more)" look="round" :label="word('more')">
+      <template #opener><UiIcon name="more" :size="20" /></template>
+      <template #default="{ close }">
+        <slot name="more" :close="close" />
+        <button v-for="one in offered" :key="one.key" type="button" :disabled="busy" @click="close(); press(one)">{{ one.label }}</button>
+      </template>
+    </DropMenu>
+    <div v-else-if="offered.length > 0" class="decide__acts">
       <UiButton
         v-for="one in offered"
         :key="one.key"

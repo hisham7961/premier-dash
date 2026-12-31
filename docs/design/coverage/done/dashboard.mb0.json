@@ -104,6 +104,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The batches of the stock chosen at 360 with 1.5: the last of three views stands whole at the reading edge and the first one fades out at the other"
     }
   },
   "phonepart:PaperMarks": {
@@ -115,6 +120,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Three sheets drawn on black: white paper with a folded corner, grey lines, and what is blacked out as bars across them, turned round for Arabic. More than three, which stand smaller, were not looked at."
     }
   },
   "phonepart:PaperSlip": {
@@ -126,6 +136,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "What an office asked for, quoted in English on white slips with a turned corner in the Arabic letter and in the dark one, with page and line under each; nobody takes it for a sentence of the app"
     }
   },
   "phonepart:Streams": {
@@ -137,6 +152,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Four bundles in four hues leave their rows and turn down together into the edge of the lime act without crossing, mirrored with the reading, and hold at large letters where the rows are five lines high."
     }
   },
   "phonepart:TitleOfWhom": {
@@ -148,6 +168,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The company under Risks and penalties and under Documents, with its small sign; a press on the name of the page opens the entities as well, for the line alone was half a finger high, and at 1.5 it breaks in two even lines"
     }
   },
   "phonepart:WaysList": {

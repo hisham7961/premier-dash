@@ -1186,6 +1186,39 @@ void main() {
     _inOrder(page, ['How a batch moved is not copied here.', 'LOT-1', '1,719', 'WH2/Returns']);
   });
 
+  testWidgets(
+    'where a country without a file has its own act, the one for any market says another',
+    (tester) async {
+      Json withLines(List<Json> lines) => {
+        'data': {
+          ..._whole['data']! as Json,
+          'trade': {'countries': lines},
+        },
+      };
+      const bare = {
+        'company_id': 1,
+        'country': {'id': 2, 'code': 'AE', 'name': 'United Arab Emirates'},
+        'quantity': '61.0000',
+        'flag': 'no_file',
+        'file': null,
+      };
+      for (final (lines, own, another) in const [
+        ([bare], 1, 1),
+        (<Json>[], 1, 0),
+      ]) {
+        final page = await _open(tester, _theProduct, {
+          '/legal/products/39': withLines(lines),
+          '/legal/products/39/batches': _batches(),
+        });
+        expect(page.lines.where((words) => words == 'Open a market file'), hasLength(own));
+        expect(
+          page.lines.where((words) => words == 'Open another market file'),
+          hasLength(another),
+        );
+      }
+    },
+  );
+
   testWidgets('an account that does not track batches says so, and not that there are none', (
     tester,
   ) async {
@@ -1314,6 +1347,27 @@ void main() {
       expect(adds(tester).kind, ActKind.bone);
     },
   );
+
+  testWidgets('a party is looked for by its name, and where nobody has it that is said', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      _theMakers,
+      {
+        '/legal/product-parties': (Asked request) =>
+            _makers([if (!request.query.containsKey('search')) _maker()]),
+      },
+      permissions: const ['legal.view', 'legal.view_sensitive_parties'],
+    );
+
+    await page.tap('Search');
+    await page.enter('Search by name', 'Somebody else');
+    await page.tap('Search');
+    final asked = page.asked.lastWhere((one) => one.path == '/legal/product-parties');
+    expect(asked.query['search'], 'Somebody else');
+    expect(page.lines, contains('Nobody matches.'));
+  });
 
   testWidgets('a site with nothing in force asks for its certificate, of whoever may record one', (
     tester,

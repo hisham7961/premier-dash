@@ -187,3 +187,43 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - `both.sh` of 20:19: its lines with the reasons of now are in `/tmp/premier-v4/tmp/shots/mw0-both3.txt`. CountScreen gave no answer. The walk opened the acts of another employee than in the release before, so a title with a name proves nothing.
 - The folder for pictures of one's own is `/tmp/premier-v4/tmp/shots/mw0`: the scratchpad is shared, and another piece's `a.jpg` lies there.
 - The key to the signs was not seen in a picture: `TAP='مفتاح العلامات'` does not reach it, the card lies under the fold of a list that builds as it scrolls.
+
+**Mended in the night of 31 December** (looked at one by one; what is not named here was not reached):
+
+- OrderScreen: a reason that only repeats the stage is left out of a row (`_saysTheStage` in `parts/work.dart`); what happened in the same minute stands under its time once (`EventLine`). Where a result waits, `_Came` opens its review and the result beside it, and the black piece has no second button. `order_acts.dart` and `give_remark.dart` are those of the release before but for a name: what the walk calls gone there (hand to another, change the aim, wait for other work, the questions of a remark) is on the page.
+- Looked at and left as they are: GiveWorkScreen (kinds of work, the sheet of everybody), CountScreen, OrganisationScreen, DepartmentScreen (`/workforce/organisation?department=2`), ResultScreen, and WorkforcePage refused (`/workforce/office?office=3`, `AS=workforce_colleague`: what is closed, why, and the way to one's own offices).
+- `_TableRows` of a result says a column as unknown once only where one reason holds for all its rows.
+- `meeting.parts.write`: `'/workforce/meetings/5?office=1' AS=workforce_chief TAP='عرض شيء على الاجتماع|مهمة'`. What it is stands in sight (`kindAsk` in `talk_words.dart`, for other forms as well), what becomes of it at the button.
+- `MoveSheet`: who goes on with the work stands under what is in the way; what changes and the reason follow. `'/workforce/employees/12?office=1' TAP='إجراءات|إحالته إلى التقاعد|wait:3|من يستلم عمله|خالد'`.
+- `leftOver` and `handTitle@hand_over~2` were seen with rows given by hand in the code for one picture: `pd_mw0` has no advice and nothing that stays behind. `WhichWork` is built of `ChoiceRow`.
+
+**The last round of 31 December** (what was still named; what is not named here was not reached):
+
+- TalkWith (`TalkWith(12, one: employee, …)`): the black piece says who it is and what they say of themselves and stands at once; the questions grip into it on lime; what is in their hands, what came of it and what it cost follow, on a tablet under the shorter column. Giving work stands under the thumb of the page and no longer a second time in the part; why it does not go is still said there. A reader without `ai.use` gets no lime. The name is the one of the talk's own answer once it is there.
+- EarlierTalks: a row for each talk with its day, five and then the rest. Seen with three talks (`POST /ai/conversations/ask`, about `workforce_employee` 12, sent to the server of this tree). `'/workforce/employees/12?office=1' TAP='محادثة|wait:2'`.
+- VersionChanges stands right under the request and before all that is asked; its cost is said once where the budget is what changes. Seen: `/workforce/approvals/457?office=1` in `pd_mw0`, version 78 of employee 12 (level 2 to 3, a budget where there was none, one permission added, two taken away). It was written, tested and sent for approval through the server; a trial cannot be made by hand, its table only takes what is added. One stray trial of version 78 with the curriculum version `0` lies there and counts for nothing.
+- `UsualLine` goes on in small letters after its colon. The line under the results of an employee keeps to the edge of the panel, and so does "Earlier" under the history.
+- `Semantics(button:, excludeSemantics: true)` has its `onTap` in the law, the strategy and the plan of the office too. Left as they are, for they are no buttons and their label says all: `kit/draw/strata.dart`, `cost/calls_of_month.dart`, the scatter in `strategy/parts/charts.dart`.
+- Looked at and left as they are: TowerScreen, EmergencyScreen and GovernanceScreen (first window, Arabic, dark or light, and the last two at 360 with text at 1.5), OfficeSettingsScreen as `workforce_colleague` (reads, no act), the coming days of the schedules.
+- `EachMinute` was not watched: the picture after 75 s stands as before, but no log proves that the page asked again.
+
+**The four that were left, 1 January 2027** (looked at in both languages, light and dark, with large letters and on a tablet):
+
+- DayScreen: of a day that is over what failed or was finished grips into the lead, else what is open now; that the day after it is not kept is a line at the foot (it was a whole blue piece). The arrows run from left to right in both languages, as the days under them do. `DueWay` measures its words: with large letters its two ends stand under today, before that they lay on each other. `'/workforce/day?office=1&on=2026-12-28'` has four finished, `on=2026-12-20` none.
+- The year in the rows of my work and of the tower (`sinceSaid`) goes by the rule of everybody, `Formats.goesWithoutYear`: near the turn of the year a day says none.
+- MineScreen: seen as the owner and as `workforce_colleague` (work given to them, with Accept). Nothing else changed.
+- CallMeetingScreen: an hour of today after eleven at night was one that had begun; 23:59 is offered then.
+- QuestionsScreen: a step begins at its first line, also with large letters (`_goTo`). The forms of a paper (with what is needed first missing), a curriculum and a lesson were seen: `/workforce/academy/materials?office=1` `TAP='Add a paper|Go on'`, `/workforce/academy/exercises?office=1` `TAP='جمع منهج'`, `/workforce/lessons/1?office=1` `TAP='Actions|Change|Go on|Go on'`. Not seen in a picture: a refusal of the server and a record changed meanwhile (the tests hold both), and the form of an exercise.
+
+**The small parts, last hours of 31 December** (each looked at in the app; their words in the register are still to be written, `mine.mjs mw0 --words`):
+
+- `WarnLine` has its sign beside the first line of its words (before, only its colour said that it warns). `StateMark` is drawn by `SaidMark`: one way to draw a state.
+- `EventLine`: whoever did several things in one minute is named at the first of them, and the level all of them speak of as well.
+- `RunSteps` (`work/order_parts.dart`): the state and the moment most of the steps share stand once under them (`UsualLine`).
+- `GiveRemark`: the four answers are equally large, a sign over its word, two to a line where a word would break; what they send and ask is as it was.
+- `WorkQuality` takes the checks and the review as `quality/review_parts.dart` draws them now (dots for the checks, how a review was done behind one press); nothing of it is drawn twice here.
+- `HeldLines`: what is drawn begins at one edge in every line. `FacesToChoose` grows with the letters and answers the finger.
+- Looked at and left as they are: StandingLead, WhoseHead, WhoFace, WhoLine, Portraits, DuePick with its calendar, `whoLegend`, LessonFigures, LessonThread, BetterWay, WorkOfSomebody, CostOf, RefLines, DayHead, SkillsField, LevelField, StepFields, the key to the signs in its code (each sign once), BudgetsScreen, `FootButton` on the page of the strategy's office. OpenDepartment, CameOut with a result, PressedMark and BehindIt were only read.
+- `EachMinute` is held by "an open page … is read again each minute, for as long as it is open" in `workforce_ops_test.dart` (tower, day, health).
+- `calls.py wt/before .`: no call to the server is gone.
+- To look: `/workforce/lessons/2?office=1`, `/3`; `/workforce/work/7?office=1` with `DRAG=900`; `/workforce/work?office=1&to=d14` with `TAP='الجميع بالأسماء'` or `TAP='tip:workforce.phone.work.give.otherDay'`; `/workforce/studio/versions/76?office=1&step=skills` and `&step=level`.

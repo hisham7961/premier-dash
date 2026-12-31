@@ -92,10 +92,10 @@ async function keep() {
 <template>
   <RecordState page :resource="paper" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="draft?.name ?? one.name" :subtitle="one.opportunity ? inLocale(one.opportunity, 'title', locale) : null">
-      <template #actions>
-        <OpenableLink v-if="one.opportunity" class="way" :to="`/strategy/pipeline/${one.opportunity.id}?tab=money`">{{ word('toOpportunity') }}</OpenableLink>
-        <PaperTake v-if="!draft" :paper="one" />
+      <template v-if="one.opportunity" #ways>
+        <OpenableLink class="way" :to="`/strategy/pipeline/${one.opportunity.id}?tab=money`">{{ word('toOpportunity') }}</OpenableLink>
       </template>
+      <template #actions><PaperTake v-if="!draft" :paper="one" /></template>
       <Gripping form="step" stacked :beside-first="draft !== null" :wide="8" :rows="[210, 190]">
         <template #lead="{ grips }"><Tile rank="lead" :title="word('outcome')" :wide="12" :grips="grips"><PaperOutcome :shown="shown" /></Tile></template>
         <template #beside="{ grips }"><PaperWriting v-if="draft" :draft="draft" :busy="busy" :refusals="refusals" :grips="grips" @write="write" @remove="leaveOut" @keep="keep" @drop="draft = null" /><PaperStanding v-else :paper="one" :is-newest="isNewest" :may-write="mayWrite && !draft" :grips="grips" @write="begin" @newest="toNewest" /></template>

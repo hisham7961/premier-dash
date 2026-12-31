@@ -1059,7 +1059,10 @@ void main() {
         'done': 'The first half',
       });
       expect(screen.says('This stayed'), isTrue);
-      expect(screen.says('Work that is not open to you: It is being written.'), isTrue);
+      // Each by its name, and why right under it.
+      final stayed = screen.lines.indexOf('Work that is not open to you');
+      expect(stayed, isNonNegative);
+      expect(screen.lines[stayed + 1], 'It is being written.');
     });
 
     testWidgets('who only reaches the office can be taken in from their page', (tester) async {

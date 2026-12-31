@@ -202,6 +202,26 @@
       "what": "^\"\" \\(long text\\)$",
       "after": "filled in",
       "why": "After a question was sent the field stands as before with no words of its own; it is heard under the name of the supplier the sheet is about."
+    },
+    {
+      "page": "^PurchaseOrdersScreen$",
+      "what": "^the link to /PurchaseOrderDetailScreen was called \"P0100071 .*NordMed Labs .*\" and is \"Zenith Logistics .*P0100098",
+      "why": "The first way to an order on the page is the one to ask about first, on the lime, and the rows of the period follow under it. Each says the supplier, then the number and the day; confirmed is the usual state and has no word."
+    },
+    {
+      "page": "^SupplierDetailScreen$",
+      "what": "^the link to /PurchaseOrderDetailScreen was called \"P0100071 28 ديسمبر 2026 .*\" and is \"P0100071 .*28 ديسمبر.*وصل جزئياً",
+      "why": "The same order of the supplier, with the same day and amount, and it says as well that a part of it has come."
+    },
+    {
+      "page": "^PurchaseOrdersScreen$",
+      "what": "^GET /purchase-orders\\?companies\\[\\]=1&direction=desc&page=1&per_page=25&range=last_30_days&search=Written by the tour to be compared&sort=date, by a press$",
+      "why": "The number, the supplier or the reference is looked for from the pick Search in whichever of the two lists is open; the walk had opened what has not arrived and sent the words there. In the list of the period they go out with its days and its order as before."
+    },
+    {
+      "page": "^SuppliersScreen$",
+      "what": "^GET /suppliers\\?companies\\[\\]=1&direction=desc&page=1&per_page=25&range=last_30_days&search=Written by the tour to be compared&sort=committed&tax_basis=excluding_tax, by a press$",
+      "why": "A supplier is looked for from the pick Search with this very question, the same days, tax and order in it; the walk of this release sent it too, from the sheet that all registers share."
     }
   ]
 }

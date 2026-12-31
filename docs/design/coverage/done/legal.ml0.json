@@ -79,7 +79,7 @@
     "judged": {
       "by": "judge-ml0",
       "on": "2026-12-31",
-      "words": "Sixty-six to decide as a band by how long they wait, the oldest on lime with Read and decide, 26 of one kind folded to one row. What an approval does is said at the foot of the list. A reader sees the 52 of others and no lime."
+      "words": "Sixty-six decisions as four lengths of waiting, the longest on lime. The mandate of the strategy adviser, now a row further down, still opens on its scope, every limit, the hours of silence, the fingerprint and both answers."
     }
   },
   "phone:AskSheet": {
@@ -231,7 +231,7 @@
     "judged": {
       "by": "judge-ml0",
       "on": "2026-12-31",
-      "words": "One figure of the report drawn by month with a readout under the thumb, the file on lime, the rows behind it opening on their other figures; a report without anything recorded says so and keeps its two acts."
+      "words": "Six months as posts with the figure under the thumb and the file on lime; what is an estimate and that nothing is filed from here stand in the piece about the report, which a tablet lays beside the figures."
     }
   },
   "phone:DutyScreen": {
@@ -249,7 +249,7 @@
     "judged": {
       "by": "judge-ml0",
       "on": "2026-12-31",
-      "words": "One duty in five states: late, at risk, waiting for a yes, met, unknown. The line of its life turns coral from its last day, the standing grips into it with the one act. Evidence against it says what it shows before it is opened."
+      "words": "The renewal that ran out yesterday stands as a large day over the line of its year, the standing with Record evidence grips into it, and five questions close under it. Correcting a piece of evidence asks for the payment or invoice once it is a transaction, field by field as before."
     }
   },
   "phone:EstimateSheet": {
@@ -287,9 +287,9 @@
       "phonepart:DuePosts": "A post for each stretch of time from left to right, pressed to see that part alone"
     },
     "judged": {
-      "by": "judge-ml2",
+      "by": "judge-ml0",
       "on": "2026-12-31",
-      "words": "82 pieces of work as five posts by when they fall due, sixteen late on coral, and the oldest of the fourteen nobody has on lime with the button that gives it to somebody. With large letters the posts lie down as rows with whole words. The sheet of filters asks its five questions."
+      "words": "Eighty-two as posts by when they fall due, which lie down as bars in large letters, and the first of fourteen with nobody on lime with the press that hands it over. On a tablet the rows fill the second column."
     }
   },
   "phone:ExecutiveReviewScreen": {
@@ -374,7 +374,7 @@
     "judged": {
       "by": "judge-ml0",
       "on": "2026-12-31",
-      "words": "The days two found texts begin to hold are drawn from today on, the one to be dealt with on lime with its own sentence and its address; set aside shows who did it and why, and a list longer than what was read says so."
+      "words": "Two texts whose first day is today, each on its own line of days, and the first of them on lime with its sentence quoted and Open the source. The subject is a pill on the black piece, its list whole and searchable."
     }
   },
   "phone:InboxScreen": {
@@ -401,7 +401,7 @@
     "judged": {
       "by": "judge-ml0",
       "on": "2026-12-31",
-      "words": "Eighty-one dots by what is asked, and the matter whose turn it is on lime with Start, Finish and Give it in reach and the next one a press away. The rows below went from ten lines to three and open on the rest."
+      "words": "Eighty-one beads in three kinds and one matter at a time on lime with the next a press away; recurring work opens row by row on its next turn, Change and Remove. With large letters each kind takes a line of its own."
     }
   },
   "phone:LawSearchScreen": {
@@ -488,6 +488,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Who does this work, asked of a duty: two rows in outline while those who may open it are looked up; where the server fails, a low sheet with the reason and Try again under it instead of a grey field over the whole window, and the second asking brings the form."
     }
   },
   "phone:OfficerRunScreen": {
@@ -577,6 +582,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Record the fine of a risk, opened on all three: four rows in outline clear of the edges while the choices of the tax registers come, the form with its act at the foot, and on a refusal a low sheet with its reason and Try again, in both languages."
     }
   },
   "phone:RiskScreen": {
@@ -610,7 +620,7 @@
     "judged": {
       "by": "judge-ml0",
       "on": "2026-12-31",
-      "words": "The penalty over the line of its days, coral from the legal deadline on, with the late task on lime under it; one lit square of twenty says how bad and how likely, and a withheld title stays withheld for a reader."
+      "words": "What it costs, the deadline that passed and the task that answers it follow each other down the page; the lit square now lies in the same column as on the grid of all risks, the likeliest first, in both languages."
     }
   },
   "phone:RisksScreen": {
@@ -658,7 +668,7 @@
     "judged": {
       "by": "judge-ml0",
       "on": "2026-12-31",
-      "words": "Eighteen open risks in a square of severity and likelihood under the range they may cost, the one grave breach gripping in with its amount; a company with none on record now says so in large words, and a reader without amounts reads the count."
+      "words": "Eighteen risks in a grid under the range they may cost, over every company a row of dots for each one instead. The register says the severity once over its rows, and the filter and the sheet to record one hold every question of before."
     }
   },
   "phone:RuleSheet": {
@@ -701,7 +711,7 @@
     "judged": {
       "by": "judge-ml0",
       "on": "2026-12-31",
-      "words": "What is wrong on coral, the share met gripping it, and seven standings that are presses beside their own dots. The reasons several duties share lie in the panel of the rows now, No date is quiet, and a company nobody worked out leads with those words on black."
+      "words": "Coral says what is confirmed wrong and since when, the share gripping it with sixteen beads and seven presses; the duty that does not apply is one of them. Under it the rows give days at the end and the standing under the name."
     }
   },
   "phone:WhatAppliesScreen": {
@@ -723,7 +733,7 @@
     "judged": {
       "by": "judge-ml0",
       "on": "2026-12-31",
-      "words": "Sixteen of twenty-two duties as one band with its unknown part hatched, what the rules lack on amber with the way to record it; where only the first of a long list were read it now says how many."
+      "words": "Two or sixteen duties as the solid part of a band, the unknown part hatched and answered on amber with where to record it. A row opens on why it applies, the version and the article, without leaving the list."
     }
   },
   "phone:_ChooseSheet": {
@@ -778,7 +788,7 @@
     "judged": {
       "by": "judge-ml0",
       "on": "2026-12-31",
-      "words": "What was decided or how far off the last day is stands over seven stages, the next step on lime, and the whole matter runs as one thread from the notice over the penalty to the appeal, with this case marked in it."
+      "words": "The appeal opens from the thread of the objection with its next step on lime; the draft is corrected in a sheet of six questions and two folds. Days, court and number are in sight on every one of the three cases looked at."
     }
   },
   "phone:legal/CasesScreen": {
@@ -822,7 +832,7 @@
     "judged": {
       "by": "judge-ml0",
       "on": "2026-12-31",
-      "words": "The next day of any case in large words over all days on one line, the late claim on coral beside it, and in the file each case with its stages lit; the holding company without a case reads that in one piece."
+      "words": "Eleven days to the next answer on a line of all days, the late claim on coral, stages as seven strokes in each row. The six choices to narrow it are behind one button, two of them folded and named."
     }
   },
   "phone:legal/OfficerScreen": {
@@ -930,6 +940,27 @@
       "words": "Who, how bad and how likely look like the day and the words beside them; a choice that may be taken back has its cross, one that is needed has only its arrow."
     }
   },
+  "phonepart:ActRow": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The likeliest act is filled and the others outlined, side by side while there is room; a refusal is said beneath them and not in a window."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "whole": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Risk 2 and risk 3 with a fine, each with every act the server allows."
+    },
+    "works": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Record a payment, take it off and move it to a tax were opened from it in both languages."
+    }
+  },
   "phonepart:BeadKey": {
     "judged": {
       "by": "judge-ml0",
@@ -955,6 +986,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Four countries nobody researched for Services and five things a product file has met lie in one low row, named in short with their number at the end of the line in both languages and with large letters; opened, each name stands once, on its own row."
     }
   },
   "phonepart:CaseFileRow": {
@@ -1062,6 +1098,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "That a review is an aid and no legal advice stands in small letters at the foot of the facts it was made from on a run and on a review by the executives, and under what always takes a person on the page of the officer; it lies on the bare ground nowhere."
     }
   },
   "phonepart:FoundBead": {
@@ -1128,6 +1169,48 @@
       "words": "Open the run and Open what it is about lead from a task to its record with the arrow of the page, on lime as well as in a white row."
     }
   },
+  "phonepart:LetterPart": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "A base and no part of its own: it gives the pieces of a letter their letter, their words and the row that opens a paper, and draws nothing itself. What is seen is judged at LetterDemand, LetterAmounts, LetterTasks and the others built on it."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "whole": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Read in the source beside the release before: the same helpers, and a paper is a row of the kit."
+    },
+    "works": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Nothing in it is pressed; the paper row it builds is pressed on the page of a letter."
+    }
+  },
+  "phonepart:LinkText": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The violet word became ink with the arrow of every way on, for colour alone did not say that it opens something; it stays 44 high."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "whole": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "See the checks, twice in the closing of November, in both releases."
+    },
+    "works": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "The arrow and the height were looked at; it was not pressed here."
+    }
+  },
   "phonepart:MainButton": {
     "rethought": {
       "by": "ml0",
@@ -1176,6 +1259,27 @@
       "words": "In place is said in green under the thing the calendar needs from outside, with whom it comes from; read in the opened line at its foot."
     }
   },
+  "phonepart:Panel": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "One hairline under the head, where each row had one; what is said of all of it stands under its name, and a long one shows its first rows."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "whole": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Closing of November in both releases: books, steps and what was asked for hold the same rows."
+    },
+    "works": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "The rows in it opened from the same places; the button at its foot asks for more."
+    }
+  },
   "phonepart:QuestionBoxComing": {
     "rethought": {
       "by": "ml0",
@@ -1206,6 +1310,27 @@
       "by": "judge-ml0",
       "on": "2026-12-31",
       "words": "Five bars of unequal length at the place of the five questions on black, the cut already where the box grips in; it looks the same on the light and the dark ground."
+    }
+  },
+  "phonepart:QuoteText": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "Words from outside stand behind one upright line at the edge they begin at, in the direction they were written in, so that English in an Arabic page is seen to be a quotation."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "whole": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "The reason of a fine on risk 3 and the note of the rent agreement in the closing."
+    },
+    "works": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Nothing in it is pressed; it is read out in its own direction."
     }
   },
   "phonepart:RecordTrail": {
@@ -1247,6 +1372,27 @@
       "words": "Approval date and approvers needed share a row under quiet labels, the version stands below, and each value keeps its own reading direction in Arabic."
     }
   },
+  "phonepart:RowsCard": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The lines between the rows are gone and the head keeps one; the act of the list stands at the end of the head in ink and no longer in violet."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "whole": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Anti-money-laundering controls beside the release before: assessments and what is asked of the entity."
+    },
+    "works": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "The act Add was looked at, at the head of the assessments where it was; it was not pressed."
+    }
+  },
   "phonepart:SmallWords": {
     "rethought": {
       "by": "ml0",
@@ -1277,6 +1423,27 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:StateChip": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The coloured pill became a mark and the word beside it, so that ten rows of a list no longer wear ten boxes; the tint stays on what wants attention."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "whole": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Closing of November beside the release before, every state is there by name."
+    },
+    "works": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "It says and does nothing; the row around it is what opens."
     }
   },
   "phonepart:StepNumber": {
@@ -1543,6 +1710,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Who takes part in a meeting: the search stays at the head and Apply under the thumb while the staff scroll between them, a chosen one turns whole into ink with its ring ticked, and what Apply hands back stands in the call at once; seen in Arabic on black and English on white."
     }
   }
 }

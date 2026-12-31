@@ -336,6 +336,7 @@ class _Stage extends StatelessWidget {
       expanded: isOpen,
       label: '$name: $count',
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: isOpen ? shades.bone : shades.up,
         borderRadius: BorderRadius.circular(Corner.inner),

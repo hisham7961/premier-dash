@@ -35,18 +35,18 @@
   },
   "part:workforce/cost/LimitsDrawn": {
     "rethought": {
-      "by": "dw2",
-      "on": "2026-12-30",
-      "why": "The limits of the month share one measure with one line for today; where a page has more to say of one, its name is pressed and that opens under its own bar, as the budgets do."
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The limits of the month share one measure and one line for today; its word hangs on the side that has room, over the bar in the first days and beside it later"
     },
     "seen": {
-      "by": "dw2",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "judged": {
-      "by": "judge-dw2",
+      "by": "judge-rw0",
       "on": "2026-12-31",
-      "words": "One white line for today runs through all the bars, so a budget that runs ahead of the month is seen before any figure is read."
+      "words": "On the first of January the word Today hangs whole over the start of three empty bars, in both directions of reading; what is left stands at the end of each."
     }
   },
   "part:workforce/cost/OutlookPart": {
@@ -220,6 +220,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "On an empty office the plan of the ground floor stands lit with a table and three desks, and in its corner Nobody works here yet with one act; in a hand that piece comes before the house."
     }
   },
   "web:workforce.approvals": {
@@ -233,6 +238,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "62 wait, 41 of them for the legal center as a dot each, the oldest on lime with Decide; the list goes on with the other 57, and All requests turns it into 200 with their states, named so."
     }
   },
   "web:workforce.approvals.one": {
@@ -304,33 +314,33 @@
   },
   "web:workforce.costs.budgets": {
     "rethought": {
-      "by": "dw2",
-      "on": "2026-12-30",
+      "by": "rw0",
+      "on": "2026-12-31",
       "question": "Which budget waits for my yes, and which of those in force runs out before the month?",
-      "leads": "The amount that is asked for, on lime with its share of what the whole office may spend and its three acts, beside every budget in force as a bar against today",
-      "why": "Each budget in force stood twice, as a bar and as a folded card under it; now its name opens what it allows, whom it pays, who decided it and Change and End right under its own bar, so that the whole page is one window; the limits of one run or a day open with it unless they are near their end"
+      "leads": "The amount that is asked for on lime with its share of what the whole office may spend, beside the budgets in force against today",
+      "why": "What the bar says of a budget is not said again when it opens. In a hand the budget that waits begins the page and a new one is asked for at its end, and in the first days of a month the word Today hangs over the bar, where it had been cut off by the edge of the window"
     },
     "seen": {
-      "by": "dw2",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "judged": {
-      "by": "judge-dw2",
+      "by": "judge-rw0",
       "on": "2026-12-31",
-      "words": "One window: what waits for a yes stands on lime with its bar within the month of the office and its three acts, the budgets in force beside it on one line of today; Approve opens the whole budget again before the yes"
+      "words": "4.00 USD a month for Strategy on lime, hatched against the 12.50 of the office, with approve, turn down and withdraw; the three in force hang on one line for today. The whole office opened gives its reason, who asked and End or Change."
     }
   },
   "web:workforce.costs.lines": {
     "rethought": {
-      "by": "dw2",
-      "on": "2026-12-30",
-      "question": "Which calls were paid for, on which days, and which of them has no bill yet?",
-      "leads": "The days of the month with each call on its day, as high as what it came to and hatched without a bill, and those with no bill on lime in the corner, one press from the list of them",
-      "why": "The bar in each row was the same bar five times; the calls stand on the days of the month over the list now, a day that is pointed at lights its rows and is told under the drawing, and what nearly all rows share, whom they paid and which research, is one line at the foot"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What did the office pay for on which day, and which call has no bill yet?",
+      "leads": "The days of the month with every call on its day, hatched without a bill, and the calls without one on lime beside them",
+      "why": "The list is read as the drawing is: each day stands once, large, with its calls beside it, so a row says the hour alone and no longer repeats month and year. A month in which nothing was paid leads to the one before it, and a choice that finds nothing says so of the choice and not of the month"
     },
     "seen": {
-      "by": "dw2",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:workforce.cost.lines.billTitle": {
@@ -340,9 +350,9 @@
       "filter:LinesPage": "One choice, the kind of amount, on the line over the rows; the block of calls without a bill sets it too, and a month with nothing in it shows no filter."
     },
     "judged": {
-      "by": "judge-dw2",
+      "by": "judge-rw0",
       "on": "2026-12-31",
-      "words": "Five calls stand as blocks on thirty-one day tracks, low and as wide as the page, and the one without a bill is lime with its way; the rows give what was paid for, by whom and the amount, and the rest opens by Details"
+      "words": "Five calls of December stand on the 10th, 28th and 31st, the one without a bill hatched and again on lime; each day is said once and its calls beside it. January, with nothing paid, offers December."
     }
   },
   "web:workforce.costs.load": {
@@ -422,7 +432,12 @@
         "what": "old clothes",
         "why": "The portrait and how they stand lead the page; the first number is that of their record, right under it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Tariq is suspended: the word in coral over his portrait, 24 of 24 beside it, and Khalid, Jaber and Huda on orchid. The note in English on him begins and ends on its own side now."
+    }
   },
   "web:workforce.employees": {
     "rethought": {
@@ -537,6 +552,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Eleven results wait for a look, with the eleven faces, and the four kinds with nothing are one quiet line; the first stands on lime with its three acts. A colleague with two tasks gets the same page in blue with Accept."
     }
   },
   "web:workforce.office": {
@@ -556,7 +576,12 @@
         "what": "old clothes",
         "why": "The signs of how somebody stands have the colours they have in the model of the house, where the engine paints them: a sign is recognised from the one to the other. The house leads and not a figure."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Two floors with 25 faces and their signs, the eight who need somebody on lime in the corner; Fahad pressed on the plan opens at his desk with what he waits for, and the lime gives way to his one act."
+    }
   },
   "web:workforce.organisation": {
     "rethought": {
@@ -587,38 +612,44 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Tariq over Huda, Dalal and Nasser on one orchid line that comes down on each; that nobody has said how they stand is one line at the foot, where a table of four rows repeated it."
     }
   },
   "web:workforce.performance": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
+      "by": "rw0",
+      "on": "2026-12-31",
       "question": "Whose work did not come out as it should have, and in what?",
-      "leads": "One table on ink of everybody by every measure they share, each cell as full as its share, so that what is not whole is the bright one",
-      "why": "Twenty-three blocks of eight figures each became one table with a column a measure; the tasks that lie with each left it for a piece of their own, those of whom nothing was counted are faces in one row, what cannot be said is folded by name, and the days are chosen in the bar."
+      "leads": "Each employee whose work fell short with only the measures that are not whole, as large counts over broad bars, and everybody with nothing short as a face under them",
+      "why": "The answer was seven bright cells among two hundred dim ones on a page of 2,170 px; now those seven stand alone on ink beside what lies on each table, and the table of every measure is folded under them for whoever looks something up. The page is 1,360 px. In a hand every name keeps only what fell short, as it was."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "exceptions": [],
+    "with": {},
     "judged": {
-      "by": "judge-dw2",
+      "by": "judge-rw0",
       "on": "2026-12-31",
-      "words": "Held against 23 blocks of eight figures in the release before: in the table the eye stops at five bright cells and two amber ones among some two hundred dim ones. At 390 each name has only the bars that fell short, or Nothing fell short, and the last 90 days are chosen at the end of the row of its two pages, under them at 360"
+      "words": "Eight short measures of five employees as wide bars, thirteen faces under Nothing fell short; the folded table opened on every measure by department with the same ones darker. Before it was a page of cards."
     }
   },
   "web:workforce.performance.item": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
+      "by": "rw0",
+      "on": "2026-12-31",
       "question": "How good is the work of this employee, and on how many results does that rest?",
-      "leads": "the measure that speaks for the employee, large, as so many of so many",
-      "why": "Seven tiles and three empty panels became one drawing of the measures on ink with the work and its cost beside it; days, version and beside are pills on the line of the way back, and how each is counted is folded"
+      "leads": "The measure that speaks for the employee, large, as so many of so many, with the others as counts one can see under it",
+      "why": "Of the seven facts beside it five often said that there was none of something, each with a name of its own; now what there is stands by name and what there is none of is said in one paragraph, so that the time of a run and the version are found at once."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "exceptions": [
       {
@@ -626,10 +657,11 @@
         "why": "An employee of whom nothing is counted yet is led by the sentence that says so and what would fill it, and has no figure to lift"
       }
     ],
+    "with": {},
     "judged": {
-      "by": "judge-dw2",
+      "by": "judge-rw0",
       "on": "2026-12-31",
-      "words": "Khalid, Noura with version 2 beside version 1, and Hashim of whom nothing is counted: ten rows of a table with three empty boxes under it became counts one can see, 5 of 7 with two hollow pieces. Where nothing is counted the page says that large with the reason for each measure and does not show a row of noughts."
+      "words": "2 of 2 accepted the first time as two wide bars, seven other measures under it; one with nothing counted yet, Faisal, is led by that sentence with the reasons beneath, and no nought is drawn."
     }
   },
   "web:workforce.person": {
@@ -727,6 +759,11 @@
         "words": "The checks that may be set aside, ticked, then the reason; it names the piece of work under its title and says that nothing leaves the platform by it",
         "looked": "Set checks aside, Arabic, dark, 1440, on review 12 with the answer altered in the browser: no review of the invented world has a check that fails"
       }
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Review 18 is led by Accepted on teal beside 5,521,605 KWD and its six customers; review 46 has the verdict on lime with choice and note next to the result and its checks. What contradicts another result stands in a table of its own."
     }
   },
   "web:workforce.results": {
@@ -824,6 +861,11 @@
     },
     "with": {
       "tabs:WorkPage.shown": "Board or list is a choice of the whole page and stands at the end of the row of its pages, beside giving work."
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "17, 11, 42 and 25 as four lanes of discs, five matters on lime with the act beside each; the lanes under it stand off the lead now, where the lime had touched them. An unknown kind of work is the only reason written out."
     }
   },
   "web:workforce.work.item": {
@@ -843,6 +885,11 @@
         "what": "old clothes",
         "why": "The page is led by the state of the work in a word; the first figure is in the result beside it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Waits for other work, large under Yousef; the four parts it waits for stand once with how each is, two of them cancelled, and that no employee has begun is a line of the lead."
+    }
   }
 }

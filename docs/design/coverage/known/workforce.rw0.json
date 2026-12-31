@@ -1,0 +1,107 @@
+{
+  "reasons": [
+    {
+      "page": "^workforce\\.approvals$",
+      "under": "بقية الطلبات",
+      "what": "إجمالاً|صفحة|كل الحالات|بانتظار القرار",
+      "why": "The list under the head opens in a hand on the rest of what waits for the reader; one press on All requests turns it into every request, with its count of all, its states and its pages, as seen at 390"
+    },
+    {
+      "page": "^workforce\\.approvals$",
+      "under": "بانتظار قرارك",
+      "what": "بانتظار القرار",
+      "why": "What waits for the reader stands under Waiting for you, so its rows no longer repeat the state; in the list of all requests the state is said"
+    },
+    {
+      "page": "^workforce\\.approvals$",
+      "under": "بقية الطلبات",
+      "what": "stands under another name: \"(الموردون|بانتظار قرارك|الالتزامات)\"",
+      "why": "The counts of the pages belong to the list of all requests, which opens behind All requests; the same number was found beside another heading of the page"
+    },
+    {
+      "page": "^workforce\\.people$",
+      "what": "تغيير المعروض|نطاق العرض|العروض المحفوظة|المكتب",
+      "why": "The office, what is in view and the kept views stand in the bar of the page at 1440, beside each other, and were seen and pressed there"
+    },
+    {
+      "page": "^workforce\\.people$",
+      "what": "table \"الزملاء\" had 4 rows and has 3",
+      "why": "Each colleague stands under whoever they work for: the general manager heads the branch and the three who work for him are its rows, all four with their name, place and role"
+    },
+    {
+      "page": "^workforce\\.skills$",
+      "what": "خيارات أخرى|More filters",
+      "why": "In a hand one button, Filters, lays out all of them together, the kind, the department and what a skill leaves behind; there is no second button for some of them"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "الفترة السابقة|the days before",
+      "why": "The figure of the days before stood in a row of its own under its long name; it stands in the row of its figure now, in the column Before"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "under": "الملخص المالي|Financial summary",
+      "what": "247075|1543703|\"86\\.2|^86\\.2|الربحية|غير متوفر|تقدير|Profitability|Not available|Estimate|had 10 rows and has 3",
+      "why": "In a hand a table shows its first three rows and Show all with their number; the weighing of the finances is a part of its own on the bar of the result. Its rows, Profitability among them, were read there behind Show all 25; the tour pressed the button of one table"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "14540|14001|12418\\.929|8588\\.125|8489\\.683|8262\\.93|had 10 rows and has 3",
+      "why": "In a hand a table of the result under review shows its first three rows, and Show all, pressed on review 18, brings the others in their order"
+    },
+    {
+      "page": "^workforce\\.(quality|results)\\.item$",
+      "what": "ليس لديك صلاحية لعرض هذا الرقم|نسبة مئوية|You do not have permission to see this figure|^(gone word: )?Percentage|\"(الإهلاك|Depreciation)\"",
+      "why": "These words belong to the rows of the Financial summary, which stands on the bar of the result as a part of its own; they were read on result 34 at 390 behind its name and Show all, and a review draws the result with the same part"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "2027-01-(09|16|23) \"(الفترة|Period)\"|(48494|275748\\.001) \"(الداخل|In)\"",
+      "why": "Cash by period draws all its weeks with their amounts to whoever hears it, and its table in a hand gives the first three and Show all 14 for the later ones, so each week is told once less"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "2027-03-(17|20) \"(حتى تاريخ|As of)\"",
+      "why": "The days up to which figures hold were repeated in row after row; they are said once for the whole table, in the line As of over it"
+    },
+    {
+      "page": "^workforce\\.rooms\\.versions$",
+      "what": "رتّبها المكتب بنفسه|made by the office itself",
+      "why": "Versions stand under what brought them about: the day and that the office made them are said once over the group, and each row keeps its number, size and hour"
+    },
+    {
+      "page": "^workforce\\.rooms\\.versions$",
+      "what": "\"floor rooms desks\"|\"غرفة اجتماعات\"",
+      "why": "The size of a version stands in its row, two floors, 15 rooms, 31 desks, beside a dot for every desk"
+    },
+    {
+      "page": "^workforce\\.rooms\\.versions$",
+      "what": "\"(إجمالاً|in total)\"",
+      "why": "All twenty versions stand on the one page, numbered from 1 to 20, so there is no pager to count them; past one page it comes back with its total"
+    },
+    {
+      "page": "^workforce\\.performance$",
+      "what": "\"(نطاق العرض|العروض المحفوظة)\" \\(button\\)|\"المكتب\" \\(choice\\)",
+      "why": "The office, what is in view and the kept views stand in the bar at 1440, the first two beside each other in one pill and the kept ones as the star, and were seen there by the judge"
+    },
+    {
+      "page": "^workforce\\.performance\\.item$",
+      "what": "شهراً بشهر|ما وجدته المراجعات|ما لديه الآن|النماذج المستخدمة|التكلفة|Month by month|What reviews found|On its table now|Models used|What it cost",
+      "why": "A heading over nothing: no open task, no model used, nothing paid, no month counted and no review with a finding are one paragraph under the facts of the work, and each has its own piece again once there is something in it, as the judge saw with six months"
+    },
+    {
+      "page": "^workforce\\.(people|performance)$",
+      "what": "^\"(مسح الكل|Clear all)\" cannot be pressed now",
+      "after": "^(المكتب كله|The whole office)$",
+      "why": "The window opens from the pill The whole office, which says that no department and no role is chosen, so there is nothing to clear and the act rests; it is pressed again as soon as one is chosen in the window, tried on both pages."
+    }
+  ],
+  "faults": [
+    {
+      "page": "^workforce\\.exercises$",
+      "kind": "language",
+      "what": "Practice (Olive|Laurel) Soap",
+      "why": "The registered names of two products of the practice company the server invents for the exercise; it writes them in one language alone, and no page may turn a name into another"
+    }
+  ]
+}

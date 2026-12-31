@@ -75,6 +75,68 @@
       "on": "2026-12-31"
     }
   },
+  "phone:PerformanceOfScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "How good is the work of this one employee, and what does that rest on?",
+      "leads": "The employee with the measure that speaks for them at full size, its places filled or open, and every other counted measure small beside it",
+      "why": "Three boxes of choices and eleven paragraphs of measures stood before anything was said. The choices are one line of picks, the measures are drawn on black, what could not be counted stands once under its reason, one version became a fact of the work, the months are columns, and how each is counted waits in a fold."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:MeasuresLead": {
+        "words": "Face, name and the leading measure over two columns of small ones; the head opens the page of the employee",
+        "looked": "mw2 opened Omar and an invented Nour with shares and goals"
+      },
+      "phonepart:LaidBeside": {
+        "words": "Each measure once with a bar for either of the two, on one scale, right under the lead because it was asked for",
+        "looked": "mw2 opened the pick Beside and looked at an answer given by hand"
+      },
+      "phonepart:MeasureTold": {
+        "words": "Way of counting, goal, reason and sample of a measure; verified and too few are the usual and are left unsaid",
+        "looked": "mw2 pressed How each is counted"
+      }
+    }
+  },
+  "phone:PerformanceScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "Whose work fell short of what is asked of their role, and in what?",
+      "leads": "Everybody whose measures did not come out whole, each with only what fell short as a bar and its counts",
+      "why": "One card of eight figures for each of twenty-four employees became three pieces: what fell short on black, the open tasks as marks over the faces they lie with on sky, and one list by department where a strip of cells draws every measure and a press opens what each came to. The days are a pick instead of a box."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:MeasureCells": {
+        "words": "A cell for each measure of a role: whole, as far as it came, or hatched where nothing can be said yet",
+        "looked": "mw2 looked at all twenty-four rows and opened that of Omar beneath its cells"
+      },
+      "phonepart:MeasureKey": {
+        "words": "What the three kinds of cell mean, said once over all departments",
+        "looked": "mw2 saw it in Arabic and English, on both grounds"
+      },
+      "phonepart:MeasureBar": {
+        "words": "A measure that fell short: name and counts over a bar, amber where little of it would be good",
+        "looked": "mw2 saw ten of them on the black piece"
+      },
+      "phonepart:MeasureLine": {
+        "words": "Name and counts on one line in an open row; amber figures where it fell short",
+        "looked": "mw2 pressed the row of Omar"
+      },
+      "phonepart:OnTheirTables": {
+        "words": "Tasks lying over the face of whoever has them, late ones full, stuck ones half, those in review hatched; a press says them in words",
+        "looked": "mw2 pressed the face of Khalid"
+      }
+    }
+  },
   "phone:PlanVersionScreen": {
     "rethought": {
       "by": "mw2",
@@ -124,6 +186,142 @@
       }
     }
   },
+  "phone:QualityRulesScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "Who looks at a result here before it counts, and how strict is that for each kind of work?",
+      "leads": "Stairs of four steps for each kind of work and each risk, blue while checks or a second look are enough and orchid from where a person looks, with the percent drawn under the three risks",
+      "why": "Fifteen sentences over five kinds became stairs beside each other, kinds under the same rule are one line and each height is told once; the three numbers stand large on teal; twenty-one checks are three lines by what a failure weighs"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:StrictStairs": "New: the same drawing serves all kinds of work and the departments that are stricter; whoever hears the page gets each line as its sentence",
+      "phoneform:QualityRulesScreen": "The form of the change keeps each risk and the numbers behind a line that says what they are set to"
+    }
+  },
+  "phone:QualityScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "How many results wait for a review, which of them are mine, and is the work good?",
+      "leads": "How many wait, with a face for each of them and the reader's own on lime; under it the first of those with Review it",
+      "why": "Four counts in rows became one drawing of every waiting result; the reader's own moved up onto lime with the act; verdicts and what was found joined into one piece with a band; the checks are one sentence on teal while all hold, those that failed come first otherwise"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WaitingResults": "Each result has its place: who made it as a face that opens the review, a bare place for what is only counted"
+    }
+  },
+  "phone:ReviewsScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "With whom does each review lie, what was said in them, and which is mine?",
+      "leads": "How many there are, and each reviewer on a line with a bead for every review: bright while it waits, lime where it is the reader's, in the hue of its verdict once it was given",
+      "why": "The register opened with four picks and rows of seven lines; now the reviewers and their beads lead, a press on one narrows the list to that person, the one waiting longest for the reader stands on lime, and the rows lie under their state with the usual reason said once at its head"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WithWhom": "The lines of the reviewers, the reader's own first and then by how many wait; each is a press that asks for the reviews of that one alone"
+    }
+  },
+  "phone:ScheduleScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "Does this come as it should, and when does it come next?",
+      "leads": "The sentence of the schedule with its last times drawn up to the next, the hour that comes next gripping into it",
+      "why": "The sentence, the last time and the list of times were three panels; they are one drawing on black, a press on a day tells it with its work. The next hour, or what keeps it from coming, is a block in the colour of how it stands, with the days after it as leaves; lime only where the reader can turn it on or resume it. For whom, priority and terms stand on one white piece, every time it came is folded."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:CameTo": "what came of the day that is pressed, with its reason and its work, beside the corner of the next hour",
+      "phonepart:TimesOfIt": {
+        "words": "the last times as marks from left to right, whole, lower or hatched, the next still open",
+        "looked": "pressed 28 December on schedule 1 in the app (TAP key:time:2026-12-28): the day, Begun later than its time and Open the work took the place of the 31st"
+      },
+      "phonepart:EveryTime": {
+        "words": "all times folded under their number, the reason most share said once at the end",
+        "looked": "opened on schedule 1 in Arabic, dark: fifteen rows, the one with work leads to it"
+      }
+    }
+  },
+  "phone:SchedulesScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "What comes by itself in this office, does it come, and what waits for me before it does?",
+      "leads": "The hour that comes next, or the one that came and was not begun, over the hours of the day with a face for each schedule and a mark at those that were missed, paused or proposed",
+      "why": "Four grey sentences and a list of whole sentences became a drawing of the day; what was missed is counted once on coral with its reason, the proposed one is turned on from lime, and the rows stand under how often they come and say only what sets them apart. The quiet hours are changed where they are told, and the rhythms that would fit are folded."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:schedules.last": "An hour that is pressed names all who have something then; the day and the reason they share stand under the hour once",
+      "phonepart:ComingDays": {
+        "words": "Seven panels a week became seven columns of discs from left to right, and the pressed day is told on sky, hour by hour; an empty day says so",
+        "looked": "mw2 pressed 3 January and 1 January, 7 and 14 days, in both languages"
+      },
+      "phonepart:HeardOf": {
+        "words": "Events stand under their day with the hour as the figure, where each repeated its whole date",
+        "looked": "the tests of the events open it with a law that changed; the world itself has none and shows the empty state"
+      },
+      "phonepart:HourThatComes": {
+        "words": "The next hour is a figure with its day under it, and no line in each row",
+        "looked": "stands in the first piece of the page as it opens"
+      },
+      "phonepart:HoursOfDay": {
+        "words": "Faces over the hours they have something at, spread by their distance, as low as the width allows; lines instead at large letters where they have no room",
+        "looked": "mw2 pressed 08:00 in both languages, and looked at 360 with letters at 1.5 and at 834"
+      },
+      "phonepart:ApartKey": {
+        "words": "Names the marks at the faces once, and only those that are there",
+        "looked": "stands under the hours of the day"
+      },
+      "phonepart:ScheduleLine": {
+        "words": "The heading says how often, the row the hour and who; a miss that all share is a mark under the hour",
+        "looked": "stands in the groups under the first pieces and in the sheet of an hour"
+      }
+    }
+  },
+  "phone:SetScheduleScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "What should come again, by whom and when, and is it right like this?",
+      "leads": "The sentence it becomes, on black, with the words of the open question in the colour of now",
+      "why": "The sentence stood only at the last question; it now leads from the first, says who? and what? where nothing is chosen, and each of its words leads back to its question. How often, the weekday and the day of the month are keys in sight in place of two lists and a typed number, employees stand under their department, the days it would come are leaves on sky beside the question, and what follows from Add is said beside the button."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:SentenceToSet": {
+        "words": "the sentence being written, lime for what is asked now, dotted lines under what can be pressed",
+        "looked": "walked through all five questions of a new schedule in Arabic: who? became Khalid, what? became the kind of work chosen"
+      },
+      "phonepart:ChoiceKeys": {
+        "words": "how often, the seven days from Sunday and the 28 days as keys of one size",
+        "looked": "pressed Every week and Sunday on a new schedule, Every month and 14 on schedule 16: the sentence and the days beside it followed"
+      }
+    }
+  },
   "phone:workforce/cost/BudgetsScreen": {
     "rethought": {
       "by": "mw2",
@@ -140,6 +338,83 @@
       "phonepart:BudgetRow": "The words of one budget as they are read before the answer: amount, share of the month of the office, reason, whom it pays; also over the button in the window of approval",
       "phonepart:PlannedBar": "Hatched, for nobody allowed it yet: how much of the month of the whole office the asked amount would take"
     }
+  },
+  "phone:workforce/ops/HealthScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "Does the work of this office get done, and where does it stand still?",
+      "leads": "The way of the work in five stations from the clock of the server to what ended, broken in coral where nothing goes on",
+      "why": "Seven panels of labels and numbers became one drawing with the number at each station; what stands still is counted once on coral with what a person can do, or teal says that everything runs. What is nought is one line under the numbers that are left, skills are bars by use, the rules are folded. Over all offices the number of offices is said, where it read Not known."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RunningWay": {
+        "words": "five discs on a line, dotted behind the clock and behind what waits while they stand still",
+        "looked": "stands on the page as it opens; seen for the office and, after The whole installation, for all offices"
+      }
+    }
+  },
+  "phone:workforce/quality/ReviewScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "What does this result say, did it pass its checks, and what do I say about it?",
+      "leads": "The answer of the result as its page shows it, figure and drawing, and gripping into it the verdict: four presses on lime where the reader may give it, the word in its own hue once it was given",
+      "why": "The page began with who made it and seven facts, and the verdict was only at the far foot. Now what is judged and the judging stand in the first window; the result is read part by part with its tables folded, and what the review was asked for lies in one fold"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:title@review_screen": {
+        "words": "The verdict that was pressed is filled in already, the work is named under the title, then what is wrong and a note",
+        "looked": "mw2, a tap on Sent back at 390"
+      },
+      "phonepart:TwoResults": {
+        "words": "Each figure once with this and the other result under it, each in its hue, in place of rows of label and value",
+        "looked": "mw2, by the test of a contradiction"
+      },
+      "phonepart:VerdictToGive": {
+        "words": "New: the verdicts themselves are the presses, two beside each other, one under the other in large letters",
+        "looked": "mw2, reviews 12 at 390 and 360"
+      },
+      "phonepart:VerdictGiven": {
+        "words": "New: the verdict in its largest words on teal, amber or coral, with who gave it and what was found",
+        "looked": "mw2, reviews 10 and 22"
+      },
+      "phonepart:VerdictOfAnother": {
+        "words": "New: whom it waits for and why this reader may not say it, in the place of the verdict",
+        "looked": "mw2, by the test of a reader without the right"
+      }
+    }
+  },
+  "phonepart:CheckRows": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "A dot for every check that applies stands over the rows, so that how it went is seen before it is read; held ones and those that do not apply keep their folds"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:DaysPick": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The box over the whole width became one pick in the line of the scope; it opens the four lengths in a sheet, and it is gone where nobody works yet, for there are no days to choose."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {}
   },
   "phonepart:DollarText": {
     "rethought": {
@@ -174,6 +449,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:HourThatComes": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The next hour is the figure of the block, what it is over it and its day under it, in place of a line of date and time; it is on the list of schedules and on the page of one alike."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:LimitLine": {
     "rethought": {
       "by": "mw2",
@@ -190,6 +476,17 @@
       "by": "mw2",
       "on": "2026-12-31",
       "why": "Limits of a month share one line of today and say once when they open again; what is left stands beside the name, near its end is amber, a limit of one run is a row in words"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:NextTimes": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The three days that come are leaves from left to right with weekday, number and month in place of three sentences; the hour stands at a day only where it is another than the one set, and the time told above is not drawn again."
     },
     "seen": {
       "by": "mw2",
@@ -242,6 +539,83 @@
       "on": "2026-12-31"
     },
     "with": {}
+  },
+  "phonepart:ResultFolds": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "Sources, bounds and the run behind a result each took a card; they lie in folds that say what is in them, so the answer stands alone in the first window."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ResultInWhole": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "It is made of the pieces of the page of a result now, so that a result reads the same beside another or under a project as on its own page; tables are folded"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ResultPart": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "A table or a list inside an answer had the look of a panel of the page; it is a named piece of the result, and it is drawn where its lines are figures."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ResultSpeaks": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The sentences of an answer were rows with labels; they are read as text now, the leading one large, and a reviewer reads them exactly as whoever asked for the work."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ResultUntold": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "What a result does not know was scattered through its parts; it is one piece that names each gap with its reason, the same on the page of a result and of its review."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ReviewRow": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "Seven lines became two: the work with its day, who made it and with whom it lies. Another reason than the usual one, what was found and that an AI looked stand under it only where they are so"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ReviewSaid": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The word is the largest and stands first, the person with the day under the name, faults with their weight; seven facts about the asking went behind About this review"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
   },
   "phonepart:SpentParts": {
     "rethought": {

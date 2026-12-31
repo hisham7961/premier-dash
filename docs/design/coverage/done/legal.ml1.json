@@ -1,4 +1,54 @@
 {
+  "phone:FilingAdjustmentsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "What makes the taxed profit differ from the books, by how much, and what is not settled yet?",
+      "leads": "How many adjustments are unsettled, over the books as a post with what is put back on one side and what is left out on the other, hatched where not settled; gripping in, the first of them its reader can answer",
+      "why": "The two panels of nothing are gone: each side of the drawing says it is empty and carries the act that adds to it. Period and books are one quiet line, the other periods stand in the corner of the lead, an adjustment folds its evidence and who recorded it once it is settled, and the report has a row of its own instead of lying on the bare ground"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:EitherWay": {
+        "words": "The books as a post, both sides on one scale; with large letters the sides stand one under the other, each at its own post",
+        "looked": "looked at with three adjustments, one unanswered, and with none, in both languages, on a phone, a tablet and at one and a half"
+      },
+      "phonepart:PlacesOfProfit": {
+        "words": "A place opens under its name, the one whose rule asks for a figure from the start; the share recorded there is a bar and a missing one is hatched",
+        "looked": "looked at with two real places without a rule and an invented one with a figure recorded and one missing"
+      }
+    }
+  },
+  "phone:FilingReportsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which paper can these books be printed as for an authority, and what is each of them worth?",
+      "leads": "The drafts of returns as sheets lying in one folder, each hatched along its edge because making it files nothing, and in the corner whose books they are made from",
+      "why": "Three equal panels of rows became one folder with the statements from the books gripping into it and the working papers after them; the sentence about the report centre left the bare ground for the foot of the last list, and the way to a company's own statements is a row"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:FilingScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Is this return ready, what is still missing, and what was handed in and answered?",
+      "leads": "How it stands in a large word over the five steps it takes, with who took each and when; gripping into it its day, or the number of the authority, with the one next act",
+      "why": "The choice of four parts is gone: what it needs and what it says stand one after the other, and documents, signing, the authority and the facts each fold behind a line that says what lies in them; what is met already is one line under what is missing"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:FilingsScreen": {
     "rethought": {
       "by": "ml1",
@@ -49,6 +99,82 @@
     },
     "with": {
       "phonesheet:Next._classify": "the sheet that says what a product is, under its name: the kind, what it rests on and the accepted text in sight, the day and what it was checked against folded; opened in Arabic, filled and saved in a test"
+    }
+  },
+  "phone:TaxLedgerScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which tax wants its money first, how much of it is left, and by which day?",
+      "leads": "What is left of the tax whose day comes first, over a bar of what was paid of it; its day grips in on lime with the payment to record",
+      "why": "Six lists under one another became one list of taxes, the most urgent first. Its payments, what changed it and what was asked back are read under the tax they are of; what belongs to no tax in the list stands by itself. What being late could cost is one coral piece with the largest charge at its head. Where nothing is known the reason leads, with a ring for each tax"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:BalancesOfEvery": {
+        "words": "Every company by itself on black, the first day to pay gripping in, and each tax as one row that leads to its company",
+        "looked": "ml1, by choosing all companies under the name of the page"
+      },
+      "phonepart:TaxInLedger": {
+        "words": "One tax as a row that opens: what is due, paid and left, what the figure rests on, and its acts",
+        "looked": "ml1, by pressing the value added tax of a company with three taxes on record"
+      },
+      "phonepart:RecordsOfTax": {
+        "words": "Payments, changes and refunds of one tax, each kind under its name and none named that is empty",
+        "looked": "ml1, inside the opened tax and under the list for a tax without a row"
+      },
+      "phonepart:LatenessPanels": "The panels of each late tax are one coral block now: the largest charge first, and under each tax its rules with the days they count"
+    }
+  },
+  "phone:TaxMattersScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which tax matters do our approved rules answer for, and which does nobody answer?",
+      "leads": "How many of all matters a rule covers, over a board with a field for each matter by its kind and the count of every state, which is pressed to keep its matters; what a missing record holds up is on lime",
+      "why": "The counts in rows of facts became one board seen at once, and a state pressed under it narrows the list. A state all matters of a kind share is said once under its name, the reason of a missing record moved over the rows, and the forms begin with those nobody can tell while the ones that apply or do not are a line each that opens."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:CompanyFileLink": "It stands at the foot of the classification in the United States, which is a piece of its own and grips in where no record is missing"
+    }
+  },
+  "phone:TaxReconciliationScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "By how much do the books and the approved rules differ for these days, and what makes the difference?",
+      "leads": "The difference, over the way from what the books hold to what the rules come to; what is still owed grips in on coral with what was paid and the way to the ledger",
+      "why": "Six measures of five lines each became a way of steps and rows with both sides as bars on one scale, the difference at their end. The liability, the payment and what is left moved into the first window, reasons the lead gives are not repeated, purchases nobody can tell stand together by name, and the accounts are folded. With one side missing both stand under the word with the reason."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:TaxRegisterScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which credits, provisions or losses count now, which one waits for me, and what does it rest on?",
+      "leads": "What the register comes to over its entries by the year they are of, whole where one counts and hatched where it waits; for the results the way from each loss through what every year used of it",
+      "why": "Three lists by standing with every sentence of every entry open became a drawing, the one entry that waits with its reason and its steps on lime, and rows named by their year that open. The tax all entries share is said once. The schedule of the losses is drawn, and its five figures a year open under the drawing. What no longer counts is folded with how many there are, and an empty register offers its first entry on the piece that says it is empty"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:HeldBackAbroad": {
+        "words": "Which days and whose books are picks on one line instead of two boxes; a country is a row with what was held back there, its documents open under it and putting them on the register stays in sight",
+        "looked": "ml1, on the credits of a company with nothing held back in the quarter; countries with documents in legal_tax_ledger_test.dart"
+      }
     }
   },
   "phone:TaxRegistrationsScreen": {
@@ -130,6 +256,32 @@
       "on": "2026-12-31"
     }
   },
+  "phone:TaxWorkingScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "What did we work out then, and does it still come out the same?",
+      "leads": "The figure it was kept with over its drawing; the workpaper on lime, or on coral which figures no longer agree",
+      "why": "Doing it again was a small line under the figure: where it differs it is a piece of its own now and names the lines that moved. The entity, the books and who kept it left the black piece for the end of the page."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:TaxWorkingsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "How was this tax worked out, and may I hold on to it as it stands?",
+      "leads": "What the tax comes to, over the steps that make it or so many of a hundred where one rate does it all; keeping it is the act on lime",
+      "why": "The two boxes of choice became one line of picks, the statement of equal lines became parts with their total at the head and their steps by size, and what comes to nothing is folded. A total nobody knows leads with the lines that hold it up, and where nothing can be worked out the kept workings grip into the reason."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:ThresholdsScreen": {
     "rethought": {
       "by": "ml1",
@@ -195,6 +347,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:DocumentHeldBack": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "A document is a row with the tax held back at its end, and under it the day, the customer and the amount it was taken from, instead of a small table with a frame of its own"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:EarlierRegistration": {
     "rethought": {
       "by": "ml1",
@@ -206,11 +369,33 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:FiledPaper": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "The drafts of returns became sheets lying over each other in one folder, hatched along the edge where making one files nothing, so that they read as papers and not as rows"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:RatesInForce": {
     "rethought": {
       "by": "ml1",
       "on": "2026-12-31",
       "why": "The rate leads the line at the size of a figure with the rule beside it, over it where letters are large; a rule nobody could answer for carries a mark, one that applies says it quietly."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WorkingAnswer": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "New, in place of the bare figure on both pages: the result with its way there as steps, one rate as dots of a hundred, or the open lines hatched among the settled ones where the total is not known."
     },
     "seen": {
       "by": "ml1",

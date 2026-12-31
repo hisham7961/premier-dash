@@ -276,6 +276,47 @@ void main() {
     });
   });
 
+  group('its touch', () {
+    testWidgets('takes a thumb that lands beside it, and no more room for it', (tester) async {
+      await _show(
+        tester,
+        _withDictionary(
+          const SectionCard(
+            title: 'Working capital',
+            subtitle: 'At the end of the day',
+            metrics: ['receivables'],
+            child: Text('rows'),
+          ),
+        ),
+      );
+
+      final mark = tester.getRect(find.byType(MetricHintGroup));
+      expect(mark.size, const Size(30, 30));
+
+      await tester.tapAt(mark.centerLeft - const Offset(7, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('receivables'), findsOneWidget);
+    });
+
+    testWidgets('opens a sheet that is called by the figure and can be closed by a press', (
+      tester,
+    ) async {
+      await _show(
+        tester,
+        _withDictionary(const MetricHint(metricKey: 'gross_profit', size: 18), hidden: const {}),
+      );
+      await tester.tap(markers);
+      await tester.pumpAndSettle();
+
+      final name = '${((_catalogue()['data'] as Map)['gross_profit'] as Map)['name']}';
+      expect(find.text(name), findsOneWidget);
+
+      await tester.tap(find.byIcon(Signs.close));
+      await tester.pumpAndSettle();
+      expect(find.text(name), findsNothing);
+    });
+  });
+
   group('a card of rows', () {
     testWidgets('carries one marker for the figures in it', (tester) async {
       await _show(

@@ -17,6 +17,8 @@ import '../../strategy/parts/asked_acts.dart';
 import '../hub/hub_parts.dart' show codeOf, told;
 
 export '../hub/hub_parts.dart' show codeOf, told;
+export 'seen_page.dart';
+export 'what_it_asks.dart';
 
 String centerSay(Strings strings, String key, [Map<String, Object?>? args]) =>
     strings('enterprise.center.$key', args);
@@ -24,6 +26,10 @@ String centerSay(Strings strings, String key, [Map<String, Object?>? args]) =>
 /// The name of a provider, a kind of data, a right: `name` and `name_ar`.
 String namedOf(Strings strings, Object? one) =>
     inLanguage(strings, mapOf(one)['name'], mapOf(one)['name_ar']) ?? '';
+
+/// An account that is on its way: described, and not yet switched on.
+bool isBegun(Json account) =>
+    const {'draft', 'validated', 'authorised', 'tested'}.contains(account['state']);
 
 /// `<key>` and `<key>_ar` of one record.
 String? wordOf(Strings strings, Object? one, String key) =>
@@ -201,6 +207,7 @@ class SecretField extends StatelessWidget {
     onChanged: onChanged,
     decoration: InputDecoration(
       labelText: label,
+      alignLabelWithHint: hasLines,
       helperText: hint,
       helperMaxLines: 4,
       errorText: error,
@@ -229,42 +236,6 @@ PageAct sureAct(
   send: (_) => send(),
   done: done,
 );
-
-/// What a provider asks before it can be read, in its own words: where the right is given, which boxes are ticked,
-/// and which never.
-class WhatItAsks extends StatelessWidget {
-  const WhatItAsks(this.connector, {super.key, this.withNeeds = false});
-
-  final Json connector;
-  final bool withNeeds;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    String t(String key) => centerSay(strings, 'provider.$key');
-    final connect = mapOf(connector['connect']);
-    final reads = listOf(connect['reads']);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (wordOf(strings, connect, 'how') case final how?) FactRow(t('how'), value: how),
-        if (reads.isNotEmpty)
-          FactRow(t('tick'), child: Text(isolated(reads.join(', ')), textAlign: TextAlign.end)),
-        FactRow(t('never'), value: wordOf(strings, connect, 'wide') ?? t('neverAll')),
-        if (withNeeds)
-          FactRow(
-            t('needs'),
-            value: formats.list([
-              for (final one in [...rowsOf(connect['settings']), ...rowsOf(connect['secrets'])])
-                namedOf(strings, one),
-            ]),
-          ),
-      ],
-    );
-  }
-}
 
 /// The days between the first and the last that were read, with those that are missing left open in it.
 class DaysLine extends StatelessWidget {
@@ -331,60 +302,4 @@ String gapOf(Strings strings, Formats formats, Json hole) {
   return from == to
       ? centerSay(strings, 'reading.missingDay', {'from': isolated(from)})
       : centerSay(strings, 'reading.missingDays', {'from': isolated(from), 'to': isolated(to)});
-}
-
-/// The first page of an account that was tried: what came, as it would stand here.
-class SeenPage extends StatelessWidget {
-  const SeenPage(this.page, {super.key});
-
-  final Json page;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    String say(Object? word) =>
-        inLanguage(strings, mapOf(word)['text'], mapOf(word)['text_ar']) ?? '';
-    String t(String key, [Map<String, Object?>? args]) =>
-        strings('enterprise.builder.preview.$key', args);
-    String of(Json field) => switch (field['type']) {
-      _ when field['value_label'] != null => say(field['value_label']),
-      'person' || 'private' => t('closed'),
-      'flag' => t(field['value'] == true ? 'yes' : 'no'),
-      'moment' => isolated(formats.dateTime('${field['value']}')),
-      'day' => isolated(formats.date('${field['value']}')),
-      _ => isolated('${field['value']}'),
-    };
-
-    return RowsCard(
-      title: t('sum', {
-        'came': formats.count(idOf(page['came'])),
-        'taken': formats.count(idOf(page['taken'])),
-        'refused': formats.count(idOf(page['refused_all'])),
-      }),
-      head: [if (page['rows_not_shown'] != null) ProseText(centerSay(strings, 'steps.closedRows'))],
-      rows: [
-        for (final row in rowsOf(page['rows']))
-          RowTile(
-            title: isolated('${row['key']}'),
-            lines: [
-              for (final field in rowsOf(row['fields']))
-                if (field['value'] != null && field['type'] != 'rows')
-                  '${say(field['label'])}: ${of(field)}',
-            ],
-          ),
-      ],
-      foot: [
-        for (final one in rowsOf(page['refused']))
-          ProseText(
-            [
-              if (one['key'] != null) isolated('${one['key']}'),
-              if (one['label'] != null) say(one['label']),
-              say(one['says']),
-            ].join(': '),
-          ),
-      ],
-      empty: centerSay(strings, 'phone.noRow'),
-    );
-  }
 }

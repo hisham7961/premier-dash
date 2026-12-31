@@ -115,13 +115,15 @@ class TermsPanel extends StatelessWidget {
     this.terms, {
     super.key,
     required this.choices,
-    this.forTheAdviser = false,
+    this.isFolded = false,
     this.isLed = false,
   });
 
   final Json terms;
   final Json choices;
-  final bool forTheAdviser;
+
+  /// It lies in a fold that carries its name.
+  final bool isFolded;
 
   /// The field and the days lead the page already.
   final bool isLed;
@@ -157,10 +159,7 @@ class TermsPanel extends StatelessWidget {
     );
 
     return Tile(
-      // To the adviser it is told in a fold that carries its name.
-      title: forTheAdviser
-          ? null
-          : strings(isOver ? 'legal.adviser.scopeWas' : 'legal.adviser.scope'),
+      title: isFolded ? null : strings(isOver ? 'legal.adviser.scopeWas' : 'legal.adviser.scope'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.three,
@@ -329,22 +328,15 @@ class LogTile extends StatelessWidget {
   }
 }
 
-/// A line of an adviser's log: which part of the center it was about, and what they were told where
-/// they were turned away.
-Widget adviserLogTile(Strings strings, Json row) => LogTile(
-  row,
-  more: [
-    nameOf(strings, row['area_label']),
-    if (row['why'] case final why?) strings.or('legal.adviser.log.why.$why', ''),
-  ],
-);
-
 /// What was done, page after page. It is asked for once somebody opens it.
 class LogPart extends StatelessWidget {
-  const LogPart({super.key, required this.load, required this.row});
+  const LogPart({super.key, required this.load, required this.row, this.together});
 
   final Future<Json> Function(int page) load;
   final Widget Function(Json row) row;
+
+  /// All that were read at once, where they stand under their days.
+  final Widget Function(List<Json> rows)? together;
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
@@ -354,6 +346,7 @@ class LogPart extends StatelessWidget {
       first: first,
       page: load,
       row: row,
+      together: together,
       empty: StateBlock(
         state: LoadState.empty,
         body: Strings.of(context)('legal.adviser.log.none'),

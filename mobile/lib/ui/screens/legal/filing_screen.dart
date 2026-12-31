@@ -10,9 +10,7 @@ import '../../../models/duties.dart' show saidOf;
 import '../../../models/filings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/signs.dart';
-import '../../widgets/choice_menu.dart';
+import '../../kit/kit.dart' hide Choice, Swipe;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -20,14 +18,16 @@ import 'closing_period_screen.dart';
 import 'compliance_pieces.dart' show StateChip;
 import 'duty_pieces.dart' show linkerOf;
 import 'filing_acts.dart';
+import 'filing_lead.dart';
 import 'filing_pieces.dart';
-import 'market_pieces.dart' show NothingYet, RecordRow, Rights, StandingLead;
+import 'market_pieces.dart' show NothingYet, RecordRow, Rights;
 import 'officer_pieces.dart' show OfficerMark;
 import 'paper_pieces.dart';
 import 'register_at_rest.dart';
 import 'signing_pieces.dart';
 
-const _views = ['says', 'documents', 'signing', 'authority'];
+/// The parts an address may name besides what the filing says.
+const _views = ['documents', 'signing', 'authority'];
 
 class FilingScreen extends StatelessWidget {
   const FilingScreen({super.key, required this.desk, required this.id, this.view});
@@ -48,195 +48,187 @@ class FilingScreen extends StatelessWidget {
       words: () async => const {},
       notFound: (title: strings('legal.filing.notHere'), body: strings('legal.filing.notHereBody')),
       open: (other) => FilingScreen(desk: desk, id: other),
-      next: (context, one, _) => FilingActs(context, desk, one).next,
+      hasSides: true,
       regions: (context, one, _) {
-        final disclaimer = mapOf(mapOf(one['readiness'])['disclaimer']);
+        final acts = FilingActs(context, desk, one);
+        final trace = one['from_the_officer'];
+        final kept = _Kept(one, acts: acts, start: view);
 
         return [
-          RecordHead(
-            title: inLanguage(strings, one['obligation'], one['obligation_ar']) ?? '',
-            lines: [
-              inLanguage(strings, one['period'], one['period_ar']),
-              inLanguage(strings, one['legal_entity'], one['legal_entity_ar']),
-            ],
-          ),
-          if (mapOrNull(one['register']) case final register?)
-            RestNotice(register, StillTakes.filed),
-          if (one['from_the_officer'] case final trace?)
-            OfficerMark(trace, link: linkerOf(context, desk)),
-          _Standing(desk: desk, one: one),
-          _Parts(desk: desk, one: one, start: view),
-          ProseText(
-            inLanguage(strings, disclaimer['en'], disclaimer['ar']) ?? '',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          Sides([
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: FilingLead(context, desk, one).pieces,
+            ),
+            if (mapOrNull(one['register']) case final register?)
+              RestNotice(register, StillTakes.filed),
+            if (trace != null) OfficerMark(trace, link: linkerOf(context, desk)),
+            if (mapOf(one['readiness'])['state'] == 'held') Aside(_Needs(one, desk: desk)),
+            // The part an address names, or an answer somebody has to read, comes before what the filing says.
+            if (kept.opens != null) Aside(kept),
+            _Lines(one, acts: acts),
+            if (kept.opens == null) Aside(kept),
+          ]),
         ];
       },
     );
   }
 }
 
-/// How the filing stands, and why in one sentence.
-class _Standing extends StatelessWidget {
-  const _Standing({required this.desk, required this.one});
+/// What is kept of the filing, each behind a line that says what it comes to: its documents, who signed it, what was handed
+/// in and answered with its versions, and whose it is. The one its address names stands open, else the one with an answer
+/// somebody has to read.
+class _Kept extends StatelessWidget {
+  const _Kept(this.one, {required this.acts, this.start});
 
-  final Desk desk;
+  final Json one;
+  final FilingActs acts;
+  final String? start;
+
+  String? get opens => _views.contains(start)
+      ? start
+      : rowsOf(one['submissions']).any((row) => answerToRead(row) != null)
+      ? 'authority'
+      : null;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    String said(String key, [Json? args]) => strings('legal.filing.$key', args);
+    String day(Object? on) => isolated(formats.date('${on ?? ''}'));
+    final handed = rowsOf(one['submissions']);
+    final open = opens;
+    final document = rowsOf(one['documents']).firstOrNull;
+    final asked = rowsOf(one['requests']).firstOrNull;
+    final last = handed.firstOrNull;
+    final none = strings('legal.shared.nothingRecorded');
+    final disclaimer = mapOf(mapOf(one['readiness'])['disclaimer']);
+
+    final parts = [
+      (
+        'documents',
+        said('view.documents'),
+        document == null
+            ? none
+            : together(strings, [
+                documentName(strings, document),
+                amidLine(said('documents.standing.${_stateOf(document)}')),
+              ]),
+        [_Documents(one, acts: acts)],
+      ),
+      (
+        'signing',
+        said('view.signing'),
+        asked == null
+            ? none
+            : together(strings, [
+                said('signing.${_signedAs(asked)}'),
+                amidLine(
+                  said(
+                    'signing.status.${asked['taken_back'] == null ? asked['status'] : 'taken_back'}',
+                  ),
+                ),
+              ]),
+        [_Signatures(one)],
+      ),
+      (
+        'authority',
+        said('view.authority'),
+        last == null
+            ? none
+            : together(strings, [
+                said('authorityPart.handedIn', {'date': day(last['submitted_on'])}),
+                amidLine(said('authorityPart.outcome.${_answerOf(last)}')),
+              ]),
+        [
+          _Authority(one, acts: acts),
+          if (!isFiled(one)) _Sending(one, acts: acts),
+          _Versions(one, acts: acts),
+        ],
+      ),
+      (
+        'facts',
+        said('one'),
+        inLanguage(strings, one['form'], one['form_ar']) ?? '${one['form_code'] ?? said('noForm')}',
+        [_Facts(one)],
+      ),
+    ];
+
+    return Tile(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (n, (key, name, about, within)) in parts.indexed) ...[
+            if (n > 0) const RowLine(),
+            FoldedPart(
+              key: ValueKey('$key/${key == open}'),
+              title: name,
+              said: about,
+              rows: true,
+              open: key == open,
+              children: within,
+            ),
+          ],
+          // What an approval here does not do.
+          if (inLanguage(strings, disclaimer['en'], disclaimer['ar']) case final words?) ...[
+            const RowLine(),
+            _Small(words),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+String _stateOf(Json document) => document['is_approved'] == true
+    ? 'approved'
+    : document['is_current'] == true
+    ? 'current'
+    : 'earlier';
+
+String _signedAs(Json request) =>
+    request['operation'] == sendingAct ? 'sending' : stageOf(request['operation']);
+
+String _answerOf(Json submission) =>
+    '${submission['outcome'] ?? (answerToRead(submission) != null ? 'unread' : 'waiting')}';
+
+/// Which form it is on, whose books it is made from, and who opened it.
+class _Facts extends StatelessWidget {
+  const _Facts(this.one);
+
   final Json one;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final readiness = mapOf(one['readiness']);
-    final holding = listOf(readiness['holding']);
-    final requests = rowsOf(one['requests']);
-    final waiting = mapOrNull(one['waiting']);
-    final last = rowsOf(one['submissions']).firstOrNull;
-    final standing = standingOf(one);
-    final filed = isFiled(one);
-    final due = dueOf(one);
-
     String said(String key, [Json? args]) => strings('legal.filing.$key', args);
     String day(Object? on) => isolated(formats.date('${on ?? ''}'));
-    Json by(Json? row, [String who = 'decided_by', String when = 'decided_at']) => {
-      'name': named(row?[who]),
-      'date': day(row?[when]),
-    };
-    Json? signature(String operation) =>
-        signedBy(one, operation) ??
-        requests
-            .where((row) => row['operation'] == operation && row['status'] == 'approved')
-            .firstOrNull;
+    final due = dueOf(one);
+    final form = inLanguage(strings, one['form'], one['form_ar']) ?? one['form_code'];
 
-    // Sent back since the last time it was asked about, and not asked about again.
-    final back = !filed && waiting == null && requests.firstOrNull?['status'] == 'rejected'
-        ? requests.first
-        : null;
-
-    return StandingLead(
-      label: said('stage'),
-      // The register's own word for what is with the authority, so the list and the page agree.
-      standing: filed || standing == 'approved'
-          ? inLanguage(strings, one['status_label'], one['status_label_ar']) ?? ''
-          : said('standing.$standing'),
-      signal: standingSignal(standing),
-      why: switch (standing) {
-        'notReady' => strings.plural('legal.filing.why.open', holding.length),
-        'ready' => said(holding.contains('closes') ? 'why.readyBooksOpen' : 'why.ready'),
-        'askedReview' ||
-        'askedApproval' => said('why.$standing', by(waiting, 'requested_by', 'requested_at')),
-        'reviewedHeld' || 'reviewed' => said('why.$standing', by(signature(reviewAct))),
-        'approved' || 'invalidated' => said('why.$standing', by(signature(approvalAct))),
-        'submitted' => said('why.submitted', by(last, 'submitted_by', 'submitted_on')),
-        'accepted' => said('why.accepted', {'date': day(last?['outcome_on'])}),
-        'rejected' => said('why.rejected', {
-          'date': day(last?['outcome_on']),
-          'reason': written('${last?['outcome_reason'] ?? ''}'),
-        }),
-        _ => null,
-      },
-      notes: [
-        if (waiting?['you_prepared_it'] == true) strings('legal.approval.youPreparedIt'),
-        if (back != null) said('why.sentBack', {...by(back), 'reason': written('${back['note']}')}),
-        if (answerToRead(last) != null) said('why.toRead'),
-        if (filed && readiness['figures_moved'] == true) said('why.movedSince'),
-        if (filed && holding.contains('closes')) said('why.booksOpenAgain'),
-        if (one['supersedes_id'] != null)
-          said('why.amends', {'reason': written('${one['amendment_reason']}')}),
-        if (one['amended_by_id'] != null) said('why.amended'),
-      ],
-      facts: [
-        if (one['amended_by_id'] case final later?)
-          LinkText(said('why.openLater'), onTap: () => RecordPage.of(context).take({'id': later})),
-        if (due != null)
-          Fact(
-            said('due'),
-            day(due),
-            note: filed ? null : daysAway(strings, due).text,
-            tone: filed ? null : daysAway(strings, due).tone,
-          ),
-        Fact(
-          said('authority'),
-          isolated(inLanguage(strings, one['authority'], one['authority_ar']) ?? ''),
-          note: inLanguage(strings, one['jurisdiction_name'], one['jurisdiction_name_ar']),
-        ),
-        Fact(said('form'), switch (inLanguage(strings, one['form'], one['form_ar']) ??
-            one['form_code']) {
-          final form? => isolated('$form'),
-          null => said('noForm'),
-        }, quiet: one['form'] == null && one['form_code'] == null),
-        if (last?['reference'] case final reference?) Fact(said('reference'), named(reference)),
+    return PanelRow(
+      children: [
+        // Until it is handed in its day stands large at the head of the page.
+        if (due != null && isFiled(one)) Fact(said('due'), day(due)),
+        Fact(said('form'), form == null ? said('noForm') : isolated('$form'), quiet: form == null),
         Fact(said('books'), isolated(inLanguage(strings, one['company'], one['company_ar']) ?? '')),
         Fact(
           said('opened'),
           one['opened_by'] == null
               ? day(one['opened_at'])
-              : said('openedBy', by(one, 'opened_by', 'opened_at')),
+              : said('openedBy', {'name': named(one['opened_by']), 'date': day(one['opened_at'])}),
         ),
-        if (FilingActs(context, desk, one).sendBack case final act?) ActRow([act]),
       ],
     );
   }
 }
 
-/// The parts of a filing, one at a time.
-class _Parts extends StatefulWidget {
-  const _Parts({required this.desk, required this.one, this.start});
-
-  final Desk desk;
-  final Json one;
-  final String? start;
-
-  @override
-  State<_Parts> createState() => _PartsState();
-}
-
-class _PartsState extends State<_Parts> {
-  /// The part its address names, else the one with an answer somebody has to read.
-  late String _view = _views.contains(widget.start)
-      ? widget.start!
-      : rowsOf(widget.one['submissions']).any((row) => answerToRead(row) != null)
-      ? 'authority'
-      : _views.first;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final one = widget.one;
-    final acts = FilingActs(context, widget.desk, one);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        ChoiceMenu<String>(
-          value: _view,
-          label: strings('legal.filing.view.label'),
-          choices: [for (final view in _views) (view, strings('legal.filing.view.$view'))],
-          onChanged: (view) {
-            if (view != null) setState(() => _view = view);
-          },
-        ),
-        ...switch (_view) {
-          'documents' => [_Documents(one, acts: acts)],
-          'signing' => [_Signatures(one)],
-          'authority' => [
-            _Authority(one, acts: acts),
-            if (!isFiled(one)) _Sending(one, acts: acts),
-            _Versions(one, acts: acts),
-          ],
-          _ => [
-            if (mapOf(one['readiness'])['state'] == 'held') _Needs(one, desk: widget.desk),
-            _Lines(one, acts: acts),
-          ],
-        },
-      ],
-    );
-  }
-}
-
-/// The four things a filing needs before it can be approved, which of them it has, and what is
-/// missing from the rest.
+/// What the filing still needs before it can be approved: each thing that is missing with what is wrong and the way to put
+/// it right, and in one line what it has already.
 class _Needs extends StatelessWidget {
   const _Needs(this.one, {required this.desk});
 
@@ -246,10 +238,10 @@ class _Needs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
     final readiness = mapOf(one['readiness']);
+    final checks = rowsOf(readiness['checks']);
     String? message(Json reason) => inLanguage(strings, reason['message'], reason['message_ar']);
+    String need(Json check) => strings('legal.filing.needs.${check['key']}');
 
     /// What each missing thing says for itself. The lines below name the fields, and the closes
     /// have pages of their own.
@@ -269,66 +261,77 @@ class _Needs extends StatelessWidget {
       };
     }
 
-    return Panel(
+    Widget closing(Json close) => EntryRow(
+      name: isolated(inLanguage(strings, close['name'], close['name_ar']) ?? ''),
+      about: inLanguage(strings, close['status_label'], close['status_label_ar']),
+      goesOn: !desk.fromOutside,
+      // The closing of a month is no part of an engagement.
+      onTap: desk.fromOutside
+          ? null
+          : () async {
+              final record = RecordPage.of(context);
+              await openPage<void>(context, ClosingPeriodScreen(desk: desk, id: idOf(close['id'])));
+              if (record.mounted) await record.again();
+            },
+    );
+
+    final missing = [
+      for (final check in checks)
+        if (check['met'] != true) check,
+    ];
+    final met = [
+      for (final check in checks)
+        if (check['met'] == true) need(check),
+    ];
+
+    return RowPanel(
       title: strings('legal.filing.needs.title'),
-      rows: [
-        for (final check in rowsOf(readiness['checks']))
-          PanelRow(
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 1),
-                    child: Icon(
-                      check['met'] == true ? Signs.checkCircle : Signs.circle,
-                      size: 20,
-                      color: check['met'] == true ? colors.positive : colors.muted,
-                    ),
+      foot: met.isEmpty
+          ? null
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.two,
+              children: [
+                Icon(Signs.checkCircle, size: 20, color: context.hues.teal.ink),
+                Expanded(
+                  child: ProseText(
+                    together(strings, [met.first, ...met.skip(1).map(amidLine)]),
+                    style: context.type.bodySmall,
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 3,
-                      children: [
-                        Text(
-                          strings('legal.filing.needs.${check['key']}'),
-                          style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
-                        ),
-                        if (check['met'] != true)
-                          for (final words in why(check).nonNulls)
-                            ProseText(words, style: theme.textTheme.bodySmall),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        for (final close in rowsOf(readiness['closes']))
-          if (close['holds'] == true)
-            RecordRow(
-              title: isolated(inLanguage(strings, close['name'], close['name_ar']) ?? ''),
-              end: Text(
-                inLanguage(strings, close['status_label'], close['status_label_ar']) ?? '',
-                style: theme.textTheme.bodyMedium,
-              ),
-              // The closing of a month is no part of an engagement.
-              onTap: desk.fromOutside
-                  ? null
-                  : () async {
-                      final record = RecordPage.of(context);
-                      await openPage<void>(
-                        context,
-                        ClosingPeriodScreen(desk: desk, id: idOf(close['id'])),
-                      );
-                      if (record.mounted) await record.again();
-                    },
+                ),
+              ],
             ),
+      children: [
+        for (final check in missing)
+          EntryRow(
+            lead: const _Open(),
+            name: need(check),
+            about: switch (why(check).nonNulls.join('\n')) {
+              '' => null,
+              final words => words,
+            },
+          ),
+        // One of the books it is made from can hold it after it was the last thing missing.
+        for (final close in rowsOf(readiness['closes']))
+          if (close['holds'] == true) closing(close),
       ],
     );
   }
+}
+
+/// The sign of what is not there yet, hatched as the step that waits for it.
+class _Open extends StatelessWidget {
+  const _Open();
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 20,
+    child: Hatched(
+      radius: BorderRadius.circular(Corner.mark),
+      step: 4,
+      color: context.hues.sky.hue,
+    ),
+  );
 }
 
 /// What the filing says, field by field, in the order its form gives them.
@@ -344,21 +347,20 @@ class _Lines extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final filed = one['lines_are'] == 'as_filed';
     final withheld = mapOf(one['withheld']);
     String said(String key, [Json? args]) => strings('legal.filing.lines.$key', args);
 
     final foot = [
       if (mapOf(one['may'])['change'] == true) ...[
-        acts.chooseForm,
         if (answersOf(one).isNotEmpty && nextOf(one) != FilingStep.fill) acts.fill(),
+        acts.chooseForm,
       ],
     ];
 
-    return Panel(
+    return RowPanel(
       title: said('title'),
-      note: one['lines'] == null
+      about: one['lines'] == null
           ? null
           : said(
               filed
@@ -367,29 +369,49 @@ class _Lines extends StatelessWidget {
                   ? 'withoutForm'
                   : 'asNow',
             ),
-      rows: [
+      foot: foot.isEmpty ? null : ActRow(foot),
+      children: [
         if (one['lines'] == null)
-          NothingYet(inLanguage(strings, withheld['en'], withheld['ar']) ?? '')
+          ProseText(inLanguage(strings, withheld['en'], withheld['ar']) ?? '')
         else
-          for (final part in bySection(strings, rowsOf(one['lines']))) ...[
-            if (part.title case final title?)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+          for (final part in bySection(strings, rowsOf(one['lines'])))
+            if (part.title != null && part.lines.length > 1 && part.lines.every(_isPlain))
+              FoldRow(
+                name: part.title!,
+                about: together(strings, [
+                  for (final line in part.lines) isolated('${line['value']}'),
+                ]),
+                isAboutKept: false,
+                within: (_) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final line in part.lines) _Line(line, filed: filed)],
+                ),
+              )
+            else ...[
+              if (part.title case final title? when title.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.three, bottom: Space.one),
+                  child: Semantics(
+                    header: true,
+                    child: Text(title, style: context.type.titleSmall),
                   ),
                 ),
-              ),
-            for (final line in part.lines) _Line(line, filed: filed),
-          ],
+              for (final line in part.lines) _Line(line, filed: filed),
+            ],
       ],
-      foot: foot.isEmpty ? null : ActRow(foot),
     );
   }
 }
+
+/// Who the business is: words that are settled, say nothing of a day or a figure and differ from nothing. A part of the
+/// form that holds these alone is read in one line.
+bool _isPlain(Json line) =>
+    line['type'] == 'text' &&
+    line['state'] == 'filled' &&
+    line['source'] != 'answer' &&
+    line['differs_from'] == null &&
+    line['days'] == null &&
+    line['basis'] == null;
 
 class _Line extends StatelessWidget {
   const _Line(this.line, {required this.filed});
@@ -401,62 +423,60 @@ class _Line extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
+    final small = context.type.bodySmall;
     final settled = line['state'] == 'filled';
     final figure = line['type'] == 'money' || line['type'] == 'number';
     final name = Text(
       inLanguage(strings, line['label'], line['label_ar']) ?? '',
-      style: theme.textTheme.bodyMedium,
+      style: context.type.bodyMedium,
     );
     final value = settled
         ? Text(
             fieldSaid(formats, line['type'], line) ?? '',
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w500,
-              fontFeatures: figure ? const [FontFeature.tabularFigures()] : null,
-            ),
+            style: figure ? FigureSize.row.style(context) : context.type.titleSmall,
           )
         : Text(
             inLanguage(strings, line['state_label'], line['state_label_ar']) ?? '',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: line['required'] == true
-                  ? toneColor(context, Urgency.warning)
-                  : PremierColors.of(context).muted,
-              fontWeight: line['required'] == true ? FontWeight.w500 : null,
-            ),
+            style: line['required'] == true
+                ? context.type.titleSmall?.copyWith(color: toneColor(context, Urgency.warning))
+                : context.type.bodyMedium?.copyWith(color: context.shades.text3),
           );
     final differs = mapOrNull(line['differs_from']);
 
-    return PanelRow(
-      children: [
-        // Words can run over several lines, and a figure never does.
-        if (settled && !figure && line['type'] != 'date') ...[
-          name,
-          value,
-        ] else
-          FigureRow(start: name, end: value),
-        // That somebody has to fill it in is what "not filled in" says.
-        if (!settled && (line['state'] != 'unanswered' || line['explains'] == true))
-          if (inLanguage(strings, line['why'], line['why_ar']) case final why?)
-            ProseText(why, style: small),
-        if (inLanguage(strings, line['days'], line['days_ar']) case final days?)
-          ProseText(strings('legal.filing.lines.of', {'days': days}), style: small),
-        if (inLanguage(strings, line['basis'], line['basis_ar']) case final basis?)
-          ProseText(basis, style: small),
-        if (differs != null)
-          SaidText((
-            text: strings(
-              filed ? 'legal.filing.lines.nowSays' : 'legal.filing.lines.documentSays',
-              {
-                'value':
-                    fieldSaid(formats, line['type'], differs) ??
-                    strings('legal.filing.lines.nothing'),
-              },
-            ),
-            tone: Urgency.warning,
-          )),
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.two),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          // Words can run over several lines, and a figure never does.
+          if (settled && !figure && line['type'] != 'date') ...[
+            name,
+            value,
+          ] else
+            FigureRow(start: name, end: value),
+          // That somebody has to fill it in is what "not filled in" says.
+          if (!settled && (line['state'] != 'unanswered' || line['explains'] == true))
+            if (inLanguage(strings, line['why'], line['why_ar']) case final why?)
+              ProseText(why, style: small),
+          if (inLanguage(strings, line['days'], line['days_ar']) case final days?)
+            ProseText(strings('legal.filing.lines.of', {'days': days}), style: small),
+          if (inLanguage(strings, line['basis'], line['basis_ar']) case final basis?)
+            ProseText(basis, style: small),
+          if (differs != null)
+            SaidText((
+              text: strings(
+                filed ? 'legal.filing.lines.nowSays' : 'legal.filing.lines.documentSays',
+                {
+                  'value':
+                      fieldSaid(formats, line['type'], differs) ??
+                      strings('legal.filing.lines.nothing'),
+                },
+              ),
+              tone: Urgency.warning,
+            )),
+        ],
+      ),
     );
   }
 }
@@ -478,11 +498,7 @@ class _Documents extends StatelessWidget {
 
     Widget row(Json document) {
       final validation = mapOf(document['validation']);
-      final state = document['is_approved'] == true
-          ? 'approved'
-          : document['is_current'] == true
-          ? 'current'
-          : 'earlier';
+      final state = _stateOf(document);
       final taxonomy = inLanguage(strings, document['taxonomy'], document['taxonomy_ar']);
       final checked = said('checked', {
         'outcome': inLanguage(strings, validation['outcome_label'], validation['outcome_label_ar']),
@@ -559,24 +575,66 @@ class _Documents extends StatelessWidget {
       );
     }
 
-    return Panel(
-      title: said('title'),
-      note: documents.isEmpty ? null : said('note'),
+    return _Rows(
+      foot: _documentFoot(context, strings),
       rows: [
-        if (documents.isEmpty) NothingYet(said('none')),
+        if (documents.isEmpty) NothingYet(said('none')) else _Small(said('note')),
         for (final document in documents) row(document),
       ],
-      foot: switch (saidOf(strings, one['document_needs'])) {
+    );
+  }
+
+  /// What has to be there before one can be made, or the act that makes it.
+  Widget? _documentFoot(BuildContext context, Strings strings) =>
+      switch (saidOf(strings, one['document_needs'])) {
         final why? => ProseText(
-          said('needs', {'why': why}),
+          strings('legal.filing.documents.needs', {'why': why}),
           style: Theme.of(context).textTheme.bodySmall,
         ),
         _ when mapOf(one['may'])['make_document'] == true && nextOf(one) != FilingStep.make =>
           ActRow([acts.makeDocument()]),
         _ => null,
-      },
-    );
-  }
+      };
+}
+
+/// The rows of one part that lies folded, and what stands under them.
+class _Rows extends StatelessWidget {
+  const _Rows({required this.rows, this.foot});
+
+  final List<Widget> rows;
+  final Widget? foot;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final row in rows) row,
+      if (foot case final last?) PanelRow(children: [last]),
+    ],
+  );
+}
+
+/// The name of a second matter within one part.
+class _SubHead extends StatelessWidget {
+  const _SubHead(this.words);
+
+  final String words;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(18, Space.three, 18, 0),
+    child: Semantics(header: true, child: Text(words, style: context.type.titleSmall)),
+  );
+}
+
+class _Small extends StatelessWidget {
+  const _Small(this.words);
+
+  final String words;
+
+  @override
+  Widget build(BuildContext context) =>
+      PanelRow(children: [ProseText(words, style: context.type.bodySmall)]);
 }
 
 /// Everything that was asked and signed on the filing, and which document each covers.
@@ -591,15 +649,14 @@ class _Signatures extends StatelessWidget {
     final requests = rowsOf(one['requests']);
     String said(String key) => strings('legal.filing.signing.$key');
 
-    return Panel(
-      title: said('title'),
+    return _Rows(
       rows: [
         if (requests.isEmpty) NothingYet(said('none')),
         for (final row in requests)
           SignatureRow(
             row,
             words: 'legal.filing.signing',
-            name: said(row['operation'] == sendingAct ? 'sending' : stageOf(row['operation'])),
+            name: said(_signedAs(row)),
             stands: row['operation'] == sendingAct ? null : row['stands'] == true,
           ),
       ],
@@ -726,8 +783,7 @@ class _Authority extends StatelessWidget {
       );
     }
 
-    return Panel(
-      title: said('title'),
+    return _Rows(
       rows: [
         if (handed.isEmpty)
           NothingYet(
@@ -773,9 +829,9 @@ class _Sending extends StatelessWidget {
         // It leaves this platform, which takes the permission for that as well as the one for returns.
         final sendable = approves && missing.isEmpty && acts.desk.auth.may('legal.approve_actions');
 
-        return Panel(
-          title: said('title'),
+        return _Rows(
           rows: [
+            _SubHead(said('title')),
             NothingYet(said(missing.isEmpty ? 'ready' : 'not')),
             for (final row in missing)
               PanelRow(
@@ -813,9 +869,9 @@ class _Versions extends StatelessWidget {
 
     if (versions.length < 2 && !mayAmend) return const SizedBox.shrink();
 
-    return Panel(
-      title: said('title'),
+    return _Rows(
       rows: [
+        _SubHead(said('title')),
         for (final row in versions.reversed)
           RecordRow(
             title: strings('legal.filing.versionOf', {'n': isolated('${row['version']}')}),

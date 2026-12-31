@@ -13,7 +13,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/enterprise_view.dart';
 import '../../../../models/metric.dart';
 import '../../../../theme/app_theme.dart';
-import '../../../kit/kit.dart' show Bullet, Signs;
+import '../../../kit/kit.dart' show Bullet, Caution, News, Signs, StateLine;
 import '../../../widgets/figure_text.dart' show figureRun, isolateFigure;
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/metrics.dart' show MetricKind, MetricText;
@@ -172,6 +172,9 @@ const carries = {
 /// How grave a finding is, in the words the guardians have for it.
 const _grave = {'critical': 'act', 'high': 'act', 'medium': 'watch'};
 
+/// The shape of a tone, for where its colour is that of the ground.
+IconData? signOf(String? tone) => _tones[tone]?.$1;
+
 Signal signalOf(String? tone) => _tones[tone]?.$2 ?? Signal.none;
 Signal signalOfGravity(String severity) => signalOf(_grave[severity]);
 
@@ -270,17 +273,6 @@ const _named = 3;
 List<Widget> whyMissing(BuildContext context, List<(String, Metric?)> figures) {
   final strings = Strings.of(context);
   final small = Theme.of(context).textTheme.bodySmall;
-  final formats = Formats(strings.locale.languageCode);
-  String about(List<String> labels) {
-    final names = labels.toSet().map(isolated).toList();
-    final rest = names.length - _named;
-
-    return rest > 0
-        ? strings.plural('enterprise.ground.andMore', rest, {
-            'names': names.take(_named).join(groundSay(strings, 'apart')),
-          })
-        : formats.list(names);
-  }
 
   return [
     for (final note in figureNotes(
@@ -296,7 +288,7 @@ List<Widget> whyMissing(BuildContext context, List<(String, Metric?)> figures) {
         children: [
           if (!note.all)
             ProseText(
-              about(note.labels),
+              _aboutSome(strings, note.labels),
               style: small?.copyWith(
                 color: PremierColors.of(context).text,
                 fontWeight: FontWeight.w500,
@@ -306,4 +298,50 @@ List<Widget> whyMissing(BuildContext context, List<(String, Metric?)> figures) {
         ],
       ),
   ];
+}
+
+/// The same in one line that opens, for the foot of a list: reasons are read once, and not before the rows.
+List<Widget> whyLine(BuildContext context, List<(String, Metric?)> figures) {
+  final strings = Strings.of(context);
+  final notes = figureNotes(
+    [
+      for (final (label, metric) in figures)
+        if (metric != null) (label, metric),
+    ],
+    strings,
+    basis: true,
+  );
+
+  if (notes.isEmpty) return const [];
+  final (isMissing, isEstimate) = (
+    figures.any((one) => one.$2 != null && !one.$2!.isAvailable && !one.$2!.isRange),
+    figures.any((one) => one.$2?.isEstimate ?? false),
+  );
+
+  return [
+    StateLine([
+      Caution(
+        title: [
+          if (isMissing || !isEstimate) strings('metric.unavailable'),
+          if (isEstimate) strings('metric.estimate'),
+        ].join(groundSay(strings, 'apart')),
+        body: [
+          for (final note in notes)
+            note.all ? note.text : '${_aboutSome(strings, note.labels)}: ${note.text}',
+        ].join('\n'),
+        news: News.calm,
+      ),
+    ]),
+  ];
+}
+
+String _aboutSome(Strings strings, List<String> labels) {
+  final names = labels.toSet().map(isolated).toList();
+  final rest = names.length - _named;
+
+  return rest > 0
+      ? strings.plural('enterprise.ground.andMore', rest, {
+          'names': names.take(_named).join(groundSay(strings, 'apart')),
+        })
+      : Formats(strings.locale.languageCode).list(names);
 }

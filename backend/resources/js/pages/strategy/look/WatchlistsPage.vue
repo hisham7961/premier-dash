@@ -93,8 +93,10 @@ const days = computed(() => [7, 30, 90, 365].map((n) => ({ value: n === 30 ? '' 
 
 <template>
   <StrategyPage :title="t('strategy.look.pages.watchlists')" :subtitle="word('subtitle')">
-    <template #actions>
+    <template #ways>
       <OpenableLink class="way" to="/strategy/coverage">{{ t('strategy.look.pages.coverage') }}</OpenableLink>
+    </template>
+    <template #actions>
       <UiButton v-if="mayWatch" variant="primary" :disabled="meta === null" @click="add">{{ word('newList') }}</UiButton>
     </template>
 

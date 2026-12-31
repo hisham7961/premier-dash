@@ -10,6 +10,7 @@ import '../../../models/papers.dart';
 import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart' show formatsOf;
+import 'area_pieces.dart' show SmallWords;
 import 'expansion_words.dart';
 
 /// The subjects that come to a yes or a no for the study at one of [places] at least.
@@ -66,34 +67,7 @@ class PlacesBoard extends StatelessWidget {
                 ], gap: Space.three),
               ],
             ),
-            for (final subject in decided)
-              Semantics(
-                button: true,
-                label: [
-                  subjectName(strings, subject),
-                  for (final place in places)
-                    '${wordsOf(strings, place, 'name') ?? ''}: ${answerIn(strings, cellOf(subject, place))}',
-                ].join(strings.isArabic ? '، ' : ', '),
-                excludeSemantics: true,
-                child: InkWell(
-                  onTap: () => onOpen(subject),
-                  borderRadius: BorderRadius.circular(Corner.small),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: Space.one,
-                    children: [
-                      Text(subjectName(strings, subject), style: context.type.bodySmall),
-                      besideEach(isEven ? places.length : 2, [
-                        for (final place in places)
-                          _Answer(
-                            cellOf(subject, place),
-                            of: isEven ? null : wordsOf(strings, place, 'name'),
-                          ),
-                      ]),
-                    ],
-                  ),
-                ),
-              ),
+            for (final subject in decided) _row(context, strings, subject, isEven: isEven),
             if (hasGap)
               ProseText(strings('legal.expansion.board.empty'), style: context.type.bodySmall),
           ],
@@ -101,6 +75,57 @@ class PlacesBoard extends StatelessWidget {
       },
     );
   }
+
+  /// A subject with the answer of each place, and under them what the answers cannot be read beside each other without.
+  Widget _row(BuildContext context, Strings strings, Json subject, {required bool isEven}) {
+    final under = _under(strings, subject);
+
+    return Semantics(
+      button: true,
+      label: [
+        subjectName(strings, subject),
+        for (final place in places)
+          '${wordsOf(strings, place, 'name') ?? ''}: ${answerIn(strings, cellOf(subject, place))}',
+        ...under,
+      ].join(strings.isArabic ? '، ' : ', '),
+      excludeSemantics: true,
+      onTap: () => onOpen(subject),
+      child: InkWell(
+        onTap: () => onOpen(subject),
+        borderRadius: BorderRadius.circular(Corner.small),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: [
+            Text(subjectName(strings, subject), style: context.type.bodySmall),
+            besideEach(isEven ? places.length : 2, [
+              for (final place in places)
+                _Answer(
+                  cellOf(subject, place),
+                  of: isEven ? null : wordsOf(strings, place, 'name'),
+                ),
+            ]),
+            if (under.isNotEmpty) SmallWords(under),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// That the answers of [subject] hold under different conditions, and of each place the condition its own holds under and
+  /// that no expert has looked at it.
+  List<String> _under(Strings strings, Json subject) => [
+    if (places.length > 1) ?apartFrom(strings, subject),
+    for (final place in places)
+      if (cellOf(subject, place) case final cell when isAnswered(cell))
+        if ([
+              ...nearOf(strings, cell),
+              if (isFound(cell) && cell['needs_expert_verification'] == true)
+                strings('legal.expansion.unchecked'),
+            ]
+            case final says when says.isNotEmpty)
+          '${isolated(wordsOf(strings, place, 'name') ?? '')}: ${together(strings, [for (final one in says) amidLine(one)])}',
+  ];
 }
 
 /// [across] of them on a line, equally wide and equally high.

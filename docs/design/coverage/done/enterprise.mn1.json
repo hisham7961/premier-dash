@@ -13,6 +13,82 @@
     },
     "with": {}
   },
+  "phone:BudgetsOfCompanyScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Which year does each budget cover, how much does it say, and which does nobody stand behind yet?",
+      "leads": "Every budget as a lane over the same months, whole where it holds and hatched where it does not, with today across all of them",
+      "why": "The four panels by state became one drawing with the amounts on its lanes; the one that waits grips in on lime with its reason and the way to the approvals; the panel under it says only who wrote each and why, its year once in the head and the usual state once at the foot; writing a new one stands at that foot"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:BudgetYears": {
+        "words": "The lanes of the budgets, each cut into its months, quarters or its one year",
+        "looked": "It stands on the page as it opens; drawn in both languages, light and dark, on the tablet and with large letters"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The answer is the drawing of the lanes: the amounts are of several currencies and no sum of them is a figure"
+      }
+    ]
+  },
+  "phone:CostRulesScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Whose is each cost, how are the shared ones divided, and what belongs to nobody?",
+      "leads": "Every rule that holds on its thread to its project; a shared cost goes on in three ends; what waits grips in on lime",
+      "why": "The cards by state became one drawing of where costs go; the labels of nobody stand among them, a pressed thread opens its reason, days, shares as bars and the ending, and rules that are over are folded."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Threads": {
+        "words": "Costs run to projects, shared ones fork after their measure",
+        "looked": "mn1 pressed Costs of Storage in English and light"
+      }
+    }
+  },
+  "phone:ExperimentScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Did this experiment work, how far may that be believed, and what is to be done with it now?",
+      "leads": "The verdict as a word with its difference and the span on both sides of nought; before it is read, its question over its days",
+      "why": "Twelve rows of label and value became one answer: the span is drawn, the next step stands on lime with what is still missing for it, the two groups are bars, how far it can be trusted is one piece and the plan comes last with who wrote it"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:ExperimentsScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What did the things we tried in advertising show, and which of them wants me now?",
+      "leads": "The latest three that were read, each as the span its difference lies in, on one scale around nought",
+      "why": "A sentence, a button and cards of equal weight came before; now the spans lead, the one that ended unread grips in on lime with the entering of its counts, the running one lies along its days, and the shared state is said once under the list"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:HowCompared": {
+        "words": "The small key under the spans: whole where chance decided, hatched where it was only observed",
+        "looked": "seen on the page itself under the lead, whenever a read experiment is drawn"
+      }
+    }
+  },
   "phone:HangsOnScreen": {
     "rethought": {
       "by": "mn1",
@@ -82,6 +158,121 @@
         "words": "every rule in force set out by the store it is about, full where it holds and an outline where it is only asked for",
         "looked": "drawn on the phone with rules given by hand, a lane pressed and let go"
       }
+    }
+  },
+  "phone:ProcedureScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "How is this done here, and is it done so?",
+      "leads": "The steps as one road on black: as full as the cases followed it, a coral way around each step that was left out, hatched where no source tells of it",
+      "why": "The table of ten facts that stood first is a short piece at the foot; steps, summary and text that said the same thing are one road; the draft shows only what it would change; what it wants next (approval, a day to look again, a better version) grips in on lime; the older versions and the choice of a day became one line of time"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WhenItHeld": {
+        "words": "Every version is a bar on one line of time and opens with who wrote it, why and its words; another day is chosen at its foot, which the page read out of a field between the facts before",
+        "looked": "mn1 drew it with procedures 1, 2, 6 and 12 by hand-written answers"
+      },
+      "phonepart:ProcedureChanges": {
+        "words": "Only new, changed and dropped steps and lines against the version in force, where the whole draft was printed again before",
+        "looked": "mn1 drew it with a draft and a waiting version"
+      },
+      "phonepart:HowFollowed": {
+        "words": "The cases as parts of one bar over their four counts, the ones that went otherwise folded under it",
+        "looked": "mn1 drew it at 1024 and 390 with 64 cases"
+      }
+    }
+  },
+  "phone:ProcessesScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "How is this process meant to go, how long may it take, and what does it wait for?",
+      "leads": "The agreed time as the figure, over one road of the steps with a light along the part that time is for",
+      "why": "Three grey boxes of sentences became one black road of steps; the choice of the process moved into its name; what waits grips in on lime; targets, thoughts and other processes are rows that open"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ProcessNext": {
+        "words": "One step that waits, chosen in the order of the web, on lime only for who can take it",
+        "looked": "mn1 by hand: ?process= fulfilment, import_to_stock, close_of_month with po.mjs"
+      },
+      "phonepart:AgreedNow": {
+        "words": "Why it was agreed, by whom, and only what the road does not draw; earlier versions fold",
+        "looked": "mn1 by hand: order_to_cash with po.mjs"
+      },
+      "phonepart:WhatWouldChange": {
+        "words": "New: a proposal line by line against what is in force, so that a yes knows what it changes",
+        "looked": "mn1 by hand: ?process=fulfilment with po.mjs"
+      },
+      "phonepart:ProcessTargets": {
+        "words": "A row for each measure with what it was before, its days drawn, days set apart left open",
+        "looked": "mn1 by hand: order_to_cash with po.mjs"
+      },
+      "phonepart:ProcessThoughts": {
+        "words": "Open thoughts as rows that open to what was seen; those settled are under one line",
+        "looked": "mn1 by hand: order_to_cash with po.mjs"
+      },
+      "phonepart:WayAgreed": {
+        "words": "The steps on one road that turns at the edge, three beside each other on a phone, two in large letters",
+        "looked": "mn1 by hand: every state of po.mjs"
+      },
+      "phonepart:WhatPasses": {
+        "words": "The key to full and barred stretches, only where somebody said what passes",
+        "looked": "mn1 by hand: order_to_cash with po.mjs"
+      }
+    }
+  },
+  "phone:SupplyRulesScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "By what is each bill of the way divided, what is a supplier measured by, what does a store hold, and does any of it want me?",
+      "leads": "Each kind of bill on its thread to its measure; what waits, or else the count furthest from the books, grips in on lime",
+      "why": "Three lists of rules by state became what holds today: a pressed thread reads who said it and why, the four weights are columns on teal, a store has its days on one scale, a count faces the books in two bars, and rules that are over are folded."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Threads": {
+        "words": "Bills run to measures; one that is pressed stays and the others step back",
+        "looked": "mn1 pressed Freight in Arabic and dark"
+      }
+    }
+  },
+  "phone:ThemesScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What do our ads talk about, in our own words, and which text has nobody said anything about?",
+      "leads": "How many creatives carry a word of the company, each of them a dot in the hue of its word, those without one as rings",
+      "why": "The same text came back once for each picture, film and account, each with its own button; now a text is one row with its forms, the row is the press, and the text that most creatives without a word share stands on lime with the sheet that gives it to all of them"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:WriteProcedureScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "How will this read, and what is still missing before I can keep it?",
+      "leads": "The procedure as it will read, growing with every part that is written, its steps already as a road",
+      "why": "One sheet of twelve fields behind an empty page became three parts in the order of thinking (what it is, how it is done, who keeps and reads it), each on a sheet of its own and changed until the draft is kept; the part that is missing stands on lime"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
     }
   },
   "phone:enterprise/keep/PlanScreen": {
@@ -154,11 +345,82 @@
       }
     }
   },
+  "phone:enterprise/plan/BudgetScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What does this version ask of its year, and how is the year going against it?",
+      "leads": "The amount the year is seen to come to, or the amount of the year where the version does not hold, over its periods with what each is held against",
+      "why": "Twelve rows of one amount became columns that answer the finger, hatched where a month is only seen to come; a draft grips in with the asking on lime and what follows from it, one that waits with the way to the approvals; what the difference is made of stands beside it, and what each version says of each period opens under the versions"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WhereItGoes": {
+        "words": "What the year is seen to come to over its periods, with what happened, what was planned and what is bound under them",
+        "looked": "Budgets 1 and 10 opened by their address: twelve months, and one year as bars on one scale"
+      },
+      "phonepart:WhatItPlans": {
+        "words": "The amount of the year over what the version says of each period, hatched while nobody approved it",
+        "looked": "Budgets 4 and 8 opened by their address: a draft and one that waits"
+      },
+      "phonepart:YearAgainst": {
+        "words": "Columns with a stroke across each for what they are held against, and both read to the finger",
+        "looked": "It stands in the black piece of budgets 1, 4 and 8; drawn by month and by quarter"
+      }
+    }
+  },
+  "phonepart:NextOfTrial": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "What an experiment waits for grips into its lead with the one act for it, the same on its page and in the list"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:RoadOfSteps": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "Numbered lines became a road drawn along the steps, used by the page, by versions folded under a row and by the form; past seven steps it opens with the first five and unfolds"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SpanLane": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "A difference that was four rows of figures is one lane around nought: whole by chance, hatched where only observed, grey where it holds nought, an outline where too few people were in it"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:Stretches": {
     "rethought": {
       "by": "mn1",
       "on": "2026-12-31",
       "why": "Lengths on one line, whole, hatched or an outline with marks across, so that money said, read and confirmed and hours a plan takes are told apart by one drawing in the whole centre."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:Threads": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "New: names at the edge of reading, each on a thread to what it belongs to; whole where a rule holds, thin where nobody spoke, broken where it waits, so that a list of rules is seen in one look."
     },
     "seen": {
       "by": "mn1",

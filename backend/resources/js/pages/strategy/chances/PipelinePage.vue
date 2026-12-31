@@ -39,8 +39,10 @@ const show = (value) => router.replace({ query: { ...Object.fromEntries(['entity
 
 <template>
   <StrategyPage :title="t('strategy.chances.pages.pipeline')" :subtitle="word('subtitle')">
-    <template #actions>
+    <template #ways>
       <OpenableLink class="way" to="/strategy/papers">{{ t('strategy.chances.pages.papers') }}</OpenableLink>
+    </template>
+    <template #actions>
       <UiButton v-if="mayWrite" variant="primary" @click="dialog.ask(() => forms.begin())">{{ t('strategy.chances.form.begin') }}</UiButton>
     </template>
     <component :is="SHOWN[view]" v-bind="view === 'board' ? { mayWrite } : {}"><SegmentedTabs class="tabs" :options="tabs" :model-value="view" :aria-label="word('view')" @update:model-value="show" /></component>

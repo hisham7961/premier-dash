@@ -493,6 +493,8 @@ class _ProductRow extends StatelessWidget {
       final unit? => '$shown $unit',
       null when saysUnit && row.quantity.meta['units_unknown'] == true =>
         '$shown (${strings('metric.unitUnknown')})',
+      // Where no unit is known that is said once at the foot, and here the number says what it is.
+      null when !saysUnit => '${strings('orders.quantity')}: $shown',
       null => shown,
     };
 

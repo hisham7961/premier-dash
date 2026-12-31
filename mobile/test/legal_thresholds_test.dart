@@ -207,6 +207,7 @@ void main() {
 
       expect(rest(), containsAllInOrder(['Small business relief', '612,300.000 KWD']));
       expect(rest(), contains('61.2% of the limit'));
+      expect(rest(), containsAllInOrder(['Small business relief', 'Under the limit']));
       // What the limit is and what hangs on it opens beneath the row.
       await page.tap('Small business relief');
       expect(rest(), containsAllInOrder(['Limit', '1,000,000.000 KWD']));

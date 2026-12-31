@@ -1,11 +1,10 @@
-/// What the screens of an experiment share: its chip, its days, and the steps a person takes with it.
+/// What the screens of an experiment share: its days, what it waits for, and the steps a person takes with it.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/enterprise/advertising_repository.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
@@ -15,11 +14,6 @@ import '../../strategy/parts/asked_acts.dart';
 String adSay(Strings strings, String key, [Map<String, Object?>? args]) =>
     strings('enterprise.marketing.$key', args);
 
-const _stands = {'running': Signal.info, 'ended': Signal.warning, 'read': Signal.positive};
-
-Widget experimentChip(Strings strings, Json one) =>
-    StateChip(adSay(strings, 'states.${one['state']}'), _stands[one['state']] ?? Signal.none);
-
 /// Whether it was ended before the last day that was said for it. Days stand as they are written, so they compare as words.
 bool hasEndedEarly(Json one) => switch ((one['ends_on'], one['planned_until'])) {
   (final String last, final String planned) => last.compareTo(planned) < 0,
@@ -27,7 +21,7 @@ bool hasEndedEarly(Json one) => switch ((one['ends_on'], one['planned_until'])) 
 };
 
 /// From when to when it ran, or that nobody has said a day.
-String daysOf(BuildContext context, Json one) {
+String tryDays(BuildContext context, Json one) {
   final strings = Strings.of(context);
   String day(Object? told) => isolated(formatsOf(context).date('$told'));
 
@@ -35,6 +29,32 @@ String daysOf(BuildContext context, Json one) {
     (null, _) => adSay(strings, 'noDays'),
     (final from, null) => adSay(strings, 'since', {'from': day(from)}),
     (final from, final to) => adSay(strings, 'fromTo', {'from': day(from), 'to': day(to)}),
+  };
+}
+
+/// What it waits for today, and the step that brings it on: none where only a day has to come. The server refuses to begin
+/// one without a first day, before it, or while nobody said how people were left out, so those are named first. Null once
+/// the board was asked.
+({String key, String? act})? awaitsOf(Json one, String today) {
+  final state = one['state'];
+  if (state == 'drafted') {
+    final from = one['starts_on'];
+    if (from == null) return (key: 'firstDay', act: 'change');
+    if (const {'chance', 'chosen'}.contains(one['control']) &&
+        '${one['control_how'] ?? ''}'.isEmpty) {
+      return (key: 'how', act: 'change');
+    }
+
+    return '$from'.compareTo(today) > 0
+        ? (key: 'waitsForDay', act: null)
+        : (key: 'begin', act: 'begin');
+  }
+
+  return switch (state) {
+    'running' => (key: 'end', act: 'end'),
+    'ended' => (key: 'read', act: 'read'),
+    _ when one['decision'] == null => (key: 'board', act: 'board'),
+    _ => null,
   };
 }
 
@@ -68,6 +88,8 @@ class ExperimentActs {
   final Strings strings;
   final AdvertisingRepository desk;
 
+  static String _named(Json one) => isolated('${one['title']}');
+
   String _t(String key) => adSay(strings, key);
 
   static String _typed(Json answers, String key) => '${answers[key] ?? ''}'.trim();
@@ -85,9 +107,6 @@ class ExperimentActs {
     FormAsk.choice('measure', _t('measure'), [
       for (final one in _measures) (one, _t('measures.$one'), null),
     ], required: true),
-    FormAsk.words('place', _t('place')),
-    FormAsk.day('starts_on', _t('firstDay')),
-    FormAsk.day('ends_on', _t('lastDay')),
     FormAsk.choice(
       'control',
       _t('control'),
@@ -96,10 +115,16 @@ class ExperimentActs {
       hint: _t('controlHint'),
     ),
     if (const {'chance', 'chosen'}.contains(answers['control']))
-      noteAsk('control_how', _t('controlHow'), required: false),
+      noteAsk('control_how', _t('controlHow'), required: false, hint: _t('controlHowHint')),
     if (answers['control'] == 'chance')
       FormAsk.words('left_out_percent', _t('leftOutPercent'), number: true),
+    FormAsk.day('starts_on', _t('firstDay')),
+    FormAsk.day('ends_on', _t('lastDay')),
+    FormAsk.words('place', _t('place')),
   ];
+
+  /// What the plan is whole without: the days can be said later, and where it runs.
+  static const _mayWait = {'starts_on', 'ends_on', 'place'};
 
   /// What was planned, without the boxes the answer about who is left out has closed again.
   Json _planned(Json answers) {
@@ -113,6 +138,7 @@ class ExperimentActs {
     title: _t('write.title'),
     body: _t('write.means'),
     action: _t('write.act'),
+    mayWait: _mayWait,
     asks: () async => _asks,
     send: (answers) => desk.write({'language': strings.locale, ..._planned(answers)}),
     done: _t('kept'),
@@ -121,6 +147,8 @@ class ExperimentActs {
   PageAct _change(Json one) => askAct(
     _t('change.open'),
     action: strings('app.save'),
+    record: _named(one),
+    mayWait: _mayWait,
     held: {for (final key in _plan) key: one[key] == null ? null : '${one[key]}'},
     asks: () async => _asks,
     send: (answers) => desk.change(one, _planned(answers)),
@@ -133,6 +161,7 @@ class ExperimentActs {
         title: _t('$step.title'),
         body: _t('$step.means'),
         action: _t('$step.act'),
+        record: _named(one),
         held: held,
         asks: () async =>
             (_) => asks,
@@ -148,6 +177,7 @@ class ExperimentActs {
       title: _t('read.title'),
       body: _t('read.means'),
       action: _t('read.act'),
+      record: _named(one),
       held: {for (final key in groups) '${key}_name': _t('$key.usual')},
       asks: () async =>
           (_) => [
@@ -174,23 +204,21 @@ class ExperimentActs {
     );
   }
 
-  /// What a person may do with it now, the next step first.
-  List<PageAct> next(Json one) {
-    final board = [if (one['decision'] == null) _step(one, 'board')];
+  /// The step of that name.
+  PageAct? named(Json one, String? act) => switch (act) {
+    'change' => _change(one),
+    'begin' => _step(one, 'begin'),
+    'end' => _step(
+      one,
+      'end',
+      [FormAsk.day('last_day', _t('lastDay'), required: true)],
+      {'last_day': one['ends_on']},
+    ),
+    'read' => _read(one),
+    'board' => _step(one, 'board'),
+    _ => null,
+  };
 
-    return switch (one['state']) {
-      'drafted' => [_step(one, 'begin'), _change(one)],
-      'running' => [
-        _step(
-          one,
-          'end',
-          [FormAsk.day('last_day', _t('lastDay'), required: true)],
-          {'last_day': one['ends_on']},
-        ),
-      ],
-      'ended' => [_read(one), ...board],
-      'read' => board,
-      _ => const [],
-    };
-  }
+  /// What else may be done while it stands as it does.
+  bool mayAskBoard(Json one) => one['state'] == 'ended' && one['decision'] == null;
 }

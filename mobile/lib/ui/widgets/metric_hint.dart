@@ -46,6 +46,9 @@
 /// scope and no period go into it — so there is nothing a company switch can make stale.
 library;
 
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart' show BoxHitTestResult, RenderProxyBox;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
@@ -188,24 +191,25 @@ class MetricHint extends StatelessWidget {
     final strings = Strings.of(context);
     final colors = PremierColors.of(context);
 
-    return Semantics(
-      button: true,
-      // Named for the figure, so a reader moving through a grid of eight tiles by voice
-      // hears which one each marker explains rather than "button" eight times.
-      label: '${strings('hint.open')} — ${entry.titleIn(strings.locale.languageCode)}',
-      child: Tooltip(
-        message: strings('hint.open'),
-        child: InkResponse(
-          onTap: () => showMetricHints(context, [entry]),
-          radius: size + 8,
-          // A 14-point glyph with 4 points of padding on each side, which is 22 points of a
-          // dense tile's label line — measured, because the first version took 30 and pushed
-          // a label that fitted at one and a half times the text size over into an ellipsis.
-          // Large enough to hit on a tile a third of a phone wide; `radius` spreads the
-          // ripple wider than the box so it reads as a control.
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: Icon(Signs.info, size: size, color: colors.subtle),
+    return _Reach(
+      child: Semantics(
+        button: true,
+        // Named for the figure, so a reader moving through a grid of eight tiles by voice
+        // hears which one each marker explains rather than "button" eight times.
+        label: '${strings('hint.open')} — ${entry.titleIn(strings.locale.languageCode)}',
+        child: Tooltip(
+          message: strings('hint.open'),
+          child: InkResponse(
+            onTap: () => showMetricHints(context, [entry]),
+            radius: size + 8,
+            // A 14-point glyph with 4 points of padding on each side, which is 22 points of a
+            // dense tile's label line — measured, because the first version took 30 and pushed
+            // a label that fitted at one and a half times the text size over into an ellipsis.
+            // [_Reach] takes the thumb that lands beside it, without a point more in the line.
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: Icon(Signs.info, size: size, color: colors.subtle),
+            ),
           ),
         ),
       ),
@@ -248,17 +252,19 @@ class MetricHintGroup extends StatelessWidget {
     final strings = Strings.of(context);
     final colors = PremierColors.of(context);
 
-    return Semantics(
-      button: true,
-      label: strings('hint.card'),
-      child: Tooltip(
-        message: strings('hint.card'),
-        child: InkResponse(
-          onTap: () => showMetricHints(context, known, title: strings('hint.card')),
-          radius: size + 6,
-          child: Padding(
-            padding: const EdgeInsets.all(6),
-            child: Icon(Signs.info, size: size, color: colors.subtle),
+    return _Reach(
+      child: Semantics(
+        button: true,
+        label: strings('hint.card'),
+        child: Tooltip(
+          message: strings('hint.card'),
+          child: InkResponse(
+            onTap: () => showMetricHints(context, known, title: strings('hint.card')),
+            radius: size + 6,
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Icon(Signs.info, size: size, color: colors.subtle),
+            ),
           ),
         ),
       ),
@@ -276,24 +282,30 @@ Future<void> showMetricHints(BuildContext context, List<KpiDefinition> entries, 
   final strings = Strings.of(context);
   final locale = strings.locale.languageCode;
 
+  // One figure is what its sheet is called; of several each begins with its own name.
+  final only = title == null && entries.length == 1 ? entries.single.titleIn(locale) : null;
+
   return openSheet<void>(
     context,
-    title: title,
+    title: title ?? only,
     half: entries.length > 2 ? 0.7 : 0.56,
     builder: (context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final entry in entries) ...[
-          Text(
-            entry.titleIn(locale),
-            textDirection: directionOf(entry.titleIn(locale)),
-            style: context.type.titleMedium,
-          ),
+          if (only == null)
+            Text(
+              entry.titleIn(locale),
+              textDirection: directionOf(entry.titleIn(locale)),
+              textAlign: readersEdge(context),
+              style: context.type.titleMedium,
+            ),
           Text(
             // The identifier, which is what an export column or an API answer calls this
             // figure. Always left to right: it is code, not prose.
             entry.key,
             textDirection: TextDirection.ltr,
+            textAlign: readersEdge(context),
             style: context.type.labelSmall?.copyWith(color: context.shades.text3),
           ),
           const SizedBox(height: Space.three),
@@ -362,5 +374,23 @@ class MetricDefinitionBody extends StatelessWidget {
           StateLine([Caution(title: strings('definitions.caution'), body: caution)], inFull: true),
       ],
     );
+  }
+}
+
+/// A small mark that is met by a thumb: a touch within 24 points of its middle is its own, as far as the line it stands
+/// in reaches, and it takes no more room for it.
+class _Reach extends SingleChildRenderObjectWidget {
+  const _Reach({required super.child});
+
+  @override
+  RenderProxyBox createRenderObject(BuildContext context) => _RenderReach();
+}
+
+class _RenderReach extends RenderProxyBox {
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final beyond = math.max(0.0, (48 - size.shortestSide) / 2);
+    if (size.isEmpty || !(Offset.zero & size).inflate(beyond).contains(position)) return false;
+    return super.hitTest(result, position: size.center(Offset.zero));
   }
 }

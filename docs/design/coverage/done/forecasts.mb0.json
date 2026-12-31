@@ -15,7 +15,7 @@
     "judged": {
       "by": "judge-mb0",
       "on": "2026-12-31",
-      "words": "The next period is the figure, hatched where the line goes on beyond what was measured, unusual days ringed. How far to lean on it says the average error on sky beside it, which is larger than the forecast itself and is not hidden."
+      "words": "The next days hatched after the measured ones on one line, and right under it by how much the method missed when it was tried, with the choice of the method; whole at 360 with large letters."
     }
   },
   "phone:ReorderScreen": {
@@ -32,6 +32,11 @@
     },
     "with": {
       "phonepart:BuyingDecision": "The decision stands directly under the quantity and its day, with deciding to buy as the one full button"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Three to order now with a dot for every product looked at, the bands on one line under them, and the first that runs out with its quantity, its day and three answers in the first window. A request that waits, a reader who only reads (amber, no act), one product, nothing to order and a failure were seen."
     }
   },
   "phone:WhatIfScreen": {
@@ -56,7 +61,7 @@
     "judged": {
       "by": "judge-mb0",
       "on": "2026-12-31",
-      "words": "Every lever takes nine places by finger, by its two buttons and by somebody who hears it, and nought is one that can be asked about. Moving asks nothing; the lime button asks, and asks the same again, and the profit comes into sight with its old length marked."
+      "words": "Five levers that are pushed or stepped and start in the middle; nothing is asked before the press under the thumb, which is grey until one was moved, and on a tablet the questions stand beside them."
     }
   },
   "phone:screens/BudgetsScreen": {
@@ -75,7 +80,7 @@
     "judged": {
       "by": "judge-mb0",
       "on": "2026-12-31",
-      "words": "Five and a half units of the plan filled in coral say how far the advertising ran before 553.72% is read, and the year grips in with the plan as a mark on its bar; the two plans in order are one bar each. Without any plan the one act is the budget of the legal costs."
+      "words": "The month that is five times its plan as filled vessels beyond the first, what the year comes to at this rate gripping in, and the budgets in order as thin bars against their mark."
     }
   }
 }

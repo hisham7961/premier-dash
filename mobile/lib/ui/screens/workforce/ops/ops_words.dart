@@ -5,9 +5,11 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
+import '../../../../data/last_answers.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../widgets/office_time.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../parts/moments.dart';
@@ -164,6 +166,10 @@ String longDay(Strings strings, String day) {
       '${isolated(formats.date(day))}';
 }
 
+/// The month of a day by its name alone, under days that say their number.
+String monthOf(BuildContext context, String day) =>
+    formatsOf(context).dateShort(day).replaceAll(RegExp(r'[\s\d٠-٩]'), '');
+
 /// A day before or after another.
 String dayFrom(String day, int by) =>
     isoDayOf(DateTime.parse('${day}T00:00:00Z').add(Duration(days: by)));
@@ -183,6 +189,13 @@ String daysSaid(Strings strings, Json one) => one['every'] == 'week'
 
 /// Every Sunday at 08:00, Kuwait Time, Layla prepares “The week” for Finance.
 String rhythmSaid(Strings strings, Json one) {
+  final (key, words) = rhythmTold(strings, one);
+
+  return opsSay(strings, key, words);
+}
+
+/// Which sentence says a schedule, and the words that stand in it.
+(String, Map<String, Object?>) rhythmTold(Strings strings, Json one) {
   String? called(Object? who, [String key = 'name']) =>
       switch (inLanguage(strings, mapOf(who)[key], mapOf(who)['${key}_ar'])) {
         final name? when name.isNotEmpty => isolated(name),
@@ -198,20 +211,18 @@ String rhythmSaid(Strings strings, Json one) {
     'department': department ?? '',
   };
   if (one['does'] == 'day_end') {
-    return opsSay(strings, 'sentence.day_end', {
-      ...words,
-      'who': called(one['for']) ?? opsSay(strings, 'sentence.whoever'),
-    });
+    return (
+      'sentence.day_end',
+      {...words, 'who': called(one['for']) ?? opsSay(strings, 'sentence.whoever')},
+    );
   }
+  final hasSomebody = mapOrNull(one['who']) != null;
 
-  if (one['does'] == 'project' && mapOrNull(one['who']) != null) {
-    return opsSay(strings, 'sentence.project', words);
-  }
-
-  return opsSay(
-    strings,
-    'sentence.${mapOrNull(one['who']) == null
+  return (
+    'sentence.${!hasSomebody
         ? 'nobody'
+        : one['does'] == 'project'
+        ? 'project'
         : department == null
         ? 'workOfNone'
         : 'work'}',
@@ -232,3 +243,24 @@ String? heldBy(Strings strings, Json one) => switch (mapOrNull(one['paused'])) {
   },
   null => saidIn(strings, one['state_why'] ?? one['waits']),
 };
+
+/// Those whose last time was missed and that are to come again.
+bool isMissed(Json one) => standsAs(one) == 'on' && mapOf(one['last'])['came_to'] == 'missed';
+
+/// What of these has come and was not begun, and what comes nearest. A minute or two is left to the clock of the server.
+({List<Json> due, Json? next}) comingOf(List<Json> schedules, {DateTime? now}) {
+  final until = (now ?? LastAnswers.now()).subtract(const Duration(minutes: 2));
+  DateTime? at(Json one) =>
+      '${one['next_there'] ?? ''}'.length < 16 ? null : DateTime.tryParse('${one['next_at']}');
+  final all = [
+    for (final one in schedules)
+      if (at(one) != null) one,
+  ]..sort((one, other) => at(one)!.compareTo(at(other)!));
+  bool isDue(Json one) => at(one)!.isBefore(until);
+
+  return (due: [...all.where(isDue)], next: all.where((one) => !isDue(one)).firstOrNull);
+}
+
+/// The day it is where the office is.
+String todayThere(BuildContext context) =>
+    isoDayOf(OfficeTime.of(context).there(LastAnswers.now()));

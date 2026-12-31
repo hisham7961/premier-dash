@@ -454,6 +454,7 @@ class _Mark extends StatelessWidget {
       selected: isOpen,
       label: says,
       excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(Corner.inner),

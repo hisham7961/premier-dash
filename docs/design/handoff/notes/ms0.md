@@ -261,7 +261,7 @@
 - `NothingYet` (`strategy/parts/nothing_yet.dart`): a register that never held anything is one black piece, with its sentence, the act that begins it on lime (`begins`, shut while its form asks) and three rows in outline. The list with its picks stays away. WarRoomScreen, PlansScreen, PapersScreen and PipelineScreen have it; a list narrowed to nothing keeps its line. BriefingsScreen no longer says twice that no brief was written.
 - "Ask a question" stands on the first day of WarRoomScreen as well as on DecisionsScreen: the same form, the same right, the same body.
 - The tower says "Nothing that is known calls for action" where a pile is not known.
-- Left on the first day: DecisionsScreen (an empty list with its picks over the two rows), AnalysesScreen (the drawing leads, then an empty list), RivalsScreen (no lead; five lines of what we do not know of ourselves).
+- Left on the first day: AnalysesScreen (the drawing leads, then an empty list), RivalsScreen (no lead; five lines of what we do not know of ourselves).
 - `byItsNumber` did nothing where a number was set apart twice, by the desk and by the line (PapersScreen, English, 390): it holds now. A `RowPanel` without rows has no rule under its head.
 - Nobody has built IncidentScreen, IncidentsScreen, EntryScreen, MarketScreen, CapitalOptionScreen and PortfolioScreen anew: they are of ms2, as the lead wrote at 17:23. `still.mjs` names nothing for them but `gone page` of EntryScreen, from an old proof.
 - The server writes "1 things keep customers out." on the tower (`backend/lang/en/strategy_presence.php`): PHP, left.
@@ -328,3 +328,23 @@
 - `TAP` takes the words alone (no `text:`), a name of a country is set apart by isolates: press the line under it. `'/strategy/plans/1?entity=1' TAP='معروف جزئياً|التكاليف المعروفة|المرتبط بها' HEIGHT=4200` opens the law, its known costs and what is linked; `/strategy` with `TAP='7|غير'` the tower over seven days with what is not known.
 - PlanScreen: of its 120 lines in 53029318206 those of the phone that were looked for stand on the page behind the folds of the law and of what is linked; the rest wait for the walk that goes through forms in steps.
 - English of the server, PHP: "1 things keep customers out." (`strategy_presence.php`, critical) has no word for one.
+
+**The judge, once more** (31 December, 20:40 to 21:05)
+
+- Pressed by hand to its form or its answer: PlanScreen end, hand in (`/strategy/plans/4?entity=1`), put into words, look now; BriefScreen and OfficeScreen follow up and take it on (`TAP='حرج|تابع'`); DecisionScreen open again (`/strategy/decisions/2`, `3`). Each save is held by a test, the count of a goal (`plans/ID/readings`) since now.
+- PipelineScreen: the search words of a link narrow the list, the next rows come by themselves, and the order is a pick with its three answers; "Highest priority" is what holds until another is asked for, where "Show all" stood.
+- The seven lines without a judge have one.
+- The proof of all pages by the walk that goes through forms in steps is asked with this hand-over; nothing older counts for what is lost.
+
+**The first day of DecisionsScreen** (31 December, after 21:10)
+
+- Where no question was ever asked (those that are over and those closed to the reader counted), a list that holds nothing is `NothingYet` with "Ask a question" on lime, without its picks. Where the inbox and the requests hold nothing either, the three tabs stay away as well and every address of the page opens on the same piece; the way to the war room stands under it. Pulled down or come back to, it asks again and gives way to the lists.
+- The list with its picks stays where it is only empty now: every question is over, something was put off, a part could not be asked, a link narrowed it. Nothing more is asked of the server while the list in view holds something.
+- Look: `XDB=pd_second xserve.sh ms0 8538`, `SHOT_TOKENS=…/tokens-first.json phone.sh ms0 8538`, `/strategy/decisions?view=waits|decisions|requests`. Tests: "before the first question" in `strategy_board_test.dart`.
+
+**The judge of the first day** (31 December, from 21:15)
+
+- DecisionsScreen has passed again, its first day with it (three addresses, both languages, large letters, the tablet, the sheet of the question).
+- Its rows say a day without the year where it is the one that runs (`BoardWords.dayInRow`). The clock of the house is three hours ahead: from 21:00 UTC of 31 December that year is 2027, and days of 2026 show theirs.
+- `figure_text.dart`: a question in Latin letters inside an Arabic sentence keeps its mark and what follows its colon, by the rule the web had already.
+- 53037378733 (all pages) had not begun at 21:22: still to be read, `told.sh`, `still.mjs` and `writes.mjs` with `--words`. A line that says a day lost its year is that rule.

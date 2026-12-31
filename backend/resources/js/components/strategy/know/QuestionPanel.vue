@@ -1,11 +1,10 @@
 <script setup>
 /*
  * One question about the company. What was found already is asked first as "is it so?", and a box to
- * write in is there only for what nobody has said. It can be left open and come back to.
+ * write in is there only for what nobody has said. It can be left open and come back to. It has no ground of its own: it is said on the piece that leads the page.
  */
 import { computed } from 'vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
-import Piece from '../../layout/Piece.vue';
 import PlainForm from '../../legal/PlainForm.vue';
 import ProposalList from './ProposalList.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
@@ -83,7 +82,7 @@ async function nobodyKnows() {
 </script>
 
 <template>
-  <Piece as="section" class="question" hue="ink" :aria-label="sentenceOf(question.ask, locale)">
+  <section class="question" :class="{ 'question--one': said.data.value?.data.proposed.length === 1 }">
     <p class="question__part">{{ know.nameOf('sections', question.section) }}</p>
     <h2>{{ sentenceOf(question.ask, locale) }}</h2>
     <p class="question__why">{{ sentenceOf(question.why, locale) }}</p>
@@ -102,24 +101,28 @@ async function nobodyKnows() {
     </ResourceState>
     <RefusalNote :reasons="refusals" />
     <footer>
-      <UiButton v-if="know.may.value.profile && question.unknown_key && ['to_answer', 'to_confirm'].includes(question.state)" size="sm" variant="ghost" :loading="busy" @click="nobodyKnows">{{ word('nobody') }}</UiButton>
       <UiButton v-if="hasNext" size="sm" :variant="question.state === 'done' ? 'primary' : 'secondary'" @click="$emit('next')">{{ word(question.state === 'done' ? 'next' : 'later') }}</UiButton>
+      <UiButton v-if="know.may.value.profile && question.unknown_key && ['to_answer', 'to_confirm'].includes(question.state)" size="sm" variant="ghost" :loading="busy" @click="nobodyKnows">{{ word('nobody') }}</UiButton>
     </footer>
     <LegalDialog :dialog="dialog" />
-  </Piece>
+  </section>
 </template>
 
 <style scoped>
-.question { --box-inset: 0px; --box-ground: transparent; --table-inset: 0px; --table-ground: transparent; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-6); min-width: 0; }
+/* What was found lies between the question and what else can be said to it, and one alone is read as large as an answer. */
+.question { --box-inset: 0px; --box-ground: transparent; --table-inset: 0px; --table-ground: transparent; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .question h2 { max-width: 40rem; margin: calc(-1 * var(--space-3)) 0 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); text-wrap: balance; color: var(--text); }
 .question h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-3); }
 .question__part, .question__why { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .question__why { max-width: 46rem; }
 .question__parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); min-width: 0; }
-.question footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); padding-block-start: var(--space-2); }
+.question footer { margin-block-start: auto; display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block-start: var(--space-2); }
 .question footer:not(:has(button)) { display: none; }
 .ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .ways a, .way a { font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 .way { margin: var(--space-2) 0 0; }
-@media (max-width: 40rem) { .question { padding: var(--space-5) var(--space-4); } .question h2 { font-size: var(--type-4); } }
+.question--one .proposals :deep(.rows__text) { flex-basis: 100%; }
+.question--one .proposals :deep(.rows__name) { font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.question--one .proposals :deep(.rows__acts) { margin-block-start: var(--space-3); }
+@media (max-width: 40rem) { .question h2 { font-size: var(--type-4); } }
 </style>

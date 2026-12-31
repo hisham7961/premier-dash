@@ -23,6 +23,7 @@ import 'document_screen.dart';
 import 'form_asks.dart' show today;
 import 'holds_along.dart';
 import 'paper_pieces.dart';
+import 'portal_lists.dart' show LogByDay;
 
 class EngagementScreen extends StatelessWidget {
   const EngagementScreen({super.key, required this.desk, required this.id});
@@ -69,6 +70,7 @@ class _Engagement {
 
   bool get _stands => one['state'] == 'standing';
   Json get _meta => mapOf(one['meta']);
+  String? get _adviser => mapOf(one['adviser'])['name'] as String?;
   bool _can(String permission) => desk.auth.user?.can(permission) ?? false;
 
   static bool _isOpen(Json row) => row['state'] == 'open';
@@ -122,7 +124,7 @@ class _Engagement {
       if (_isLive || reviews.isNotEmpty) _answers(context, reviews, owed, isQuiet: first != null),
       // The engagement opens nothing by itself, so this says what they can see at all.
       AssignedPart(desk: desk, engagement: one),
-      Aside(TermsPanel(one, choices: mapOf(_meta['choices']), isLed: true)),
+      if (_isLive) Aside(TermsPanel(one, choices: mapOf(_meta['choices']), isLed: true)),
       if (_isLive || rowsOf(one['notes']).isNotEmpty) Aside(_notes(context)),
       if (rowsOf(one['documents']) case final papers when papers.isNotEmpty)
         Aside(
@@ -144,6 +146,15 @@ class _Engagement {
       if (_stands && _packTakes.every(_can)) Aside(_pack(context)),
       Aside(
         FoldedParts([
+          // Over, it opens nothing any more: what it could have opened is looked up and no longer weighed.
+          if (!_isLive)
+            (
+              title: strings('legal.adviser.scopeWas'),
+              said: null,
+              children: [
+                TermsPanel(one, choices: mapOf(_meta['choices']), isFolded: true, isLed: true),
+              ],
+            ),
           (title: strings('legal.adviser.howGiven'), said: null, children: _record(context)),
           (
             title: strings('legal.adviser.log.title'),
@@ -151,7 +162,8 @@ class _Engagement {
             children: [
               LogPart(
                 load: (page) => engagementsOf(desk).log(idOf(one['id']), page: page),
-                row: (row) => adviserLogTile(strings, row),
+                row: (row) => LogByDay([row], adviser: _adviser, isTheirs: false),
+                together: (rows) => LogByDay(rows, adviser: _adviser, isTheirs: false),
               ),
             ],
           ),
@@ -561,7 +573,7 @@ class _Note extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: Space.one),
-            child: HueMark(isTheirs ? (hues) => hues.sky : (hues) => hues.amber),
+            child: HueMark((hues) => isTheirs ? hues.orchid : hues.sky),
           ),
           Expanded(
             child: Column(

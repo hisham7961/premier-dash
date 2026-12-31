@@ -29,10 +29,9 @@ class AdvertisingRepository {
   Future<Json> themes(Map<String, String> narrowed, int page) =>
       _desk.read('creative-themes', {...narrowed, 'page': '$page'});
 
-  /// An empty [theme] takes away what was said.
-  Future<void> say(Json creative, String theme) => _desk.put('creative-themes', {
-    'source': creative['source'],
-    'creatives': [creative['key']],
-    'theme': theme.isEmpty ? null : theme,
-  });
+  /// The creatives of one account. An empty [theme] takes away what was said.
+  Future<void> say(({Object? source, List<Object?> keys}) its, String theme) => _desk.put(
+    'creative-themes',
+    {'source': its.source, 'creatives': its.keys, 'theme': theme.isEmpty ? null : theme},
+  );
 }

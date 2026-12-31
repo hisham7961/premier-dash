@@ -161,7 +161,7 @@ class StandingLead extends StatelessWidget {
               InFoot(
                 grip,
                 child: Text(
-                  '${_t(strings, 'nextTurn')} ${momentOf(context, one['next_turn'])}',
+                  '${_t(strings, 'nextTurn')} ${momentInRow(context, one['next_turn'])}',
                   style: quiet,
                 ),
               )
@@ -299,7 +299,8 @@ class HeldLines extends StatelessWidget {
               ),
             ),
           ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 64),
+            // Room for "40 of 40", so that what is drawn begins at one edge in every line.
+            constraints: BoxConstraints(minWidth: MediaQuery.textScalerOf(context).scale(72)),
             child: Align(alignment: AlignmentDirectional.centerEnd, widthFactor: 1, child: said),
           ),
         ],

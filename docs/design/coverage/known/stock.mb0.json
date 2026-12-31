@@ -191,6 +191,33 @@
       "page": "^StockScreen$",
       "what": "^GET /inventory/by-item\\?companies\\[\\]=1&direction=desc&in_stock_only=0&page=1&per_page=25&sort=quantity&warehouse_id=2, by a press$",
       "why": "The same question for the other of the two warehouses: a press on the shelf of the cold store sends it, and the walk presses the shelf of the main warehouse, number 1."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\\d+ \"(الموجود فعلياً|المحجوز|المتاح للاستخدام)\"$",
+      "why": "The same number stood three times for an item that was open: in its row, in the head under it and in the figures under that. It stands in the row and once under its name now, and the rows of Cold Store were gone through again where the walk pressed the shelf of the main warehouse this time."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\\d+ \"المحجوز\" is \\d+ now$",
+      "after": "^Cold Store$",
+      "why": "What is reserved of an item in the cold store alone. The walk pressed the shelf of the main warehouse this time and read what is reserved there; each shelf narrows the open rows to itself."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^2 \"التشغيلات\" stands under another name: \".+ المواضع\"$",
+      "after": "^folded$",
+      "why": "How many batches an item has in a place stands in the quiet line of that place, Batches and the number, beside what is reserved there; where a place holds none the line says nothing of them."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^GET /inventory/by-item\\?companies\\[\\]=1&direction=desc&in_stock_only=1&page=1&per_page=25&search=Written by the tour to be compared&sort=quantity, by a press$",
+      "why": "The field in the sheet behind the pick Search sends this same question, word for word, and beside it one for each shelf. The sheet is one form for every register, so the comparing does not count what the page itself asks again from it."
+    },
+    {
+      "page": "^(screens/)?ProductsScreen$",
+      "what": "^GET /products\\?companies\\[\\]=1&page=1&per_page=25&search=Written by the tour to be compared, by a press$",
+      "why": "The words are sent from the sheet behind the pick Search to the same address, together with the order the reader has chosen for the prices, which this list says in its question now."
     }
   ]
 }

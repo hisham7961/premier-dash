@@ -158,6 +158,7 @@ class _FileState extends State<_File> with Acts {
         action: strings('filters.apply'),
         held: _filters,
         mayWait: const {'posture', 'forum'},
+        waitsUnder: strings('legal.frame.moreFilters'),
         send: (answers) async => answers,
         asks: (_) => [
           FormAsk.choice(
