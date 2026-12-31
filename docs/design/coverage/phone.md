@@ -569,7 +569,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:LetterPart.ActRow` | gone | screens/legal/letter_parts.dart |  |
 | ····· | `phonesheet:Start.t` | gone | screens/legal/portal_screen.dart |  |
 
-## Strategy (120 lines, 96 surfaces within them)
+## Strategy (121 lines, 96 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -638,7 +638,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:WatchlistScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
 | r···j | `phone:WatchedScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused, waiting |
 | r···j | `phone:CoverageScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused |
-| ····· | `phone:strategy/markets/ExpansionScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
+| r···· | `phone:strategy/markets/ExpansionScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
 | ····· | `phone:EntryScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
 | ····· | `phone:GapsScreen` | screen | screens/strategy/markets/gaps_screens.dart | empty |
 | ····· | `phone:GapScreen` | screen | screens/strategy/markets/gaps_screens.dart | empty |
@@ -705,8 +705,8 @@ Counts of everything are in `web.md`.
 | rs··j | `phonesheet:statement_form.t` | sheet | screens/strategy/know/statement_form.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 23 pages |  |
 | rs··j | `phonesheet:watch_forms.ofList` | sheet | screens/strategy/look/watch_forms.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:choose` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
-| ····· | `phonesheet:Comparison.RowTile` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
+| rs··· | `phonesheet:choose` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
+| rs··· | `phonesheet:Comparison.why` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
 | ····· | `phonesheet:form.paper` | sheet | screens/strategy/markets/market_desk.dart, on 2 pages |  |
 | rs··j | `phonesheet:BriefActs.RoundAct` | sheet | screens/strategy/office/brief_head.dart, on 3 pages |  |
 | rs··j | `phonesheet:write.title` | sheet | screens/strategy/office/write_brief.dart, on 4 pages |  |
@@ -723,6 +723,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phonesheet:ViewBar.setState` | sheet | screens/strategy/view_bar.dart, on 2 pages |  |
 | rs··j | `phonesheet:ViewBar.build` | sheet | screens/strategy/view_bar.dart, on 2 pages |  |
 | ····· | `phonesheet:sources_screens._ask` | gone | screens/strategy/fetch/sources_screens.dart |  |
+| rswkj | `phonesheet:Comparison.RowTile` | gone | screens/strategy/markets/expansion_screens.dart |  |
 | ····· | `phonesheet:ViewBar.ChoiceCell` | gone | screens/strategy/view_bar.dart |  |
 
 ## AI workforce and virtual office (93 lines, 174 surfaces within them)
