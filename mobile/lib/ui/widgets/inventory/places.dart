@@ -107,13 +107,9 @@ List<String> figureKeys(Map<String, dynamic>? meta) {
 }
 
 /// The hue a warehouse has on its shelf and in every row that lies in it, by its place among [order]: the first five are
-/// told apart, the others and what lies nowhere known share the grey of the rest.
+/// told apart; the others, what lies nowhere known and all of them where the warehouses did not come share one grey.
 HueStep Function(Spectrum hues) hueOfPlace(int? warehouse, List<int> order) =>
-    switch (warehouse == null
-    ? -1
-    : order.isEmpty
-    ? 0
-    : order.indexOf(warehouse)) {
+    switch (warehouse == null ? -1 : order.indexOf(warehouse)) {
       0 => (hues) => hues.amber,
       1 => (hues) => hues.teal,
       2 => (hues) => hues.sky,

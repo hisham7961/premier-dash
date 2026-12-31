@@ -71,7 +71,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 273 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 273 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 273 pages, not reached: no press led to it |  |
-| rs··· | `phonesheet:list.view@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
+| rs··j | `phonesheet:list.view@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:stock.sortBy@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:targets.company` | sheet | screens/targets_screen.dart, on 2 pages |  |
@@ -139,7 +139,7 @@ Counts of everything are in `web.md`.
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | r···j | `phone:SalesScreen` | screen | screens/analytics_screens.dart | empty, refused, waiting |
-| r···· | `phone:OrdersScreen` | screen | screens/list_screens.dart | empty, refused, waiting |
+| r···j | `phone:OrdersScreen` | screen | screens/list_screens.dart | empty, refused, waiting |
 
 ## Customers (3 lines, 0 surfaces within them)
 
@@ -147,7 +147,7 @@ Counts of everything are in `web.md`.
 |---|---|---|---|---|
 | r···j | `phone:CustomersScreen` | screen | screens/customers_screen.dart | loading, error, forbidden, offline, old, empty |
 | r···j | `phone:CustomerDetailScreen` | screen | screens/customers_screen.dart | loading, error, forbidden, offline, old, empty |
-| rs··· | `phonesheet:customers.title` | sheet | screens/customers_screen.dart, on 2 pages |  |
+| rs··j | `phonesheet:customers.title` | sheet | screens/customers_screen.dart, on 2 pages |  |
 
 ## Stock and products (3 lines, 0 surfaces within them)
 
@@ -167,8 +167,8 @@ Counts of everything are in `web.md`.
 | r···j | `phone:SuppliersScreen` | screen | screens/suppliers_screen.dart | empty |
 | r···j | `phone:SupplierDetailScreen` | screen | screens/suppliers_screen.dart | loading, error, forbidden, offline, old, empty, waiting |
 | rs··j | `phonesheet:deliveries.allKinds` | sheet | screens/logistics_screens.dart, on 3 pages |  |
-| rs··· | `phonesheet:stock.allWarehouses` | sheet | screens/logistics_screens.dart, on 3 pages |  |
-| rs··· | `phonesheet:stock.sortBy@logistics_screens` | sheet | screens/logistics_screens.dart, on 3 pages |  |
+| rs··j | `phonesheet:stock.allWarehouses` | sheet | screens/logistics_screens.dart, on 3 pages |  |
+| rs··j | `phonesheet:stock.sortBy@logistics_screens` | sheet | screens/logistics_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:list.scopeTitle` | sheet | screens/logistics_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:list.view@purchase_orders_screen` | sheet | screens/purchase_orders_screen.dart, on 2 pages |  |
 
