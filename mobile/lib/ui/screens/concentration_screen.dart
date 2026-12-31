@@ -438,14 +438,17 @@ class _Entry extends StatelessWidget {
 
     return EntryRow(
       name: entry.label,
-      lead: SizedBox(
-        width: 24,
-        child: Text(
-          '${entry.rank}',
-          style: context.type.labelLarge?.copyWith(color: context.shades.text3),
-          textDirection: TextDirection.ltr,
-        ),
-      ),
+      // Whoever is outside the share has no place in the order.
+      lead: !entry.ranked
+          ? null
+          : SizedBox(
+              width: 24,
+              child: Text(
+                '${entry.rank}',
+                style: context.type.labelLarge?.copyWith(color: context.shades.text3),
+                textDirection: TextDirection.ltr,
+              ),
+            ),
       about: about.isEmpty ? null : about,
       figure: Figure(entry.contribution, size: FigureSize.dense),
       under: entry.share == null ? null : '\u2066${entry.share}%\u2069',

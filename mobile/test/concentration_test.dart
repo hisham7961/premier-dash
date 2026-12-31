@@ -294,6 +294,7 @@ void main() {
           'contribution': contribution,
           'share': null,
           'cumulative_share': null,
+          'rank': null,
         };
         classes[to] = {...classes[to] as Map<String, dynamic>, 'count': 1};
       }
@@ -321,7 +322,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text(name), findsOneWidget);
       }
-      expect(find.text('49'), findsOneWidget);
+      // Nobody outside the share has a place in the order, the last or the noughth.
+      expect(find.text('0'), findsNothing);
       expect(find.textContaining(RegExp(r'^\W*0\.000')), findsOneWidget);
     });
 
