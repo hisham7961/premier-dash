@@ -211,10 +211,11 @@ class _FiveDots extends StatelessWidget {
           SizedBox.square(
             dimension: 14,
             child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: at <= score ? context.shades.text : null,
-                border: Border.all(color: context.shades.text, width: 1.5),
+              decoration: bead(
+                context,
+                at <= score ? context.shades.text : null,
+                edge: context.shades.text,
+                width: 1.5,
               ),
             ),
           ),
@@ -472,7 +473,7 @@ class SegmentBars extends StatelessWidget {
               excludeSemantics: true,
               onTap: () => onChoose(row.id),
               child: Material(
-                color: row.id == chosen ? Ground.raised(context) : const Color(0x00000000),
+                color: Ground.raised(context).withValues(alpha: row.id == chosen ? null : 0),
                 borderRadius: BorderRadius.circular(Corner.small),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(

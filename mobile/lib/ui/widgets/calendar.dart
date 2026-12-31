@@ -533,10 +533,11 @@ class _MonthOfDays extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: day == null
                       ? null
-                      : BoxDecoration(
-                          color: colourOf(levelOf(day)),
-                          borderRadius: BorderRadius.circular(Corner.mark),
-                          border: levelOf(day) > 0 ? null : Border.all(color: context.shades.edge),
+                      : bead(
+                          context,
+                          colourOf(levelOf(day)),
+                          corner: Corner.mark,
+                          edge: context.shades.edge,
                         ),
                   child: day == null
                       ? null
@@ -682,14 +683,11 @@ class _Cell extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: size,
     height: size,
-    decoration: BoxDecoration(
-      color: colour,
-      borderRadius: BorderRadius.circular(3),
-      // A day with no trade is a reading, not a gap. Against a dark card the sunken
-      // surface is all but the card itself, so the step is given a hairline and stays
-      // countable.
-      border: outlined ? Border.all(color: border, width: 0.8) : null,
-    ),
+    // A day with no trade is a reading, not a gap. Against a dark card the sunken surface is all
+    // but the card itself, so the step is given a hairline and stays countable.
+    decoration: colour == null && !outlined
+        ? null
+        : bead(context, colour, corner: 3, edge: border, width: 0.8),
   );
 }
 
