@@ -239,15 +239,17 @@ class KnownLead extends StatelessWidget {
               ],
             ),
           ],
-          PartsDrawn(
-            words: desk.words,
-            sections: mapOf(profile['sections']),
-            withheld: listOf(profile['withheld']),
-            how: rowsOf(how['sections']),
-            chosen: chosen,
-            onChoose: onChoose,
-            onRead: onRead,
-          ),
+          // Before the first statement there is nothing to draw, and the parts stand open under this piece.
+          if (mapOf(profile['sections']).values.any((rows) => listOf(rows).isNotEmpty))
+            PartsDrawn(
+              words: desk.words,
+              sections: mapOf(profile['sections']),
+              withheld: listOf(profile['withheld']),
+              how: rowsOf(how['sections']),
+              chosen: chosen,
+              onChoose: onChoose,
+              onRead: onRead,
+            ),
           AboveGrip(
             grip,
             child: PartsBelow(spacing: 0, [

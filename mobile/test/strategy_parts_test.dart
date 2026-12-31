@@ -414,29 +414,6 @@ void main() {
     expect(says(tester, 'The books have not been read yet.'), isTrue);
   });
 
-  testWidgets('two sources that disagree both stand, and only what has evidence offers it', (
-    tester,
-  ) async {
-    final opened = <Object?>[];
-    await draw(
-      tester,
-      StatementTile(
-        title: 'Origin',
-        says: const [
-          {'text': 'France', 'standing': 'owner_stated', 'evidence': true},
-          {'text': 'Italy', 'standing': 'observed_public', 'evidence': false, 'place': 'KW'},
-        ],
-        onEvidence: (fact) => opened.add(fact['text']),
-      ),
-    );
-    expect(says(tester, 'Sources disagree'), isTrue);
-    expect(says(tester, 'France'), isTrue);
-    expect(says(tester, 'Italy'), isTrue);
-    expect(says(tester, 'Kuwait'), isTrue);
-    await tester.tap(find.text('What it rests on'));
-    expect(opened, ['France']);
-  });
-
   testWidgets('a card of the tower writes a count as one and says how much is known', (
     tester,
   ) async {

@@ -102,7 +102,15 @@ class _Register extends StatelessWidget {
           ...filters,
         ],
         notes: (_) => notes,
-        firstStep: (_) => null,
+        // The onboarding asks for them one by one, out of the records and by hand.
+        firstStep: (context) => switch (desk.tap(context, '/strategy/onboarding')) {
+          final open? when desk.words.mayWrite => Act(
+            desk.strings('strategy.know.knowledge.toOnboarding'),
+            kind: ActKind.main,
+            onPressed: open,
+          ),
+          _ => null,
+        },
         // How they are grouped leaves nothing out, and the state it opens on is nobody's choice.
         none: (filters, {required isNarrowed}) => t(
           desk.subject.isNarrowed ||
