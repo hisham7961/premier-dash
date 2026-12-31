@@ -226,9 +226,12 @@ class _Many extends StatelessWidget {
         height: 42,
         alignment: Alignment.center,
         decoration: bead(context, isLate ? hue.hue : null, edge: isLate ? null : hue.hue, width: 2),
-        child: Text(
-          formatsOf(context).count(count),
-          style: context.type.titleSmall?.copyWith(color: isLate ? hue.on : null),
+        // The sentence beside it says the number too, and is heard once.
+        child: ExcludeSemantics(
+          child: Text(
+            formatsOf(context).count(count),
+            style: context.type.titleSmall?.copyWith(color: isLate ? hue.on : null),
+          ),
         ),
       ),
     );
@@ -618,7 +621,7 @@ class AmountFold extends StatelessWidget {
         if (meta['as_of'] case final String day)
           _tower(strings, 'asOfLine', {'date': named(formats.date(day))}),
       ]),
-      figure: isShown(metric) ? FoldEnd(metric) : null,
+      figure: FoldEnd(metric, otherwise: strings('legal.tower.notAdded')),
       // No sum of them is made, so each company's own stands in its place.
       beneath: isShown(metric) || own.isEmpty
           ? null
