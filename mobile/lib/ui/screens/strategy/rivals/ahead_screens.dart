@@ -25,7 +25,6 @@ import '../../../widgets/metrics.dart' show MetricKind, MetricText;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
-import '../../legal/paper_pieces.dart' show QuoteText;
 import '../office/brief_points.dart' show PointLight;
 import '../parts/asking.dart';
 import '../parts/compare.dart';
@@ -35,8 +34,10 @@ import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/standing_of.dart';
 import '../parts/statement.dart';
+import '../../workforce/academy/led_list.dart' show LedPair;
 import '../strategy_page.dart';
 import 'rival_words.dart';
+import 'rivals_ahead.dart';
 import 'rivals_changed.dart';
 import 'rivals_drawn.dart';
 
@@ -148,7 +149,8 @@ class _ChangeListState extends State<ChangeList> {
               : const SizedBox.shrink(),
         ),
       CenterList(
-        title: t('title'),
+        // Beside its lead the list has no second name.
+        title: widget.rival == null ? '' : t('title'),
         start: widget.start,
         notes: (_) => [t('note')],
         ask: _ask,
@@ -208,8 +210,9 @@ class _ChangeListState extends State<ChangeList> {
   }
 }
 
-/// What may follow. Four kinds with four words, and a fifth for what is not known enough yet: they are never
-/// told in one voice.
+/// What may follow. Four kinds with four words, and a fifth for what is not known enough yet: each stands under
+/// its own word with what it means, and they are never told in one voice. On a page of its own what is expected
+/// first leads, and the first that is only watched waits for somebody.
 class OutlookList extends StatelessWidget {
   const OutlookList(this.reader, {super.key, this.rival, this.start = const {}});
 
@@ -224,7 +227,8 @@ class OutlookList extends StatelessWidget {
 
     return PartsBelow(spacing: 8, [
       CenterList(
-        title: t('title'),
+        // Beside its lead the list has no second name.
+        title: rival == null ? '' : t('title'),
         start: start,
         ask: (filters, page) => reader.repository.outlooks(filters, page, rival: rival),
         opening: Opening(
@@ -233,17 +237,7 @@ class OutlookList extends StatelessWidget {
           said: rivalSays(context, 'words.outlook_states.current'),
         ),
         filters: [
-          FormAsk.choice(
-            'kind',
-            t('kind'),
-            choicesOf(strings, 'natures', [
-              'forecast',
-              'observed_change',
-              'hypothesis',
-              'anomaly',
-              'to_watch',
-            ]),
-          ),
+          FormAsk.choice('kind', t('kind'), choicesOf(strings, 'natures', kindsAhead)),
           FormAsk.choice('state', t('state'), [
             ...choicesOf(strings, 'outlook_states', ['settled', 'replaced']),
             ('all', strings('app.all'), null),
@@ -253,61 +247,99 @@ class OutlookList extends StatelessWidget {
             isNarrowed ? strings('strategy.parts.region.narrowed') : t('none'),
         // Asked for no state, the server leaves those out that came or were replaced.
         notes: (_) => [t('note'), rivalSays(context, 'phone.settledApart')],
-        row: (one) {
-          final kind = mapOf(one['kind'])['value'];
-          final isCurrent = mapOf(one['state'])['value'] == 'current';
-          final isToWatch = kind == 'to_watch';
-          final instead = sentencesOf(strings, one['instead']);
+        row: (one) => _row(context, one, const {}),
+        leads: (context, rows, about) {
+          final first = rival == null && reader.mayPrepare
+              ? rows.where(_isWatched).firstOrNull
+              : null;
+          Widget lead(Cuts? grip) => AheadLead(rows, reader: reader, grip: grip);
+          final rest = [
+            for (final one in rows)
+              if (one != first) one,
+          ];
 
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.four),
-            child: FoldRow(
-              name: sentenceRow(strings, sentenceOf(strings, one['said']) ?? ''),
-              about: [
-                beside(strings, [
-                  codedOf(strings, one['kind']),
-                  if (_expected(strings, one) case final days?) t('expected', {'days': days}),
-                ]),
-                // What was worked out before something changed says so before anybody opens it.
-                if (sentenceOf(strings, one['out_of_date']) case final before?) ...[
-                  before,
-                  if (dayOf(context, one['worked_on']) case final day?)
-                    '${rivalSays(context, 'effect.workedOn')}: $day',
-                ],
-              ].join('\n'),
-              lead: PointLight(_hueOfOutlook(context, kind)),
-              within: (context) => PartsBelow(spacing: Space.two, [
-                for (final said in [
-                  t('means.$kind'),
-                  if (instead.isNotEmpty) t('instead', {'why': instead.join(' ')}),
-                  if (isToWatch) sentencesOf(strings, one['limits']).join(' '),
-                  _became(context, one),
-                ])
-                  if (said != null && said.isNotEmpty) ProseText(said),
-                if (!isToWatch)
-                  if (mapOrNull(one['confidence']) case final sure?) ConfidenceNote(sure),
-                if (isToWatch && isCurrent)
-                  _Watch(one, reader: reader)
-                else if (reader.tap(context, '/strategy/changes?outlook=${one['id']}')
-                    case final open?)
-                  LinkLine(rivalSays(context, 'changes.effect'), open),
-              ]),
-            ),
-          );
+          return PartsBelow(spacing: Space.two, [
+            if (rival == null)
+              if (first == null)
+                lead(null)
+              else
+                LedPair(
+                  isBeside: true,
+                  above: lead,
+                  below: (grip) => WatchFirst(
+                    first,
+                    act: _Watch(first, reader: reader, isLed: true),
+                    grip: grip,
+                  ),
+                ),
+            about.line(above: first == null ? 0 : 1),
+            for (final (kind, some) in byKind(rest))
+              _kind(context, kind, some, isTold: rival == null && kind == AheadLead.toldOf(rows)),
+          ]);
         },
       ),
     ]);
   }
-}
 
-/// What was counted, what does not fit and what is only supposed never look alike.
-HueStep? _hueOfOutlook(BuildContext context, Object? kind) => switch (kind) {
-  'forecast' => context.hues.violet,
-  'observed_change' => context.hues.sky,
-  'anomaly' => context.hues.coral,
-  'to_watch' => context.hues.amber,
-  _ => null,
-};
+  static bool _isWatched(Json one) =>
+      kindAhead(one) == 'to_watch' && mapOf(one['state'])['value'] == 'current';
+
+  /// One kind with what it means, unless the lead has said it. What limits every one of them stands there as well, and in no row.
+  Widget _kind(BuildContext context, Object? kind, List<Json> some, {required bool isTold}) {
+    final strings = Strings.of(context);
+    final limits = {for (final one in some) sentencesOf(strings, one['limits']).join(' ')};
+    final shared = kind == 'to_watch' && some.length > 1 && limits.length == 1
+        ? limits
+        : <String>{};
+
+    final means = [if (!isTold) rivalSays(context, 'ahead.means.$kind'), ...shared].join(' ');
+
+    return RowPanel(
+      title: codedOf(strings, some.first['kind']) ?? '',
+      about: means.isEmpty ? null : means,
+      children: [for (final one in some) _row(context, one, shared)],
+    );
+  }
+
+  Widget _row(BuildContext context, Json one, Set<String> shared) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'ahead.$key', args);
+    final instead = sentencesOf(strings, one['instead']);
+    final isToWatch = kindAhead(one) == 'to_watch';
+    final limits = sentencesOf(strings, one['limits']).join(' ');
+    final name = sentenceRow(strings, sentenceOf(strings, one['said']) ?? '');
+    final about = [
+      if (expectedDays(strings, one) case final days?) t('expected', {'days': days}),
+      ?_became(context, one),
+      if (isToWatch && limits.isNotEmpty && !shared.contains(limits)) limits,
+      // What was worked out before something changed says so before anybody opens it.
+      if (sentenceOf(strings, one['out_of_date']) case final before?) ...[
+        before,
+        if (dayOf(context, one['worked_on']) case final day?)
+          '${rivalSays(context, 'effect.workedOn')}: $day',
+      ],
+    ].join('\n');
+    final lead = PointLight(hueOfOutlook(context, kindAhead(one)));
+    if (_isWatched(one) && instead.isEmpty && !reader.mayPrepare) {
+      return EntryRow(name: name, about: about.isEmpty ? null : about, lead: lead);
+    }
+
+    return FoldRow(
+      name: name,
+      about: about.isEmpty ? null : about,
+      lead: lead,
+      within: (context) => PartsBelow(spacing: Space.two, [
+        if (instead.isNotEmpty) ProseText(t('instead', {'why': instead.join(' ')})),
+        if (!isToWatch)
+          if (mapOrNull(one['confidence']) case final sure?) ConfidenceNote(sure),
+        if (_isWatched(one))
+          _Watch(one, reader: reader)
+        else if (reader.tap(context, '/strategy/changes?outlook=${one['id']}') case final open?)
+          LinkLine(rivalSays(context, 'changes.effect'), open),
+      ]),
+    );
+  }
+}
 
 /// What became of one that stands no more, and on which day. Null while it stands.
 String? _became(BuildContext context, Json one) {
@@ -320,20 +352,15 @@ String? _became(BuildContext context, Json one) {
   ].join(' ');
 }
 
-/// The days something is expected on, inside a sentence.
-String? _expected(Strings strings, Json one) => one['expected_from'] == null
-    ? null
-    : daysNamed(strings, {
-        'start': one['expected_from'],
-        'end': one['expected_to'] ?? one['expected_from'],
-      });
-
 /// What is not known enough yet becomes a task for somebody, and no prediction.
 class _Watch extends StatelessWidget {
-  const _Watch(this.outlook, {required this.reader});
+  const _Watch(this.outlook, {required this.reader, this.isLed = false});
 
   final Json outlook;
   final RivalReader reader;
+
+  /// It is the one act of the page.
+  final bool isLed;
 
   @override
   Widget build(BuildContext context) {
@@ -341,7 +368,7 @@ class _Watch extends StatelessWidget {
     String t(String key) => rivalSays(context, 'ahead.watch.$key');
 
     return ActBar(
-      firm: false,
+      firm: isLed,
       first: actAsking(
         t('act'),
         title: sentenceOf(Strings.of(context), outlook['said']),
@@ -372,6 +399,8 @@ Signal _signalOfAnswer(Object? state) => switch (state) {
   _ => Signal.none,
 };
 
+/// What was chosen, the answer that is looked at next leading: its day, and how far it has come. The others are a line
+/// each with the day they wait for, or what became of them.
 class _AnswerList extends StatelessWidget {
   const _AnswerList(this.reader, {this.start = const {}});
 
@@ -383,44 +412,76 @@ class _AnswerList extends StatelessWidget {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'answers.$key', args);
 
-    return PartsBelow(spacing: 8, [
-      CenterList(
-        title: t('listTitle'),
-        start: start,
-        ask: reader.repository.answers,
-        filters: [
-          FormAsk.choice(
-            'state',
-            t('state'),
-            choicesOf(strings, 'response_states', [
-              'chosen',
-              'carried_out',
-              'looked_at',
-              'dropped',
-            ]),
-          ),
-        ],
-        none: (_, {required isNarrowed}) =>
-            isNarrowed ? strings('strategy.parts.region.narrowed') : t('none'),
-        notes: (answer) => [
-          t('listNote'),
-          if (mapOf(answer['meta'])['withheld'] == true) strings('strategy.parts.region.withheld'),
-        ],
-        row: (one) => RowTile(
-          title: codedOf(strings, one['chosen']) ?? '',
-          chips: [codedChip(context, one['state'], _signalOfAnswer)],
-          lines: [
-            sentenceOf(strings, one['about']),
-            if (one['chosen_by'] case final String name)
-              t('chosenBy', {'name': isolated(name), 'day': dayOf(context, one['chosen_at'])}),
-            if (const {'chosen', 'carried_out'}.contains(mapOf(one['state'])['value']))
-              t('looksOn', {'day': dayOf(context, one['review_on'])}),
-          ],
-          onTap: reader.tap(context, '/strategy/changes?view=answers&response=${one['id']}'),
-          children: [if (one['because'] case final String why) QuoteText(why)],
+    return CenterList(
+      title: '',
+      start: start,
+      ask: reader.repository.answers,
+      filters: [
+        FormAsk.choice(
+          'state',
+          t('state'),
+          choicesOf(strings, 'response_states', [...answerSteps, 'dropped']),
         ),
+      ],
+      none: (_, {required isNarrowed}) =>
+          isNarrowed ? strings('strategy.parts.region.narrowed') : t('none'),
+      notes: (answer) => [
+        t('listNote'),
+        if (mapOf(answer['meta'])['withheld'] == true) strings('strategy.parts.region.withheld'),
+      ],
+      row: (one) => _row(context, one),
+      leads: (context, rows, about) {
+        final due = answersDue(rows).firstOrNull;
+        final rest = [
+          for (final one in rows)
+            if (one != due) one,
+        ];
+
+        return PartsBelow(spacing: Space.two, [
+          if (due != null) AnswerDue(due, reader: reader),
+          about.line(above: due == null ? 0 : 1),
+          if (rest.isNotEmpty)
+            RowPanel(title: t('listTitle'), children: [for (final one in rest) _row(context, one)]),
+        ]);
+      },
+    );
+  }
+
+  Widget _row(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+    final state = mapOf(one['state'])['value'];
+    final waits = one['review_on'] != null && const {'chosen', 'carried_out'}.contains(state);
+
+    return EntryRow(
+      name: codedOf(strings, one['chosen']) ?? '',
+      about: switch (sentenceOf(strings, one['about'])) {
+        final said? => sentenceRow(strings, said),
+        null => null,
+      },
+      state: switch (codedOf(strings, one['state'])) {
+        final word? => NewsMark(
+          word,
+          news: state == 'looked_at'
+              ? News.good
+              : state == 'carried_out'
+              ? News.watch
+              : News.calm,
+        ),
+        null => null,
+      },
+      figure: Text(
+        dayOf(
+              context,
+              waits
+                  ? one['review_on']
+                  : one['looked_at_on'] ?? one['carried_out_on'] ?? one['chosen_at'],
+            ) ??
+            '',
+        style: context.type.bodySmall,
       ),
-    ]);
+      goesOn: true,
+      onTap: reader.tap(context, '/strategy/changes?view=answers&response=${one['id']}'),
+    );
   }
 }
 
@@ -692,7 +753,7 @@ class _About extends StatelessWidget {
           ListNote(isChange ? t('asSeen') : rivalSays(context, 'ahead.means.$kind')),
           for (final (key, value) in [
             if (!isChange) ...[
-              ('expected', _expected(strings, about)),
+              ('expected', expectedDays(strings, about)),
               ('workedOn', dayOf(context, about['worked_on'])),
             ],
           ])
