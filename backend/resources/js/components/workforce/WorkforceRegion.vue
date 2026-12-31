@@ -65,6 +65,9 @@ const given = computed(() => (props.plain ? { subtitle: props.subtitle } : { not
 
 <style scoped>
 .region { min-width: 0; }
+/* Several pieces in it stand apart like those of a page, so no page lays the gap itself. */
+.region:not(.region--panel) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); }
+.region:not(.region--panel) > .note { margin: 0; }
 .region--panel { padding: var(--space-4) var(--table-inset) var(--space-5); }
 .region--panel.region--under { padding-block-start: 0; }
 .region--panel.region--flush { padding: 0; }

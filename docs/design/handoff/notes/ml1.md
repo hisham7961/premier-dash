@@ -71,4 +71,24 @@
 - A part ends with its total, so two totals after one another are two parts (the web's `partsOf` keeps the last of them alone and drops the credits counted from a tax on profit: to be told to `dl1`).
 - Not seen in the running app: tax on profit and withholding tax worked out, several books, a reader (the test has one), the sheet that keeps one (the test opens and confirms it).
 
-**Next:** TaxReconciliationScreen (`/legal/tax-position/reconciliation`; one under `tax-ledger` opens the ledger), TaxMattersScreen. What the web says of them: `docs/design/pages/legal.md`, lines 188 to 192. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run.
+**Stands:** TaxReconciliationScreen (`/legal/tax-position/reconciliation?entity=1` with one side missing, `entity=6` a company without books). The difference with its way, several books and books in another money are answers by hand: `node /tmp/premier-v4/tmp/shots/ml1/recon.mjs`, then `SHOT_GIVE="/entities/2/tax-reconciliation=…/recon-two.json,/entities/3/tax-reconciliation=…/recon.json"` where the app starts. `models/tax_comparison.dart` holds the measures and the way (`ComparedBook.way`, as `wayBetween` on the web).
+- Meant: the way draws the liability in short, so it stands to the last digit in the first row of "Side by side"; what the liability, the payment and what is owed count is in "How these figures are worked out"; a reason the lead gives is not said again; purchases nobody can tell are one row by name; the accounts are folded; the way to the ledger stands on the piece of what is owed, or on the lead where the books say nothing of tax.
+- Not seen in the running app, only in tests: no books at all, a reader without the ledger.
+
+**Stands:** TaxMattersScreen (`/legal/tax-registrations/matters?entity=1`, `4` a planned company; a state is kept by `TAP='On record'`). The classification in the United States, recorded and not, is an answer by hand: `node /tmp/premier-v4/tmp/shots/ml1/matters.mjs`, then `SHOT_GIVE="/entities/2/tax-registrations=…/matters-us.json,/entities/3/tax-registrations=…/matters-none.json"`.
+- Meant: the board and the presses under it are one drawing with its key; a state a whole kind shares is said under its name; the reason of the first missing record stands on lime and not again in its row; more than three forms that apply are one line that opens. Lime only for whoever has `tax.prepare_calculations`.
+- Not seen in the running app, only in tests: a reader, a day of the past.
+
+**Stands:** TaxPositionScreen (`/legal/tax-position?entity=1`; the quarter with figures by `TAP='Q1 2027|Q4 2026'` in English, `TAP='الربع 1 2027|الربع 4 2026'` in Arabic, one language to a draw; `entity=6` a company without books): `tax_position_kinds.dart` holds the kinds of sale under their rate, `tax_position_pieces.dart` what is missing (`MissingData(grip:)`), the sales and the taxes of other countries, the reports.
+- Where the books recorded no tax the estimate of the rules leads, as on the web; the net on record is then the first row of what the books recorded. Nothing is added up here: a rate says how many kinds lie under it and not what they come to.
+- Meant: the period is said by the frame; what all kinds under a rate share is said once; more than three kinds under one rate are folded, what was not settled never is; reports that cannot be shown lie under one line with their reason once, and still open; each group of sales taxed abroad opens under its country.
+- `ContestedRules` is a piece on amber now, for all four pages it is on.
+- Not seen in the running app, only in tests: a rate that changed, contested rules, the figures in the reader's own currency, a relief, a credit, an adviser from outside.
+
+**Stands:** AmountPartsScreen (it has no address: `/legal` with `TAP='Legal costs spent|What it is made of'`, or `Potential penalty exposure` for ranges): the whole is one bar, each part a step of it. `Bullet(from:)` takes in `value` where the bar ends and not how long it is.
+- Meant: a step is drawn only where every part has a figure in the money of the whole; ranges and what is unknown are written alone.
+- Not seen in the running app, only in tests: papers withheld, lines of the books, more parts than are listed, no part at all.
+
+**Asked:** proof 53044830803 over FilingsScreen, FilingScreen, FilingAdjustmentsScreen, FilingReportsScreen, TaxLedgerScreen, TaxRegisterScreen, TaxWorkingsScreen, TaxWorkingScreen; nobody has read it.
+
+**Next:** the pages of the last part (TaxAlternativesScreen, TaxSettingsScreen, AccountRolesScreen, PricingFilesScreen, PricingFileScreen, DealingsScreen, DealingRecordsScreen). `BookChoice`, `NoBooks` and `RulesBehind` still want their words. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.

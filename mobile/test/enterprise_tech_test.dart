@@ -169,6 +169,9 @@ void main() {
       },
     );
 
+    // The rule is read where its thread is pressed.
+    await tester.tap(find.bySemanticsLabel(RegExp('^Costs ')).first);
+    await tester.pumpAndSettle();
     expect(screen.says('Divided by: Shares written down'), isTrue);
     expect(screen.says('Lantern: 2'), isTrue);
     await screen.tap('Say whose a cost is');
@@ -195,6 +198,9 @@ void main() {
       },
     );
 
+    // The rule is read where its thread is pressed.
+    await tester.tap(find.bySemanticsLabel(RegExp('^Costs ')).first);
+    await tester.pumpAndSettle();
     await screen.tap('End it');
     await screen.send('End it');
     expect(screen.asked.where((one) => one.method == 'POST'), hasLength(1));

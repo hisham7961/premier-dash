@@ -92,14 +92,14 @@ async function keep() {
 <template>
   <RecordState page :resource="paper" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="draft?.name ?? one.name" :subtitle="one.opportunity ? inLocale(one.opportunity, 'title', locale) : null">
-      <template #actions>
-        <OpenableLink v-if="one.opportunity" class="way" :to="`/strategy/pipeline/${one.opportunity.id}?tab=money`">{{ word('toOpportunity') }}</OpenableLink>
-        <PaperTake v-if="!draft" :paper="one" />
+      <template v-if="one.opportunity" #ways>
+        <OpenableLink class="way" :to="`/strategy/pipeline/${one.opportunity.id}?tab=money`">{{ word('toOpportunity') }}</OpenableLink>
       </template>
+      <template #actions><PaperTake v-if="!draft" :paper="one" /></template>
       <Gripping form="step" stacked :beside-first="draft !== null" :wide="8" :rows="[210, 190]">
         <template #lead="{ grips }"><Tile rank="lead" :title="word('outcome')" :wide="12" :grips="grips"><PaperOutcome :shown="shown" /></Tile></template>
         <template #beside="{ grips }"><PaperWriting v-if="draft" :draft="draft" :busy="busy" :refusals="refusals" :grips="grips" @write="write" @remove="leaveOut" @keep="keep" @drop="draft = null" /><PaperStanding v-else :paper="one" :is-newest="isNewest" :may-write="mayWrite && !draft" :grips="grips" @write="begin" @newest="toNewest" /></template>
-        <Tile v-if="!draft" :title="t('strategy.chances.write.summary')" :wide="12"><p class="summary"><bdi>{{ shown.content.summary }}</bdi></p></Tile>
+        <Tile v-if="!draft" :title="t('strategy.chances.write.summary')" :wide="12"><p class="summary" :class="{ 'is-short': (shown.content.summary ?? '').length < 160 }"><bdi>{{ shown.content.summary }}</bdi></p></Tile>
       </Gripping>
       <PaperWriting v-if="draft" part="rest" :draft="draft" @write="write" @remove="leaveOut" />
       <PaperWays :shown="shown" />
@@ -114,4 +114,6 @@ async function keep() {
 <style scoped>
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .summary { margin: 0; max-width: 60ch; font-size: var(--type-3); line-height: var(--leading-body); white-space: pre-line; }
+/* A summary of a line or two is the paper in one breath, and is written as large as that. */
+.summary.is-short { font-size: var(--type-4); font-weight: var(--weight-word); line-height: var(--leading-head); }
 </style>

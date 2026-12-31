@@ -77,7 +77,7 @@ export default {
         subtitle: 'الأيام نفسها لكل شركة، وكل منها بعملة دفاترها.', caption: 'الأرقام جنباً إلى جنب',
         days: 'الأيام', spans: { year: 'آخر اثني عشر شهراً كاملاً', quarter: 'آخر ثلاثة أشهر كاملة', month: 'آخر شهر كامل', own: 'أيام أخرى' }, from: 'من', to: 'إلى', show: 'عرض',
         did: 'كيف كان أداؤها', figures: { ledger_revenue: 'الإيرادات', net_profit: 'الربح', net_margin: 'الربح من كل 100 من الإيرادات', cash: 'النقد', receivables: 'ما لها عند غيرها', payables: 'ما عليها لغيرها' },
-        marginNote: 'لكل شركة هامشها، ولا هامش لها مجتمعة.', was: 'وكان', beforeDays: 'بالمقارنة مع {days}.',
+        marginNote: 'لكل شركة هامشها، ولا هامش لها مجتمعة.', was: 'وكان', forEach: 'لكل منها:', chooseDays: 'اختيار أيام أخرى', beforeDays: 'بالمقارنة مع {days}.',
         ahead: 'ما تتوقعه', aheadNote: 'امتداد لماضي كل شركة وحدها، ولا يعرف ما تخطط له.', figure: 'الرقم', howFar: 'المدة', months: { zero: 'بلا أشهر', one: 'شهر واحد', two: 'شهران', few: '{n} أشهر', many: '{n} شهراً', other: '{n} شهر' },
         expect: 'نحو {amount} في {month}', expectBetween: 'نحو {amount} في {month}، والأرجح بين {low} و{high}', until: 'المعروف حتى {day}', notAhead: 'لا يكفي ماضيها لذلك بعد.',
         doubted: {

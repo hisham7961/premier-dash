@@ -1325,6 +1325,37 @@ void main() {
       expect(resting.lines, isNot(contains('Look now')));
     });
 
+    testWidgets('what the last try came to is said, also where it was seen as it was', (
+      tester,
+    ) async {
+      final items = (centerAnswer('coverage')['data'] as Map)['items'] as List;
+      final seen = items.cast<Map<String, dynamic>>().firstWhere((one) => one['seen_at'] != null);
+      Future<LegalScreen> tried(Object? askedAt, String stands) => _open(
+        tester,
+        'coverage',
+        answers: {
+          '$_at/coverage': _but('coverage', {
+            'items': [
+              {
+                ...seen,
+                'stands': _word(stands, stands),
+                'last': {
+                  'asked_at': askedAt,
+                  'came_to': _word('unchanged', 'Read, and not changed'),
+                  'reason': null,
+                },
+              },
+            ],
+          }),
+        },
+      );
+
+      expect((await tried(seen['seen_at'], 'fresh')).says('Read, and not changed'), isTrue);
+      expect((await tried('2026-01-02T09:00:00Z', 'late')).says('Read, and not changed'), isTrue);
+      expect((await tried(seen['seen_at'], 'paused')).says('Read, and not changed'), isTrue);
+      expect((await tried(seen['seen_at'], 'suggested')).says('Read, and not changed'), isFalse);
+    });
+
     testWidgets('of suggestions alone does not say that none was seen', (tester) async {
       final items = (centerAnswer('coverage')['data'] as Map)['items'] as List;
       final screen = await _open(

@@ -134,19 +134,21 @@ class EventLine extends StatelessWidget {
         ? isolated(formatsOf(context).time(rows[index]['at'] as String?))
         : momentInRow(context, rows[index]['at']);
     // What happened in the same minute stands under it once.
-    bool isWithBefore(int index) => when(index) == when(index - 1);
+    bool isWithBefore(int index) => index > 0 && when(index) == when(index - 1);
 
     return FewRows([
       for (final (index, event) in rows.indexed)
         Padding(
-          padding: EdgeInsets.fromLTRB(16, index > 0 && isWithBefore(index) ? 0 : 10, 16, 10),
+          padding: EdgeInsets.fromLTRB(16, isWithBefore(index) ? 0 : 10, 16, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 3,
             children: [
-              if (index == 0 || !isWithBefore(index))
-                ProseText(when(index), style: theme.bodySmall),
-              ProseText(_says(strings, event), style: theme.bodyMedium),
+              if (!isWithBefore(index)) ProseText(when(index), style: theme.bodySmall),
+              ProseText(
+                _says(strings, event, isWithBefore(index) ? rows[index - 1] : null),
+                style: theme.bodyMedium,
+              ),
               if (_movedTo(event) case (final of, final state))
                 StateMark(of, state, why: event['why']),
               if (mapOrNull(event['about']) case final about?)
@@ -170,12 +172,17 @@ class EventLine extends StatelessWidget {
     ], most: most);
   }
 
-  String _says(Strings strings, Json event) {
+  /// [before] is what stands above it in the same minute: whoever did both, and the level both speak of, is said there.
+  String _says(Strings strings, Json event, Json? before) {
     final facts = mapOf(event['facts']);
     final who = Somebody.from(event['who']);
+    final isOfTheSame =
+        who != null &&
+        before != null &&
+        who.told(strings) == Somebody.from(before['who'])?.told(strings);
 
     return together(strings, [
-      if (who != null) isolated(who.name(strings)),
+      if (who != null && !isOfTheSame) isolated(who.name(strings)),
       strings.or(
         'workforce.parts.events.${'${event['type']}'.replaceFirst('.', '_')}',
         strings('workforce.parts.events.other'),
@@ -184,7 +191,7 @@ class EventLine extends StatelessWidget {
           when done > 0 && known > 0)
         strings('workforce.parts.events.step', {'n': done, 'of': known}),
       if (event['type'] == 'deployment.placed') ..._placed(strings, event),
-      if (event['level'] case final Object level)
+      if (event['level'] case final Object level when !isOfTheSame || before['level'] != level)
         strings('workforce.parts.events.to_level', {'n': level}),
       if (facts['why'] case final Object why) strings.or('workforce.parts.events.because.$why', ''),
     ]);

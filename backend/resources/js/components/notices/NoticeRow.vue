@@ -69,8 +69,8 @@ const kind = computed(() => t(`notifications.severities.${severity.value}`, {}, 
 
 <style scoped>
 .notice { position: relative; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: start; padding: var(--space-2) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
-/* A matter that waits for somebody is a thing one takes in hand, and stands on ground of its own. */
-.notice--asks { padding-block: var(--space-3); border-radius: var(--corner-inner); background: var(--up); }
+/* A matter that waits for somebody is known by the step beside it, and has more room around it: the rows lie on one ground. */
+.notice--asks { padding-block: var(--space-3); }
 .notice__body { display: grid; gap: var(--space-1); min-width: 0; max-width: 80ch; }
 .notice__body p { margin: 0; }
 .notice__title { font-size: var(--type-2); overflow-wrap: anywhere; }
@@ -83,7 +83,7 @@ const kind = computed(() => t(`notifications.severities.${severity.value}`, {}, 
 /* The whole notice is the way to its page; what can be pressed on it lies above that. */
 .notice__title a { position: static; }
 .notice__title a::after { content: ''; position: absolute; inset: 0; border-radius: var(--corner-inner); }
-.notice:not(.notice--asks):has(a:hover) { border-radius: var(--corner-inner); background: var(--up); }
+.notice:has(a:hover) { border-radius: var(--corner-inner); background: var(--up); }
 .notice__title a:hover { text-decoration: underline; }
 .notice__text { color: var(--text-2); overflow-wrap: anywhere; }
 .notice__quiet { color: var(--text-3); }
@@ -95,7 +95,6 @@ const kind = computed(() => t(`notifications.severities.${severity.value}`, {}, 
 .notice--asks.notice--unread::before { inset-block-start: 1.7em; }
 @media (max-width: 640px) {
     .notice { grid-template-columns: 3rem minmax(0, 1fr); column-gap: var(--space-2); padding-inline: var(--space-2) 0; }
-    .notice--asks { padding-inline: var(--space-2); }
     .notice__act { grid-column: 2; justify-items: start; margin-block-start: var(--space-2); }
 }
 </style>

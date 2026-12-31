@@ -36,6 +36,9 @@ class ChoiceMenu<T> extends StatelessWidget {
     // Both of these are needed: a dense field and a fixed item height each hold a name to one line.
     isDense: false,
     itemHeight: null,
+    // The mark and the letters of every other choice of a form.
+    icon: Icon(Signs.down, size: 18, color: context.shades.text2),
+    style: context.type.bodyLarge,
     decoration: InputDecoration(
       labelText: label,
       contentPadding: const EdgeInsetsDirectional.fromSTEB(14, 4, 8, 4),

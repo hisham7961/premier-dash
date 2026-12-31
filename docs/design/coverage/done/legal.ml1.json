@@ -1,4 +1,23 @@
 {
+  "phone:AmountPartsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "This amount of the control tower: what was added up to it, and may I believe each part?",
+      "leads": "The amount in one whole bar, and under it every part as the step it takes of the same length",
+      "why": "A list of parts under a figure became a stair: the whole on the black piece, each part in the piece that grips into it beginning where the one before it ended, so the largest is seen before a figure is read. Rules, papers and places behind a part stay in sight under it as ways to their pages. Two ends of a range are written, and drawn as nothing"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:AmountPartsScreen.build": {
+        "words": "no choice of parts: the frame of the one answer, which draws it again when pulled",
+        "looked": "ml1 opened it from the overview of the law with costs and with exposure, both languages, a phone and a tablet"
+      }
+    }
+  },
   "phone:FilingAdjustmentsScreen": {
     "rethought": {
       "by": "ml1",
@@ -127,6 +146,70 @@
         "looked": "ml1, inside the opened tax and under the list for a tax without a row"
       },
       "phonepart:LatenessPanels": "The panels of each late tax are one coral block now: the largest charge first, and under each tax its rules with the days they count"
+    }
+  },
+  "phone:TaxMattersScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which tax matters do our approved rules answer for, and which does nobody answer?",
+      "leads": "How many of all matters a rule covers, over a board with a field for each matter by its kind and the count of every state, which is pressed to keep its matters; what a missing record holds up is on lime",
+      "why": "The counts in rows of facts became one board seen at once, and a state pressed under it narrows the list. A state all matters of a kind share is said once under its name, the reason of a missing record moved over the rows, and the forms begin with those nobody can tell while the ones that apply or do not are a line each that opens."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:CompanyFileLink": "It stands at the foot of the classification in the United States, which is a piece of its own and grips in where no record is missing"
+    }
+  },
+  "phone:TaxPositionScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "What does this period owe in tax, by the books and by the approved rules, and what is missing before I can trust it?",
+      "leads": "The net tax on record, or the estimate of the rules where the books recorded none, over the tax collected on the same scale and what lies between them",
+      "why": "Two strips of equal cells became one drawing of the books against the rules; what is missing left the middle of the page and grips into the lead, on lime where this reader can put it right; the rates came up on sky; twenty kinds of sale stand under the rate they were given, what nobody settled open and first; reports that cannot be shown lie together with their reason once"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:KindsOfSale": {
+        "words": "what was not settled stands open with its reason, the 5% and the nought hold their kinds under themselves",
+        "looked": "ml1 in the quarter before of entity 1, Arabic and English, both grounds"
+      },
+      "phonepart:MissingData": {
+        "words": "each missing thing by name with the books it is missing from, on lime where it leads to where it is put right",
+        "looked": "ml1 on entities 1 and 6"
+      },
+      "phonepart:SalesTaxedAbroad": {
+        "words": "a country with the sales in question at its end, amber where nobody settled it, the taxes of both countries under it",
+        "looked": "ml1 on entity 1, two groups in the Emirates"
+      },
+      "phonepart:TaxesAbroad": {
+        "words": "the return of the other country by its own figures, its documents and the way to its working under it",
+        "looked": "ml1 on entity 1, the Emirates"
+      },
+      "phonepart:TaxReports": {
+        "words": "the reports one can open, and under one line those that cannot be shown now",
+        "looked": "ml1 on entity 1, English on dark"
+      }
+    }
+  },
+  "phone:TaxReconciliationScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "By how much do the books and the approved rules differ for these days, and what makes the difference?",
+      "leads": "The difference, over the way from what the books hold to what the rules come to; what is still owed grips in on coral with what was paid and the way to the ledger",
+      "why": "Six measures of five lines each became a way of steps and rows with both sides as bars on one scale, the difference at their end. The liability, the payment and what is left moved into the first window, reasons the lead gives are not repeated, purchases nobody can tell stand together by name, and the accounts are folded. With one side missing both stand under the word with the reason."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
     }
   },
   "phone:TaxRegisterScreen": {
@@ -307,6 +390,17 @@
       }
     }
   },
+  "phonepart:ContestedRules": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "Two versions that claim the same days stand on amber, by the name of the rule, with what follows from it: nothing is worked out until one gives way. The bordered notice is gone."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:CreditsHeld": {
     "rethought": {
       "by": "ml1",
@@ -334,6 +428,17 @@
       "by": "ml1",
       "on": "2026-12-31",
       "why": "A number the tax settings held before is a row of two or three quiet lines, and the rows lie in a fold that says how many there are, since they are read once in a long while"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FiledPaper": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "The drafts of returns became sheets lying over each other in one folder, hatched along the edge where making one files nothing, so that they read as papers and not as rows"
     },
     "seen": {
       "by": "ml1",

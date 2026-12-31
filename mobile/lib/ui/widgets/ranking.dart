@@ -642,14 +642,16 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
               ].join(' '),
               style: context.type.bodySmall?.copyWith(color: context.shades.text2),
             ),
-            Text(
-              _canDrill
-                  ? strings('ranking.drillHint', {
-                      'group': _dimensionName(_next[_dimension]!, arabic),
-                    })
-                  : strings('ranking.openHint'),
-              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-            ),
+            // Said where a row can be pressed, and to nobody whose rows lead nowhere.
+            if (_canDrill || _leadsToARecord)
+              Text(
+                _canDrill
+                    ? strings('ranking.drillHint', {
+                        'group': _dimensionName(_next[_dimension]!, arabic),
+                      })
+                    : strings('ranking.openHint'),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+              ),
             if (widget.auth.user?.can('reports.export') ?? false) ...[
               const SizedBox(height: Space.three),
               Align(
