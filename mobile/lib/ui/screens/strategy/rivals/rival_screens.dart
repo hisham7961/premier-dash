@@ -802,7 +802,8 @@ class _Items extends StatelessWidget {
     return PartsBelow(spacing: 8, [
       ListNote(t('notes.$shows')),
       CenterList(
-        title: t('titles.$shows'),
+        // The line it opened from has the same name.
+        title: shows == 'items' ? '' : t('titles.$shows'),
         search: t('search'),
         start: {...start, 'q': ?start['words']},
         ask: (filters, page) =>
@@ -838,9 +839,9 @@ class _Items extends StatelessWidget {
       'value': value ?? strings('strategy.parts.notKnown'),
     });
     final prices = mapOf(one['prices']);
-    final gone = dayOf(context, one['gone_since']);
+    final gone = dayInRow(context, one['gone_since']);
     final last = gone == null
-        ? line('last', dayOf(context, one['last_seen_on']))
+        ? line('last', dayInRow(context, one['last_seen_on']))
         : t('goneSince', {'day': gone});
     final ours = t(one['is_beside_ours'] == true ? 'besideOurs' : 'besideNone');
     Widget price(String key, String kind) =>
@@ -867,11 +868,11 @@ class _Items extends StatelessWidget {
         children: [
           for (final said in [
             if (shows != 'prices') ours,
-            if (shows == 'items') line('first', dayOf(context, one['first_seen_on'])),
+            if (shows == 'items') line('first', dayInRow(context, one['first_seen_on'])),
             if (shows != 'offers')
               last
             else
-              line('until', dayOf(context, mapOf(prices['offer'])['valid_until']) ?? t('noEnd')),
+              line('until', dayInRow(context, mapOf(prices['offer'])['valid_until']) ?? t('noEnd')),
           ])
             ProseText(said, style: context.type.bodySmall),
           if (shows != 'items') ...[price('list', 'list'), price('offer', 'offer')],
