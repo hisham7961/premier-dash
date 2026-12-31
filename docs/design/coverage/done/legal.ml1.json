@@ -120,6 +120,19 @@
       "phonesheet:Next._classify": "the sheet that says what a product is, under its name: the kind, what it rests on and the accepted text in sight, the day and what it was checked against folded; opened in Arabic, filled and saved in a test"
     }
   },
+  "phone:TaxAlternativesScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "May this company pay less by a relief or a treaty rate, and what is missing before anybody may say so?",
+      "leads": "How many reliefs are to be reviewed, and under the count each relief as a bar of what its rule reads: whole where the record holds it, an outline where it does not",
+      "why": "A white panel for every relief, each saying the same review and the same reason again, became one drawing and one list. What no record shows came out of the panels and grips in on lime, each paper once; tax, place, standing and reason that all reliefs share are said once over or under the rows, and a relief opens on its rule, its scope and what it covers. What it takes off is a whole bar, what it only would a hatched one"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:TaxLedgerScreen": {
     "rethought": {
       "by": "ml1",
@@ -248,6 +261,19 @@
         "words": "Tax and place over the number, then since when, and what Odoo holds; whole once it was checked, hatched before",
         "looked": "ml1 drew the plate of the Emirates, not yet checked, in both languages"
       }
+    }
+  },
+  "phone:TaxSettingsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "What did we state about the tax of this company, and which of its taxes has nobody given a line of the return?",
+      "leads": "Whether the company is registered, over the lines of its return: whole where in use, an outline where not, with a bead for each tax that falls on it",
+      "why": "The list of facts on the lead went into a piece of its own and the lines of the return became a drawing with their names in a fold. Taxes with no line grip in on lime and the first is decided there by the sheet its row opens; where there is none, a registration nobody stated waits there. The company is one pick over the page. In the form the lines in use and the reports fold, since a change is mostly about the registration"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
     }
   },
   "phone:TaxStandingScreen": {

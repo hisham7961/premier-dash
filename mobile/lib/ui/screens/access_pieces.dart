@@ -17,10 +17,6 @@ import '../widgets/primitives.dart';
 /// A code as it is sent: the digits, without the spaces somebody reads them with.
 String digitsOf(Object? typed) => '${typed ?? ''}'.replaceAll(RegExp(r'\s'), '');
 
-/// Where a field has its name: large text is longer than the field, and on its edge there is more room.
-FloatingLabelBehavior? nameGoes(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(16) < 18 ? null : FloatingLabelBehavior.always;
-
 /// A password, covered until its reader wants to see it.
 class SecretField extends StatefulWidget {
   const SecretField({

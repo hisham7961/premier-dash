@@ -192,6 +192,7 @@ Json secretsIn(Json answers) => {
 String? endIn(Json answers) =>
     '${answers['ends_at'] ?? ''}'.isEmpty ? null : '${answers['ends_at']}';
 
+/// A key to be typed in, in the clothes of the other fields of its form: its name is never cut.
 class SecretField extends StatelessWidget {
   const SecretField({
     super.key,
@@ -211,24 +212,13 @@ class SecretField extends StatelessWidget {
   final bool hasLines;
 
   @override
-  Widget build(BuildContext context) => TextField(
-    obscureText: !hasLines,
-    maxLines: hasLines ? 5 : 1,
-    autocorrect: false,
-    enableSuggestions: false,
-    // A keyboard that learns what is typed would keep it.
-    enableIMEPersonalizedLearning: false,
-    keyboardType: hasLines ? TextInputType.multiline : TextInputType.visiblePassword,
-    textDirection: TextDirection.ltr,
+  Widget build(BuildContext context) => WordsField(
+    label: label,
     onChanged: onChanged,
-    decoration: InputDecoration(
-      labelText: label,
-      alignLabelWithHint: hasLines,
-      helperText: hint,
-      helperMaxLines: 4,
-      errorText: error,
-      errorMaxLines: 4,
-    ),
+    hint: hint,
+    error: error,
+    lines: hasLines ? 5 : 1,
+    isSecret: true,
   );
 }
 
@@ -351,15 +341,43 @@ String gapOf(Strings strings, Formats formats, Json hole) {
       : centerSay(strings, 'reading.missingDays', {'from': isolated(from), 'to': isolated(to)});
 }
 
-/// What can be done, each by its word.
-class Ways extends StatelessWidget {
-  const Ways(this.acts, {super.key});
+/// What can be done, each by its word. What the server refused stands under them.
+class Ways extends StatefulWidget {
+  const Ways(this.acts, {super.key, this.asRows = false});
 
   final List<PageAct> acts;
 
+  /// Each on a line of its own, where they are the choices of a piece and not beside something else.
+  final bool asRows;
+
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: Space.four,
-    children: [for (final one in acts) WordLink(one.label, onPressed: () => one.form!(context))],
+  State<Ways> createState() => _WaysState();
+}
+
+class _WaysState extends State<Ways> with Acts {
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (widget.asRows)
+        for (final (nth, one) in widget.acts.indexed)
+          EntryRow(
+            key: ValueKey('way.$nth'),
+            name: one.label,
+            goesOn: true,
+            onTap: busy ? null : () => _ask(one),
+          )
+      else
+        Wrap(
+          spacing: Space.four,
+          children: [
+            for (final one in widget.acts)
+              WordLink(one.label, onPressed: busy ? null : () => _ask(one)),
+          ],
+        ),
+      if (refusals.isNotEmpty) RefusalNote(refusals),
+    ],
   );
+
+  Future<void> _ask(PageAct one) => act(() async => one.form!(context));
 }

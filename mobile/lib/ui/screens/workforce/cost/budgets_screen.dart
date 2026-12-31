@@ -357,19 +357,37 @@ PageAct _ask(BuildContext context, CostRepository costs, {required bool atOnce, 
 
   return askAct(
     t(before == null ? words : 'change'),
-    title: before == null
+    title: before == null ? null : t('changeThis'),
+    // Whose it is and what it allows now, for whoever writes the new amount.
+    record: before == null
         ? null
-        : t('changeTitle', {
-            'name': isolated(inLanguage(strings, before['name'], before['name_ar']) ?? ''),
-          }),
+        : together(strings, [
+            _nameOf(strings, before),
+            if (_amounts(context, before).firstOrNull case final amount?)
+              amidLine(t('nowIs', {'amount': amount})),
+          ]),
     body: [t('${words}Body'), if (before != null) t('changeBody')].join(' '),
     action: t('${words}Act'),
     held: budgetHeld(before),
-    mayWait: const {'day_money', 'run_money', 'when_near', 'limits', 'until'},
+    mayWait: const {'day_money', 'run_money', 'provider', 'limits', 'until'},
+    // Whose a budget is stays as it is when it is changed: the line of the rest says it.
+    usual: {
+      if (before != null) ...['scope', 'target'],
+      'when_near',
+    },
     asks: () async {
       final choices = await costs.choices();
 
-      return (answers) => budgetAsks(strings, choices, answers);
+      return (answers) {
+        final all = budgetAsks(strings, choices, answers);
+
+        return before == null
+            ? all
+            : [
+                ...all.where((ask) => ask.name == 'month_money'),
+                ...all.where((ask) => ask.name != 'month_money'),
+              ];
+      };
     },
     send: (answers) => costs.ask(budgetSaid(answers), now: atOnce),
     done: t(atOnce ? 'set' : 'asked'),
