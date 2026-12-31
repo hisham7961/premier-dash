@@ -14,21 +14,19 @@ import '../../../../models/office/picture.dart';
 import '../../../../models/papers.dart' show Json, Urgency, inLanguage;
 import '../../../../state/app_state.dart';
 import '../../../../state/workforce_view.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide openPage, SignMark;
 import '../../../office/hq_colors.dart';
 import '../../../office/office_session.dart';
 import '../../../office/office_stage.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
-import '../../legal/act_sheet.dart';
-import '../../legal/compliance_pieces.dart';
+import '../../legal/act_sheet.dart' show NoteBox;
 import '../../legal/legal_links.dart';
-import '../../legal/paper_pieces.dart' show LinkText;
 import '../parts/moments.dart';
 import '../workforce_page.dart';
 import 'figure_card.dart';
 import 'office_list.dart';
+import 'office_people.dart';
 import 'office_pieces.dart';
 import 'office_plan.dart';
 import 'office_words.dart';
@@ -47,6 +45,7 @@ class OfficeScreen extends StatelessWidget {
     page: 'workforce.office',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) => [_Office(subject, auth: auth, filters: filters, at: at)],
   );
 }
@@ -181,44 +180,21 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
 
   Widget _page(BuildContext context, OfficePicture picture, double wide) {
     final strings = Strings.of(context);
-    final counts = picture.counts;
-    final links = [
+    final ways = [
       for (final (act, to) in const [
         ('arrange', '/workforce/rooms'),
         ('meet', '/workforce/meetings'),
       ])
         if (picture.may(act))
           if (_opens(to) case final open?)
-            TextButton(
+            WordLink(
+              act == 'arrange'
+                  ? strings('workforce.phone.office.toTheRooms')
+                  : officeSay(strings, 'may.meet'),
               onPressed: open,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsetsDirectional.only(end: 16),
-                alignment: AlignmentDirectional.centerStart,
-              ),
-              child: Text(
-                act == 'arrange'
-                    ? strings('workforce.phone.office.toTheRooms')
-                    : officeSay(strings, 'may.meet'),
-              ),
             ),
     ];
-    final head = [
-      Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 8,
-        children: [
-          if (!picture.isEmpty)
-            ProseText(
-              officeSay(strings, 'now', {
-                'n': counts['at_work'],
-                'of': (counts['employees'] as num) + (counts['people'] as num),
-              }),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          Wrap(children: links),
-        ],
-      ),
+    final old = [
       if (_session.watch.isOld)
         Semantics(
           liveRegion: true,
@@ -229,10 +205,7 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SinceWhen(asOf: picture.asOf, asOfThere: picture.asOfThere, isStale: true),
-                TextButton(
-                  onPressed: _session.watch.again,
-                  child: Text(officeSay(strings, 'again')),
-                ),
+                WordLink(officeSay(strings, 'again'), onPressed: _session.watch.again),
               ],
             ),
           ),
@@ -242,16 +215,14 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
       final studio = picture.figures.isEmpty ? _opens('/workforce/studio') : null;
 
       return _column([
-        ...head,
-        SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 6,
-            children: [
-              ProseText(officeSay(strings, picture.figures.isEmpty ? 'nobodyYet' : 'beingBuilt')),
-              if (studio != null) LinkText(officeSay(strings, 'toStudio'), onTap: studio),
-            ],
-          ),
+        ...old,
+        LeadWords(
+          officeSay(strings, picture.figures.isEmpty ? 'nobodyYet' : 'beingBuilt'),
+          name: officeSay(strings, 'counts.label'),
+          act: studio == null
+              ? null
+              : FilledButton(onPressed: studio, child: Text(officeSay(strings, 'toStudio'))),
+          below: ways.isEmpty ? null : Wrap(spacing: Space.four, children: ways),
         ),
       ]);
     }
@@ -260,56 +231,81 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
       if (_session.figures.any((one) => one['is_withheld'] == true))
         QuietWords(officeSay(strings, 'withheld')),
     ];
+    final isWide = wide >= Sides.from;
+    final isGripping = !isWide && !_session.showsHouses && Gripping.isFor(context);
+    // What leads, and beside it or gripping into it whoever was chosen, or else whoever needs somebody.
+    Widget lead(Widget Function(Cuts? grip) above) => isGripping
+        ? Gripping(
+            share: 0.56,
+            isBeside: false,
+            above: above,
+            below: (grip) => KeyedSubtree(key: _panel, child: _chosen(strings, grip)),
+          )
+        : above(null);
+    final beside = [
+      if (!isGripping) KeyedSubtree(key: _panel, child: _chosen(strings, null)),
+      if (_session.picked == null) MeetingsNow(_session),
+    ];
     if (!_isDrawn) {
+      final standing = lead(
+        (grip) => HowAllStand(_session, rank: Rank.lead, lead: AtWorkNow(picture), grip: grip),
+      );
+      final list = OfficeList(_session);
+
       return _column([
-        ...head,
-        CountsCard(_session),
-        if (_session.picked != null) KeyedSubtree(key: _panel, child: _chosen(strings)),
-        OfficeList(_session),
+        ...old,
+        if (isWide) _beside([standing, ...beside], [list]) else ...[standing, ...beside, list],
         ...withheld,
+        if (ways.isNotEmpty) Wrap(spacing: Space.four, children: ways),
       ]);
     }
 
-    final isWide = wide >= 860;
     // As high as the picture is at this width, with air around it for the names, and never the whole screen.
-    final across = isWide ? (wide - 14) * 5 / 8 : wide;
+    final across = isWide ? (wide - Space.two) * 5 / 8 : wide;
     final floors = _session.house?.floors.length ?? 0;
-    final high = (_session.floor == null ? 84 + floors * across * 0.14 : 70 + across).clamp(
+    final high = (_session.floor == null ? 60 + floors * across * 0.14 : 70 + across).clamp(
       200.0,
-      (MediaQuery.sizeOf(context).height * 0.66).clamp(360.0, 720.0),
+      (MediaQuery.sizeOf(context).height * 0.6).clamp(340.0, 720.0),
     );
-    final main = [
-      FloorsRow(_session, hasHouses: _hasHouses),
-      if (_session.showsHouses)
-        HousesCard(
-          load: OfficeRepository(widget.subject.desk).houses,
-          here: 'o${picture.officeId}',
-          onOpen: _enter,
-        )
-      else
-        _stand(context, _stage, high),
-    ];
-    final side = [KeyedSubtree(key: _panel, child: _chosen(strings)), RoomsHere(_session)];
+    final stage = lead(
+      (grip) => _stand(
+        context,
+        _stage,
+        high,
+        grip: grip,
+        houses: _session.showsHouses
+            ? HousesCard(
+                load: OfficeRepository(widget.subject.desk).houses,
+                here: 'o${picture.officeId}',
+                onOpen: _enter,
+              )
+            : null,
+      ),
+    );
+    if (_session.showsHouses) return _column([...old, stage]);
 
     return _column([
-      ...head,
+      ...old,
       if (isWide)
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: Space.two,
-          children: [
-            Expanded(flex: 5, child: _column(main)),
-            Expanded(flex: 3, child: _column(side)),
-          ],
-        )
+        _beside([stage, HowAllStand(_session)], [...beside, RoomsHere(_session, ways: ways)])
       else ...[
-        ...main,
-        ...side,
+        stage,
+        ...beside,
+        HowAllStand(_session),
+        RoomsHere(_session, ways: ways),
       ],
-      CountsCard(_session),
       ...withheld,
     ]);
   }
+
+  static Widget _beside(List<Widget> main, List<Widget> side, {bool isEven = false}) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: Space.two,
+    children: [
+      Expanded(flex: 5, child: _column(main)),
+      Expanded(flex: isEven ? 5 : 3, child: _column(side)),
+    ],
+  );
 
   static Widget _column(List<Widget> children) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -317,7 +313,7 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
     children: children,
   );
 
-  Widget _chosen(Strings strings) {
+  Widget _chosen(Strings strings, Cuts? grip) {
     final session = _session;
     if (session.figure != null) {
       return FigureCard(
@@ -327,10 +323,11 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
         auth: widget.auth,
         filters: widget.filters,
         opens: _opens,
+        grip: grip,
       );
     }
     if (session.room != null) {
-      return RoomCard(session, key: ValueKey(session.picked), opens: _opens);
+      return RoomCard(session, key: ValueKey(session.picked), opens: _opens, grip: grip);
     }
     if (session.counted case final standing? when _isDrawn) {
       return PeopleCard(
@@ -343,56 +340,89 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
         none: officeSay(strings, 'counts.nobody'),
         session: session,
         onClose: session.close,
+        grip: grip,
       );
     }
-    if (!_isDrawn) return const SizedBox.shrink();
 
-    return PeopleCard(
-      title: officeSay(strings, 'needs.title'),
-      people: needsSomebody(session.figures),
-      none: officeSay(strings, 'needs.none'),
-      session: session,
-      most: 6,
-      children: [MeetingsNow(session)],
-    );
+    return NeedsSomebody(session, grip: grip);
   }
 
   // ── The picture and what one looks at it with ────────────────────────────
 
-  Widget _stand(BuildContext context, GlobalKey<OfficeStageState> stage, double? high) {
+  Widget _stand(
+    BuildContext context,
+    GlobalKey<OfficeStageState> stage,
+    double? high, {
+    Cuts? grip,
+    Widget? houses,
+  }) {
     final strings = Strings.of(context);
     final colors = HqColors.of(Theme.of(context).brightness);
+    final isFull = high == null;
 
     return Container(
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: colors.paper,
-        borderRadius: BorderRadius.circular(high == null ? 0 : Corner.tile),
+        shape: grip == null
+            ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(isFull ? 0 : Corner.tile))
+            : CutCorner(Directionality.of(context), cuts: grip),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_session.isWithoutPictures)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Row(
-                children: [
-                  Expanded(child: QuietWords(officeSay(strings, 'stage.trouble.files_missing'))),
-                  TextButton(onPressed: _session.bringPictures, child: Text(strings('app.retry'))),
-                ],
-              ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 8, 4),
+            child: Row(
+              children: [
+                // Over all houses no number of one of them stands as if it were the sum.
+                Expanded(
+                  child: houses == null
+                      ? AtWorkNow(_session.picture!)
+                      : Padding(
+                          padding: const EdgeInsets.symmetric(vertical: Space.three),
+                          child: Text(
+                            officeSay(strings, 'houses.title'),
+                            style: context.type.titleLarge,
+                          ),
+                        ),
+                ),
+                if (houses == null) ..._sights(strings),
+              ],
             ),
-          if (_session.isPlan)
-            high == null
-                ? Expanded(
-                    child: SingleChildScrollView(padding: const EdgeInsets.all(12), child: _plan()),
-                  )
-                : Padding(padding: const EdgeInsets.all(10), child: _plan())
-          else if (high == null)
-            Expanded(child: _picture(strings, stage))
-          else
-            SizedBox(height: high, child: _picture(strings, stage)),
-          _tools(strings, stage),
+          ),
+          FloorsRow(_session, hasHouses: _hasHouses && !isFull),
+          if (houses != null)
+            Padding(padding: const EdgeInsets.all(Space.two), child: houses)
+          else ...[
+            if (_session.isWithoutPictures)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                child: Row(
+                  children: [
+                    Expanded(child: QuietWords(officeSay(strings, 'stage.trouble.files_missing'))),
+                    TextButton(
+                      onPressed: _session.bringPictures,
+                      child: Text(strings('app.retry')),
+                    ),
+                  ],
+                ),
+              ),
+            if (_session.isPlan)
+              isFull
+                  ? Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(12),
+                        child: _plan(),
+                      ),
+                    )
+                  : Padding(padding: const EdgeInsets.all(10), child: _plan())
+            else if (isFull)
+              Expanded(child: _picture(strings, stage))
+            else
+              SizedBox(height: high, child: _picture(strings, stage)),
+            _tools(strings, stage, grip),
+          ],
         ],
       ),
     );
@@ -427,7 +457,7 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
     );
   }
 
-  Widget _tools(Strings strings, GlobalKey<OfficeStageState> stage) {
+  Widget _tools(Strings strings, GlobalKey<OfficeStageState> stage, Cuts? grip) {
     final session = _session;
     void step(int by) {
       if (session.isPlan) {
@@ -437,72 +467,90 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
       }
     }
 
-    Widget one(String key, IconData icon, VoidCallback? onTap, {bool isOn = false}) => IconButton(
-      onPressed: onTap,
-      isSelected: isOn,
-      icon: Icon(icon, size: 22),
-      tooltip: officeSay(strings, 'tools.$key'),
-      style: IconButton.styleFrom(
-        foregroundColor: isOn ? context.shades.onBone : context.shades.text,
-        backgroundColor: isOn ? context.shades.bone : null,
-        minimumSize: const Size(44, 44),
-        shape: const CircleBorder(),
-      ),
-    );
+    final keys = [
+      _key(strings, 'nearer', Signs.add, () => step(1)),
+      _key(strings, 'further', Signs.remove, () => step(-1)),
+      _key(strings, 'whole', Signs.target, () {
+        if (session.isPlan) return setState(() => _near = 1);
+        stage.currentState?.whole();
+      }),
+      // The plan and the picture stand for one another. Where the pictures are missing there is no choice.
+      if (!session.isWithoutPictures)
+        _key(
+          strings,
+          session.isPlan ? 'model' : 'plan',
+          session.isPlan ? Signs.box : Signs.map,
+          () => session.change(plan: !session.isPlan),
+        ),
+    ];
 
-    return Container(
-      color: context.shades.tile,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      child: Semantics(
-        container: true,
-        label: officeSay(strings, 'tools.label'),
-        child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
+    return Semantics(
+      container: true,
+      label: officeSay(strings, 'tools.label'),
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(6, 4, 6 + (grip?.bottomEnd?.width ?? 0), 6),
+        child: Row(
+          mainAxisAlignment: grip == null ? MainAxisAlignment.center : MainAxisAlignment.start,
           children: [
-            one('nearer', Signs.add, () => step(1)),
-            one('further', Signs.remove, () => step(-1)),
-            one('whole', Signs.grow, () {
-              if (session.isPlan) return setState(() => _near = 1);
-              stage.currentState?.whole();
-            }),
-            one(
-              'names',
-              Signs.badge,
-              () => session.change(names: !session.showsNames),
-              isOn: session.showsNames,
-            ),
-            one(
-              'round',
-              session.isOnRound ? Signs.pause : Signs.play,
-              session.picture?.round.isEmpty ?? true
-                  ? null
-                  : () {
-                      if (session.isOnRound) {
-                        session
-                          ..stopRound()
-                          ..change();
-                      } else {
-                        session.startRound();
-                      }
-                    },
-              isOn: session.isOnRound,
-            ),
-            // The plan and the picture stand for one another. Where the pictures are missing there is no choice.
-            if (!session.isWithoutPictures)
-              one(
-                session.isPlan ? 'model' : 'plan',
-                session.isPlan ? Signs.box : Signs.map,
-                () => session.change(plan: !session.isPlan),
-              ),
-            if (session.isFull)
-              one('leave', Signs.shrink, () => Navigator.of(context).maybePop())
-            else
-              one('full', Signs.grow, _openFull),
+            for (final key in keys)
+              if (grip == null) key else Expanded(child: key),
           ],
         ),
       ),
     );
   }
+
+  /// What is shown of the people, and how large, at the head of the picture.
+  List<Widget> _sights(Strings strings) => [
+    _key(
+      strings,
+      'names',
+      Signs.badge,
+      () => _session.change(names: !_session.showsNames),
+      isOn: _session.showsNames,
+    ),
+    _key(
+      strings,
+      'round',
+      _session.isOnRound ? Signs.pause : Signs.play,
+      _session.picture?.round.isEmpty ?? true
+          ? null
+          : () {
+              if (_session.isOnRound) {
+                _session
+                  ..stopRound()
+                  ..change();
+              } else {
+                _session.startRound();
+              }
+            },
+      isOn: _session.isOnRound,
+    ),
+    if (_session.isFull)
+      _key(strings, 'leave', Signs.shrink, () => Navigator.of(context).maybePop())
+    else
+      _key(strings, 'full', Signs.grow, _openFull),
+  ];
+
+  Widget _key(
+    Strings strings,
+    String key,
+    IconData icon,
+    VoidCallback? onTap, {
+    bool isOn = false,
+  }) => IconButton(
+    onPressed: onTap,
+    isSelected: isOn,
+    icon: Icon(icon, size: 22),
+    tooltip: officeSay(strings, 'tools.$key'),
+    style: IconButton.styleFrom(
+      foregroundColor: isOn ? context.shades.onBone : context.shades.text,
+      backgroundColor: isOn ? context.shades.bone : null,
+      minimumSize: const Size(44, 48),
+      padding: EdgeInsets.zero,
+      shape: const CircleBorder(),
+    ),
+  );
 
   Route<void>? _fullPage;
 
@@ -529,17 +577,15 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: FloorsRow(_session, hasHouses: false),
-                        ),
                         Expanded(child: _stand(context, _full, null)),
                         if (_session.figure ?? _session.room case final Json chosen)
                           ConstrainedBox(
                             constraints: BoxConstraints(
                               maxHeight: math.min(260, MediaQuery.sizeOf(context).height * 0.3),
                             ),
-                            child: SingleChildScrollView(child: _brief(context, chosen)),
+                            child: SingleChildScrollView(
+                              child: RowSides(18, child: _brief(context, chosen)),
+                            ),
                           ),
                       ],
                     ),
@@ -554,15 +600,13 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
 
   /// Whoever is chosen in the full screen, in a line that leads to the whole of it.
   Widget _brief(BuildContext context, Json chosen) => _session.figure == null
-      ? RowTile(
-          title: labelOf(Strings.of(context), chosen),
-          lines: [
-            manyOf(
-              Strings.of(context),
-              _session.picture!.countOf('rooms', '${chosen['id']}'),
-              'atWorkOf',
-            ),
-          ],
+      ? EntryRow(
+          name: labelOf(Strings.of(context), chosen),
+          about: manyOf(
+            Strings.of(context),
+            _session.picture!.countOf('rooms', '${chosen['id']}'),
+            'atWorkOf',
+          ),
           onTap: () => Navigator.of(context).maybePop(),
         )
       : PersonTile(chosen, onTap: () => Navigator.of(context).maybePop());
