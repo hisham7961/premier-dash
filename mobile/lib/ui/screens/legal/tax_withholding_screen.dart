@@ -10,25 +10,24 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/countries.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/cross_border.dart' show percentText;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/choice_menu.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/primitives.dart';
+import '../../widgets/figures.dart' show ExplainNotes;
+import '../../widgets/primitives.dart' show isolated;
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show StateChip;
+import 'area_pieces.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
 import 'risk_words.dart' show amountIn;
-import 'searched_list.dart' show PagedRows;
+import 'searched_list.dart' show PagedRows, RegisterTile;
 import 'tax_pieces.dart';
 import 'tax_standing_acts.dart';
 import 'tax_standing_screen.dart';
@@ -52,6 +51,7 @@ class TaxWithholdingScreen extends StatelessWidget {
     entity: true,
     period: true,
     now: now,
+    hasSides: true,
     regions: (context, subject) {
       final desk = TaxDesk(auth, filters, subject);
 
@@ -72,6 +72,24 @@ class TaxWithholdingScreen extends StatelessWidget {
   );
 }
 
+String _supplierOf(Strings strings, Json line) => switch (mapOf(line['supplier'])) {
+  {'name_withheld': true} => strings('legal.taxWork.withholding.supplier'),
+  final supplier => named(supplier['name']),
+};
+
+/// Where the supplier is, and the number of the document: "United Arab Emirates, BILL/2026/0012".
+String _whereAndWhich(Strings strings, Json line, [String? day]) => [
+  ?countryName(strings, mapOf(line['supplier'])['country']),
+  named(mapOf(line['document'])['number']),
+  ?day,
+].join(strings.isArabic ? '، ' : ', ');
+
+/// Whether nobody has asked yet if this supplier may claim the rate of a treaty.
+bool _isUnasked(Json line) => switch (mapOrNull(line['treaty'])) {
+  final treaty? => treaty['determination_id'] == null,
+  null => false,
+};
+
 class _Withholding extends StatelessWidget {
   const _Withholding(this.desk, this.answer);
 
@@ -86,56 +104,172 @@ class _Withholding extends StatelessWidget {
     // Entries of a company's own books name no supplier and no document, so there are none to go
     // through.
     final byDocument = data['at_home'] != null;
-    String said(String key) => strings('legal.taxWork.withholding.$key');
+    final lines = rowsOf(data['lines']);
+    final unasked = byDocument && meta['may_ask'] == true
+        ? lines.where(_isUnasked).firstOrNull
+        : null;
+    final ledger = desk.auth.opens(LegalModule.taxLedger)
+        ? () => openAndReturn(context, LegalModule.taxLedger.screen(desk.auth, desk.filters))
+        : null;
+    final said = [
+      Metric.from(figures[byDocument ? 'to_withhold' : 'base']),
+      if (byDocument) ...[
+        Metric.from(figures['base']),
+        Metric.from(figures['withheld_on_documents']),
+        if (figures['left_out'] != null) Metric.from(figures['left_out']),
+      ],
+    ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        LeadFigure(
-          label: said('lead'),
-          metric: Metric.from(figures[byDocument ? 'to_withhold' : 'base']),
-          scope: coveredBy(context, desk),
-        ),
-        if (byDocument) ...[
-          FigureStrip(
-            basis: true,
-            figures: [
-              StripFigure(said('base'), Metric.from(figures['base'])),
-              StripFigure(said('taken'), Metric.from(figures['withheld_on_documents'])),
-              if (figures['left_out'] != null)
-                StripFigure(
-                  said('leftOut'),
-                  Metric.from(figures['left_out']),
-                  tone: PremierColors.of(context).warning,
-                ),
+    return Sides([
+      ...gripped(
+        context,
+        above: (grip) =>
+            _lead(context, grip, said, lines, isWhole: counted(meta['last_page']).count == 1),
+        below: unasked == null
+            ? null
+            : (grip) => _Unasked(
+                unasked,
+                grip: grip,
+                acts: StandingActs(context, desk.auth, desk.entity),
+              ),
+      ),
+      if (byDocument)
+        Aside(_Documents(desk, answer, ledger: ledger))
+      else if (ledger != null)
+        Aside(
+          RowPanel(
+            children: [
+              EntryRow(name: strings('legal.taxWork.openLedger'), goesOn: true, onTap: ledger),
             ],
           ),
-          _Documents(desk, answer),
-        ],
-        WaysOn([
-          if (desk.auth.opens(LegalModule.taxLedger))
-            (
-              title: strings('legal.taxWork.openLedger'),
-              figure: null,
-              signal: Signal.none,
-              page: () => LegalModule.taxLedger.screen(desk.auth, desk.filters),
+        ),
+      ExplainNotes([...basesOf(strings, said), inLanguage(strings, meta['note'], meta['note_ar'])]),
+    ]);
+  }
+
+  /// What is to be held back, from whom, and out of how much. [isWhole] where every document of the period is among
+  /// [lines]: only then are the bodies all of the figure.
+  Widget _lead(
+    BuildContext context,
+    Cuts? grip,
+    List<Metric> figures,
+    List<Json> lines, {
+    required bool isWhole,
+  }) {
+    final strings = Strings.of(context);
+    String said(String key) => strings('legal.taxWork.withholding.$key');
+    final held = [
+      for (final line in lines)
+        if (Metric.from(line['tax']) case Metric(:final decimal?, isAvailable: true)
+            when !decimal.isZero && !decimal.negative)
+          (line, decimal),
+    ];
+    final lead = figures.first;
+
+    return Tile(
+      title: said('lead'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Figure(lead, size: FigureSize.lead),
+            if (isWhole && held.length > 1 && held.length < 9)
+              InHue(
+                (hues) => hues.coral,
+                child: Bodies(
+                  [for (final (line, tax) in held) Body(_supplierOf(strings, line), tax)],
+                  says: said('lead'),
+                  measure: Measure(
+                    currency: lead.currency ?? '',
+                    decimals: lead.displayDecimals ?? 0,
+                  ),
+                  high: 128,
+                ),
+              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (name, metric) in [if (figures.length > 1) (said('base'), figures[1])])
+                  EntryRow(name: name, figure: Figure(metric)),
+                if (figures.length > 3)
+                  EntryRow(
+                    name: said('leftOut'),
+                    figure: Figure(figures[3], tone: context.hues.amber.hue),
+                  ),
+              ],
             ),
-        ]),
-        ExplainNotes([inLanguage(strings, meta['note'], meta['note_ar'])]),
-      ],
+            if (whyMissing(strings, figures) case final why when why.isNotEmpty)
+              SmallWords([...why]),
+            if (grip != null || figures.length > 2)
+              AboveGrip(
+                grip,
+                child: figures.length > 2
+                    ? EntryRow(name: said('taken'), figure: Figure(figures[2]))
+                    : null,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The first supplier whose treaty nobody has asked about: who it is, what is held back until then, and the question.
+class _Unasked extends StatelessWidget {
+  const _Unasked(this.line, {required this.grip, required this.acts});
+
+  final Json line;
+  final Cuts? grip;
+  final StandingActs acts;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final treaty = mapOf(line['treaty']);
+
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: NameText(_supplierOf(strings, line), style: context.type.titleMedium),
+            ),
+            Text(
+              '${inLanguage(strings, treaty['label'], treaty['label_ar'])}.',
+              style: context.type.bodyLarge,
+            ),
+            SmallWords([_whereAndWhich(strings, line)]),
+            ActRow(
+              [acts.askTreaty(line, isMain: true)],
+              fill: true,
+              done: (what) => settled(context, what),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
 
 /// The documents of the period, a page at a time, and which of them to look at.
 class _Documents extends StatefulWidget {
-  const _Documents(this.desk, this.first);
+  const _Documents(this.desk, this.first, {required this.ledger});
 
   final TaxDesk desk;
 
   /// The answer the page opened on: every document, its first page.
   final Json first;
+
+  /// What is owed and paid. Null for a reader it stays closed to.
+  final VoidCallback? ledger;
 
   @override
   State<_Documents> createState() => _DocumentsState();
@@ -143,6 +277,8 @@ class _Documents extends StatefulWidget {
 
 class _DocumentsState extends State<_Documents> {
   String _state = '';
+
+  Json get _data => mapOf(widget.first['data']);
 
   /// The documents of an answer, as a list is paged through.
   Json _paged(Json answer) => {'data': mapOf(answer['data'])['lines'], 'meta': answer['meta']};
@@ -155,85 +291,93 @@ class _DocumentsState extends State<_Documents> {
     }),
   );
 
+  /// Every state a document of the period is in, with how many are.
+  List<(String, String)> _choices(Strings strings) => [
+    ('', strings('legal.taxWork.withholding.all')),
+    for (final one in rowsOf(_data['states']))
+      if ((counted(one['documents']).count ?? 0) > 0)
+        (
+          '${one['key']}',
+          strings('legal.taxWork.withholding.option', {
+            'label': inLanguage(strings, one['label'], one['label_ar']),
+            'n': isolated(formatsOf(context).count(one['documents'] as num?)),
+          }),
+        ),
+  ];
+
+  Future<void> _narrow() async {
+    final strings = Strings.of(context);
+    final chosen = await showChoiceSheet<String>(
+      context,
+      title: strings('legal.taxWork.withholding.which'),
+      value: _state,
+      choices: [for (final (key, words) in _choices(strings)) (key, words, null)],
+    );
+    if (chosen != null && mounted) setState(() => _state = chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final (data, meta) = (mapOf(widget.first['data']), mapOf(widget.first['meta']));
-    final atHome = counted(data['at_home']);
+    final formats = formatsOf(context);
+    final meta = mapOf(widget.first['meta']);
+    final atHome = counted(_data['at_home']);
     final acts = StandingActs(context, widget.desk.auth, widget.desk.entity);
-    String said(String key, [Json? args]) => strings('legal.taxWork.withholding.$key', args);
+    String said(String key) => strings('legal.taxWork.withholding.$key');
+    final foot = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (atHome.isAvailable)
+          EntryRow(name: said('atHome'), figureText: formats.count(atHome.count)),
+        if (widget.ledger case final open?)
+          EntryRow(name: strings('legal.taxWork.openLedger'), goesOn: true, onTap: open),
+      ],
+    );
 
     if (meta['documents_withheld'] == true) {
-      return Panel(title: said('documents'), rows: [NothingYet(said('hidden'))]);
+      return RowPanel(title: said('documents'), about: said('hidden'), children: [foot]);
     }
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(said('documents'), style: theme.textTheme.titleMedium),
-                ),
-                if (meta['names_withheld'] == true)
-                  ProseText(
-                    strings('legal.shared.namesWithheld'),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                if (atHome.isAvailable)
-                  FigureRow(
-                    start: Text(said('atHome'), style: theme.textTheme.bodyMedium),
-                    end: Text(
-                      formatsOf(context).count(atHome.count),
-                      style: theme.textTheme.bodyLarge,
-                    ),
-                  ),
-                ChoiceMenu<String>(
-                  value: _state,
+    return AsyncSection<Json>(
+      key: ValueKey(_state),
+      called: said('documents'),
+      panel: true,
+      initial: _state.isEmpty ? _paged(widget.first) : null,
+      load: () => _ask(1),
+      builder: (context, first) {
+        final total = counted(mapOf(first['meta'])['total']).count ?? rowsOf(first['data']).length;
+
+        return PagedRows(
+          first: first,
+          page: _ask,
+          empty: SmallWords([said('none')]),
+          frame: (rows, list) => RegisterTile(
+            counts: '${said('documents')}: ${formats.count(total)}',
+            shown: rows.length,
+            total: total,
+            onNarrow: _narrow,
+            picks: [
+              if (_state.isNotEmpty)
+                ScopePick(
                   label: said('which'),
-                  choices: [
-                    ('', said('all')),
-                    for (final one in rowsOf(data['states']))
-                      if ((counted(one['documents']).count ?? 0) > 0)
-                        (
-                          '${one['key']}',
-                          said('option', {
-                            'label': inLanguage(strings, one['label'], one['label_ar']),
-                            'n': isolated(formatsOf(context).count(one['documents'] as num?)),
-                          }),
-                        ),
-                  ],
-                  onChanged: (value) => setState(() => _state = value ?? ''),
+                  value: _choices(strings).firstWhere((one) => one.$1 == _state).$2,
+                  onTap: _narrow,
                 ),
-              ],
-            ),
+              if (meta['names_withheld'] == true)
+                SmallWords([strings('legal.shared.namesWithheld')]),
+            ],
+            list: list,
+            foot: foot,
           ),
-          AsyncSection<Json>(
-            key: ValueKey(_state),
-            initial: _state.isEmpty ? _paged(widget.first) : null,
-            load: () => _ask(1),
-            builder: (context, first) => PagedRows(
-              first: first,
-              page: _ask,
-              empty: ProseText(said('none'), style: theme.textTheme.bodyMedium),
-              row: (line) =>
-                  _Document(line, desk: widget.desk, acts: acts, mayAsk: meta['may_ask'] == true),
-            ),
-          ),
-        ],
-      ),
+          row: (line) =>
+              _Document(line, desk: widget.desk, acts: acts, mayAsk: meta['may_ask'] == true),
+        );
+      },
     );
   }
 }
 
+/// Whom a document is from and what is held back on it; what that rests on opens under it.
 class _Document extends StatelessWidget {
   const _Document(this.line, {required this.desk, required this.acts, required this.mayAsk});
 
@@ -242,21 +386,33 @@ class _Document extends StatelessWidget {
   final StandingActs acts;
   final bool mayAsk;
 
-  /// "Example Services FZE (United Arab Emirates)".
-  String _supplier(Strings strings) {
-    final supplier = mapOf(line['supplier']);
-    final name = supplier['name_withheld'] == true
-        ? strings('legal.taxWork.withholding.supplier')
-        : named(supplier['name']);
-    final country = countryName(strings, supplier['country']);
-
-    return country == null ? name : '$name ($country)';
-  }
-
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
+    final document = mapOf(line['document']);
+    final tax = Metric.from(line['tax']);
+    final isUsual = line['state'] == 'withheld';
+
+    return FoldRow(
+      name: _supplierOf(strings, line),
+      about: _whereAndWhich(
+        strings,
+        line,
+        isolated(formatsOf(context).dayInList('${document['date']}')),
+      ),
+      state: isUsual
+          ? null
+          : NewsMark(
+              inLanguage(strings, line['label'], line['label_ar']) ?? '',
+              news: line['state'] == 'nothing_is_withheld' ? News.calm : News.watch,
+            ),
+      figure: tax.isAvailable ? Figure(tax) : null,
+      within: _within,
+    );
+  }
+
+  Widget _within(BuildContext context) {
+    final strings = Strings.of(context);
     final document = mapOf(line['document']);
     final treaty = mapOrNull(line['treaty']);
     final tax = Metric.from(line['tax']);
@@ -264,47 +420,35 @@ class _Document extends StatelessWidget {
     final why = sentenceOf(strings, line['why']);
     String said(String key, [Json? args]) => strings('legal.taxWork.withholding.$key', args);
 
-    return RecordRow(
-      title: named(document['number']),
-      end: line['state'] == 'withheld'
-          ? null
-          : StateChip(
-              inLanguage(strings, line['label'], line['label_ar']) ?? '',
-              line['state'] == 'nothing_is_withheld' ? Signal.none : Signal.warning,
-            ),
-      lines: [
-        said('line', {
-          'supplier': _supplier(strings),
-          'on': isolated(formatsOf(context).date('${document['date']}')),
-        }),
-        if (document['is_credit'] == true) said('credit'),
-        if (mapOrNull(line['paid_for']) case final paid?)
-          said('paidFor', {'what': inLanguage(strings, paid['label'], paid['label_ar'])}),
-        if (taken.isAvailable && taken.decimal?.isZero == false)
-          said('atSource', {'amount': amountIn(strings, taken)}),
-        if (treaty != null) '${inLanguage(strings, treaty['label'], treaty['label_ar'])}.',
-        if (treaty?['rate'] != null)
-          said('treaty', {
-            'rate': percentText(treaty!['rate']),
-            'article': named(treaty['article']),
-          }),
-        why ?? tax.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
-      ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AmountLine(said('amount'), Metric.from(line['base'])),
+        EntryRow(name: said('amount'), figure: Figure(Metric.from(line['base']))),
         if (line['rate'] != null)
-          FigureRow(
-            start: Text(said('rate'), style: theme.textTheme.bodyMedium),
-            end: Text(percentText(line['rate'])!, style: theme.textTheme.bodyLarge),
-          ),
-        AmountLine(said('tax'), tax, strong: true),
+          EntryRow(name: said('rate'), figureText: percentText(line['rate'])),
+        if (!tax.isAvailable) EntryRow(name: said('tax'), figure: Figure(tax)),
+        SmallWords([
+          isolated(formatsOf(context).date('${document['date']}')),
+          if (document['is_credit'] == true) said('credit'),
+          if (mapOrNull(line['paid_for']) case final paid?)
+            said('paidFor', {'what': inLanguage(strings, paid['label'], paid['label_ar'])}),
+          if (taken.isAvailable && taken.decimal?.isZero == false)
+            said('atSource', {'amount': amountIn(strings, taken)}),
+          if (treaty != null) '${inLanguage(strings, treaty['label'], treaty['label_ar'])}.',
+          if (treaty?['rate'] != null)
+            said('treaty', {
+              'rate': percentText(treaty!['rate']),
+              'article': named(treaty['article']),
+            }),
+          why ?? tax.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
+        ]),
         if (treaty != null && mayAsk)
-          if (treaty['determination_id'] == null)
+          if (_isUnasked(line))
             ActRow([acts.askTreaty(line)], done: (what) => settled(context, what))
           else if (desk.auth.opens(LegalModule.taxRegistrations))
-            LinkText(
+            LeadsOn(
               said('question'),
-              onTap: () =>
+              () =>
                   openAndReturn(context, TaxStandingScreen(auth: desk.auth, filters: desk.filters)),
             ),
       ],

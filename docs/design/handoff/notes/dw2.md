@@ -261,3 +261,11 @@ The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every l
 **Stands now.** `performance` in a small window: the days it is counted over stand beside its two pages, as the quiet choice at the end of that row, and the bar keeps the office and whom it is shown for, both in full (`QualityTabs` takes a choice into its slot; under 375 wide it stands under the pages). On a desk the days stay in the bar. A table of a result begins with three rows in a small window and with six on a desk (`ResultPart`, so the review and the second of two results as well), Show all under it: result 34 is 8,500 px at 390, from 10,450, and 21,800 in the release before.
 
 **Looked at again and left as it was.** The three windows of project 5, `OpenThreads`, `ComingLine`: they have their judge and stand. The two rows of Profitability stand in both Financial summaries of result 34 after Show all 25. Its last days move with the calendar of the invented world (17 and 20 March in the run, 20 and 23 today): the server sends them and What is not known says both. The reasons for `costs` and `assistant` were there already.
+
+## 31 December, the judge of the days and the tables
+
+**Stands now.** `assistant` at 390: the name stands beside the picture, 88 high, and the box to write in is reached within the first window (`AssistantTalk`). `ResultPart`: a table of up to five rows stands whole in a small window, a longer one begins with three; a figure two pieces of the work ask for (Operating expenses in result 34) is said once where name, day, amount and what it was before are the same.
+
+**Looked at.** `performance`, `results.item` (34), `quality.item` (9), `costs`, `projects.item` (5) with its three windows, `OpenThreads`, `ComingLine`, `assistant` empty, failed and with somebody in it, beside the release before: they pass. Run 53025583611 was still queued; it began before this commit.
+
+**Seen and left.** `costs` at 390: Take it as a file has a row of its own over the parts of the page (the frame's, `PageHeader` with `actions`). `/workforce/tower` at 390: the counts beside Available, Paused and Off stand lower than their words (dw1).

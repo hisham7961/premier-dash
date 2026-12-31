@@ -95,6 +95,50 @@
       "words": "Three quiet lines at the start of the page in Arabic and English; they never touch the bowl of the letter, at large letters neither"
     }
   },
+  "phonepart:PaperMarks": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The sheets of a paper seen from afar, with what is blacked out at its true place; three stand large and more of them small, so the reader knows how much is hidden before opening it."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PaperSlip": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Words read from a paper stand on a strip of that paper with a turned corner, in their own direction, so that what was quoted is never taken for what the page says itself."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:Streams": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Several questions begin as threads of their own hue beside the rows and run on into the one act or the box beneath, so that rows and act are read as one path; it stands still as dots where nothing can be asked."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:TitleOfWhom": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Whose records a page reads was a row of its own. It is the second line under the name of the page now, and pressed there to change it, so the answer begins a row higher."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:WaysList": {
     "rethought": {
       "by": "mb0",

@@ -315,6 +315,70 @@ class LimitBar extends StatelessWidget {
   }
 }
 
+/// What the hatched end of a bar says, once under all of them.
+class EstimatedKey extends StatelessWidget {
+  const EstimatedKey({super.key});
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: Space.two,
+    children: [
+      ExcludeSemantics(
+        child: SizedBox(
+          width: 22,
+          height: 11,
+          child: Hatched(
+            radius: BorderRadius.circular(Corner.mark / 2),
+            color: context.hues.azure.hue,
+          ),
+        ),
+      ),
+      Expanded(
+        child: Text(
+          costSay(Strings.of(context), 'limits.hatched'),
+          style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+        ),
+      ),
+    ],
+  );
+}
+
+/// How much of a limit something would take that nobody has allowed yet: hatched, for it did not happen, on the whole
+/// of the limit. The words under it say both.
+class PlannedBar extends StatelessWidget {
+  const PlannedBar(this.amount, {super.key, required this.of, this.high = 28});
+
+  final double amount;
+  final double of;
+  final double high;
+
+  @override
+  Widget build(BuildContext context) {
+    final corner = BorderRadius.circular(high / 3);
+    final ink = context.shades.text;
+
+    return ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: ink.withValues(alpha: 0.12), borderRadius: corner),
+        child: SizedBox(
+          height: high,
+          child: FractionallySizedBox(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: of <= 0 ? 0 : (amount / of).clamp(0.02, 1.0),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: corner,
+                border: Border.all(color: ink, width: 1.4),
+              ),
+              child: Hatched(radius: corner, color: ink),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The limit that is nearest its end, on a block in the hue of its state: how much of it is used, on its bar with
 /// today, and what is left of it. It leads to the budgets.
 class NearestLimit extends StatelessWidget {
