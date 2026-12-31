@@ -1162,6 +1162,26 @@
       "page": "^IndustriesScreen$",
       "what": "^GET /(dashboard|sales|finance|inventory)\\?companies\\[\\]=1&range=today&tax_basis=excluding_tax",
       "why": "The four places behind an opened page wait with their questions until the reader comes back to them; this page asks for its own answer when other companies are chosen."
+    },
+    {
+      "page": "^ActivityScreen$",
+      "what": "^الحالة$",
+      "why": "The state is the largest word of the black piece at the head and needs no heading that says it is one."
+    },
+    {
+      "page": "^ActivityScreen$",
+      "what": "^قوانينها محفوظة في صفحة$",
+      "why": "The sentence led to a list of places at the foot; each country under 'Rules about it' is now itself the row that opens its page."
+    },
+    {
+      "page": "^ActivityScreen$",
+      "what": "^\"الإمارات العربية المتحدة\" is \"الإمارات العربية المتحدة قواعد معتمدة\"",
+      "why": "A country opens from the row that says how far its rules are, so the press is read out with that."
+    },
+    {
+      "page": "^ActivityScreen$",
+      "what": "POST /legal/entities/\\d+/activities\\?companies\\[\\]=1 sends .*\"kind\":\"licensed_activity\"",
+      "why": "The walk left the fold 'What can be added later' shut, so the issuer, the classification and what it was checked against were empty and are not sent; written in, they are."
     }
   ]
 }
