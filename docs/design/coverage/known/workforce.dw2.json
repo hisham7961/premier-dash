@@ -112,8 +112,14 @@
     },
     {
       "page": "^workforce\\.costs\\.load$",
-      "what": "عرض الكل|Show all|، .*، |, .*, ",
-      "why": "All employees stand at once under how many tasks more they take, so nothing is left to show; what each can do opens with a press on the face, beside the way to their page."
+      "what": "\"(عرض الكل( \\(20\\))?|Show all( 20)?|عرض أقل|Show fewer)\"",
+      "why": "All employees stand at once under how many tasks more they take, so nothing is left to show or to close."
+    },
+    {
+      "page": "^workforce\\.costs\\.load$",
+      "what": "^[^\"]+(، و|, )[^\"]+$|^مقارنة نماذج الذكاء الاصطناعي وإشعار داخل المنصة$",
+      "under": "من لديه متسع|Who has room",
+      "why": "What each employee can do opens with a press on the face, by the same names, beside the way to the page of the employee."
     },
     {
       "page": "^workforce\\.costs\\.load$",
@@ -122,8 +128,14 @@
     },
     {
       "page": "^workforce\\.costs\\.load$",
-      "what": "of the table \"(من لديه متسع|Who has room|أين تقف المهام المفتوحة|Where the open tasks stand)\"|^(No date|Active)$|عرض أقل|Show fewer|\"(يتسع لـ|Room for)\"|، |مقارنة نماذج الذكاء الاصطناعي وإشعار",
+      "what": "of the table \"(من لديه متسع|Who has room|أين تقف المهام المفتوحة|Where the open tasks stand)\"|^(No date|Active)$|\"(يتسع لـ|Room for)\"",
       "why": "The room of the employees and the stages of the open tasks are drawn and have no heads of columns: a number of room is said once over the faces that share it, a standing only where it is not the usual one, and a column of discs stands on its stage."
+    },
+    {
+      "page": "^workforce\\.costs\\.load$",
+      "what": "^\"?[^\"،]+، [^\"،]+\"?( to /workforce/employees/\\d+)?$",
+      "under": "من لديه متسع|Who has room",
+      "why": "The name stands beside the face with the title under it, and a press opens what the employee can do with Open the page of the employee at its end."
     },
     {
       "page": "^workforce\\.costs$",
@@ -165,12 +177,12 @@
     },
     {
       "page": "^workforce\\.governance$",
-      "what": "العروض المحفوظة|Saved views",
+      "what": "^\"(العروض المحفوظة|Saved views)\" \\(button\\)$",
       "why": "The views that were kept are a mark in the row of the pages of the center"
     },
     {
       "page": "^workforce\\.governance$",
-      "what": "field: \"(المكتب|Office)\"",
+      "what": "^\"(المكتب|Office)\" \\(choice\\)$",
       "why": "The office is chosen in the bar, where it stands on every page of the center"
     },
     {
@@ -185,12 +197,7 @@
     },
     {
       "page": "^workforce\\.governance$",
-      "what": "gone field: \"المكتب\"|field: \"Office\"|field: \"المكتب\"|^المكتب$",
-      "why": "The office is chosen in the bar, where it stands on every page of the center"
-    },
-    {
-      "page": "^workforce\\.governance$",
-      "what": "القسم|العلامة التجارية|النشاط|البيانات|Department|Brand|Activity|Data",
+      "what": "^\"(القسم|العلامة التجارية|النشاط|البيانات|Department|Brand|Activity|Data)\" \\(choice\\)$|^\"(يمكن إضافتها|Can be added): |^تسري على العمل الذي يذكر هذا النشاط|^إن تُرك فارغاً شملت كل فئات البيانات|^It holds for work that names this activity|^Left empty it means all data",
       "after": "إضافة قاعدة|Set a rule|Add a rule",
       "why": "The four fields that narrow a rule are folded at the foot of its form, because left empty they mean the whole office; the head of the fold says so"
     },
@@ -204,11 +211,6 @@
       "what": "المبالغ المالية",
       "after": "طلب صلاحيات",
       "why": "Amounts of money is one of the kinds of data that are folded in the form; المالية is a group of permissions and stands where it stood"
-    },
-    {
-      "page": "^workforce\\.governance$",
-      "what": "المكتب.{0,3}\\(choice\\)",
-      "why": "The office is chosen in the bar, on this page as on every page of the center"
     },
     {
       "page": "^workforce\\.memory$",
@@ -251,7 +253,8 @@
     {
       "page": "^workforce\\.memory$",
       "what": "\"الوقت\"",
-      "why": "The day of a look is the heading its looks stand under and is written once for all of them, the hour stands at the start of each; which looks there are depends on what was opened before the log"},
+      "why": "The day of a look is the heading its looks stand under and is written once for all of them, the hour stands at the start of each; which looks there are depends on what was opened before the log"
+    },
     {
       "page": "^workforce\\.memory$",
       "what": "GET /workforce/offices/1/knowledge/reads\\?companies\\[\\]=1&page=1, by a press",
@@ -514,6 +517,152 @@
       "page": "^workforce\\.quality$",
       "what": "^\"(العروض المحفوظة|المكتب)\" \\((button|choice)\\)",
       "why": "The office is chosen in the first pill of the bar and the kept views are the star at the end of the row of pages, over this page as over every one of the center; the bar is read once for the pages it stands over."
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^(الربحية — (المصروفات التشغيلية|صافي الربح)|Profitability — (Operating expenses|Net profit))$",
+      "why": "A row of the Financial summary, of which six are in sight: Show all 25 under that table opens it. Two tables of this result carry the same words on that act and the tour pressed the first alone; pressed in the browser, both rows stand in both summaries"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^43 \"(عرض الكل|Show all)\" stands under another name: \"(أُعيد طلب كل رقم|Each figure was asked for again)",
+      "why": "It counted the rows of the one table of all figures, which is gone: each figure stands in the part it belongs to"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^(40 \"(عرض الكل|Show all)\"( stands under another name: \"(الكمية المطلوبة|Ordered quantity)\")?|\"(عرض الكل \\(40\\)|Show all 40)\")$",
+      "why": "It opened the one list of 40 sources; each part has its own at its foot, Sources (25) and Sources (15), and opens all of them at once"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^\"عرض أقل\"$",
+      "why": "It closed the one list of sources; a part folds its sources by the same press that opened them, and the tables keep theirs"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^(2027-01-30|2027-02-06|2027-02-13) \"(الفترة|Period)\"$|^(118152\\.973|128558\\.328|7613\\.336) \"(الداخل|In)\"$",
+      "why": "A week of Cash by period, which two parts of this result carry with six weeks in sight: Show all 14 under each opens the rest, and the tour pressed the first alone"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^(5210482\\.425|5087065\\.797|6150\\.5) \"(القيمة|Value)\"$",
+      "why": "The column Value of the table of all figures: what customers owe stands under that name in two parts with what it was before, and the expenses of a kind not known in the part of the expenses and behind Show all 25 of both summaries"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^POST /workforce/offices/1/results/11/files\\?companies\\[\\]=1 with \\{\"format\":\"csv\",\"table\":\"product_analysis\\.sales_by_product\"\\}$",
+      "why": "The window opens on The whole result where it opened on Choose, so the tour's file is asked for without a table. Pressed in the browser with a table chosen under What: the same request goes out with that table"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^[\\d.]+%? \"(الكمية المطلوبة|متوسط سعر البيع|الحصة|الحصة التراكمية|عدد الطلبات|المصروفات التشغيلية كنسبة من الإيراد المفوتر|مصروفات غير معروفة الصنف|Ordered quantity|Average selling price|Share|Share so far|Orders|Operating expenses as a share of invoiced revenue|Expenses of a kind not known)\"$",
+      "why": "On a phone a row of a table shows its name and first figure and opens for the others; pressed at 390 after Show all, a row holds each of these under its name"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^2026-12-14 \"(حتى تاريخ|As of|في|On)\"$",
+      "why": "The day all figures of a part hold for stands once behind the title of that part and no longer in each row of the table of all figures"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^2026-12-03 \"(حتى تاريخ|As of)\"$",
+      "why": "The day of a source stands behind its kind, Record As of, for each one under Sources at the foot of its part"
+    },
+    {
+      "page": "^workforce\\.costs$",
+      "what": "^\"(العروض المحفوظة|Saved views)\" \\(button\\)$",
+      "why": "The kept views are the star at the end of the row of pages of the center, on this page as on every other"
+    },
+    {
+      "page": "^workforce\\.costs$",
+      "what": "^\"(المكتب|Office)\" \\(choice\\)$",
+      "why": "The office is chosen in the bar beside the company, on this page as on every other of the center"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^(التغيّر في المبلغ|مبلغ الفترة السابقة، لا الحالية|نقاط مئوية|هذا الرقم ليس نسبة مئوية، فلا يُقاس تغيّره بالنقاط المئوية\\.|يكرر صف الرقم نفسه أعلاه — وليس مبلغاً ثانياً|النقد — (المبالغ المحصلة \\(حسب الدفاتر\\)|رصيد البنوك والنقد)|رأس المال العامل — (أعمار الذمم المدينة، غير مستحق بعد|المستحق على العملاء|المستحق للموردين)|مقارنة بالفترة السابقة — (صافي الربح|صافي المبيعات المفوترة)، (التغيّر|التغيّر بالنسبة المئوية|التغيّر بالنقاط المئوية|الفترة الحالية|الفترة السابقة))$|^(-4\\.79|-88916\\.719|1643862\\.541) \"القيمة\"$",
+      "under": "الملخص المالي",
+      "why": "A row of the Financial summary of the last part, opened by the Show all 25 under it. The part of the expenses has a table and an act of the same words, and the tour pressed that one alone; pressed in the browser, every one of these rows stands in the second"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^النقد، الفترة السابقة$",
+      "why": "What the cash was before is the small figure under Cash, with a bar of each and its day"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^(135136\\.5|1402416\\.287|1408566\\.787|1767279\\.17|1856195\\.888|5038707\\.284) \"(القيمة|Value)\"$",
+      "why": "The column Value of the table of all figures: each stands under its own name in its part, and in the row of its name in the Financial summary of the last part, behind the Show all 25 the tour did not press"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^(0|1614\\.781) \"(الداخل|In)\"$|^2027-02-20 \"(الفترة|Period)\"$",
+      "why": "A week of the second Cash by period, opened by the Show all 14 under it; the tour pressed the one of the first part"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^\\d+ \"(الإهلاك|قيود المصروفات|المصروفات التشغيلية باستثناء الإهلاك|Depreciation|Expense postings|Operating expenses excluding depreciation)\"$",
+      "why": "On a phone a row of Expenses over time shows its week and first figure and opens for the others; pressed at 390, a row holds each of these under its name"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^(2026-09-19|2026-12-18) \"(حتى تاريخ|As of)\"$",
+      "why": "The day the figures of a part hold for, and the day of what they were before, stand once behind the title of the part where all agree; a figure of another day keeps its own"
+    },
+    {
+      "page": "^workforce\\.assistant$",
+      "what": "^POST /workforce/offices/1/views\\?companies\\[\\]=1 (with|sends) \\{\"name\":\"Written by the tour to be compared\",\"page\":\"workforce\\.(assistant|costs)\"",
+      "why": "The star at the end of the row of pages keeps the view of the page it stands over: pressed on the assistant it sends workforce.assistant as before, on the costs workforce.costs. The tour had gone on to the costs when it pressed it, and wrote its own name there"
+    },
+    {
+      "page": "^workforce\\.models$",
+      "what": "^\"(العروض المحفوظة|Saved views)\" \\(button\\)$",
+      "why": "The kept views are the star at the end of the row of pages of the center; the models have it as every other page, and the tour pressed on to the quality before it came to it"
+    },
+    {
+      "page": "^workforce\\.models$",
+      "what": "^\"(المكتب|Office)\" \\(choice\\)$",
+      "why": "The office is chosen in the bar beside the search, on the models as on every other page of the center"
+    },
+    {
+      "page": "^workforce\\.assistant$",
+      "what": "^POST /workforce/offices/1/views\\?companies\\[\\]=1 (with|sends) \\{\"name\":\"Written by the tour to be compared\",\"page\":\"workforce\\.costs\\.load\"",
+      "why": "The star keeps the view of the page it stands over. The tour of the release before had gone on from the assistant to the workload when it pressed it, and the page written into the request is that one"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^22 \"(الكمية المطلوبة|Ordered quantity)\" stands under another name: \"Schedule of an employee set",
+      "why": "The ordered quantity of a product at 390: its row under Sales by product opens for it. The 22 of the other name is the number of a schedule somewhere else, and only the figure is the same"
+    },
+    {
+      "page": "^workforce\\.memory$",
+      "what": "^\"(العروض المحفوظة|Saved views)\" \\(button\\)$",
+      "why": "What was kept of the memory stands behind the star at the end of the row of pages of the center"
+    },
+    {
+      "page": "^workforce\\.memory$",
+      "what": "^\"(المكتب|Office)\" \\(choice\\)$",
+      "why": "Whose memory is read is chosen in the bar, by the office beside the search"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^\"(العروض المحفوظة|Saved views)\" \\(button\\)$",
+      "why": "The star at the end of the row of pages opens the kept views over a result as over every page of the center"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^\"(المكتب|Office)\" \\(choice\\)$",
+      "why": "The office a result belongs to is the pill in the bar, and another is chosen there"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^POST /workforce/offices/1/results/34/files\\?companies\\[\\]=1 with \\{\"format\":\"csv\",\"table\":\"work_\\d+\\.cash_by_period\"\\}$",
+      "why": "The window opens on The whole result, so the tour asked for the file without a table. Pressed in the browser on this result with Cash by period chosen under What: the request goes out with that table"
+    },
+    {
+      "page": "^workforce\\.costs\\.lines$",
+      "what": "costs/entries\\?companies\\[\\]=1&department=2&per_page=100, by a press",
+      "why": "A hundred on a page is chosen in the pager, which stands under the calls once there are more than twenty-five; one department of this office has three. The department itself comes with the way from Where it went and is asked for as before"
     }
   ],
   "faults": [

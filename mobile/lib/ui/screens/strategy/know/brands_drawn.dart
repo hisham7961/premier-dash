@@ -285,10 +285,11 @@ class CountryMarks extends StatelessWidget {
                   '${strings('strategy.know.brand.${one['is_proven'] == true ? 'isProven' : 'notProven'}')}',
               excludeSemantics: true,
               child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: one['is_proven'] == true ? hue.hue : null,
-                  border: Border.all(color: hue.hue, width: 2),
-                  borderRadius: BorderRadius.circular(Corner.pill),
+                decoration: bead(
+                  context,
+                  one['is_proven'] == true ? hue.hue : null,
+                  edge: hue.hue,
+                  width: 2,
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: Space.one),

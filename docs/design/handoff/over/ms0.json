@@ -1,0 +1,49 @@
+{
+ "parts": [
+  {
+   "pages": "strategy/know/RecordHead, PartsBelow, WhileUnderWay, look_words.PageAct, asking.saidIn, filters.title@listing",
+   "say": "Each stands on many screens of `ms1` and `ms2` as well, which are built after you: look at each in place, bring it into the language of `SYSTEM.md` where it is of the old one, so that those who come after you find it right, and say why it is as it is. A part no screen will need once those pieces are built is named in the notes, not polished. Then the proofs nobody has worked through. Somebody began this part and stopped before these pages; what they learnt is in the notes. Somebody began this part and stopped before these pages; what they learnt is in the notes."
+  }
+ ],
+ "left": [
+  "Joined by the lead on 31 December at 14:09 (48e03d4c6), and not proven yet. Ask for it with your first hand-over: 'phone/enterprise:^(enterprise/ties/CasesScreen|enterprise/ties/CaseScreen|TolerancesScreen|WayScreen)$' 'phone/strategy:^(IncidentsScreen|WatchlistsScreen|strategy/markets/ExpansionScreen|PlansScreen|PortfolioScreen)$' 'phone/legal:^(DocumentsScreen)$'. Two tests of strategy_know_test.dart (lines 404 and 451) fail over the joined head because of the pages of ms1; the second machine mends them, you touch neither the pages nor the tests",
+  "Older proofs: none of the seven was read by me, no reason written; I was over the allowed context after my own parts (273k when last measured, more since)",
+  "Tests: the files run here passed in the app that is up, among them ties, know, markets, guard and strategy parts; the run with plans, rivals and office stopped at a failure in guard, since mended, and those were not asked again. The whole suite was not run",
+  "Tests changed: enterprise_ties_test (both answers in sight in place of a press on Actions), legal_documents_test (no end date in small letters), strategy_know_test (the fold is opened before the paper is chosen)",
+  "filters.title@listing: not opened, its pick lies beyond the edge of the line and my presses did not reach it; words are from the source",
+  "asking.saidIn and look_words.PageAct: the sheets themselves not opened, read in the source",
+  "_RecordSheet: the register still wants somebody to open group_forms._ask and write.orderTitle",
+  "asked_acts.keepTyped: askAct cannot name its record under the title, so Accept this difference does not say which case",
+  "The fold of a new watch list is headed What can be added later though it holds settings that are set already; a better word is wanted",
+  "SideTile: a possible tie (the list It could be one of these) and WaitingCard on a case were not seen in a picture; no tablet was looked at, large letters only on the list of cases, one case and ScatterField",
+  "strategy/know/RecordHead: old look, named and not polished, not needed once ms1 is built",
+  "PartsBelow: only a column with no look; the brands of ms1 use it, so it stays needed",
+  "PlansScreen: still asks the server twice for its first page of plans",
+  "strategy/know/brands_drawn.dart, a file of ms1: one outline now goes through bead, to get Border.all back to 19 of 19",
+  "CasesScreen, CaseScreen, TolerancesScreen, WayScreen: only their shared parts are new, the pages wait for mn1",
+  "All parts: no judge has seen them; ClosedCenter for a centre that is off, OpportunityScreen, PaperScreen, PapersScreen and PipelineScreen in the states named before me are still unseen",
+  "The database of the first machine held three requests on /enterprise/cases/tolerances?entity=1 (two for the owner to answer, one of his own), written through the server; yours is new: write them again if you want to see that state"
+ ],
+ "settled": [
+  "The light of a piece of evidence is hueOfGround (parts/said.dart): books teal, said or seen in public sky, estimate amber, disagreeing coral. The light of the law is hueOfLaw (parts/standing_of.dart)",
+  "LawCard(isInItsRow: true) wherever a row above it already says the state",
+  "Compared things are reached by their names over the cards; '1 of 3' and its two arrows are gone on purpose, with their three words. Tests count them with besideOneAnother of test/strategy_screen.dart",
+  "Border.all is at 19 of 19 allowed in left_test.dart: a new outline goes through bead of kit/mark.dart. To get under it I changed the legend in legal/risk_grid.dart to bead, same drawing, a file outside my part",
+  "A page with a class name used in two folders is named with its folder in proof.sh: strategy/plans/PlanScreen, strategy/plans/HealthScreen, strategy/office/TowerScreen, strategy/rivals/CompareScreen",
+  "A row of the kit (EntryRow, FoldRow) inside RowsCard or CenterList takes a padding of Space.four at both sides, for those panels let their rows run to the edge",
+  "StateLine(act:) gives the act the width of its words; a row of acts in it broke the page before",
+  "hueOfGravity stands in strategy/parts/said.dart; hueOfRecord (enterprise/ties/money_parts.dart) is the matter of a record of money: sold violet, money azure, gone back coral, goods amber, hidden or gone an outline",
+  "Only the first WaitingCard of a page is lime (isForemost)",
+  "FormSheet and AskSheet take usual: for settings that stand folded with what each is set to; asksFirst, askingAct and actAsking take about: and mayWait:",
+  "CompareCards takes the height of the card in view and grows at once; nobody gives it a fixed height"
+ ],
+ "runs": [
+  "52969567705: FindScreen, strategy/rivals/CompareScreen, CapitalOptionScreen, EntryScreen, MarketScreen, OpportunityScreen, PaperScreen, PlanScreen, AnalysisScreen, IncidentScreen, HealthScreen, SessionScreen, strategy/office/TowerScreen, ResearchScreen (not read by me)",
+  "52958530268: PipelineScreen, PapersScreen (not read by me)",
+  "52873988417: two parts of the strategy in the app (not read by me)",
+  "52794309837: DecisionsScreen (not read by me)",
+  "52806520546: DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen (not read by me)",
+  "52839894303: InitiativesScreen, StrategySettingsScreen, OnboardingScreen (not read by me)",
+  "52824424309: PlanScreen (not read by me; it is in 52969567705 as well)"
+ ]
+}

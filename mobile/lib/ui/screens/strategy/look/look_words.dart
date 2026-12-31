@@ -262,15 +262,18 @@ PageAct doesAtOnce(String label, String done, Future<void> Function() send) =>
       return done;
     });
 
-/// Something that is asked about first.
+/// Something that is asked about first. [about] names what it is done to, [mayWait] the questions that stand folded until
+/// somebody wants them.
 PageAct asksFirst(
   String label, {
   required String title,
   required Future<void> Function(Json sent) send,
+  String? about,
   String? body,
   String? action,
   String? done,
   bool danger = false,
+  Set<String> mayWait = const {},
   List<FormAsk> Function(BuildContext context, Json answers)? asks,
   Json held = const {},
 }) => PageAct.asking(label, (page) async {
@@ -279,7 +282,9 @@ PageAct asksFirst(
     Builder(
       builder: (context) => AskSheet(
         title: title,
+        about: about,
         body: body,
+        mayWait: mayWait,
         action: action ?? label,
         danger: danger,
         held: held,

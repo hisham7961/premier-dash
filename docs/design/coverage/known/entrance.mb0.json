@@ -25,5 +25,12 @@
       "what": "^(App .*, server .*|التطبيق .*، والخادم .*)$",
       "why": "Each of the two numbers stands on a piece of its own, named for the app and for the server, with the older one marked."
     }
+  ],
+  "renamed": [
+    {
+      "before": "التطبيق والخادم",
+      "after": "هذا التطبيق",
+      "why": "The two numbers stood in one sentence. Each has its own end of a line now, the older on one side and the newer on the other, so the number of the app is called by the app alone and that of the server by the server."
+    }
   ]
 }

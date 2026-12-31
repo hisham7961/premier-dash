@@ -161,9 +161,9 @@ class LookInFull extends StatelessWidget {
                 else if (isOneSentence(look))
                   Text(emptyHanded(strings, look), style: FigureSize.high.style(context)),
                 if (why != null) ProseText(why, style: context.type.bodyLarge),
+                if (before.length > 1) _course(context),
                 for (final finding in rowsOf(look['findings'])) _finding(context, finding),
                 if (withheld > 0) ProseText(strings.plural('legal.monitoring.withheld', withheld)),
-                if (before.length > 1) _course(context),
                 if (grip != null) const SizedBox(height: Space.six),
               ],
             ),
@@ -210,12 +210,21 @@ class LookInFull extends StatelessWidget {
     final strings = Strings.of(context);
     final looks = [look, ...before].take(24).toList().reversed;
     String day(Json one) => isolated(formatsOf(context).date(one['started_at'] as String?));
+    // A look that did not come to its end and has nothing to show found nothing that anybody could count.
+    int? found(Json one) => isUnfinished(one) && foundBy(one) == 0 ? null : foundBy(one);
 
     return Course(
-      [for (final one in looks) Plot(day(one), Decimal.tryParse(foundBy(one)))],
-      says: [for (final one in looks) '${day(one)}: ${formatsOf(context).count(foundBy(one))}']
-          .join(strings.isArabic ? '، ' : ', '),
+      [
+        for (final one in looks)
+          Plot(day(one), found(one) == null ? null : Decimal.tryParse(found(one)!)),
+      ],
+      says: [
+        for (final one in looks)
+          '${day(one)}: '
+              '${found(one) == null ? strings('metric.unavailable') : formatsOf(context).count(found(one))}',
+      ].join(strings.isArabic ? '، ' : ', '),
       high: 52,
+      isDated: true,
     );
   }
 

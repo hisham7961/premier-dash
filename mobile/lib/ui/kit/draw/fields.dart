@@ -35,7 +35,8 @@ class _Drawn extends StatelessWidget {
   );
 }
 
-/// A course in small columns, the last one stronger. It carries no figures and is told as a whole.
+/// A course in small columns, the last one stronger. It carries no figures and is told as a whole. Nought is a point on the
+/// line and what is not known a gap in it, so that a quiet day and a missing one do not look alike.
 class Course extends StatelessWidget {
   const Course(
     this.plots, {
@@ -43,6 +44,7 @@ class Course extends StatelessWidget {
     required this.says,
     this.measure = const Measure(),
     this.high = 64,
+    this.isDated = false,
   });
 
   final List<Plot> plots;
@@ -50,12 +52,39 @@ class Course extends StatelessWidget {
   final Measure measure;
   final double high;
 
+  /// Names its first and its last day under it, where nothing around it says what days they are.
+  final bool isDated;
+
   @override
-  Widget build(BuildContext context) => _Drawn(
-    high: high,
-    says: says,
-    painter: (context, done) => _Course(context, plots, measure, done),
-  );
+  Widget build(BuildContext context) {
+    final drawn = _Drawn(
+      high: high,
+      says: says,
+      painter: (context, done) => _Course(context, plots, measure, done),
+    );
+    if (!isDated || plots.isEmpty) return drawn;
+
+    // Days run from left to right in both languages, and each is read in the direction of its page.
+    final way = Directionality.of(context);
+    Widget day(Plot one) => Flexible(
+      child: Text(one.whole, textDirection: way, style: context.type.bodySmall),
+    );
+
+    return Column(
+      spacing: Space.one,
+      children: [
+        drawn,
+        ExcludeSemantics(
+          child: Row(
+            textDirection: TextDirection.ltr,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            spacing: Space.three,
+            children: [day(plots.first), if (plots.length > 1) day(plots.last)],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _Course extends Painted {
@@ -80,13 +109,26 @@ class _Course extends Painted {
   @override
   void paint(Canvas canvas, Size size) {
     if (plots.isEmpty) return;
-    final most = plots.fold(0.0, (most, one) => math.max(most, (one.at ?? 0).abs()));
-    if (most == 0) return;
+    // Where all of it is nought the points alone are the answer.
+    final most = math.max(
+      double.minPositive,
+      plots.fold(0.0, (most, one) => math.max(most, (one.at ?? 0).abs())),
+    );
     final slot = size.width / plots.length;
     final wide = math.max(2.0, math.min(slot * 0.66, 18.0));
     for (final (index, one) in plots.indexed) {
       final value = one.at;
-      if (value == null || value == 0) continue;
+      if (value == null) continue;
+      if (value == 0) {
+        final isLast = index == plots.length - 1;
+        final dot = math.min(wide / 2, isLast ? 4.0 : 2.0);
+        canvas.drawCircle(
+          Offset(index * slot + slot / 2, size.height - dot),
+          dot,
+          Paint()..color = isLast ? hues.lime.hue : hues.mute.hue,
+        );
+        continue;
+      }
       final high = math.max(4.0, value.abs() / most * size.height * done);
       final area = RRect.fromRectAndRadius(
         Rect.fromLTWH(index * slot + (slot - wide) / 2, size.height - high, wide, high),

@@ -15,6 +15,7 @@ import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
+import '../parts/asked_beside.dart';
 import '../parts/asking.dart';
 import '../parts/listing.dart';
 import '../parts/record.dart';
@@ -90,37 +91,40 @@ class _RivalScreenState extends State<RivalScreen> {
       return [
         RecordSection(
           shape: const LeadShape(),
-          load: () async {
-            // What moved last and how their prices lie beside ours. The record stands without either.
-            final (one, moved, beside) = await (
-              reader.repository.rival(widget.id),
-              orNone(reader.repository.changes(const {'per_page': '3'}, 1, rival: widget.id)),
-              orNone(reader.repository.beside(rivals: ['${widget.id}'])),
-            ).wait;
-
-            return {...one, 'lately': moved['data'], 'beside': mapOf(beside['data'])['rows']};
-          },
-          builder: (context, rival) =>
-              PartsBelow([_opening(context, reader, rival), _folds(context, reader, rival)]),
+          load: () => reader.repository.rival(widget.id),
+          // What moved last and how their prices lie beside ours. The record stands without either.
+          builder: (context, rival) => PartsBelow([
+            AskedBeside(
+              record: rival,
+              load: () => reader.repository.changes(const {'per_page': '3'}, 1, rival: widget.id),
+              builder: (context, moved) => AskedBeside(
+                record: rival,
+                load: () => reader.repository.beside(rivals: ['${widget.id}']),
+                builder: (context, prices) => _opening(context, reader, rival, moved, prices),
+              ),
+            ),
+            _folds(context, reader, rival),
+          ]),
         ),
       ];
     },
   );
 
-  static Future<Json> orNone(Future<Json> answer) async {
-    try {
-      return await answer;
-    } on Exception {
-      return const {};
-    }
-  }
-
   /// What changed at them last, and gripping into it their prices beside ours.
-  Widget _opening(BuildContext context, RivalReader reader, Json rival) {
-    final pairs = pairsOf(rowsOf(rival['beside']));
-    Widget lead([Cuts? grip]) => _Head(rival, reader: reader, grip: grip);
-    Widget below([Cuts? grip]) => PricesBesideOurs(pairs, reader: reader, grip: grip);
-    if (pairs.isEmpty) return lead();
+  Widget _opening(
+    BuildContext context,
+    RivalReader reader,
+    Json rival,
+    Beside moved,
+    Beside prices,
+  ) {
+    final pairs = pairsOf(rowsOf(mapOf(prices.said?['data'])['rows']));
+    // Of whom nothing on offer is known there is nothing to lay beside ours, and no place to keep.
+    final waits = (shareOf(rival['items']) ?? 0) > 0 ? prices.place(context, height: 120) : null;
+    Widget lead([Cuts? grip]) => _Head(rival, reader: reader, moved: moved, grip: grip);
+    Widget below([Cuts? grip]) =>
+        PricesBesideOurs(pairs, reader: reader, grip: grip, instead: waits);
+    if (pairs.isEmpty && waits == null) return lead();
 
     return Gripping.isFor(context)
         ? Gripping(share: 0.4, above: lead, below: below)
@@ -139,12 +143,14 @@ class _RivalScreenState extends State<RivalScreen> {
     final fit = pointsText(strings, mapOf(rival['fit'])['value']);
     final items = shareOf(rival['items']) ?? 0;
     final pages = rowsOf(rival['pages']);
+    final disputed = listOf(mapOf(rival['terms'])['disputed']);
     final range = _tab == 'prices' || _tab == 'offers' ? _tab : 'items';
     FoldRow fold(
       String tab,
       String name, {
       String? about,
       String? figure,
+      NewsMark? state,
       required WidgetBuilder within,
     }) {
       final isOpen = _tab == tab || (tab == 'items' && range != 'items');
@@ -153,6 +159,7 @@ class _RivalScreenState extends State<RivalScreen> {
         key: ValueKey('$tab $isOpen ${isOpen ? _start : ''}'),
         name: name,
         about: about,
+        state: state,
         figureText: figure,
         isOpen: isOpen,
         within: within,
@@ -203,7 +210,10 @@ class _RivalScreenState extends State<RivalScreen> {
           fold(
             'fit',
             t('overview.fit'),
-            about: fit == null ? t('overview.noFit') : null,
+            // That it is of before stands with the figure it is about.
+            about: fit == null
+                ? t('overview.noFit')
+                : sentenceOf(strings, mapOf(rival['fit'])['out_of_date']),
             figure: fit,
             within: (context) => PartsBelow(_closeness(context, rival)),
           ),
@@ -214,6 +224,17 @@ class _RivalScreenState extends State<RivalScreen> {
               codedOf(strings, rival['kind']),
               if (rival['scope'] case final String scope) isolated(scope),
             ]),
+            // Two answers that wait to be settled are known before anything is opened.
+            state: disputed.isEmpty
+                ? null
+                : NewsMark(
+                    rivalSays(context, 'overview.twoAnswers', {
+                      'said': beside(strings, [
+                        for (final term in disputed) _answersOn(strings, rival, '$term'),
+                      ]),
+                    }),
+                    news: News.watch,
+                  ),
             within: (context) => _Who(rival, reader: reader),
           ),
           fold(
@@ -268,12 +289,6 @@ class _RivalScreenState extends State<RivalScreen> {
               key,
           confidence: mapOrNull(rival['confidence']),
         ),
-        // It stands with the figure it is about, before what the figure means.
-        if (fit['out_of_date'] != null)
-          NoteBox(
-            tone: Urgency.warning,
-            lines: [?sentenceOf(Strings.of(context), fit['out_of_date'])],
-          ),
         ListNote(t('fitNote')),
       ],
     ];
@@ -290,10 +305,13 @@ class _EnteredOnTheWeb extends StatelessWidget {
 
 /// Whether they are followed, since when it has been said, and what may be decided about them.
 class _Head extends StatelessWidget {
-  const _Head(this.rival, {required this.reader, this.grip});
+  const _Head(this.rival, {required this.reader, required this.moved, this.grip});
 
   final Json rival;
   final RivalReader reader;
+
+  /// What changed at them last.
+  final Beside moved;
   final Cuts? grip;
 
   @override
@@ -335,7 +353,7 @@ class _Head extends StatelessWidget {
     final mayRead = reader.mayManage && _isFollowed(rival) && rowsOf(rival['pages']).isNotEmpty;
     final judges = reader.mayJudge && state != 'merged';
 
-    final last = rowsOf(rival['lately']).firstOrNull;
+    final last = rowsOf(moved.said?['data']).firstOrNull;
     final effect = last == null
         ? null
         : reader.tap(context, '/strategy/changes?change=${last['id']}');
@@ -381,8 +399,16 @@ class _Head extends StatelessWidget {
             ?PriceMoved.of(context, last),
             if (effect != null)
               AtStart(WordLink.on(rivalSays(context, 'changes.effect'), onPressed: effect)),
-          ] else if (rival['lately'] != null)
-            ProseText(rivalSays(context, 'changes.none')),
+          ] else if (moved.said != null)
+            ProseText(rivalSays(context, 'changes.none'))
+          else if (moved.place(context, height: 96) case final waits?)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(strings('strategy.phone.rivals.last'), style: context.type.labelLarge),
+                waits,
+              ],
+            ),
           if (state != 'confirmed')
             if (rival['state_because'] case final String why) QuoteText(why),
           if (mapOrNull(rival['our_company']) case final ours?)
@@ -983,26 +1009,28 @@ class RivalItemScreen extends StatelessWidget {
               reader.repository.rival(rival),
             ).wait;
 
+            return {...one, 'rival': whose};
+          },
+          builder: (context, one) {
             final offers = [
               for (final match in rowsOf(one['matches']))
                 if (mapOf(match['state'])['value'] != 'refused') '${match['offer_key']}',
             ];
-            // How far apart they are is worked out for the offers it is laid beside.
-            final beside = offers.isEmpty
-                ? const <String, dynamic>{}
-                : await _RivalScreenState.orNone(
-                    reader.repository.beside(offers: offers, rivals: ['$rival']),
-                  );
+            if (offers.isEmpty) return PartsBelow(_parts(context, reader, one, null));
 
-            return {...one, 'rival': whose, 'beside': mapOf(beside['data'])['rows']};
+            // How far apart they are is worked out for the offers it is laid beside.
+            return AskedBeside(
+              record: one,
+              load: () => reader.repository.beside(offers: offers, rivals: ['$rival']),
+              builder: (context, prices) => PartsBelow(_parts(context, reader, one, prices)),
+            );
           },
-          builder: (context, one) => PartsBelow(_parts(context, reader, one)),
         ),
       ];
     },
   );
 
-  List<Widget> _parts(BuildContext context, RivalReader reader, Json one) {
+  List<Widget> _parts(BuildContext context, RivalReader reader, Json one, Beside? prices) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'item.$key', args);
     final whose = mapOf(one['rival']);
@@ -1015,7 +1043,7 @@ class RivalItemScreen extends StatelessWidget {
     final matches = rowsOf(one['matches']);
 
     final pairs = [
-      for (final pair in pairsOf(rowsOf(one['beside'])))
+      for (final pair in pairsOf(rowsOf(mapOf(prices?.said?['data'])['rows'])))
         if ('${mapOf(pair.cell['item'])['id']}' == '$id') pair,
     ];
     final waits = [
@@ -1063,6 +1091,7 @@ class RivalItemScreen extends StatelessWidget {
               }),
               isLed: at == 0,
             ),
+          ?prices?.place(context, height: 56),
           if (now == null)
             ProseText(t('noPrices'))
           else if (history == null || byMonth(history.readings).length < 2)

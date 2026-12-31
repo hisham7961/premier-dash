@@ -66,6 +66,8 @@ class WatchForms {
         builder: (context, choices) => AskSheet(
           title: title,
           action: action,
+          // What it is about decides; how it is watched is set as most are, and stands on one line.
+          usual: list == null ? _usual : const {},
           held: _held(list, choices),
           asks: (answers) =>
               _listAsks(answers, choices, isTheCenters: list?['is_the_centers'] == true),
@@ -79,6 +81,18 @@ class WatchForms {
     );
     if (isDone == true && page.mounted) await settledOn(page, done);
   });
+
+  static const _usual = {
+    'owner_id',
+    'priority',
+    'tells_from',
+    'threshold',
+    'pages_a_month',
+    'languages',
+    'countries',
+    'left_out',
+    'follows_suggestions',
+  };
 
   List<Choice> _of(String kind, Json choices) => [
     for (final one in rowsOf(choices[kind]))
@@ -224,6 +238,7 @@ class WatchForms {
     title: words('watch.add'),
     action: words('watch.follow'),
     done: words('watch.isFollowed'),
+    mayWait: const {'language', 'priority', 'threshold', 'asked_hours', 'owner_id', 'only'},
     asks: (context, answers) => _itemAsks(answers),
     send: (said) => LookRepository(desk).follow(list, {
       for (final MapEntry(key: name, :value) in said.entries)
@@ -271,6 +286,8 @@ class WatchForms {
     words('item.change'),
     title: words('item.change'),
     body: words('item.changeNote'),
+    // Left empty they follow the list, as nearly all do.
+    mayWait: const {'threshold', 'asked_hours'},
     action: words.strings('app.save'),
     done: words('item.saved'),
     held: {

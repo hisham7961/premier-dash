@@ -94,7 +94,8 @@ class PaperRow extends StatelessWidget {
       name: title == null ? strings('legal.document.nameWithheld') : isolated(title),
       about: [
         ?company,
-        if (about.isNotEmpty) together(strings, about),
+        if (about.isNotEmpty)
+          together(strings, [about.first, for (final one in about.skip(1)) amidLine(one)]),
         if (places.isNotEmpty)
           strings('legal.document.matched', {
             'places': formats.list([

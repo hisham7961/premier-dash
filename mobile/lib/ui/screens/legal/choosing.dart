@@ -240,6 +240,8 @@ class AskSheet extends StatelessWidget {
     this.danger = false,
     this.settle,
     this.mayWait = const {},
+    this.usual = const {},
+    this.waitsUnder,
   });
 
   static List<FormAsk> _nothing(Json answers) => const [];
@@ -262,6 +264,9 @@ class AskSheet extends StatelessWidget {
 
   /// Questions that may stay open: they stand under one line, as in [FormSheet].
   final Set<String> mayWait;
+  final Set<String> usual;
+  final String? waitsUnder;
+
   final Future<Object?> Function(Json body) send;
 
   @override
@@ -274,6 +279,8 @@ class AskSheet extends StatelessWidget {
     danger: danger,
     settle: settle,
     mayWait: mayWait,
+    usual: usual,
+    waitsUnder: waitsUnder,
     asks: asks,
     wrong: (name, answers) =>
         oneOf.any((group) => group.contains(name) && group.every((one) => _unsaid(answers[one])))

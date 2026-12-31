@@ -1,12 +1,10 @@
 /// What the center paints. A score is a rose of its parts. Two pictures compare things: a field of points on two axes, and a grid of a few steps
-/// each way. Every point carries a number, and the list under the picture says whose it is with both of
-/// its values, so nothing is read from the picture alone. A screen reader hears one sentence for the
-/// picture and then the list.
+/// each way. The list under a picture names each thing with both of its values, so nothing is read from the picture
+/// alone. A screen reader hears one sentence for the picture and then the list.
 library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
@@ -14,6 +12,7 @@ import '../../../../l10n/strings.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart' show FewRows;
+import 'lights.dart';
 import 'said.dart';
 
 /// One thing in a [ScatterField], with its place on both axes. A value that is not known is null: the
@@ -78,7 +77,10 @@ class ScatterAxis {
 /// Those that belong together, told apart by their shape as well as by their colour.
 typedef ScatterGroup = ({String key, String label});
 
-class ScatterField extends StatelessWidget {
+/// Where many stand on two axes. The finger holds one: it is ringed, the others step back, and its row comes up directly
+/// under the field with both of its values. The shapes hold apart what the colours do, and whatever has no place in the
+/// field is an outline in the list.
+class ScatterField extends StatefulWidget {
   const ScatterField({
     super.key,
     required this.points,
@@ -102,17 +104,40 @@ class ScatterField extends StatelessWidget {
   final String? sentence;
 
   @override
+  State<ScatterField> createState() => _ScatterFieldState();
+}
+
+class _ScatterFieldState extends State<ScatterField> {
+  int? _held;
+
+  static const double _high = 260;
+
+  @override
+  void didUpdateWidget(ScatterField old) {
+    super.didUpdateWidget(old);
+    if (old.points.length != widget.points.length) _held = null;
+  }
+
+  /// What is judged keeps the hue of its judgement; any other groups take three hues that are far apart.
+  static HueStep _hueOf(String? key, int place, Spectrum hues) => switch (key) {
+    'good' => hues.teal,
+    'watch' => hues.amber,
+    'act' => hues.coral,
+    _ => [hues.violet, hues.amber, hues.sky][place],
+  };
+
+  @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
+    final small = context.type.bodySmall?.copyWith(color: context.shades.text2);
     final formats = Formats(strings.locale.languageCode);
+    final ScatterField(:points, :across, :up, :groups) = widget;
     String t(String key, [Map<String, Object?>? args]) =>
         strings('strategy.parts.chart.$key', args);
 
     final placed = points.where((point) => point._isPlaced).toList();
     final without = points.where((point) => !point._isPlaced).toList();
-    final drawn = placed.take(mostDrawn).toList();
+    final drawn = placed.take(ScatterField.mostDrawn).toList();
     String written(Object? value, ScatterAxis axis) => value != null && axis.write != null
         ? axis.write!(value)
         : valueText(strings, value, axis.isPercent ? 'percent' : null) ?? t('notKnown');
@@ -127,9 +152,34 @@ class ScatterField extends StatelessWidget {
     // The axis says how far it runs, because nothing else on the picture does.
     String runs(ScatterAxis axis, (double, double) ends) =>
         '${axis.label}: ${strings('strategy.parts.figure.between', {'from': written(ends.$1, axis), 'to': written(ends.$2, axis)})}';
-    final inks = [colors.brand, colors.warning, colors.info];
-    int groupOf(ScatterPoint point) =>
-        groups.indexWhere((group) => group.key == point.group).clamp(0, inks.length - 1);
+    int placeOf(ScatterPoint point) =>
+        groups.indexWhere((group) => group.key == point.group).clamp(0, 2);
+    HueStep hueOf(ScatterPoint point) =>
+        _hueOf(groups.isEmpty ? null : point.group, placeOf(point), context.hues);
+    final balls = [
+      for (final one in drawn)
+        (
+          across: share(shareOf(one.across)!, acrossEnds),
+          up: share(shareOf(one.up)!, upEnds),
+          shape: placeOf(one),
+          color: hueOf(one).hue,
+        ),
+    ];
+
+    Widget row(ScatterPoint point, {required bool isDrawn}) => EntryRow(
+      name: isolated(point.name),
+      lead: isDrawn
+          ? _Mark(shape: placeOf(point), color: hueOf(point).hue)
+          : const PointLight(null),
+      about: [
+        if (groups.length > 1)
+          ?groups.where((group) => group.key == point.group).firstOrNull?.label,
+        '${across.label}: ${written(point.across, across)}',
+        '${up.label}: ${written(point.up, up)}',
+      ].join('\n'),
+      onTap: point.onTap,
+      goesOn: point.onTap != null,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,27 +189,28 @@ class ScatterField extends StatelessWidget {
         else ...[
           if (groups.length > 1) ...[
             Wrap(
-              spacing: Space.two,
-              runSpacing: 4,
+              spacing: Space.four,
+              runSpacing: Space.one,
               children: [
-                for (final (index, group) in groups.take(inks.length).indexed)
+                for (final (index, group) in groups.take(3).indexed)
                   Row(
                     mainAxisSize: MainAxisSize.min,
-                    spacing: 6,
+                    spacing: Space.two,
                     children: [
-                      _Mark(shape: index, color: inks[index]),
-                      Flexible(child: Text(group.label, style: small)),
+                      _Mark(shape: index, color: _hueOf(group.key, index, context.hues).hue),
+                      Flexible(child: Text(group.label, style: context.type.labelLarge)),
                     ],
                   ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.three),
           ],
           Text(runs(up, upEnds), style: small),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.two),
           Semantics(
+            image: true,
             label:
-                sentence ??
+                widget.sentence ??
                 t('scatterSays', {
                   'count': formats.count(points.length),
                   'across': across.label,
@@ -167,30 +218,26 @@ class ScatterField extends StatelessWidget {
                 }),
             child: ExcludeSemantics(
               child: SizedBox(
-                height: 240,
-                child: CustomPaint(
-                  size: Size.infinite,
-                  painter: _Field(
-                    at: [
-                      for (final one in drawn)
-                        (
-                          share(shareOf(one.across)!, acrossEnds),
-                          share(shareOf(one.up)!, upEnds),
-                          groupOf(one),
-                        ),
-                    ],
-                    lineAcross: across.line == null ? null : share(across.line!, acrossEnds),
-                    lineUp: up.line == null ? null : share(up.line!, upEnds),
-                    inks: inks,
-                    ink: Theme.of(context).colorScheme.surface,
-                    guide: colors.subtle,
-                    mark: colors.muted,
+                height: _high,
+                child: LayoutBuilder(
+                  builder: (context, room) => GestureDetector(
+                    onTapUp: (tap) => _hold(balls, tap.localPosition, Size(room.maxWidth, _high)),
+                    child: CustomPaint(
+                      size: Size.infinite,
+                      painter: _Field(
+                        balls,
+                        context,
+                        held: _held,
+                        lineAcross: across.line == null ? null : share(across.line!, acrossEnds),
+                        lineUp: up.line == null ? null : share(up.line!, upEnds),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.two),
           Text(runs(across, acrossEnds), style: small),
           for (final axis in [across, up])
             if (axis.line != null && axis.lineLabel != null)
@@ -203,32 +250,31 @@ class ScatterField extends StatelessWidget {
               style: small,
             ),
         ],
-        const SizedBox(height: 8),
-        FewRows([
-          for (final (index, point) in [...placed, ...without].indexed)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              // One that is only in the list has no number, because nothing in the picture carries it.
-              leading: index < drawn.length
-                  ? _Number(index + 1, color: inks[groupOf(point)])
-                  : null,
-              title: Text(isolated(point.name)),
-              subtitle: Text(
-                [
-                  if (groups.length > 1)
-                    ?groups.where((group) => group.key == point.group).firstOrNull?.label,
-                  '${across.label}: ${written(point.across, across)}',
-                  '${up.label}: ${written(point.up, up)}',
-                ].join('\n'),
-                style: small,
-              ),
-              onTap: point.onTap,
-            ),
-        ], most: 6),
+        const SizedBox(height: Space.two),
+        ShortList([
+          // The one under the finger comes up, wherever it stood.
+          if (_held case final held?) row(drawn[held], isDrawn: true),
+          for (final (index, point) in placed.indexed)
+            if (index != _held) row(point, isDrawn: index < drawn.length),
+          for (final point in without) row(point, isDrawn: false),
+        ]),
       ],
     );
   }
+
+  void _hold(List<_Ball> balls, Offset at, Size size) {
+    int? nearest;
+    var least = 32.0;
+    for (final (index, one) in balls.indexed) {
+      final far = (_Field.at(one, size) - at).distance;
+      if (far < least) (nearest, least) = (index, far);
+    }
+    Feel.choose();
+    setState(() => _held = nearest == _held ? null : nearest);
+  }
 }
+
+typedef _Ball = ({double across, double up, int shape, Color color});
 
 /// The shape of a group, as it stands in the picture.
 class _Mark extends StatelessWidget {
@@ -239,7 +285,10 @@ class _Mark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: SizedBox.square(dimension: 14, child: CustomPaint(painter: _Shape(shape, color))),
+    child: SizedBox.square(
+      dimension: Space.three,
+      child: CustomPaint(painter: _Shape(shape, color)),
+    ),
   );
 }
 
@@ -259,7 +308,7 @@ class _Shape extends CustomPainter {
   bool shouldRepaint(_Shape old) => old.shape != shape || old.color != color;
 }
 
-/// A circle, a square and a diamond: the three that hold a number.
+/// A circle, a square and a diamond.
 Path _shapeOf(int shape, Offset centre, double radius) => switch (shape) {
   1 => Path()..addRect(Rect.fromCircle(center: centre, radius: radius * 0.88)),
   2 =>
@@ -272,107 +321,74 @@ Path _shapeOf(int shape, Offset centre, double radius) => switch (shape) {
   _ => Path()..addOval(Rect.fromCircle(center: centre, radius: radius)),
 };
 
-/// The number of a point, as it stands in the picture.
-class _Number extends StatelessWidget {
-  const _Number(this.number, {required this.color});
-
-  final int number;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => CircleAvatar(
-    radius: 13,
-    backgroundColor: color,
-    child: Text(
-      '$number',
-      textScaler: TextScaler.noScaling,
-      style: TextStyle(
-        fontSize: TypeStep.zero,
-        fontWeight: FontWeight.w500,
-        color: Theme.of(context).colorScheme.surface,
-      ),
-    ),
-  );
-}
-
 /// The numbers of an axis rise from left to right in every language, so this is painted the same in both.
-class _Field extends CustomPainter {
-  const _Field({
-    required this.at,
-    required this.lineAcross,
-    required this.lineUp,
-    required this.inks,
-    required this.ink,
-    required this.guide,
-    required this.mark,
-  });
+class _Field extends Painted {
+  _Field(this.balls, super.context, {this.held, this.lineAcross, this.lineUp});
 
-  /// Where each stands, as a share of the picture, and which group it is of.
-  final List<(double, double, int)> at;
+  /// Where each stands, as a share of the picture.
+  final List<_Ball> balls;
+  final int? held;
   final double? lineAcross;
   final double? lineUp;
-  final List<Color> inks;
-  final Color ink;
-  final Color guide;
-  final Color mark;
 
-  static const _radius = 11.0;
+  static const double _radius = 8;
+
+  static Offset at(_Ball one, Size size) => _at(one.across, one.up, size);
+
+  /// A mark at the very end stands whole inside the field.
+  static Offset _at(double across, double up, Size size) => Offset(
+    Space.five + across * (size.width - Space.five * 2),
+    size.height - Space.five - up * (size.height - Space.five * 2),
+  );
+
+  @override
+  List<Object?> get drawn => [...balls, held, lineAcross, lineUp];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final lines = Paint()
-      ..color = guide.withValues(alpha: 0.35)
-      ..strokeWidth = 1;
-    for (final step in const [0.0, 0.5, 1.0]) {
-      canvas
-        ..drawLine(Offset(0, size.height * step), Offset(size.width, size.height * step), lines)
-        ..drawLine(Offset(size.width * step, 0), Offset(size.width * step, size.height), lines);
+    canvas.drawRRect(
+      RRect.fromRectXY(Offset.zero & size, Corner.inner, Corner.inner),
+      Paint()..color = hues.track,
+    );
+    final thread = Paint()
+      ..strokeWidth = 1.5
+      ..color = shades.text3.withValues(alpha: 0.6);
+    final cross = _at(lineAcross ?? 0, lineUp ?? 0, size);
+    if (lineAcross != null) {
+      canvas.drawLine(Offset(cross.dx, 0), Offset(cross.dx, size.height), thread);
+    }
+    if (lineUp != null) {
+      canvas.drawLine(Offset(0, cross.dy), Offset(size.width, cross.dy), thread);
     }
 
-    final (wide, high) = (size.width - _radius * 2, size.height - _radius * 2);
-    Offset place(double across, double up) =>
-        Offset(_radius + wide * across, _radius + high * (1 - up));
-    final against = Paint()
-      ..color = mark
-      ..strokeWidth = 1.5;
-    if (lineAcross case final x?) {
-      canvas.drawLine(Offset(place(x, 0).dx, 0), Offset(place(x, 0).dx, size.height), against);
+    // The first of the list lies on top where two fall together, and the one that is held over all of them.
+    for (final (index, one) in balls.indexed.toList().reversed) {
+      if (index != held) _ball(canvas, one, size, alpha: held == null ? 1 : 0.3);
     }
-    if (lineUp case final y?) {
-      canvas.drawLine(Offset(0, place(0, y).dy), Offset(size.width, place(0, y).dy), against);
-    }
-
-    // The first of the list lies on top where two fall together.
-    for (final (index, (across, up, group)) in at.indexed.toList().reversed) {
-      final centre = place(across, up);
-      final shape = _shapeOf(group, centre, _radius);
+    if (held case final index?) {
+      final one = balls[index];
+      final centre = at(one, size);
+      final guide = Paint()
+        ..strokeWidth = 1.5
+        ..color = one.color;
       canvas
-        ..drawPath(shape, Paint()..color = inks[group])
+        ..drawLine(Offset(centre.dx, size.height), centre, guide)
+        ..drawLine(Offset(0, centre.dy), centre, guide)
         ..drawPath(
-          shape,
+          _shapeOf(one.shape, centre, _radius + 5),
           Paint()
-            ..color = ink
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5,
+            ..strokeWidth = 2
+            ..color = shades.text,
         );
-      final number = TextPainter(
-        text: TextSpan(
-          text: '${index + 1}',
-          style: TextStyle(color: ink, fontSize: TypeStep.zero, fontWeight: FontWeight.w500),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      number.paint(canvas, centre - Offset(number.width / 2, number.height / 2));
+      _ball(canvas, one, size);
     }
   }
 
-  @override
-  bool shouldRepaint(_Field old) =>
-      !listEquals(old.at, at) ||
-      old.lineAcross != lineAcross ||
-      old.lineUp != lineUp ||
-      !listEquals(old.inks, inks) ||
-      old.guide != guide;
+  void _ball(Canvas canvas, _Ball one, Size size, {double alpha = 1}) => canvas.drawPath(
+    _shapeOf(one.shape, at(one, size), _radius),
+    Paint()..color = one.color.withValues(alpha: alpha),
+  );
 }
 
 /// One thing in a [StepMatrix]: its step on both axes, counted from the lowest. One whose step nobody said is
@@ -1540,5 +1556,175 @@ class _MonthsRun extends Painted {
         column(canvas, area, isDown: value < 0, hasBead: false);
       }
     }
+  }
+}
+
+/// What the last visit found at a place.
+enum Visit { open, shut, held, never }
+
+/// A place as a door: ajar where the last visit read it, crossed where nobody comes in.
+class Door extends StatelessWidget {
+  const Door(this.look, {super.key, this.width, required this.height});
+
+  const Door.small(this.look, {super.key}) : width = 18, height = 26;
+
+  final Visit look;
+  final double? width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      painter: _Door(look, context),
+      child: SizedBox(width: width, height: height),
+    ),
+  );
+}
+
+class _Door extends Painted {
+  _Door(this.look, super.context);
+
+  final Visit look;
+
+  @override
+  List<Object?> get drawn => [look];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final isSmall = size.height < 40;
+    final thick = isSmall ? 2.0 : 3.0;
+    final arch = Radius.circular(size.width / 2);
+    final foot = Radius.circular(isSmall ? 3 : Corner.mark);
+    final door = RRect.fromRectAndCorners(
+      Offset.zero & size,
+      topLeft: arch,
+      topRight: arch,
+      bottomLeft: foot,
+      bottomRight: foot,
+    );
+    void edge(Color color) => canvas.drawRRect(
+      door.deflate(thick / 2),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = thick,
+    );
+    switch (look) {
+      case Visit.open:
+        column(canvas, door, hue: hues.teal, hasBead: false);
+        // It stands ajar: what is behind it is bright.
+        canvas
+          ..save()
+          ..clipRRect(door)
+          ..drawPath(
+            Path()
+              ..moveTo(size.width, 0)
+              ..lineTo(size.width * 0.62, size.height * 0.14)
+              ..lineTo(size.width * 0.62, size.height * 0.9)
+              ..lineTo(size.width, size.height)
+              ..close(),
+            Paint()..color = hues.teal.lit.withValues(alpha: 0.55),
+          )
+          ..restore();
+      case Visit.shut:
+        canvas.drawRRect(door, Paint()..color = hues.coral.hue.withValues(alpha: 0.16));
+        edge(hues.coral.hue);
+        final cross = Paint()
+          ..color = hues.coral.hue
+          ..strokeWidth = thick
+          ..strokeCap = StrokeCap.round;
+        final reach = size.width * 0.22;
+        final middle = Offset(size.width / 2, size.height * 0.56);
+        canvas
+          ..drawLine(middle + Offset(-reach, -reach), middle + Offset(reach, reach), cross)
+          ..drawLine(middle + Offset(reach, -reach), middle + Offset(-reach, reach), cross);
+      case Visit.held:
+        canvas
+          ..save()
+          ..clipRRect(door)
+          ..drawRect(
+            Rect.fromLTRB(0, size.height / 2, size.width, size.height),
+            Paint()..color = hues.amber.hue,
+          )
+          ..restore();
+        edge(hues.amber.hue);
+      case Visit.never:
+        notYet(canvas, door);
+    }
+  }
+}
+
+/// From the first reading of a page to our last visit: a knot for each version, solid as long as it could be read,
+/// hatched where the last visits found nothing. Left to right in both languages.
+class PageCourse extends StatelessWidget {
+  const PageCourse({
+    super.key,
+    required this.versions,
+    required this.readTo,
+    required this.seenTo,
+    required this.says,
+  });
+
+  final List<DateTime> versions;
+  final DateTime readTo;
+  final DateTime seenTo;
+  final String says;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: says,
+    child: CustomPaint(
+      painter: _Course(versions, readTo, seenTo, context),
+      child: const SizedBox(height: 34, width: double.infinity),
+    ),
+  );
+}
+
+class _Course extends Painted {
+  _Course(this.versions, this.readTo, this.seenTo, super.context);
+
+  final List<DateTime> versions;
+  final DateTime readTo;
+  final DateTime seenTo;
+
+  @override
+  List<Object?> get drawn => [...versions, readTo, seenTo];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final from = versions.reduce((a, b) => a.isBefore(b) ? a : b);
+    final all = math.max(1, seenTo.difference(from).inHours);
+    const edge = 13.0;
+    double at(DateTime day) =>
+        edge + (size.width - edge * 2) * (day.difference(from).inHours / all).clamp(0, 1);
+    final middle = size.height / 2;
+    RRect run(double a, double b) => RRect.fromRectAndRadius(
+      Rect.fromLTRB(a, middle - 7, b, middle + 7),
+      const Radius.circular(Corner.pill),
+    );
+    final (first, read, seen) = (at(from), at(readTo), at(seenTo));
+    if (seen - read > 14) notYet(canvas, run(read - 7, seen + 7));
+    canvas.drawRRect(
+      run(first - 7, math.max(read, first) + 7),
+      Paint()
+        ..shader = LinearGradient(colors: [hues.teal.deep, hues.teal.hue])
+            .createShader(Rect.fromLTRB(first, 0, math.max(read, first + 1), size.height)),
+    );
+    for (final day in versions) {
+      canvas
+        ..drawCircle(Offset(at(day), middle), 12, Paint()..color = hues.teal.lit)
+        ..drawCircle(Offset(at(day), middle), 5, Paint()..color = hues.teal.deep);
+    }
+    // Our last visit.
+    canvas
+      ..drawCircle(Offset(seen, middle), 9, Paint()..color = shades.tile)
+      ..drawCircle(
+        Offset(seen, middle),
+        9,
+        Paint()
+          ..color = shades.text
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3,
+      );
   }
 }

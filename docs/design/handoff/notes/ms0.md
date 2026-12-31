@@ -112,6 +112,33 @@
 - `ClosedCenter` is the black piece with the reason as its large sentence; seen for several companies without a choice, not for a centre that is turned off or shut.
 - The register still holds the lines of the two parts that are gone (`strategy/group/ProjectFigures`, `Calculation`) until it is read anew.
 
+**The parts that stand in ms1, ms2 and mn1 as well**
+
+- `SideTile` and `WaitingCard` (`enterprise/ties/money_parts.dart`): `hueOfRecord` is the matter of a record of money. A record of which nothing more is known is a row; with reasons or acts it opens in place, and one that asks for an answer stands open. Only the first `WaitingCard` of a page is lime (`isForemost`).
+- `RowsCard` and `CenterList` let their rows run to the edge: an `EntryRow` or a `FoldRow` in them takes a padding of `Space.four` at both sides.
+- `StateLine(act:)` gives the act the width of its words. A row of acts in it broke the page Where money does not agree: no case of its list was drawn.
+- `hueOfGravity` stands in `parts/said.dart`; `SeverityChip` is its light and its word.
+- `ScatterField` has no numbers: a finger holds one and its row comes up. No view of `pd_ms0` holds such a block; it was drawn from invented figures.
+- `CompareCards` is as high as the card in view, on a phone and with several beside each other.
+- `FormSheet` and `AskSheet` take `usual:`, the names of what is set as most are: it stands folded with what each is set to. `asksFirst`, `askingAct` and `actAsking` take `about:` and `mayWait:`. No page but the lists of what is watched uses them yet. `askAct` cannot name its record under the title.
+- Named and not polished: `RecordHead` of `know/know_parts.dart`; `PartsBelow` (a column and no more, and the brands of ms1 use it); `WhileUnderWay` (draws nothing).
+- Not opened in a picture: `ClosedCenter` for a centre that is off.
+- `pd_ms0` holds three requests on `/enterprise/cases/tolerances?entity=1`, two to be answered by the owner, one of his own.
+
+**The last shared parts of the strategy** (31 December)
+
+- A list with more questions than its line holds has their sign beside the search; it opens all of them in one sheet. `askedInSight` (`parts/narrowing.dart`) lays the answers of a short question (up to eight) as `Choice` pills, a longer one stays a field that says what it is set to. Used by `CenterList` and `NarrowedAnswer`.
+- The `hint` of a filter names what the list shows unasked ("The newest first"); without one it is "Show everything" (`unnarrowed`).
+- `asksFirst` and `actAsking`: an act whose title does not name the thing gives `about:`; what may wait goes into `mayWait:`. The naming of a competitor and the change of a followed thing do so now.
+- `RecordHead` stays with FactScreen and AssetScreen until ms1 builds them; `PartsBelow` stays, a column; `WhileUnderWay` draws nothing.
+- For ms1: the grouping of the digital assets (`by`) wants a hint of its own ("Not grouped"), now it says "Show everything". For ms2: the five weights of the order of capital could stand folded (`usual:` with `waitsUnder:`), a word for the fold is wanted.
+- Look: `/strategy/assets` `TAP='tip:filters.title'`, `/strategy/competitors` `TAP='strategy.rivals.directory.name'`, `/strategy/portfolio/capital?entities=1%2C2` `TAP='strategy.group.capital.order'`.
+
+**Not joined and not proven yet:** everything after 5fb34baf5. `proof.sh` stops at two tests of `strategy_know_test.dart` that fail with the brands as ms1 joined them (f08dc9ea6): the note of a right to a brand lies in a closed fold, and the page asks for the brands twice, also where a link narrowed them. Both belong to ms1. Once they hold, hand over with
+`proof.sh ms0 'phone/enterprise:^(enterprise/ties/CasesScreen|enterprise/ties/CaseScreen|TolerancesScreen|WayScreen)$' 'phone/strategy:^(IncidentsScreen|WatchlistsScreen|strategy/markets/ExpansionScreen|PlansScreen|PortfolioScreen)$' 'phone/legal:^(DocumentsScreen)$'`
+
+**The proof over the shared parts:** 52969567705 (FindScreen, the comparison of the rivals, CapitalOptionScreen, EntryScreen, MarketScreen, OpportunityScreen, PaperScreen, PlanScreen, AnalysisScreen, IncidentScreen, HealthScreen, SessionScreen, the tower of several companies, ResearchScreen). For the pages in both it stands in the place of 52958530268, 52839894303 and 52824424309. "The one before" and "The next one" over compared cards are gone on purpose: the names over the cards take one there.
+
 **Proofs not worked through yet:** 52958530268 (PipelineScreen, OpportunityScreen, PaperScreen, PapersScreen) and 52873988417, both unread. 52839894303 (HealthScreen, InitiativesScreen, StrategySettingsScreen, OnboardingScreen), 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen): their acts and fields that are gone were held against the sources, and those of PlanScreen, PlansScreen, HealthScreen and StrategySettingsScreen have their reasons; the figures, words, links and requests have none yet. 52794309837 (DecisionsScreen): its short list was read, no reason is written.
 
 - PlansScreen asks for the first page of its plans twice, for what leads and for the list. PapersScreen takes both from one answer (`_Papers`).

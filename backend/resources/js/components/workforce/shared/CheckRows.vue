@@ -25,6 +25,7 @@ const props = defineProps({
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.quality.checks.${key}`, values);
 const isNarrow = useNarrow('row');
+const isNamed = computed(() => props.named && !isNarrow.value);
 const open = computed(() => props.checks.filter(speaksUp).sort((one, other) => (one.state.code === other.state.code ? 0 : one.state.code === 'failed' ? -1 : 1)));
 const holding = computed(() => props.checks.filter(({ state }) => state.code === 'passed'));
 const without = computed(() => props.checks.filter(({ state }) => state.code === 'not_applicable'));
@@ -45,16 +46,18 @@ const says = (one) => [
         <p>{{ isolateFigures(says(one)) }}</p>
       </li>
     </ul>
-    <section v-if="holding.length > 0 && named && !isNarrow" class="checks__named">
+    <section v-if="holding.length > 0 && isNamed" class="checks__named">
       <p class="checks__count">{{ tn('workforce.quality.checks.hold', holding.length) }}</p>
       <ul><li v-for="one in holding" :key="one.key"><span class="checks__name">{{ inLocale(one, 'name', locale) }}</span><p>{{ isolateFigures(says(one)) }}</p></li></ul>
     </section>
-    <FoldedPart v-else-if="holding.length > 0" :label="tn('workforce.quality.checks.hold', holding.length)">
-      <ul><li v-for="one in holding" :key="one.key"><span class="checks__name">{{ inLocale(one, 'name', locale) }}</span><p>{{ isolateFigures(says(one)) }}</p></li></ul>
-    </FoldedPart>
-    <FoldedPart v-if="without.length > 0" :label="tn('workforce.quality.checks.apart', without.length)">
-      <ul><li v-for="one in without" :key="one.key"><span class="checks__name">{{ inLocale(one, 'name', locale) }}</span><p>{{ isolateFigures(says(one)) }}</p></li></ul>
-    </FoldedPart>
+    <div v-if="without.length > 0 || (holding.length > 0 && !isNamed)" class="checks__folds">
+      <FoldedPart v-if="holding.length > 0 && !isNamed" :label="tn('workforce.quality.checks.hold', holding.length)">
+        <ul><li v-for="one in holding" :key="one.key"><span class="checks__name">{{ inLocale(one, 'name', locale) }}</span><p>{{ isolateFigures(says(one)) }}</p></li></ul>
+      </FoldedPart>
+      <FoldedPart v-if="without.length > 0" :label="tn('workforce.quality.checks.apart', without.length)">
+        <ul><li v-for="one in without" :key="one.key"><span class="checks__name">{{ inLocale(one, 'name', locale) }}</span><p>{{ isolateFigures(says(one)) }}</p></li></ul>
+      </FoldedPart>
+    </div>
   </div>
 </template>
 
@@ -70,5 +73,8 @@ const says = (one) => [
 .checks__named .checks__count { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .checks__named ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-1) var(--space-6); }
 .checks__named li { align-content: start; }
+/* Closed they are two words beside each other; one that is read has the whole width. */
+.checks__folds { display: flex; flex-wrap: wrap; align-items: start; gap: var(--space-1) var(--space-6); }
+.checks__folds > [open] { flex: 1 0 100%; min-width: 0; }
 .checks__none { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

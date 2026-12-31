@@ -142,6 +142,27 @@
       }
     }
   },
+  "phone:ResultScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What came out of this piece of work, and may I rely on it?",
+      "leads": "The first known figure of the result on black, with what it says besides, who made it and one column of its tables drawn; whether it counts grips into it, teal when final and lime while it waits for this reader's review",
+      "why": "The page was one long paper: a head of facts, twelve warnings one under another, then figures. Its figure, its day and its maker are one piece now, state and checks a second one with the three ways on; what is not known stands once for each reason; warnings and sources wait behind their count; every skill has a panel of its own with its figures, and a table opens under its name."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ResultOpens": "Figure, sentence, face and drawing of the answer in one black piece; a line of the answer that only repeats a known figure is left out",
+      "phonepart:ResultCounts": "The state as the largest word over a disc for each check held, with the review, the work and the lesson as its three ways",
+      "phonepart:ResultUntold": "A reason once over all the figures it holds for, where each figure said it by itself",
+      "phonepart:ResultSpeaks": "Only what differs or is urgent, what is advised and what a model wrote stand open; differing answers are amber, urgent ones coral",
+      "phonepart:ResultFolds": "Remarks by their weight and sources by their kind, both behind how many there are; how much was read is said on the closed row",
+      "phonepart:ResultPart": "What one skill found, named by that skill: figures with what they were before, tables as rows with the first figure at the end"
+    }
+  },
   "phone:WorkforcePage": {
     "rethought": {
       "by": "mw0",

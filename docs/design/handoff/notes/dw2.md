@@ -221,3 +221,25 @@ The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every l
 **Stands now.** `quality.item`: a verdict that was given stands before the result where the pieces stack (`besideFirst`). `LifeOfIt`: a band with no last day ends open. `ReviewRow`, `ReviewSaid`: a review no longer needed "was with" somebody. `ResultLead`: what is not known is as high as its words. `DotCount` (shared): with one dot left for a second row all of them are a size smaller.
 
 **Left.** Not opened by this judge: `ComingLine`, `OpenThreads`, `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, and `ask_for_yes`, `change`, `older` of a project (no judge). `results.item` in 52960481191 has 25 lines without a reason: Profitability (Operating expenses, Net profit) with As of 2027-03-17, and 13 figures; to be looked for on the page before a reason is written. `costs` has two of the frame (Saved views, Office), `assistant` one that belongs to another page (52967411641). Of the reasons in `known/` only their breadth was looked at.
+
+## 31 December, what came back a second time
+
+**Stands now.** What a result does not know says its day again where two parts of the result ask for the same figure to different days: both days behind the names, and a day of its own behind each name where they differ (`untoldIn` in `lib/workforce/resultSays.js`, for the page of a result, the review and the second of two results). Before, a reason with more than one day said none, and 2027-03-17 and 2027-03-20 were lost in 52960481191.
+
+**Reasons.** `results.item`: the two rows of Profitability were never lost: they stand behind Show all 25 of the Financial summary, and two tables of result 34 carry that word, of which the tour pressed one. Narrow reasons for all that moved. Taken narrower, each held against its page: `costs.load` (a bare comma explained any list of names), the four fields and the frame of `governance`, `costs` (Held, Charged), `trail` (any choice, any date). `costs` and `assistant` have the lines of 52967411641.
+
+**Tests.** The changes of the tests of costs, memory, quality, governance, operations and the chief of staff since the release before were read: words that changed and orders that changed. One figure had gone out of the check of the tower (two requests for the reader) and is held again.
+
+**How to look.** `OpenThreads`: `/workforce/preferences` as `workforce_counsel`, who has said nothing; with the first wish they give way to its thread. `ComingLine`: `/workforce/tower?office=1`, under the lead. The three windows of a project: `/workforce/projects/5` as `workforce_counsel` (Change the plan is fetched first and takes some seconds).
+
+**Left for a judge.** `OpenThreads`, `ComingLine`, `ask_for_yes`, `change`, `older`: seen by the maker in both languages at 1440 and 390, nothing to mend.
+
+## 31 December, the judge of what came back a second time
+
+**Stands now.** Every line of the piece has its judge. A plan with nothing missing says so at the foot of its drawing and has no piece for it (`PlanPart`). In a drawn plan a thread begins where the words of its part end (`justify-items: start` in `PlanSteps`), so that short names leave no stump of a line. `VersionsPart` shows the last three, Show all the rest. What held and what did not apply fold beside each other (`CheckRows`). The state on the coloured piece of a result, a review and a project goes on in a second line ("Draft, waits for a look" ran into the edge at 390).
+
+**Reasons.** 52975358576 and 52973253918 are worked through as well: `results.item`, `memory` and `costs.lines` had what belongs to the frame, a file of one table and the pager. The fifteen colours 52975358576 names on `results.item` lie on the bar and every shared part at once: taken while the ground was changing, not a colour of the page. 52970685004: two of the frame on `models`, one of `assistant`, one figure of `results.item`. What `still.mjs` names on `results.item` (2027-03-17, 2027-03-20) came back to the page after that proof, both days stand under What is not known.
+
+**How to look.** `assistant` with somebody in it: `testing/workforceTalk.mjs` put in by the browser with office 21 written as 1.
+
+**Left.** Result tables of three figures stand open at 390 (`/workforce/results/34`: 10,600 px where the release before had 24,400). A dialog that waits on the dark ground shows its bars hardly at all (shared). The threads of `WhatItMaySee` still begin at the edge of their column.

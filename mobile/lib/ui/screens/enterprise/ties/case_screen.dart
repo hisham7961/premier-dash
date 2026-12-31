@@ -94,11 +94,11 @@ class _Case extends StatelessWidget {
               child: amount(one['tolerance']),
             ),
             ProseText(
-              together(strings, [
+              [
                 strings.plural('enterprise.ties.openSince', idOf(one['days'])),
                 if (one['due_on'] != null)
                   t('dueOn', {'day': isolated(formats.date('${one['due_on']}'))}),
-              ]),
+              ].join(' '),
             ),
           ],
           foot: [
@@ -153,8 +153,8 @@ class _Case extends StatelessWidget {
             title: t('couldBe'),
             note: t('couldBeNote'),
             rows: [
-              for (final choice in rowsOf(one['choices']))
-                SideTile(choice, acts: [acts.tie(side, choice)]),
+              for (final (at, choice) in rowsOf(one['choices']).indexed)
+                SideTile(choice, acts: [acts.tie(side, choice)], isOpen: at == 0),
             ],
           ),
         if (rowsOf(one['rests']) case final rests when rests.isNotEmpty)

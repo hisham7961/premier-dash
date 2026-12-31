@@ -708,8 +708,8 @@
         },
         {
             "page": "^workforce\\.costs$",
-            "what": "(محجوز لطلبات جارية|Held for calls under way|محاسَب عليه|Charged)",
-            "why": "What is held stands beside Charged and Estimated in the lead with its nought; a column of Where it went in which no row has anything is left out, and comes back with the first amount."
+            "what": "(محجوز لطلبات جارية|Held for calls under way)|\"(محاسَب عليه|Charged) \\(USD\\)\"|^(المحاسَب عليه هو ما أصدر المزوّدون فاتورته|Charged is what providers billed)",
+            "why": "Charged and Estimated stand under the band of the lead. Held for calls under way has a piece and a name there as soon as an amount is held, and so has a column of Where it went; what the three words mean stands behind What these figures say and leave out."
         },
         {
             "page": "^workforce\\.costs$",

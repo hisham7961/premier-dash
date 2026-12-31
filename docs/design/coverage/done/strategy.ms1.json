@@ -1,4 +1,30 @@
 {
+  "phone:AssetScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Can anybody open this address, and is it ours?",
+      "leads": "The door of the place with what the last visit found in large words and its day beside it",
+      "why": "Six panels of label and value became the door, the step that is due on lime (read it now, or is it ours) and whose it is in one sentence with where that was seen; belonging, evidence and history are three folds with their counts. A name or a word has no door and leads with itself"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:AssetsScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Where are we found, and can everybody open it?",
+      "leads": "How many of our places the last visit could open, over a door for each site, shop and account: ajar where it was read, crossed where nobody comes in",
+      "why": "Eight rows of five grey lines became doors that open their record; the first place nobody can open grips into them on lime with its visit under the thumb, coral for whoever may only read. The rows stand by their nature, and whose a place is is said once under them and in a row only where it is another"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:BrandScreen": {
     "rethought": {
       "by": "ms1",
@@ -33,6 +59,19 @@
       "question": "What do we ask for this product, and what were we really paid?",
       "leads": "The name with the price we ask and, under a rule, what was paid on average over which days",
       "why": "Two cards of prices and the head are one black piece, where the two amounts stand apart and one under the other. A product that was only found is asked for on lime, gripping into it, with why it was found; the brand is one row and everything asked once a year lies in three folds."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:ReadPageScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What does this page say, and since when?",
+      "leads": "The price it asks and whether the thing is there, or its title, over its course from the first reading to our last visit with a knot for every version. Of a page that is gone, that stands there in large words",
+      "why": "The page opened with its technical state and hid its price in a list. Now the answer is large and the time it holds for is drawn under it. Each thing the page speaks of has a piece of its own with its facts; how most were found is said once, and only a fact that was found otherwise says so. What is doubted grips into the lead on amber"
     },
     "seen": {
       "by": "ms1",
@@ -118,6 +157,19 @@
       }
     }
   },
+  "phone:strategy/fetch/SiteScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Does this site still answer us, and what does it want of us?",
+      "leads": "How many of its last visits succeeded, over a stone for every visit on its day: full where the page was read, coral where it was not, an empty outline where nothing was asked. Of a site nobody reads any more its state stands there in large words",
+      "why": "Three grey panels of labels and values became one look at how the site answers, whose days can be touched. What it wants grips into it: on lime with Read it again where it was paused or excluded, on amber where its publisher is unknown, because that is settled on the web. The pages are doors, five at once; its rules lie behind a press, its own before those that are as everywhere"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:strategy/group/CompareScreen": {
     "rethought": {
       "by": "ms1",
@@ -201,6 +253,17 @@
       "phonesheet:differences": "What limits a comparison and what merely differs, read over the offer it is about"
     }
   },
+  "phonepart:AssetLead": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: takes the place of the head with its chips; the state is the headline, the address and its kind stand under the door, archiving stays quiet"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:AtStart": {
     "rethought": {
       "by": "ms1",
@@ -223,6 +286,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:DoorsLead": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: a door for each place in place of a mark in each row, seven beside each other without names from thirteen on; three across where letters are large"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:EffectFigures": {
     "rethought": {
       "by": "ms1",
@@ -234,11 +308,33 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:FirstAsked": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The first thing that was found and waits for a word, on lime under the thumb with its two answers, for a reader who may give one"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:FromOurs": {
     "rethought": {
       "by": "ms1",
       "on": "2026-12-31",
       "why": "Our price is the line in the middle; cheaper lies before it, dearer behind, paler where nobody checked the two"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:LookAgain": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: the visit asked for on the record itself, on lime while the place cannot be opened; it was the second entry of a menu"
     },
     "seen": {
       "by": "ms1",
@@ -261,6 +357,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "We in the middle and each competitor as near as both have in common, chosen with a finger"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PageCourse": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The time a page was read for, from the first reading to our last visit: a knot for each version, solid while it could be read and hatched where the last visits found nothing"
     },
     "seen": {
       "by": "ms1",
@@ -311,11 +418,55 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:RestOfRecord": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "What is needed of a record once a year in three folds with how much lies in each: its facts, what it rests on, and what became of it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:RivalPrice": {
     "rethought": {
       "by": "ms1",
       "on": "2026-12-31",
       "why": "A price as recorded stands under the name of its kind on the row that opened, and no longer in a list of its own"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ShutPlaces": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: what was the last of five lines in a row is now the matter that waits, the first by its name with the visit asked for there, up to three more under it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:VisitsByDay": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Each visit is a stone on its day from the left to the right in both languages, full, coral or an empty outline; the day under the finger says in words what came of it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WhoseItIs": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: whose it is was a panel of small lines and is one sentence with what supports it under it; it grips into the door where nothing else waits"
     },
     "seen": {
       "by": "ms1",

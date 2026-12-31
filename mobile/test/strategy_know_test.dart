@@ -350,6 +350,7 @@ void main() {
         },
       );
       await screen.tap('Correct');
+      await screen.tap('What can be added later');
       await screen.tap('Rests on this paper');
       expect(screen.says('Trade licence'), isTrue);
       expect(screen.says('prices.pdf'), isTrue);

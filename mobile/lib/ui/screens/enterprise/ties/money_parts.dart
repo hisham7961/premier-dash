@@ -12,15 +12,22 @@ import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/figure_text.dart' show figureRun;
-import '../../../kit/mark.dart' show News, NewsMark;
-import '../../../kit/rows.dart' show EntryRow;
+import '../../../kit/kit.dart';
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart';
+import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../strategy/parts/asked_acts.dart';
+import '../../strategy/parts/lights.dart';
 import '../links/match_parts.dart' show Reasons, saidBy;
+
+/// A row of these pages on a panel that lets its rows run from edge to edge.
+Widget _inRoom(Widget row) => Padding(
+  padding: const EdgeInsets.symmetric(horizontal: Space.four),
+  child: row,
+);
 
 String moneySay(Strings strings, String key, [Map<String, Object?>? args]) =>
     strings('enterprise.ties.$key', args);
@@ -91,17 +98,32 @@ String? wayOf(Json side, Object? entity) =>
     : '/enterprise/money/${mapOf(side['kind'])['key']}/${Uri.encodeComponent('${side['origin']}')}'
           '/${Uri.encodeComponent('${side['key']}')}?entity=$entity';
 
-/// One record on the way of the money: what it is, where it stands, its day and its amount.
+/// The matter a record belongs to: what was sold violet, money that came or is on its way to the bank azure, money that
+/// went back coral, goods and what carries them amber. One its reader may not see, or that is gone, is an outline.
+HueStep? hueOfRecord(Json side, Spectrum hues) => side['hidden'] == true || side['gone'] == true
+    ? null
+    : switch (mapOf(side['kind'])['key']) {
+        'order' || 'invoice' => hues.violet,
+        'charge' || 'payment' || 'payout' || 'movement' => hues.azure,
+        'refund' || 'return' || 'dispute' => hues.coral,
+        'parcel' || 'supply' || 'freight' => hues.amber,
+        _ => null,
+      };
+
+/// One record on the way of the money: a light for its matter, what it is and goes by, its place and day, and its amount.
+/// It leads to its own way. Where something is known of it here, or may be done with it, it opens in its place and the
+/// way to it is the first thing under it.
 class SideTile extends StatelessWidget {
   const SideTile(
     this.side, {
     super.key,
     this.onTap,
     this.amount,
-    this.chips = const [],
+    this.state,
     this.lines = const [],
     this.children = const [],
     this.acts = const [],
+    this.isOpen = false,
   });
 
   final Json side;
@@ -109,34 +131,70 @@ class SideTile extends StatelessWidget {
 
   /// The amount that counts here, where it is another than that of the whole record.
   final Object? amount;
-  final List<Widget> chips;
+
+  /// Only what is news. That two records are tied is why the row is there.
+  final NewsMark? state;
   final List<String?> lines;
   final List<Widget> children;
   final List<PageAct> acts;
+
+  /// It stands open from the start, because somebody has to say something about it.
+  final bool isOpen;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final shown = amount ?? side['amount'];
+    final said = [
+      for (final line in lines)
+        if (line != null && line.isNotEmpty) line,
+    ];
+    final about = together(strings, [
+      if (side['hidden'] == true) moneySay(strings, 'hidden'),
+      if (side['gone'] == true) moneySay(strings, 'gone'),
+      if (side['place'] != null) isolated('${side['place']}'),
+      if (side['day'] != null) isolated(formatsOf(context).date('${side['day']}')),
+    ]);
+    final figure = shown == null ? null : MetricText(Metric.from(shown));
+    final light = PointLight(hueOfRecord(side, context.hues));
 
-    return RowTile(
-      title: sideName(strings, side),
-      figure: shown == null ? null : MetricText(Metric.from(shown)),
-      chips: chips,
-      lines: [
-        if (side['hidden'] == true) moneySay(strings, 'hidden'),
-        if (side['gone'] == true) moneySay(strings, 'gone'),
-        together(strings, [
-          if (side['place'] != null) isolated('${side['place']}'),
-          if (side['day'] != null) isolated(formatsOf(context).date('${side['day']}')),
-        ]),
-        ...lines,
-      ],
-      onTap: onTap,
-      children: [
-        ...children,
-        if (acts.isNotEmpty) ActBar(others: acts),
-      ],
+    if (said.isEmpty && children.isEmpty && acts.isEmpty) {
+      return _inRoom(
+        EntryRow(
+          name: sideName(strings, side),
+          about: about.isEmpty ? null : about,
+          lead: light,
+          state: state,
+          figure: figure,
+          onTap: onTap,
+          goesOn: onTap != null,
+        ),
+      );
+    }
+
+    return _inRoom(
+      FoldRow(
+        name: sideName(strings, side),
+        about: about.isEmpty ? null : about,
+        lead: light,
+        state: state,
+        figure: figure,
+        isOpen: isOpen,
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            if (said.isNotEmpty) quietly(context, said),
+            ...children,
+            if (onTap != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: WordLink.on(moneySay(strings, 'pages.way'), onPressed: onTap),
+              ),
+            if (acts.isNotEmpty) ActBar(first: acts.first, others: acts.sublist(1), firm: isOpen),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -155,23 +213,25 @@ class CaseTile extends StatelessWidget {
 
     // What the reader came for is the difference, so it is the figure of the row; the two sides it is the
     // difference between read on the quiet line, where they were two label-and-value rows under it.
-    return EntryRow(
-      name: caseName(context, about),
-      figure: MetricText(Metric.from(one['difference'])),
-      state: caseMark(strings, one['state']),
-      about: [
-        titleIn(strings, one['reason']),
-        together(strings, [
-          titleIn(strings, one['kind']),
-          if (about['place'] != null) isolated('${about['place']}'),
-          strings.plural('enterprise.ties.days', idOf(one['days'])),
-        ]),
-        '${moneySay(strings, 'expected')} ${amountSaid(strings, one['expected'])}',
-        '${moneySay(strings, 'observed')} ${amountSaid(strings, one['observed'])}',
-        if (one['waits_for_a_second'] == true) moneySay(strings, 'waitsForOther'),
-      ].where((line) => line.isNotEmpty).join(' · '),
-      onTap: onTap,
-      goesOn: onTap != null,
+    return _inRoom(
+      EntryRow(
+        name: caseName(context, about),
+        figure: MetricText(Metric.from(one['difference'])),
+        state: caseMark(strings, one['state']),
+        about: [
+          titleIn(strings, one['reason']),
+          together(strings, [
+            titleIn(strings, one['kind']),
+            if (about['place'] != null) isolated('${about['place']}'),
+            strings.plural('enterprise.ties.days', idOf(one['days'])),
+          ]),
+          '${moneySay(strings, 'expected')} ${amountSaid(strings, one['expected'])}',
+          '${moneySay(strings, 'observed')} ${amountSaid(strings, one['observed'])}',
+          if (one['waits_for_a_second'] == true) moneySay(strings, 'waitsForOther'),
+        ].where((line) => line.isNotEmpty).join(' · '),
+        onTap: onTap,
+        goesOn: onTap != null,
+      ),
     );
   }
 }
@@ -200,6 +260,7 @@ class TieTile extends StatelessWidget {
     final shown = _isAbout(to) ? from : to;
     final isBoth = !_isAbout(from) && !_isAbout(to);
     final state = mapOf(tie['state']);
+    final isProposed = state['key'] == 'proposed';
     final rate = mapOrNull(tie['rate']);
     final mayAct = acts != null && from['hidden'] != true && to['hidden'] != true;
 
@@ -207,13 +268,10 @@ class TieTile extends StatelessWidget {
       shown,
       amount: tie['amount'],
       onTap: opens?.call(shown),
-      chips: [
-        StateChip(
-          titleIn(strings, state),
-          state['key'] == 'proposed' ? Signal.warning : Signal.positive,
-        ),
-      ],
+      state: isProposed ? NewsMark(titleIn(strings, state), news: News.watch) : null,
+      isOpen: isProposed && mayAct,
       lines: [
+        if (!isProposed) titleIn(strings, state),
         if (isBoth) sideName(strings, from),
         if (tie['decided_by'] != null)
           '${moneySay(strings, 'saidBy', {'name': isolated('${tie['decided_by']}')})} ${isolated('${tie['why'] ?? ''}')}',
@@ -225,10 +283,7 @@ class TieTile extends StatelessWidget {
                 : isolated(formatsOf(context).date('${rate['on']}')),
           }),
       ],
-      acts: [
-        if (mayAct && state['key'] == 'proposed') acts!.confirm(tie),
-        if (mayAct) acts!.undo(tie),
-      ],
+      acts: [if (mayAct && isProposed) acts!.confirm(tie), if (mayAct) acts!.undo(tie)],
       children: [
         Reasons(_reasons(tie['for'])),
         if (rowsOf(tie['against']).isNotEmpty) Reasons(_reasons(tie['against']), against: true),
@@ -242,32 +297,73 @@ class TieTile extends StatelessWidget {
   ];
 }
 
-/// What waits for a second person. Whoever asked cannot answer it themselves.
+/// What waits for a second person: what is asked, how much it is about and why, with the yes and the no of one size under
+/// it. On lime while it is this reader's to answer; whoever asked, and whoever may not answer, reads the same on a quiet
+/// ground with the reason why no button stands there.
 class WaitingCard extends StatelessWidget {
-  const WaitingCard(this.request, {super.key, required this.acts, this.children = const []});
+  const WaitingCard(
+    this.request, {
+    super.key,
+    required this.acts,
+    this.children = const [],
+    this.isForemost = true,
+  });
 
   final Json request;
   final MoneyActs acts;
   final List<Widget> children;
 
+  /// It is the one of several that comes first. Only one block of a page is lime.
+  final bool isForemost;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final about = titleIn(strings, request['about']);
+    final mayAnswer = request['may_answer'] == true;
 
-    return RowsCard(
-      title: [titleIn(strings, request['what']), about].where((one) => one.isNotEmpty).join(': '),
-      note: moneySay(strings, 'askedBy', {
-        'name': isolated('${request['by'] ?? moneySay(strings, 'somebody')}'),
-        'day': isolated(formatsOf(context).date('${request['at']}')),
-      }),
-      head: [if (request['why'] != null) ProseText('${request['why']}'), ...children],
-      foot: [
-        if (request['may_answer'] == true)
-          ActBar(first: acts.approve(request), others: [acts.refuse(request)])
-        else
-          ProseText(moneySay(strings, request['is_mine'] == true ? 'waitsForOther' : 'notYours')),
-      ],
+    return Tile(
+      rank: mayAnswer && isForemost ? Rank.signal : Rank.usual,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              spacing: Space.two,
+              children: [
+                Icon(mayAnswer ? Signs.bell : Signs.clock, size: 20),
+                Expanded(
+                  child: Text(titleIn(strings, request['what']), style: context.type.labelLarge),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.three),
+            if (about.isNotEmpty) LargeSentence(about, style: context.type.headlineSmall),
+            quietly(context, [
+              moneySay(strings, 'askedBy', {
+                'name': isolated('${request['by'] ?? moneySay(strings, 'somebody')}'),
+                'day': isolated(formatsOf(context).date('${request['at']}')),
+              }),
+            ]),
+            if (request['why'] != null) ...[
+              const SizedBox(height: Space.three),
+              QuoteText('${request['why']}'),
+            ],
+            if (children.isNotEmpty) ...[const SizedBox(height: Space.two), ...children],
+            const SizedBox(height: Space.four),
+            if (mayAnswer)
+              ActBar(
+                first: isForemost ? acts.approve(request) : null,
+                others: [if (!isForemost) acts.approve(request), acts.refuse(request)],
+                isEven: true,
+              )
+            else
+              ProseText(
+                moneySay(strings, request['is_mine'] == true ? 'waitsForOther' : 'notYours'),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -541,19 +541,22 @@ void main() {
   });
 
   group('a result', () {
-    testWidgets('says the answer first, then figures with what is not known beside them', (
-      tester,
-    ) async {
-      final screen = await open(tester, _result);
-      final lines = screen.lines;
-      int at(String words) => lines.indexWhere((line) => line.contains(words));
+    testWidgets(
+      'leads with its figure and its answer, then says whether it counts and what is not known',
+      (tester) async {
+        final screen = await open(tester, _result);
+        final lines = screen.lines;
+        int at(String words) => lines.indexWhere((line) => line.contains(words));
 
-      expect(at('The margin fell by 2.4%.'), greaterThan(-1));
-      expect(at('The margin fell by 2.4%.'), lessThan(at('Net sales')));
-      expect(at('No cost is recorded.'), greaterThan(-1));
-      expect(lines.where((line) => RegExp(r'(^|\s)0(\.0+)? KWD').hasMatch(line)), isEmpty);
-      expect(screen.says('78 of 81 days'), isTrue);
-    });
+        expect(at('Net sales'), greaterThan(-1));
+        expect(at('Net sales'), lessThan(at('The margin fell by 2.4%.')));
+        expect(at('The margin fell by 2.4%.'), lessThan(at('Does it count')));
+        expect(at('Does it count'), lessThan(at('What is not known')));
+        expect(at('No cost is recorded.'), greaterThan(at('What is not known')));
+        expect(lines.where((line) => RegExp(r'(^|\s)0(\.0+)? KWD').hasMatch(line)), isEmpty);
+        expect(screen.says('78 of 81 days'), isTrue);
+      },
+    );
 
     testWidgets(
       'names what it opened in the other centers, and what is closed is only said to be',
@@ -749,8 +752,10 @@ void main() {
       );
 
       expect(screen.lines, contains('36.25%'));
+      await screen.tap('Rivals');
+      expect(screen.lines, contains('Price'));
       expect(
-        screen.lines.where((line) => line.startsWith('Price: 12.50 USD')).single,
+        screen.lines.where((line) => line.startsWith('12.50 USD')).single,
         endsWith('Estimated'),
       );
       expect(screen.lines, contains('Sales: Not known'));

@@ -132,7 +132,7 @@ void main() {
 
     expect(page.says('In 40 days'), isTrue);
     expect(page.says('12 days ago'), isTrue);
-    expect(page.times('No end date'), 1, reason: 'an audit report has no end date to be missing');
+    expect(page.times('no end date'), 1, reason: 'an audit report has no end date to be missing');
     expect(page.says('Read from the document, not confirmed'), isTrue);
   });
 

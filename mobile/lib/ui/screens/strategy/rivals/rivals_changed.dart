@@ -148,11 +148,14 @@ class PairLane extends StatelessWidget {
 
 /// The prices of one competitor beside ours, on one scale.
 class PricesBesideOurs extends StatelessWidget {
-  const PricesBesideOurs(this.pairs, {super.key, required this.reader, this.grip});
+  const PricesBesideOurs(this.pairs, {super.key, required this.reader, this.grip, this.instead});
 
   final List<PricePair> pairs;
   final RivalReader reader;
   final Cuts? grip;
+
+  /// What stands in place of the prices while they are not here.
+  final Widget? instead;
 
   @override
   Widget build(BuildContext context) {
@@ -175,6 +178,7 @@ class PricesBesideOurs extends StatelessWidget {
                 style: context.type.titleSmall,
               ),
             ),
+            ?instead,
             for (final one in pairs)
               PairLane(
                 one,
@@ -187,7 +191,7 @@ class PricesBesideOurs extends StatelessWidget {
                   '/strategy/competitors/$party?tab=items&item=${mapOf(one.cell['item'])['id']}',
                 ),
               ),
-            if (compare != null)
+            if (compare != null && party != null)
               AtStart(WordLink.on(rivalSays(context, 'one.compare'), onPressed: compare)),
           ],
         ),

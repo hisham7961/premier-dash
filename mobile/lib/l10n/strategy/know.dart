@@ -317,6 +317,11 @@ const Map<String, String> knowEn = {
       'The sites, shops, accounts, names and words the company is found by.',
   'strategy.know.assets.noPassword':
       'Only public pages are read. No password and no right to post is ever needed.',
+  'strategy.know.assets.board': 'Where the company is found',
+  'strategy.know.assets.lost': 'Nobody can open it',
+  'strategy.know.assets.families.places': 'Sites and shops',
+  'strategy.know.assets.families.accounts': 'Accounts',
+  'strategy.know.assets.families.names': 'Names and words',
   'strategy.know.assets.search': 'Search addresses and names',
   'strategy.know.assets.state': 'State',
   'strategy.know.assets.by': 'Side by side by',
@@ -903,6 +908,11 @@ const Map<String, String> knowAr = {
       'المواقع والمتاجر والحسابات والأسماء والكلمات التي تُعرف بها الشركة.',
   'strategy.know.assets.noPassword':
       'تُقرأ الصفحات العامة فقط. لا حاجة أبداً إلى كلمة مرور ولا إلى صلاحية نشر.',
+  'strategy.know.assets.board': 'أين توجد الشركة',
+  'strategy.know.assets.lost': 'لا يمكن فتحه',
+  'strategy.know.assets.families.places': 'مواقع ومتاجر',
+  'strategy.know.assets.families.accounts': 'حسابات',
+  'strategy.know.assets.families.names': 'أسماء وكلمات',
   'strategy.know.assets.search': 'بحث في العناوين والأسماء',
   'strategy.know.assets.state': 'الحالة',
   'strategy.know.assets.by': 'التجميع حسب',

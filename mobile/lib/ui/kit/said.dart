@@ -85,7 +85,10 @@ class _StateLineState extends State<StateLine> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: 11),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                // One line beside a button that is higher than it stands in the middle of it.
+                crossAxisAlignment: widget.act != null && !inFull
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(top: 1),
@@ -126,7 +129,11 @@ class _StateLineState extends State<StateLine> {
                       ],
                     ),
                   ),
-                  if (widget.act != null) ...[const SizedBox(width: Space.two), widget.act!],
+                  // As wide as its words, as in [Blank]: a row of acts knows no end of its own.
+                  if (widget.act != null) ...[
+                    const SizedBox(width: Space.two),
+                    IntrinsicWidth(child: widget.act),
+                  ],
                   if (widget.act == null && mayFold)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(start: Space.two),

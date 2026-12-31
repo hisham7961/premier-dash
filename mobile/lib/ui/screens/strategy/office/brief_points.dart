@@ -18,6 +18,7 @@ import 'office_parts.dart';
 import '../parts/lights.dart';
 
 export '../parts/lights.dart' show LargeSentence, PointLight;
+export '../parts/said.dart' show hueOfGravity;
 
 /// The gravest first, as the points of a brief are weighed.
 const gravities = ['critical', 'high', 'medium', 'low'];
@@ -27,15 +28,6 @@ String gravityOf(Json fact) =>
     gravities.contains(fact['severity']) ? fact['severity'] as String : 'low';
 
 bool isGrave(Json fact) => const ['critical', 'high'].contains(fact['severity']);
-
-/// Null is a point nothing is told of here.
-HueStep? hueOfGravity(Object? severity, Spectrum hues) => switch (severity) {
-  'critical' => hues.coral,
-  'high' => hues.amber,
-  'medium' => hues.sky,
-  null => null,
-  _ => hues.teal,
-};
 
 /// A sentence of the server as the name of a row. A row lays a name out by the letters it holds, and a sentence that is
 /// about a name in the other letters still runs the way it was written.

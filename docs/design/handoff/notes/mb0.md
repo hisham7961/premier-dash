@@ -32,11 +32,30 @@ Every step of the way back, of stopping it and of the second factor with invente
 - A customer: `_Overdue` copies the number (nothing calls or writes, by the word of the lead), `_Ordered` is the `LifeLine`, `_Papers` holds the four kinds of papers and asks for the products only when they are first looked at.
 - `tokens-first.json` does not lie on this machine, so the first day of a house was not looked at for these three; a period without trade was (`RANGE=yesterday`).
 
+## Stock and supply: what stands, and the plan for the seven that do not
+`InventoryScreen` stands: past its day on lime (`expired`), with days left below (`expiring`), the figures that only explain folded with their meaning. `StockScreen.expired(…)` opens the stock on its batches, narrowed to those that are over. Not looked at: the page with no stock at all, and refused. In `EntryRow`, at large letters, `under` stands at the end while the figure above it stands at the start (seen here at 360 with 1.5).
+
+The other seven are in the clothes of the kit only. What their answers hold was looked at; every question below was asked by the web's page of the same address in the release before, narrowed by its own filters (`per_page: 1` gives the count in `total` and the first row):
+- `StockScreen`: `/inventory/lots?expired_only=1&sort=expiry&direction=asc` for lime (one batch here); the rows are `StockItemRow` in a `Card` with four small labels, to become name, on hand, and one bar cut by `places` with what is reserved hatched (`FoldRow` over `ItemPlaces`). The three views are different registers, each with its own lead.
+- `ProductsScreen`: `ProductRow` does not read `cost`, `cost_currency`, `cost_unavailable_reason`, which the answer carries (`meta.cost_visible`); the web cuts the price into cost and what is left.
+- `DeliveriesScreen`: counts by `kind`, by `kind` with `late=1`, and `state[]=done`; the longest late is `late=1&sort=scheduled&direction=asc` (81 late of 220, the first 417 days). Kinds a reader may not open are not asked for (`_allows`).
+- `PurchaseOrdersScreen`: counts by `receipt_status` (`pending` 0, `partial` 78, `full` 81) and `invoice_status=to invoice` (70). Whom to ask first: `receipt_status=partial&sort=expected&direction=asc`. The rows are of a period, so the counts take the same period or say that they are of any day.
+- `PurchaseOrderDetailScreen`: the answer also holds `receipts` and `bills` with their documents, which the app does not show; each line has ordered, received and billed (`Bullet`). `/orders/N` (`record_detail_screens.dart`) is the neighbour it should not contradict.
+- `SuppliersScreen`: `sort=payable` for a reader with `finance.view_payables`; `CustomersScreen` is the neighbour (`Bodies`, `_byBalance`), so another drawing leads here.
+- `SupplierDetailScreen`: `CustomerDetailScreen` is its neighbour (`_AgeParts`, `_Ordered`, `_Papers`, `_Documents` are private there); ordered and not come has a count and an amount (`open_commitments`), and so has come and not billed.
+The web beside it: `dev.sh` before `xserve.sh`, or its pages have no manifest.
+
 ## What is left
 - `OrdersScreen` with nothing in it says so twice ("0 orders" and the sentence), as every `PagedList` does; its refused and waiting states were not looked at in pictures.
 - The lines of the parts of the kit that are counted under `shared` (`CompanyChip` and others) are not written here.
 - The lock is drawn only as refused: the pictures have no reader of fingers that waits.
 
-Handed over: RUN 52967061111 (ShellScreen, LockScreen, LoginScreen), still under way when this was written; RUN 52970117544 (the eight pages from the second factor to stopping a recovery). Neither is read yet. In the first, the pages of `Door` start at their top now where the letters are large, and only while somebody writes are they held at the foot.
+Proofs. RUN 52972171945 (`OrdersScreen`) has 14 lines left without a reason, all of what stands round the page (`still.mjs sales '^OrdersScreen$' --phone`): the button of the companies shown on a tablet, which is at the foot of the bar there now, the sheet of company and period behind it, and what is asked after a press in it. They are not settled: look whether each of those presses still does what it did. RUN 52967061111 (`LockScreen`, `LoginScreen`) is worked through; `ShellScreen` came back with no words, for the walk does not take the frame down under its name. RUN 52970117544 (the pages before the app is open) was still under way, but its words will say "gone" for every one of them: `prove.mjs` walks for `guest` only where no page is named. They were taken down here instead, all nine in twenty seconds, and are whole:
 
-RUN 52972171945: `OrdersScreen`, not read yet. The two before it are not read either.
+    DB_DATABASE=pd_mb0 SHOT_TOKENS=…/tokens.json SHOT_DIR=OUT node tools/screens/tour-phone.mjs --serve=8531 --says --pictures --go-on --workers=1 --as=guest --corners=ar-light-phone,ar-dark-phone
+
+(then `OUT/says` into `tmp/design/away/after-design-phone/entrance/says`, and `still.mjs entrance … --phone`). `WayBackScreen` and `StopRecoveryScreen` were not in the walk of the release before, so nothing is held against them.
+
+RUN 52976881062: `SalesScreen`, `CustomersScreen`, `CustomerDetailScreen`, not read yet. What was moved on them on purpose: the views of the customers behind a press at the foot of the black piece; the length of a ranking inside the sheet of its order; the tax behind one row; the four kinds of papers of a customer behind their names; the initials of the rows; the basis of the products of a customer, which is heard only.
+
+The map of the app offers somebody from outside their notices and their settings and nothing else (`legal_outsider_test.dart` reads everything that can be pressed in it); a bar with one place is not repeated in it.

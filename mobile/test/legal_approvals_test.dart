@@ -281,11 +281,15 @@ void main() {
         _queue([_row(mayDecide: false, isMine: true, secondPerson: true, qualified: false)]),
       );
 
-      // The sentence the server's per-row answer implies, and no Open button to a sheet whose
-      // buttons would all be absent.
+      // The sentence the server's per-row answer implies, and no decision offered on the row.
       expect(hasText(tester, 'needs a second person'), isTrue);
       expect(find.text('Read and decide'), findsNothing);
-      expect(find.text('Open'), findsOneWidget, reason: 'their own request can still be withdrawn');
+
+      // Their own request can still be withdrawn, and its row leads to where that is done.
+      await tester.tap(find.text('Put a reviewed rule version in force'));
+      await tester.pumpAndSettle();
+      expect(find.text('Withdraw'), findsOneWidget);
+      expect(find.text('Approve'), findsNothing);
     });
 
     testWidgets('says so when the authority is somebody else entirely', (tester) async {

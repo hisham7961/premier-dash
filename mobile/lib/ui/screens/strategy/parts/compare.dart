@@ -5,6 +5,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
@@ -56,6 +57,21 @@ class _CompareCardsState extends State<CompareCards> {
   int _at = 0;
   double _step = 1;
 
+  final _drawn = <int, GlobalKey>{};
+  Map<int, double> _highs = const {};
+  double _high = 0;
+
+  /// How high each card is by itself. The page takes the height of the one in view: under a short card there would
+  /// otherwise be as much bare ground as the longest of them needs.
+  void _measure() {
+    if (!mounted) return;
+    final highs = {
+      for (final MapEntry(key: at, value: key) in _drawn.entries)
+        if (key.currentContext?.size case final size?) at: size.height,
+    };
+    if (!mapEquals(highs, _highs)) setState(() => _highs = highs);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -99,23 +115,40 @@ class _CompareCardsState extends State<CompareCards> {
         _step = width + _between;
         // A name that has no room beside another is told by its beginning, and whole on its card.
         final isAlone = inView == 1 && items.every((one) => _short(one.title) == one.title);
-        final cards = IntrinsicHeight(
+        if (areAllInView) {
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: _between,
+              children: [
+                for (final item in items) Expanded(child: _card(context, item, isNamed: true)),
+              ],
+            ),
+          );
+        }
+
+        WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+        final high = [for (var at = _at; at < _at + inView && at < items.length; at++) ?_highs[at]]
+            .fold(0.0, math.max);
+        final isGrowing = high >= _high;
+        _high = high;
+        final line = SingleChildScrollView(
+          controller: _scroll,
+          scrollDirection: Axis.horizontal,
+          physics: _Stops(_step),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
             spacing: _between,
             children: [
-              for (final item in items)
-                if (areAllInView)
-                  Expanded(child: _card(context, item, isNamed: true))
-                else
-                  SizedBox(
-                    width: width,
-                    child: _card(context, item, isNamed: !isAlone || item.onTap != null),
-                  ),
+              for (final (at, item) in items.indexed)
+                SizedBox(
+                  key: _drawn.putIfAbsent(at, GlobalKey.new),
+                  width: width,
+                  child: _card(context, item, isNamed: !isAlone || item.onTap != null),
+                ),
             ],
           ),
         );
-        if (areAllInView) return cards;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,12 +161,25 @@ class _CompareCardsState extends State<CompareCards> {
               chosen: _at,
               onChoose: _go,
             ),
-            SingleChildScrollView(
-              controller: _scroll,
-              scrollDirection: Axis.horizontal,
-              physics: _Stops(_step),
-              child: cards,
-            ),
+            if (high == 0)
+              line
+            else
+              AnimatedContainer(
+                // It grows at once, so that nothing of the card that comes is cut, and draws in after it.
+                duration: isGrowing || MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : Time.base,
+                curve: spring,
+                height: high,
+                child: ClipRect(
+                  child: OverflowBox(
+                    alignment: Alignment.topCenter,
+                    minHeight: 0,
+                    maxHeight: double.infinity,
+                    child: line,
+                  ),
+                ),
+              ),
           ],
         );
       },

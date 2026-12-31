@@ -20,7 +20,7 @@ import Untold from '../../../components/ui/Untold.vue';
 import VerdictPart from '../../../components/workforce/quality/VerdictPart.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
-import { formatDate, formatNumber } from '../../../lib/format.js';
+import { formatNumber } from '../../../lib/format.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { drawnOf, figuresOf, linesOf, untoldIn } from '../../../lib/workforce/resultSays.js';
 import { isolateFigures } from '../../../components/figureText.js';
@@ -43,7 +43,7 @@ const figures = computed(() => figuresOf(result.value));
 const leading = computed(() => figures.value.known[0] ?? null);
 /** A result of words alone, with no figure and no drawing, leaves room for the names of its checks. */
 const isPlain = computed(() => leading.value === null && drawnOf(result.value, leading.value) === null);
-const untold = computed(() => untoldIn(result.value, figures.value.unknown, locale.value).map((one) => ({ ...one, when: one.day ? `${t('workforce.work.result.asOf')} ${formatDate(one.day, locale.value)}` : null })));
+const untold = computed(() => untoldIn(result.value, figures.value.unknown, locale.value, t('workforce.work.result.asOf')));
 
 const dialog = useDialog(() => asked.load());
 const read = useWhatWasRead(() => review.value?.lock_version, () => asked.load());
