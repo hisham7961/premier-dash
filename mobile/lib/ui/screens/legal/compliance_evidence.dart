@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../kit/tile.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';

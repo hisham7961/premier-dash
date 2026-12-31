@@ -598,7 +598,7 @@ void main() {
       '1',
       'Out of 2 countries on record.',
       'Kuwait',
-      '3 rules for every business, Approved rules about 1 activity',
+      '3 rules for every business, approved rules about 1 activity',
       'Not researched in any country',
       '2',
       'Trading and Import and export',
