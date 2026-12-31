@@ -19,9 +19,9 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-.advised { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); font-size: var(--type-1); line-height: var(--leading-body); }
+/* On whatever ground it is opened: a line beside it says that it is brought from elsewhere, and it lays no ground of its own. */
+.advised { display: grid; gap: var(--space-2); padding-inline-start: var(--space-4); border-inline-start: 3px solid currentColor; font-size: var(--type-1); line-height: var(--leading-body); }
 .advised p, .advised ul { margin: 0; }
-.advised ul { padding-inline-start: var(--space-4); color: var(--text); overflow-wrap: anywhere; }
-.advised__head { font-weight: 500; color: var(--text); }
-.advised__note { font-size: var(--type-1); color: var(--text-muted); }
+.advised ul { display: grid; gap: var(--space-1); padding: 0; list-style: none; font-size: var(--type-2); overflow-wrap: anywhere; }
+.advised__head { font-weight: var(--weight-name); }
 </style>
