@@ -1348,6 +1348,27 @@ void main() {
     },
   );
 
+  testWidgets('a party is looked for by its name, and where nobody has it that is said', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      _theMakers,
+      {
+        '/legal/product-parties': (Asked request) =>
+            _makers([if (!request.query.containsKey('search')) _maker()]),
+      },
+      permissions: const ['legal.view', 'legal.view_sensitive_parties'],
+    );
+
+    await page.tap('Search');
+    await page.enter('Search by name', 'Somebody else');
+    await page.tap('Search');
+    final asked = page.asked.lastWhere((one) => one.path == '/legal/product-parties');
+    expect(asked.query['search'], 'Somebody else');
+    expect(page.lines, contains('Nobody matches.'));
+  });
+
   testWidgets('a site with nothing in force asks for its certificate, of whoever may record one', (
     tester,
   ) async {

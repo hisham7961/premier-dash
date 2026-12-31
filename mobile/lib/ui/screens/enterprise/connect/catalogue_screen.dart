@@ -93,12 +93,12 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   );
 
   Widget _known(BuildContext context, List<Json> all, List<Json> accounts) {
-    // One that was begun and has no right yet is not read.
-    (int, bool) readOf(Json one) {
+    // Each provider with its accounts, as they were always counted: all but those that ended. How many of them only
+    // began is told beside that, and takes nothing from it.
+    (int, int) readOf(Json one) {
       final its = accounts.where((its) => mapOf(its['provider'])['key'] == one['key']);
-      final read = its.where((one) => !isBegun(one)).length;
 
-      return (read, its.length > read);
+      return (its.length, its.where(isBegun).length);
     }
 
     final areas = {for (final one in all) '${one['area']}'}.toList()
@@ -135,13 +135,13 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     List<Json> all,
     List<String> areas,
     String? area,
-    (int, bool) Function(Json one) readOf,
+    (int, int) Function(Json one) readOf,
     Cuts? grip,
   ) {
     final strings = Strings.of(context);
     Socket lookOf(Json one) => switch (readOf(one)) {
-      (> 0, _) => Socket.read,
-      (_, true) => Socket.begun,
+      (final connected, final begun) when connected > begun => Socket.read,
+      (_, > 0) => Socket.begun,
       _ when one['can_be_connected'] == true => Socket.ready,
       _ => Socket.not,
     };
@@ -278,7 +278,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     List<Json> all,
     List<String> areas,
     String? area,
-    (int, bool) Function(Json one) readOf,
+    (int, int) Function(Json one) readOf,
   ) {
     final strings = Strings.of(context);
     final seen = [
@@ -359,7 +359,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     BuildContext context,
     String area,
     List<Json> its,
-    (int, bool) Function(Json one) readOf,
+    (int, int) Function(Json one) readOf,
     String? proven,
     String? asks, {
     required bool isWhole,
@@ -403,11 +403,11 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     );
   }
 
-  Widget _row(BuildContext context, Json one, (int, bool) its, String? proven, String? asks) {
+  Widget _row(BuildContext context, Json one, (int, int) its, String? proven, String? asks) {
     final strings = Strings.of(context);
     List<String> names(Object? sets) => [for (final set in rowsOf(sets)) namedOf(strings, set)];
     final (tells, byFile) = (names(one['datasets']), names(one['by_file_named']));
-    final (read, isBegun) = its;
+    final (connected, begun) = its;
     final (wants, state) = (_asks(one), wordOf(strings, one, 'state_label'));
 
     return EntryRow(
@@ -416,8 +416,16 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
         if (tells.isNotEmpty) _few(strings, tells, 2),
         if (wants != null && wants != asks) '${_t('asks')}: $wants',
         if (byFile.isNotEmpty) '${_t('byFile')}: ${_few(strings, byFile, 2)}',
-        if (read > 0) strings.plural('enterprise.center.catalogue.connected', read),
-        if (isBegun) centerSay(strings, 'phone.begun'),
+        if (connected > 0)
+          [
+            strings.plural('enterprise.center.catalogue.connected', connected),
+            if (begun > 0)
+              begun >= connected
+                  ? amidLine(centerSay(strings, 'phone.begun'))
+                  : strings.plural('enterprise.center.phone.ofThemBegun', begun),
+          ].join(strings.isArabic ? '، ' : ', ')
+        else if (begun > 0)
+          centerSay(strings, 'phone.begun'),
       ].join('\n'),
       state: state == null || state == proven ? null : NewsMark(state),
       goesOn: true,

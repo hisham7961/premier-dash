@@ -1016,7 +1016,7 @@
     {
       "page": "strategy\\.incident$",
       "what": "^GET /strategy/companies/1/guard/incidents/(50|93)/people\\?companies\\[\\]=1$",
-      "why": "Who may take an incident is asked when the form that names somebody opens, and no longer again each time the incident is read anew."
+      "why": "Who may take the incident is still asked, once for each incident and for whoever may give it on (useIncidentActs, usePeople); it is asked fewer times, and the choice of a person in both forms is filled from it."
     },
     {
       "page": "strategy\\.incident$",
@@ -1032,7 +1032,7 @@
       "page": "strategy\\.opportunity$",
       "what": "^\"a row\" to /strategy/papers/3\\?|^the column \"الحالة\" of the table \"دراسات الجدوى\"$",
       "after": "^دراسات الجدوى$",
-      "why": "A feasibility paper of the opportunity is a link with its state said under its name, in the tab of the papers, and takes no table for one row."
+      "why": "The newest feasibility paper leads this tab as a piece that opens it, with what it needs, its verdict and what is told of it at its foot; only the others stand in a list under it (ChancePapers)."
     },
     {
       "page": "strategy\\.opportunity$",

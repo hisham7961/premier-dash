@@ -1,7 +1,8 @@
 <script setup>
 /*
  * What each company earned: its profit large, and under it a bar as long as its revenue in which the profit is the part that was left. The share of
- * every hundred is what can be read across two currencies; the sums are each company's own.
+ * every hundred is what can be read across two currencies; the sums are each company's own. Where none of them has a figure and all for one
+ * reason, that reason is said once for all of them, with the way out of it (`#way`).
  */
 import { computed } from 'vue';
 import FigureThen from './FigureThen.vue';
@@ -24,13 +25,15 @@ const props = defineProps({
 const { t } = useI18n();
 const word = (key, values) => t(`strategy.group.compare.${key}`, values);
 const companies = computed(() => props.rows.map((one) => ({ id: one.company_id, name: props.called(one.company_id), note: props.noteOf(one.company_id), books: booksOf(one).map((book) => ({ ...book, left: leftOf(book) })), why: props.whyOf(one) })));
+const isDrawn = computed(() => companies.value.some(({ books }) => books.some(({ left }) => left)));
+const shared = computed(() => (companies.value.length > 1 && companies.value.every(({ books, why }) => books.length === 0 && why && why === companies.value[0].why) ? companies.value[0].why : null));
 </script>
 
 <template>
-  <div class="earn">
+  <div class="earn" :class="{ 'is-shared': shared }">
     <article v-for="one in companies" :key="one.id">
       <header><h3><OpenableName :to="pageOf('/strategy/knowledge', one.id)"><bdi>{{ one.name }}</bdi></OpenableName></h3><p v-if="one.note">{{ one.note }}</p></header>
-      <p v-if="one.books.length === 0" class="earn__why"><i aria-hidden="true" />{{ isolateFigures(one.why ?? t('strategy.parts.notKnown')) }}</p>
+      <p v-if="one.books.length === 0 && !shared" class="earn__why"><i aria-hidden="true" />{{ isolateFigures(one.why ?? t('strategy.parts.notKnown')) }}</p>
       <div v-for="book in one.books" :key="book.key" class="earn__book">
         <h4 v-if="book.name"><bdi>{{ book.name }}</bdi></h4>
         <dl>
@@ -41,7 +44,8 @@ const companies = computed(() => props.rows.map((one) => ({ id: one.company_id, 
         <span v-if="book.left" class="earn__bar" :class="{ 'is-loss': book.left.isLoss }" aria-hidden="true"><i :style="{ inlineSize: `${book.left.share}%` }" /></span>
       </div>
     </article>
-    <p class="earn__key" aria-hidden="true"><span><i />{{ word('left') }}</span><span><i class="is-rest" />{{ word('spent') }}</span></p>
+    <div v-if="shared" class="earn__shared"><p>{{ word('forEach') }}</p><strong>{{ isolateFigures(shared) }}</strong><slot name="way" /></div>
+    <p v-if="isDrawn" class="earn__key" aria-hidden="true"><span><i />{{ word('left') }}</span><span><i class="is-rest" />{{ word('spent') }}</span></p>
   </div>
 </template>
 
@@ -64,6 +68,10 @@ const companies = computed(() => props.rows.map((one) => ({ id: one.company_id, 
 .earn .earn__bar.is-loss i { background: var(--coral-hue); }
 .earn__why { display: flex; align-items: center; gap: var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
 .earn__why i { flex: 0 0 3rem; block-size: 2px; background: repeating-linear-gradient(to right, var(--text-3) 0 6px, transparent 6px 12px); }
+/* The companies stand in one line, and the reason that holds for each of them leads under them. */
+.earn.is-shared { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), max-content)); justify-content: start; align-content: start; gap: var(--space-4) var(--space-6); }
+.earn__shared { grid-column: 1 / -1; display: grid; justify-items: start; gap: var(--space-2); font-size: var(--type-2); color: var(--text-3); }
+.earn__shared strong { max-inline-size: 40ch; margin-block-end: var(--space-2); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); color: var(--text); text-wrap: balance; }
 .earn__key { display: flex; gap: var(--space-4); font-size: var(--type-1); color: var(--text-3); }
 .earn__key span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .earn__key i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); background: var(--violet-hue); }

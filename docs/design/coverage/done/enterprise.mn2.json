@@ -17,6 +17,22 @@
       "phonepart:SocketKey": "what each look means with its count, in the foot that the lime piece grips"
     }
   },
+  "phone:ConnectScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What do I do now to connect this account, and how far is it until it reads by itself?",
+      "leads": "which step of how many, over the whole way as one cable from socket to socket that answers the finger; the step in hand grips into it on lime with its one act",
+      "why": "Eight boxes of steps under each other became one drawing on black and one lime step; what the right asks stands under its act and once more in the sheet beside the key; done steps are rows with their act at the end, later ones one line that opens; a source that is nobody's is given on the step itself."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WayThere": "The numbers before the titles and the words Done, Now, Waits and Later over groups became one cable: plugged, lit, with a clock, in outline; a finger reads each step, and at rest it tells where the way ends."
+    }
+  },
   "phone:ProviderScreen": {
     "rethought": {
       "by": "mn2",
@@ -33,11 +49,49 @@
       "phonepart:HowFarBack": "Two lines of words under each kind of data became one bar per kind on the same days, all ending at today on the right in both languages."
     }
   },
+  "phone:SeenPage": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Is this page of rows what I expected of the account?",
+      "leads": "a dot for every row that came, those that do not fit in coral, and the sentence that counts them",
+      "why": "Every field of every row was a line of label and value; now the first record stands open as pairs and the others fold, whether it is right is asked under that first record, and the places that held nothing or were not understood are folded at the foot."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phoneform:connect_parts": "The key, its last day and the settings are asked as before; what to give and what never stands over the box, that it is kept encrypted beside the button."
+    }
+  },
   "phonepart:SocketMark": {
     "rethought": {
       "by": "mn2",
       "on": "2026-12-31",
       "why": "A state said in words on every row became one mark: filled can be connected, a ring is plugged in, an outline is not there; the gaps of a provider use the same outline."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SourceEntry": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "One source as a row of the list and as the matter of the step: the same words in both, and only the button is larger where the page asks for it."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SourcesFound": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "A chip and four lines a source became its name, its company and one quiet line; only one that is nobody's or held back has a state, and the one the step is about stands on lime and not in the list."
     },
     "seen": {
       "by": "mn2",

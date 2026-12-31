@@ -2,7 +2,7 @@
 /*
  * One month of what the office cost, and whether what it may spend will last: the amount leads over the band of its parts and the limits of
  * the month, each a bar against how much of the month is over. What the month may come to is hatched against what the office
- * may spend. Beside it stand on lime the tasks that wait for money; where none does, the limit nearest its end, which the lead then leaves out.
+ * may spend. Beside it stand on lime the tasks that wait for money; where none does, the limit nearest its end, or while nothing is used what the office has left; the lead then leaves that limit out.
  */
 import { computed } from 'vue';
 import AlertBanner from '../../../components/AlertBanner.vue';
@@ -63,12 +63,14 @@ const asides = computed(() => {
         late > 0 ? tn('workforce.cost.lead.billedLate', late) : null,
     ].filter(Boolean);
 });
-/** The limit most of which is used: it is the one that stops work first. */
-const nearest = computed(() => now.value.limits.filter((one) => one.share !== null && one.begins_again !== null).sort((one, other) => shareOf(other.taken, other.limit) - shareOf(one.taken, one.limit))[0] ?? null);
+const isOfOffice = (one) => one.scope === 'office' && one.window === 'month' && (one.unit ?? 'money') === 'money' && !one.provider;
+/** The limit most of which is used: it is the one that stops work first. While all of them stand equal, that of the whole office, which holds the others. */
+const nearest = computed(() => now.value.limits.filter((one) => one.share !== null && one.begins_again !== null)
+    .sort((one, other) => (shareOf(other.taken, other.limit) - shareOf(one.taken, one.limit)) || (Number(isOfOffice(other)) - Number(isOfOffice(one))))[0] ?? null);
 const waits = computed(() => isThisMonth.value && now.value.waits_for_a_budget.length > 0);
 const beside = computed(() => (waits.value || !isThisMonth.value ? null : nearest.value));
 const others = computed(() => now.value.limits.filter((one) => one !== beside.value));
-const ofOffice = computed(() => now.value.limits.find(({ scope, window, unit, provider }) => scope === 'office' && window === 'month' && (unit ?? 'money') === 'money' && !provider)?.limit ?? null);
+const ofOffice = computed(() => now.value.limits.find(isOfOffice)?.limit ?? null);
 const notes = computed(() => [
     saidIn(now.value.watching, locale.value), say('notes.apart'), say('notes.late'), say('notes.ledger'), say('limits.others'),
     ...now.value.not_measured.map((key) => say(`notes.not_measured.${key}`)), say('notes.digits'),

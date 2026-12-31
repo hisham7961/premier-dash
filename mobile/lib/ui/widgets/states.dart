@@ -627,15 +627,7 @@ class StaleNotice extends StatelessWidget {
           ),
         ],
         inFull: true,
-        act: onRetry == null
-            ? null
-            : TextButton(
-                onPressed: onRetry,
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsetsDirectional.symmetric(horizontal: 10),
-                ),
-                child: Text(strings('app.retry')),
-              ),
+        act: onRetry == null ? null : Again(strings('app.retry'), onPressed: onRetry),
       ),
     );
   }

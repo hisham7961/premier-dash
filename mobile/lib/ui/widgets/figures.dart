@@ -431,7 +431,7 @@ class LeadFigure extends StatelessWidget {
   }
 }
 
-/// Several figures that answer one question: a name and a figure to a line, divided by hairlines.
+/// Several figures that answer one question: a name and a figure to a line.
 ///
 /// A figure there is not says so in two words, and why is said beneath, once, naming every figure
 /// it holds for. A nought is quieter than a figure, so that the one count that is not nought is the
@@ -568,7 +568,7 @@ class _FigureLine extends StatelessWidget {
 /// These sentences are the same on every visit, and open above the figures they are what a reader
 /// scrolls past every day to reach the thing that changed. What explains a figure that is missing
 /// today does not belong here: [FigureStrip] and [LeadFigure] say that beside the figure.
-class ExplainNotes extends StatelessWidget {
+class ExplainNotes extends StatefulWidget {
   const ExplainNotes(this.notes, {super.key, this.title});
 
   /// Sentences; the ones a payload did not send are skipped, and a repeated one is said once.
@@ -576,9 +576,16 @@ class ExplainNotes extends StatelessWidget {
   final String? title;
 
   @override
+  State<ExplainNotes> createState() => _ExplainNotesState();
+}
+
+class _ExplainNotesState extends State<ExplainNotes> {
+  bool _isOpen = false;
+
+  @override
   Widget build(BuildContext context) {
     final said = {
-      for (final note in notes)
+      for (final note in widget.notes)
         if (note != null && '$note'.trim().isNotEmpty) '$note',
     };
     if (said.isEmpty) return const SizedBox.shrink();
@@ -591,8 +598,11 @@ class ExplainNotes extends StatelessWidget {
         tilePadding: const EdgeInsets.symmetric(horizontal: 18),
         childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
         expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+        // The mark of every other fold of a page.
+        onExpansionChanged: (isOpen) => setState(() => _isOpen = isOpen),
+        trailing: Icon(_isOpen ? Signs.up : Signs.down, size: 18, color: context.shades.text3),
         title: Text(
-          title ?? Strings.of(context)('hint.workedOut'),
+          widget.title ?? Strings.of(context)('hint.workedOut'),
           style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
         ),
         children: [

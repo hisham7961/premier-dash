@@ -23,6 +23,7 @@ import ReportsOfTheGroup from '../../../components/strategy/group/ReportsOfTheGr
 import ResourceState from '../../../components/ResourceState.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
+import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import { SPANS, callsBy, daysIn } from '../../../lib/strategy/group.js';
@@ -99,7 +100,7 @@ const own = computed(() => [{ key: 'from', type: 'date', label: word('from'), re
       <ResourceState :resource="performance" :rows="6">
         <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed ?? {}" form="plain" :wide="7" :rows="[460, 0]" @retry="again" /></template>
         <Gripping :form="holds ? 'step' : 'plain'" :wide="7" :rows="[460, 0]">
-          <template #lead="{ grips }"><Tile rank="lead" :title="word('did')" :period="told ? formatDateRange(told.days.from, told.days.to, locale) : null" :wide="12" :grips="grips"><CompaniesEarn :rows="rows" :called="called" :note-of="earnsWith" :why-of="whyOf" /></Tile></template>
+          <template #lead="{ grips }"><Tile rank="lead" :title="word('did')" :period="told ? formatDateRange(told.days.from, told.days.to, locale) : null" :wide="12" :grips="grips"><CompaniesEarn :rows="rows" :called="called" :note-of="earnsWith" :why-of="whyOf"><template v-if="span !== 'own'" #way><UiButton variant="primary" @click="set({ span: 'own' })">{{ word('chooseDays') }}</UiButton></template></CompaniesEarn></Tile></template>
           <template v-if="holds" #beside="{ grips }"><Tile :title="word('holds')" :wide="12" :grips="grips"><CompaniesHold :rows="rows" :called="called" /></Tile></template>
         </Gripping>
       </ResourceState>
@@ -116,6 +117,14 @@ const own = computed(() => [{ key: 'from', type: 'date', label: word('from'), re
 </template>
 
 <style scoped>
-.own { max-width: 34rem; }
+/* The two days and what shows them are one row on a desk; in a hand the days share theirs. */
+.own { max-width: 48rem; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.own :deep(> *) { grid-column: 1; }
+.own :deep(> .plain__foot) { grid-area: 1 / 2; }
+@media (max-width: 719px) {
+    .own { grid-template-columns: minmax(0, 1fr); }
+    .own :deep(> .plain__foot) { grid-area: auto; }
+    .own :deep(.fields) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+}
 .which { margin-block-end: var(--space-4); }
 </style>
