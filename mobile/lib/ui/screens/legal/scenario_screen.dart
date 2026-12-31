@@ -330,11 +330,17 @@ class ScenarioScreen extends StatelessWidget {
                   if (isDrawn(table))
                     PartOfPlace(
                       name: table.title,
+                      stands: liesIn(strings, [for (final row in table.rows) row.what]),
                       child: ScenarioPanel(reading, table, said: said),
                     ),
                 if (duties.asked.isNotEmpty || duties.ruledOut.isNotEmpty)
                   PartOfPlace(
                     name: strings('legal.scenario.duties'),
+                    stands: countsOf(strings, [
+                      for (final one in duties.asked)
+                        strings('legal.scenario.applies.${one['applies']}'),
+                      for (final _ in duties.ruledOut) strings('legal.scenario.applies.no'),
+                    ]),
                     child: DutiesAsked(reading, asked: duties.asked, ruledOut: duties.ruledOut),
                   ),
                 if (duties.silences.isNotEmpty)
@@ -345,6 +351,9 @@ class ScenarioScreen extends StatelessWidget {
                 if (listOf(answer['outflows']).isNotEmpty)
                   PartOfPlace(
                     name: strings('legal.scenario.costs'),
+                    stands: liesIn(strings, [
+                      for (final one in reading.rows('outflows')) reading.words(one, 'label'),
+                    ]),
                     child: CostsAndDates(
                       reading,
                       // The statement works the scenario out as it stands, which an earlier answer may not be.
@@ -359,21 +368,33 @@ class ScenarioScreen extends StatelessWidget {
                 if (listOf(answer['risks']).isNotEmpty)
                   PartOfPlace(
                     name: strings('legal.scenario.risks'),
+                    stands: countsOf(strings, [
+                      for (final one in reading.rows('risks'))
+                        strings('legal.risk.severity.${one['severity']}'),
+                    ]),
                     child: WhatCouldGoWrong(reading),
                   ),
                 if (tables.isNotEmpty || notes.isNotEmpty)
                   PartOfPlace(
                     name: strings('legal.scenario.different.title'),
+                    stands: liesIn(strings, [for (final table in tables) table.title]),
                     child: IfDifferent(reading, tables: tables, notes: notes, said: said),
                   ),
                 if (listOf(mapOf(answer['optimization'])['options']).isNotEmpty)
                   PartOfPlace(
                     name: strings('legal.scenario.reliefs.title'),
+                    stands: liesIn(strings, [
+                      for (final one in rowsOf(mapOf(answer['optimization'])['options']))
+                        reading.titleOf(one),
+                    ]),
                     child: Reliefs(reading),
                   ),
                 if (listOf(answer['researched']).isNotEmpty)
                   PartOfPlace(
                     name: strings('legal.scenario.findings.title'),
+                    stands: liesIn(strings, [
+                      for (final one in reading.rows('researched')) reading.titleOf(one),
+                    ]),
                     child: Findings(reading),
                   ),
                 if (isKept) _Runs(this, scenario),

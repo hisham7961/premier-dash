@@ -175,7 +175,7 @@ class _Beside extends StatelessWidget {
                 for (final (at, one) in _scenarios.indexed)
                   EntryRow(
                     lead: HueMark(_hues[at % _hues.length]),
-                    name: named(one['name']),
+                    name: written('${one['name']}'),
                     about: [
                       together(strings, [
                         wordsOf(strings, one, 'scenario_type_label'),
@@ -242,7 +242,7 @@ class _Beside extends StatelessWidget {
     final each = [
       for (final those in rows.values)
         _Cell(
-          name: namesOf(strings, [for (final at in those) named(_scenarios[at]['name'])]),
+          name: namesOf(strings, [for (final at in those) written('${_scenarios[at]['name']}')]),
           hues: [for (final at in those) _hues[at % _hues.length]],
           metric: cells[those.first],
           kind: kind,

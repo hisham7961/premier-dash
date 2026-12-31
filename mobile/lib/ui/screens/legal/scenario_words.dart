@@ -297,3 +297,33 @@ Json restated(Json scenario, {Json answers = const {}, String? asOf}) {
     if (scenario['scenario_type'] == 'sales_growth') 'assumptions': figures['assumptions'],
   };
 }
+
+/// What lies in a folded part, by the first names in it and how many more there are.
+String? liesIn(Strings strings, Iterable<String?> names) {
+  const few = 3;
+  final all = {
+    for (final one in names)
+      if (one != null && one.isNotEmpty) one,
+  };
+
+  return all.isEmpty
+      ? null
+      : together(strings, [
+          for (final one in all.take(few)) named(one),
+          if (all.length > few)
+            strings('legal.approval.andMore', {'n': isolated('${all.length - few}')}),
+        ]);
+}
+
+/// How many of them stand where: `would apply 2, not settled 1`.
+String countsOf(Strings strings, Iterable<String> words) {
+  final times = <String, int>{};
+  for (final one in words) {
+    times.update(one, (count) => count + 1, ifAbsent: () => 1);
+  }
+
+  return together(strings, [
+    for (final (at, one) in times.entries.indexed)
+      '${at == 0 ? one.key : amidLine(one.key)} ${isolated('${one.value}')}',
+  ]);
+}

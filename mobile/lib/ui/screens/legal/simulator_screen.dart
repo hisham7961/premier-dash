@@ -254,7 +254,7 @@ class _ScenariosState extends State<_Scenarios> with Acts {
               [
                 for (final one in widget.scenarios)
                   RoadBead(
-                    named(one['name']),
+                    written('${one['name']}'),
                     thread: groups.indexOf(groupOf(one['scenario_type'])),
                     stage: stages.indexOf(standingOf(one)),
                     onOpen: () => _read(one['id']),
@@ -312,7 +312,13 @@ class _ScenariosState extends State<_Scenarios> with Acts {
               grip,
               child: Headline(strings('legal.scenario.standing.${standingOf(scenario)}')),
             ),
-            NameText('${scenario['name']}', style: context.type.titleLarge),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                NameText(written('${scenario['name']}'), style: context.type.titleLarge),
+                Text(_toldOf(strings, scenario).join('\n'), style: context.type.bodyMedium),
+              ],
+            ),
             if (isAgreed)
               ProseText(_decided(strings, scenario), style: context.type.bodyMedium)
             else ...[
@@ -351,8 +357,12 @@ class _ScenariosState extends State<_Scenarios> with Acts {
           children: [
             for (final one in plans)
               EntryRow(
-                name: named(one['name']),
-                about: _decided(strings, one),
+                name: written('${one['name']}'),
+                about: [
+                  ..._toldOf(strings, one),
+                  _workedOut(strings, _dayOf(strings, one)),
+                  _decided(strings, one),
+                ].where((line) => line.isNotEmpty).join('\n'),
                 goesOn: true,
                 onTap: () => _read(one['id']),
               ),
@@ -372,6 +382,25 @@ class _ScenariosState extends State<_Scenarios> with Acts {
   }
 }
 
+/// What is asked, about whom and where, and whose question it is where it is not the reader's own.
+List<String> _toldOf(Strings strings, Json one) => [
+  ?wordsOf(strings, one, 'scenario_type_label'),
+  together(strings, [
+    // One about nobody on file yet is told apart by its places.
+    if (one['is_about_a_prospect'] != true) aboutWhom(strings, one),
+    placesOf(strings, one),
+  ]),
+  if (one['is_mine'] != true) strings('legal.scenario.writtenBy', {'name': named(one['author'])}),
+].where((line) => line.isNotEmpty).toList();
+
+/// The day it was last worked out, or that nobody has yet.
+String _workedOut(Strings strings, String? day) => day == null || day.isEmpty
+    ? strings('legal.scenario.notWorkedOut')
+    : strings('legal.scenario.workedOutOn', {'date': day});
+
+String? _dayOf(Strings strings, Json one) =>
+    one['last_run_at'] == null ? null : dayOf(strings, one['last_run_at']);
+
 /// The rest of them, thread by thread as they hang above. What most of them share is said over them and not in each.
 class _Others extends StatelessWidget {
   const _Others(this.scenarios, {required this.onOpen});
@@ -383,24 +412,21 @@ class _Others extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final days = <String, int>{};
-    String? day(Json one) => one['last_run_at'] == null ? null : dayOf(strings, one['last_run_at']);
     for (final one in scenarios) {
-      days.update(day(one) ?? '', (times) => times + 1, ifAbsent: () => 1);
+      days.update(_dayOf(strings, one) ?? '', (times) => times + 1, ifAbsent: () => 1);
     }
     final usual = days.entries.reduce((most, one) => one.value > most.value ? one : most).key;
-    String worked(String? on) => on == null || on.isEmpty
-        ? strings('legal.scenario.notWorkedOut')
-        : strings('legal.scenario.workedOutOn', {'date': on});
 
     return RowPanel(
       title: strings('legal.scenario.weighed'),
-      about: scenarios.length > 1 ? worked(usual) : null,
+      about: scenarios.length > 1 ? _workedOut(strings, usual) : null,
       children: [
         for (final group in threadsOfScenarios.keys)
           for (final one in scenarios)
             if (groupOf(one['scenario_type']) == group)
               _row(context, strings, one, group, [
-                if (scenarios.length == 1 || (day(one) ?? '') != usual) worked(day(one)),
+                if (scenarios.length == 1 || (_dayOf(strings, one) ?? '') != usual)
+                  _workedOut(strings, _dayOf(strings, one)),
               ]),
       ],
     );
@@ -415,18 +441,8 @@ class _Others extends StatelessWidget {
         lies: roadOf(standing),
         isDecided: standing != 'not_asked',
       ),
-      name: named(one['name']),
-      about: [
-        ?wordsOf(strings, one, 'scenario_type_label'),
-        together(strings, [
-          // One about nobody on file yet is told apart by its places.
-          if (one['is_about_a_prospect'] != true) aboutWhom(strings, one),
-          placesOf(strings, one),
-        ]),
-        if (one['is_mine'] != true)
-          strings('legal.scenario.writtenBy', {'name': named(one['author'])}),
-        ...day,
-      ].where((line) => line.isNotEmpty).join('\n'),
+      name: written('${one['name']}'),
+      about: [..._toldOf(strings, one), ...day].join('\n'),
       // Most are drafts, and a word on every row is one nobody reads.
       state: standing == 'not_asked' ? null : standingMark(strings, standing),
       goesOn: true,

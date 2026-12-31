@@ -124,6 +124,20 @@ Future<void> _hires(LegalScreen page) async {
   await page.tap('Add');
 }
 
+const _asked = 'What the rules would ask for';
+const _silent = 'What no approved rule answers';
+const _costs = 'What it would cost, and when';
+const _missed = 'If these duties were missed';
+const _different = 'If the figures were different';
+const _reliefs = 'What might reduce it';
+
+/// Opens what lies folded on the page. Closed, a part says in a line what lies in it.
+Future<void> _unfold(LegalScreen page, List<String> parts) async {
+  for (final part in parts) {
+    await page.tap(part);
+  }
+}
+
 void main() {
   // ─── The list ───
 
@@ -168,31 +182,33 @@ void main() {
       },
     );
 
-    // A draft is what most of them are, so only the others say how they stand.
+    // What its author moves on with stands first: which question it is, whose, and why it waits.
     expect(
       page.reads([
-        'Six people in Dubai',
-        'Hiring people',
-        'United Arab Emirates',
-        'Worked out on 21 Dec 2026',
-        'Dividend of the year',
-        'Paying a dividend',
-        'First Trading Company W.L.L., Kuwait',
-        'Not worked out yet',
-        'Adopted as the plan',
-        'A strong year',
-        'Selling more',
-        'The companies in view, Kuwait',
+        'Cannot be worked out',
+        'Moving the order desk',
+        'Moving sales between companies\nKuwait and United Arab Emirates\nWritten by Mariam',
       ]),
       isTrue,
     );
     expect(
       page.reads([
-        'Moving the order desk',
-        'Moving sales between companies',
-        'Kuwait and United Arab Emirates',
-        'Written by Mariam',
-        'Cannot be worked out',
+        'Adopted as the plan',
+        'Dividend of the year',
+        'Paying a dividend\nFirst Trading Company W.L.L., Kuwait\nNot worked out yet\nOwner, ',
+      ]),
+      isTrue,
+    );
+    // A draft is what most of them are, so only the others say how they stand. The day most were worked out on is
+    // said over them.
+    expect(
+      page.reads([
+        'Being weighed',
+        'Worked out on 21 Dec 2026',
+        'A strong year',
+        'Selling more\nThe companies in view, Kuwait',
+        'Six people in Dubai',
+        'Hiring people\nUnited Arab Emirates',
       ]),
       isTrue,
     );
@@ -493,9 +509,19 @@ void main() {
     final page = await _one(tester);
 
     expect(
-      page.reads(['Cost to the employer in a year', '829,560.00 AED', 'Simulated', 'Worked out']),
+      page.reads([
+        'Cost to the employer in a year',
+        '829,560.00 AED',
+        'Salaries',
+        '744,000.00 AED',
+        'Paid on top',
+        '85,560.00 AED',
+        'Simulated',
+      ]),
       isTrue,
     );
+    await _unfold(page, const ['Simulated']);
+    expect(page.says('Worked out from what was supposed'), isTrue);
     expect(page.times('Nothing here is filed, owed or recorded.'), 1);
     expect(page.says('Estimate'), isFalse);
     expect(
@@ -511,7 +537,7 @@ void main() {
       ]),
       isTrue,
     );
-    expect(page.reads(['Salaries', '744,000.00 AED', 'Paid on top', '85,560.00 AED']), isTrue);
+    await _unfold(page, const ['What is added to pay and taken from it']);
     expect(
       page.reads(['Employer contribution', '85,560.00 AED', 'The employer, 11.5% of pay']),
       isTrue,
@@ -634,8 +660,8 @@ void main() {
     expect(
       page.reads([
         'What is not known yet',
-        'With these stated, the page can say in full',
         why,
+        'With these stated, the page can say in full',
         'Change the question',
       ]),
       isTrue,
@@ -653,10 +679,12 @@ void main() {
     tester,
   ) async {
     final page = await _one(tester);
+    await _unfold(page, const [_asked, _silent]);
 
     expect(
       page.reads([
-        'What the rules would ask for',
+        _asked,
+        'Would apply 2, not settled 1, would not apply 2',
         'Renew the licence',
         'Returns and filings',
         'EXAMPLE-RENEWAL, every year',
@@ -809,6 +837,7 @@ void main() {
       isTrue,
     );
     expect(page.times('Sales set against it'), 1);
+    await _unfold(page, const [_asked]);
     await page.tap('2 rules on file would not apply');
     expect(page.says('A limit for others'), isTrue);
   });
@@ -857,9 +886,11 @@ void main() {
       },
     );
 
+    await _unfold(page, const [_costs]);
     expect(
       page.reads([
-        'What it would cost, and when',
+        _costs,
+        'Formation cost, Renewal, Closing down, and 1 more',
         'Formation cost',
         '14,000.00 AED',
         '12 Mar 2027',
@@ -885,12 +916,14 @@ void main() {
       },
       more: {'/analytics/cash-flow': 404},
     );
+    await _unfold(dated, const [_costs]);
     await dated.tap(link);
     expect(dated.asked.last.path, '/analytics/cash-flow');
     expect(dated.asked.last.query['legal_scenario'], '7');
     expect(dated.says('This scenario cannot be laid beside your bills'), isTrue);
 
     final undated = await _one(tester);
+    await _unfold(undated, const [_costs]);
     expect(undated.says('What it would cost, and when'), isTrue);
     expect(undated.says(link), isFalse);
 
@@ -901,6 +934,7 @@ void main() {
       },
       permissions: const ['legal.view', 'legal.view_financial_exposure'],
     );
+    await _unfold(reader, const [_costs]);
     expect(reader.says('12 Mar 2027'), isTrue);
     expect(reader.says(link), isFalse);
   });
@@ -909,9 +943,11 @@ void main() {
     tester,
   ) async {
     final none = await _one(tester);
+    await _unfold(none, const [_missed]);
     expect(
       none.reads([
-        'If these duties were missed',
+        _missed,
+        'Medium 1',
         'No likelihood is given, because nothing here was measured.',
         'Missing a duty about licensing',
         'Medium',
@@ -937,6 +973,7 @@ void main() {
         ],
       },
     );
+    await _unfold(priced, const [_missed]);
     expect(priced.reads(['Penalty', '100.00']), isTrue);
     expect(priced.says('1,200.00'), isTrue);
     expect(priced.says('No approved rule on file states a penalty'), isFalse);
@@ -961,9 +998,11 @@ void main() {
       },
     );
 
+    await _unfold(page, const [_different]);
     expect(
       page.reads([
-        'If the figures were different',
+        _different,
+        'People and salaries',
         'People and salaries',
         'Paid on top by the employer',
         '10% lower',
@@ -1018,6 +1057,7 @@ void main() {
       },
     );
 
+    await _unfold(page, const [_missed, _different]);
     expect(page.times(why), 1);
     expect(page.says('Penalties are withheld.'), isTrue);
     expect(page.says('is withheld, as the amounts are: People and salaries.'), isTrue);
@@ -1161,6 +1201,7 @@ void main() {
     final both = paid([offered(1, '0', supposed('0.00')), offered(2, '7.5', supposed('3750.00'))]);
     final page = await _one(tester, over: both);
 
+    await _unfold(page, const [_reliefs]);
     expect(page.says('Brings the rate to 0%, under article 10.'), isTrue);
     expect(page.says('Brings the rate to 7.5%, under article 10.'), isTrue);
     expect(page.says('3,750.00 AED would then be withheld.'), isTrue);
@@ -1168,6 +1209,7 @@ void main() {
     expect(page.says('Would have to be shown: residence for tax in Lebanon.'), isTrue);
 
     final arabic = await _one(tester, over: both, locale: 'ar');
+    await _unfold(arabic, const ['ما قد يخفّضه']);
     expect(arabic.says('يجعل النسبة 7.5% بموجب المادة 10.'), isTrue);
     expect(arabic.says('فيُستقطع عندها 3,750.00 AED.'), isTrue);
     expect(arabic.driftingFigures(), isEmpty);
@@ -1178,6 +1220,7 @@ void main() {
       over: paid([offered(1, '5', unavailable('not_permitted'))]),
       permissions: const ['legal.view'],
     );
+    await _unfold(reader, const [_reliefs]);
     expect(reader.says('Brings the rate to 5%, under article 10.'), isTrue);
     expect(reader.says('would then be withheld'), isFalse);
   });
@@ -1208,6 +1251,7 @@ void main() {
     };
 
     final same = await _one(tester, over: asked([office], [office]));
+    await _unfold(same, const [_asked]);
     expect(
       same.reads(['Hold a cosmetics licence', 'Employer duties', 'Brought by: Cosmetics']),
       isTrue,
@@ -1217,6 +1261,7 @@ void main() {
     expect(same.says('Cosmetics, 01.11'), isTrue);
 
     final apart = await _one(tester, over: asked([office], [tax]));
+    await _unfold(apart, const [_asked]);
     expect(
       apart.reads([
         'From a text issued by Example Licensing Office',
@@ -1230,6 +1275,7 @@ void main() {
 
     // A text whose authority nobody recorded is not put down to the one beside it.
     final silent = await _one(tester, over: asked([office], []), locale: 'ar');
+    await _unfold(silent, const ['ما الذي تطلبه القواعد']);
     expect(silent.says('يترتب على مزاولة: مستحضرات التجميل'), isTrue);
     expect(silent.says('من نص صادر عن مكتب الترخيص (مثال)'), isTrue);
     expect(silent.says('تستند كلها'), isFalse);
@@ -1265,8 +1311,11 @@ void main() {
     );
 
     expect(page.times('9,250.00'), 1);
-    expect(page.reads(['Customs duty', '9,250.00 AED', '5%', 'Tax on importing']), isTrue);
-    expect(page.reads(['All together', '18,962.50 AED']), isTrue);
+    expect(
+      page.reads(['Customs duty\n5%', '9,250.00 AED', 'Tax on importing\n5%', '9,712.50 AED']),
+      isTrue,
+    );
+    expect(page.reads(['What would be charged at the border', '18,962.50 AED']), isTrue);
   });
 
   testWidgets('an answer no rule asked about is said to change nothing', (tester) async {
@@ -1444,6 +1493,7 @@ void main() {
         },
       },
     );
+    await _unfold(page, const ['When it was worked out']);
     expect(page.says('Only you see when you worked it out.'), isTrue);
     await tester.tap(find.textContaining('3 times, last on'));
     await page.settle();
@@ -1452,6 +1502,7 @@ void main() {
     expect(page.says('it no longer comes to the same answer'), isTrue);
     expect(page.says('700,000.00'), isTrue);
     // The cash flow would work out today's answer, so an earlier one does not offer it as its own.
+    await _unfold(page, const [_costs]);
     expect(page.says('12 Mar 2027'), isTrue);
     for (final other in [
       '829,560',
@@ -1555,26 +1606,23 @@ void main() {
 
       expect(
         page.reads([
-          'Taxes and contributions this would bring',
+          'Where they differ',
           'Six people in Dubai',
-          '85,560.00 AED',
+          'Hiring people, United Arab Emirates',
           'In Kuwait instead',
+          'Hiring people, Kuwait',
+          'Taxes and contributions this would bring',
+          '85,560.00 AED',
           '7,200.000 KWD',
         ]),
         isTrue,
       );
-      expect(
-        page.reads([
-          'Duties that would apply',
-          'Returns and filings',
-          'Six people in Dubai',
-          '2',
-          'In Kuwait instead',
-          '0',
-          'Employer duties',
-        ]),
-        isTrue,
-      );
+      // The eye tells them by their hue, and whoever hears the page by their name beside each figure.
+      expect(find.bySemanticsLabel(RegExp(r'Six people in Dubai[\s\S]*85,560')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'In Kuwait instead[\s\S]*7,200')), findsOneWidget);
+      await page.tap('Why a figure is missing');
+      expect(page.reads(['Duties that would apply', 'Returns and filings', '2', '0']), isTrue);
+      expect(page.reads(['The same in each', 'Employer duties', '1']), isTrue);
       expect(page.times('Researched cost'), 1);
       expect(page.says('None of these scenarios has a figure for: Researched cost.'), isTrue);
       expect(
@@ -1603,6 +1651,7 @@ void main() {
 
     expect(page.reads(['التكلفة على صاحب العمل في السنة', '829,560.00 AED']), isTrue);
     expect(page.says('4 أشخاص بأجر'), isTrue);
+    await _unfold(page, const ['ما الذي تطلبه القواعد']);
     expect(page.says('جدّد الرخصة'), isTrue);
     expect(page.driftingFigures(), isEmpty);
     expect(page.lines.where((line) => RegExp('[٠-٩]').hasMatch(line)), isEmpty);
