@@ -2,6 +2,8 @@
 /// an act needs, the button that does it once, and why the server would not.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api_client.dart';
@@ -422,7 +424,7 @@ enum _NameGoes { inside, onEdge, above }
 /// In the field a name longer than it would be cut. On its edge there is a third more room. One that is longer still, and
 /// any for somebody whose text is large, is written over the field, on as many lines as it takes.
 _NameGoes _nameGoes(BuildContext context, String label, double room) {
-  if (context.dependOnInheritedWidgetOfExactType<_NamesOver>() != null) return _NameGoes.above;
+  if (_NamesOver.of(context) != null) return _NameGoes.above;
 
   final scaler = MediaQuery.textScalerOf(context);
   final line = TextPainter(
@@ -439,12 +441,30 @@ _NameGoes _nameGoes(BuildContext context, String label, double room) {
   return scaler.scale(16) < 18 && width * 0.75 <= room - 48 ? _NameGoes.onEdge : _NameGoes.above;
 }
 
-/// Everything in it has its name over its field.
+/// Everything in it has its name over its field, in a room as high as the longest of the names takes.
 class _NamesOver extends InheritedWidget {
-  const _NamesOver({required super.child});
+  const _NamesOver({required this.high, required super.child});
+
+  final double high;
+
+  static double? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_NamesOver>()?.high;
 
   @override
-  bool updateShouldNotify(_NamesOver old) => false;
+  bool updateShouldNotify(_NamesOver old) => high != old.high;
+}
+
+/// How high a name stands over a field [wide].
+double _nameHigh(BuildContext context, String label, double wide) {
+  final line = TextPainter(
+    text: TextSpan(text: label, style: Theme.of(context).textTheme.labelLarge),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout(maxWidth: wide);
+  final high = line.height;
+  line.dispose();
+
+  return high;
 }
 
 /// Fields of one question on one line, each `(name, share of the line, field)`. Where one of them has no room for its
@@ -470,7 +490,12 @@ class FieldsBeside extends StatelessWidget {
       return fields.any(
             (one) => _nameGoes(context, one.$1, free * one.$2 / shares) == _NameGoes.above,
           )
-          ? _NamesOver(child: line)
+          ? _NamesOver(
+              high: fields
+                  .map((one) => _nameHigh(context, one.$1, free * one.$2 / shares))
+                  .reduce(math.max),
+              child: line,
+            )
           : line;
     },
   );
@@ -486,7 +511,15 @@ Widget _under(BuildContext context, String label, Widget field, {VoidCallback? o
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Text(label, style: Theme.of(context).textTheme.labelLarge),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: _NamesOver.of(context) ?? 0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [Text(label, style: Theme.of(context).textTheme.labelLarge)],
+          ),
+        ),
       ),
     ),
     field,

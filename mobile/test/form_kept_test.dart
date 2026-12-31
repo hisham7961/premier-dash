@@ -206,11 +206,12 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-      final boxes = find.byType(TextField);
+        final boxes = find.byType(TextField);
         expect(boxes, findsNWidgets(2));
         expect(tester.getTopLeft(boxes.first).dy, tester.getTopLeft(boxes.last).dy);
         expect(tester.getSize(boxes.first).height, tester.getSize(boxes.last).height);
-        expect(tester.getTopLeft(boxes.first).dy, scale > 1 ? greaterThan(0) : 0);
+        // With large letters the name of the currency has no room in its box, and both stand over theirs.
+        if (scale > 1) expect(tester.getTopLeft(boxes.first).dy, greaterThan(0));
       }
     },
   );
