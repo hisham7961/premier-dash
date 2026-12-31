@@ -132,6 +132,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The app (`rp0`)
 
+- Sentences that lie on the bare ground between two pieces, on the pages that were built before 16:40 of 31 December.
 - About forty general parts in `mobile/lib/ui/widgets`, `kit/draw/paper.dart` and `kit/draw/streams.dart` have no words in the register and no judge, and belong to no page of another piece (from the judge of `mb0`, 16:35 of 31 December): their words, a look at each where it is used, a judge.
 - `NoticeWords`: "unread" is a word on nearly every row where no day stands over the rows (the inbox of the law).
 - The full year in the quiet line of rows (`dayInList`, `momentInList`), and round presses that carry a tooltip and no key.
