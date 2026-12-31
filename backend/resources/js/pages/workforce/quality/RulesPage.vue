@@ -64,7 +64,7 @@ const change = () => dialog.ask(read.asked({
     <ResourceState :resource="rules" :rows="8">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" :wide="9" :rows="[180, 180]" @retry="again" /></template>
       <div v-if="now" class="parts">
-        <Gripping :wide="9" :reach="96" :rows="[180, 180]">
+        <Gripping :wide="9" :reach="64" :rows="[180, 180]">
           <template #lead="{ grips }">
             <Tile rank="lead" :title="word('who')" :grips="grips">
               <WhoLooks :risks="RISKS" :kinds="now.holds" :levels="now.choices.levels" />
