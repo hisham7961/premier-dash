@@ -40,8 +40,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
-| Legal and compliance (`legal`) | 579 | 282 | 866 | 844 |
-| Strategy (`strategy`) | 77 | 137 | 276 | 396 |
+| Legal and compliance (`legal`) | 579 | 282 | 865 | 843 |
+| Strategy (`strategy`) | 77 | 137 | 277 | 397 |
 | AI workforce and virtual office (`workforce`) | 72 | 114 | 250 | 299 |
 | Enterprise center (V7) (`enterprise`) | 229 | 72 | 190 | 255 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
