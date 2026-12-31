@@ -286,3 +286,12 @@
 - Not begun: OnboardingScreen (9), TowerScreen (6), AnalysisScreen (4). For the tower open "غير معروف بعد" after seven days and look for the rivals with their last reading.
 - `TAP='tip:WORDS'` of `phone.sh` presses a round button by what it is called. After `phone.sh KEY PORT` wait for its last line: a draw before that ends the app.
 - **After it the lead wrote (19:05) that the list of 18:16 is void:** the walk of the app pressed too little. The reasons written above were held against the page by hand, but "names nothing" is no proof that a page is whole; the new comparison (`both.sh ms0 strategy '^(PAGES)$'`) says that. Write no more reasons over proofs begun before 19:05. KEPT at the hand-in: BriefingScreen, BriefingsScreen, BriefScreen, AccountabilityScreen.
+
+**The last four pages, and the tablet** (31 December, after 19:05)
+
+- `both.sh` walked AccountabilityScreen, AnalysesScreen, AnalysisScreen, BriefingScreen, BriefingsScreen, OnboardingScreen and TowerScreen of both releases. Nothing is lost; every line has its reason but three of BriefingScreen: "less figure 2026-12-30 عن" and the task given out of a brief, which the walk did not send. That request is held by `strategy_office_test` (`POST briefs/9/tasks`), the one that takes a lesson out of use by `strategy_board_test`. BriefScreen was not walked (no way to it was found): the proof of all pages says it.
+- `both.sh` hands `AWAY` to `still.mjs`, which does not read it (its folder is written into its line 6) and so compares the old proofs. Asked with a copy that reads `process.env.AWAY`. For whoever keeps the tools.
+- AnalysesScreen: what the method under the finger answers is said at once; where none is in use the page says how the first one is begun.
+- On a tablet the lists of PlansScreen, PipelineScreen, DecisionsScreen, WarRoomScreen, BriefingsScreen, PapersScreen and AnalysesScreen stand beside what leads (`hasSides: true`, `Sides([lead, Aside(list)])`); on a phone nothing moved. StrategySettingsScreen and ObjectivesScreen still keep to the narrow column in the middle.
+- A list asks for its next page as the reader nears its end; "Load more" stands there only where a page did not come.
+- Open: "Worked out …" on the tower runs over four lines in Arabic beside the grip, with the year said three times.

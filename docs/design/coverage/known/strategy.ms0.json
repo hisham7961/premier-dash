@@ -2309,7 +2309,7 @@
     {
       "page": "^BriefingScreen$",
       "what": "GET /strategy/companies/\\d+/guard/incidents/16(/course)?\\?companies\\[\\]=1, by a press",
-      "why": "Asked by the page of the incident about late deliveries, which the row of that matter in the brief still opens; the walk opened the incident of the cash from the lead."
+      "why": "Asked by the page of the incident about late deliveries, to which Open under the opened row of that matter still leads; the walk opened the incident of the cash from the lead."
     },
     {
       "page": "^strategy/know/OnboardingScreen$",
