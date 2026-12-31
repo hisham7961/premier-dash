@@ -129,6 +129,19 @@
       "phonepart:LatenessPanels": "The panels of each late tax are one coral block now: the largest charge first, and under each tax its rules with the days they count"
     }
   },
+  "phone:TaxReconciliationScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "By how much do the books and the approved rules differ for these days, and what makes the difference?",
+      "leads": "The difference, over the way from what the books hold to what the rules come to; what is still owed grips in on coral with what was paid and the way to the ledger",
+      "why": "Six measures of five lines each became a way of steps and rows with both sides as bars on one scale, the difference at their end. The liability, the payment and what is left moved into the first window, reasons the lead gives are not repeated, purchases nobody can tell stand together by name, and the accounts are folded. With one side missing both stand under the word with the reason."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:TaxRegisterScreen": {
     "rethought": {
       "by": "ml1",
