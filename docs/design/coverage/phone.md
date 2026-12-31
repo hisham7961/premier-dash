@@ -4,12 +4,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 
 Counts of everything are in `web.md`.
 
-## Entrance (13 lines, 13 surfaces within them)
+## Entrance (13 lines, 12 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `phone:LockScreen` | screen | screens/lock_screen.dart | refused |
-| ····· | `phone:LoginScreen` | screen | screens/login_screen.dart | empty, sending, refused |
+| r···· | `phone:LockScreen` | screen | screens/lock_screen.dart | refused |
+| r···· | `phone:LoginScreen` | screen | screens/login_screen.dart | sending, refused |
 | ····· | `phone:TwoFactorScreen` | screen | screens/login_screen.dart | sending |
 | ····· | `phone:ForcePasswordScreen` | screen | screens/password_screen.dart | sending, refused |
 | | `phoneform:password_screen` | form | in it | |
@@ -17,17 +17,17 @@ Counts of everything are in `web.md`.
 | | `phonetabs:SecondFactorScreen.build` | tabs | in it | |
 | ····· | `phone:SetupScreen` | screen | screens/setup_screen.dart |  |
 | | `phoneform:setup_screen` | form | in it | |
-| ····· | `phone:ShellScreen` | screen | screens/shell_screen.dart | empty, refused, waiting |
-| | `phonesheet:nav.more`, `phonesheet:filters.companies`* | sheet | in it | |
-| | `phonepart:PlaceBar`*, `phonepart:AskDisc`*, `phonepart:PlaceKey`*, `phonepart:WhoseKey`*, `phonepart:Dock`*, `phonepart:WaysList`*, `phonepart:WaitingCount`*, `phonepart:CompanySwitch`* | part | in it | |
+| r···· | `phone:ShellScreen` | screen | screens/shell_screen.dart | empty, refused, waiting |
+| | `phonesheet:filters.companies`* | sheet | in it | |
+| | `phonepart:PlaceBar`*, `phonepart:AskDisc`*, `phonepart:PlaceKey`*, `phonepart:WhoseMark`*, `phonepart:WhoseKey`*, `phonepart:Dock`*, `phonepart:WaitingCount`*, `phonepart:CompanySwitch`* | part | in it | |
 | ····· | `phone:UnreachedScreen` | screen | screens/unreached_screen.dart |  |
 | ····· | `phone:UpdateScreen` | screen | screens/update_screen.dart | refused |
 | ····· | `phone:WayBackScreen` | screen | screens/way_back_screens.dart, not reached: no address and no press led to it | empty, sending, refused |
 | ····· | `phone:StopRecoveryScreen` | screen | screens/way_back_screens.dart, not reached: no address and no press led to it | empty, sending, refused |
-| ····· | `phoneform:login_screen` | form | screens/login_screen.dart, on 2 pages |  |
+| rs··· | `phoneform:login_screen` | form | screens/login_screen.dart, on 2 pages |  |
 | ····· | `phoneform:way_back_screens` | form | screens/way_back_screens.dart, on 2 pages |  |
 
-## Dashboard and analysis (33 lines, 30 surfaces within them)
+## Dashboard and analysis (32 lines, 30 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -70,7 +70,6 @@ Counts of everything are in `web.md`.
 | rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 202 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 202 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 202 pages, not reached: no press led to it |  |
-| ····· | `phonesheet:legal.atRest.off` | sheet | screens/center/center_nav.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:targets.company` | sheet | screens/targets_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:targets.deleteAsk` | question | screens/targets_screen.dart, on 2 pages |  |
@@ -977,7 +976,7 @@ Counts of everything are in `web.md`.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `phonesheet:hint.index` | sheet | widgets/metric_hint.dart, on 485 pages |  |
+| ····· | `phonesheet:hint.index` | sheet | widgets/metric_hint.dart, on 487 pages |  |
 | ····· | `phonesheet:ranking.exportAll` | sheet | widgets/ranking.dart, on 3 pages |  |
 | ····· | `phonetabs:OwnPage.build` | tabs | widgets/own_page.dart, on 24 pages |  |
 | ····· | `phonesheet:RankingPanel._metricName` | gone | widgets/ranking.dart |  |

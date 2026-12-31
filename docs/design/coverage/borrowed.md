@@ -5,9 +5,9 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 203 | 925 | 524 |
-| A flow in bands (`flow`) | 44 | 1428 | 861 |
+| A flow in bands (`flow`) | 42 | 1426 | 859 |
 | A heading that states the finding (`finding`) | 82 | 138 | 96 |
-| Any of the three | 329 | 1702 of 3670 | 968 |
+| Any of the three | 327 | 1700 of 3676 | 966 |
 
 ## Where mending reaches furthest
 
@@ -90,18 +90,16 @@ A place in a shared part goes from every surface at once.
 - flow, `components/Threads.vue:51`: a shape with edges that curve (30 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
-- flow, `kit/draw/brand.dart:65`: a shape with edges that curve (4 lines)
-- flow, `kit/draw/brand.dart:69`: a shape with edges that curve (4 lines)
-- flow, `kit/draw/brand.dart:89`: a shape with edges that curve (4 lines)
-- flow, `kit/draw/brand.dart:90`: a shape with edges that curve (4 lines)
-- flow, `kit/draw/brand.dart:91`: a shape with edges that curve (4 lines)
-- flow, `kit/draw/brand.dart:92`: a shape with edges that curve (4 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (359 lines)
 - flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (359 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
+- flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
+- flow, `kit/draw/pattern.dart:140`: a shape with edges that curve (2 lines)
+- flow, `kit/draw/pattern.dart:159`: a shape with edges that curve (2 lines)
+- flow, `kit/draw/pattern.dart:84`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/river.dart:413`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/river.dart:420`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/river.dart:422`: a shape with edges that curve (1 lines)
@@ -183,17 +181,11 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/targets_screen.dart:116`: "No target has been set for this period." (5 lines)
 - flow, `screens/workforce/skills/skill_drawings.dart:200`: a shape with edges that curve (4 lines)
 
-## Entrance (5 of 56 lines)
+## Entrance (2 of 56 lines)
 
-Built of the new parts, and not finished:
+2 that wait for their redesign.
 
-- `phone:LoginScreen`: flow ×6; first kit/draw/brand.dart:65
-- `phone:TwoFactorScreen`: flow ×6; first kit/draw/brand.dart:65
-- `phoneform:login_screen`: flow ×6; first kit/draw/brand.dart:65
-
-And 2 that wait for their redesign.
-
-## Dashboard and analysis (74 of 185 lines)
+## Dashboard and analysis (75 of 191 lines)
 
 Built of the new parts, and not finished:
 
@@ -237,7 +229,6 @@ Built of the new parts, and not finished:
 - `phonepart:Bullet`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:Reach`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:Bodies`: flow ×2; first kit/draw/drawing.dart:522
-- `phonepart:BrandWater`: flow ×6; first kit/draw/brand.dart:65
 - `phonepart:Columns`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:Spark`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:DueDays`: flow ×2; first kit/draw/drawing.dart:522
@@ -263,11 +254,13 @@ Built of the new parts, and not finished:
 - `phonepart:WayMarks`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:ReadingLane`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:LifeLine`: flow ×2; first kit/draw/drawing.dart:522
+- `phonepart:CenterPattern`: flow ×4; first kit/draw/pattern.dart:84
 - `phonepart:RoadMark`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:ShareBand`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:LeadTile`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:LeadWords`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:StepForm`: paper ×1; first kit/rows.dart:158
+- `phonepart:WaysList`: flow ×4; first kit/draw/pattern.dart:84
 - `phonepart:RowPanel`: paper ×1; first kit/rows.dart:158
 - `phonepart:StatisticsPanelCard`: flow ×2; first kit/draw/drawing.dart:522
 
