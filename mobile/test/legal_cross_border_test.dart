@@ -2031,10 +2031,148 @@ void main() {
     _inOrder(page, [
       'Countries with a treaty in force on record',
       '0',
-      'United Arab Emirates',
+      'Out of 1 other country on record.',
       'Nobody has looked',
+      'United Arab Emirates',
+      'What the page rests on.',
       'No treaty is on record.',
+      'Record a treaty',
     ]);
+    await page.tap('Record a treaty');
+    _inOrder(page, ['Title', 'Short code', 'Countries it binds']);
+  });
+
+  testWidgets('a treaty in force stands with its rates, and the version that waits leads to its '
+      'page', (tester) async {
+    Map<String, Object> answers() {
+      final looked = _looked('in_force', [
+        _version(),
+        _version({
+          'id': 3,
+          'version_label': '2199',
+          'state': 'draft',
+          'effective_from': '2199-01-01',
+        }),
+      ]);
+      final coverage = looked['/legal/treaties/coverage']! as Json;
+
+      return {
+        ...looked,
+        '/legal/treaties/coverage': {
+          'data': [
+            {
+              'country': _emirates,
+              'coverage': 'in_force',
+              'treaties': [
+                {
+                  'treaty_id': 1,
+                  'title': 'Example treaty',
+                  'title_ar': 'معاهدة مثال',
+                  ..._version(),
+                },
+              ],
+            },
+          ],
+          'meta': {
+            ...coverage['meta'] as Json,
+            'counts': {'in_force': 1, 'recorded_and_not_in_force': 0, 'none_on_record': 0},
+          },
+        },
+      };
+    }
+
+    var page = await _open(tester, _treatiesPage, answers());
+    _inOrder(page, [
+      'Countries with a treaty in force on record',
+      '1',
+      'Kuwait',
+      'United Arab Emirates',
+      'In force',
+      'A draft',
+      '2199',
+      'Example treaty',
+      'From 1 Jan 2199',
+      'Open the treaty',
+      'Treaties on record',
+      'Example treaty',
+      'Kuwait, United Arab Emirates',
+      'Dividend',
+      '5%',
+      'if at least 25% is held',
+      'Record a treaty',
+    ]);
+    await page.tap('Open the treaty');
+    expect(page.says('Mark as checked'), isTrue);
+
+    // The country at the end of the way opens what was agreed with it.
+    page = await _open(tester, _treatiesPage, answers());
+    await page.tap('United Arab Emirates', first: true);
+    expect(page.says('Mark as checked'), isTrue);
+
+    // The country it is seen from is chosen in the frame, and asked about.
+    page = await _open(tester, _treatiesPage, answers());
+    await page.tap('Kuwait', first: true);
+    await page.tap('United Arab Emirates');
+    expect(
+      page.asked
+          .lastWhere((one) => one.path == '/legal/treaties/coverage')
+          .query['jurisdiction_id'],
+      '2',
+    );
+  });
+
+  testWidgets('the rates run from version to version, and a payment only one of them knows leaves '
+      'its place open', (tester) async {
+    final page = await _open(tester, _treatyPage, {
+      '/legal/treaties': _treaties([
+        _version({
+          'id': 3,
+          'version_label': '2199',
+          'state': 'draft',
+          'effective_from': '2199-01-01',
+          'rates': [
+            {...(_version()['rates'] as List<Json>).single, 'rate_percent': '2.5000'},
+            {
+              'payment_kind': 'royalty',
+              'article': '12',
+              'rate_percent': '7.0000',
+              'minimum_shareholding_percent': null,
+              'requires_beneficial_owner': false,
+              'condition_note': null,
+            },
+          ],
+        }),
+        _version(),
+        _version({'id': 1, 'version_label': '2001', 'state': 'withdrawn', 'notes': 'Taken back.'}),
+      ]),
+    });
+
+    _inOrder(page, [
+      'Example treaty',
+      'In force',
+      'Since 1 Jan 2020',
+      'A draft',
+      'From 1 Jan 2199',
+      'Dividend',
+      'article 10',
+      '5%',
+      '2.5%',
+      'Royalty',
+      'article 12',
+      '7%',
+      'Mark as checked',
+      'Change the draft',
+      'Versions',
+      '2001',
+      'Withdrawn',
+      'Add a version',
+    ]);
+    expect(page.says('Taken back.'), isFalse);
+    await page.tap('2001');
+    expect(page.says('Taken back.'), isTrue);
+
+    await page.tap('Add a version');
+    _inOrder(page, ['Example treaty', 'Name of this version', 'Rates', 'Relief and note']);
   });
 
   testWidgets('an entity in a part of a country is looked at from the whole of it', (tester) async {
@@ -2090,18 +2228,29 @@ void main() {
 
     _inOrder(page, [
       'Example treaty',
-      '2020',
       'In force',
+      'Since 1 Jan 2020',
+      'A draft',
+      'From 1 Jan 2199',
+      'Dividend',
+      'article 10, if at least 25% is held, if the income is the recipient’s own',
+      '5%',
+      'Tax paid abroad is credited (article 23)',
+      '2199',
+      'No text cited',
+      'Versions',
+    ]);
+    await page.tap('2020');
+    _inOrder(page, [
+      'Versions',
+      '2020',
       'Since 1 Jan 2020',
       'Example gazette',
       'Tax paid abroad is credited (article 23)',
       'Dividend',
-      '5%',
       'article 10, if at least 25% is held, if the income is the recipient’s own',
-      '2199',
-      'A draft',
-      'From 1 Jan 2199',
-      'No text cited',
+      '5%',
+      'Withdraw',
     ]);
   });
 
