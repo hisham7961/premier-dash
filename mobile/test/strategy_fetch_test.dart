@@ -424,13 +424,15 @@ void main() {
   group('one site', () {
     testWidgets('tells its own rules from those that hold everywhere', (tester) async {
       final screen = await _open(tester, 'strategy.site', at: const {'host': '5'});
+      await screen.tap('Rules');
+      await screen.tap('Each visit by itself');
 
       expect(screen.lines, contains('Read, and followed'));
       expect(screen.lines, contains('As for every site'));
       expect(screen.lines, contains('0 days'));
       expect(screen.lines, contains('12'));
       expect(screen.lines, contains('It speaks of itself.'));
-      expect(screen.lines, contains('The site answered 503'));
+      expect(screen.says('The site answered 503'), isTrue);
     });
 
     testWidgets('is opened again, and says why the server would not', (tester) async {

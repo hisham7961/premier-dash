@@ -5,28 +5,28 @@
 /// is posted.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/formats.dart';
 import '../../../core/money.dart';
 import '../../../data/cross_border_repository.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/cross_border.dart';
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../widgets/choice_menu.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart';
+import '../../widgets/choice_menu.dart' show showChoiceSheet;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'agreement_acts.dart';
 import 'agreements_screen.dart' show agreementParty;
 import 'answer_pieces.dart';
-import 'compliance_pieces.dart' show FirstFew, StateChip;
+import 'compliance_pieces.dart' show RecordName, newsOf;
 import 'dated_records.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
@@ -90,88 +90,97 @@ class _AgreementScreenState extends State<AgreementScreen> {
 
   List<Widget> _regions(BuildContext context, Json one) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final acts = AgreementActs(context, widget.auth, widget.entity);
     final mayWrite = widget.auth.may('legal.manage_obligations');
     // What to hold back from a payment is a tax calculation, and kept as one.
     final mayWorkOut = widget.auth.may('tax.prepare_calculations');
-    final meta = mapOf(one['meta']);
     final entries = rowsOf(one['entries']);
-    final withholding = mapOrNull(one['withholding']);
+    final lacks = one['status'] != 'documented';
     String said(String key) => strings('legal.crossBorder.agreement.$key');
+    Widget? act(bool may, RecordAct Function() what) => may ? ActRow([what()]) : null;
 
     return [
-      RecordHead(title: agreementName(strings, one)),
-      StandingLead(
-        label: said('standing'),
-        standing: strings('legal.crossBorder.agreement.status.${one['status']}'),
-        signal: one['status'] == 'documented' ? Signal.positive : Signal.warning,
-        notes: [
-          for (final reason in rowsOf(one['reasons']))
-            ?inLanguage(strings, reason['text'], reason['text_ar']),
-        ],
-        facts: [
-          Fact(said('kindLabel'), strings('legal.crossBorder.agreement.kind.${one['kind']}')),
-          Fact(said('party'), agreementParty(strings, one)),
-          Fact(said('sideLabel'), strings('legal.crossBorder.agreement.side.${one['our_side']}')),
-          if (one['covers'] != null) Fact(said('covers'), named(one['covers'])),
-          Fact(strings('legal.crossBorder.pricing.period'), periodOf(context, one)),
-          for (final term in termsOf(strings, one['terms']))
-            Fact(term.label, term.value, note: term.note),
-          if (mayWrite)
-            Padding(padding: const EdgeInsets.only(top: 6), child: ActRow([acts.change(one)])),
+      ScopeLine([
+        ScopePick(
+          label: strings('legal.frame.period'),
+          value: _period.label(strings),
+          onTap: () => _choosePeriod(context),
+        ),
+      ]),
+      HeldTogether(
+        above: (grip) => _CameTo(one, grip: grip),
+        below: (grip) => HeldPart(
+          grip: grip,
+          rank: lacks && mayWrite ? Rank.signal : Rank.usual,
+          title: said('standing'),
+          children: [
+            Builder(
+              builder: (context) => Text(
+                strings('legal.crossBorder.agreement.status.${one['status']}'),
+                style: context.type.titleLarge,
+              ),
+            ),
+            for (final reason in rowsOf(one['reasons']))
+              if (inLanguage(strings, reason['text'], reason['text_ar']) case final words?)
+                Builder(builder: (context) => ProseText(words, style: context.type.bodyMedium)),
+            if (mayWrite) ActRow([acts.attach(one, _period, primary: lacks)]),
+          ],
+        ),
+      ),
+      RowPanel(
+        title: said('agreed'),
+        foot: act(mayWrite, () => acts.change(one)),
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: Space.two),
+            child: Pairs([
+              (said('kindLabel'), strings('legal.crossBorder.agreement.kind.${one['kind']}')),
+              (said('party'), agreementParty(strings, one)),
+              (said('sideLabel'), strings('legal.crossBorder.agreement.side.${one['our_side']}')),
+              if (one['covers'] != null) (said('covers'), named(one['covers'])),
+              (strings('legal.crossBorder.pricing.period'), periodOf(context, one)),
+              for (final term in termsOf(strings, one['terms']))
+                (term.label, [term.value, ?term.note].join('\n')),
+            ]),
+          ),
         ],
       ),
-      ChoiceMenu<String>(
-        label: strings('legal.frame.period'),
-        value: _period.key,
-        choices: [for (final one in _periods) (one.key, one.label(strings))],
-        onChanged: (key) {
-          if (key == null || key == _period.key) return;
-          widget.filters.legal.choosePeriod(key);
-          RecordPage.of(context).again();
-        },
-      ),
-      ..._workedOut(context, one),
-      for (final line in [
-        if (one['amounts_withheld'] == true) strings('legal.shared.amountsWithheld'),
-        inLanguage(strings, meta['note'], meta['note_ar']) ?? '',
-      ])
-        if (line.isNotEmpty) ProseText(line, style: small),
-      _Evidence(one, acts: acts, foot: mayWrite ? ActRow([acts.attach(one, _period)]) : null),
+      ?_howReached(context, one),
       if (listOf(one['may_enter']).isNotEmpty)
-        Panel(
+        RowPanel(
           title: said('entries'),
-          rows: [
-            if (entries.isEmpty) NothingYet(said('noEntries')),
+          foot: act(mayWrite, () => acts.enter(one)),
+          children: [
+            if (entries.isEmpty) Blank(title: said('noEntries'), room: Room.row),
             for (final entry in entries)
               _Entry(entry, acts: [if (mayWrite) acts.strike(one, entry)]),
           ],
-          foot: mayWrite ? ActRow([acts.enter(one)]) : null,
         ),
+      _Evidence(one, acts: acts, mayWrite: mayWrite),
       if (paidUnder.contains(one['kind']))
-        Panel(
+        RowPanel(
           title: strings('legal.crossBorder.withhold.title'),
-          rows: [
-            if (withholding == null)
-              NothingYet(strings('legal.crossBorder.withhold.never'))
-            else
-              _Withheld(withholding),
+          foot: act(mayWorkOut, () => acts.withhold(one, _period)),
+          children: [
+            switch (mapOrNull(one['withholding'])) {
+              null => Blank(title: strings('legal.crossBorder.withhold.never'), room: Room.row),
+              final answer => _Withheld(answer),
+            },
           ],
-          foot: mayWorkOut ? ActRow([acts.withhold(one, _period)]) : null,
         ),
       if (one['kind'] != 'dividend')
-        Panel(
+        RowPanel(
           title: said('workpaper'),
-          rows: [
+          children: [
             switch (mapOrNull(one['workpaper'])) {
-              null => NothingYet(said('noWorkpaper')),
-              final file => RecordRow(
-                title: strings('legal.crossBorder.pricing.version', {'n': file['version']}),
-                end: StateChip(
+              null => Blank(title: said('noWorkpaper'), room: Room.row),
+              final file => EntryRow(
+                name: strings('legal.crossBorder.pricing.version', {'n': file['version']}),
+                state: NewsMark(
                   strings('legal.crossBorder.pricing.state.${file['state']}'),
-                  pricingSignal(file['state']),
+                  news: newsOf(pricingSignal(file['state'])),
                 ),
+                goesOn: true,
                 onTap: () => openAndReturn(
                   context,
                   PricingFileScreen(
@@ -188,164 +197,196 @@ class _AgreementScreenState extends State<AgreementScreen> {
     ];
   }
 
-  /// What it came to, and folded under it how: the stretches of a loan, or what a charge was taken
-  /// of.
-  List<Widget> _workedOut(BuildContext context, Json one) {
+  Future<void> _choosePeriod(BuildContext context) async {
+    final strings = Strings.of(context);
+    final chosen = await showChoiceSheet<String>(
+      context,
+      title: strings('legal.frame.period'),
+      value: _period.key,
+      choices: [for (final one in _periods) (one.key, one.label(strings), null)],
+    );
+    if (chosen == null || chosen == _period.key || !context.mounted) return;
+    widget.filters.legal.choosePeriod(chosen);
+    await RecordPage.of(context).again();
+  }
+
+  /// How the figure was reached: the stretches of a loan, or what a charge was taken of. Null where there is none.
+  Widget? _howReached(BuildContext context, Json one) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final worked = mapOf(one['worked_out']);
     final total = mapOf(worked['total']);
-    final stretches = rowsOf(worked['stretches']);
-    final charges = rowsOf(worked['charges']);
     String said(String key) => strings('legal.crossBorder.agreement.$key');
     String days(Object? from, Object? to) =>
         from == to ? formats.date('$from') : formats.range('$from', '$to') ?? '';
-
     final steps = [
-      for (final row in stretches)
-        _Step(
-          when: days(row['from'], row['to']),
-          came: row['interest'],
-          of: inTurn([
+      for (final row in rowsOf(worked['stretches']))
+        EntryRow(
+          name: days(row['from'], row['to']),
+          figure: _amount(row['interest']),
+          about: inTurn([
             strings.plural('legal.crossBorder.agreement.forDays', (row['days'] as num).toInt()),
             '${said('owed')}: ${amountText(strings, row['balance'])}',
           ]),
         ),
-      for (final row in charges)
-        _Step(
-          when: days(row['period_from'] ?? row['on'], row['period_to'] ?? row['on']),
-          came: row['charge'],
-          of: row['base'] == null ? null : '${said('base')}: ${amountText(strings, row['base'])}',
+      for (final row in rowsOf(worked['charges']))
+        EntryRow(
+          name: days(row['period_from'] ?? row['on'], row['period_to'] ?? row['on']),
+          figure: _amount(row['charge']),
+          about: row['base'] == null
+              ? null
+              : '${said('base')}: ${amountText(strings, row['base'])}',
         ),
     ];
+    if (steps.isEmpty) return null;
 
-    return [
-      FigureStrip(
-        title: said('workedOut'),
-        figures: [
-          StripFigure(
-            strings('legal.crossBorder.agreement.total.${one['kind']}'),
-            Metric.from(total),
-          ),
-          if (mapOrNull(worked['outstanding']) case final owed?)
-            StripFigure(said('outstanding'), Metric.from(owed)),
-        ],
-      ),
-      if (steps.isNotEmpty)
-        FoldedParts([
-          (
-            title: said('howReached'),
-            said: null,
-            children: [
-              if (inLanguage(strings, total['basis'], total['basis_ar']) case final basis?)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: ProseText(basis, style: Theme.of(context).textTheme.bodyMedium),
-                ),
-              FirstFew(
-                count: steps.length,
-                most: 8,
-                builder: (context, shown, more) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [...steps.take(shown), ...more],
-                ),
-              ),
-            ],
-          ),
-        ]),
-    ];
+    return RowPanel(
+      title: said('howReached'),
+      about: inLanguage(strings, total['basis'], total['basis_ar']),
+      children: [ShortList(steps, first: 4)],
+    );
   }
 }
 
-/// One stretch of days or one charge: what it came to, and what that was worked out from.
-class _Step extends StatelessWidget {
-  const _Step({required this.when, required this.came, this.of});
+Widget? _amount(Object? amount) => switch (figureOf(amount)) {
+  final figure? => Figure(figure),
+  null => null,
+};
 
-  final String when;
-  final Object? came;
-  final String? of;
+/// What it came to in the period, and of a loan how much of it is still owed.
+class _CameTo extends StatelessWidget {
+  const _CameTo(this.one, {this.grip});
+
+  final Json one;
+  final Cuts? grip;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final worked = mapOf(one['worked_out']);
+        final total = Metric.from(mapOf(worked['total']));
+        final owed = switch (mapOrNull(worked['outstanding'])) {
+          final left? => Metric.from(left),
+          null => null,
+        };
+        final lent = figureOf(mapOf(one['terms'])['principal'])?.decimal;
+        final left = owed?.decimal;
+        final meta = mapOf(one['meta']);
+        final notes = [
+          if (one['amounts_withheld'] == true) strings('legal.shared.amountsWithheld'),
+          ?inLanguage(strings, meta['note'], meta['note_ar']),
+        ];
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FigureRow(
-            start: ProseText(when, style: theme.textTheme.bodyMedium),
-            end: switch (figureOf(came)) {
-              final amount? => MetricText(amount),
-              null => const SizedBox.shrink(),
-            },
-          ),
-          if (of case final words?) ProseText(words, style: theme.textTheme.bodySmall),
-        ],
-      ),
-    );
-  }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            RecordName(
+              agreementName(strings, one),
+              about: [
+                strings('legal.crossBorder.agreement.kind.${one['kind']}'),
+                agreementParty(strings, one),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                Text(
+                  strings('legal.crossBorder.agreement.workedOut'),
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                ),
+                Text(
+                  strings('legal.crossBorder.agreement.total.${one['kind']}'),
+                  style: context.type.titleMedium,
+                ),
+                Figure(total, size: FigureSize.lead),
+                if (!total.isAvailable)
+                  if (inLanguage(strings, total.detail, total.detailAr) case final why?)
+                    ProseText(why, style: context.type.bodyMedium),
+              ],
+            ),
+            if (owed != null)
+              InHue(
+                (hues) => hues.coral,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [
+                    EntryRow(
+                      name: strings('legal.crossBorder.agreement.outstanding'),
+                      figure: Figure(owed),
+                    ),
+                    if (left != null && lent != null && !lent.isZero)
+                      Bullet(value: double.tryParse('$left'), of: double.parse('$lent')),
+                  ],
+                ),
+              ),
+            AboveGrip(
+              grip,
+              child: ProseText(
+                notes.join(' '),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }
 
 /// What proves it, by what it proves. Only this entity's own file counts towards what is missing: a
 /// contract the other side holds is the other side's proof. A paper from a side that is not open
 /// keeps its place and says nothing.
 class _Evidence extends StatelessWidget {
-  const _Evidence(this.one, {required this.acts, this.foot});
+  const _Evidence(this.one, {required this.acts, required this.mayWrite});
 
   final Json one;
   final AgreementActs acts;
-
-  /// Null for somebody who may only read.
-  final Widget? foot;
+  final bool mayWrite;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final papers = rowsOf(one['evidence']);
     final missing = listOf(one['missing']);
     String said(String key) => strings('legal.crossBorder.agreement.$key');
-
-    List<Widget> side(Object? purpose, String which) => [
-      for (final paper in papers)
-        if (paper['purpose'] == purpose && paper['side'] == which)
-          _Paper(paper, acts: [if (foot != null) acts.detach(one, paper)]),
+    List<Json> kept(Object? purpose) => [
+      for (final which in ['ours', 'theirs'])
+        for (final paper in papers)
+          if (paper['purpose'] == purpose && paper['side'] == which) paper,
     ];
 
-    return Panel(
+    return RowPanel(
       title: said('evidence'),
-      note: said('evidenceNote'),
-      rows: [
+      about: said('evidenceNote'),
+      children: [
         for (final purpose in {...missing, for (final paper in papers) paper['purpose']})
-          PanelRow(
-            children: [
-              FigureRow(
-                start: Text(
-                  strings('legal.crossBorder.agreement.purpose.$purpose'),
-                  style: theme.textTheme.bodyLarge,
-                ),
-                end: missing.contains(purpose)
-                    ? StateChip(said('notOnFile'), Signal.warning)
-                    : const SizedBox.shrink(),
-              ),
-              for (final which in ['ours', 'theirs'])
-                if (side(purpose, which) case final kept when kept.isNotEmpty) ...[
-                  Text(
-                    strings('legal.crossBorder.ledger.$which'),
-                    style: theme.textTheme.bodySmall,
+          EntryRow(
+            name: strings('legal.crossBorder.agreement.purpose.$purpose'),
+            state: missing.contains(purpose) ? NewsMark(said('notOnFile'), news: News.watch) : null,
+            beneath: kept(purpose).isEmpty
+                ? null
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.three,
+                    children: [
+                      for (final paper in kept(purpose))
+                        _Paper(paper, acts: [if (mayWrite) acts.detach(one, paper)]),
+                    ],
                   ),
-                  ...kept,
-                ],
-            ],
           ),
       ],
-      foot: foot,
     );
   }
 }
 
+/// A paper that proves it, and in whose file it is.
 class _Paper extends StatelessWidget {
   const _Paper(this.paper, {required this.acts});
 
@@ -355,31 +396,39 @@ class _Paper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
+    final whose = paper['side'] == 'ours'
+        ? strings('legal.crossBorder.ledger.ours')
+        : strings('legal.crossBorder.ledger.theirs');
+    final isWithheld = paper['withheld'] == true;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
       children: [
-        if (paper['withheld'] == true)
-          ProseText(strings('legal.crossBorder.agreement.theirsWithheld'), style: small)
-        else ...[
-          ProseText(isolated(nameOf(strings, paper) ?? ''), style: theme.textTheme.bodyMedium),
-          for (final line in [
-            together(strings, [
+        ProseText(
+          isWithheld
+              ? strings('legal.crossBorder.agreement.theirsWithheld')
+              : isolated(nameOf(strings, paper) ?? ''),
+          style: context.type.bodyMedium,
+        ),
+        ProseText(
+          together(strings, [
+            whose,
+            if (!isWithheld) ...[
               if (paper['on'] != null) formatsOf(context).date('${paper['on']}'),
               amountText(strings, paper['amount']),
-            ]),
-            named(paper['note']),
-          ])
-            if (line.isNotEmpty) ProseText(line, style: small),
-        ],
+              named(paper['note']),
+            ],
+          ]),
+          style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+        ),
         ActRow(acts),
       ],
     );
   }
 }
 
+/// What happened under it on one day, and how it was shared.
 class _Entry extends StatelessWidget {
   const _Entry(this.entry, {required this.acts});
 
@@ -390,39 +439,43 @@ class _Entry extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final small = Theme.of(context).textTheme.bodySmall;
+    final shares = rowsOf(entry['shares']);
 
-    return RecordRow(
-      title: strings('legal.crossBorder.flow.${entry['kind']}'),
-      end: switch (figureOf(entry['amount'])) {
-        final amount? => MetricText(amount),
-        null => null,
-      },
-      lines: [
-        formats.date('${entry['on']}'),
-        if (entry['period_from'] != null)
-          '${strings('legal.crossBorder.agreement.forPeriod')}: ${formats.range('${entry['period_from']}', '${entry['period_to']}') ?? ''}',
-        named(entry['note']),
-      ],
-      children: [
-        for (final share in rowsOf(entry['shares']))
-          FigureRow(
-            start: ProseText(
-              strings('legal.crossBorder.agreement.shareLine', {
-                'who': share['party'] == null
-                    ? strings('legal.crossBorder.agreement.oursShare')
-                    : partyName(strings, share['party']),
-                'percent': percentText(share['percent']) ?? '',
-              }),
-              style: small,
-            ),
-            end: switch (figureOf(share['amount'])) {
-              final amount? => MetricText(amount),
-              null => const SizedBox.shrink(),
-            },
-          ),
-        ActRow(acts),
-      ],
+    final name = strings('legal.crossBorder.flow.${entry['kind']}');
+    final amount = _amount(entry['amount']);
+    final about = [
+      formats.date('${entry['on']}'),
+      if (entry['period_from'] != null)
+        '${strings('legal.crossBorder.agreement.forPeriod')}: ${formats.range('${entry['period_from']}', '${entry['period_to']}') ?? ''}',
+      if (named(entry['note']) case final note when note.isNotEmpty) note,
+    ].join('\n');
+    final split = [
+      for (final share in shares)
+        EntryRow(
+          name: strings('legal.crossBorder.agreement.shareLine', {
+            'who': share['party'] == null
+                ? strings('legal.crossBorder.agreement.oursShare')
+                : partyName(strings, share['party']),
+            'percent': percentText(share['percent']) ?? '',
+          }),
+          figure: _amount(share['amount']),
+        ),
+    ];
+    if (acts.isNotEmpty) {
+      return FoldRow(
+        name: name,
+        figure: amount,
+        about: about,
+        beneath: split.isEmpty ? null : Column(children: split),
+        within: (_) => ActRow(acts),
+      );
+    }
+
+    return EntryRow(
+      name: name,
+      figure: amount,
+      about: about,
+      beneath: split.isEmpty ? null : Column(children: split),
     );
   }
 }
@@ -438,7 +491,7 @@ class _Withheld extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
+    final small = context.type.bodySmall;
     final treaty = mapOf(answer['treaty']);
     final residence = mapOrNull(treaty['residence_relief']);
     final here = mapOrNull(residence?['at_home']);
@@ -447,29 +500,63 @@ class _Withheld extends StatelessWidget {
     String? rate(Object? percent) => percent == null
         ? null
         : strings('legal.crossBorder.withhold.rate', {'rate': percentText(percent)});
+    final amounts = {
+      for (final figure in const ['gross', 'withholding', 'relief', 'withheld', 'net'])
+        figure: figureOf(answer[figure]),
+    };
+    double? size(String figure) => double.tryParse('${amounts[figure]?.decimal}');
+    final whole = size('gross') ?? 0;
+    // Each step hangs where the one before it ended, on the scale of the whole payment.
+    Widget step(
+      String figure, {
+      double from = 0,
+      HueStep Function(Spectrum hues)? hue,
+      Object? percent,
+    }) => EntryRow(
+      name: strings('legal.crossBorder.withhold.figure.$figure'),
+      about: rate(percent),
+      figure: _amount(answer[figure]),
+      beneath: whole > 0 && hue != null
+          ? InHue(
+              hue,
+              child: Bullet(value: size(figure), of: whole, from: math.min(from, whole)),
+            )
+          : null,
+    );
 
     return AnswerRow(
       question: 'withholding',
       answer: answer,
+      isBare: true,
       below: [
-        for (final (figure, shown, note) in [
-          ('gross', true, null),
-          ('withholding', relieved, rate(answer['domestic_rate'])),
-          ('relief', relieved, null),
-          ('withheld', true, rate(answer['applied_rate'])),
-          ('net', true, null),
+        for (final (figure, shown, percent, from, hue) in [
+          ('gross', true, null, 0.0, (Spectrum hues) => hues.mute),
+          (
+            'withholding',
+            relieved,
+            answer['domestic_rate'],
+            whole - (size('withholding') ?? 0),
+            (Spectrum hues) => hues.coral,
+          ),
+          (
+            'relief',
+            relieved,
+            null,
+            whole - (size('withholding') ?? 0),
+            (Spectrum hues) => hues.teal,
+          ),
+          (
+            'withheld',
+            true,
+            answer['applied_rate'],
+            whole - (size('withheld') ?? 0),
+            (Spectrum hues) => hues.coral,
+          ),
+          ('net', true, null, 0.0, (Spectrum hues) => hues.azure),
         ])
-          if (figureOf(answer[figure]) case final amount? when shown) ...[
-            FigureRow(
-              start: Text(
-                strings('legal.crossBorder.withhold.figure.$figure'),
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              end: MetricText(amount, strong: figure == 'net'),
-            ),
-            if (note != null) ProseText(note, style: small),
-          ],
-        for (final line in [
+          if (shown && amounts[figure] != null)
+            step(figure, percent: percent, from: from, hue: hue),
+        for (final words in [
           if (answer['figures_withheld'] == true) strings('legal.shared.estimatesWithheld'),
           if (treaty['standing'] == 'applied')
             strings('legal.crossBorder.withhold.treaty.applied', {
@@ -487,7 +574,7 @@ class _Withheld extends StatelessWidget {
             'on': formatsOf(context).date('${answer['as_of']}'),
           }),
         ])
-          ProseText(line, style: small),
+          ProseText(words, style: small),
         if (here != null) ReliefHere(here),
       ],
     );

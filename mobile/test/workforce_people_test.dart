@@ -35,6 +35,10 @@ const _office = '/workforce/offices/21';
 final _answers = <String, Object>{
   '$_office/departments': departmentsAnswer,
   '$_office/employees': employeesAnswer,
+  // Nobody has a desk yet, so that no team leads the list.
+  '$_office/now': const {
+    'data': {'figures': <Object>[]},
+  },
   '$_office/deployments/12': {'data': wholeEmployee},
   '$_office/people': peopleAnswer,
   '$_office/colleagues/7': wholePerson(),
@@ -592,6 +596,48 @@ void main() {
     });
   });
 
+  testWidgets('whoever is in the office leads the list, by what they are at', (tester) async {
+    final screen = await open(
+      tester,
+      'employees',
+      answers: {
+        '$_office/now': {
+          'data': {
+            'counts': {'employees': 2},
+            'figures': [
+              {
+                'id': 'd12',
+                'being': 'ai',
+                'name': 'Basma',
+                'name_ar': 'بسمة',
+                'state': 'waiting_answer',
+              },
+              {
+                'id': 'd13',
+                'being': 'ai',
+                'name': 'Rakan',
+                'name_ar': 'راكان',
+                'state': 'available',
+              },
+              {'id': 'u7', 'being': 'human', 'name': 'Huda', 'name_ar': 'هدى', 'state': 'unknown'},
+            ],
+          },
+        },
+      },
+    );
+    for (final said in const [
+      'In the office now',
+      '2',
+      'Waits for an answer',
+      'Basma',
+      'Available',
+      'Rakan',
+    ]) {
+      expect(screen.says(said), isTrue, reason: said);
+    }
+    expect(screen.says('Huda'), isFalse);
+  });
+
   testWidgets('an answer of the office that was left is dropped', (tester) async {
     final late = Completer<Object>();
     final screen = await open(
@@ -599,6 +645,9 @@ void main() {
       'employees',
       answers: {
         '$_office/employees': (Asked _) => late.future,
+        '/workforce/offices/22/now': const {
+          'data': {'figures': <Object>[]},
+        },
         '/workforce/offices/22/employees': {
           ...employeesAnswer,
           'data': [

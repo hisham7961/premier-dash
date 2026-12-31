@@ -15,8 +15,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart' show mapOf;
 import '../../../../models/papers.dart';
+import '../../../../theme/tokens.dart' show Space;
 import '../../../kit/mark.dart' show News;
 import '../../../kit/page/frame.dart' show Section;
+import '../../../kit/page/lead.dart' show LeadShape;
 import '../../../kit/page/register.dart' show FindPick, RegisterLine;
 import '../../../kit/said.dart' show Blank, Caution, Shape;
 import '../../../kit/scope.dart' show ScopePick;
@@ -26,6 +28,7 @@ import '../../../kit/signs.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/searched_list.dart';
+import 'narrowing.dart';
 
 export '../../legal/searched_list.dart' show Opening;
 
@@ -35,7 +38,7 @@ String? wordsOfLink(Map<String, String> start) => switch (start['q'] ?? start['w
   final words => words,
 };
 
-/// How many picks stand on the line before the rest go behind the last of them. Three and the search fit
+/// How many picks stand on the line; where there are more, all of them stand behind its sign as well. Three and the search fit
 /// across the narrowest handset still sold while the line scrolls; past that the first record is a swipe
 /// away from a reader who narrows nothing.
 const int _picksOnTheLine = 3;
@@ -54,6 +57,7 @@ class CenterList extends StatefulWidget {
     this.opening,
     this.head,
     this.together,
+    this.leads,
     this.notes,
     this.counted,
     this.act,
@@ -89,6 +93,22 @@ class CenterList extends StatefulWidget {
 
   /// Draws all that are here at once, as [PagedRows.together] does.
   final Widget? Function(List<Json> rows, Map<String, String> filters)? together;
+
+  /// Draws a register that one piece leads: what the server says of all of it first, the rows after. The page lays the
+  /// one line where its rows begin, and tells it how many stand over it already, and
+  /// whether how many there are is still to be said. A drawing that leads may narrow it.
+  final Widget Function(
+    BuildContext context,
+    List<Json> rows,
+    ({
+      Json meta,
+      Map<String, String> filters,
+      Widget Function({int above, bool isCounted}) line,
+      void Function(Map<String, String> filters) narrow,
+    })
+    about,
+  )?
+  leads;
 
   /// What has to be known before the rows are read, folded into the one line the register opens with: the
   /// server's own sentences about what is counted and what is left out. They stood under the rows, where
@@ -147,7 +167,7 @@ class _CenterListState extends State<CenterList> {
     );
   }
 
-  /// What narrows it that is not on the line, all in one sheet, as every other form of the app asks.
+  /// What narrows it, all in one sheet with the answers in sight.
   Future<void> _more(List<FormAsk> asks) async {
     final strings = Strings.of(context);
     final answers = await showSheet<Json>(
@@ -160,7 +180,7 @@ class _CenterListState extends State<CenterList> {
             if (asks.any((ask) => ask.name == name)) name: value,
         },
         send: (answers) async => answers,
-        asks: (_) => asks,
+        asks: (_) => askedInSight(strings, asks),
       ),
     );
     if (answers != null && mounted) {
@@ -183,7 +203,7 @@ class _CenterListState extends State<CenterList> {
       fits: ask.choices.length < 8,
       builder: (sheet) => Choices<String>(
         choices: [
-          ('', strings('legal.view.everything'), null),
+          ('', unnarrowed(strings, ask), null),
           for (final (value, name, about) in ask.choices) (value, name, about),
         ],
         chosen: _filters[ask.name] ?? '',
@@ -195,15 +215,17 @@ class _CenterListState extends State<CenterList> {
     );
   }
 
-  /// Whom and what the register is shown for: the search, then the filters, then the rest behind the last
-  /// of them. What is set carries the press that takes it back, and says what it is set to.
+  /// Whom and what the register is shown for: the search, then the sign that opens all its questions where
+  /// they are more than the line holds, then the filters. The sign stands before them and not after, where
+  /// it lay beyond the edge of a phone and nobody knew that there was more to ask. What is set carries the
+  /// press that takes it back, and says what it is set to.
   List<Widget> _picks(BuildContext context) {
     final strings = Strings.of(context);
     final asks = widget.filters;
 
     // What the register is actually narrowed by stands on the line by its own name, however many there
     // are: a reader who cannot see which field holds "Gulf region" cannot see what they are looking at.
-    // The rest of the fields fill the line up to three and then go behind the last pick.
+    // The rest of the fields fill the line up to three; all of them are behind the sign.
     final set = [
       for (final ask in asks)
         if (_filters[ask.name] != null) ask,
@@ -214,10 +236,6 @@ class _CenterListState extends State<CenterList> {
     ];
     final room = (_picksOnTheLine - set.length).clamp(0, _picksOnTheLine);
     final onTheLine = [...set, ...free.take(free.length > room + 1 ? room : free.length)];
-    final rest = [
-      for (final ask in free)
-        if (!onTheLine.contains(ask)) ask,
-    ];
 
     return [
       if (widget.search case final says?)
@@ -225,6 +243,14 @@ class _CenterListState extends State<CenterList> {
           term: _filters['q'] ?? '',
           says: says,
           onFind: (words) => _narrow({..._filters, 'q': words}),
+        ),
+      if (asks.length > onTheLine.length)
+        ScopePick(
+          label: strings('filters.title'),
+          value: strings('list.narrow'),
+          sign: Signs.tune,
+          isBare: true,
+          onTap: () => _more(asks),
         ),
       for (final ask in onTheLine)
         ScopePick(
@@ -238,14 +264,6 @@ class _CenterListState extends State<CenterList> {
           },
           onClear: _filters[ask.name] == null ? null : () => _narrow({..._filters, ask.name: ''}),
           onTap: () => _choose(ask),
-        ),
-      // Only fields nobody has set stand behind this, so it says what it opens and not what is chosen.
-      if (rest.isNotEmpty)
-        ScopePick(
-          label: strings('filters.title'),
-          value: strings('list.narrow'),
-          sign: Signs.tune,
-          onTap: () => _more(rest),
         ),
     ];
   }
@@ -270,18 +288,25 @@ class _CenterListState extends State<CenterList> {
   /// The one line, for whatever the register has to show just now. Each pick carries the press that takes
   /// its own narrowing back, so the button that stood in the head of the sheet and said "show all" is a
   /// row of the screen this register no longer spends.
-  Widget _line(BuildContext context, List<Json> rows, int total, List<Caution> cautions) =>
-      RegisterLine(
-        shown: rows.length,
-        total: total,
-        counts: total == 0 && rows.isEmpty
-            ? null
-            : widget.counted?.call(context, total) ??
-                  Strings.of(context).plural('list.count', total),
-        picks: _picks(context),
-        cautions: cautions,
-        act: widget.act,
-      );
+  Widget _line(
+    BuildContext context,
+    List<Json> rows,
+    int total,
+    List<Caution> cautions, {
+    int above = 0,
+    bool isCounted = true,
+  }) => RegisterLine(
+    shown: rows.length - above,
+    total: total - above,
+    counts: total - above <= 0 && rows.length <= above
+        ? null
+        : above > 0
+        ? Strings.of(context).plural('search.more', total - above)
+        : widget.counted?.call(context, total) ?? Strings.of(context).plural('list.count', total),
+    picks: _picks(context),
+    cautions: cautions,
+    act: widget.act,
+  );
 
   @override
   Widget build(BuildContext context) => Section(
@@ -297,15 +322,37 @@ class _CenterListState extends State<CenterList> {
       // still a register whose reader can widen it.
       shape: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [_line(context, const [], 0, const []), Shape.rows(6)],
+        spacing: widget.leads == null ? 0 : Space.two,
+        children: [
+          if (widget.leads != null) const LeadShape(),
+          _line(context, const [], 0, const []),
+          Shape.rows(6),
+        ],
       ),
       builder: (context, answer) => PagedRows(
         first: answer,
         page: (page) => widget.ask(_filters, page),
         row: widget.row,
-        line: (rows) => _line(context, rows, _totalOf(answer, rows), _cautions(context, answer)),
+        line: (rows) => widget.leads != null && rows.isNotEmpty
+            ? const SizedBox.shrink()
+            : _line(context, rows, _totalOf(answer, rows), _cautions(context, answer)),
         head: widget.head == null ? null : (rows) => widget.head!(rows, _filters),
-        together: widget.together == null ? null : (rows) => widget.together!(rows, _filters),
+        together: switch (widget.leads) {
+          final leads? => (rows) => leads(context, rows, (
+            meta: mapOf(answer['meta']),
+            filters: _filters,
+            line: ({above = 0, isCounted = true}) => _line(
+              context,
+              rows,
+              _totalOf(answer, rows),
+              _cautions(context, answer),
+              above: above,
+              isCounted: isCounted,
+            ),
+            narrow: (filters) => _narrow({..._filters, ...filters}),
+          )),
+          null => widget.together == null ? null : (rows) => widget.together!(rows, _filters),
+        },
         empty: switch (widget.opening) {
           final opening? when hiddenIn(answer) > 0 => HiddenByOpening(
             hiddenIn(answer),

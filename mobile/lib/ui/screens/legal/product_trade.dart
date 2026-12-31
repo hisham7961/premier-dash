@@ -17,7 +17,6 @@ import '../../../models/papers.dart';
 import '../../widgets/figures.dart' show figureNotes;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
-import 'market_pieces.dart';
 import 'paper_pieces.dart';
 
 /// A country as the register of places has it. One only the books know goes by the name it has
@@ -67,7 +66,7 @@ String? soldWithoutLine(Strings strings, Object? lines) {
 }
 
 /// What is on file for a country it is sold to, in the words of the file where there is one.
-String _onFileThere(Strings strings, Json line) {
+String onFileThere(Strings strings, Json line) {
   final file = mapOf(line['file']);
   String said(String key, [Map<String, Object?> args = const {}]) =>
       strings('legal.products.trade.$key', args);
@@ -242,49 +241,4 @@ Widget? soldHere(BuildContext context, Json file) {
       strings('legal.products.trade.${which}Why', {'country': country, 'market': here}),
     ],
   );
-}
-
-/// The countries a product is sold to where no file of it is in force, each with what is on file
-/// there.
-///
-/// It says what the records show. Whether a country asks for a registration is for its approved rules.
-class SoldWithoutAFile extends StatelessWidget {
-  const SoldWithoutAFile(this.lines, {super.key, required this.onFile, this.open});
-
-  /// Every country it is sold to, `trade.countries` of a product.
-  final Object? lines;
-
-  /// Opens the file that is there and shows nothing in force.
-  final void Function(Object? id) onFile;
-
-  /// Opens a file for the country of a line, where this reader may.
-  final Widget? Function(Json line)? open;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final several = {for (final line in rowsOf(lines)) line['company_id']}.length > 1;
-
-    return Panel(
-      title: strings('legal.products.trade.flagged'),
-      note: strings('legal.products.trade.flaggedNote'),
-      rows: [
-        for (final line in soldWithout(lines))
-          RecordRow(
-            title: soldTo(strings, line['country']),
-            end: Text(
-              quantitySaid(strings, formats, Metric.from(line['quantity'])),
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            lines: [if (several) named(line['company'])],
-            onTap: line['file'] == null ? null : () => onFile(mapOf(line['file'])['id']),
-            children: [
-              SaidText((text: _onFileThere(strings, line), tone: Urgency.warning)),
-              if (line['file'] == null) ?open?.call(line),
-            ],
-          ),
-      ],
-    );
-  }
 }

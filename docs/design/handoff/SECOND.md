@@ -40,7 +40,7 @@ Each writes a script `w-NAME.js` into the scratchpad, which `Workflow` runs: a p
 
 ## The allowance of the account
 
-All machines draw from one, and it is given anew every five hours (17:40 UTC, 22:40, 03:40). What costs is the context that is read again at every step, the lead's as well: few calls, several commands in one, little printed, no file read whole that is not needed, nobody woken for nothing. A worker hands over past 240k (`BRIEF.md`). When the first says that it is nearly spent, `echo 17:40 > /tmp/premier-v4/tmp/machine/HOLD` (the time it names) lets heavy commands wait until then, and nobody is cut off in the middle of a page.
+All machines draw from one, and it is given anew every five hours (17:40 UTC, 22:40, 03:40). What costs is the context that is read again at every step, the lead's as well: few calls, several commands in one, little printed, no file read whole that is not needed, nobody woken for nothing. A worker reads for one page, builds it, and then reads for the next; it hands over where `ctx.py` says so (`BRIEF.md`). When the first says that it is nearly spent, `echo 17:40 > /tmp/premier-v4/tmp/machine/HOLD` (the time it names) lets heavy commands wait until then, and nobody is cut off in the middle of a page.
 
 ## Several machines, one branch
 

@@ -617,13 +617,10 @@ void main() {
       isTrue,
     );
     // One is registered in one of two markets, and the other one nowhere.
-    _inOrder(page, [
-      'Example Hand Gel 50ml',
-      'Kuwait: Registered',
-      'Example Gauze',
-      'Not recorded',
-    ]);
-    expect(page.times('Not recorded'), 1);
+    _inOrder(page, ['Example Hand Gel 50ml', 'Kuwait: Registered', 'Example Gauze']);
+    // Which markets were looked at is said once under the rows, and what a missing name means with it.
+    expect(page.says('The markets looked at are Kuwait'), isTrue);
+    expect(page.times('Not recorded'), 0);
     expect(page.lines.where((line) => RegExp('allowed|compliant').hasMatch(line)), isEmpty);
   });
 

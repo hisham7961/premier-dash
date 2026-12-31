@@ -9,7 +9,6 @@ import '../../../models/compliance.dart' show daysUntil;
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../models/work.dart';
 import '../../../state/app_state.dart';
 import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
@@ -17,7 +16,6 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'area_pieces.dart' show CalmLine, SmallWords;
 import 'hand_over.dart';
-import 'officer_pieces.dart' show OfficerMark;
 import 'paper_pieces.dart';
 
 /// The color each state of a piece of work is said in.
@@ -73,132 +71,6 @@ Future<void> workDone(BuildContext context, Object answer) {
   if (answer is String) sayDone(context, answer);
 
   return SectionedPage.refresh(context);
-}
-
-/// One row of a list of work. On the list of everybody's it says who has it, and what was done.
-class WorkWords extends StatelessWidget {
-  const WorkWords(
-    this.item, {
-    super.key,
-    required this.whose,
-    required this.link,
-    this.open,
-    this.everybodys = false,
-  });
-
-  /// A row of `GET /legal/inbox`, or of everybody's work.
-  final Json item;
-
-  /// More than one legal entity is in reach, so each line says whose it is.
-  final bool whose;
-
-  /// Opens any address the row names.
-  final VoidCallback? Function(String address) link;
-  final VoidCallback? open;
-  final bool everybodys;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final small = theme.textTheme.bodySmall;
-    final formats = formatsOf(context);
-    String day(Object? value) => isolated(formats.date('$value'));
-    final withheld = item['is_title_withheld'] == true;
-    final duty = saidOf(strings, item['about']);
-    final since = item['since'] == null ? null : day(item['since']);
-    final on = item['on'];
-    final law = item['statutory_due_on'];
-    final state = mapOf(item['state']);
-    final over = isSettled(state);
-    final finished = mapOrNull(item['finished']);
-    final holder = mapOrNull(item['holder']);
-    // Still to do, and nobody is doing it.
-    final adrift = !over && (holder == null || holder['has_left'] == true);
-
-    return PanelRow(
-      onTap: open,
-      children: [
-        Text(
-          withheld
-              ? strings('legal.calendar.withheld')
-              : isolated(saidOf(strings, item['title']) ?? ''),
-          style: withheld ? theme.textTheme.bodyMedium : theme.textTheme.titleMedium,
-        ),
-        ProseText(
-          together(strings, [
-            saidOf(strings, item['what'] ?? item['kind']),
-            if (duty != null) strings('legal.inbox.forDuty', {'duty': named(duty)}),
-            if (item['period_key'] != null) periodName(strings, item['period_key']),
-            if (whose && item['entity'] != null) named(nameOf(strings, item['entity'])),
-          ]),
-          style: small,
-        ),
-        if (everybodys)
-          ProseText(
-            holder == null
-                ? strings('legal.duty.work.unheld')
-                : strings(
-                    holder['has_left'] == true
-                        ? 'legal.everybody.withSomebodyGone'
-                        : 'legal.everybody.with',
-                    {'name': named(holder['name'])},
-                  ),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: adrift ? colors.warning : colors.text,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        if (on is String || state['code'] != 'waiting')
-          Wrap(
-            spacing: 10,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (on is String) ...[
-                if (!over)
-                  SaidText((
-                    text: howFar(strings, idOf(item['days_left'] ?? 0)),
-                    tone: mapOf(item['due'])['code'] == 'overdue' ? Urgency.danger : null,
-                  )),
-                Text(day(on), style: small),
-              ],
-              if (state['code'] != 'waiting')
-                StatusChip(saidOf(strings, state) ?? '', tone: workTone(context, state)),
-            ],
-          ),
-        // The law's day, where the work was given for an earlier one.
-        if (law is String && law != on)
-          ProseText(strings('legal.inbox.lawSays', {'date': day(law)}), style: small),
-        if (item['detail'] case final String words)
-          Text(isolated(words), style: theme.textTheme.bodyMedium),
-        if (item['blocked_reason'] case final String reason)
-          ProseText(
-            strings('legal.inbox.stopped', {'reason': quoted(reason)}),
-            style: theme.textTheme.bodyMedium,
-          ),
-        // What the legal officer put there says who and when by its mark, unless somebody handed it on since.
-        if (item['from_the_officer'] != null) OfficerMark(item['from_the_officer'], link: link),
-        if (item['from'] != null)
-          ProseText(
-            strings('legal.inbox.from', {
-              'name': named(mapOf(item['from'])['name']),
-              'date': since ?? '',
-            }),
-            style: small,
-          )
-        else if (since != null && item['from_the_officer'] == null)
-          ProseText(strings('legal.inbox.since', {'date': since}), style: small),
-        if (finished != null) ...[
-          ProseText(_ended(strings, finished['by'], day(finished['at'])), style: small),
-          if (finished['note'] case final String note)
-            Text(isolated(note), style: theme.textTheme.bodyMedium),
-        ] else if (noDeadlineOf(strings, item) case final why?)
-          Text(why, style: small),
-      ],
-    );
-  }
 }
 
 String _ended(Strings strings, Object? by, String date) => by == null

@@ -492,7 +492,40 @@ void main() {
       'No model is approved for use yet.',
       'Ask about First Trading Company W.L.L.',
     ]);
-    expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+    // What nothing can be written into is not there, and what can be read without it is.
+    expect(find.byType(TextField), findsNothing);
+    page.inOrder(['What can be read without it', 'Reviews', 'Legal history']);
+  });
+
+  testWidgets('what can be asked at once stands over the box one writes in', (tester) async {
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.workspace,
+      permissions: _mayAsk,
+      answers: _asking({
+        '/ai/capabilities': {
+          'data': {
+            'ask_about': {
+              'kinds': ['legal_entity'],
+              'intents': {
+                'legal_entity': ['standing', 'due'],
+              },
+              'labels': {'standing': 'Where does it stand?', 'due': 'What tax is due?'},
+            },
+          },
+        },
+      }),
+    );
+
+    page.inOrder([
+      'Ask about First Trading Company W.L.L.',
+      'Where does it stand?',
+      'What tax is due?',
+      'Your question',
+      'It reads what is on record for this entity',
+      'Nothing has been asked about this entity yet.',
+    ]);
+    expect(tester.widget<TextField>(find.byType(TextField)).enabled, isNot(isFalse));
   });
 
   testWidgets('whoever may not ask the assistant starts on the reviews', (tester) async {

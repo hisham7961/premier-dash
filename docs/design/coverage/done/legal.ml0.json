@@ -1,4 +1,25 @@
 {
+  "phone:ApprovalsScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What waits for my decision?",
+      "leads": "How many wait for me and for how long all of them have waited, and on the signal the oldest to read and decide",
+      "why": "The oldest is decided first; what asks for the same is one line, what somebody else decides is folded with the reason said once"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:ApprovalsScreen._open": "The request a link names opens over the queue",
+      "phonesheet:Queue._open": {
+        "words": "What is decided in full, over the two answers under the thumb",
+        "looked": "ml0, by its press, in Arabic at 390"
+      },
+      "phonepart:WaitedBand": "How long they have waited as one band, each stretch with its count beneath"
+    }
+  },
   "phone:CalendarScreen": {
     "rethought": {
       "by": "ml0",
@@ -59,6 +80,45 @@
       "on": "2026-12-31"
     }
   },
+  "phone:EverybodysWorkScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Who has what, and what does nobody have?",
+      "leads": "What is still to do as posts by when it falls due, each narrowing the list, and on the signal what nobody has",
+      "why": "Work without a holder is the one thing only this page can mend, so it is given out from the first screen by whoever may"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:filters.title@everybodys_work_screen": "Every way to narrow the list on one sheet",
+      "phonepart:DuePosts": "A post for each stretch of time from left to right, pressed to see that part alone"
+    }
+  },
+  "phone:InboxScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What do I have to do first?",
+      "leads": "How many wait for me, in dots by kind, and on the signal the one that is due first with its answer",
+      "why": "Work is answered one after another where it stands; the rest follow by when they fall due, and decisions of one name are one line"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:filters.title@inbox_screen": {
+        "words": "Four ways to narrow the list and one act under the thumb",
+        "looked": "ml0, by its press, in Arabic at 390"
+      },
+      "phonesheet:Recurring._add": "What is to be repeated, by whom and how often",
+      "phonepart:FigureBeside": "The count and its dots share one line in the lead",
+      "phonepart:NarrowedTo": "What the list is narrowed to, and the way back to all of it"
+    }
+  },
   "phone:LegalPage": {
     "rethought": {
       "by": "ml0",
@@ -97,6 +157,26 @@
       "on": "2026-12-31"
     }
   },
+  "phone:OutsideScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What was approved and is still to be done outside?",
+      "leads": "The way of an act from asked for to done with how many stand at each stage, and on the signal the approved one to record",
+      "why": "Where nothing is approved the signal holds each kind of act that can be asked for, one press from its own questions"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:Outside._ask": {
+        "words": "Only the questions of the act that was pressed, which is chosen already",
+        "looked": "ml0, by its press, in Arabic at 390"
+      },
+      "phonepart:StagesOnWay": "Three stages on one line, the one the page is about the largest"
+    }
+  },
   "phone:StatusScreen": {
     "rethought": {
       "by": "ml0",
@@ -114,6 +194,34 @@
       "phonepart:MissingLines": {
         "words": "What nobody recorded, inside its line: why it is wanted, which duties it holds up and where it is told",
         "looked": "ml0 opened the line 'What nobody has recorded' in the test of the page and saw its closed line on 834"
+      }
+    }
+  },
+  "phone:legal/WorkspaceScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What can I ask about this company, and what did I ask before?",
+      "leads": "The five questions that can be put with one press, in black, each with a thread in the hue of its matter; the threads run down the edge and turn lime where the box one writes in begins, with Ask under the thumb.",
+      "why": "The questions were grey chips in the middle of a card and became the rows that lead; the box left the foot of the card and is the piece on lime that grips into them. Where the assistant is switched off the reason leads, the threads are dots, the box that took nothing is gone, and the reviews and the history grip in as what can be read without it. An open conversation has no card round its answers any more; the one that is open is not listed again under Asked before, and a tablet has that list beside it."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phoneform:workspace_screen@workspace_screen": "One box without a frame, its words at the size of a heading; Ask without a word in it puts the cursor there, and a refusal stands over what was written, which is kept.",
+      "phonepart:StreamedQuestions": {
+        "words": "Each question is a row that is pressed whole, before its words the bead its threads start from; dotted and not to be pressed where nothing can be asked, mirrored in Arabic.",
+        "looked": "ml0 on 31 December, with a ready assistant given by hand: a question was pressed and refused, and the box and the refusal were read."
+      },
+      "phonepart:Streams": {
+        "words": "The threads are a drawing of the kit, so that a row draws only its own part of them.",
+        "looked": "ml0 on 31 December, with a ready assistant given by hand: a question was pressed and refused, and the box and the refusal were read."
+      },
+      "phonepart:QuestionBox": {
+        "words": "The box, one piece on lime without a frame, its words at the size of a heading; Ask without a word in it puts the cursor there, and a refusal stands over what was written, which is kept.",
+        "looked": "ml0 on 31 December, with a ready assistant given by hand: a question was pressed and refused, and the box and the refusal were read."
       }
     }
   },
@@ -139,11 +247,33 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:LeadPress": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "Kinds that narrow a list are pressed in the lead itself, equal and upright in one line, under each other in large letters"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:LeadsOn": {
     "rethought": {
       "by": "ml0",
       "on": "2026-12-31",
       "why": "The way onward from a piece is words with an arrow in the ink of that piece, at its foot, and no longer a button that weighs as much as what it says"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:LeadsOnTo": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The way to the record the work is about, in words at the edge of the piece"
     },
     "seen": {
       "by": "ml0",
@@ -188,6 +318,61 @@
       "by": "ml0",
       "on": "2026-12-31",
       "why": "The country and the activity are one choice beside the pages and one sheet with two fields; a narrowed one stands filled and is taken back where it stands"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WorkAsks": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "What the work asks, why it stopped and the day the law sets, only where there is something of it"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WorkCame": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "Where work came from and since when, quiet under its answer"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WorkInTurn": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The matter in large letters with how far off it is, what it is about, and what has to be known before it is answered"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WorkRow": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "One line of work that opens where it stands with its acts, its state said only where it is news"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WorkTurn": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "One matter at a time on the signal, its act wide under the thumb and the way to the one before and after beside it"
     },
     "seen": {
       "by": "ml0",
