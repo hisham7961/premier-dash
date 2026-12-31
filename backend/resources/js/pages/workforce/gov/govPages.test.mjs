@@ -26,6 +26,15 @@ test('what waits for the reader stands apart, and every other request says why i
     page.close();
 });
 
+test('whatever waits for the reader can be reached from the head of the page, however much it is', async () => {
+    const [one] = approvals()({ query: new URLSearchParams('for=me') }).data;
+    const page = await open('/workforce/approvals', { '/approvals': approvals(Array.from({ length: 9 }, (_, at) => ({ ...one, id: 700 + at, title: `Request ${at + 1}`, title_ar: `طلب ${at + 1}` }))) });
+    const own = page.text().split('All other requests')[0];
+    assert.match(own, /4 more wait for you/);
+    for (let at = 1; at <= 9; at += 1) assert.match(own, new RegExp(`Request ${at}`));
+    page.close();
+});
+
 test('the older centers stand in the same list and lead to their own pages', async () => {
     const page = await open('/workforce/approvals?of=law');
     assert.ok(page.all('a').some((one) => one.props.href?.startsWith('/legal/approvals?request=11')));

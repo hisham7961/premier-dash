@@ -25,6 +25,8 @@ const layers = computed(() => layersOf(named.value, props.block.ways));
 const columns = computed(() => layers.value.columns.map((nodes, at) => ({ key: String(at), title: t('enterprise.ground.stepNumber', { n: at + 1 }), nodes })));
 const ways = computed(() => [...props.block.ways].sort((one, other) => other.number - one.number)
     .map((way) => ({ ...way, id: `${way.from}>${way.to}`, start: nameOf(way.from), end: nameOf(way.to) })));
+/** Every way, thicker the more often it was gone. One that led back runs under the steps, and one nobody planned is broken and amber. */
+const drawn = computed(() => [...layers.value.forward, ...layers.value.back.filter(({ from, to }) => from !== to)].map(({ from, to, number, is_planned: planned }) => ({ from, to, weight: number, isAside: planned === false })));
 /** What nobody planned is what is looked for here, so it alone wears a word; that all others went as planned is said once, beneath. */
 const unplanned = computed(() => ways.value.filter(({ is_planned: planned }) => planned !== true));
 const usual = computed(() => {
@@ -36,7 +38,7 @@ const usual = computed(() => {
 
 <template>
   <div class="paths">
-    <StepGraph v-if="named.length > 1 && !block.isDrawn" :columns="columns" :edges="layers.forward.map(({ from, to }) => [from, to])" :label="sentenceOf(block.title, locale)">
+    <StepGraph v-if="named.length > 1 && !block.isDrawn" :columns="columns" :edges="drawn" :label="sentenceOf(block.title, locale)">
       <template #default="{ node }">
         <div class="activity">
           <span class="activity__name"><bdi>{{ node.name }}</bdi></span>

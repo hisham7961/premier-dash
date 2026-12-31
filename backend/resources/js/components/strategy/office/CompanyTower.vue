@@ -18,6 +18,7 @@ import OpenableName from '../../OpenableName.vue';
 import ResourceState from '../../ResourceState.vue';
 import TowerCard from '../TowerCard.vue';
 import UiButton from '../../UiButton.vue';
+import UiIcon from '../../UiIcon.vue';
 import WaitingList from './WaitingList.vue';
 import { inOneLine } from '../../../lib/bilingual.js';
 import { cardsOf, lineOf } from '../../../lib/strategy/office.js';
@@ -108,6 +109,10 @@ const courses = computed(() => (tower.value?.lines ?? []).flatMap((line) => line
     };
 })));
 const short = (value) => (value === null || value === undefined ? t('metric.unavailable') : formatDecimal(String(value), { compact: true, decimals: 0, locale: locale.value }));
+/** Everybody asked has answered and nothing waits: that is a line, and the threads have the width. */
+const isCalm = computed(() => { const { first, count, has_more: more, parts_that_could_not_say: silent } = tower.value.waiting; return first.length === 0 && !count && !more && !silent; });
+/** No open case and no goal stand beside the strength of the position. */
+const isAlone = computed(() => !guard.isLoading.value && allCases.value === 0 && !aims.isLoading.value && lines.value.length === 0);
 const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.made_at, locale.value), days: daysOf({ start: tower.value.days.from, end: tower.value.days.to }, locale.value) }));
 </script>
 
@@ -117,13 +122,14 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
       <AlertBanner v-if="tower.parts_failed > 0" tone="warning" :body="tn('strategy.office.tower.failed', tower.parts_failed)" />
 
       <TileGrid>
-        <Tile class="great" rank="lead" :title="t('current.pressures')" :wide="9">
+        <Tile class="great" rank="lead" :title="t('current.pressures')" :wide="isCalm ? 12 : 9">
           <template #acts><slot name="days" /></template>
           <p v-if="threads > 0" class="great__tells">{{ isolateFigures(tells) }}</p>
           <div class="great__way"><Weave :label="t('current.pressuresNote')" :groups="groups" :states="states" /></div>
         </Tile>
-        <WaitingList class="wait" :waiting="tower.waiting" />
+        <WaitingList v-if="!isCalm" class="wait" :waiting="tower.waiting" />
       </TileGrid>
+      <p v-if="isCalm" class="calm"><UiIcon name="done" :size="18" />{{ t('strategy.office.waiting.none') }}</p>
 
       <TileGrid>
         <Tile v-if="cards.length === 0" :title="t('current.calls')" :wide="12"><NothingYet :text="word('nothing')" /></Tile>
@@ -133,7 +139,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
       </TileGrid>
 
       <TileGrid>
-        <Tile v-if="petals.length" :title="t('current.score')" :period="t('current.scoreNow')" :wide="5" tint="teal" to="/strategy/health">
+        <Tile v-if="petals.length" :title="t('current.score')" :period="t('current.scoreNow')" :wide="isAlone ? 12 : 5" tint="teal" to="/strategy/health">
           <div class="rosy">
             <Rose v-model:near="nearPart" :label="t('current.score')" :parts="petals" :hues="PETAL" :size="206"><b class="num rosy__score">{{ score.score.value === null ? '—' : formatNumber(score.score.value, { locale, decimals: 1 }) }}</b><small>/ 100</small></Rose>
             <ul class="rosy__parts">
@@ -202,11 +208,15 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .tower-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .great__tells { margin: 0 0 var(--space-3); font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-lead); }
 .great__way { overflow-x: auto; overflow-y: clip; }
+/* Beside a longer list of what waits the threads stand in the middle of the room left to them. */
+@media (min-width: 1100px) { .great__way { margin-block: auto; } }
 @media (min-width: 900px) { .great__tells { margin-block-start: calc(-1 * var(--space-2)); } .great__way { overflow: visible; } }
+.calm { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-1) var(--space-3); color: var(--text-2); }
 .rosy { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 .rosy__score { font-size: var(--type-4); font-weight: var(--weight-lead); }
 .rosy small { font-size: var(--type-0); color: var(--text-3); }
 .rosy__parts, .aims, .steps, .decide { flex: 1 1 150px; display: grid; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; list-style: none; font-size: var(--type-0); color: var(--text-2); }
+.rosy__parts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); column-gap: var(--space-7); }
 .rosy__parts li { display: flex; align-items: center; gap: var(--space-2); }
 .rosy__parts i { flex: none; inline-size: 11px; block-size: 11px; border-radius: var(--corner-mark); background: linear-gradient(180deg, var(--a), var(--b)); }
 .rosy__parts .is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 4px); box-shadow: inset 0 0 0 1px var(--hatch); }

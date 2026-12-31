@@ -55,6 +55,8 @@ const rows = computed(() => groups.value.filter((group) => withPutAway.value || 
 
 const dialog = useDialog(({ data }) => router.push({ name: 'consolidation.group', params: { group: data.id } }));
 const mayPrepare = computed(() => auth.can('finance.prepare_consolidation'));
+/** Where there is no group yet the one act stands under the sentence that says so, and nowhere else. */
+const isBare = computed(() => listed.data.value !== null && rows.value.length === 0);
 
 const open = () => dialog.ask(async () => {
     const companies = companyOptions((await api.options()).data.companies, t);
@@ -79,7 +81,7 @@ const open = () => dialog.ask(async () => {
   <PageBody>
     <PageHeader :title="t('nav.consolidation')" :purpose="t('consolidation.groups.subtitle')" :show-scope="false">
       <template #actions>
-        <UiButton v-if="mayPrepare" variant="primary" size="sm" :loading="dialog.opening.value === 'open'" @click="open">{{ t('consolidation.groups.new') }}</UiButton>
+        <UiButton v-if="mayPrepare && !isBare" variant="primary" size="sm" :loading="dialog.opening.value === 'open'" @click="open">{{ t('consolidation.groups.new') }}</UiButton>
       </template>
     </PageHeader>
 

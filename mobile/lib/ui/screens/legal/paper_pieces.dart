@@ -272,7 +272,8 @@ class RecordPageState<W> extends State<RecordPage<W>> {
   );
 }
 
-/// The foot of a page, over which the rest of it scrolls.
+/// The foot of a page, over which the rest of it scrolls. In a wide window its words and its button stand
+/// under the column of the page and are no wider than that.
 class ReachBar extends StatelessWidget {
   const ReachBar({super.key, required this.child, this.onSheet = false});
 
@@ -283,11 +284,13 @@ class ReachBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final aside = onSheet ? 12.0 : pageRoom(context).left;
+
     return ColoredBox(
       color: onSheet ? context.shades.floating : context.shades.page,
       child: SafeArea(
         top: false,
-        child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 10), child: child),
+        child: Padding(padding: EdgeInsets.fromLTRB(aside, 8, aside, 10), child: child),
       ),
     );
   }
