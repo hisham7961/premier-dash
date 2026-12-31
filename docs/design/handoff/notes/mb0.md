@@ -222,3 +222,12 @@ The map of the app offers somebody from outside their notices and their settings
 - Looked at and right as they are: the switch of companies and the map in Arabic at 390, at 360 with 1.5 and on a tablet; `ProviderScreen` (one stop, rights under their label); `workforce_behind_test`.
 - The pages before one is in are still counted by no proof: `tour-phone.mjs` goes as `guest` only where no page is named. `guest.sh` says it here; the tool belongs to the lead.
 - `tmp/shots/mb0/win.sh mb0 CENTER '^(PAGE)$'` is `both.sh` for another window (`CORNERS=ar-light-tablet`); it was begun and stopped, so its folder `tmp/here-win` holds nothing yet.
+
+## Mended (31 December, 22:45 on): the pages before one is in, the sheet of files, the parts nobody had seen
+- Looked at once more: the nine pages before one is in (390 in Arabic and light, in English and dark, 360 with 1.5; the two of the way back on a tablet as well), `AttachmentSheet` (both languages, 1.5, a tablet, one file ticked and the others shut), `TitleOfWhom`, `InSight`, `PaperSlip`, `PaperMarks` with one, five and twelve sheets, `Missed`, and both parts called `SecretField`. `guest.sh` walked the nine in both releases after the change: 9 pages, all whole, no save lost.
+- `serverLine` (`door.dart`) is the one way the address of the server stands under these pages; in large letters it has a line of its own.
+- `WordsField(isSecret: true)` (`legal/act_sheet.dart`) is a key asked for in a form: covered, from left to right, learnt by no keyboard, its name placed as in the fields beside it. The `SecretField` of the connected systems is that. A name longer than the edge of its box stands over it in every form of that file.
+- The sheet of files: a file that cannot be ticked has only a trace of a box, the bin of each row is quiet (red is in the question that follows), and from 1.2 on the two acts stand under the file.
+- To open the sheet: `SHOT_GIVE="/ai/capabilities=$A/caps1.json,/ai/status=$A/status.json,/ai/conversations=$A/list.json,/ai/conversations/6=$A/c6.json"` with `A=/tmp/premier-v4/tmp/shots/mb0/assist` where the app is started; without the status and the list the assistant is off and nothing leads to it. At 1.5 `HEIGHT=1500`.
+- Not seen: a file refused while it is being sent; the pages of the assistant beside it say it, not the sheet.
+- For the lead: a proof counts the pages before one is in only when `prove.mjs` walks as `guest` for `phone/entrance`; `tour-phone.mjs` adds the guest only where no page is named.

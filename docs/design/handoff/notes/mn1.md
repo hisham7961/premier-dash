@@ -81,6 +81,6 @@
 
 **Next:** part 10: `terms/AgreementsScreen`, `terms/AgreementScreen`, `ties/CasesScreen`, `ties/CaseScreen`, `MoneyScreen`, `TolerancesScreen`, `WayScreen`, `AccountsScreen` as far as they are open in `mine.mjs mn1`.
 
-RUN 53036923918 (asked 31 December): the seven pages before and the two of the procedures. Not read yet.
+**The two proofs of 31 December, read** (53046743894 and 53036923918; both began before the walk of c3bc64a62, so of what they call lost only the saves count): no fault in either. `ThemesScreen` sends all creatives of a text and has its reason. To be seen again in the next walk: `POST …/improvements` of `BeginImprovementScreen` and `POST …/procedures` of `WriteProcedureScreen`, which that walk did not reach behind the sheets of their parts; `enterprise_assure_test` and `enterprise_keep_test` send both. Ruled lines between rows (`clothes.md`): ExperimentsScreen, ProcessesScreen, BudgetsOfCompanyScreen, CostRulesScreen, BeginImprovementScreen, PriceRulesScreen, keep/PlanScreen.
 
-RUN 53046743894 (asked 31 December): the six pages of parts 5 to 7 and the two rules of supply and costs, first window. Not read yet. The two bars of a count against the books were mended after it began.
+KEPT: SupplyRulesScreen, enterprise/tech/PlansScreen, enterprise/tech/PlanScreen.

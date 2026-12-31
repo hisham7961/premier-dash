@@ -398,13 +398,14 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
             if (_session.isWithoutPictures)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                child: Row(
+                // The press goes under its words where the letters are too large for both.
+                child: Wrap(
+                  spacing: Space.three,
+                  runSpacing: Space.two,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Expanded(child: QuietWords(officeSay(strings, 'stage.trouble.files_missing'))),
-                    TextButton(
-                      onPressed: _session.bringPictures,
-                      child: Text(strings('app.retry')),
-                    ),
+                    QuietWords(officeSay(strings, 'stage.trouble.files_missing')),
+                    Again(strings('app.retry'), onPressed: _session.bringPictures),
                   ],
                 ),
               ),
