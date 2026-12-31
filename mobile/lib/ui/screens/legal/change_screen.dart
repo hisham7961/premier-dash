@@ -247,7 +247,7 @@ class _Change {
           stands: together(strings, [
             for (final row in work.take(1)) ...[
               row['holder'] == null ? strings('legal.duty.work.unheld') : named(row['holder']),
-              saidOf(strings, row['state']),
+              if (saidOf(strings, row['state']) case final state?) amidLine(state),
             ],
           ]),
           child: within([for (final row in work) WorkHeld(row, auth: desk.auth)]),
