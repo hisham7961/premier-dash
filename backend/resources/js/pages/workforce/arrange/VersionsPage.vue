@@ -5,6 +5,7 @@
  * it about, a dot for each desk, those it added lit. Going back makes a new version.
  */
 import { computed, nextTick, ref, watch } from 'vue';
+import DesksOf from '../../../components/workforce/arrange/DesksOf.vue';
 import HousePlan from '../../../components/workforce/arrange/HousePlan.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
@@ -189,8 +190,8 @@ const added = (one) => { const before = list.rows.value.find(({ number }) => num
         <header><h3>{{ isolateFigures(run.why) }}</h3><p>{{ isolateFigures(run.says) }}</p></header>
         <ol class="versions">
           <li v-for="one in run.rows" :key="one.number" :class="{ 'versions__now': one.holds }">
-            <span class="versions__number num"><span class="sr-only">{{ word('one', { n: '' }) }} </span>{{ formatNumber(one.number) }}</span>
-            <i class="desks" :style="{ '--most': most, '--all': one.desks, '--new': added(one) }" aria-hidden="true" />
+            <span class="versions__number num" role="img" :aria-label="word('one', { n: formatNumber(one.number) })">{{ formatNumber(one.number) }}</span>
+            <div class="versions__desks"><DesksOf :count="one.desks" :added="added(one)" :most="most" :lit="one.holds" /></div>
             <small>{{ isolateFigures(sizeOf(one)) }}</small>
             <time class="num" :datetime="one.at">{{ formatTime(one.at, locale) }}</time>
             <strong v-if="one.holds">{{ word('holds') }}</strong>
@@ -253,18 +254,14 @@ button.lines__one:hover { background: var(--control-lit); }
 .run + .run { border-block-start: 1px solid var(--line); }
 .run h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .run header p, .versions p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-.versions { margin: 0; padding: 0; list-style: none; min-width: 0; container-type: inline-size; }
+.versions { margin: 0; padding: 0; list-style: none; min-width: 0; }
 .versions li { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(200px, auto) 72px 250px; align-items: center; gap: var(--space-1) var(--space-4); min-height: 40px; }
 .versions li > p { grid-column: 2 / -1; padding-block-end: var(--space-2); }
 .versions__number { font-size: var(--type-4); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
 .versions small, .versions time { font-size: var(--type-1); color: var(--text-2); }
 .versions strong { justify-self: end; padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--hq-day-a); color: var(--hq-on-day); font-size: var(--type-0); }
 .versions__acts { display: flex; justify-content: end; gap: var(--space-1); white-space: nowrap; }
-/* A desk is a dot, on one measure for the whole list; those the version added are lit. */
-.desks { --step: min(var(--space-3), 100cqi / var(--most)); --dot: radial-gradient(circle closest-side, currentColor 62%, transparent 68%); position: relative; display: block; block-size: var(--step); inline-size: calc(var(--step) * var(--all)); color: var(--text-3); background: var(--dot) 0 0 / var(--step) 100%; }
-.versions__now .desks { color: var(--sky); }
-.desks::after { content: ''; position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: calc(var(--step) * var(--new)); color: var(--sky); background: var(--dot) 0 0 / var(--step) 100%, var(--surface); }
-@media (min-width: 1100px) { .run { grid-template-columns: 220px minmax(0, 1fr); } .desks { --step: min(var(--space-3), 36cqi / var(--most)); } }
+@media (min-width: 1100px) { .run { grid-template-columns: 220px minmax(0, 1fr); } }
 @media (max-width: 1099px) { .now { grid-template-columns: minmax(0, 1fr); } .now__house { padding: var(--space-4); } }
 @media (max-width: 699px) {
   .now--band .now__side { flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
@@ -275,7 +272,7 @@ button.lines__one:hover { background: var(--control-lit); }
   .versions small { grid-row: 1; grid-column: 2; }
   .versions li > p { grid-column: 1 / -1; }
   .versions time { grid-row: 1; grid-column: 3; }
-  .desks { grid-column: 1 / -1; }
+  .versions__desks { grid-column: 1 / -1; }
   .versions__acts, .versions strong { grid-column: 1 / -1; justify-content: start; justify-self: start; }
 }
 </style>
