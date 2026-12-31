@@ -1,5 +1,5 @@
 /// What an adviser was given to see, on both sides of an engagement: the list, giving a record or a page
-/// about the whole entity, taking one back, and a room of papers that was given to them.
+/// about the whole entity, and taking one back.
 ///
 /// An engagement names the kinds that may be given and opens none of them, so an empty list means
 /// that they see nothing.
@@ -17,7 +17,6 @@ import 'act_sheet.dart';
 import 'adviser_acts.dart';
 import 'adviser_pieces.dart';
 import 'choosing.dart';
-import 'compliance_pieces.dart';
 import 'form_asks.dart' show today;
 import 'legal_links.dart';
 import 'paper_pieces.dart';
@@ -400,105 +399,6 @@ class AssignedToYou extends StatelessWidget {
                       ),
               ], first: 6),
             ],
-          ),
-      ],
-    );
-  }
-}
-
-/// A room of papers that was assigned to them. What a stamp can and cannot do is said above the
-/// papers, before one is taken. A paper that may only be read is read in a browser, because this app
-/// hands a file over and shows none itself.
-class PortalRoomScreen extends StatelessWidget {
-  const PortalRoomScreen({super.key, required this.desk, required this.id});
-
-  final Desk desk;
-  final int id;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return Scaffold(
-      appBar: HeadBar(title: ScreenTitle(strings('legal.portal.tabs.room'))),
-      body: SectionedPage(
-        child: AsyncSection<Json>(
-          load: () => portalOf(desk).room(id),
-          rows: 5,
-          builder: (context, room) => _Room(desk: desk, id: id, room: room),
-        ),
-      ),
-    );
-  }
-}
-
-class _Room extends StatelessWidget {
-  const _Room({required this.desk, required this.id, required this.room});
-
-  final Desk desk;
-  final int id;
-  final Json room;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    String t(String key, [Json? args]) => strings('legal.portal.room.$key', args);
-    final meta = mapOf(room['meta']);
-    final formats = formatsOf(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        RecordHead(
-          title: isolated('${room['name'] ?? ''}'),
-          lines: [
-            '${t('sharedBy')}: ${isolated(nameOf(strings, room['shared_by']) ?? '')}',
-            if (room['purpose'] case final String purpose) isolated(purpose),
-            '${t('closes')}: ${isolated(formats.dateTime('${room['closes_at'] ?? ''}'))}',
-          ],
-        ),
-        NoteBox(
-          title: t('before'),
-          lines: [?saidIn(strings, meta['limits']), ?saidIn(strings, meta['recorded'])],
-        ),
-        RowsCard(
-          title: strings('legal.portal.tabs.papers'),
-          empty: t('empty'),
-          rows: [for (final paper in rowsOf(room['documents'])) _paper(context, paper)],
-        ),
-      ],
-    );
-  }
-
-  Widget _paper(BuildContext context, Json paper) {
-    final strings = Strings.of(context);
-    String t(String key, [Json? args]) => strings('legal.portal.room.$key', args);
-    final left = (paper['downloads_left'] as num?)?.toInt();
-    final opens = paper['opens'] == true;
-    final takes = opens && room['may_take_copies'] == true && (left ?? 0) > 0;
-
-    return RowTile(
-      title: isolated(titleOf(strings, paper) ?? strings('legal.document.nameWithheld')),
-      lines: [
-        t('version', {'n': isolated('${paper['version']}')}),
-        if (paper['issued_on'] case final day?)
-          t('dated', {'date': isolated(formatsOf(context).date('$day'))}),
-        if (left != null) left > 0 ? strings.plural('legal.portal.room.left', left) : t('noneLeft'),
-        if (!opens) t('shut') else if (!takes) t('inABrowser'),
-      ],
-      children: [
-        if (takes)
-          ActRow(
-            [
-              RecordAct(
-                strings('legal.portal.papers.take'),
-                () => shareFile(context, desk, portalOf(desk).roomCopy(id, idOf(paper['id']))),
-                quiet: true,
-              ),
-            ],
-            // One copy fewer is left.
-            done: (_) async => SectionedPage.refresh(context),
           ),
       ],
     );

@@ -12,6 +12,7 @@ import '../../../models/exports.dart';
 import '../../../models/forecast.dart' show ForecastCandidate;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
+import '../../../models/papers.dart' show amidLine;
 import '../../kit/kit.dart';
 import '../../widgets/choice_menu.dart' show showChoiceSheet;
 import '../../widgets/figures.dart';
@@ -23,12 +24,14 @@ import 'area_pieces.dart';
 import 'compliance_budget.dart';
 import 'compliance_form.dart';
 import 'compliance_pieces.dart';
+import 'given_report.dart';
 import 'law_pieces.dart' show IfAny;
+import 'paper_pieces.dart' show HeldTogether, RecordAct;
 
 /// A report built from what is on file: which question, narrowed how, in which columns. The same
 /// choices make the file, so nobody opens a spreadsheet that says more or less than the page did.
 class ReportsPanel extends StatefulWidget {
-  const ReportsPanel(this.desk, {super.key, this.only, this.begins});
+  const ReportsPanel(this.desk, {super.key, this.only, this.begins, this.isGiven = false});
 
   final ComplianceDesk desk;
 
@@ -37,6 +40,9 @@ class ReportsPanel extends StatefulWidget {
 
   /// The report it begins with, where the reader may ask for it.
   final String? begins;
+
+  /// It was given to an adviser from outside, who reads it and takes it along.
+  final bool isGiven;
 
   @override
   State<ReportsPanel> createState() => _ReportsPanelState();
@@ -113,6 +119,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
   Widget build(BuildContext context) => AsyncSection<Json>(
     load: _catalogue,
     rows: 4,
+    panel: widget.isGiven,
     builder: (context, known) {
       final strings = Strings.of(context);
       final kept = rowsOf(known['saved']);
@@ -125,7 +132,10 @@ class _ReportsPanelState extends State<ReportsPanel> {
             key: _answer,
             load: () => widget.desk.repository.report(_dataset, _question, most: _most),
             rows: 5,
-            builder: (context, answer) => _report(context, known, answer),
+            builder: (context, answer) => widget.isGiven
+                ? _givenReport(context, known, answer)
+                : _report(context, known, answer),
+            panel: widget.isGiven,
           ),
           if (widget.only == null && kept.isNotEmpty)
             RowsCard(
@@ -205,6 +215,117 @@ class _ReportsPanelState extends State<ReportsPanel> {
     );
   }
 
+  /// As an adviser reads it: which report, what it came to, and the file of it in reach.
+  Widget _givenReport(BuildContext context, Json known, Json answer) {
+    final strings = Strings.of(context);
+    final data = mapOf(answer['data']);
+    final meta = mapOf(answer['meta']);
+    final reports = rowsOf(known['reports']);
+    final report = reports.where((one) => one['key'] == data['dataset']).firstOrNull ?? const {};
+    final lines = GivenLines(rowsOf(data['columns']), listOf(data['rows']));
+    final total = countOf(meta['total']);
+    final usual = lines.usual(context);
+    final formats = _formats(known);
+    final others = _others(strings);
+    final waited = switch (_waited) {
+      final file? when file.format != 'zip' => _WaitedFile(file),
+      _ => null,
+    };
+
+    Widget lead(Cuts? grip) => GivenLead(
+      name: reports.length > 1 ? null : said(strings, report),
+      house: said(strings, widget.desk.entity, 'name'),
+      about: said(strings, report, 'about'),
+      picks: [
+        if (reports.length > 1)
+          ScopePick(
+            label: strings('legal.compliance.report.which'),
+            value: said(strings, report),
+            onTap: () => _which(context, reports),
+          ),
+        _narrows(context, known, report),
+      ],
+      total: total,
+      lines: lines,
+      isToRead: formats.isEmpty,
+      grip: grip,
+    );
+
+    return Sides([
+      if (formats.isEmpty)
+        lead(null)
+      else
+        HeldTogether(
+          above: lead,
+          below: (grip) => TakeAlong(
+            [
+              for (final (at, format) in formats.indexed)
+                RecordAct(
+                  strings('legal.compliance.report.take', {'format': format.toUpperCase()}),
+                  () async {
+                    await _take(this.context, format);
+
+                    return null;
+                  },
+                  primary: at == 0,
+                  quiet: at > 0,
+                ),
+            ],
+            waited: waited,
+            grip: grip,
+          ),
+        ),
+      Aside(
+        RowPanel(
+          foot: others.isEmpty ? null : ActBar(others: others),
+          children: [
+            if (lines.rows.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.two),
+                child: ProseText(strings('legal.compliance.report.none')),
+              ),
+            for (final row in lines.rows) GivenLine(lines, row, usual: usual),
+            ...restOf(
+              context,
+              shown: lines.rows.length,
+              total: total,
+              onMore: () => _ask(() => _most += _step),
+            ),
+            SmallWords([
+              if (usual.isNotEmpty)
+                strings('legal.adviser.assign.unless', {
+                  'what': together(strings, [for (final one in usual.values) amidLine(one)]),
+                }),
+              ..._leftOut(strings, meta),
+            ]),
+          ],
+        ),
+      ),
+    ]);
+  }
+
+  /// What the list does not hold, and why: with lines missing it is not to be read as all of them.
+  List<String> _leftOut(Strings strings, Json meta) => [
+    for (final why in const ['undated', 'withheld'])
+      if (countOf(meta[why]) case final count when count > 0)
+        strings.plural('legal.compliance.report.$why', count),
+  ];
+
+  /// What the question is narrowed to, and the way to change it or to take all of it back.
+  ScopePick _narrows(BuildContext context, Json known, Json report) {
+    final strings = Strings.of(context);
+
+    return ScopePick(
+      label: strings('filters.title'),
+      value: _summary(strings, known, report) ?? strings('filters.title'),
+      sign: Signs.tune,
+      onTap: () => _narrow(context, known, report),
+      onClear: _narrowed.values.every((one) => one == null || (one is List && one.isEmpty))
+          ? null
+          : () => _ask(() => _narrowed = const {}),
+    );
+  }
+
   Widget _report(BuildContext context, Json known, Json answer) {
     final strings = Strings.of(context);
     final data = mapOf(answer['data']);
@@ -214,16 +335,10 @@ class _ReportsPanelState extends State<ReportsPanel> {
     final report = reports.where((one) => one['key'] == data['dataset']).firstOrNull ?? const {};
     final columns = rowsOf(data['columns']);
     final total = countOf(meta['total']);
-    // What the list does not hold, and why: with lines missing it is not to be read as all of them.
-    final leftOut = [
-      for (final why in const ['undated', 'withheld'])
-        if (countOf(meta[why]) case final count when count > 0)
-          strings.plural('legal.compliance.report.$why', count),
-    ];
+    final leftOut = _leftOut(strings, meta);
 
-    final acts = _acts(strings, known, report);
+    final acts = _acts(strings, known);
     final lines = listOf(data['rows']);
-    final summary = _summary(strings, known, report);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -246,16 +361,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
                   value: said(strings, report),
                   onTap: () => _which(context, reports),
                 ),
-              ScopePick(
-                label: strings('filters.title'),
-                value: summary ?? strings('filters.title'),
-                sign: Signs.tune,
-                onTap: () => _narrow(context, known, report),
-                onClear:
-                    _narrowed.values.every((one) => one == null || (one is List && one.isEmpty))
-                    ? null
-                    : () => _ask(() => _narrowed = const {}),
-              ),
+              _narrows(context, known, report),
             ]),
             if (acts.isNotEmpty) ActBar(others: acts),
           ],
@@ -436,26 +542,38 @@ class _ReportsPanelState extends State<ReportsPanel> {
     });
   }
 
-  List<PageAct> _acts(Strings strings, Json known, Json report) => [
+  /// The forms in which this reader may take the report along.
+  List<String> _formats(Json known) => [
     if (widget.desk.can('reports.export') &&
         (widget.desk.auth.user?.mayTakeReport(_dataset) ?? false))
-      for (final format in listOf(known['formats']))
-        PageAct.taking(
-          strings('legal.compliance.report.take', {'format': '$format'.toUpperCase()}),
-          (context) async {
-            final file = await widget.desk.repository.takeReport(
-              _dataset,
-              '$format',
-              _question,
-              watch: _watch,
-            );
-            if (file != null && context.mounted) {
-              await widget.desk.share(context, file.path, file.name);
-            }
+      for (final format in listOf(known['formats'])) '$format',
+  ];
 
-            return null;
-          },
-        ),
+  Future<void> _take(BuildContext context, String format) async {
+    final file = await widget.desk.repository.takeReport(
+      _dataset,
+      format,
+      _question,
+      watch: _watch,
+    );
+    if (file != null && context.mounted) {
+      await widget.desk.share(context, file.path, file.name);
+    }
+  }
+
+  List<PageAct> _acts(Strings strings, Json known) => [
+    for (final format in _formats(known))
+      PageAct.taking(strings('legal.compliance.report.take', {'format': format.toUpperCase()}), (
+        context,
+      ) async {
+        await _take(context, format);
+
+        return null;
+      }),
+    ..._others(strings),
+  ];
+
+  List<PageAct> _others(Strings strings) => [
     if (widget.only == null && widget.desk.mayWrite)
       PageAct.asking(
         strings('legal.compliance.report.keep'),
@@ -534,8 +652,8 @@ class _ReportRow extends StatelessWidget {
     final strings = Strings.of(context);
     final facts = {
       for (final (index, column) in columns.indexed)
-        if (_wordsOf(context, column, index < cells.length ? cells[index] : null) case final words
-            when words.isNotEmpty)
+        if (wordsOfCell(context, column, index < cells.length ? cells[index] : null)
+            case final words when words.isNotEmpty)
           '${column['key']}': (said(strings, column), words),
     };
     final name = [
@@ -558,23 +676,6 @@ class _ReportRow extends StatelessWidget {
         ]),
       ),
     );
-  }
-
-  static String _wordsOf(BuildContext context, Json column, Object? cell) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-
-    return switch (cell) {
-      null || '' => '',
-      final bool answer => strings(answer ? 'legal.compliance.yes' : 'legal.compliance.no'),
-      final Map<dynamic, dynamic> both =>
-        '${both[strings.isArabic ? 'ar' : 'en'] ?? both['en'] ?? both['ar'] ?? ''}',
-      _ when column['type'] == 'date' => formats.date('$cell'),
-      final num n when column['type'] == 'number' => formats.count(n),
-      // A fingerprint is compared and never read out: its start is enough to find it by.
-      _ when column['key'] == 'sha256' => isolated('$cell'.substring(0, 12)),
-      _ => isolated('$cell'),
-    };
   }
 }
 
