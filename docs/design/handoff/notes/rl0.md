@@ -17,4 +17,17 @@
 - `expansion/StudyForm`: fields with `rest: true` wait folded. As soon as one field of a form says `rest: true`, only those that say it wait.
 - Contrast in `tax/MatterStates`, the currency of `scenario` at 390 and the mark of the old clothes on the front rooms were looked for and are not there any more.
 
-**Left:** `LEFT.md`; the words of the proofs; the dialogs `books.hand.*`, `books.complete.*`, `books.months.takeBack`, `dividend.payment.back` opened once and said in `looked` (`legal.entity`, `legal.decision`).
+**Part 3 (31 December): what the list still held.**
+
+- `legal.workspace` stands still at 390: what comes has the height each matter will have. `workspace`, `risks`, `officer` were seen as `reader` and `preparer`: whoever may not ask is led to the reviews, whoever may not see amounts reads the days on coral.
+- `composables/useRoomInRow`: acts that come late (what a reader may do is known after the page stands) find their place in the row at 390 too. It holds for every page of the house.
+- `legal/LegalTrail`: in a hand a kind of up to 30 letters stands beside the way back and the company has the next line (`head__subtitle--brief` of `PageHeader`). A longer line stays under both.
+- `TopBar`: a record without a head is called as its name stands alone ("The duty"), as the way back does.
+- `audit`: `WorstChecks` draws each of what it found as a dot, up to 60; `ChecksSkyline low` where it has the page to itself. `--reach` belongs to `Gripping` (how far its tongue goes): a page that used it for the height of a press got 120 px inside a pair.
+- `expansionStudy` at 390: the parts of the table are folded, for the head answers the first of them; two next steps a place. 5,200 px in place of 7,430.
+- The windows of published forms and taxonomies, of a change, of a policy, of `presence.conclude` and `pricing.draft`, `books.hand.*`, `books.complete.*`, `books.months.takeBack`, `dividend.payment.back` were opened: each names what it is about.
+- The proof 52869511329 is worked through: ten reasons in `known/legal.rl0.json`, nothing lost.
+
+**Handed over:** HANDED
+
+**Left:** `LEFT.md`; the words of the proofs handed over; the judge of the eleven parts `mine.mjs rl0` names and of `workspace`, `risks`, `officer`, `entity-day`. What `mine.mjs` calls "a look" on approvals, calendar, cases, inbox, everybody, history and reviews are marks counted on 28 December: a proof takes them away.

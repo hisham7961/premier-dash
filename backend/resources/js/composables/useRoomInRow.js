@@ -44,7 +44,8 @@ export function useRoomInRow(acts) {
         watched = new ResizeObserver(measure);
         comes = globalThis.MutationObserver ? new MutationObserver(measure) : null;
         for (const row of document.querySelectorAll('#row-scope, #row-kept')) comes?.observe(row, { childList: true });
-        watch(acts, () => acts.value && measure(), { immediate: true, flush: 'post' });
+        // What the reader may do is often known after the page stands: the holder is empty until then.
+        watch(acts, (holder) => { if (holder) { watched.observe(holder); comes?.observe(holder, { childList: true }); measure(); } }, { immediate: true, flush: 'post' });
     });
     onBeforeUnmount(() => {
         watched?.disconnect();
