@@ -24,6 +24,7 @@ class Question {
     this.help,
     this.required = false,
     this.completes = false,
+    this.isAsked = false,
     this.options = const [],
     this.recordKind,
     this.area,
@@ -57,6 +58,9 @@ class Question {
 
   /// An entry can be saved without it and is then called incomplete.
   final bool completes;
+
+  /// It may stay open and still stands in sight, for most answer it.
+  final bool isAsked;
 
   /// `[{value, label, label_ar}]`, for one that carries its own.
   final List<Json> options;
@@ -676,7 +680,7 @@ List<Question> workflowStepQuestions(Strings strings) {
     Question('title', 'text', word('stepInEnglish'), required: true),
     Question('title_ar', 'text', word('stepInArabic')),
     Question('owner_user_id', 'person', word('stepOwner'), help: word('stepOwnerEmpty')),
-    Question('due_offset_days', 'number', word('dueAfter')),
+    Question('due_offset_days', 'number', word('dueAfter'), isAsked: true),
     Question('evidence_wanted', 'text', word('evidenceWanted')),
     Question('needs_approval', 'yes_no', word('needsApproval')),
   ];

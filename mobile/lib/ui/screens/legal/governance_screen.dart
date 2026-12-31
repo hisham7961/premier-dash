@@ -426,8 +426,23 @@ class _DecisionsState extends State<_Decisions> {
           spacing: Space.three,
           children: [
             BesideGrip(grip, child: Headline(decisionStanding(strings, first).label)),
-            ProseText(isolated(decisionTitle(strings, first)), style: context.type.titleLarge),
-            ProseText(_about(strings, first), style: context.type.bodyMedium),
+            // Its name opens it as well. Whoever hears the page has the button.
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: () => _open(first),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  ProseText(
+                    isolated(decisionTitle(strings, first)),
+                    style: context.type.titleLarge,
+                  ),
+                  ProseText(_about(strings, first), style: context.type.bodyMedium),
+                ],
+              ),
+            ),
             Wrap(
               spacing: Space.two,
               runSpacing: Space.two,

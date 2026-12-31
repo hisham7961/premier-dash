@@ -153,7 +153,7 @@ class _QuestionSheetState extends State<QuestionSheet> with Acts {
   /// What nobody has to say now and nothing was said of yet. Held as the form opened, so that no field moves under the hand.
   late final Set<String> _mayWait = {
     for (final one in widget.questions)
-      if (!one.required && !one.completes && _isEmpty(_answers[one.key])) one.key,
+      if (!one.required && !one.completes && !one.isAsked && _isEmpty(_answers[one.key])) one.key,
   };
 
   static bool _isEmpty(Object? answer) => switch (answer) {
@@ -280,7 +280,9 @@ class _QuestionSheetState extends State<QuestionSheet> with Acts {
                 key: ValueKey(isWrong),
                 isOpen: isWrong,
                 name: strings('legal.frame.mayWait'),
-                about: formatsOf(context).list([for (final one in waits) one.label]),
+                about: isWrong
+                    ? null
+                    : formatsOf(context).list([for (final one in waits) one.label]),
                 within: (context) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: Space.three,

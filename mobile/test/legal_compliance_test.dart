@@ -762,7 +762,6 @@ void main() {
       expect(page.lines[page.lines.indexOf('Permit number') + 1], 'Withheld');
       expect(page.says('•••'), isFalse);
 
-      await page.tap('Actions');
       await page.tap('Edit');
       await page.tap('Save');
       final sent = (writesOf(page).single.body! as Json)['fields'] as Json;
@@ -849,6 +848,8 @@ void main() {
       inOrder(page, const ['Hold a storage permit', 'Law', 'Not assessed', 'Set by law']);
       expect(page.says('Example Gazette, version 2026.01, Article 4'), isTrue);
       expect(page.says('Nobody has assessed it yet, so nobody can say whether it is met.'), isTrue);
+      expect(page.lines, contains('No document is attached.'));
+      await page.tap('Evidence');
       expect(page.says('A document changes no status. An assessment does.'), isTrue);
 
       await page.tap('Actions');
