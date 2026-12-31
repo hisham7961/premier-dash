@@ -402,6 +402,13 @@ const Map<String, String> chancesEn = {
       'Every side is judged on the web, and two opportunities that are the same are joined there.',
   'strategy.chances.phone.papersOnTheWeb': 'A paper is written and changed on the web.',
   'strategy.chances.phone.leftOut': 'Left out, because the approved profile excludes it: {n}',
+  'strategy.chances.pipeline.onTheWay': 'Opportunities on their way',
+  'strategy.chances.pipeline.known': '{share} known',
+  'strategy.chances.pipeline.dueFirst': 'The next step due first',
+  'strategy.chances.pipeline.firstFound': 'First in the order',
+  'strategy.chances.pipeline.usualScore': 'Where no score stands: {what}',
+  'strategy.chances.look.title': 'The center looks for opportunities',
+  'strategy.chances.phone.beside': 'Beside the opportunities',
 };
 
 const Map<String, String> chancesAr = {
@@ -820,4 +827,11 @@ const Map<String, String> chancesAr = {
   'strategy.chances.work.byHandFew': 'يعدّه شخص على مدى {n} أيام.',
   'strategy.chances.work.byItselfTwo': 'يُقرأ من الدفاتر على مدى يومين.',
   'strategy.chances.work.byItselfFew': 'يُقرأ من الدفاتر على مدى {n} أيام.',
+  'strategy.chances.pipeline.onTheWay': 'الفرص على طريقها',
+  'strategy.chances.pipeline.known': 'المعروف {share}',
+  'strategy.chances.pipeline.dueFirst': 'أقرب خطوة تالية',
+  'strategy.chances.pipeline.firstFound': 'الأولى في الترتيب',
+  'strategy.chances.pipeline.usualScore': 'ما لا درجة بجانبه: {what}',
+  'strategy.chances.look.title': 'بحث المركز عن الفرص',
+  'strategy.chances.phone.beside': 'إلى جانب الفرص',
 };

@@ -173,10 +173,12 @@ void main() {
     testWidgets('never have a place in the order without how much is known', (tester) async {
       final screen = await _open(tester, 'strategy.opportunities');
 
-      expect(screen.lines, contains('Priority 83.8 of 100, 85% known'));
+      // In the row the place stands at the end, and how much is known directly under it.
+      expect(screen.lines, contains('83.8'));
+      expect(screen.lines, contains('85% known'));
       expect(
-        screen.lines,
-        contains('Only 35% of what counts is known, and at least 50% is needed for a score.'),
+        screen.says('Only 35% of what counts is known, and at least 50% is needed for a score.'),
+        isTrue,
       );
       expect(screen.says('Priority 0'), isFalse);
       // A stage with nothing in it is named, and is no empty place.
@@ -188,9 +190,9 @@ void main() {
       tester,
     ) async {
       final screen = await _open(tester, 'strategy.opportunities');
-      await screen.tap('What was asked');
-      expect(screen.lines, contains('Waits for the books'));
-      expect(screen.lines, contains('Found: 1'));
+      await screen.tap('The center looks for opportunities');
+      expect(screen.says('Waits for the books'), isTrue);
+      expect(screen.says('Found: 1'), isTrue);
       expect(screen.says('Found: 0'), isFalse);
     });
 

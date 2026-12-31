@@ -10,19 +10,21 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
+import '../office/brief_points.dart' show PointLight;
 import '../parts/coded.dart';
 import '../parts/decide.dart';
 import '../parts/listing.dart';
-import '../parts/narrowed.dart';
 import '../parts/said.dart';
+import '../parts/words.dart' show beside;
 import '../strategy_page.dart';
 import 'chance_desk.dart';
+import 'chance_way.dart';
 
 class PipelineScreen extends StatefulWidget {
   const PipelineScreen({
@@ -41,9 +43,13 @@ class PipelineScreen extends StatefulWidget {
 }
 
 class _PipelineScreenState extends State<PipelineScreen> {
-  static const _views = ['board', 'list', 'lessons'];
+  /// The stage the finger holds: the list under the way has no other.
+  late String? _stage = switch (widget.start['stage']) {
+    final stage? when journey.contains(stage) || ended.contains(stage) => stage,
+    _ => null,
+  };
 
-  late String _view = _views.contains(widget.start['view']) ? widget.start['view']! : 'board';
+  bool get _asksLessons => widget.start['view'] == 'lessons';
 
   @override
   Widget build(BuildContext context) => StrategyPage(
@@ -63,52 +69,82 @@ class _PipelineScreenState extends State<PipelineScreen> {
       final here = desk(const {});
 
       return [
-        ProseText(here.t('pipeline.subtitle')),
-        if (here.tap(context, '/strategy/papers') case final papers?)
-          LinkLine(here.t('pages.papers'), papers),
-        CenterTabs(
-          tabs: [for (final view in _views) (view, here.t('pipeline.views.$view'))],
-          value: _view,
-          onChanged: (view) => setState(() => _view = view),
-        ),
-        if (_view == 'lessons')
-          _lessons(here)
-        else
-          AsyncSection<(Json, Json)>(
-            rows: 6,
-            load: () async {
-              final [around, choices] = await Future.wait([
-                repository.around(),
-                if (here.mayPrepare) repository.choices() else Future.value(<String, dynamic>{}),
-              ]);
+        if (_asksLessons) _lessons(here),
+        AsyncSection<(Json, Json, Json)>(
+          shape: const LeadShape(),
+          load: () async {
+            final [around, choices, board] = await Future.wait([
+              repository.around(),
+              if (here.mayPrepare) repository.choices() else Future.value(<String, dynamic>{}),
+              // What leads is of all of them, however the list under it is narrowed.
+              repository.board(const {}),
+            ]);
 
-              return (around, choices);
-            },
-            builder: (context, both) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                _Look(desk(both.$2), mapOrNull(both.$1['look'])),
-                if (_view == 'list')
-                  _list(desk(both.$2), both.$1)
-                else
-                  _Board(desk(both.$2), both.$1, start: widget.start),
-              ],
-            ),
-          ),
+            return (around, choices, board);
+          },
+          builder: (context, all) => _whole(context, desk(all.$2), all.$1, all.$3),
+        ),
       ];
     },
   );
 
+  Widget _whole(BuildContext context, ChanceDesk desk, Json around, Json board) {
+    final stages = rowsOf(board['data']);
+    final first = firstOnTheWay(stages);
+    Widget lead(Cuts? grip) => ChancesOnTheWay(
+      stages,
+      desk: desk,
+      chosen: _stage,
+      onChoose: (stage) => setState(() => _stage = stage),
+      grip: grip,
+    );
+    Widget next(Cuts? grip) => NextOnTheWay(first!, desk: desk, grip: grip);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (stages.any((stage) => totalAt(stage) > 0))
+          if (first == null)
+            lead(null)
+          else if (Gripping.isFor(context))
+            Gripping(above: lead, below: next, share: 0.57)
+          else ...[
+            lead(null),
+            next(null),
+          ],
+        _list(desk, around),
+        RowPanel(
+          title: desk.t('phone.beside'),
+          children: [
+            _look(context, desk, mapOrNull(around['look'])),
+            if (!_asksLessons)
+              FoldRow(
+                name: desk.t('pipeline.views.lessons'),
+                about: desk.t('lessons.note'),
+                within: (_) => _lessons(desk),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _list(ChanceDesk desk, Json around) {
     String t(String key) => desk.t('pipeline.$key');
+    final begin = _begin(desk);
 
     return CenterList(
+      key: ValueKey(_stage),
       title: t('list'),
       search: t('search'),
       isNarrowed: desk.isNarrowed,
       // Those that are settled are left out until somebody asks for them, and the list says so.
-      start: {'stage': 'open', ...widget.start},
+      start: {
+        for (final MapEntry(:key, :value) in widget.start.entries)
+          if (key != 'view' && key != 'stage') key: value,
+        'stage': _stage ?? widget.start['stage'] ?? 'open',
+      },
       opening: Opening('stage', value: 'open', said: t('stages.open')),
       ask: (filters, page) =>
           desk.repository.list({...filters, 'stage': filters['stage'] ?? 'all'}, page),
@@ -117,7 +153,10 @@ class _PipelineScreenState extends State<PipelineScreen> {
           for (final stage in const ['open', 'settled']) (stage, t('stages.$stage'), null),
           ...desk.optionsIn(around['stages']),
         ]),
-        ..._filters(desk, around),
+        FormAsk.choice('type', t('type'), desk.optionsIn(around['types'])),
+        FormAsk.choice('whose', t('owner'), [
+          for (final whose in const ['mine', 'nobody']) (whose, t('whose.$whose'), null),
+        ]),
         FormAsk.choice('sort', t('order'), [
           for (final sort in const ['priority', 'due', 'found']) (sort, t('sorts.$sort'), null),
         ]),
@@ -132,7 +171,17 @@ class _PipelineScreenState extends State<PipelineScreen> {
         return desk.strings('strategy.parts.region.narrowed');
       },
       notes: _notes(desk),
-      row: (one) => ChanceRow(desk, one, withStage: true),
+      act: desk.mayPrepare
+          ? Builder(
+              builder: (context) => WordLink.on(begin.label, onPressed: () => begin.form!(context)),
+            )
+          : null,
+      row: (one) => ChanceRow(desk, one),
+      together: (rows, filters) => ChanceRows(
+        rows,
+        desk: desk,
+        hasStages: !journey.contains(filters['stage']) && !ended.contains(filters['stage']),
+      ),
     );
   }
 
@@ -143,7 +192,7 @@ class _PipelineScreenState extends State<PipelineScreen> {
       title: t('title'),
       ask: (_, page) => desk.repository.lessons(page),
       none: (_, {required isNarrowed}) => t('none'),
-      notes: (answer) => [t('note'), ..._notes(desk)(answer)],
+      notes: (answer) => [if (_asksLessons) t('note'), ..._notes(desk)(answer)],
       row: (one) => RowTile(
         title: isolated(desk.title(one['opportunity'])),
         chips: [desk.chip(one['outcome'])],
@@ -178,167 +227,66 @@ List<String> Function(Json answer) _notes(ChanceDesk desk) =>
       if (mapOf(answer['meta'])['withheld'] == true) desk.strings('strategy.parts.region.withheld'),
     ];
 
-/// What the board and the list are both narrowed by. The names of the types come with the answer.
-List<FormAsk> _filters(ChanceDesk desk, Json around) => [
-  FormAsk.choice('type', desk.t('pipeline.type'), desk.optionsIn(around['types'])),
-  FormAsk.choice('whose', desk.t('pipeline.owner'), [
-    for (final whose in const ['mine', 'nobody']) (whose, desk.t('pipeline.whose.$whose'), null),
-  ]),
-];
+const _answered = ['found', 'nothing', 'does_not_apply'];
 
-/// The first of each stage. A stage with nothing in it is named beneath, so that an empty place is not read
-/// as something that failed to load.
-class _Board extends StatelessWidget {
-  const _Board(this.desk, this.around, {required this.start});
-
-  final ChanceDesk desk;
-  final Json around;
-  final Map<String, String> start;
-
-  @override
-  Widget build(BuildContext context) {
-    String t(String key, [Map<String, Object?>? args]) => desk.t('pipeline.$key', args);
-
-    return NarrowedAnswer(
-      search: t('search'),
-      filters: _filters(desk, around),
-      start: {
-        for (final name in const ['type', 'whose']) name: ?start[name],
-        'q': ?wordsOfLink(start),
-      },
-      ask: desk.repository.board,
-      builder: (context, answer, filters, _) {
-        final stages = rowsOf(answer['data']);
-        int total(Json stage) => (stage['total'] as num?)?.toInt() ?? 0;
-        final vacant = desk.names([
-          for (final stage in stages)
-            if (total(stage) == 0) desk.label(stage['stage']),
-        ]);
-        final filled = [
-          for (final stage in stages)
-            if (total(stage) > 0) stage,
-        ];
-        String listOfStage(Object? stage) => Uri(
-          path: '/strategy/pipeline',
-          queryParameters: {'view': 'list', 'stage': '$stage', ...filters},
-        ).toString();
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.two,
-          children: [
-            if (filled.isEmpty)
-              SectionCard(
-                child: ProseText(
-                  nothingHere(
-                    desk.strings,
-                    isNarrowed: desk.isNarrowed || filters.isNotEmpty,
-                    otherwise: t('none'),
-                  ),
-                ),
-              )
-            else
-              ProseText(t('boardNote'), style: Theme.of(context).textTheme.bodySmall),
-            for (final stage in filled)
-              RowsCard(
-                title: '${desk.label(stage['stage'])} ${desk.count(total(stage))}',
-                most: 4,
-                rows: [for (final one in rowsOf(stage['rows'])) ChanceRow(desk, one)],
-                foot: [
-                  if (total(stage) > rowsOf(stage['rows']).length)
-                    if (desk.tap(context, listOfStage(wordOf(stage['stage']))) case final all?)
-                      LinkLine(t('allOf', {'n': desk.count(total(stage))}), all),
-                ],
-              ),
-            if (filled.isNotEmpty && vacant != null)
-              ProseText(
-                t('vacant', {'stages': vacant}),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            for (final note in _notes(desk)(answer)) ProseText(note),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// When the center looked for opportunities last, and what it asked. Only a question that was answered may
-/// say that nothing was found; one that could not be asked says why instead.
-class _Look extends StatelessWidget {
-  const _Look(this.desk, this.look);
-
-  final ChanceDesk desk;
-  final Json? look;
-
-  static const _answered = ['found', 'nothing', 'does_not_apply'];
-
-  /// How many signs a question brought, by what became of them: `{new, more, same, left_out, reopened}`.
-  static int _came(Json question, List<String> kinds) =>
+/// When the center looked for opportunities last, and what it asked. Only a question that was answered may say that
+/// nothing was found; one that could not be asked says why instead.
+Widget _look(BuildContext context, ChanceDesk desk, Json? its) {
+  String t(String key, [Map<String, Object?>? args]) => desk.t('look.$key', args);
+  final questions = rowsOf(its?['questions']);
+  bool isOpen(Json one) => !_answered.contains(wordOf(one['answer']));
+  // How many signs a question brought, by what became of them: `{new, more, same, left_out, reopened}`.
+  int came(Json question, List<String> kinds) =>
       kinds.fold(0, (sum, kind) => sum + ((mapOf(question['came'])[kind] as num?)?.toInt() ?? 0));
+  // What could not be answered stands first: it is what a reader has to know of a short list.
+  final sorted = [
+    ...questions.where(isOpen),
+    for (final answer in _answered) ...questions.where((one) => wordOf(one['answer']) == answer),
+  ];
+  final open = questions.where(isOpen).length;
 
-  @override
-  Widget build(BuildContext context) {
-    String t(String key, [Map<String, Object?>? args]) => desk.t('look.$key', args);
-    final its = look;
-    final questions = rowsOf(its?['questions']);
-    bool isOpen(Json one) => !_answered.contains(wordOf(one['answer']));
-    // What could not be answered stands first: it is what a reader has to know of a short list.
-    final sorted = [
-      ...questions.where(isOpen),
-      for (final answer in _answered) ...questions.where((one) => wordOf(one['answer']) == answer),
-    ];
-    final open = questions.where(isOpen).length;
+  return FoldRow(
+    name: t('title'),
+    about: its == null
+        ? t('never')
+        : wordOf(its['state']) == 'running'
+        ? t('running')
+        : t('last', {'when': desk.time(its['done_at'] ?? its['started_at'])}),
+    under: open > 0 ? desk.many('look.open', open) : null,
+    within: (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (desk.mayPrepare)
+          ActBar(
+            firm: false,
+            first: PageAct(t('now'), (_) async {
+              await desk.repository.lookNow();
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          ProseText(
-            its == null
-                ? t('never')
-                : wordOf(its['state']) == 'running'
-                ? t('running')
-                : t('last', {'when': desk.time(its['done_at'] ?? its['started_at'])}),
+              return t('asked');
+            }),
           ),
-          if (open > 0) ProseText(desk.many('look.open', open)),
-          if (desk.mayPrepare)
-            ActBar(
-              firm: false,
-              others: [
-                PageAct(t('now'), (_) async {
-                  await desk.repository.lookNow();
-
-                  return t('asked');
-                }),
-                _begin(desk),
-              ],
-            ),
-          if (sorted.isNotEmpty)
-            Folded(
-              title: t('questions'),
-              bare: true,
-              children: [
-                for (final one in sorted)
-                  RowTile(
-                    title: desk.label(one['question']) ?? '',
-                    chips: [desk.chip(one['answer'])],
-                    lines: [
-                      sentenceOf(desk.strings, one['why']),
-                      if (_came(one, const ['new', 'more', 'same', 'reopened']) case final came
-                          when came > 0)
-                        t('came', {'n': desk.count(came)}),
-                      if (_came(one, const ['left_out']) case final out when out > 0)
-                        desk.t('phone.leftOut', {'n': desk.count(out)}),
-                    ],
-                  ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
+        if (sorted.isNotEmpty) Text(t('questions'), style: context.type.titleSmall),
+        for (final one in sorted)
+          EntryRow(
+            name: desk.label(one['question']) ?? '',
+            lead: PointLight(switch (wordOf(one['answer'])) {
+              'found' => context.hues.teal,
+              'nothing' || 'does_not_apply' => null,
+              _ => context.hues.amber,
+            }),
+            about: beside(desk.strings, [
+              desk.label(one['answer']),
+              sentenceOf(desk.strings, one['why']),
+              if (came(one, const ['new', 'more', 'same', 'reopened']) case final all when all > 0)
+                t('came', {'n': desk.count(all)}),
+              if (came(one, const ['left_out']) case final out when out > 0)
+                desk.t('phone.leftOut', {'n': desk.count(out)}),
+            ]),
+          ),
+      ],
+    ),
+  );
 }
 
 /// An idea somebody has on the way: what it is and why they think of it. The rest can stay open.
