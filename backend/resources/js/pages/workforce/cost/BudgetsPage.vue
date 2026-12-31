@@ -8,6 +8,7 @@ import ActForm from '../../../components/legal/ActForm.vue';
 import BudgetCard from '../../../components/workforce/cost/BudgetCard.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LimitsDrawn from '../../../components/workforce/cost/LimitsDrawn.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import PageComing from '../../../components/layout/PageComing.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import TileGrid from '../../../components/layout/TileGrid.vue';
@@ -107,7 +108,8 @@ async function send(body) {
         </Gripping>
         <template v-else>
           <TileGrid v-if="now.waiting.length > 0"><Tile :wide="12" v-bind="onSignal(mayDecide)" :title="say('waiting')"><ul class="rows rows--wait"><BudgetCard v-for="one in now.waiting" :key="one.id" :budget="one" :office="one.scope === 'office' ? null : ofOffice" told @act="(what) => act(what, one)" /></ul></Tile></TileGrid>
-          <WorkforceRegion :title="say('inForce')" :is-empty="() => true" :empty="say('none')" />
+          <NothingYet v-else leads :text="say('none')" />
+          <WorkforceRegion v-if="now.waiting.length > 0" :title="say('inForce')" :is-empty="() => true" :empty="say('none')" />
         </template>
         <FoldedPart v-if="now.before.length > 0" :label="say('before')">
           <ul class="rows"><BudgetCard v-for="one in now.before" :key="one.id" :budget="one" /></ul>

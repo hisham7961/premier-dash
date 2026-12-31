@@ -26,6 +26,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Each limit in words with what is left in bold and what was used in grey; the words turn amber or red with the bar."
     }
   },
   "part:workforce/cost/LimitsDrawn": {
@@ -37,6 +42,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "One white line for today runs through all the bars, so a budget that runs ahead of the month is seen before any figure is read."
     }
   },
   "part:workforce/cost/OutlookPart": {
@@ -48,6 +58,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "What the month may come to is hatched past what was spent, with the allowed amount as a flag on the bar and the span of the estimate under it. With too few calls it says what is missing."
     }
   },
   "part:workforce/cost/PartsOfCost": {
@@ -59,6 +74,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Department, employee or model, chosen in the corner; bars share one scale, amounts keep their column and estimates are hatched and named."
     }
   },
   "part:workforce/cost/RoomLeft": {
@@ -70,6 +90,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The budget nearest its end on amber, a large percentage over a bar with today marked, what is left until when, and the way to look into it."
     }
   },
   "part:workforce/cost/SavingsPart": {
@@ -81,6 +106,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Work done without a model as full and hollow dots on teal, with what was used again; the comparison of models under it stays legible in its small table."
     }
   },
   "part:workforce/cost/UsedLine": {
@@ -92,6 +122,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The same bar serves a limit, a day and a whole budget: full, hatched for estimates, outlined for what is held. The three are told apart on dark and on lime."
     }
   },
   "part:workforce/plan/ProjectFirst": {
@@ -270,6 +305,11 @@
         "words": "The window names the month and the way it is told apart as they stand on the page, and asks for nothing but the format.",
         "looked": "dw2 as owner, English at 390, by Take it as a file under the name of the page"
       }
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The amount leads on ink with its bar of charged, estimated and held; each limit is measured against today, and the tile beside it is whatever presses most. It held with the first day, with a budget used up and with the server failing."
     }
   },
   "web:workforce.costs.budgets": {
@@ -283,6 +323,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "All limits in one window on one measure, the asked amount in lime with what it would take of the whole. With no budget at all the first step fills the page."
     }
   },
   "web:workforce.costs.lines": {
@@ -316,6 +361,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Thirty-eight tasks as dots on the stages they stand at, the late ones on coral, and under them who has room for more. The strongest of the four pages; the stages line up at 390 as well."
     }
   },
   "web:workforce.day": {
