@@ -7,8 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -17,107 +15,16 @@ import 'letter_acts.dart';
 import 'letter_parts.dart';
 import 'letter_writing.dart';
 import 'paper_pieces.dart';
-import '../../kit/segments.dart';
-
-/// Where our letter stands, and the day the authority is waiting for it.
-///
-/// What has happened to it is what somebody recorded and showed. Approval is not sending, and the
-/// page says which of the two has been done.
-class LetterStanding extends LetterPart {
-  const LetterStanding(super.open, {super.key});
-
-  /// Approved once, and changed or run out since: whoever reads only this must not send it.
-  bool get _held {
-    final approval = mapOrNull(letter['approval']);
-
-    return letter['state'] == 'approved' &&
-        approval != null &&
-        (approval['covers_this_letter'] != true || approval['has_lapsed'] == true);
-  }
-
-  String? _why(BuildContext context) {
-    final approval = mapOrNull(letter['approval']);
-
-    switch (letter['state']) {
-      case 'internal_draft':
-        return approval?['status'] == 'pending' && approval?['covers_this_letter'] == true
-            ? w(context, 'approval.waiting', {
-                'who': named(approval!['requested_by']),
-                'when': moment(context, approval['requested_at']),
-              })
-            : w(context, 'send.needsApproval');
-      case 'approved':
-        return w(context, _held ? 'send.hold' : 'send.body');
-    }
-
-    final last = rowsOf(letter['timeline'])
-        .where(
-          (event) =>
-              event['kind'] == 'moved' &&
-              event['correspondence_id'] == letter['id'] &&
-              event['to'] == letter['state'],
-        )
-        .lastOrNull;
-
-    return last == null
-        ? null
-        : w(context, 'recorded', {'who': named(last['by']), 'when': moment(context, last['at'])});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final next = mapOrNull(letter['next_deadline']);
-    final waiting = next?['correspondence_id'] == letter['id']
-        ? null
-        : mapOrNull(next?['deadline']);
-    final theirs = rowsOf(letter['letters'])
-        .where((other) => other['id'] == letter['replies_to_id'])
-        .firstOrNull;
-
-    return LeadFigure(
-      label: w(context, 'stands'),
-      statement: open.words.state(strings, letter['state']),
-      answer: [
-        if (_why(context) case final why?)
-          SaidText((text: why, tone: _held ? Urgency.warning : null)),
-      ],
-      scope: [
-        if (waiting?['on'] != null)
-          Wrap(
-            spacing: 12,
-            runSpacing: 2,
-            children: [
-              ProseText(
-                w(context, 'deadline.by', {'date': day(context, waiting!['on'])}),
-                style: theme.textTheme.bodyMedium,
-              ),
-              SaidText(answerBy(strings, waiting, soon: open.words.soon)),
-            ],
-          ),
-        if (theirs != null) ...[
-          Text(w(context, 'answers'), style: theme.textTheme.bodySmall),
-          LinkText(
-            named(
-              subjectOf(strings, {...theirs, 'masked': open.masked}) ??
-                  w(context, 'subjectWithheld'),
-            ),
-            onTap: open.intoLetter(context, theirs['id']),
-          ),
-        ],
-      ],
-    );
-  }
-}
+import '../../kit/kit.dart' hide Figure;
 
 /// Our answer: its words in either language, what each statement rests on, and its earlier versions.
 ///
 /// Every save is a version of its own. An older one is read here and never edited.
 class LetterReply extends StatefulWidget {
-  const LetterReply(this.open, {super.key});
+  const LetterReply(this.open, {super.key, this.grip});
 
   final OpenLetter open;
+  final Cuts? grip;
 
   @override
   State<LetterReply> createState() => _LetterReplyState();
@@ -153,7 +60,6 @@ class _LetterReplyState extends State<LetterReply> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final draft = latest;
     final masked = draft?['masked'] == true;
     // Offered here only where it is not what the foot of the page already offers.
@@ -166,92 +72,92 @@ class _LetterReplyState extends State<LetterReply> {
     final older = _older;
     final versions = rowsOf(draft?['versions']).skip(1).toList();
 
-    return Panel(
+    return HeldPart(
+      grip: widget.grip,
       title: _w(letter['replies_to_id'] == null ? 'reply.titleOwn' : 'reply.title'),
-      note: letter['state'] == 'internal_draft' ? _w('reply.notAdvice') : null,
-      rows: [
+      about: letter['state'] == 'internal_draft' ? _w('reply.notAdvice') : null,
+      marks: draft == null || masked || older != null || rowsOf(draft['paragraphs']).isEmpty
+          ? null
+          : AskedMarks([for (final one in rowsOf(draft['paragraphs'])) ?_markOf(one)]),
+      children: [
         if (draft == null || masked)
-          PanelRow(
-            children: [
-              ProseText(
-                _w(
-                  masked
-                      ? 'reply.withheld'
-                      : letter['legal_document_id'] != null
-                      ? 'approval.noWords'
-                      : 'reply.empty',
-                ),
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
-          )
-        else
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                Segments<String>(
-                  choices: [('ar', _w('reply.arabic')), ('en', _w('reply.english'))],
-                  chosen: language,
-                  onChoose: (chosen) => setState(() => _language = chosen),
-                ),
-                if (older == null)
-                  _version(draft, language)
-                else ...[
-                  NoteBox(
-                    tone: Urgency.info,
-                    title: _w('reply.readOnly', {
-                      'n': formatsOf(context).count(older),
-                      'latest': formatsOf(context).count(draft['version'] as num?),
-                    }),
-                    action: LinkText(
-                      _w('reply.latest'),
-                      onTap: () => setState(() => _older = null),
-                    ),
-                  ),
-                  AsyncSection<Json>(
-                    key: ValueKey(older),
-                    rows: 4,
-                    load: () => open.desk.papers.draft(open.id, older),
-                    builder: (context, version) => _version(version, language),
-                  ),
-                ],
-              ],
+          ProseText(
+            _w(
+              masked
+                  ? 'reply.withheld'
+                  : letter['legal_document_id'] != null
+                  ? 'approval.noWords'
+                  : 'reply.empty',
             ),
+            style: context.type.bodyMedium,
+          )
+        else ...[
+          if (older != null)
+            StateLine([
+              Caution(
+                title: _w('reply.readOnly', {
+                  'n': formatsOf(context).count(older),
+                  'latest': formatsOf(context).count(draft['version'] as num?),
+                }),
+                news: News.calm,
+              ),
+            ], act: WordLink(_w('reply.latest'), onPressed: () => setState(() => _older = null))),
+          Segments<String>(
+            isWide: true,
+            choices: [('ar', _w('reply.arabic')), ('en', _w('reply.english'))],
+            chosen: language,
+            onChoose: (chosen) => setState(() => _language = chosen),
           ),
+          if (older == null)
+            _version(draft, language)
+          else
+            AsyncSection<Json>(
+              key: ValueKey(older),
+              rows: 4,
+              load: () => open.desk.papers.draft(open.id, older),
+              builder: (context, version) => _version(version, language),
+            ),
+        ],
+        if (writable)
+          ActRow([RecordAct(_w('write.open'), () => writeAnswer(context, open))])
+        else if (revisable)
+          ActRow([
+            RecordAct.asking(
+              _w('reply.revise'),
+              () => reviseSheet(strings, open.desk, letter),
+              quiet: true,
+            ),
+          ]),
         _enclosures(strings),
         if (versions.isNotEmpty && !masked)
-          FoldedPart(
-            title: _w('reply.older'),
-            children: [
+          FoldRow(
+            name: _w('reply.older'),
+            within: within([
               for (final version in versions)
-                FigureRow(
-                  start: ProseText(_name(version), style: theme.textTheme.bodyMedium),
-                  end: version['version'] == older
-                      ? const SizedBox.shrink()
-                      : LinkText(
-                          _w('reply.loadOlder'),
-                          onTap: () => setState(() => _older = (version['version'] as num).toInt()),
-                        ),
+                EntryRow(
+                  name: _name(version),
+                  state: version['version'] == older ? NewsMark(_w('thread.here')) : null,
+                  figure: version['version'] == older
+                      ? null
+                      : Text(_w('reply.loadOlder'), style: EntryRow.figureStyle(context)),
+                  onTap: version['version'] == older
+                      ? null
+                      : () => setState(() => _older = (version['version'] as num).toInt()),
                 ),
-            ],
+            ]),
           ),
       ],
-      foot: writable
-          ? ActRow([RecordAct(_w('write.open'), () => writeAnswer(context, open))])
-          : revisable
-          ? ActRow([
-              RecordAct.asking(
-                _w('reply.revise'),
-                () => reviseSheet(strings, open.desk, letter),
-                quiet: true,
-              ),
-            ])
-          : null,
     );
   }
+
+  /// Whether a statement rests on something. Words that state nothing have no mark.
+  static Asked? _markOf(Json paragraph) => paragraph['kind'] == 'gap'
+      ? Asked.missing
+      : switch (paragraph['supported']) {
+          true => Asked.held,
+          false => Asked.short,
+          _ => null,
+        };
 
   /// One version: whose it is, what is still open in it, and its words.
   Widget _version(Json version, String language) {
@@ -261,21 +167,19 @@ class _LetterReplyState extends State<LetterReply> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 4,
+      spacing: Space.two,
       children: [
-        ProseText(_name(version), style: Theme.of(context).textTheme.bodySmall),
-        if (gaps > 0)
-          SaidText((text: strings.plural('legal.letter.reply.gaps', gaps), tone: Urgency.warning)),
+        ProseText(
+          _name(version),
+          style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+        ),
+        if (gaps > 0) NewsMark(strings.plural('legal.letter.reply.gaps', gaps), news: News.watch),
         if (unsupported > 0)
-          SaidText((
-            text: strings.plural('legal.letter.reply.unsupported', unsupported),
-            tone: Urgency.warning,
-          )),
-        if (gaps == 0 && unsupported == 0)
-          ProseText(_w('reply.sound'), style: Theme.of(context).textTheme.bodySmall),
+          NewsMark(strings.plural('legal.letter.reply.unsupported', unsupported), news: News.watch),
+        if (gaps == 0 && unsupported == 0) NewsMark(_w('reply.sound'), news: News.good),
         for (final paragraph in rowsOf(version['paragraphs']))
           Padding(
-            padding: const EdgeInsets.only(top: 14),
+            padding: const EdgeInsets.only(top: Space.three),
             child: _Paragraph(paragraph, open: open, language: language),
           ),
       ],
@@ -283,28 +187,32 @@ class _LetterReplyState extends State<LetterReply> {
   }
 
   Widget _enclosures(Strings strings) {
-    final theme = Theme.of(context);
     final enclosed = rowsOf(letter['enclosures']);
 
-    return PanelRow(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(_w('approval.enclosures'), style: theme.textTheme.labelLarge),
-        if (enclosed.isEmpty)
-          ProseText(_w('approval.noEnclosures'), style: theme.textTheme.bodyMedium),
+        const RowLine(),
+        const SizedBox(height: Space.three),
+        Text(
+          _w(enclosed.isEmpty ? 'approval.noEnclosures' : 'approval.enclosures'),
+          style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+        ),
         for (final paper in enclosed)
-          LinkText(
-            _w('approval.enclosureNamed', {
+          EntryRow(
+            name: _w('approval.enclosureNamed', {
               'title': named(titleOf(strings, paper) ?? strings('legal.document.nameWithheld')),
               'version': formatsOf(context).count(paper['version'] as num?),
             }),
+            goesOn: open.desk.intoPaper(context, paper['id']) != null,
             onTap: open.desk.intoPaper(context, paper['id']),
           ),
         // In a letter about a report of harm, every enclosure is searched for what may not go out.
         if (letter['enclosures_not_read'] case final int unread when unread > 0)
-          SaidText((
-            text: strings.plural('legal.letter.approval.enclosuresNotRead', unread),
-            tone: Urgency.warning,
-          )),
+          NewsMark(
+            strings.plural('legal.letter.approval.enclosuresNotRead', unread),
+            news: News.watch,
+          ),
       ],
     );
   }
@@ -321,40 +229,69 @@ class _Paragraph extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-
-    if (paragraph['kind'] == 'gap') {
-      return NoteBox(
-        tone: Urgency.warning,
-        lines: [gapText(strings, mapOrNull(paragraph['about']))],
-      );
-    }
+    if (paragraph['kind'] == 'gap') return Unwritten(mapOrNull(paragraph['about']));
 
     final own = paragraph[language == 'ar' ? 'text_ar' : 'text'];
     final said = '${own ?? paragraph['text'] ?? paragraph['text_ar'] ?? ''}';
+    final rests = rowsOf(paragraph['rests_on']);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 4,
+      spacing: Space.one,
       children: [
-        Text(said, textDirection: directionOf(said), style: theme.textTheme.bodyLarge),
+        Text(
+          said,
+          textDirection: directionOf(said),
+          style: context.type.bodyLarge?.copyWith(height: 1.6),
+        ),
         if (own == null)
-          ProseText(strings('legal.letter.reply.otherLanguage'), style: theme.textTheme.bodySmall),
-        if (paragraph['supported'] == false)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StatusChip(strings('legal.letter.reply.unsupportedMark'), tone: colors.warning),
-          ),
-        for (final reason in rowsOf(paragraph['unsupported_because']))
+          ProseText(strings('legal.letter.reply.otherLanguage'), style: context.type.bodySmall),
+        if (paragraph['supported'] == false) Unsupported(rowsOf(paragraph['unsupported_because'])),
+        for (final source in rests) SourceRow(source, open: open),
+      ],
+    );
+  }
+}
+
+/// Where words are still to be written: an empty strip of the letter that says what belongs there.
+class Unwritten extends StatelessWidget {
+  const Unwritten(this.about, {super.key});
+
+  final Json? about;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.three),
+    decoration: BoxDecoration(
+      color: context.shades.up,
+      borderRadius: BorderRadius.circular(Corner.inner),
+    ),
+    child: NewsMark(gapText(Strings.of(context), about), news: News.watch, size: TypeStep.one),
+  );
+}
+
+/// That a statement rests on nothing that holds it, and why.
+class Unsupported extends StatelessWidget {
+  const Unsupported(this.reasons, {super.key});
+
+  final List<Json> reasons;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NewsMark(strings('legal.letter.reply.unsupportedMark'), news: News.watch),
+        for (final reason in reasons)
           ProseText(
             strings('legal.letter.reply.why.${reason['why']}', {
               'figures': formatsOf(context)
                   .list([for (final figure in listOf(reason['figures'])) named(figure)]),
             }),
-            style: theme.textTheme.bodySmall,
+            style: context.type.bodySmall,
           ),
-        for (final source in rowsOf(paragraph['rests_on'])) SourceRow(source, open: open),
       ],
     );
   }
@@ -376,25 +313,38 @@ class SourceRow extends StatelessWidget {
     final name = sourceName(strings, source);
     final opens = source['document_id'] != null && source['withheld'] != true;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (opens)
-          LinkText(name, onTap: open.desk.intoPaper(context, source['document_id']))
-        else
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: ProseText(name, style: Theme.of(context).textTheme.bodyMedium),
-          ),
-        if (source['quote'] case final String quote when quote.isNotEmpty)
-          QuoteText(
-            quote,
-            place: placeOf(strings, {'cited_page': source['page'], 'cited_line': source['line']}),
-          ),
-        if (onRemove case final remove?)
-          LinkText(strings('legal.letter.write.removeSource'), onTap: remove),
-      ],
-    );
+    final quote = source['quote'];
+    final place = placeOf(strings, {'cited_page': source['page'], 'cited_line': source['line']});
+    final open = opens ? this.open.desk.intoPaper(context, source['document_id']) : null;
+    final inside = [
+      if (quote is String && quote.isNotEmpty) PaperSlip(quote, place: place),
+      if (onRemove case final remove?)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: WordLink(strings('legal.letter.write.removeSource'), onPressed: remove),
+        ),
+    ];
+    final about = strings('legal.letter.reply.restsOn');
+
+    // The words it quotes lie behind its name, and the paper they are in one press further.
+    return inside.isEmpty
+        ? EntryRow(name: name, about: about, goesOn: open != null, onTap: open)
+        : FoldRow(
+            name: name,
+            about: about,
+            isOpen: onRemove != null,
+            within: within([
+              ...inside,
+              if (open != null && onRemove == null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: WordLink.on(
+                    strings('legal.letter.reply.source.document'),
+                    onPressed: open,
+                  ),
+                ),
+            ]),
+          );
   }
 }
 
@@ -428,10 +378,9 @@ class LetterApproval extends LetterPart {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final approval = mapOrNull(letter['approval']);
-    final title = w(context, 'approval.title');
-    if (approval == null) return Panel(title: title, note: w(context, 'approval.none'));
+    // That none was asked for is what the page leads with.
+    if (approval == null) return const SizedBox.shrink();
 
     final status = '${approval['status']}';
     final waits = status == 'pending';
@@ -442,46 +391,33 @@ class LetterApproval extends LetterPart {
         approval['consumed_at'] == null &&
         approval['covers_this_letter'] != true;
 
-    return Panel(
-      title: title,
-      rows: [
-        PanelRow(
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ApprovalChip(status, strayed: strayed),
-            ),
-            ProseText(
-              w(context, 'approval.${_said[status]}', {
-                'who': named(approval[waits ? 'requested_by' : 'decided_by']),
-                'when': moment(context, approval[waits ? 'requested_at' : 'decided_at']),
-              }),
-              style: theme.textTheme.bodyMedium,
-            ),
-            if (strayed)
-              SaidText((text: w(context, 'approval.changed'), tone: Urgency.warning))
-            else if (_standing(context, approval) case final standing?)
-              ProseText(standing, style: theme.textTheme.bodyMedium),
+    return RowPanel(
+      title: w(context, 'approval.title'),
+      children: [
+        EntryRow(
+          name: w(context, 'approval.${_said[status]}', {
+            'who': named(approval[waits ? 'requested_by' : 'decided_by']),
+            'when': moment(context, approval[waits ? 'requested_at' : 'decided_at']),
+          }),
+          about: [
+            if (!strayed) ?_standing(context, approval),
             if (!open.masked)
               for (final (label, note) in [
                 ('approval.note1', approval['request_note']),
                 ('approval.said', approval['decision_note']),
               ])
-                if (note != null)
-                  ProseText(
-                    '${w(context, label)}: ${named(note)}',
-                    style: theme.textTheme.bodyMedium,
-                  ),
-          ],
+                if (note != null) '${w(context, label)}: ${named(note)}',
+          ].join('\n'),
+          state: strayed ? NewsMark(w(context, 'approval.changed'), news: News.watch) : null,
         ),
+        ActRow([
+          RecordAct.asking(
+            w(context, 'approval.read'),
+            () => approvalOf(open, approval),
+            quiet: true,
+          ),
+        ]),
       ],
-      foot: ActRow([
-        RecordAct.asking(
-          w(context, 'approval.read'),
-          () => approvalOf(open, approval),
-          quiet: true,
-        ),
-      ]),
     );
   }
 }
