@@ -97,7 +97,7 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
     <slot />
     <details v-if="$slots.more" ref="more" class="filters__more" @keydown.esc="onEscape">
       <summary>
-        <UiIcon name="sliders" :size="16" />{{ t('legal.frame.moreFilters') }}
+        <UiIcon name="sliders" :size="16" /><span class="filters__word filters__word--rest">{{ t('legal.frame.moreFilters') }}</span>
         <span v-if="hidden > 0" class="filters__set num">{{ formatNumber(hidden, { locale }) }}</span>
       </summary>
       <div class="filters__rest"><slot name="more" /></div>
@@ -206,7 +206,7 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
     .filters:not(.filters--folded) > :deep(.field:has(> [type='search'])),
     .filters > :deep(.input) { flex-basis: 100%; }
     .filters--folded > :deep(.field:has(> [type='search'])) { flex: 1 1 140px; }
-    .filters__word { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    .filters__word:not(.filters__word--rest) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
     .filters--folded:not(.is-open) > :deep(.order) { display: none; }
     .filters--folded.is-open > :deep(.order) { order: 2; flex: 1 1 100%; }
     .filters > :deep(.field:not(:has(> [type='search']))) { flex: 1 1 calc(50% - var(--space-2)); flex-flow: column; align-items: stretch; padding: var(--space-2) var(--space-2) 0 var(--space-4); padding-inline: var(--space-3) var(--space-1); }
