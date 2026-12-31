@@ -123,6 +123,7 @@ function tick(field, value, on) {
           :required="Boolean(field.required)"
           :of="field.of"
           :add="field.add"
+          :starts-empty="Boolean(field.startsEmpty)"
         />
         <ChoiceCards v-else-if="field.cards" v-model="values[field.key]" class="fields__wide" :class="{ 'fields__cards': optionsOf(field).some(({ body }) => body?.length > SHORT) }" :legend="field.label" :required="Boolean(field.required)" :options="optionsOf(field)" />
         <fieldset v-else-if="isTicked(field)" class="fields__wide several">
