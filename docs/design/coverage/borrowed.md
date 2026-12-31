@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 206 | 914 | 510 |
-| A flow in bands (`flow`) | 44 | 1413 | 850 |
-| A heading that states the finding (`finding`) | 80 | 136 | 94 |
-| Any of the three | 330 | 1691 of 3643 | 950 |
+| Ruled paper (`paper`) | 207 | 920 | 512 |
+| A flow in bands (`flow`) | 44 | 1413 | 851 |
+| A heading that states the finding (`finding`) | 81 | 137 | 95 |
+| Any of the three | 332 | 1694 of 3649 | 952 |
 
 ## Where mending reaches furthest
 
@@ -125,6 +125,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/ThresholdsPage.vue:220`: "The order they are asked in" (1 lines)
 - finding, `pages/enterprise/builder/VersionPage.vue:168`: "{n} things" (1 lines)
 - finding, `pages/enterprise/keep/HangsOnPage.vue:193`: "Nothing holds for it" (1 lines)
+- finding, `pages/enterprise/keep/ProcedurePage.vue:137`: "No version was in force on {day}" (1 lines)
 - finding, `pages/enterprise/ties/CasePage.vue:85`: "It could be one of these" (1 lines)
 - finding, `pages/enterprise/ties/CasePage.vue:98`: "It could be one of these" (1 lines)
 - finding, `pages/legal/DiscoveryPage.vue:105`: "Nobody can say yet" (1 lines)
@@ -869,7 +870,7 @@ Built of the new parts, and not finished:
 
 And 58 that wait for their redesign.
 
-## Enterprise center (V7) (107 of 249 lines)
+## Enterprise center (V7) (110 of 255 lines)
 
 Built of the new parts, and not finished:
 
@@ -881,6 +882,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.account`: paper ×2, finding ×2, flow ×3; first components/enterprise/builder/PreviewResult.vue:55
 - `web:enterprise.source`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.plan`: paper ×2, flow ×1; first components/enterprise/keep/TrialsOf.vue:63
+- `web:enterprise.procedure`: finding ×1, paper ×2, flow ×1; first pages/enterprise/keep/ProcedurePage.vue:137
 - `web:enterprise.experiment`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.project_plan`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.alert`: flow ×1; first components/ui/FirstShape.vue:43
@@ -927,6 +929,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.authority`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:enterprise/CompaniesOfTheCenter`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:enterprise/ViewPage`: paper ×3, flow ×6; first components/enterprise/opening/OpeningDrawing.vue:284
+- `part:enterprise/keep/WriteProcedure`: paper ×1; first components/enterprise/keep/StepsAgainst.vue:31
 - `part:enterprise/opening/NoAnswer`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
 - `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
@@ -934,7 +937,7 @@ Built of the new parts, and not finished:
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:522
 
-And 47 that wait for their redesign.
+And 48 that wait for their redesign.
 
 ## Settings and administration (28 of 53 lines)
 

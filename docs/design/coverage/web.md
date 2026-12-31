@@ -6,12 +6,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
 | Rows of tabs | 89 | 30 | 63 | 0 |
-| Dialogs and forms over a page | 715 | 0 | 343 | 1 |
+| Dialogs and forms over a page | 717 | 0 | 343 | 1 |
 | Questions before an act | 155 | 8 | 81 | 0 |
 | Forms in a page | 57 | 22 | 37 | 4 |
 | Filters and searches | 140 | 45 | 103 | 0 |
 | Side panels | 38 | 0 | 32 | 0 |
-| Steps and wizards | 36 | 0 | 17 | 0 |
+| Steps and wizards | 37 | 0 | 19 | 0 |
 | Outside pages | 23 | 0 | 23 | 20 |
 | Pages of an error | 1 | 0 | 1 | 1 |
 | Files made by an act | 35 | 0 | 35 | 3 |
@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 242 | 129 | 0 |
 | Phone pickers | 0 | 8 | 5 | 0 |
-| Parts | 1720 | 974 | 1836 | 5 |
+| Parts | 1724 | 974 | 1840 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3496 | 1794 | 3643 | 41 |
+| All | 3503 | 1794 | 3649 | 41 |
 
 7 that the release before had and this one has not.
 
@@ -43,7 +43,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Legal and compliance (`legal`) | 579 | 292 | 776 | 813 |
 | Strategy (`strategy`) | 77 | 135 | 191 | 325 |
 | AI workforce and virtual office (`workforce`) | 72 | 110 | 169 | 267 |
-| Enterprise center (V7) (`enterprise`) | 226 | 72 | 184 | 249 |
+| Enterprise center (V7) (`enterprise`) | 229 | 72 | 188 | 255 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
 | Between the centers (`shared`) | 458 | 3 | 998 | 1460 |
 
@@ -976,16 +976,16 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···· | `web:workforce.models` | T3 Register | `/workforce/models` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r··kj | `web:workforce` | T14 Virtual office | `/workforce`, not reached: it led to workforce.office | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 
-## Enterprise center (V7) (112 lines, 212 surfaces within them)
+## Enterprise center (V7) (114 lines, 213 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | r···· | `web:enterprise.improvement.new` | T7 Form and steps | `/enterprise/excellence/improvements/new` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `part:enterprise/assure/BeginForm`* | part | in it | |
-| ····· | `web:enterprise.procedure.new` | T7 Form and steps | `/enterprise/excellence/procedures/new` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···· | `web:enterprise.procedure.new` | T7 Form and steps | `/enterprise/excellence/procedures/new` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | r···j | `web:enterprise.connect` | T3 Register | `/enterprise/integrations/accounts/:account/connect`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `steps:ConnectPage`* | steps | in it | |
-| ····· | `web:enterprise.procedure.writing` | T7 Form and steps | `/enterprise/excellence/procedures/:procedure/writing`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···· | `web:enterprise.procedure.writing` | T7 Form and steps | `/enterprise/excellence/procedures/:procedure/writing`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | r···· | `web:enterprise.improvement` | T5 Record | `/enterprise/excellence/improvements/:improvement`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.assure.acts.*`*, `dialog:useImprovementActs.form`* | question | in it | |
 | | `part:enterprise/assure/FoundOut`*, `part:enterprise/assure/NextStep`* | part | in it | |
@@ -1014,10 +1014,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:enterprise.keep.trialTitle`*, `dialog:enterprise.keep.decideTitle`*, `dialog:enterprise.keep.handTitle`*, `dialog:enterprise.keep.endTitle`* | dialog | in it | |
 | | `steps:WhatIsDone`* | steps | in it | |
 | | `part:enterprise/keep/FirstHours`*, `part:enterprise/keep/PapersOf`*, `part:enterprise/keep/TrialsOf`*, `part:enterprise/keep/VersionAgainst`* | part | in it | |
-| ····· | `web:enterprise.procedure` | T5 Record | `/enterprise/excellence/procedures/:procedure`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `dialog:enterprise.keep.aboutTitle`*, `dialog:enterprise.keep.endProcedureTitle`* | dialog | in it | |
-| | `steps:StepsOf@StepsOf`* | steps | in it | |
-| | `part:enterprise/keep/HowFollowed`*, `part:enterprise/keep/WhatItSays`* | part | in it | |
+| r···· | `web:enterprise.procedure` | T5 Record | `/enterprise/excellence/procedures/:procedure`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| | `dialog:ProcedurePage.change`*, `dialog:enterprise.keep.aboutTitle`*, `dialog:ProcedurePage.end`*, `dialog:enterprise.keep.endProcedureTitle`* | dialog | in it | |
+| | `part:enterprise/keep/HowFollowed`*, `part:enterprise/keep/WhenItHeld`* | part | in it | |
 | r···· | `web:enterprise.experiment` | T5 Record | `/enterprise/marketing/experiments/:experiment`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `part:enterprise/marketing/GroupsOfTrial`* | part | in it | |
 | r···· | `web:enterprise.project_plan` | T5 Record | `/enterprise/technology/plans/:plan`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
@@ -1194,9 +1193,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:ViewFile` | filter | components/enterprise/ViewFile.vue, on 9 pages |  |
 | rs··j | `filter:ViewFilters` | filter | components/enterprise/ViewFilters.vue, on 9 pages |  |
 | rs··j | `steps:WhatItAsks` | steps | components/enterprise/connect/WhatItAsks.vue, on 2 pages |  |
+| rs··· | `steps:RoadOfSteps` | steps | components/enterprise/keep/RoadOfSteps.vue, on 3 pages, not reached: no press led to it |  |
+| rs··· | `steps:StepsAgainst` | steps | components/enterprise/keep/StepsAgainst.vue, on 4 pages, not reached: no press led to it |  |
 | rs··· | `steps:PromiseDrawing` | steps | components/enterprise/terms/PromiseDrawing.vue, on 2 pages, not reached: no press led to it |  |
-| rs··j | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, on 2 pages, not reached: no press led to it |  |
-| rs··j | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, on 4 pages, not reached: no press led to it |  |
+| rs··j | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, on 4 pages, not reached: no press led to it |  |
 | rs··j | `file:Diagnosis.file` | file | `/api/v1/enterprise/companies/{entity}/accounts/{account}/diagnosis/file` |  |
 | rs··j | `file:File.template` | file | `/api/v1/enterprise/companies/{entity}/files/kinds/{kind}/template` |  |
 | rs··j | `file:View.file` | file | `/api/v1/enterprise/views/{view}/file` |  |
@@ -1628,7 +1629,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:PeriodPicker` | filter | components/legal/PeriodPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `filter:PickField` | filter | components/legal/PickField.vue, on 266 pages |  |
 | rs··j | `filter:PickSeveral` | filter | components/legal/PickSeveral.vue, on 272 pages |  |
-| rs··j | `form:PlainForm` | form | components/legal/PlainForm.vue, on 20 pages |  |
+| rs··j | `form:PlainForm` | form | components/legal/PlainForm.vue, on 18 pages |  |
 | rs··j | `filter:SearchField` | filter | components/legal/SearchField.vue, on 62 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `filter:ViewChoices` | filter | components/legal/ViewChoices.vue, on 423 pages |  |
 | rs··j | `filter:ViewPicker` | filter | components/legal/ViewPicker.vue, on 137 pages |  |
@@ -1685,7 +1686,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·k· | `filter:ReadsPart` | filter | components/workforce/memory/ReadsPart.vue, on 3 pages |  |
 | rs·kj | `panel:FigurePanel` | panel | components/workforce/office/FigurePanel.vue, on 3 pages |  |
 | rs·kj | `panel:RoomPanel` | panel | components/workforce/office/RoomPanel.vue, on 3 pages |  |
-| rs·kj | `steps:StepsOf@StepsOf~2` | steps | components/workforce/office/StepsOf.vue, on 3 pages |  |
+| ···k· | `steps:StepsOf` | steps | components/workforce/office/StepsOf.vue, on 3 pages |  |
 | rs·kj | `filter:HeardPart` | filter | components/workforce/ops/HeardPart.vue, on 3 pages |  |
 | rs·kj | `form:KeepPart` | form | components/workforce/plan/KeepPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `steps:PlanSteps` | steps | components/workforce/plan/PlanSteps.vue, on 4 pages |  |
