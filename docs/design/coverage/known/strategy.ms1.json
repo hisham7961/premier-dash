@@ -618,6 +618,11 @@
       "page": "^strategy/group/CompareScreen$",
       "what": "^GET /strategy/group/(performance|regions)\\?companies\\[\\]=\\d+&entities=1,2&from=20\\d\\d-\\d\\d-01&to=20\\d\\d-\\d\\d-\\d\\d, by a press$",
       "why": "The last whole month and the last three are choices in the sheet of the days, worked out as before; a test chooses one and holds the two days that are asked for."
+    },
+    {
+      "page": "^strategy/fetch/SiteScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"صفحة\"$",
+      "why": "The row of each page says when it was visited, 26 December, 09:00, without the year that runs; every visit stands with its day and hour under Each visit as well."
     }
   ]
 }
