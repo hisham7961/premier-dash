@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37505,
+    "count": 37507,
     "web_count": 34241,
-    "handset_count": 23521,
+    "handset_count": 23523,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -20662,6 +20662,7 @@
         "legal.taxRegister.standing.asked",
         "legal.taxRegister.standing.concluded",
         "legal.taxRegister.standing.done",
+        "legal.taxRegister.standing.indicated",
         "legal.taxRegister.standing.lead",
         "legal.taxRegister.standing.none",
         "legal.taxRegister.standing.noneWhy",
@@ -20674,6 +20675,7 @@
         "legal.taxRegister.standing.question",
         "legal.taxRegister.standing.supplier",
         "legal.taxRegister.standing.suppliers",
+        "legal.taxRegister.standing.unsaid",
         "legal.taxRegister.standing.withholding",
         "legal.taxRegister.stands.ended",
         "legal.taxRegister.stands.in_force",

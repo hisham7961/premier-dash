@@ -8,15 +8,14 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'answer_pieces.dart';
+import 'area_pieces.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
@@ -25,6 +24,7 @@ import 'presence_screen.dart';
 import 'register_at_rest.dart';
 import 'tax_pieces.dart';
 import 'tax_standing_acts.dart';
+import 'tax_standing_board.dart';
 import 'tax_withholding_screen.dart';
 
 class TaxStandingScreen extends StatelessWidget {
@@ -41,6 +41,7 @@ class TaxStandingScreen extends StatelessWidget {
     auth: auth,
     filters: filters,
     entity: true,
+    hasSides: true,
     regions: (context, subject) {
       final desk = TaxDesk(auth, filters, subject);
 
@@ -56,142 +57,189 @@ class TaxStandingScreen extends StatelessWidget {
   );
 }
 
-class _Standing extends StatelessWidget {
+class _Standing extends StatefulWidget {
   const _Standing(this.desk, this.answer);
 
   final TaxDesk desk;
   final Json answer;
 
-  /// One heading for each country with every question asked of it.
-  List<({String name, List<Json> answers})> _places(Strings strings, List<Json> answers) {
-    final places = <Object, ({String name, List<Json> answers})>{};
-    for (final one in answers) {
-      final place = mapOrNull(one['jurisdiction']);
-      places
-          .putIfAbsent(
-            place?['id'] as Object? ?? 0,
-            () => (
-              name: nameOf(strings, place) ?? strings('legal.taxRegister.standing.nowhere'),
-              answers: [],
-            ),
-          )
-          .answers
-          .add(one);
-    }
+  @override
+  State<_Standing> createState() => _StandingState();
+}
 
-    return places.values.toList();
+class _StandingState extends State<_Standing> {
+  Object? _pressed;
+
+  TaxDesk get desk => widget.desk;
+
+  bool _isOpen(Json one) => mapOrNull(one['conclusion']) == null;
+
+  /// The one that is read: what was pressed, and before that the first that somebody can take further. What was
+  /// approved comes before what nobody has asked for, and what waits for somebody else after both.
+  Json _read(List<Json> answers) {
+    int turn(Json one) => switch (mapOrNull(one['approval'])?['status']) {
+      _ when !_isOpen(one) => 3,
+      null => 1,
+      'pending' => 2,
+      _ => 0,
+    };
+
+    return answers.where((one) => one['id'] == _pressed).firstOrNull ??
+        answers.reduce((first, one) => turn(one) < turn(first) ? one : first);
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final meta = mapOf(answer['meta']);
+    final meta = mapOf(widget.answer['meta']);
     final acts = StandingActs(context, desk.auth, desk.entity);
-    final answers = rowsOf(mapOf(answer['data'])['determinations']);
-    final suppliers = answers.where((one) => one['question'] == 'treaty_entitlement').toList();
-    final places = _places(
-      strings,
-      answers.where((one) => one['question'] != 'treaty_entitlement').toList(),
-    );
-    final open = answers.where((one) => mapOrNull(one['conclusion']) == null).length;
+    final answers = rowsOf(mapOf(widget.answer['data'])['determinations']);
     // Turned off, the register is read and takes no new question.
     final rests = restsFor(desk.subject.entity, LegalModule.taxRegistrations);
-    String said(String key) => strings('legal.taxRegister.standing.$key');
+    final mayAsk = !rests && meta['may_ask'] == true;
+    final mayConclude = !rests && meta['may_conclude'] == true;
     Future<void> done(Object what) => settled(context, what);
 
-    Widget row(Json one) => AnswerRow(
-      question: '${one['question']}',
-      answer: one,
-      below: [
-        if (mapOrNull(one['conclusion']) == null)
-          ApprovalStep(
-            auth: desk.auth,
-            filters: desk.filters,
-            approval: mapOrNull(one['approval']),
-            may: !rests && meta['may_conclude'] == true,
-            ask: acts.askConclusion(one),
-            carryOut: acts.conclude(one),
-            done: done,
-          ),
-      ],
-    );
+    if (answers.isEmpty) return _nothing(acts, mayAsk: mayAsk, done: done);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        StandingLead(
-          label: said('lead'),
-          standing: answers.isEmpty
-              ? said('none')
-              : open > 0
-              ? strings.plural('legal.taxRegister.standing.open', open)
-              : said('done'),
-          signal: answers.isEmpty
-              ? Signal.none
-              : open > 0
-              ? Signal.warning
-              : Signal.positive,
-          why: answers.isEmpty
-              ? said('noneWhy')
-              : inLanguage(strings, meta['standing_note'], meta['standing_note_ar']),
-          answer: [
-            if (!rests && meta['may_ask'] == true) ActRow([acts.ask()], done: done),
+    final open = answers.where(_isOpen).length;
+    final read = _read(answers);
+
+    return Sides([
+      ...gripped(
+        context,
+        above: (grip) => PartLead(
+          title: strings('legal.taxRegister.standing.lead'),
+          grip: grip,
+          answer: Builder(
+            builder: (context) => Text(
+              open > 0
+                  ? strings.plural('legal.taxRegister.standing.open', open)
+                  : strings('legal.taxRegister.standing.done'),
+              style: FigureSize.head.words(context),
+            ),
+          ),
+          beneath: [
+            StandingBoard(
+              answers,
+              chosen: read['id'],
+              onChoose: (id) => setState(() => _pressed = id),
+            ),
           ],
-          facts: [
-            Fact(strings('legal.shared.asOf'), formats.date('${meta['as_of']}')),
-            Fact(said('asked'), formats.count(answers.length)),
-            Fact(said('concluded'), formats.count(answers.length - open)),
+          foot: strings('legal.crossBorder.answer.asOf', {
+            'on': formatsOf(context).date('${meta['as_of']}'),
+          }),
+        ),
+        below: (grip) => _reading(read, acts, grip: grip, may: mayConclude, done: done),
+      ),
+      Aside(
+        RulesAsked(
+          read,
+          asOf: meta['as_of'],
+          act: mayAsk ? ActRow([acts.ask()], done: done) : null,
+          foot: inLanguage(strings, meta['standing_note'], meta['standing_note_ar']),
+        ),
+      ),
+    ]);
+  }
+
+  /// The answer that is read, whole, with what can be done about it. On the signal where this reader can take it
+  /// further now.
+  Widget _reading(
+    Json one,
+    StandingActs acts, {
+    required Cuts? grip,
+    required bool may,
+    required Future<void> Function(Object) done,
+  }) {
+    final strings = Strings.of(context);
+    final isWaiting = mapOrNull(one['approval'])?['status'] == 'pending';
+
+    return Tile(
+      key: ValueKey(one['id']),
+      rank: may && _isOpen(one) && !isWaiting ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: AnswerHead(one)),
+            AnswerSaid(one),
+            AnswerWords(one),
+            if (_isOpen(one))
+              ApprovalStep(
+                auth: desk.auth,
+                filters: desk.filters,
+                approval: mapOrNull(one['approval']),
+                may: may,
+                ask: acts.askConclusion(one, isMain: true),
+                carryOut: acts.conclude(one),
+                done: done,
+              ),
+            if (one['question'] == 'permanent_establishment' &&
+                desk.desk.opens('corporate') &&
+                desk.desk.opensWhole('corporate_file'))
+              LeadsOn(
+                strings('legal.taxRegister.standing.presence'),
+                () =>
+                    openAndReturn(context, PresenceScreen(auth: desk.auth, filters: desk.filters)),
+              ),
+            if (one['question'] == 'treaty_entitlement' && desk.auth.opens(LegalModule.otherTaxes))
+              LeadsOn(
+                strings('legal.taxRegister.standing.withholding'),
+                () => openAndReturn(
+                  context,
+                  TaxWithholdingScreen(auth: desk.auth, filters: desk.filters),
+                ),
+              ),
           ],
         ),
-        for (final place in places)
-          Panel(
-            title: place.name,
-            rows: [for (final one in place.answers) row(one)],
-            foot:
-                desk.desk.opens('corporate') &&
-                    desk.desk.opensWhole('corporate_file') &&
-                    place.answers.any((one) => one['question'] == 'permanent_establishment')
-                ? LinkText(
-                    said('presence'),
-                    onTap: () => openAndReturn(
-                      context,
-                      PresenceScreen(auth: desk.auth, filters: desk.filters),
-                    ),
-                  )
-                : null,
+      ),
+    );
+  }
+
+  /// Before the first question: the two that can be asked, each a press, and the act that asks.
+  Widget _nothing(
+    StandingActs acts, {
+    required bool mayAsk,
+    required Future<void> Function(Object) done,
+  }) {
+    final strings = Strings.of(context);
+    final why = strings('legal.taxRegister.standing.noneWhy');
+
+    return Sides(
+      gripped(
+        context,
+        above: (grip) => PartLead(
+          title: strings('legal.taxRegister.standing.lead'),
+          grip: grip,
+          answer: Builder(
+            builder: (context) => Text(
+              strings('legal.taxRegister.standing.none'),
+              style: FigureSize.head.words(context),
+            ),
           ),
-        if (suppliers.isNotEmpty)
-          Panel(
-            title: said('suppliers'),
-            rows: [
-              for (final one in suppliers)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: ProseText(switch (mapOf(one['supplier'])['name']) {
-                        final name? => named(name),
-                        _ => said('supplier'),
-                      }, style: Theme.of(context).textTheme.titleMedium),
-                    ),
-                    row(one),
-                  ],
+          beneath: [QuestionsToAsk(mayAsk ? acts : null, done: done)],
+          foot: mayAsk ? null : why,
+        ),
+        below: !mayAsk
+            ? null
+            : (grip) => Tile(
+                rank: Rank.signal,
+                grip: grip,
+                child: Builder(
+                  builder: (context) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.three,
+                    children: [
+                      BesideGrip(grip, child: ProseText(why, style: context.type.bodyLarge)),
+                      ActRow([acts.ask(isMain: true)], done: done),
+                    ],
+                  ),
                 ),
-            ],
-            foot: desk.auth.opens(LegalModule.otherTaxes)
-                ? LinkText(
-                    said('withholding'),
-                    onTap: () => openAndReturn(
-                      context,
-                      TaxWithholdingScreen(auth: desk.auth, filters: desk.filters),
-                    ),
-                  )
-                : null,
-          ),
-      ],
+              ),
+      ),
     );
   }
 }
