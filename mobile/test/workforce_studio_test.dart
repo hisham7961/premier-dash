@@ -669,7 +669,13 @@ void main() {
       await screen.enter('Instructions of your own', 'Short.');
       await tester.binding.handlePopRoute();
       await screen.settle();
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(screen.times('Leave without saving?'), 1);
+      expect(screen.says('What you wrote here is not saved and will be lost.'), isTrue);
+      expect(times(screen, 'PUT', '/versions/$reem'), 0);
+      // Going on is the main way: the question goes, and what was typed still stands in its field.
+      await screen.tap('Keep writing');
+      expect(screen.says('Leave without saving?'), isFalse);
+      expect(find.widgetWithText(TextField, 'Short.'), findsOneWidget);
       expect(times(screen, 'PUT', '/versions/$reem'), 0);
     });
   });
