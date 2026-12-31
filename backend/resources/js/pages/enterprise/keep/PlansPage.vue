@@ -14,9 +14,10 @@ import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import OpenableName from '../../../components/OpenableName.vue';
 import PageComing from '../../../components/layout/PageComing.vue';
 import ResourceState from '../../../components/ResourceState.vue';
-import RowList from '../../../components/legal/RowList.vue';
+import StatusChip from '../../../components/StatusChip.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { calledBy, inOneLine } from '../../../lib/bilingual.js';
@@ -71,10 +72,10 @@ const rows = computed(() => plans.value.map((one) => ({
     key: one.id, one, name: one.name, to: pageOf(one.id), state: one.state === usual.value ? null : say(one.state_title), tone: TONES[one.state] ?? 'neutral',
     about: [
         word('forWhat', { what: named(say(one.for)) }), one.owner && one.owner !== owner.value ? word('ownedBy', { name: one.owner }) : null,
-        one.version ? word('losesLine', { span: span(one.loses_at_most_minutes) }) : null,
         one.last_tried ? word('lastTried', { day: day(one.last_tried), how: say(one.last_outcome) }) : null,
         one.waits ? word('waits') : one.has_draft ? word('hasDraft') : null,
-    ],
+    ].filter(Boolean),
+    loses: one.version ? span(one.loses_at_most_minutes) : null,
 })));
 const shared = computed(() => {
     const found = plans.value.find(({ state }) => state === usual.value);
@@ -86,6 +87,9 @@ const shared = computed(() => {
 const WEIGHTS = ['critical', 'important', 'helpful'];
 const rankOf = ({ weight }) => (WEIGHTS.includes(weight) ? WEIGHTS.indexOf(weight) : WEIGHTS.length);
 const without = computed(() => (things.data.value?.data.things ?? []).filter(({ state, plan }) => state === 'stands' && !plan).sort((one, other) => rankOf(one) - rankOf(other)));
+/** Where every plan is as it should be, the first thing nobody planned for is what wants somebody. */
+const bare = computed(() => (next.value === null && running.value.length > 0 ? without.value[0] ?? null : null));
+const others = computed(() => without.value.filter((one) => one !== bare.value));
 
 const dialog = useDialog(() => told.load());
 const { begin } = usePlanForm(dialog);
@@ -102,7 +106,7 @@ const stop = watch([choices, mayKeep], () => {
 
 <template>
   <EnterprisePage :title="t('enterprise.keep.pages.plans')" :purpose="word('plansSay')">
-    <template v-if="mayKeep && choices.length > 0" #actions><UiButton :variant="next ? 'secondary' : 'primary'" :loading="dialog.opening.value !== null" @click="write()">{{ word('writePlan') }}</UiButton></template>
+    <template v-if="mayKeep && choices.length > 0" #actions><UiButton :variant="next || bare ? 'secondary' : 'primary'" :loading="dialog.opening.value !== null" @click="write()">{{ word('writePlan') }}</UiButton></template>
     <ResourceState :resource="told" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[430]" @retry="again" /></template>
       <NothingYet v-if="rows.length === 0" :text="word(choices.length > 0 ? 'noPlans' : 'noPlansNoThings')">
@@ -110,7 +114,7 @@ const stop = watch([choices, mayKeep], () => {
         <OpenableLink v-else-if="choices.length === 0" :to="{ path: '/enterprise/excellence/hangs-on', query: { entity: scope?.id } }">{{ t('enterprise.keep.pages.hangsOn') }}</OpenableLink>
       </NothingYet>
       <template v-else>
-        <Gripping v-if="running.length > 0" form="step" stacked :wide="next ? 8 : 12" :rows="[250, 0]">
+        <Gripping v-if="running.length > 0" form="step" stacked :wide="next || bare ? 8 : 12" :rows="[250, 0]">
           <template #lead="{ grips }">
             <Tile rank="lead" :title="word('howSoon')" :wide="12" :grips="grips">
               <BackInTime v-if="hasTimes" v-model:near="near" class="columns" :plans="columns" />
@@ -118,8 +122,13 @@ const stop = watch([choices, mayKeep], () => {
               <p v-if="hasTimes" class="key"><span><i class="is-line" aria-hidden="true" />{{ word('limitKey') }}</span><span v-if="columns.some(({ isTried }) => !isTried)">{{ word('hatchedKey') }}</span></p>
             </Tile>
           </template>
-          <template v-if="next" #beside="{ grips }">
-            <Tile v-bind="onSignal(isAsked ? way !== null : mayKeep)" class="waits" :title="say(next.state_title)" :wide="12" :grips="grips">
+          <template v-if="next || bare" #beside="{ grips }">
+            <Tile v-if="bare" v-bind="onSignal(mayKeep)" class="waits" :title="word('withoutPlan')" :wide="12" :grips="grips">
+              <p class="waits__name"><bdi>{{ say(bare.name) }}</bdi></p>
+              <p class="waits__why">{{ inOneLine([say(bare.weight_title), bare.bears_minutes ? word('bearsOnly', { span: span(bare.bears_minutes) }) : null], locale) }}</p>
+              <div v-if="mayKeep" class="acts"><UiButton variant="primary" @click="write(bare.id)">{{ word('writePlan') }}</UiButton></div>
+            </Tile>
+            <Tile v-else v-bind="onSignal(isAsked ? way !== null : mayKeep)" class="waits" :title="say(next.state_title)" :wide="12" :grips="grips">
               <p class="waits__name"><OpenableLink :to="pageOf(next.id)"><bdi>{{ next.name }}</bdi></OpenableLink></p>
               <p class="waits__why">{{ wants(next) }}</p>
               <p>{{ word('forWhat', { what: named(say(next.for)) }) }}</p>
@@ -127,15 +136,24 @@ const stop = watch([choices, mayKeep], () => {
             </Tile>
           </template>
         </Gripping>
-        <Tile class="under" :title="word('allPlans')" :wide="12">
-          <p v-if="shared" class="shared">{{ shared }}</p>
-          <RowList :rows="rows" bare><template #aside="{ row }"><p v-if="row.one.review_on" class="review"><span>{{ word('reviewOn') }}</span><DueDay :on="row.one.review_on" :soon="30" /></p></template></RowList>
-        </Tile>
-        <Tile v-if="without.length > 0" class="under" :title="word('withoutPlan')" :wide="12">
-          <ul class="bare">
-            <li v-for="one in without" :key="one.id"><div><p class="bare__name"><bdi>{{ say(one.name) }}</bdi></p><p>{{ inOneLine([say(one.weight_title), one.bears_minutes ? word('bears', { span: span(one.bears_minutes) }) : null], locale) }}</p></div><UiButton v-if="mayKeep" size="sm" variant="secondary" :aria-label="calledBy(word('writePlan'), `${word('writePlan')}: ${say(one.name)}`)" @click="write(one.id)">{{ word('writePlan') }}</UiButton></li>
-          </ul>
-        </Tile>
+        <div class="under" :class="{ under__two: others.length > 0 }">
+          <div><Tile :title="word('allPlans')" :wide="12">
+            <p v-if="shared" class="shared">{{ shared }}</p>
+            <p class="heads" aria-hidden="true"><span>{{ word('losesIs') }}</span><span>{{ word('reviewOn') }}</span></p>
+            <ul class="plans" @pointerleave="near = null">
+              <li v-for="row in rows" :key="row.key" :class="{ 'is-near': near === row.key }" @pointerenter="near = row.key">
+                <div><p class="plans__name"><OpenableName :to="row.to"><bdi>{{ row.name }}</bdi></OpenableName></p><p v-for="line in row.about" :key="line">{{ line }}</p><StatusChip v-if="row.state" class="plans__state" :tone="row.tone" :label="row.state" /></div>
+                <p v-if="row.loses" class="plans__loses"><span class="plans__head">{{ word('losesIs') }}</span><b>{{ row.loses }}</b></p>
+                <p v-if="row.one.review_on" class="plans__review"><span class="plans__head">{{ word('reviewOn') }}</span><DueDay :on="row.one.review_on" :soon="30" /></p>
+              </li>
+            </ul>
+          </Tile></div>
+          <div v-if="others.length > 0"><Tile :title="word('withoutPlan')" :wide="12">
+            <ul class="bare">
+              <li v-for="one in others" :key="one.id"><p class="bare__name"><bdi>{{ say(one.name) }}</bdi></p><p>{{ inOneLine([say(one.weight_title), one.bears_minutes ? word('bearsOnly', { span: span(one.bears_minutes) }) : null], locale) }}</p><UiButton v-if="mayKeep" size="sm" variant="secondary" :aria-label="calledBy(word('writePlan'), `${word('writePlan')}: ${say(one.name)}`)" @click="write(one.id)">{{ word('writePlan') }}</UiButton></li>
+            </ul>
+          </Tile></div>
+        </div>
       </template>
     </ResourceState>
     <LegalDialog :dialog="dialog" />
@@ -152,12 +170,32 @@ const stop = watch([choices, mayKeep], () => {
 .waits .waits__why { margin-block-end: var(--space-3); font-size: var(--type-2); }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
 .under { margin-block-start: var(--space-4); }
+.under__two > div { min-inline-size: 0; }
+.under__two { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--space-2); align-items: start; }
 .shared { margin: 0 0 var(--space-3); font-size: var(--type-1); color: var(--text-2); }
-.review { display: grid; justify-items: end; margin: 0; font-size: var(--type-1); }
-.review > span:first-child { color: var(--text-2); }
-.bare { margin: 0; padding: 0; list-style: none; }
-.bare li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-3); border-block-start: 1px solid var(--border); }
-.bare li:first-child { border: 0; }
-.bare p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
+.heads, .plans li { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-2) var(--space-5); }
+.heads { margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.heads span:first-child { grid-column: 2; }
+.plans, .bare { margin: 0; padding: 0; list-style: none; }
+.plans li { padding-block: var(--space-4); border-block-start: 1px solid var(--border); border-radius: var(--corner-mark); transition: background var(--time-quick); }
+.plans li.is-near { background: var(--up); }
+.plans p, .bare p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
+.plans .plans__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
+.plans__state { margin-block-start: var(--space-2); }
+.plans__loses b { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); }
+.plans__review { grid-column: 3; color: var(--text); }
+/* In a wide window the names of the columns stand once over all of them. */
+.plans__head { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.bare li { display: grid; gap: var(--space-1); justify-items: start; padding-block: var(--space-4); border-block-start: 1px solid var(--border); }
+.bare li:first-child { padding-block-start: var(--space-2); border: 0; }
+.bare .btn { margin-block-start: var(--space-2); }
+@media (max-width: 1080px) { .under__two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+    .heads { display: none; }
+    .plans li { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .plans li > div { grid-column: 1 / -1; }
+    .plans__review { grid-column: auto; }
+    .plans__head { position: static; display: block; inline-size: auto; block-size: auto; clip-path: none; }
+}
 .bare .bare__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 </style>

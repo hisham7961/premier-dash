@@ -34,7 +34,7 @@ const word = (key, values) => t(`enterprise.keep.${key}`, values);
     <div class="thing__share">
       <template v-if="row.one.share"><p class="thing__figure"><ViewFigure :metric="row.one.share" /></p><span v-if="row.share !== null" class="thing__bar" aria-hidden="true"><Stretch look="full" :hue="row.isCovered ? 'teal' : 'coral'" :round="4" :style="{ flex: `0 0 ${row.share}%` }" /></span><p>{{ row.shareOf }}</p></template>
     </div>
-    <div class="thing__bears"><template v-if="row.bears"><p class="thing__figure">{{ row.bears }}</p><p>{{ word('withoutIt') }}</p></template><p v-else>{{ word('nobodySaid') }}</p></div>
+    <div class="thing__bears"><template v-if="row.bears"><p class="thing__figure">{{ row.bears }}</p><p class="thing__head">{{ word('withoutIt') }}</p></template><p v-else>{{ word('nobodySaid') }}</p></div>
     <div class="thing__acts">
       <UiButton v-if="row.one.plan || mayPlan" size="sm" :variant="row.one.plan ? 'ghost' : 'secondary'" :to="row.plan" :aria-label="calledBy(word(row.one.plan ? 'openPlan' : 'writePlan'), `${word(row.one.plan ? 'openPlan' : 'writePlan')}: ${row.name}`)">{{ word(row.one.plan ? 'openPlan' : 'writePlan') }}</UiButton>
       <DropMenu v-if="acts.length > 0" :label="calledBy(word('moreActs'), `${word('moreActs')}: ${row.name}`)">
@@ -54,9 +54,12 @@ const word = (key, values) => t(`enterprise.keep.${key}`, values);
 .thing .thing__figure { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); }
 .thing .thing__quote { margin-block-start: var(--space-2); padding-inline-start: var(--space-3); color: var(--text); border-inline-start: 2px solid var(--border-strong); }
 .thing .is-weak { color: var(--hue-ink); }
+/* In a wide window the name of the column stands once over all of them. */
+.thing__head { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .thing__bar { display: flex; block-size: 8px; margin-block: var(--space-2) var(--space-1); background: var(--up); border-radius: var(--corner-mark); }
 .thing__acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-1) var(--space-2); }
 @media (max-width: 900px) {
+    .thing__head { position: static; inline-size: auto; block-size: auto; clip-path: none; }
     .thing { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 0; }
     .thing__what, .thing__acts { grid-column: 1 / -1; }
     .thing__acts { justify-content: flex-start; }

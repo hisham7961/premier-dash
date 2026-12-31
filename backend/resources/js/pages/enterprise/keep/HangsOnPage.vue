@@ -31,7 +31,7 @@ import { useUiStore } from '../../../stores/ui.js';
 const { t, locale } = useI18n();
 const word = (key, values) => t(`enterprise.keep.${key}`, values);
 const say = (one) => sentenceOf(one, locale.value);
-const { span } = useSpans();
+const { span, spanOf } = useSpans();
 const api = useEnterpriseApi();
 const { scope } = useEnterpriseView();
 const told = useEnterpriseResource((ask) => ask('/continuity/things'));
@@ -64,7 +64,7 @@ const row = (one) => ({
     weak: one.weak.map((weak) => ({ text: say(weak.says), isGrave: weak.kind === 'single' && one.weight === 'critical' })),
 });
 const WEIGHTS = ['critical', 'important', 'helpful', null];
-const groups = computed(() => WEIGHTS.map((weight) => ({ key: weight ?? 'unsaid', title: weight ? word(`weights.${weight}`) : word('weightUnsaid'), rows: standing.value.filter((one) => (one.weight ?? null) === weight).map(row) })).filter(({ rows }) => rows.length > 0));
+const groups = computed(() => WEIGHTS.map((weight) => ({ key: weight ?? 'unsaid', title: weight ? word(`weights.${weight}`) : word('weightUnsaid'), rows: standing.value.filter((one) => (one.weight ?? null) === weight).sort((one, other) => (one.bears_minutes ?? Infinity) - (other.bears_minutes ?? Infinity) || 0).map(row) })).filter(({ rows }) => rows.length > 0));
 
 /* The rings: what somebody said the company can be without for so long. The others are named under them. */
 const near = ref(null);
@@ -81,6 +81,9 @@ const between = computed(() => askedTies.value.filter((tie) => things.value.some
     .map((tie) => ({ key: `tie-${tie.id}`, tie, name: word('tieLine', { thing: named(name(tie.thing)), on: named(name(tie.on)) }) })));
 
 const questions = computed(() => [...found.value, ...between.value]);
+/** What has room on the lime piece is answered there; the others stand under it. */
+const first = computed(() => questions.value.slice(0, standing.value.length > 0 ? 3 : 8));
+const rest = computed(() => questions.value.slice(first.value.length));
 
 const known = (rowsOf) => rowsOf.map(({ id, lock_version }) => ({ id, lock_version }));
 const answer = (isYes, some, between_ = []) => run(async () => {
@@ -97,7 +100,7 @@ const look = () => run(async () => {
 const choice = (group, keys) => keys.map((value) => ({ value, label: word(`${group}.${value}`) }));
 const about = () => [
     { key: 'weight', type: 'choice', label: word('weight'), options: choice('weights', ['critical', 'important', 'helpful']) },
-    { key: 'bears_minutes', type: 'number', label: word('bearsField'), hint: word('bearsHint') },
+    { key: 'bears_minutes', type: 'number', label: word('bearsField'), hint: word('bearsHint'), reads: spanOf },
     { key: 'share', type: 'percent', label: word('share'), hint: word('shareHint'), rest: true },
     { key: 'share_of', type: 'choice', label: word('shareOf'), options: choice('sharesOf', ['sales', 'payments', 'parcels', 'purchases', 'work']), when: ({ share }) => Boolean(share), rest: true },
     { key: 'note', type: 'long', label: word('note'), wide: true, rest: true },
@@ -159,12 +162,29 @@ const actsOf = (one) => (may.value.may_keep ? [
             </Tile>
             <Tile v-else v-bind="onSignal(may.may_keep === true)" class="waits" :title="word('found')" :wide="12">
               <p class="waits__first">{{ word('foundSays') }}</p>
+              <ul class="asked asked--wide">
+                <li v-for="its in first" :id="its.id" :key="its.key" :class="{ 'is-near': its.marked }">
+                  <div><p class="waits__name"><bdi>{{ its.name }}</bdi></p><p v-if="its.about">{{ its.about }}</p></div>
+                  <div v-if="may.may_keep" class="asked__acts">
+                    <UiButton size="sm" variant="secondary" :disabled="busy" :aria-label="calledBy(word('confirm'), `${word('confirm')}: ${its.name}`)" @click="answer(true, its.one ? [its.one] : [], its.tie ? [its.tie] : [])">{{ word('confirm') }}</UiButton>
+                    <UiButton size="sm" variant="ghost" :disabled="busy" :aria-label="calledBy(word('drop'), `${word('drop')}: ${its.name}`)" @click="answer(false, its.one ? [its.one] : [], its.tie ? [its.tie] : [])">{{ word('drop') }}</UiButton>
+                  </div>
+                </li>
+              </ul>
               <div v-if="may.may_keep" class="acts"><UiButton variant="primary" :disabled="busy" @click="answer(true, asked, askedTies)">{{ word('confirmAll') }}</UiButton></div>
             </Tile>
           </template>
           <template v-if="standing.length > 0 && (questions.length > 0 || bare.length > 0)" #beside="{ grips }">
             <Tile v-if="questions.length > 0" v-bind="onSignal(may.may_keep === true)" class="waits" :title="word('found')" :wide="12" :grips="grips">
-              <ul class="waits__list"><li v-for="one in questions.slice(0, 4)" :key="one.key"><p class="waits__name"><bdi>{{ one.name }}</bdi></p><p v-if="one.about">{{ one.about }}</p></li></ul>
+              <ul class="asked">
+                <li v-for="its in first" :id="its.id" :key="its.key" :class="{ 'is-near': its.marked }">
+                  <div><p class="waits__name"><bdi>{{ its.name }}</bdi></p><p v-if="its.about">{{ its.about }}</p></div>
+                  <div v-if="may.may_keep" class="asked__acts">
+                    <UiButton size="sm" variant="secondary" :disabled="busy" :aria-label="calledBy(word('confirm'), `${word('confirm')}: ${its.name}`)" @click="answer(true, its.one ? [its.one] : [], its.tie ? [its.tie] : [])">{{ word('confirm') }}</UiButton>
+                    <UiButton size="sm" variant="ghost" :disabled="busy" :aria-label="calledBy(word('drop'), `${word('drop')}: ${its.name}`)" @click="answer(false, its.one ? [its.one] : [], its.tie ? [its.tie] : [])">{{ word('drop') }}</UiButton>
+                  </div>
+                </li>
+              </ul>
               <p>{{ word('foundSays') }}</p>
               <div v-if="may.may_keep" class="acts"><UiButton variant="primary" :disabled="busy" @click="answer(true, asked, askedTies)">{{ word('confirmAll') }}</UiButton></div>
             </Tile>
@@ -179,9 +199,9 @@ const actsOf = (one) => (may.value.may_keep ? [
           </template>
         </Gripping>
 
-        <Tile v-if="questions.length > 0" class="under" :title="word('found')" :wide="12">
+        <Tile v-if="rest.length > 0" class="under" :title="word('found')" :wide="12">
           <ul class="asked">
-            <li v-for="its in questions" :id="its.id" :key="its.key" :class="{ 'is-near': its.marked }">
+            <li v-for="its in rest" :id="its.id" :key="its.key" :class="{ 'is-near': its.marked }">
               <div><p class="waits__name"><bdi>{{ its.name }}</bdi></p><p v-if="its.about">{{ its.about }}</p></div>
               <div v-if="may.may_keep" class="asked__acts">
                 <UiButton size="sm" variant="secondary" :disabled="busy" :aria-label="calledBy(word('confirm'), `${word('confirm')}: ${its.name}`)" @click="answer(true, its.one ? [its.one] : [], its.tie ? [its.tie] : [])">{{ word('confirm') }}</UiButton>
@@ -191,8 +211,12 @@ const actsOf = (one) => (may.value.may_keep ? [
           </ul>
         </Tile>
 
-        <Tile v-for="group in groups" :key="group.key" class="under" :title="group.title" :wide="12">
-          <ul class="things" @pointerleave="near = null"><ThingRow v-for="its in group.rows" :key="its.id" :row="its" :acts="actsOf(its.one)" :may-plan="may.may_keep === true" :is-near="near === its.one.id || marked === its.id" @pointerenter="near = its.one.id" /></ul>
+        <Tile v-if="groups.length > 0" class="under" :title="word('standing')" :wide="12">
+          <p class="heads" aria-hidden="true"><span>{{ word('goesThrough') }}</span><span>{{ word('withoutIt') }}</span></p>
+          <section v-for="group in groups" :key="group.key" class="group">
+            <h3>{{ group.title }}</h3>
+            <ul class="things" @pointerleave="near = null"><ThingRow v-for="its in group.rows" :key="its.id" :row="its" :acts="actsOf(its.one)" :may-plan="may.may_keep === true" :is-near="near === its.one.id || marked === its.id" @pointerenter="near = its.one.id" /></ul>
+          </section>
         </Tile>
       </template>
     </ResourceState>
@@ -209,16 +233,28 @@ const actsOf = (one) => (may.value.may_keep ? [
 .waits .waits__first { margin-block: var(--space-2); font-size: var(--type-2); }
 .waits .waits__figure { margin-block-start: var(--space-3); font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .waits .waits__name { margin-block-end: var(--space-1); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.waits__list { display: grid; gap: var(--space-3); margin: var(--space-3) 0; padding: 0; list-style: none; }
 .waits__others { display: grid; gap: var(--space-1); margin: var(--space-4) 0 0; padding: var(--space-3) 0 0; font-size: var(--type-1); list-style: none; border-block-start: 1px solid currentcolor; }
 .waits__others button { padding: var(--space-1) 0; font: inherit; line-height: var(--leading-head); color: inherit; text-align: start; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
 .under { margin-block-start: var(--space-4); }
 .things, .asked { margin: 0; padding: 0; list-style: none; }
+.heads { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-5); margin: 0; padding-inline: var(--space-3); font-size: var(--type-1); color: var(--text-2); }
+.heads span:first-child { grid-column: 2; }
+.group + .group { margin-block-start: var(--space-5); }
+.group h3 { margin: 0; padding-inline: var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
+@media (max-width: 900px) { .heads { display: none; } .group h3 { padding: 0; } }
 .asked li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3); border-block-start: 1px solid var(--border); border-radius: var(--corner-mark); }
 .asked li:first-child { border-block-start-color: transparent; }
 .asked li.is-near { background: var(--up); }
 .asked p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .asked .waits__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
+/* On the lime piece the lines and the words take what is written on it. */
+.waits .asked { margin-block: var(--space-2); }
+.waits .asked li { padding-inline: 0; border-color: color-mix(in srgb, currentcolor 24%, transparent); }
+.waits .asked li:first-child { border-color: transparent; }
+.waits .asked p { color: inherit; }
+.asked--wide { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); column-gap: var(--space-6); }
+.asked li > div:first-child { min-inline-size: 0; }
+@media (min-width: 900px) { .asked--wide li { flex-wrap: nowrap; } .waits .asked--wide li { border-color: color-mix(in srgb, currentcolor 24%, transparent); } }
 .asked__acts { display: flex; gap: var(--space-2); }
 </style>
