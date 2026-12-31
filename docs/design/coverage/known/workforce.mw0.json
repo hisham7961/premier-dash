@@ -845,6 +845,54 @@
       "page": "^workforce/ops/TowerScreen$",
       "what": "^GET /workforce/offices/\\d+/tower/quality\\.for_you\\?companies\\[\\]=\\d+&per_page=3, by a press$",
       "why": "The first of what waits for the reader is asked for alone; the results to review are opened by their number."
+    },
+    {
+      "page": "^EmployeeScreen$",
+      "what": "^(أعمال مفتوحة|Open work)$",
+      "why": "How much is open stands as a figure of the piece that leads, under the name \"عمل مفتوح\", beside what waits for a review."
+    },
+    {
+      "page": "^EmployeeScreen$",
+      "what": "^(أن يعمل \\S+ بحدود؟|تعليق عمل \\S+؟|ترقية \\S+|إنهاء عمل \\S+ هنا ونقله إلى مكتب آخر؟|إحالة \\S+ إلى التقاعد؟)$",
+      "after": "إجراءات",
+      "why": "The title of the sheet names whom it is about: the walk opened the same act on another employee, and the sheet stands there under that name with the same sentence."
+    },
+    {
+      "page": "^EmployeeScreen$",
+      "what": "^بعد ذلك: نشط بحدود$",
+      "after": "العمل بحدود",
+      "why": "What the server says will change stands under \"ما الذي يتغير\": for the employee the walk opened it on, something stands in the way and nothing changes."
+    },
+    {
+      "page": "^EmployeeScreen$",
+      "what": "^(ما أضافه هذا المكتب|لم يضف هذا المكتب شيئاً لهذا الموظف\\. .*)$",
+      "after": "الذاكرة والأداء",
+      "why": "The piece stands where the office added something. That it added nothing is said on the page of what the employee learnt, which the line above it opens."
+    },
+    {
+      "page": "^(EmployeesScreen|EmployeeScreen)$",
+      "what": "^\"الاستوديو\" to /StudioScreen$",
+      "why": "The studio stood as a chip over this page; it is a name in the sheet of all pages, which the button with the name of the centre opens."
+    },
+    {
+      "page": "^(EmployeesScreen|ResultsScreen|WorkScreen)$",
+      "what": "^\"عرض المزيد\" \\(button\\)$",
+      "why": "The next rows come while the reader scrolls towards the end of those that are there, down to the last one; a test of the list of employees holds it."
+    },
+    {
+      "page": "^(EmployeesScreen|ResultsScreen)$",
+      "what": "^(عوامل التصفية|\"عوامل التصفية\" \\(button\\)|\"تطبيق\" \\(button\\))$",
+      "why": "Each filter is a pill of its own over the rows and narrows them with the choice itself, so that the sheet that held all of them and its press to apply are gone."
+    },
+    {
+      "page": "^EmployeesScreen$",
+      "what": "^\"\\S+ موظف ذكاء اصطناعي، .* المستوى \\d\" is \"",
+      "why": "The level nearly all of them have, and that they are active, is said once under the rows; a row says its own where it differs, with the same name, title and department."
+    },
+    {
+      "page": "^workforce/office/OfficeScreen$",
+      "what": "^\"?(يعملون|Working)\"?( \\(button\\))?$",
+      "why": "The state is called busy now: it holds a colleague who said they are busy, whom the count of those at work above it leaves out."
     }
   ],
   "renamed": [

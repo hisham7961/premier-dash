@@ -27,6 +27,9 @@ const props = defineProps({
 const { t, locale } = useI18n();
 const of = (one, key) => inLocale(one, key, locale.value);
 const why = computed(() => (typeof props.order.why === 'object' ? of(props.order.why, 'text') : props.order.why));
+/** A reason that says in a sentence what the state beside it says in a word is left to whoever hears the row. The page of the work says it always. */
+const SAID_BY_STATE = { waiting: 'after_another', needs_approval: 'needs_approval', needs_answer: 'say_first', in_review: 'somebody_looks_at_it', paused: 'paused_by_a_person', cancelled: 'called_off' };
+const isSaid = computed(() => props.order.why?.key !== undefined && SAID_BY_STATE[props.order.stage] === props.order.why.key);
 const isMarked = computed(() => ['high', 'urgent'].includes(props.order.priority));
 const isOver = computed(() => ['completed', 'closed', 'cancelled'].includes(props.order.stage) || props.order.noSteps === true);
 /** In a line only what was counted is told, and for work under way that nobody has counted it. Its own page says it always. */
@@ -42,7 +45,7 @@ const hasSteps = computed(() => !isOver.value && (props.order.steps_known > 0 ||
       <span v-if="order.from">{{ order.from }}</span>
       <DueDay v-if="order.due" :on="order.due" :late="order.is_overdue" />
       <StatusChip v-if="isMarked" :tone="order.priority === 'urgent' ? 'danger' : 'warning'" :label="t(`workforce.parts.priority.${order.priority}`)" />
-      <p v-if="why" class="why" :class="{ 'sr-only': usual?.why }">{{ isolateFigures(why) }}</p>
+      <p v-if="why" class="why" :class="{ 'sr-only': usual?.why || isSaid }">{{ isolateFigures(why) }}</p>
     </template>
     <template #end>
       <StepsDone v-if="hasSteps" :done="order.steps_done ?? null" :known="order.steps_known ?? null" />

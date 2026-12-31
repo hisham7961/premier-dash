@@ -52,7 +52,6 @@ class ExecutiveReviewScreen extends StatelessWidget {
             Aside(_Facts(review)),
           ]),
         ),
-        FootNote(saidOf(strings, review['statement'])),
       ],
     );
   }
@@ -197,30 +196,33 @@ class _Facts extends StatelessWidget {
     final period = mapOf(review['period']);
 
     return Tile(
-      child: Pairs([
-        (said('period'), formats.range(period['from'] as String?, period['to'] as String?) ?? ''),
-        (
-          said('ahead'),
-          strings.plural('legal.workspace.review.days', idOf(review['days_ahead'] ?? 0)),
-        ),
-        (
-          said('asked'),
-          together(strings, [
-            isolated(formats.dateTime(review['asked_at'] as String?)),
-            saidOf(strings, review['cause']),
-          ]),
-        ),
-        if (review['asked_by'] case final String who) (said('by'), named(who)),
-        if (review['finished_at'] case final String at)
+      child: FootNote.under(
+        saidOf(strings, review['statement']),
+        Pairs([
+          (said('period'), formats.range(period['from'] as String?, period['to'] as String?) ?? ''),
           (
-            said('ended'),
+            said('ahead'),
+            strings.plural('legal.workspace.review.days', idOf(review['days_ahead'] ?? 0)),
+          ),
+          (
+            said('asked'),
             together(strings, [
-              isolated(formats.dateTime(at)),
-              // One that ended as it should says so with its day.
-              if (mapOf(review['state'])['code'] != 'finished') saidOf(strings, review['state']),
+              isolated(formats.dateTime(review['asked_at'] as String?)),
+              saidOf(strings, review['cause']),
             ]),
           ),
-      ]),
+          if (review['asked_by'] case final String who) (said('by'), named(who)),
+          if (review['finished_at'] case final String at)
+            (
+              said('ended'),
+              together(strings, [
+                isolated(formats.dateTime(at)),
+                // One that ended as it should says so with its day.
+                if (mapOf(review['state'])['code'] != 'finished') saidOf(strings, review['state']),
+              ]),
+            ),
+        ]),
+      ),
     );
   }
 }

@@ -247,7 +247,7 @@ void main() {
       // A calculation is reproducible only from every rule that was asked, and not only from the
       // one that won: its name, its dates and the pack it was published in.
       for (final (name, rate) in [('Standard rate', '5%'), ('Food', '2.5%')]) {
-        expect(page.lines, containsAllInOrder([name, rate, '1 Oct 2026 – 31 Dec 2026']));
+        expect(page.lines, containsAllInOrder([rate, name, '1 Oct 2026 – 31 Dec 2026']));
       }
       expect(page.times('From rule pack 2026.01'), 2);
       expect(page.says('4711'), isFalse, reason: 'the number of a row says nothing to a reader');

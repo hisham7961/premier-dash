@@ -10,6 +10,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/api_client.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
@@ -90,6 +91,16 @@ class _ComplianceAreaScreenState extends State<ComplianceAreaScreen> {
     });
   }
 
+  Widget _notHere(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return StateBlock(
+      state: LoadState.empty,
+      title: strings('legal.guardrail.notHere'),
+      body: strings('legal.place.notHereBody'),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => LegalPage(
     module: widget.workspace,
@@ -126,16 +137,26 @@ class _ComplianceAreaScreenState extends State<ComplianceAreaScreen> {
       );
 
       return [
-        AsyncSection<Json>(
-          load: () => _load(desk),
+        AsyncSection<Json?>(
+          load: () async {
+            try {
+              return await _load(desk);
+            } on ApiException catch (cause) {
+              // An area nobody knows by this key is not there on a second try either.
+              if (cause.status == 404) return null;
+              rethrow;
+            }
+          },
           rows: 5,
           panel: true,
-          builder: (context, answer) => _Area(
-            desk: desk,
-            answer: answer,
-            period: _dated ? subject.period : null,
-            view: subject.view,
-          ),
+          builder: (context, answer) => answer == null
+              ? _notHere(context)
+              : _Area(
+                  desk: desk,
+                  answer: answer,
+                  period: _dated ? subject.period : null,
+                  view: subject.view,
+                ),
         ),
       ];
     },

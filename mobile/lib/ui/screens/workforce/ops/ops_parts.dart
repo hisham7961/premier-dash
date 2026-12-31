@@ -23,7 +23,7 @@ import '../parts/faced_row.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/ways_out.dart';
-import '../parts/who.dart' show Somebody, calledWho;
+import '../parts/who.dart' show Somebody;
 import '../workforce_page.dart';
 import 'ops_words.dart';
 
@@ -117,33 +117,6 @@ class CountLine extends StatelessWidget {
   }
 }
 
-/// The next times of an office: which schedule, when by the clock of the place, and who does it.
-class TimeLine extends StatelessWidget {
-  const TimeLine(this.time, {super.key, required this.tap, this.isHour = false});
-
-  /// `{schedule, names, who, at, there}`.
-  final Json time;
-  final Tap tap;
-
-  /// Under the name of its day.
-  final bool isHour;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final who = mapOrNull(time['who']);
-
-    return RowTile(
-      title: scheduleCalled(strings, time),
-      lines: [
-        isHour ? hourThere(context, time) : thereOf(context, time['there'], time['at']),
-        who == null ? opsSay(strings, 'coming.summary') : calledWho(strings, who),
-      ],
-      onTap: tap('/workforce/schedules/${time['schedule']}'),
-    );
-  }
-}
-
 /// The next times of one rhythm, asked of the server before anything is kept.
 class NextTimes extends StatelessWidget {
   const NextTimes(this.ops, this.rhythm, {super.key, required this.title, required this.clock});
@@ -185,7 +158,7 @@ class NextTimes extends StatelessWidget {
     final wall = '${time['there'] ?? ''}';
 
     return wall.length < 16
-        ? momentOf(context, time['at'])
+        ? momentInRow(context, time['at'])
         : '${longDay(strings, wall.substring(0, 10))}${strings.isArabic ? '،' : ','} '
               '${isolated(wall.substring(11, 16))}';
   }
@@ -283,7 +256,7 @@ class ScheduleRow extends StatelessWidget {
         if (schedule['next_at'] != null)
           QuietLine(
             '${opsSay(strings, 'schedules.next')}: '
-            '${thereOf(context, schedule['next_there'], schedule['next_at'])}',
+            '${momentInRow(context, schedule['next_at'], schedule['next_there'])}',
           ),
         if (last != null) ...[
           if (missed.day != usual?.day) QuietLine(missed.day!),
@@ -315,7 +288,7 @@ LastTime lastTimeOf(BuildContext context, Json schedule) {
   return (
     day: last == null
         ? null
-        : '${opsSay(strings, 'schedules.last')}: ${dayOf(context, last['slot'])}',
+        : '${opsSay(strings, 'schedules.last')}: ${dayInRow(context, last['slot'])}',
     cameTo: state == null ? null : (why == null ? state : '$state. $why'),
     inARow: missed > 1 ? strings.plural('workforce.ops.schedules.missedInARow', missed) : null,
   );

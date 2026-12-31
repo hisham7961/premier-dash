@@ -204,6 +204,9 @@ class PortalRepository {
   Future<Json> papers() => _api.get('$_portal/documents');
   String paperFile(int id) => '$_portal/documents/$id/download';
 
+  /// A report that was handed over as a file, where a copy of it may be taken.
+  String reportFile(int id) => '$_portal/reports/$id/file';
+
   /// Answers whether the very same file was on record already.
   Future<bool> bring(ChosenFile file, Json fields) async {
     final answer = await _api.upload(

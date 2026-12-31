@@ -9,6 +9,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import CountsBar from '../../../components/workforce/office/CountsBar.vue';
 import FigurePanel from '../../../components/workforce/office/FigurePanel.vue';
+import FirstDesk from '../../../components/workforce/office/FirstDesk.vue';
 import FloorsList from '../../../components/workforce/office/FloorsList.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import HousesCard from '../../../components/workforce/office/HousesCard.vue';
@@ -61,9 +62,11 @@ const isAll = computed(() => isDrawn.value && showsHouses.value && hasHouses.val
 /** All houses as their fronts, each with its name and its count under it: no list says that again beside them. */
 const isStreet = computed(() => isAll.value && stage.value?.isModel === false && houses.value.length > 0);
 const needs = computed(() => needsSomebody(figures.value));
-const isEmpty = computed(() => picture.value !== null && (picture.value.layout === null || picture.value.figures.length === 0));
+/** The house stands and nobody works in it: its rooms are shown as they are, with the first step in the place of whoever needs somebody. */
+const isNew = computed(() => picture.value !== null && picture.value.layout !== null && picture.value.figures.length === 0);
+const isEmpty = computed(() => picture.value !== null && (picture.value.layout === null || (isNew.value && !isDrawn.value)));
 const name = computed(() => inLocale(picture.value?.office ?? office.value, 'name', locale.value));
-const now = computed(() => (picture.value && !isEmpty.value && !isAll.value ? isolateFigures(word('now', { n: picture.value.counts.at_work, of: picture.value.counts.employees + picture.value.counts.people })) : null));
+const now = computed(() => (picture.value && !isEmpty.value && !isNew.value && !isAll.value ? isolateFigures(word('now', { n: picture.value.counts.at_work, of: picture.value.counts.employees + picture.value.counts.people })) : null));
 const withheld = computed(() => figures.value.some((one) => one.is_withheld));
 const links = computed(() => [['may.arrange', '/workforce/rooms'], ['may.meet', '/workforce/meetings']].filter(([key]) => picture.value?.office.may.includes(key.slice(4))));
 
@@ -180,11 +183,12 @@ watch([house, side, dock, isStreet, chosen, list, showsHouses, isRtl, covers], (
             <FigurePanel v-if="!isAll && chosen?.kind === 'figure'" :key="picked" class="hq__panel" :figure="chosen.figure" :zone="picture.office.zone" :old="isOld" @close="close" @changed="again" />
             <RoomPanel v-else-if="!isAll && chosen?.kind === 'room'" :key="picked" class="hq__panel" :room="chosen.room" :picture="picture" @close="close" @pick="choose" />
             <PeopleCard v-else-if="!isAll && list && isDrawn" :key="counted" class="hq__panel" :title="list.title" :people="list.people" :none="word('counts.nobody')" closes @close="close" @pick="choose" />
+            <FirstDesk v-else-if="!isAll && isNew" class="hq__panel" />
             <PeopleCard v-else-if="!isAll && isDrawn" class="hq__panel hq__needs" :lime="!laid.isSmall" :title="word('needs.title')" :people="needs" :none="word('needs.none')" :most="laid.most" :needs="needs.length > 0" @pick="choose">
               <MeetingsNow v-if="picture.gatherings.length > 0" :gatherings="picture.gatherings" @pick="choose" />
             </PeopleCard>
           </aside>
-          <CountsBar v-if="isDrawn && !isAll" ref="dock" class="hq__dock" :figures="figures" :open="counted" :model="stage?.isModel ?? false" @open="open" />
+          <CountsBar v-if="isDrawn && !isAll && !isNew" ref="dock" class="hq__dock" :figures="figures" :open="counted" :model="stage?.isModel ?? false" @open="open" />
         </div>
         <p v-if="withheld" class="hq__note">{{ word('withheld') }}</p>
       </template>

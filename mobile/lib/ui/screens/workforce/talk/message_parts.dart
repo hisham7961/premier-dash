@@ -109,7 +109,7 @@ class MessageRow extends StatelessWidget {
       ],
       lines: [
         fromTo(strings, message),
-        if (isOfItsDay) hourOf(context, at) else momentOf(context, at),
+        if (isOfItsDay) hourOf(context, at) else momentInRow(context, at),
         if (mine != null && mine['why'] != 'to_you') t('why.${mine['why']}'),
         if (withheld > 0) strings.plural('workforce.talk.refs.withheld', withheld),
       ],

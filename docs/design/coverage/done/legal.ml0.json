@@ -488,6 +488,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Who does this work, asked of a duty: two rows in outline while those who may open it are looked up; where the server fails, a low sheet with the reason and Try again under it instead of a grey field over the whole window, and the second asking brings the form."
     }
   },
   "phone:OfficerRunScreen": {
@@ -577,6 +582,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Record the fine of a risk, opened on all three: four rows in outline clear of the edges while the choices of the tax registers come, the form with its act at the foot, and on a refusal a low sheet with its reason and Try again, in both languages."
     }
   },
   "phone:RiskScreen": {
@@ -955,6 +965,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Four countries nobody researched for Services and five things a product file has met lie in one low row, named in short with their number at the end of the line in both languages and with large letters; opened, each name stands once, on its own row."
     }
   },
   "phonepart:CaseFileRow": {
@@ -1062,6 +1077,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "That a review is an aid and no legal advice stands in small letters at the foot of the facts it was made from on a run and on a review by the executives, and under what always takes a person on the page of the officer; it lies on the bare ground nowhere."
     }
   },
   "phonepart:FoundBead": {
@@ -1543,6 +1563,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Who takes part in a meeting: the search stays at the head and Apply under the thumb while the staff scroll between them, a chosen one turns whole into ink with its ring ticked, and what Apply hands back stands in the call at once; seen in Arabic on black and English on white."
     }
   }
 }
