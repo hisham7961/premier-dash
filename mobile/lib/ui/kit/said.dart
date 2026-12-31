@@ -173,17 +173,31 @@ class Blank extends StatelessWidget {
   Widget build(BuildContext context) {
     final shades = context.shades;
     if (room == Room.row) {
+      // Beside large letters the act would leave the words no line to stand on, so it follows them.
+      final isBeside = MediaQuery.textScalerOf(context).scale(10) <= 12;
+      // As wide as its words: a row of acts would otherwise take all the room there is, and there is no end to it.
+      final does = act == null ? null : IntrinsicWidth(child: act);
+
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: Space.three),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.two,
           children: [
-            Icon(sign, size: 18, color: shades.text3),
-            const SizedBox(width: Space.two + 2),
-            Expanded(
-              child: Text(body == null ? title : '$title. $body', style: context.type.bodyMedium),
+            Row(
+              children: [
+                Icon(sign, size: 18, color: shades.text3),
+                const SizedBox(width: Space.two + 2),
+                Expanded(
+                  child: Text(
+                    body == null ? title : '$title. $body',
+                    style: context.type.bodyMedium,
+                  ),
+                ),
+                if (isBeside && does != null) ...[const SizedBox(width: Space.two), does],
+              ],
             ),
-            // As wide as its words: a row of acts would otherwise take all the room there is, and there is no end to it.
-            if (act != null) IntrinsicWidth(child: act),
+            if (!isBeside) ?does,
           ],
         ),
       );
