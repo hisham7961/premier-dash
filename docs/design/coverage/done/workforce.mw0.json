@@ -217,6 +217,37 @@
       }
     }
   },
+  "phone:MeetingsScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Is a meeting on now, which one is next, and what was held?",
+      "leads": "The meeting that is on, or the next one, as a sky table on black with a seat looking out from under it for everybody asked in; under Held the day of the last one at the largest size.",
+      "why": "Three grey rows of six lines each became a table that leads, a piece on amber for what was asked for and has no hour yet gripping into it, and the others under the number of their day. How many take part is drawn as round and square seats, a planned meeting no longer says so in its row, who called all of them is said once, and the search moved under what leads."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:TableOfSeats": {
+        "words": "The table with its seats, whole while it is on and rings while it is planned",
+        "looked": "mw0 opened /workforce/meetings as owner and as workforce_colleague"
+      },
+      "phonepart:Seats": {
+        "words": "Round for a colleague, square for an AI employee, counted before they are read",
+        "looked": "mw0 opened ?part=past, where three people and two employees sat"
+      },
+      "phonepart:SeatsInWords": {
+        "words": "The seats of a row with their number in words beside them",
+        "looked": "mw0 opened ?part=past and ?q= with a word that finds one"
+      },
+      "phonepart:MeetingDays": {
+        "words": "Rows under the number and weekday of their day, what most of them agree on said once",
+        "looked": "mw0 opened both parts and a search"
+      }
+    }
+  },
   "phone:MineScreen": {
     "rethought": {
       "by": "mw0",
@@ -583,6 +614,17 @@
       "by": "mw0",
       "on": "2026-12-31",
       "why": "New: the choice of a lead by faces in place of a field behind Change; the pressed one stands in the sheet already and only the manager is asked beside it."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:MeetingTable": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Whoever takes part sits round what the meeting is about: a whole ring for who came, a thin one for who was only asked in, so that nobody reads a list to know who is missing."
     },
     "seen": {
       "by": "mw0",
