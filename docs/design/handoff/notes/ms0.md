@@ -319,3 +319,12 @@
 - BriefingScreen, BriefingsScreen, AccountabilityScreen, AnalysesScreen, AnalysisScreen, PlansScreen and OnboardingScreen were walked as well (20:14): nothing lost, reasons written. The "line between rows" of `clothes.md`: in the mandate of the adviser it was ruled paper and is gone; two lines are the calendar of the system; the four of the tower were not found.
 - `ScopePick` says a value that begins with its own name once ("As of: today").
 - Still open for the next hand: the walk of PlanScreen, DecisionScreen, OfficeScreen, BudgetScreen (`/tmp/claude-0/both-c.log`, begun before the last changes) and the lines of 53029318206.
+
+**The four pages that were left, and the way to press** (31 December, 20:25 to 20:45)
+
+- OfficeScreen, BudgetScreen, BriefScreen and DecisionScreen were laid beside the release before; no save is lost, every line has its reason. The words of a decision that 53029318206 names as gone (always an option, what the work is) were put back after it began.
+- BudgetScreen had lost that something failed this month, over the fold "Copies, tries and failures": it says "Failures: 2" again where there are any, a test holds it. `Measure.brief` (kit) writes no more places at a mark than its measure has: 0.0150, not 0.015000.
+- DecisionScreen: who turned it down and why stands before what can be done about it.
+- `TAP` takes the words alone (no `text:`), a name of a country is set apart by isolates: press the line under it. `'/strategy/plans/1?entity=1' TAP='معروف جزئياً|التكاليف المعروفة|المرتبط بها' HEIGHT=4200` opens the law, its known costs and what is linked; `/strategy` with `TAP='7|غير'` the tower over seven days with what is not known.
+- PlanScreen: of its 120 lines in 53029318206 those of the phone that were looked for stand on the page behind the folds of the law and of what is linked; the rest wait for the walk that goes through forms in steps.
+- English of the server, PHP: "1 things keep customers out." (`strategy_presence.php`, critical) has no word for one.
