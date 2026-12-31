@@ -33,12 +33,12 @@
  *   --list            say which stops there are, and end
  *
  * `FLUTTER` names the command where it is not on the path. `TOUR_TREE` names another release to walk through:
- * it is walked with the files of this one, which stand in its `mobile/test/from_elsewhere` for as long.
+ * it is walked with the files of this one, which stand for as long in a folder of its `mobile/test` that no other walk has.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join, resolve } from 'node:path';
+import { basename, delimiter, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { asked, stop } from './tour/asked.mjs';
 import { failure, heldBack } from './tour/opening.mjs';
@@ -65,7 +65,7 @@ const WINDOWS = { phone: { TOUR_WIDE: '390', TOUR_HIGH: '844' }, large: { TOUR_W
 if (!SAYS && corners.some(({ width }) => width === 'tablet')) stop('A tablet is walked through with --says.');
 const OWN = join(fileURLToPath(new URL('../../mobile/test', import.meta.url)));
 /** Another release is walked with the files of this one. */
-const VISITING = resolve(MOBILE, 'test') === resolve(OWN) ? null : join(MOBILE, 'test/from_elsewhere');
+const VISITING = resolve(MOBILE, 'test') === resolve(OWN) ? null : join(MOBILE, `test/from_elsewhere_${process.pid}`);
 if (VISITING) {
     mkdirSync(VISITING, { recursive: true });
     for (const file of ['live_tour.dart', 'live_says.dart', 'live_app.dart']) copyFileSync(join(OWN, file), join(VISITING, file));
@@ -128,7 +128,7 @@ const running = new Set();
 
 /** Starts the app once, and waits until the walk ends or is heard of no more. */
 function walk({ folder, reader, language, themes, widths, part, addresses, words, pattern, list, done }, from) {
-    const child = spawn(FLUTTER, ['test', '--no-pub', VISITING ? 'test/from_elsewhere/live_tour.dart' : 'test/live_tour.dart'], {
+    const child = spawn(FLUTTER, ['test', '--no-pub', VISITING ? `test/${basename(VISITING)}/live_tour.dart` : 'test/live_tour.dart'], {
         cwd: MOBILE, detached: true, stdio: ['ignore', 'pipe', 'pipe'],
         env: {
             ...process.env, SHOT_BASE: base, SHOT_TOKENS: order.file, SHOT_AS: reader, TOUR_DIR: folder, TOUR_LANGUAGE: language, TOUR_THEMES: themes.join(','),
