@@ -585,7 +585,7 @@ Counts of everything are in `web.md`.
 | | `phoneform:workspace_screen` | form | in it | |
 | r···· | `phone:strategy/fetch/SiteScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
 | r···· | `phone:ReadPageScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
-| ····· | `phone:strategy/fetch/SourcesScreen` | screen | screens/strategy/fetch/sources_screens.dart | empty |
+| r···· | `phone:strategy/fetch/SourcesScreen` | screen | screens/strategy/fetch/sources_screens.dart | empty |
 | | `phonesheet:sources_screens.askOfSite` | sheet | in it | |
 | ····· | `phone:CapitalScreen` | screen | screens/strategy/group/capital_screens.dart | empty, refused |
 | ····· | `phone:CapitalOptionsScreen` | screen | screens/strategy/group/capital_screens.dart | empty |
@@ -623,7 +623,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:AssetScreen` | screen | screens/strategy/know/registers_screens.dart | waiting |
 | ····· | `phone:FindsScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
 | ····· | `phone:FindScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
-| ····· | `phone:ExclusionsScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
+| r···· | `phone:ExclusionsScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
 | ····· | `phone:ResearchScreen` | screen | screens/strategy/look/research_screens.dart | empty |
 | ····· | `phone:ResearchRunScreen` | screen | screens/strategy/look/research_screens.dart | empty, waiting |
 | ····· | `phone:WatchlistsScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
