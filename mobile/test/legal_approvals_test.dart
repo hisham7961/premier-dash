@@ -30,6 +30,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/legal/approvals_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/request_words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeStore extends SecureStore {
@@ -305,6 +306,44 @@ void main() {
 
       expect(find.text('Nothing is waiting'), findsOneWidget);
       expect(hasText(tester, 'needs an authorised decision'), isTrue);
+    });
+  });
+
+  group('What a request comes to', () {
+    Map<String, dynamic> line(String label, [String kind = 'text']) => {
+      'label': {'en': label, 'ar': label},
+      'kind': kind,
+      'text': {'en': label, 'ar': label},
+    };
+
+    test('the matter, whose it is and what becomes of it come before the facts', () {
+      final decided = decidedOf([
+        line('Obligation'),
+        line('Version'),
+        line('For'),
+        line('Place'),
+        line('Amount', 'money'),
+        line('To be replaced with'),
+        line('Reason given', 'typed'),
+        line('Until', 'day'),
+      ]);
+      Object? en(Map<String, dynamic>? one) => (one?['label'] as Map?)?['en'];
+
+      expect(en(decided.what), 'Obligation');
+      expect(en(decided.whose), 'For');
+      expect(en(decided.amount), 'Amount');
+      expect(decided.becomes.map(en), ['To be replaced with']);
+      expect(decided.why.map(en), ['Reason given']);
+      expect(decided.facts.map(en), ['Until']);
+      expect(decided.usual.map(en), ['Version', 'Place']);
+    });
+
+    test('a label nobody knows here is never folded, and no line is lost', () {
+      final lines = [line('About'), line('Something new'), line('Version'), line('For')];
+      final decided = decidedOf(lines);
+
+      expect(decided.facts, [lines[1], lines[2]]);
+      expect(decided.usual, isEmpty);
     });
   });
 

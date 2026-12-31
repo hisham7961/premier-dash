@@ -1,8 +1,8 @@
 /// What is on record about a risk: the form that records one, and the one that corrects or completes
 /// it while it is open.
 ///
-/// Both ask for the same things. The first keeps what few people can say at once behind a switch. The
-/// second opens with what the risk says, asks why that is changed and sends only what was. What its
+/// Both ask first for what decides how a risk is dealt with: its title, how bad, how likely, the day the law sets and who is
+/// on it. The rest stands behind lines that say what it is set to. The second opens with what the risk says, asks why that is changed and sends only what was. What its
 /// reader may not see is not theirs to correct and is left out of it. The rules are the web's
 /// (`RiskForm.vue`).
 library;
@@ -44,12 +44,15 @@ class RiskForm {
   /// Something has gone wrong or may: what, how bad, and who is on it. It answers with the risk.
   AskSheet toRecord() => AskSheet(
     title: strings('legal.risk.record'),
-    body: _word('intro'),
+    follows: _word('intro'),
+    folds: _folds,
     action: _word('save'),
     held: {'provenance': 'observed', 'detected_on': today(), 'penalty_as': 'one'},
     asks: (answers) => [
-      ..._words,
+      ..._own(_words),
       ..._weight,
+      _deadline,
+      _responsible,
       FormAsk.choice(
         'provenance',
         _word('source'),
@@ -57,22 +60,19 @@ class RiskForm {
         required: true,
       ),
       FormAsk.day('detected_on', _word('detectedOn'), required: true),
-      _deadline,
-      _responsible,
-      FormAsk.yes('more', _word('more')),
-      if (answers['more'] == true) ...[
-        pickAsk(
-          'jurisdiction_id',
-          strings('legal.risk.place'),
-          choices: placeChoices(strings, places),
-        ),
-        _sure,
-        _duty,
-        ..._penalty(answers),
-        _otherCost,
-        _plan,
-        _needed,
-      ],
+      // Asked of whoever records it as well, and after what has to be decided.
+      ..._other(_words),
+      _sure,
+      pickAsk(
+        'jurisdiction_id',
+        strings('legal.risk.place'),
+        choices: placeChoices(strings, places),
+      ),
+      _duty,
+      ..._penalty(answers),
+      _otherCost,
+      _plan,
+      _needed,
     ],
     send: (body) => risksOf(desk).record(_sent(body)),
   );
@@ -85,12 +85,13 @@ class RiskForm {
     final isImposed = mapOf(risk['penalty'])['is_imposed'] == true;
     final held = _heldOf(risk);
     List<FormAsk> about(Json answers) => [
-      if (readsWords) ..._words,
+      if (readsWords) ..._own(_words).take(1),
       ..._weight,
+      _deadline,
+      _responsible,
+      if (readsWords) ...[..._own(_words).skip(1), ..._other(_words)],
       _sure,
       _duty,
-      _responsible,
-      _deadline,
       if (readsMoney && !isImposed) ..._penalty(answers),
       if (readsMoney) _otherCost,
       if (readsWords) _plan,
@@ -99,7 +100,9 @@ class RiskForm {
 
     return AskSheet(
       title: strings('legal.risk.correct'),
-      body: _word(isImposed ? 'correctImposed' : 'correctIntro'),
+      about: readsWords ? inLanguage(strings, risk['title'], risk['title_ar']) : null,
+      follows: _word(isImposed ? 'correctImposed' : 'correctIntro'),
+      folds: _folds,
       action: strings('app.save'),
       held: held,
       asks: (answers) => [
@@ -124,6 +127,44 @@ class RiskForm {
   }
 
   // ─── What is asked ───
+
+  /// What few people can say at once, or what is seldom put right.
+  List<AskFold> get _folds => [
+    (
+      name: _word('inFull'),
+      asks: const {
+        'description',
+        'description_ar',
+        'title',
+        'title_ar',
+      }.difference({strings.isArabic ? 'title_ar' : 'title'}),
+    ),
+    (name: _word('origin'), asks: const {'provenance', 'detected_on'}),
+    (name: _word('basis'), asks: const {'confidence', 'jurisdiction_id', 'legal_obligation_id'}),
+    (
+      name: _word('cost'),
+      asks: const {
+        'penalty_basis',
+        'penalty_as',
+        'penalty_low',
+        'penalty_high',
+        'penalty_amount',
+        'financial_impact',
+      },
+    ),
+    (name: _word('closing'), asks: const {'remediation_plan', 'required_closure_documents'}),
+  ];
+
+  /// The questions about its words in the language of the reader, and those in the other.
+  List<FormAsk> _own(List<FormAsk> words) => [
+    for (final ask in words)
+      if (ask.name.endsWith('_ar') == strings.isArabic) ask,
+  ];
+
+  List<FormAsk> _other(List<FormAsk> words) => [
+    for (final ask in words)
+      if (ask.name.endsWith('_ar') != strings.isArabic) ask,
+  ];
 
   List<FormAsk> get _words => [
     ...bothAsks(strings, 'title', _word('title'), required: true),
@@ -274,7 +315,7 @@ class RiskForm {
   /// a part of one, and a list nobody needs anything of as an empty one.
   static Json _sent(Json body) => {
     for (final MapEntry(key: name, :value) in body.entries)
-      if (name != 'more' && name != 'penalty_as')
+      if (name != 'penalty_as')
         name: switch (name) {
           'confidence' => partOfOne(value),
           'required_closure_documents' => value ?? const <Object?>[],
