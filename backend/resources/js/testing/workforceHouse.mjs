@@ -55,6 +55,7 @@ const houseWith = (more) => ({ data: house(more) });
 export const houseAnswers = ({ draft = null, ...more } = {}) => ({
     [`${O}/layout`]: houseWith({ draft: draft && { lock_version: draft.lock_version, from: draft.from, updated_at: draft.updated_at }, ...more }),
     [`${O}/layout/choices`]: { data: CHOICES }, [`${O}/layout/draft`]: { data: draft ?? draftOf() }, [`${O}/room-sets`]: { data: [roomSet(5, 'Quiet room', 'غرفة هادئة')] },
+    [`${O}/layout/compare`]: { data: { from: { version: version(2), layout: invented() }, to: { version: version(3), layout: invented() }, floors: { added: [], removed: [] }, building: [], rooms: [{ room: 'r1', changes: ['furnished'], desks: { from: 2, to: 2 } }] } },
     [`${O}/departments`]: { data: { may: [], could_open: [], departments: [{ id: 3, name: 'Finance', name_ar: 'المالية', closed_at: null }] } },
     [`${O}/layout/versions`]: page([version(3), version(2, { note: 'Law sits beside finance' }), version(1, { made_by: null, why: 'founded', text: 'Laid out for the first time', text_ar: 'رُتّب أول مرة' })]),
 });
