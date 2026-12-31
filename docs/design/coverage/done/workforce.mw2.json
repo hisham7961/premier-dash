@@ -299,6 +299,33 @@
       }
     }
   },
+  "phone:PublicKnowledgeScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "What may every office be told, and does something wait for my yes before it is common?",
+      "leads": "What waits for this reader, whole on lime with Approve and Refuse; the shelf of books grips into it and leads by itself where nothing waits",
+      "why": "Two lists behind tabs became one shelf: what is in use lies whole, what waits as an outline beside it, what is over is hatched along its edge. Rows of text with a menu of acts became books that open where they lie. The bar of five states is one pick beside the search and the kind."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:PublicKnowledgeScreen.ScopePick": {
+        "words": "Which of the five lists lies on the shelf; it took the place of a bar whose last names ran out at the edge",
+        "looked": "mw2, pressed In use, then Refused, Withdrawn and Waiting in both languages"
+      },
+      "phonepart:CommonShelf": {
+        "words": "Each kind is a board in its hue with its books on it, so the kind is said once for all of them; with nothing in use the four bare boards say what would lie there",
+        "looked": "mw2, drawn full, with one book, bare and for a reader who may only read"
+      },
+      "phonepart:CommonWords": {
+        "words": "The text, its days and its source stand over the acts, the same on lime and in an opened book, so a yes rests on the same words in both places",
+        "looked": "mw2, drawn on lime, in an opened book in use and in one that was refused"
+      }
+    }
+  },
   "phone:QualityRulesScreen": {
     "rethought": {
       "by": "mw2",
@@ -623,6 +650,17 @@
       "by": "mw2",
       "on": "2026-12-31",
       "why": "Limits of a month share one line of today and say once when they open again; what is left stands beside the name, near its end is amber, a limit of one run is a row in words"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:LinkOrWords": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "A link among facts is the link of the kit with the arrow that every way off the page carries, 48 high; it had a colour of its own and 44"
     },
     "seen": {
       "by": "mw2",
