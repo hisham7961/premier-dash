@@ -214,11 +214,15 @@ class BoxSheet extends StatefulWidget {
     required this.send,
     this.boxes = const [],
     this.held = const {},
+    this.about,
     this.body,
     this.danger = false,
   });
 
   final String title;
+
+  /// What it is done to, by name.
+  final String? about;
   final String? body;
   final String action;
   final List<Box> boxes;
@@ -373,6 +377,7 @@ class _BoxSheetState extends State<BoxSheet> with Acts {
   @override
   Widget build(BuildContext context) => ActSheet(
     title: widget.title,
+    about: widget.about,
     body: widget.body,
     action: widget.action,
     danger: widget.danger,
@@ -888,6 +893,7 @@ class RecordForms {
   Future<Object?> because(
     BuildContext context, {
     required String title,
+    String? about,
     required String body,
     required String action,
     required Future<Object?> Function(Json said) send,
@@ -896,6 +902,7 @@ class RecordForms {
     context,
     BoxSheet(
       title: title,
+      about: about,
       body: body,
       action: action,
       danger: danger,
@@ -908,13 +915,21 @@ class RecordForms {
   Future<Object?> sure(
     BuildContext context, {
     required String title,
+    String? about,
     required String body,
     required String action,
     required Future<Object?> Function() send,
     bool danger = false,
   }) => showSheet<Object>(
     context,
-    BoxSheet(title: title, body: body, action: action, danger: danger, send: (_) => send()),
+    BoxSheet(
+      title: title,
+      about: about,
+      body: body,
+      action: action,
+      danger: danger,
+      send: (_) => send(),
+    ),
   );
 
   /// Somebody has held the record against its document. [send] is the request it is told with.
