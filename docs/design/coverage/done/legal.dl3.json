@@ -1787,9 +1787,9 @@
       "part:legal/governance/ProofSection": "What the authority did, with its papers."
     },
     "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "A day in large figures says from when, under the name of the decision; a draft says what it would decide, and an authority that has not answered is asked for on the lime."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "The day it was taken is the largest thing on it, with its facts in two columns that fill the piece, and beside it what the record is worth in law before anything may replace or withdraw it. The company stands whole beside the way back in a hand."
     }
   },
   "web:legal.document": {
@@ -2001,9 +2001,9 @@
       "part:legal/entity/YearOfMonths": "The year as twelve months, the one that is open marked."
     },
     "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "The licence that ends first stands over a line of days, six missing things sit on lime with their act, and each of the seven parts opens on an answer and not on a form."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Opened after its last changes: the licence that runs out on 26 January leads over all days to come, six missing entries are named on lime with the one act that begins them, owners and signatories stand beside. At 390 its kind and number stay on the line of the way back, and Ask about this keeps its own place."
     }
   },
   "web:legal.entity-access": {
@@ -2042,6 +2042,11 @@
     },
     "with": {
       "part:legal/entity/TurningDays": "Each day opens the company as it stood then and lights its mark on the years; what a reader may not see is named by its kind alone."
+    },
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Eight bare dates under an empty box became a line of the years with what happened on each day, any other day asked for beside it. On 30 June the company answers with one word, active, over the span of its life, its owners on orchid and who could sign up to how much. Seen for a company with eight days and for one with three, at 390 as well; its box is called by the word for a date in Arabic, and no longer by the one for today."
     }
   },
   "web:legal.entity-file": {
