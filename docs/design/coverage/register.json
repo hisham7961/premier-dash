@@ -4338,7 +4338,7 @@
 {"id":"phonepart:ShareDots","kind":"part","name":"ShareDots","file":"kit/draw/fields.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":140},
 {"id":"phonepart:CountDots","kind":"part","name":"CountDots","file":"kit/draw/fields.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":243},
 {"id":"phonepart:Pillars","kind":"part","name":"Pillars","file":"kit/draw/fields.dart","center":"dashboard","why":"no press led to it","met":false,"on":["CashFlowScreen","DashboardScreen","SupplyRulesScreen","MonthScreen","EntrySheet"]},
-{"id":"phonepart:WasNow","kind":"part","name":"WasNow","file":"kit/draw/fields.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":22},
+{"id":"phonepart:WasNow","kind":"part","name":"WasNow","file":"kit/draw/fields.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":21},
 {"id":"phonepart:Capsules","kind":"part","name":"Capsules","file":"kit/draw/fields.dart","center":"dashboard","why":"no press led to it","met":false,"on":["screens/BudgetsScreen","DashboardScreen"]},
 {"id":"phonepart:DaysAround","kind":"part","name":"DaysAround","file":"kit/draw/fields.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":75},
 {"id":"phonepart:WeekShares","kind":"part","name":"WeekShares","file":"kit/draw/fields.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":264},
