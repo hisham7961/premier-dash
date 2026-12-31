@@ -107,7 +107,7 @@ Nearly everything here is an estimate or was read somewhere, and a mark on every
 | `strategy.objectives` | Which objective is farthest behind? | The key result farthest from where it should be today | All of them run on one way; a line opens where it began, where it should be and where it is heading |
 | `strategy.health` | How does the company stand as a whole, and out of what? | The score with a petal for each part | What each part counts for and adds stands beside it; its course lies next to it; how a part is worked out opens under its name |
 | `strategy.settings` | Is the centre on, and for whom? | The word that says whether it is on, the companies counted beside it | The rights are folded under one line, those that can do harm under a heading of their own; the other settings are a row of ways |
-| `strategy.onboarding` | What is still to be said about this company? | One question, large, with what was found for it, beside a ring with a petal for each question (`know/KnownRing`) | What was found for the others waits on the signal and is opened from there; what it is needed for is chosen in the bar; the open questions stand by the part of the company they ask after; what is settled is folded |
+| `strategy.onboarding` | What is still to be said about this company? | One question, large, with what was found for it, beside a ring with a petal for each question (`marks/KnownRing`) | What was found for the others waits on the signal and is opened from there; what it is needed for is chosen in the bar; the open questions stand by the part of the company they ask after; what is settled is folded |
 
 ### Brands, rivals, presence and what we know
 

@@ -6,9 +6,9 @@
  * arrow keys, and opens its question; at rest the middle says how many are settled.
  */
 import { computed, ref, useId } from 'vue';
-import FigureText from '../../ui/FigureText.vue';
-import { fillOf } from '../../charts/looks.js';
-import { useI18n } from '../../../i18n/index.js';
+import FigureText from '../ui/FigureText.vue';
+import { fillOf } from '../charts/looks.js';
+import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
     /** `[{ key, part, name, stands, state, waits, isNow }]`: in the order they stand round the ring, those of one part beside each other. */
@@ -89,7 +89,7 @@ svg:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: var(--
 .is-pointed .petal:not(.is-near, .is-now) .petal__mark { opacity: 0.45; }
 .petal.is-near .petal__mark { stroke: var(--text); stroke-width: 2; }
 .known__middle { position: absolute; inset: 27%; display: grid; align-content: center; justify-items: center; gap: var(--space-1); text-align: center; pointer-events: none; }
-.known__middle strong { font-size: var(--type-7); line-height: 1; font-weight: var(--weight-lead); color: var(--text); }
+.known__middle strong { font-size: var(--type-7); line-height: var(--leading-tight); font-weight: var(--weight-lead); color: var(--text); }
 .known__part { font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-3); }
 .known__name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font-size: var(--type-1); line-height: var(--leading-head); font-weight: var(--weight-name); color: var(--text); text-wrap: balance; }
 .known__key { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); color: var(--text-2); }

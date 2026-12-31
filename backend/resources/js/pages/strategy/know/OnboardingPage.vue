@@ -15,7 +15,7 @@ import FigureText from '../../../components/ui/FigureText.vue';
 import FirstFew from '../../../components/FirstFew.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
-import KnownRing from '../../../components/strategy/know/KnownRing.vue';
+import KnownRing from '../../../components/marks/KnownRing.vue';
 import PageComing from '../../../components/layout/PageComing.vue';
 import Piece from '../../../components/layout/Piece.vue';
 import QuestionList from '../../../components/strategy/know/QuestionList.vue';
@@ -160,7 +160,7 @@ const settled = computed(() => rows.value.filter(({ state }) => state === 'done'
 .finished p { margin: 0; max-width: 34rem; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
 .found { display: grid; gap: var(--space-3); }
 .found__count { display: flex; align-items: center; gap: var(--space-4); }
-.found__count strong { font-size: var(--type-6); line-height: 1; font-weight: var(--weight-figure); }
+.found__count strong { font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-figure); }
 .found ul { display: grid; margin: 0; padding: 0; list-style: none; }
 .found button:not(.btn) { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); width: 100%; min-height: 40px; padding: var(--space-2) 0; border: 0; background: none; font: inherit; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; color: var(--on); text-align: start; cursor: pointer; }
 .found button:not(.btn):hover { text-decoration: underline; text-underline-offset: 0.3em; }
