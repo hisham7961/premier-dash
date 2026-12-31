@@ -11,6 +11,7 @@ import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../models/freshness.dart';
 import '../../models/metric.dart';
+import '../../models/papers.dart' show amidLine;
 import '../../state/app_state.dart';
 import '../../models/json.dart';
 import '../kit/kit.dart';
@@ -25,6 +26,7 @@ import '../widgets/own_page.dart';
 import 'assistant_screen.dart';
 import 'filter_sheet.dart';
 import 'finance_page.dart';
+import 'list_screens.dart';
 import 'search_screen.dart';
 
 /// Shared plumbing: load on build, reload when a filter changes, show the banners first.
@@ -136,25 +138,56 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
     final totals = mapOf(data['totals']);
     final comparison = mapOf(data['comparison']);
     final trend = mapOf(data['trend']);
+    final formats = Formats(strings.locale.languageCode);
     // The figure the days below add up to leads. What stands in it is not written a second time.
     final leads = comparison.containsKey('confirmed_orders')
         ? 'confirmed_orders'
         : comparison.keys.firstOrNull;
     final series = leads == null ? null : MetricSeries.from(comparison[leads]);
-    final rest = [
+    final rest = {
       for (final MapEntry(:key, :value) in comparison.entries)
-        if (key != leads) (key, MetricSeries.from(value).current, MetricSeries.from(value)),
+        if (key != leads) key: (MetricSeries.from(value).current, MetricSeries.from(value)),
       for (final MapEntry(:key, :value) in totals.entries)
-        if (!comparison.containsKey(key)) (key, Metric.from(value), null as MetricSeries?),
-    ];
-    final counted = [
-      for (final one in rest)
-        if (const ['order_count', 'average_order_value'].contains(one.$1)) one,
-    ];
+        if (!comparison.containsKey(key)) key: (Metric.from(value), null as MetricSeries?),
+    };
+    final quotations = rest['open_quotations']?.$1;
+    final isOpen = quotations != null && quotations.isAvailable && _countOf(quotations) != 0;
     final written = [
-      for (final one in rest)
-        if (!counted.contains(one)) one,
+      for (final MapEntry(:key, :value) in rest.entries)
+        if (!_drawn.contains(key) && !(key == 'open_quotations' && isOpen))
+          (key, value.$1, value.$2),
     ];
+
+    Widget lead(Cuts? grip) => LeadTile(
+      name: strings('kpi.$leads'),
+      about: formats.facts([
+        formats.range(meta.start, meta.end),
+        if (meta.taxBasis case final String basis) amidLine(strings.or('kpi.$basis', basis)),
+      ]),
+      hint: MetricHint(metricKey: leads!, size: 18),
+      metric: series!.current,
+      moved: Moved(series),
+      matter: (hues) => hues.violet,
+      runsUpToNow: true,
+      grip: grip,
+      high: isOpen ? 104 : 172,
+      says: strings('dashboard.trend'),
+      plots: plotsOf(
+        strings,
+        trend['points'] as List? ?? const [],
+        grain: trend['granularity']?.toString(),
+      ),
+    );
+    Widget waiting(Cuts? grip) => _Quotations(
+      worth: quotations!,
+      grip: grip,
+      onAll: widget.auth.opensPage('orders')
+          ? () => openPage<void>(
+              context,
+              OrdersScreen(auth: widget.auth, filters: widget.filters, lens: OrderLens.quotations),
+            )
+          : null,
+    );
 
     return PageBody(
       cautions: FreshnessBanners.cautionsOf(strings, meta.freshness),
@@ -162,76 +195,24 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
         if (state == LoadState.offline)
           StateBlock(state: LoadState.offline, onRetry: () async => reload()),
         Sides([
-          if (leads != null)
-            LeadTile(
-              name: strings('kpi.$leads'),
-              about: Formats(strings.locale.languageCode).range(meta.start, meta.end),
-              hint: MetricHint(metricKey: leads, size: 18),
-              metric: series!.current,
-              moved: Moved(series),
-              matter: (hues) => hues.violet,
-              runsUpToNow: true,
-              high: 172,
-              says: strings('dashboard.trend'),
-              plots: plotsOf(
-                strings,
-                trend['points'] as List? ?? const [],
-                grain: trend['granularity']?.toString(),
-              ),
-            ),
-          if (counted.isNotEmpty)
+          if (leads != null && isOpen)
+            Gripping.isFor(context)
+                ? Gripping(above: lead, below: waiting)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.two,
+                    children: [lead(null), waiting(null)],
+                  )
+          else if (leads != null)
+            lead(null)
+          else if (isOpen)
+            waiting(null),
+          if (rest['order_count'] != null || rest['average_order_value'] != null)
             Aside(
-              Bento([
-                for (final (at, (key, metric, moved)) in counted.indexed)
-                  Span(
-                    counted.length == 1 ? Wide.whole : Wide.pair,
-                    child: Block(
-                      name: strings('kpi.$key'),
-                      series:
-                          moved ??
-                          MetricSeries(
-                            current: metric,
-                            previous: Metric.missing,
-                            change: Metric.missing,
-                            percent: Metric.missing,
-                          ),
-                      kind: key == 'order_count' ? MetricKind.count : MetricKind.money,
-                      hint: MetricHint(metricKey: key),
-                      block: at == 0 ? (hues) => hues.violet : (hues) => hues.orchid,
-                    ),
-                  ),
-              ]),
-            ),
-          if (written.isNotEmpty)
-            Aside(
-              RowPanel(
-                foot: Basis([
-                  for (final (key, metric, _) in written) (strings('kpi.$key'), metric),
-                ]),
-                children: [
-                  for (final (key, metric, moved) in written)
-                    EntryRow(
-                      // Each figure by its own name, and by what it counts.
-                      name: strings('kpi.$key'),
-                      mark: MetricHint(metricKey: key),
-                      onTap: explains(context, key),
-                      about: metric.refusalText(
-                        strings.isArabic,
-                        strings.or,
-                        strings('metric.unavailable'),
-                      ),
-                      figure: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Figure(
-                            metric,
-                            kind: metric.count != null ? MetricKind.count : MetricKind.money,
-                          ),
-                          if (moved?.movement != null) Moved(moved!, isPreviousShown: false),
-                        ],
-                      ),
-                    ),
-                ],
+              _Orders(
+                count: rest['order_count']?.$1,
+                average: rest['average_order_value']?.$1,
+                moved: [?rest['order_count']?.$2, ?rest['average_order_value']?.$2],
               ),
             ),
           /*
@@ -250,10 +231,90 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
             ),
             Aside(TradingCalendar(auth: widget.auth, filters: widget.filters)),
           ],
+          if (written.isNotEmpty || rest['tax'] != null)
+            Aside(
+              RowPanel(
+                foot: Basis([
+                  for (final (key, metric, _) in written) (strings('kpi.$key'), metric),
+                ]),
+                children: [
+                  if (rest['tax']?.$1 case final Metric tax)
+                    FoldRow(
+                      name: strings('kpi.tax'),
+                      figure: Figure(tax),
+                      within: (context) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final key in const ['excluding_tax', 'including_tax'])
+                            if (rest[key]?.$1 case final Metric part)
+                              EntryRow(
+                                name: strings('kpi.$key'),
+                                mark: MetricHint(metricKey: key),
+                                onTap: explains(context, key),
+                                figure: Figure(part),
+                              ),
+                        ],
+                      ),
+                    ),
+                  for (final (key, metric, moved) in written)
+                    if (metric.isAvailable)
+                      EntryRow(
+                        name: strings('kpi.$key'),
+                        mark: MetricHint(metricKey: key),
+                        onTap: explains(context, key),
+                        figure: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Figure(
+                              metric,
+                              kind: metric.count != null ? MetricKind.count : MetricKind.money,
+                            ),
+                            if (moved?.movement != null) Moved(moved!, isPreviousShown: false),
+                          ],
+                        ),
+                      )
+                    else
+                      // What cannot be said takes one line, and why it cannot lies under it.
+                      FoldRow(
+                        name: strings('kpi.$key'),
+                        figure: Figure(metric),
+                        within: (context) => Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: Space.two,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                metric.refusalText(
+                                      strings.isArabic,
+                                      strings.or,
+                                      strings('metric.unavailable'),
+                                    ) ??
+                                    '',
+                                style: context.type.bodySmall?.copyWith(
+                                  color: context.shades.text2,
+                                ),
+                              ),
+                            ),
+                            MetricHint(metricKey: key),
+                          ],
+                        ),
+                      ),
+                ],
+              ),
+            ),
         ]),
       ],
     );
   }
+
+  /// Those that have a place of their own on the page.
+  static const _drawn = {
+    'order_count',
+    'average_order_value',
+    'excluding_tax',
+    'including_tax',
+    'tax',
+  };
 
   /// What a ranking on this screen may be grouped by and ranked on. Both lists are filtered
   /// against the server's own catalogues before anything is offered, so a breakdown the
@@ -287,6 +348,129 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
     'returned_value',
     'return_rate',
   ];
+}
+
+/// How many records an amount is made of, where the server says it.
+int? _countOf(Metric metric) => (metric.meta['records'] as num?)?.toInt();
+
+/// What was offered in these days and nobody has confirmed: what it is worth, one dot for each, and the way to them.
+class _Quotations extends StatelessWidget {
+  const _Quotations({required this.worth, required this.onAll, this.grip});
+
+  final Metric worth;
+
+  /// Null for whoever may not read the orders: it is told then, and asks nothing.
+  final VoidCallback? onAll;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final count = _countOf(worth);
+
+    return Tile(
+      rank: onAll == null ? Rank.usual : Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(
+              grip,
+              child: Headline(
+                strings('kpi.open_quotations'),
+                beside: const MetricHint(metricKey: 'open_quotations', size: 18),
+              ),
+            ),
+            Figure(worth, size: FigureSize.high),
+            Text(
+              strings('orders.lensNote.quotations'),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
+            if (onAll != null || count != null)
+              Row(
+                spacing: Space.three,
+                children: [
+                  if (onAll != null)
+                    Act(strings('orders.showThem'), kind: ActKind.main, onPressed: onAll),
+                  if (count != null)
+                    Expanded(
+                      child: CountDots([
+                        (strings('orders.lens.quotations'), count, (hues) => hues.lime),
+                      ], says: strings('kpi.open_quotations')),
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The orders these days are made of, one dot for each, and what one of them was worth.
+class _Orders extends StatelessWidget {
+  const _Orders({required this.count, required this.average, required this.moved});
+
+  final Metric? count;
+  final Metric? average;
+  final List<MetricSeries> moved;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final many = count?.count ?? 0;
+
+    return Tile(
+      block: (hues) => hues.violet,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: Space.four,
+              runSpacing: Space.three,
+              children: [
+                for (final (key, metric) in [
+                  ('order_count', count),
+                  ('average_order_value', average),
+                ])
+                  if (metric != null)
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: Space.one,
+                          children: [
+                            Text(strings('kpi.$key'), style: context.type.titleSmall),
+                            MetricHint(metricKey: key),
+                          ],
+                        ),
+                        Figure(
+                          metric,
+                          kind: key == 'order_count' ? MetricKind.count : MetricKind.money,
+                          size: FigureSize.high,
+                        ),
+                      ],
+                    ),
+              ],
+            ),
+            for (final one in moved)
+              if (one.movement != null) Moved(one),
+            if (many > 0 && many <= CountDots.most)
+              CountDots([
+                (strings('kpi.order_count'), many, (hues) => hues.violet),
+              ], says: strings('kpi.order_count')),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class FinanceScreen extends _AnalyticsScreen {
