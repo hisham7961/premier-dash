@@ -396,7 +396,8 @@ class _PartsState extends State<Parts> {
   }
 }
 
-/// From where to where something may lie, and where it is most likely: a hatched stretch and one mark.
+/// From where to where something may lie, and where it is most likely: a hatched stretch and one mark. A stretch that was
+/// found and is no guess ([isFound]) is whole.
 class Reach extends StatelessWidget {
   const Reach({
     super.key,
@@ -406,6 +407,8 @@ class Reach extends StatelessWidget {
     this.now,
     this.measure = const Measure(),
     this.says = '',
+    this.isFound = false,
+    this.tellsLikely = true,
   });
 
   final Decimal low;
@@ -416,6 +419,10 @@ class Reach extends StatelessWidget {
   final (String, Decimal)? now;
   final Measure measure;
   final String says;
+  final bool isFound;
+
+  /// Writes the likely one over its post. Not where it stands large beside the drawing already.
+  final bool tellsLikely;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -452,7 +459,15 @@ class _Reach extends Painted {
   final bool isStart;
 
   @override
-  List<Object?> get drawn => [of.low, of.high, of.likely, of.now, isStart];
+  List<Object?> get drawn => [
+    of.low,
+    of.high,
+    of.likely,
+    of.now,
+    of.isFound,
+    of.tellsLikely,
+    isStart,
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -469,10 +484,18 @@ class _Reach extends Painted {
     final top = line + 6;
     canvas.drawRect(Rect.fromLTWH(0, top + 13.5, size.width, 1), Paint()..color = shades.line);
     final (from, to) = (math.min(x(low), x(high)), math.max(x(low), x(high)));
-    notYet(
-      canvas,
-      RRect.fromLTRBR(from, top + 3, math.max(to, from + 6), top + 25, const Radius.circular(8)),
+    final stretch = RRect.fromLTRBR(
+      from,
+      top + 3,
+      math.max(to, from + 6),
+      top + 25,
+      const Radius.circular(8),
     );
+    if (of.isFound) {
+      canvas.drawRRect(stretch, Paint()..color = own.hue);
+    } else {
+      notYet(canvas, stretch);
+    }
     void name(double at, String words_, double y, {Color? color, bool isStrong = false}) {
       final half = widthOf(words_) / 2 + 2;
       words(
@@ -489,7 +512,9 @@ class _Reach extends Painted {
         RRect.fromRectAndRadius(Rect.fromLTWH(x(likely) - 2, top, 4, 28), const Radius.circular(2)),
         Paint()..color = shades.bone,
       );
-      name(x(likely), of.measure.brief(of.likely!), 0, color: shades.text, isStrong: true);
+      if (of.tellsLikely) {
+        name(x(likely), of.measure.brief(of.likely!), 0, color: shades.text, isStrong: true);
+      }
     }
     if (of.now case (final called, final value)) {
       dashes(

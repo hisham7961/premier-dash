@@ -5,6 +5,8 @@
  */
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import PageBody from '../../../components/PageBody.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import WhoWorksOn from '../../../components/workforce/shared/WhoWorksOn.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import PlanDoubts from '../../../components/strategy/plans/PlanDoubts.vue';
@@ -53,6 +55,7 @@ const open = (value) => router.replace({ path: route.path, query: { ...route.que
 <template>
   <StateBlock v-if="read.error.value?.status === 404" state="empty" page :title="t('strategy.plans.missing')" :body="t('strategy.plans.missingBody')" :retryable="false" />
   <ResourceState v-else page :resource="read">
+    <template #coming="{ state: comes, closed, again }"><PageBody><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[300, 150]" words @retry="again" /></PageBody></template>
     <StrategyPage v-if="one" :title="one.version.name">
       <PlanTop :plan="one" :scorecard="scorecard" :leads="['about', 'goals'].includes(tab)" @done="again" />
       <WhoWorksOn kind="plan" :which="one.id" />

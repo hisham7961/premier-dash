@@ -87,11 +87,13 @@ Future<Choice?> chooseOne(
   required String title,
   required List<Choice> choices,
   String? chosen,
+  String? about,
 }) async {
   final picked = await showSheet<List<Choice>>(
     context,
     _ChooseSheet(
       title: title,
+      about: about,
       choices: choices,
       search: null,
       chosen: [
@@ -441,9 +443,13 @@ class _ChooseSheet extends StatefulWidget {
     required this.several,
     this.otherwise,
     this.leftOut,
+    this.about,
   });
 
   final String title;
+
+  /// What the choice rests on, under its title.
+  final String? about;
   final List<Choice> choices;
   final Choice? otherwise;
   final Finder? search;
@@ -503,6 +509,11 @@ class _ChooseSheetState extends State<_ChooseSheet> {
               padding: const EdgeInsets.fromLTRB(22, 0, 22, 10),
               child: Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
             ),
+            if (widget.about case final about?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 0, 22, 14),
+                child: ProseText(about, style: Theme.of(context).textTheme.bodyMedium),
+              ),
             if (widget.search != null || widget.choices.length > _few)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),

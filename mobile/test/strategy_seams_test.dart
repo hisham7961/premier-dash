@@ -746,6 +746,7 @@ void main() {
         const {'site': '1', 'finding': '2'},
         {
           '$_at/presence/findings/2': _with('presence-findings-one', {'answered_before': _before}),
+          '$_at/presence/evidence': centerAnswer('presence-evidence'),
         },
       ),
       'advice': (

@@ -11,6 +11,7 @@ import FactList from '../../../components/legal/FactList.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RequestSummary from '../../../components/legal/RequestSummary.vue';
 import RowList from '../../../components/legal/RowList.vue';
@@ -66,6 +67,7 @@ const steps = computed(() => one.value.steps.map((step, index) => ({
 
 <template>
   <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="7" :rows="[270, 270]" words @retry="again" /></template>
     <StrategyPage v-if="one" :title="saidIn(one.operation_name, locale)">
       <template v-if="since">
         <AlertBanner v-if="since.changed.length > 0" tone="danger" :title="word('changed')" :body="word('changedBody')" />

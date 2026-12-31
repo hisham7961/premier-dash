@@ -695,7 +695,54 @@ class _Guardian extends StatelessWidget {
     );
   }
 
-  /// What the last look came to for each question and why, and from which point on something is told.
+  /// What came of its remedies, a dot each. What none of them came to is said to whoever hears the page.
+  Widget _came(BuildContext context, Json remedies) {
+    const hues = <String, HueStep Function(Spectrum)>{
+      'reached': _teal,
+      'partly': _sky,
+      'missed': _amber,
+      'worse': _coral,
+      'unknown': _mute,
+    };
+    int of(String how) => (shareOf(remedies[how]) ?? 0).toInt();
+    final said = [
+      for (final how in hues.keys)
+        if (of(how) > 0) (how, _t(context, 'cameAs.$how'), of(how)),
+    ];
+
+    return EntryRow(
+      name: _t(context, 'came'),
+      figureText: countOf(context, said.fold<int>(0, (sum, one) => sum + one.$3)),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          CountDots(
+            [for (final (how, name, count) in said) (name, count, hues[how]!)],
+            unsure: {
+              for (final (at, one) in said.indexed)
+                if (one.$1 == 'unknown') at,
+            },
+            says: _t(context, 'cameOf', {
+              for (final how in hues.keys) how: countOf(context, of(how)),
+            }),
+          ),
+          DrawingKey([
+            for (final (how, name, count) in said)
+              ('$name ${isolated(countOf(context, count))}', hues[how]!(context.hues).hue),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  static HueStep _teal(Spectrum hues) => hues.teal;
+  static HueStep _sky(Spectrum hues) => hues.sky;
+  static HueStep _amber(Spectrum hues) => hues.amber;
+  static HueStep _coral(Spectrum hues) => hues.coral;
+  static HueStep _mute(Spectrum hues) => hues.mute;
+
+  /// What it learned: which of its incidents were in place, and what came of the remedies.
   Widget _learned(BuildContext context) {
     final learned = mapOf(one['learned']);
     final remedies = mapOf(learned['remedies']);
@@ -726,32 +773,24 @@ class _Guardian extends StatelessWidget {
               null => null,
             },
           ),
-          Pairs([
-            for (final key in const ['falseAlarms', 'known', 'notWorthIt'])
-              (
-                _t(context, key),
-                countOf(
-                  context,
-                  learned[const {
-                        'falseAlarms': 'false_alarms',
-                        'known': 'known',
-                        'notWorthIt': 'not_worth_it',
-                      }[key]] ??
-                      0,
-                ),
-              ),
-          ]),
+          // Only what was said of one: what nobody said of any follows from how many were judged.
+          if ([
+                for (final (word, key) in const [
+                  ('falseAlarms', 'false_alarms'),
+                  ('known', 'known'),
+                  ('notWorthIt', 'not_worth_it'),
+                ])
+                  if ((shareOf(learned[key]) ?? 0) > 0)
+                    (_t(context, word), countOf(context, learned[key])),
+              ]
+              case final said when said.isNotEmpty)
+            Pairs(said),
         ] else
           EntryRow(name: _t(context, 'judged'), about: _t(context, 'judgedNone')),
-        EntryRow(
-          name: _t(context, 'came'),
-          about: hasCome
-              ? _t(context, 'cameOf', {
-                  for (final how in const ['reached', 'partly', 'missed', 'worse', 'unknown'])
-                    how: countOf(context, remedies[how] ?? 0),
-                })
-              : _t(context, 'cameNone'),
-        ),
+        if (hasCome)
+          _came(context, remedies)
+        else
+          EntryRow(name: _t(context, 'came'), about: _t(context, 'cameNone')),
         if (told != null)
           EntryRow(
             name: _t(context, 'forecasts'),
