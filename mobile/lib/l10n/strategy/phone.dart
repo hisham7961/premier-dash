@@ -111,6 +111,7 @@ const Map<String, String> phoneEn = {
   'strategy.phone.know.unproven': 'No document proves our role',
   'strategy.phone.know.unprovenAll':
       'None of these brands has a document yet that proves our role.',
+  'strategy.phone.know.boxWaits': 'Every row with a box waits to be confirmed.',
   'strategy.phone.know.waitsBrands': 'Is this brand ours to carry?',
   'strategy.phone.know.waitsOffers': 'Do we sell this?',
   'strategy.phone.know.moreWaitOne': '{n} more waits in the list',
@@ -289,6 +290,7 @@ const Map<String, String> phoneAr = {
   'strategy.phone.know.brands': '{n} علامة',
   'strategy.phone.know.unproven': 'لا مستند يثبت دورنا',
   'strategy.phone.know.unprovenAll': 'لا مستند بعد يثبت دورنا في أي من هذه العلامات.',
+  'strategy.phone.know.boxWaits': 'كل سطر أمامه مربع ينتظر التأكيد.',
   'strategy.phone.know.waitsBrands': 'هل هذه العلامة مما نحمله؟',
   'strategy.phone.know.waitsOffers': 'هل نبيع هذا؟',
   'strategy.phone.know.moreWaitOne': 'وسؤال آخر ينتظر في القائمة',
