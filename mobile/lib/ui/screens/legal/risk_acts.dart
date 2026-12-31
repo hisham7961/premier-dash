@@ -393,6 +393,7 @@ class _EstimateSheetState extends State<EstimateSheet> with Acts {
 
     return ActSheet(
       title: strings('legal.risk.estimate.title'),
+      about: named(titleOf(strings, widget.risk) ?? strings('legal.risk.titleWithheld')),
       body: strings('legal.risk.estimate.intro'),
       action: strings('legal.risk.estimate.action'),
       busy: busy,

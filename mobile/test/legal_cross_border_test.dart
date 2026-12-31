@@ -961,14 +961,13 @@ void main() {
         _crossings: _supplies([_outline(41)]),
       });
 
-      _inOrder(page, ['Supplies whose direction is not settled', '1', 'Export', '0']);
+      // What nobody settled leads, and a direction nothing took is named once and has no nought of its own.
+      _inOrder(page, ['Supplies whose direction is not settled', '1', 'Export, import']);
       _inOrder(page, [
-        'INV/SYN/41',
-        '1,250.500',
+        'Documents with a party abroad',
         'Example Buyer',
-        'Customer invoice, 10 Nov 2026',
-        'Not settled',
-        'Between Kuwait and United Arab Emirates',
+        'INV/SYN/41, customer invoice, 10 Nov 2026\nBetween Kuwait and United Arab Emirates',
+        '1,250.500',
       ]);
       expect(
         page.says('7 more are between two parties in one country and are not listed.'),
@@ -979,14 +978,23 @@ void main() {
 
   testWidgets('the list is searched, narrowed and paged on the server', (tester) async {
     final page = await _open(tester, null, {
-      _crossings: _supplies([_outline(41)], {'total': 60, 'last_page': 3}),
+      _crossings: _supplies(
+        [for (var id = 41; id < 66; id++) _outline(id)],
+        {
+          'total': 60,
+          'last_page': 3,
+          'directions': {'export': 20, 'undetermined': 40},
+        },
+      ),
     });
 
-    await page.tap('Filters');
-    await page.tap('Direction');
+    // Only the directions something took can be chosen, over the rows.
     await page.tap('Export');
-    await page.tap('Apply');
-    await page.tap('Load more');
+    // The next page is read as the reader comes near the last row.
+    tester.view.physicalSize = const Size(390, 844) * tester.view.devicePixelRatio;
+    await page.settle();
+    await tester.dragFrom(const Offset(180, 500), const Offset(0, -6000));
+    await page.settle();
 
     expect(
       [
@@ -1038,18 +1046,25 @@ void main() {
       'Not recorded yet: where it was sent to.',
       'For somebody who may: Manage obligations.',
     ]);
-    // What a person recorded and what the books say are told apart, and a blank stays unknown.
+    // Its two ways: what moved with the end nobody knows, and whose it was. Who says a place is told apart by its mark.
     _inOrder(page, [
-      'What is on record',
-      'Recorded by a person',
-      'What moves',
       'Goods',
-      'From the books',
-      'Supplier in',
-      'Kuwait',
+      'Sent from',
       'Not known',
       'Sent to',
+      'Not known',
+      'Supplier in',
+      'Kuwait',
+      'Customer in',
+      'Recorded by a person',
+      'From the books',
     ]);
+    expect(
+      find.bySemanticsLabel(RegExp('Supplier in.*Kuwait.*From the books', dotAll: true)),
+      findsOneWidget,
+    );
+    // The one step it waits for names what is missing.
+    _inOrder(page, ['Next step', 'Not recorded: ', 'Correct the description']);
     _inOrder(page, ['Synthetic Cream 50 ml', 'SYN-9. Not classified']);
     expect(
       page.says('None. A duty follows only from an approved rule of the country concerned.'),

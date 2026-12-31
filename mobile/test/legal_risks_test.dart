@@ -301,6 +301,32 @@ void main() {
     expect(imposed.says('Work it out from a rule'), isFalse);
   });
 
+  testWidgets('what is held up is asked for first, and stands on the page once', (tester) async {
+    Map<String, Object?> task(int id, String title, String state) => {
+      'id': id,
+      'title': title,
+      'state': state,
+      'is_live': true,
+      'responsible': 'Second reader',
+      'target_on': '2027-01-0$id',
+    };
+    final page = await _risk(
+      tester,
+      oneRisk({
+        'may_promote_to': <String>[],
+        'corrective_actions': [
+          task(1, 'Pay the difference', 'open'),
+          task(2, 'Ask for the notice', 'blocked'),
+        ],
+      }),
+    );
+
+    int at(String words) => page.lines.indexWhere((line) => line.contains(words));
+    expect(at('Ask for the notice'), lessThan(at('About this risk')));
+    expect(at('About this risk'), lessThan(at('Pay the difference')));
+    expect(page.times('Ask for the notice'), 1);
+  });
+
   testWidgets('a proposal nobody confirmed cannot be confirmed from here, and says what it is', (
     tester,
   ) async {
