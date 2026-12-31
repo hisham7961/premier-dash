@@ -471,9 +471,12 @@ class _ComplianceRecordPageState extends State<ComplianceRecordPage> {
 
 /// What the record is called, on the black piece over what it answers, and under the name what it is and whose.
 class RecordName extends StatelessWidget {
-  const RecordName(this.name, {super.key, this.about = const []});
+  const RecordName(this.name, {super.key, this.about = const [], this.beneath});
 
   final String name;
+
+  /// A line of its own under what is said about it.
+  final String? beneath;
   final List<String?> about;
 
   @override
@@ -488,11 +491,8 @@ class RecordName extends StatelessWidget {
       spacing: Space.one,
       children: [
         Semantics(header: true, child: ProseText(name, style: context.type.titleLarge)),
-        if (words.isNotEmpty)
-          ProseText(
-            together(Strings.of(context), words),
-            style: context.type.bodySmall?.copyWith(color: context.shades.text3),
-          ),
+        for (final line in [if (words.isNotEmpty) together(Strings.of(context), words), ?beneath])
+          ProseText(line, style: context.type.bodySmall?.copyWith(color: context.shades.text3)),
       ],
     );
   }
