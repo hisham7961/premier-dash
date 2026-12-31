@@ -8,8 +8,11 @@
 /// added up from.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/money.dart' show Decimal;
 import '../../../data/cross_border_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/cross_border.dart';
@@ -18,19 +21,20 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
-import '../../widgets/choice_menu.dart';
-import '../../widgets/figures.dart';
+import '../../kit/kit.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import '../../widgets/choice_menu.dart' show showChoiceSheet;
+import 'across_border.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart';
 import 'crossing_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
-import 'paper_pieces.dart';
+import 'related_parties_screen.dart';
+import 'tax_pieces.dart' show whyMissing;
 import 'what_is_traded.dart';
 
 class DealingsScreen extends StatelessWidget {
@@ -48,6 +52,7 @@ class DealingsScreen extends StatelessWidget {
     filters: filters,
     entity: true,
     period: true,
+    hasSides: true,
     regions: (context, subject) => [
       _Dealings(auth: auth, filters: filters, entity: subject.entityId, period: subject.period),
     ],
@@ -85,6 +90,7 @@ class _DealingsState extends State<_Dealings> {
       AsyncSection<Json>(
         key: ValueKey(_company),
         load: () => CrossBorderRepository(widget.auth.api, widget.entity).dealings(_about),
+        called: _said('byCountry'),
         panel: true,
         rows: 6,
         builder: _shown,
@@ -101,17 +107,12 @@ class _DealingsState extends State<_Dealings> {
 
   Widget _shown(BuildContext context, Json answer) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final data = mapOf(answer['data']);
     final meta = mapOf(answer['meta']);
     final parts = mapOf(data['parts']);
     final open = partsOpen(parts);
     final lead = open.where((part) => part != 'own_entities').firstOrNull;
-    final leading = mapOf(parts[lead]);
-    final abroad = mapOf(leading['abroad']);
-    final home = labelOf(strings, data['home'], '');
     final books = rowsOf(meta['companies']);
-    final figures = _beside(strings, parts, lead);
     final countries = rowsOf(data['countries']);
     final own = rowsOf(data['own_entities']);
     final answered = [
@@ -119,88 +120,307 @@ class _DealingsState extends State<_Dealings> {
         if (mapOf(parts[part])['why'] == null) part,
     ];
     final movements = answered.where((part) => part != 'own_entities').toList();
-    final sold = [
-      if (answered.contains('sales'))
-        for (final row in countries)
-          if (row['sales'] != null) row,
-    ];
-    String said(String key, [Map<String, Object?>? args]) =>
-        strings('legal.crossBorder.dealing.$key', args);
+    final isEmpty = movements.isNotEmpty && countries.isEmpty;
+    final figures = _beside(strings, parts, lead);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
         if (books.length > 1)
-          ChoiceMenu<int?>(
-            label: said('books'),
-            value: _company,
-            choices: [
-              (null, said('allBooks')),
-              for (final one in books) (idOf(one['id']), named(one['name'])),
-            ],
-            onChanged: (id) => setState(() => _company = id),
-          ),
-        if (lead == null)
-          Panel(
-            title: strings('legal.crossBorder.tabs.dealings'),
-            rows: [NothingYet(said('closed'))],
-          )
-        else
-          LeadFigure(
-            label: home.isEmpty ? said('leadAbroad.$lead') : said('lead.$lead', {'country': home}),
-            metric: Metric.from(leading['why'] ?? abroad['amount']),
-            scope: [
-              if (formatsOf(context).range('${meta['from']}', '${meta['to']}') case final days?)
-                ProseText(days, style: small),
-              if (leading['why'] == null)
-                ProseText(
-                  inLanguage(strings, leading['source'], leading['source_ar']) ?? '',
-                  style: small,
-                ),
-              if (leading['why'] == null && abroad['at_least'] == true)
-                if (labelOf(strings, abroad['because'], '') case final why when why.isNotEmpty)
-                  ProseText(why, style: small),
-            ],
-          ),
-        if (figures.isNotEmpty) FigureStrip(figures: figures),
-        if (movements.isNotEmpty)
-          Panel(
-            title: said('byCountry'),
-            note: inLanguage(strings, meta['note'], meta['note_ar']),
-            rows: [
-              if (countries.isEmpty) NothingYet(said('nothing')),
-              for (final row in countries)
-                _line(
-                  title: row['country'] == null
-                      ? said('noCountry')
-                      : isolated(labelOf(strings, row['country'], '')),
-                  under: row['is_home'] == true ? said('home') : null,
-                  row: row,
-                  of: movements,
-                  country: '${mapOf(row['country'])['code'] ?? 'none'}',
-                ),
-              for (final note in _notes(strings, parts, [...countries, ...own]))
-                PanelRow(children: [ProseText(note, style: small)]),
-            ],
-          ),
-        if (sold.isNotEmpty) ...[_byCustomer(parts, sold), _byState(mapOf(data['states']))],
-        if (answered.contains('own_entities'))
-          Panel(
-            title: said('withOwn'),
-            note: inLanguage(
-              strings,
-              mapOf(parts['own_entities'])['source'],
-              mapOf(parts['own_entities'])['source_ar'],
+          ScopeLine([
+            ScopePick(
+              label: _said('books'),
+              value:
+                  books
+                      .where((one) => idOf(one['id']) == _company)
+                      .map((one) => named(one['name']))
+                      .firstOrNull ??
+                  _said('allBooks'),
+              onTap: () => _chooseBooks(books),
             ),
-            rows: [
-              if (own.isEmpty) NothingYet(said('noneWithOwn')),
-              for (final row in own)
-                _line(
-                  title: named(nameOf(strings, row['entity'])),
-                  row: row,
-                  of: const ['sold', 'bought'],
-                  other: idOf(mapOf(row['entity'])['id']),
+          ]),
+        Sides([
+          if (lead == null)
+            Tile(
+              rank: Rank.lead,
+              child: Builder(
+                builder: (context) => ProseText(_said('closed'), style: context.type.titleMedium),
+              ),
+            )
+          else
+            ...gripped(
+              context,
+              above: (grip) => _lead(data, lead, movements, isEmpty: isEmpty, grip: grip),
+              below: figures.isEmpty
+                  ? null
+                  : (grip) => isEmpty ? _nought(figures, grip) : _payments(figures, grip),
+            ),
+          if (countries.isNotEmpty && movements.isNotEmpty)
+            _byCountry(data, meta, movements, countries)
+          else if (_remarks(Strings.of(context), parts, own) case final remarks
+              when remarks.isNotEmpty)
+            Tile(child: SmallWords(remarks)),
+          if (answered.contains('sales') && countries.any((row) => row['sales'] != null))
+            Aside(_byCustomer(mapOf(parts['sales']))),
+          if (answered.contains('own_entities')) Aside(_withOwn(mapOf(parts['own_entities']), own)),
+        ]),
+      ],
+    );
+  }
+
+  String _said(String key, [Map<String, Object?>? args]) =>
+      Strings.of(context)('legal.crossBorder.dealing.$key', args);
+
+  /// The entity's companies whose books are read: all of them, or one.
+  Future<void> _chooseBooks(List<Json> books) async {
+    const all = 0;
+    final chosen = await showChoiceSheet<int>(
+      context,
+      title: _said('books'),
+      value: _company ?? all,
+      choices: [
+        (all, _said('allBooks'), null),
+        for (final one in books) (idOf(one['id']), named(one['name']), null),
+      ],
+    );
+    if (chosen != null && mounted) setState(() => _company = chosen == all ? null : chosen);
+  }
+
+  /// What went over the border, out of all there was, and into which countries.
+  Widget _lead(
+    Json data,
+    String lead,
+    List<String> movements, {
+    required bool isEmpty,
+    required Cuts? grip,
+  }) {
+    final strings = Strings.of(context);
+    final leading = mapOf(mapOf(data['parts'])[lead]);
+    final abroad = mapOf(leading['abroad']);
+    final home = labelOf(strings, data['home'], '');
+    final hasFigure = leading['why'] == null;
+    final amount = Metric.from(leading['why'] ?? abroad['amount']);
+    final crossed = [
+      if (hasFigure)
+        for (final row in rowsOf(data['countries']))
+          if (mapOrNull(row[lead]) case final cell?)
+            Crossed(
+              name: _countryOf(row),
+              side: row['is_home'] == true
+                  ? Lies.home
+                  : row['country'] == null
+                  ? Lies.unplaced
+                  : Lies.abroad,
+              amount: Metric.from(cell['amount']),
+              counts: countedIn(strings, lead, cell),
+              open: () => _records(row, movements, country: _codeOf(row), first: lead),
+            ),
+    ];
+
+    return Tile(
+      title: home.isEmpty ? _said('leadAbroad.$lead') : _said('lead.$lead', {'country': home}),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Figure(amount, size: FigureSize.lead),
+            if (AcrossBorder.tells(crossed)) AcrossBorder(crossed),
+            if (isEmpty) ProseText(_said('nothing'), style: context.type.titleMedium),
+            AboveGrip(
+              grip,
+              child: SmallWords([
+                ...whyMissing(strings, [amount]),
+                if (hasFigure) ...[
+                  inLanguage(strings, leading['source'], leading['source_ar']),
+                  if (abroad['at_least'] == true) labelOf(strings, abroad['because'], ''),
+                ],
+              ]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _countryOf(Json row) => row['country'] == null
+      ? _said('noCountry')
+      : isolated(labelOf(Strings.of(context), row['country'], ''));
+
+  String _codeOf(Json row) => '${mapOf(row['country'])['code'] ?? 'none'}';
+
+  /// What was paid each way across a border, and the largest single payments.
+  Widget _payments(List<_Beside> figures, Cuts? grip) {
+    final strings = Strings.of(context);
+    final first = figures.first;
+    final rest = figures.skip(1);
+    // Where it holds for all of them it is said once, under the first.
+    final isLeast = figures.every((one) => one.isLeast || !one.metric.isAvailable);
+
+    return Tile(
+      block: (hues) => first.isPaid ? hues.coral : hues.azure,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(grip, child: Headline(first.name)),
+            Figure(first.metric, size: FigureSize.high),
+            SmallWords([
+              if (first.isLeast) _said('atLeast'),
+              ...whyMissing(strings, [first.metric]),
+            ]),
+            ..._figureLines(rest, isLeastSaid: isLeast),
+            SmallWords([
+              ...whyMissing(strings, [
+                for (final one in rest) one.metric,
+              ]).where((why) => !whyMissing(strings, [first.metric]).contains(why)),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The same where the books hold nothing: one line for all of them.
+  Widget _nought(List<_Beside> figures, Cuts? grip) => Tile(
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BesideGrip(grip, child: const SizedBox(height: Space.four)),
+          ..._figureLines(figures, isLeastSaid: false),
+        ],
+      ),
+    ),
+  );
+
+  /// Each country with what went each way, those abroad first and held against each other. A country opens on the
+  /// records behind each figure, on whom was sold to in it and in which of its states.
+  Widget _byCountry(Json data, Json meta, List<String> movements, List<Json> countries) {
+    final strings = Strings.of(context);
+    final parts = mapOf(data['parts']);
+    final states = mapOf(data['states']);
+    final hasSales = countries.any((row) => row['sales'] != null) && movements.contains('sales');
+    final rows = [
+      for (final isHome in const [false, true])
+        for (final row in countries)
+          if ((row['is_home'] == true) == isHome) row,
+    ];
+    final most = [
+      for (final row in rows)
+        if (row['is_home'] != true)
+          for (final part in movements) sizeOf(Metric.from(mapOf(row[part])['amount'])),
+    ].fold(0.0, math.max);
+
+    return RowPanel(
+      title: _said('byCountry'),
+      children: [
+        for (final row in rows)
+          FoldRow(
+            name: _countryOf(row),
+            about: row['is_home'] == true ? _said('home') : null,
+            isBeneathKept: false,
+            beneath: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                for (final part in movements)
+                  if (mapOrNull(row[part]) case final cell?)
+                    WayLane(
+                      _called(strings, part),
+                      Metric.from(cell['amount']),
+                      // At home nothing crossed a border, so its lines are not held against those that did.
+                      most: row['is_home'] == true ? 0 : most,
+                      hue: _hueOf(part),
+                    ),
+              ],
+            ),
+            within: (context) => _inCountry(row, movements, countries, rowsOf(states['rows'])),
+          ),
+        AmongRows([
+          ..._remarks(Strings.of(context), parts, [...countries, ...rowsOf(data['own_entities'])]),
+          if (hasSales && rowsOf(states['rows']).isEmpty)
+            states['why'] == null
+                ? _said('noStates')
+                : whyMissing(strings, [Metric.from(states['why'])]).firstOrNull,
+        ]),
+        HowFound([
+          inLanguage(strings, meta['note'], meta['note_ar']),
+          if (hasSales) ...[_said('toWhomNote'), _said('byStateNote')],
+        ], name: strings('hint.workedOut')),
+      ],
+    );
+  }
+
+  /// What lies in a country, each line on its records.
+  Widget _inCountry(Json row, List<String> movements, List<Json> countries, List<Json> states) {
+    final strings = Strings.of(context);
+    final country = _codeOf(row);
+    final customers = mapOf(mapOf(row['sales'])['customers']);
+    final sold = countries.where((one) => one['sales'] != null).length;
+    final here = [
+      if (movements.contains('sales') && row['country'] != null)
+        for (final one in states)
+          if (_codeOf(one) == country) one,
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final part in movements)
+          if (mapOrNull(row[part]) case final cell?) ...[
+            EntryRow(
+              name: _called(strings, part),
+              about: countedIn(strings, part, cell),
+              figure: Figure(Metric.from(cell['amount'])),
+              goesOn: true,
+              onTap: () => _records(row, movements, country: country, first: part),
+            ),
+            // Where one country bought it all, this is what stands under the country for all of them.
+            if (part == 'sales' && sold > 1 && customers.isNotEmpty)
+              _Within(
+                children: [
+                  for (final kind in customerKinds)
+                    if (mapOrNull(customers[kind]) case final cell?)
+                      EntryRow(
+                        name: _called(strings, kind),
+                        about: countedIn(strings, kind, cell),
+                        figure: Figure(Metric.from(cell['amount'])),
+                        goesOn: true,
+                        onTap: () => _records(
+                          customers,
+                          customerKinds,
+                          country: country,
+                          first: kind,
+                          title: _countryOf(row),
+                        ),
+                      ),
+                ],
+              ),
+          ],
+        if (here.isNotEmpty)
+          _Within(
+            title: _said('byState'),
+            children: [
+              for (final one in here)
+                EntryRow(
+                  name: one['state'] == null ? _said('noState') : isolated('${one['state']}'),
+                  about: countedIn(strings, 'sales', one),
+                  figure: Figure(Metric.from(one['amount'])),
+                  goesOn: true,
+                  onTap: () => _records(
+                    {'sales': one},
+                    const ['sales'],
+                    country: country,
+                    state: '${one['state'] ?? 'none'}',
+                    title: one['state'] == null ? _said('noState') : isolated('${one['state']}'),
+                  ),
                 ),
             ],
           ),
@@ -208,180 +428,259 @@ class _DealingsState extends State<_Dealings> {
     );
   }
 
-  /// How much went to businesses and how much to individuals, in all and in each country.
-  Widget _byCustomer(Json parts, List<Json> countries) {
+  /// How much went to businesses and how much to individuals. Of whom Odoo does not say it is hatched, since it belongs
+  /// to one of the other two.
+  Widget _byCustomer(Json sales) {
     final strings = Strings.of(context);
-    String said(String key) => strings('legal.crossBorder.dealing.$key');
-    final all = mapOf(parts['sales']);
-    final unknown =
-        (mapOf(mapOf(all['customers'])['not_known'])['documents'] as num?)?.toInt() ?? 0;
-    Widget line(String title, Json sales, [String? country]) =>
-        _line(title: title, row: mapOf(sales['customers']), of: customerKinds, country: country);
+    final customers = mapOf(sales['customers']);
+    final unknown = (mapOf(customers['not_known'])['documents'] as num?)?.toInt() ?? 0;
+    final most = [
+      for (final kind in customerKinds) sizeOf(Metric.from(mapOf(customers[kind])['amount'])),
+    ].fold(0.0, math.max);
 
-    return Panel(
-      title: said('toWhom'),
-      note: said('toWhomNote'),
-      rows: [
-        if (countries.length > 1) line(said('everywhere'), all),
-        for (final row in countries)
-          line(
-            row['country'] == null
-                ? said('noCountry')
-                : isolated(labelOf(strings, row['country'], '')),
-            mapOf(row['sales']),
-            '${mapOf(row['country'])['code'] ?? 'none'}',
-          ),
-        if (unknown > 0)
-          PanelRow(
-            children: [
-              ProseText(
-                strings.plural('legal.crossBorder.dealing.unknownCustomers', unknown),
-                style: Theme.of(context).textTheme.bodySmall,
+    return RowPanel(
+      title: _said('toWhom'),
+      foot: unknown > 0
+          ? AmongRows([strings.plural('legal.crossBorder.dealing.unknownCustomers', unknown)])
+          : null,
+      children: [
+        for (final kind in customerKinds)
+          if (mapOrNull(customers[kind]) case final cell?)
+            EntryRow(
+              name: _called(strings, kind),
+              about: countedIn(strings, kind, cell),
+              figure: Figure(Metric.from(cell['amount'])),
+              beneath: kind == 'not_known'
+                  ? sizeOf(Metric.from(cell['amount'])) > 0
+                        ? Bullet(
+                            value: sizeOf(Metric.from(cell['amount'])),
+                            of: most,
+                            color: context.hues.orchid.hue,
+                            isNotYet: true,
+                          )
+                        : null
+                  : laneOf(
+                      context,
+                      Metric.from(cell['amount']),
+                      most,
+                      (hues) => hues.orchid,
+                      high: 12,
+                    ),
+              goesOn: true,
+              onTap: () =>
+                  _records(customers, customerKinds, first: kind, title: _said('everywhere')),
+            ),
+      ],
+    );
+  }
+
+  /// What was sold to and bought from the owner's other entities.
+  Widget _withOwn(Json part, List<Json> own) {
+    final strings = Strings.of(context);
+    const ways = ['sold', 'bought'];
+    final most = [
+      for (final row in own)
+        for (final way in ways) sizeOf(Metric.from(mapOf(row[way])['amount'])),
+    ].fold(0.0, math.max);
+
+    return RowPanel(
+      title: _said('withOwn'),
+      children: [
+        if (own.isEmpty) ...[
+          AmongRows([_said('noneWithOwn')]),
+          if (widget.auth.opensPage('legal.related-parties'))
+            LeadsOn(
+              _said('toRegister'),
+              () => openAndReturn(
+                context,
+                RelatedPartiesScreen(auth: widget.auth, filters: widget.filters),
               ),
-            ],
+            ),
+        ],
+        for (final row in own) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: Space.two),
+            child: NameText(named(nameOf(strings, row['entity'])), style: context.type.titleSmall),
           ),
+          for (final way in ways)
+            if (mapOrNull(row[way]) case final cell?)
+              EntryRow(
+                name: _called(strings, way),
+                about: countedIn(strings, way, cell),
+                figure: Figure(Metric.from(cell['amount'])),
+                beneath: laneOf(context, Metric.from(cell['amount']), most, _hueOf(way)),
+                goesOn: true,
+                onTap: () => _records(
+                  row,
+                  ways,
+                  other: idOf(mapOf(row['entity'])['id']),
+                  first: way,
+                  title: named(nameOf(strings, row['entity'])),
+                ),
+              ),
+        ],
+        HowFound([
+          inLanguage(strings, part['source'], part['source_ar']),
+        ], name: strings('hint.workedOut')),
       ],
     );
   }
 
-  /// The same sales by the state on the customer's address.
-  Widget _byState(Json states) {
-    final strings = Strings.of(context);
-    String said(String key) => strings('legal.crossBorder.dealing.$key');
-    final why = states['why'] == null
-        ? null
-        : Metric.from(states['why'])
-              .refusalText(strings.isArabic, strings.or, strings('metric.unavailable'));
-    final rows = rowsOf(states['rows']);
-
-    return Panel(
-      title: said('byState'),
-      note: said('byStateNote'),
-      rows: [
-        if (rows.isEmpty) NothingYet(why ?? said('noStates')),
-        for (final row in rows)
-          _line(
-            title: row['state'] == null ? said('noState') : isolated('${row['state']}'),
-            under: labelOf(strings, row['country'], ''),
-            row: {'sales': row},
-            of: const ['sales'],
-            country: '${mapOf(row['country'])['code']}',
-            state: '${row['state'] ?? 'none'}',
-          ),
-      ],
-    );
-  }
-
-  /// One country, state or entity: what was done each way, and the records behind it.
-  Widget _line({
-    required String title,
-    String? under,
-    required Json row,
-    required List<String> of,
+  /// The records behind a line, with those of its neighbours one press beside them.
+  void _records(
+    Json row,
+    List<String> of, {
     String? country,
     String? state,
     int? other,
-  }) {
-    final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    final done = [
-      for (final part in of)
-        if (row[part] != null) part,
-    ];
-
-    return RecordRow(
-      title: title,
-      lines: [under],
-      onTap: done.isEmpty
-          ? null
-          : () => openAndReturn(
-              context,
-              DealingRecordsScreen(
-                auth: widget.auth,
-                entity: widget.entity,
-                about: _about,
-                title: title,
-                of: done,
-                country: country,
-                state: state,
-                other: other,
-              ),
-            ),
-      children: [
-        for (final part in done)
-          FigureRow(
-            start: Text(
-              '${_called(strings, part)} (${countedIn(strings, part, mapOf(row[part]))})',
-              style: small,
-            ),
-            end: MetricText(Metric.from(mapOf(row[part])['amount'])),
-          ),
+    String? first,
+    String? title,
+  }) => openAndReturn(
+    context,
+    DealingRecordsScreen(
+      auth: widget.auth,
+      entity: widget.entity,
+      about: _about,
+      title: title ?? _countryOf(row),
+      of: [
+        for (final part in of)
+          if (row[part] != null) part,
       ],
+      first: first,
+      country: country,
+      state: state,
+      other: other,
+    ),
+  );
+
+  /// A line for each that comes to something, and one for all that come to nought.
+  List<Widget> _figureLines(Iterable<_Beside> figures, {required bool isLeastSaid}) {
+    bool isNought(_Beside one) =>
+        one.metric.isAvailable && (Decimal.tryParse('${one.metric.raw}')?.isZero ?? false);
+    final nought = figures.where(isNought).toList();
+    String? least(Iterable<_Beside> those) =>
+        !isLeastSaid && those.every((one) => one.isLeast) ? _said('atLeast') : null;
+
+    return [
+      for (final one in figures)
+        if (!isNought(one))
+          EntryRow(name: one.name, about: least([one]), figure: Figure(one.metric)),
+      if (nought.isNotEmpty)
+        ComesToNought(
+          [for (final one in nought) one.name],
+          nought.first.metric,
+          about: least(nought),
+        ),
+    ];
+  }
+}
+
+/// What was paid each way across a border, and the largest single payments.
+List<_Beside> _beside(Strings strings, Json parts, String? lead) {
+  final said = mapOf(mapOf(parts[lead])['why'])['detail'];
+  final whys = {
+    for (final part in const ['received', 'paid']) part: mapOrNull(mapOf(parts[part])['why']),
+  };
+  // Where the first figure has already said why there is none, the same reason is not said again.
+  bool isOpen(String part) =>
+      mapOf(parts[part])['is_open'] == true &&
+      !(whys[part] != null && whys[part]!['detail'] == said);
+  _Beside figure(String part, String key, String label) {
+    final known = mapOf(mapOf(parts[part])[key]);
+    final metric = Metric.from(whys[part] ?? known['amount']);
+
+    return _Beside(
+      strings('legal.crossBorder.dealing.strip.$label'),
+      metric,
+      isPaid: part == 'paid',
+      isLeast: whys[part] == null && known['at_least'] == true && metric.isAvailable,
     );
   }
 
-  /// What was paid each way across a border, and the largest single payments.
-  List<StripFigure> _beside(Strings strings, Json parts, String? lead) {
-    final said = mapOf(mapOf(parts[lead])['why'])['detail'];
-    final whys = {
-      for (final part in const ['received', 'paid']) part: mapOrNull(mapOf(parts[part])['why']),
-    };
-    // Where the first figure has already said why there is none, the same reason is not said again.
-    bool isOpen(String part) =>
-        mapOf(parts[part])['is_open'] == true &&
-        !(whys[part] != null && whys[part]!['detail'] == said);
-    StripFigure figure(String part, String key, String label) {
-      final known = mapOf(mapOf(parts[part])[key]);
-      final metric = Metric.from(whys[part] ?? known['amount']);
+  return [
+    if (isOpen('received') && lead != 'received') figure('received', 'abroad', 'receivedAbroad'),
+    if (isOpen('paid') && lead != 'paid') figure('paid', 'abroad', 'paidAbroad'),
+    // One reason holds for every figure of a part, so where there is one the first says it.
+    if (isOpen('received') && whys['received'] == null) ...[
+      figure('received', 'largest', 'largestReceived'),
+      figure('received', 'largest_in_cash', 'largestInCash'),
+    ],
+    if (isOpen('paid') && whys['paid'] == null) figure('paid', 'largest', 'largestPaid'),
+  ];
+}
 
-      return StripFigure(
-        strings('legal.crossBorder.dealing.strip.$label'),
-        metric,
-        note: whys[part] == null && known['at_least'] == true && metric.isAvailable
-            ? strings('legal.crossBorder.dealing.atLeast')
-            : null,
-      );
-    }
+/// What the lines leave out: payments Odoo does not class, amounts with no rate, and what this
+/// reader's role does not open.
+List<String> _remarks(Strings strings, Json parts, List<Json> rows) {
+  final unsorted = [
+    for (final part in const ['received', 'paid'])
+      (mapOf(parts[part])['unsorted'] as num?)?.toInt() ?? 0,
+  ].fold(0, (sum, one) => sum + one);
+  final closed = [
+    for (final part in dealingParts)
+      if (mapOf(parts[part])['is_open'] == false) strings('legal.crossBorder.dealing.part.$part'),
+  ];
+  final missing = whyMissing(strings, [
+    for (final row in rows)
+      for (final part in const ['sales', 'received', 'paid', 'sold', 'bought'])
+        if (mapOrNull(row[part]) case final cell?)
+          if (Metric.from(cell['amount']) case final amount
+              when !amount.isAvailable && !amount.isRange)
+            amount,
+  ]);
 
-    return [
-      if (isOpen('received') && lead != 'received') figure('received', 'abroad', 'receivedAbroad'),
-      if (isOpen('paid') && lead != 'paid') figure('paid', 'abroad', 'paidAbroad'),
-      // One reason holds for every figure of a part, so where there is one the first says it.
-      if (isOpen('received') && whys['received'] == null) ...[
-        figure('received', 'largest', 'largestReceived'),
-        figure('received', 'largest_in_cash', 'largestInCash'),
+  return [
+    if (unsorted > 0) strings.plural('legal.crossBorder.dealing.unsorted', unsorted),
+    ...missing,
+    if (closed.isNotEmpty)
+      strings('legal.crossBorder.dealing.withheld', {'names': together(strings, closed)}),
+  ];
+}
+
+/// A figure beside the first of the page.
+class _Beside {
+  const _Beside(this.name, this.metric, {required this.isPaid, required this.isLeast});
+
+  final String name;
+  final Metric metric;
+  final bool isPaid;
+
+  /// There may be more, since only what was entered in Odoo is counted.
+  final bool isLeast;
+}
+
+/// Sold is violet, collected azure, paid out coral, on every line of the page.
+HueStep Function(Spectrum hues) _hueOf(String way) => switch (way) {
+  'received' => (hues) => hues.azure,
+  'paid' || 'bought' => (hues) => hues.coral,
+  _ => (hues) => hues.violet,
+};
+
+/// Lines that part the one above them, a step in from it.
+class _Within extends StatelessWidget {
+  const _Within({required this.children, this.title});
+
+  final String? title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(start: Space.four),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title case final words?)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.three),
+            child: Text(
+              words,
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
+          ),
+        ...children,
       ],
-      if (isOpen('paid') && whys['paid'] == null) figure('paid', 'largest', 'largestPaid'),
-    ];
-  }
-
-  /// What the lines leave out: payments Odoo does not class, amounts with no rate, and what this
-  /// reader's role does not open.
-  List<String> _notes(Strings strings, Json parts, List<Json> rows) {
-    final unsorted = [
-      for (final part in const ['received', 'paid'])
-        (mapOf(parts[part])['unsorted'] as num?)?.toInt() ?? 0,
-    ].fold(0, (sum, one) => sum + one);
-    final closed = [
-      for (final part in dealingParts)
-        if (mapOf(parts[part])['is_open'] == false) strings('legal.crossBorder.dealing.part.$part'),
-    ];
-    final missing = {
-      for (final row in rows)
-        for (final part in const ['sales', 'received', 'paid', 'sold', 'bought'])
-          if (mapOrNull(row[part]) case final cell?)
-            if (Metric.from(cell['amount']) case final amount
-                when !amount.isAvailable && !amount.isRange)
-              amount.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
-    };
-
-    return [
-      if (unsorted > 0) strings.plural('legal.crossBorder.dealing.unsorted', unsorted),
-      ...missing.nonNulls,
-      if (closed.isNotEmpty)
-        strings('legal.crossBorder.dealing.withheld', {'names': together(strings, closed)}),
-    ];
-  }
+    ),
+  );
 }
 
 /// What was done, or whom it was sold to.
@@ -397,6 +696,7 @@ class DealingRecordsScreen extends StatelessWidget {
     required this.about,
     required this.title,
     required this.of,
+    this.first,
     this.country,
     this.state,
     this.other,
@@ -414,6 +714,9 @@ class DealingRecordsScreen extends StatelessWidget {
   /// What was done: `sales`, `received` and `paid`, or `sold` and `bought`; or whom it was sold to,
   /// as [customerKinds] has them.
   final List<String> of;
+
+  /// Which of them the reader pressed; the first where nobody chose.
+  final String? first;
 
   /// Two letters, or `none` where the other party's country is not recorded.
   final String? country;
@@ -442,7 +745,7 @@ class DealingRecordsScreen extends StatelessWidget {
           segments: of.length > 1
               ? ('part', [for (final part in of) (part, _called(strings, part))])
               : null,
-          start: {'part': of.first},
+          start: {'part': first ?? of.first},
           ask: (query) {
             final part = '${query['part']}';
 

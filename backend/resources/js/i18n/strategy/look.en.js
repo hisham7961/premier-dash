@@ -224,6 +224,7 @@ export default {
         subtitle: 'Sites, companies and words that research neither opens nor suggests.',
         title: 'Left out now',
         none: 'Nothing is left out.',
+        noneNote: 'What you leave out holds for research and watchlists of this company.',
         add: 'Leave something out',
         addNote: 'It holds for research and watchlists of this company.',
         leaveOut: 'Leave out',

@@ -19,6 +19,7 @@ import MarketNext from '../../../components/strategy/markets/MarketNext.vue';
 import MarketNumbers from '../../../components/strategy/markets/MarketNumbers.vue';
 import MarketOffers from '../../../components/strategy/markets/MarketOffers.vue';
 import MarketWords from '../../../components/strategy/markets/MarketWords.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
@@ -92,6 +93,7 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
 
 <template>
   <RecordState page :resource="market" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[250, 150]" @retry="again" /></template>
     <StrategyPage v-if="one" :title="name" :subtitle="isFollowed ? [labelOf(one.relation, locale), labelOf(one.state, locale)] : labelOf(one.relation, locale)">
       <template #actions>
         <DecisionBar :acts="quietActs" :act="act" @done="market.load()" />
