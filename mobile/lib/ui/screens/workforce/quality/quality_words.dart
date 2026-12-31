@@ -8,7 +8,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../strategy/parts/words.dart' show countOf;
@@ -90,6 +90,30 @@ SaidMark saidMark(Strings strings, String of, Object? word) {
 
   return SaidMark(saidIn(strings, word) ?? strings('strategy.parts.notKnown'), signal, icon);
 }
+
+/// The same word as a row of the kit takes it.
+NewsMark markedIn(Strings strings, String of, Object? word) => NewsMark(
+  saidIn(strings, word) ?? strings('strategy.parts.notKnown'),
+  news: switch (_marks[of]![mapOrNull(word)?['code']]?.$1) {
+    Signal.danger => News.critical,
+    Signal.warning => News.watch,
+    Signal.positive => News.good,
+    _ => News.calm,
+  },
+);
+
+/// Its sign alone, for a press that bears the word itself.
+IconData signIn(String of, Object? word) =>
+    (_marks[of]![mapOrNull(word)?['code']] ?? (Signal.none, _unknown)).$2;
+
+/// The hue of what a verdict means for the result. None where nothing was decided.
+HueStep Function(Spectrum hues)? hueOfVerdict(Object? verdict) =>
+    switch (_marks['verdict']![mapOrNull(verdict)?['code']]?.$1) {
+      Signal.positive => (hues) => hues.teal,
+      Signal.warning => (hues) => hues.amber,
+      Signal.danger => (hues) => hues.coral,
+      _ => null,
+    };
 
 /// `90.0` as `90%`, and `92.5` as `92.5%`; null where there is none.
 String? shareSaid(BuildContext context, Object? share) {

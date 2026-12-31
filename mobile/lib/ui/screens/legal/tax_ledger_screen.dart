@@ -9,31 +9,29 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/tax_repository.dart';
+import '../../../data/tax_repository.dart' show TaxRegister;
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/cross_border.dart' show Span;
 import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
-import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/tax_ledger.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/primitives.dart';
+import '../../kit/kit.dart';
+import '../../widgets/figures.dart' show ExplainNotes;
+import '../../widgets/primitives.dart' show isolated;
 import '../../widgets/states.dart';
-import 'act_sheet.dart';
+import 'act_sheet.dart' show formatsOf;
+import 'area_pieces.dart';
 import 'balances_of_every.dart';
 import 'common_asks.dart' show today;
-import 'compliance_pieces.dart' show StateChip;
-import 'filing_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
 import 'register_at_rest.dart' show StillTakes;
-import 'risk_words.dart' show amountIn;
 import 'signing_pieces.dart' show daysAway;
+import 'tax_in_ledger.dart';
 import 'tax_lateness.dart';
 import 'tax_ledger_acts.dart';
 import 'tax_pieces.dart';
@@ -61,6 +59,7 @@ class TaxLedgerScreen extends StatelessWidget {
       several: true,
       period: true,
       now: now,
+      hasSides: true,
       follows: const {ViewPart.day, ViewPart.form},
       stillTakes: StillTakes.liability,
       regions: (context, subject) {
@@ -84,7 +83,6 @@ class TaxLedgerScreen extends StatelessWidget {
                 desk: desk,
                 chosen: chosen,
                 page: page,
-                kindOf: _kindOf,
                 ledger: () => TaxLedgerScreen(auth: auth, filters: filters, now: now),
               ),
             ),
@@ -111,15 +109,19 @@ class TaxLedgerScreen extends StatelessWidget {
             ],
           ),
           if (desk.auth.opensPage('legal.taxLedger.register'))
-            WaysOn([
-              for (final register in TaxRegister.values)
-                (
-                  title: strings('legal.taxLedger.tabs.${register.name}'),
-                  figure: null,
-                  signal: Signal.none,
-                  page: () => TaxRegisterScreen(auth: auth, filters: filters, register: register),
-                ),
-            ]),
+            RowPanel(
+              children: [
+                for (final register in TaxRegister.values)
+                  EntryRow(
+                    name: strings('legal.taxLedger.tabs.${register.name}'),
+                    goesOn: true,
+                    onTap: () => openAndReturn(
+                      context,
+                      TaxRegisterScreen(auth: auth, filters: filters, register: register),
+                    ),
+                  ),
+              ],
+            ),
         ];
       },
     );
@@ -150,508 +152,304 @@ class _Ledger extends StatelessWidget {
     final may = !isPast && desk.mayRecord;
     final day = mapOrNull(data['as_of']);
     final now = day == null ? today : '${day['day']}';
-    final events = rowsOf(data['events']);
-    final kinds = rowsOf(data['kinds']);
-    final balances = TaxBalance.all(data);
-    final known = balances.where((one) => one.due.isAvailable).toList();
-    final unknown = balances.where((one) => !one.due.isAvailable).toList();
-    final payments = rowsOf(data['payments']);
-    final claims = rowsOf(data['claims']);
+    final LedgerByTax(:taxes, :rest) = LedgerByTax.of(data);
+    final known = taxes.where((one) => one.$1.due.isAvailable).toList();
+    final unknown = taxes.where((one) => !one.$1.due.isAvailable).toList();
+    final standings = TaxStandings.of([for (final (one, _) in taxes) one], today: now);
+    final first = taxes.map((one) => one.$1).where((one) => one.owes).firstOrNull;
+    // Where nothing leads that is left to pay, the day that comes first of the others is said.
+    final next = first ?? TaxBalance.withFirstDay([for (final (one, _) in taxes) one]);
+    // What kind of liability it is stands on the rows only where they differ in it.
+    final kinds = {for (final (one, _) in taxes) '${one.kind?['key']}'};
+    final isOneKind = kinds.length == 1;
+
+    // One reason for all that is not known is said once, by the piece that leads.
+    final reasons = {
+      for (final (one, _) in unknown)
+        one.due.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
+    };
+    final reason = first == null && reasons.length == 1 ? reasons.first : null;
 
     String said(String key, [Json? args]) => strings('legal.taxLedger.$key', args);
-    Widget? foot(RecordAct act) =>
-        may ? ActRow([act], done: (said) => settled(context, said)) : null;
+    TaxInLedger row((TaxBalance, TaxRecords) one) => TaxInLedger(
+      one.$1,
+      one.$2,
+      desk: desk,
+      acts: acts,
+      may: may,
+      now: now,
+      saysKind: !isOneKind,
+      saysWhy: reason == null,
+    );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (isYetToCome) ProseText(said('asOf.notYet')),
-        if (day != null)
-          SectionCard(
-            title: said('asOf.title', {'on': isolated(formatsOf(context).date(now))}),
-            child: ProseText(
-              [
-                inLanguage(strings, day['note'], day['note_ar']),
+    return Sides([
+      if (isYetToCome || day != null)
+        StateLine([
+          if (isYetToCome)
+            Caution(title: said('asOf.notYet'), news: News.calm)
+          else
+            Caution(
+              title: said('asOf.title', {'on': isolated(formatsOf(context).date(now))}),
+              body: [
+                inLanguage(strings, day!['note'], day['note_ar']),
                 if (day['known_later'] == true) said('asOf.late'),
               ].nonNulls.join(' '),
-              style: Theme.of(context).textTheme.bodyMedium,
+              news: News.calm,
             ),
-          ),
-        _Lead(TaxStandings.of(balances, today: now)),
-        if (known.isNotEmpty)
-          Panel(
-            title: strings('legal.taxLedger.balances.title'),
-            rows: [
-              for (final one in known) _Balance(one, desk: desk, acts: acts, may: may, now: now),
-            ],
-          ),
-        if (unknown.isNotEmpty)
-          Panel(
-            title: strings('legal.taxLedger.balances.unknown'),
-            note: strings('legal.taxLedger.balances.unknownNote'),
-            rows: [for (final one in unknown) _Unknown(one, desk: desk, acts: acts, may: may)],
-          ),
-        if (data['events'] is List)
-          Panel(
-            title: said('event.title'),
-            note: said('event.note'),
-            rows: [
-              if (events.isEmpty) NothingYet(said('event.none')),
-              for (final one in events) _Change(one, desk: desk, acts: acts, may: may),
-            ],
-            foot: foot(acts.change()),
-          ),
-        if (!isPast)
-          AsyncSection<Json>(
-            key: const ValueKey('late'),
-            title: strings('legal.taxLedger.late.title'),
-            load: () => desk.api.lateness(desk.about),
-            builder: (context, answer) => LatenessPanels(answer),
-          ),
-        Panel(
-          title: strings('legal.taxLedger.pay.title'),
-          note: payments.isEmpty ? null : strings('legal.taxLedger.pay.note'),
-          rows: [
-            if (payments.isEmpty) NothingYet(strings('legal.taxLedger.pay.none')),
-            for (final one in payments) _Payment(one, desk: desk, acts: acts, may: may),
+        ]),
+      ...gripped(
+        context,
+        above: (grip) => first == null
+            ? _Standing(standings, count: taxes.length, reason: reason, grip: grip)
+            : _First(first, now: now, grip: grip),
+        below: next == null || (next.dueOn == null && !may)
+            ? null
+            : (grip) => _ItsDay(
+                next,
+                now: now,
+                grip: grip,
+                isNamed: first == null,
+                act: may && first != null ? acts.pay(first.row, true) : null,
+              ),
+      ),
+      Aside(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            if (known.isNotEmpty)
+              RowPanel(
+                title: said('balances.title'),
+                about: [
+                  if (first != null)
+                    '${standings.inWords(strings).first}. ${standings.inWords(strings).skip(1).join(' ')}',
+                  if (isOneKind) ?kindInWords(strings, known.first.$1),
+                ].join(' '),
+                children: [for (final one in known) row(one)],
+              ),
+            if (unknown.isNotEmpty)
+              RowPanel(
+                title: said('balances.unknown'),
+                about: said('balances.unknownNote'),
+                children: [for (final one in unknown) row(one)],
+              ),
           ],
-          foot: foot(acts.pay()),
         ),
-        Panel(
-          title: strings('legal.taxLedger.refund.title'),
-          note: claims.isEmpty ? null : strings('legal.taxLedger.refund.note'),
-          rows: [
-            if (claims.isEmpty) NothingYet(strings('legal.taxLedger.refund.none')),
-            for (final one in claims) _Claim(one, desk: desk, acts: acts, may: may),
+      ),
+      if (!isPast)
+        AsyncSection<Json>(
+          key: const ValueKey('late'),
+          called: said('late.title'),
+          rows: 1,
+          load: () => desk.api.lateness(desk.about),
+          builder: (context, answer) => LatenessPanels(answer),
+        ),
+      if (!rest.isEmpty)
+        RowPanel(
+          title: said('balances.others'),
+          children: [RecordsOfTax(rest, desk: desk, acts: acts, may: may, isNamed: true)],
+        ),
+      if (may || rowsOf(data['payments']).isEmpty || rowsOf(data['claims']).isEmpty)
+        RowPanel(
+          title: may ? said('balances.another') : null,
+          children: [
+            SmallWords([
+              if (rowsOf(data['payments']).isEmpty) said('pay.none'),
+              if (data['events'] is List && rowsOf(data['events']).isEmpty) said('event.none'),
+              if (rowsOf(data['claims']).isEmpty) said('refund.none'),
+            ]),
+            if (may)
+              ActRow([
+                acts.pay(),
+                if (data['events'] is List) acts.change(),
+                acts.askBack(),
+              ], done: (done) => settled(context, done)),
           ],
-          foot: foot(acts.askBack()),
         ),
-        if (kinds.isNotEmpty)
-          FoldedParts([
-            (
-              title: said('balances.kinds'),
-              said: null,
-              children: [
-                for (final kind in kinds)
-                  Fact(
-                    inLanguage(strings, kind['label'], kind['label_ar']) ?? '',
-                    inLanguage(strings, kind['note'], kind['note_ar']) ?? '',
-                  ),
-              ],
-            ),
-          ]),
-      ],
-    );
+      ExplainNotes([
+        for (final kind in rowsOf(data['kinds']))
+          '${inLanguage(strings, kind['label'], kind['label_ar'])}: '
+              '${inLanguage(strings, kind['note'], kind['note_ar'])}',
+        said('pay.note'),
+        if (data['events'] is List) said('event.note'),
+        said('refund.note'),
+      ], title: rowsOf(data['kinds']).isEmpty ? null : said('balances.kinds')),
+    ]);
   }
 }
 
-/// How the period stands, in words: how many taxes are still owed, and what is not known beside them.
-class _Lead extends StatelessWidget {
-  const _Lead(this.standings);
+/// The tax whose money is wanted first: what is left of it, over what is due and what was paid of it.
+class _First extends StatelessWidget {
+  const _First(this.one, {required this.now, required this.grip});
 
-  final TaxStandings standings;
+  final TaxBalance one;
+  final String now;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final TaxStandings(:standing, :owed, :late, :unknown, :someEnded) = standings;
-    String said(String key) => strings('legal.taxLedger.standing.$key');
+    String said(String key) => strings('legal.taxLedger.balances.$key');
+    final left = one.outstanding;
+    final isDrawn = one.paid.isAvailable && one.paid.decimal?.isZero == false;
+    final measure = Measure(currency: left.currency ?? '', decimals: left.displayDecimals ?? 0);
 
-    return StandingLead(
-      label: strings('legal.taxLedger.lead'),
-      standing: standing == Owing.owed
-          ? strings.plural('legal.taxLedger.standing.owed', owed)
-          : said(standing.name),
-      signal: switch (standing) {
-        Owing.owed => late > 0 ? Signal.danger : Signal.warning,
-        Owing.unknown => Signal.warning,
-        Owing.settled => unknown > 0 ? Signal.none : Signal.positive,
-        Owing.none => Signal.none,
-      },
-      why: said(standing == Owing.settled && someEnded ? 'endedWhy' : '${standing.name}Why'),
-      notes: [
-        if (late > 0) strings.plural('legal.taxLedger.standing.alsoLate', late),
-        if (unknown > 0 && (standing == Owing.owed || standing == Owing.settled))
-          strings.plural('legal.taxLedger.standing.alsoUnknown', unknown),
-      ],
+    return Tile(
+      title: taxAndPlace(strings, one.row),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(said('outstanding'), style: context.type.bodyMedium),
+                Figure(left, size: FigureSize.lead),
+              ],
+            ),
+            if (isDrawn)
+              InHue(
+                (hues) => hues.teal,
+                child: Parts(
+                  [
+                    (said('paid'), one.paid.decimal, context.hues.teal.hue),
+                    (said('outstanding'), left.decimal, context.hues.coral.hue),
+                  ],
+                  says: said('due'),
+                  measure: measure,
+                ),
+              )
+            else
+              Bullet(value: 1, of: 1, color: context.hues.coral.hue, isNotYet: left.isEstimate),
+            AboveGrip(
+              grip,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Where nothing was paid of it and nothing changed it, what is due is the figure over it.
+                  if ('${one.due.decimal}' != '${left.decimal}')
+                    EntryRow(name: said('due'), figure: Figure(one.due)),
+                  if (!isDrawn) paidRow(strings, one),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
 
-/// Whether a tax is on record, estimated or settled, in words.
-Widget? _kindOf(Strings strings, TaxBalance one) => switch (one.kind) {
-  final kind? => StateChip(
-    inLanguage(strings, kind['label'], kind['label_ar']) ?? '',
-    switch (kind['key']) {
-      'settled_liability' => Signal.positive,
-      'estimated_obligation' => Signal.info,
-      'owed_back' => Signal.none,
-      _ => Signal.warning,
-    },
-  ),
-  null => null,
-};
+/// How the period stands where nothing is known to be left to pay: settled, not known, or nothing on
+/// record. A ring for every tax nobody can put a figure on.
+class _Standing extends StatelessWidget {
+  const _Standing(this.standings, {required this.count, required this.reason, required this.grip});
 
-/// What the figures of a tax rest on, what was added to it or taken off, and how the cash forecast
-/// counts it.
-List<String?> _remarks(BuildContext context, TaxBalance one, Json period) {
-  final strings = Strings.of(context);
-  final formats = formatsOf(context);
-  String said(String key, [Json? args]) => strings('legal.taxLedger.balances.$key', args);
-  Json on(Object? day) => {'on': isolated(formats.date('$day'))};
-  String? amount(String key, Metric? of) =>
-      of != null && of.isAvailable && of.decimal?.isZero == false
-      ? said(key, {'amount': amountIn(strings, of)})
-      : null;
+  final TaxStandings standings;
+  final int count;
 
-  final handedIn = one.filing?['submitted_on'];
-  final own = mapOf(one.row['period']);
-  final assessed = mapOrNull(one.row['assessment']);
-  final books = mapOf(one.entry?['said']);
-  final waiting = (one.row['waiting'] as num?)?.toInt() ?? 0;
+  /// Why nothing is known of any of them, where it is the same for all.
+  final String? reason;
+  final Cuts? grip;
 
-  return [
-    if (own.isNotEmpty && (own['from'] != period['from'] || own['to'] != period['to']))
-      said('forDays', {'days': isolated(formats.range('${own['from']}', '${own['to']}') ?? '')}),
-    if (one.row['basis'] == 'assessed' && assessed != null)
-      said('assessed', on(assessed['happened_on'])),
-    if (one.row['basis'] == 'filed' && handedIn != null) said('filed', on(handedIn)),
-    if (one.row['basis'] == 'worked_out')
-      handedIn == null ? said('workedOut') : said('filedSilent', on(handedIn)),
-    if (one.row['turned_down'] == true) said('turnedDown'),
-    if (mapOf(one.row['duty'])['applies'] == 'unknown') said('open'),
-    if (one.entry case final entry?)
-      said(entry['waits'] == true ? 'named' : 'inBooks', {'number': named(entry['number'])}),
-    inLanguage(strings, books['en'], books['ar']),
-    amount('beyondBooks', one.beyondBooks),
-    for (final open in one.offered)
-      said('offered', {
-        'number': named(open['number']),
-        'on': isolated(formats.date('${open['dated']}')),
-        'amount': amountIn(strings, _recorded(open)),
-      }),
-    amount('saidPaid', one.saidPaid),
-    amount('charged', one.charged),
-    amount('charge', one.charge),
-    amount('removed', one.removed),
-    amount('givenBack', one.givenBack),
-    amount('awaited', one.awaited),
-    if (waiting > 0) strings.plural('legal.taxLedger.balances.waiting', waiting),
-    if (const {
-      'beyond_its_parts',
-      'in_its_parts',
-      'in_a_longer_period',
-    }.contains(one.row['counted_how']))
-      said('counted.${one.row['counted_how']}'),
-    if (one.row['overlaps'] == true) said('overlaps'),
-    if (one.row['known_later'] == true) said('knownLater'),
-  ];
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final [word, ...why] = standings.inWords(strings);
+    final unknown = standings.unknown;
+
+    return Tile(
+      title: strings('legal.taxLedger.lead'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Text(word, style: FigureSize.lead.words(context)),
+            if (count > 0)
+              CountDots(
+                [
+                  if (count > unknown)
+                    (
+                      strings('legal.taxLedger.standing.settled'),
+                      count - unknown,
+                      (hues) => hues.teal,
+                    ),
+                  if (unknown > 0)
+                    (strings('legal.taxLedger.balances.unknown'), unknown, (hues) => hues.amber),
+                ],
+                says: strings('legal.taxLedger.balances.title'),
+                unsure: {if (unknown > 0) count > unknown ? 1 : 0},
+              ),
+            AboveGrip(grip, child: SmallWords([...why, reason])),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-class _Balance extends StatelessWidget {
-  const _Balance(
+/// The day it has to be paid by, how far away that is, and the payment to record.
+class _ItsDay extends StatelessWidget {
+  const _ItsDay(
     this.one, {
-    required this.desk,
-    required this.acts,
-    required this.may,
     required this.now,
+    required this.grip,
+    required this.isNamed,
+    required this.act,
   });
 
   final TaxBalance one;
-  final TaxDesk desk;
-  final SettlementActs acts;
-  final bool may;
-
-  /// The day it is read on.
   final String now;
+  final Cuts? grip;
+
+  /// The piece over it is about no single tax, so this one says its name.
+  final bool isNamed;
+  final RecordAct? act;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     String said(String key) => strings('legal.taxLedger.balances.$key');
-    final entry = one.entry;
+    final due = one.dueOn;
     final isToday = now == today;
 
-    return PanelRow(
-      children: [
-        ProseText(taxAndPlace(strings, one.row), style: theme.textTheme.titleMedium),
-        if (_kindOf(strings, one) case final kind?)
-          Align(alignment: AlignmentDirectional.centerStart, child: kind),
-        if (one.dueOn case final due?) ...[
-          Fact(
-            said('dueOn'),
-            formatsOf(context).date(due),
-            note: one.owes && isToday ? daysAway(strings, due).text : null,
-            tone: one.owes && isToday ? daysAway(strings, due).tone : null,
-          ),
-        ] else
-          Fact(said('dueOn'), said('noDay'), quiet: true),
-        AmountLine(said('due'), one.due),
-        AmountLine(
-          said('paid'),
-          one.paid,
-          instead: said(one.saidPaid == null ? 'nonePaid' : 'noneShown'),
+    return Tile(
+      rank: act == null ? Rank.usual : Rank.signal,
+      block: act == null ? (hues) => hues.sky : null,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(
+              grip,
+              child: NameText(
+                isNamed ? taxAndPlace(strings, one.row) : said('dueOn'),
+                style: context.type.titleMedium,
+              ),
+            ),
+            if (due == null)
+              Text(said('noDay'), style: context.type.headlineSmall)
+            else ...[
+              if (isNamed) Text(said('dueOn'), style: context.type.bodyMedium),
+              Text(isolated(formatsOf(context).date(due)), style: FigureSize.head.words(context)),
+              if (isToday) Text(daysAway(strings, due).text, style: context.type.bodyLarge),
+            ],
+            if (act case final act?)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.two),
+                child: ActRow([act], fill: true, done: (done) => settled(context, done)),
+              ),
+          ],
         ),
-        AmountLine(said('outstanding'), one.outstanding, strong: one.owes),
-        ...remarksOf(context, _remarks(context, one, desk.about)),
-        if (one.filing case final filing?)
-          if (desk.desk.intoRecord(
-                'legal.filing',
-                filing['id'],
-                () => openAndReturn(context, FilingScreen(desk: desk.desk, id: idOf(filing['id']))),
-              )
-              case final open?)
-            LinkText(said('openFiling'), onTap: open),
-        if (may)
-          ActRow([
-            acts.pay(one.row),
-            // Only a company's ledger in Odoo has an entry a tax can be tied to.
-            if (entry?['waits'] == true) acts.proveEntry(entry!),
-            if (entry != null)
-              acts.forgetEntry(entry)
-            else if (!desk.book!.isOwn)
-              acts.nameEntry(one.row),
-            acts.change(one.row),
-          ], done: (done) => settled(context, done)),
-      ],
-    );
-  }
-}
-
-/// A tax that may be owed and that nobody can put a figure on, with why. A payment of it can still
-/// be recorded.
-class _Unknown extends StatelessWidget {
-  const _Unknown(this.one, {required this.desk, required this.acts, required this.may});
-
-  final TaxBalance one;
-  final TaxDesk desk;
-  final SettlementActs acts;
-  final bool may;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return PanelRow(
-      children: [
-        ProseText(taxAndPlace(strings, one.row), style: Theme.of(context).textTheme.titleMedium),
-        if (_kindOf(strings, one) case final kind?)
-          Align(alignment: AlignmentDirectional.centerStart, child: kind),
-        ...remarksOf(context, [
-          one.due.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
-        ]),
-        if (one.paid.isAvailable) AmountLine(strings('legal.taxLedger.balances.paid'), one.paid),
-        ...remarksOf(context, _remarks(context, one, desk.about)),
-        if (may)
-          ActRow([acts.pay(one.row), acts.change(one.row)], done: (done) => settled(context, done)),
-      ],
-    );
-  }
-}
-
-/// `{amount, currency}` of a row, as a figure somebody recorded.
-Metric _recorded(Json row) =>
-    Metric(state: MetricState.ok, raw: row['amount'], currency: row['currency'] as String?);
-
-/// What changed a liability without being a payment. One that was refused or taken back stays on the
-/// list: nothing else takes a liability away, so each names its document, who recorded it and who
-/// approved it.
-class _Change extends StatelessWidget {
-  const _Change(this.event, {required this.desk, required this.acts, required this.may});
-
-  final Json event;
-  final TaxDesk desk;
-  final SettlementActs acts;
-  final bool may;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final state = mapOf(event['state']);
-    final kind = mapOf(event['kind']);
-    final paper = mapOrNull(event['paper']);
-    final letter = mapOrNull(event['correspondence']);
-    final approval = mapOrNull(event['approval']);
-    final withdrawing = mapOrNull(event['take_back']);
-    final withdrawn = mapOrNull(event['withdrawn']);
-    String said(String key, [Json? args]) => strings('legal.taxLedger.event.$key', args);
-    String day(Object? on) => isolated(formats.date('$on'));
-    String? answered(Json? request, Map<String, String> words) =>
-        switch (words[request?['status']]) {
-          final word? => said(word, {
-            'name': named(request!['decided_by']),
-            'on': day(request['decided_at']),
-          }),
-          null => null,
-        };
-
-    return RecordRow(
-      title: together(strings, [
-        inLanguage(strings, kind['label'], kind['label_ar']),
-        taxAndPlace(strings, event),
-      ]),
-      end: MoneyText(event['amount'], currency: event['currency'] as String?),
-      chips: [
-        StateChip(
-          inLanguage(strings, state['label'], state['label_ar']) ?? '',
-          switch (state['key']) {
-            'stands' => Signal.positive,
-            'waiting' => Signal.warning,
-            'refused' => Signal.danger,
-            _ => Signal.none,
-          },
-        ),
-      ],
-      lines: [
-        event['reference'] == null
-            ? day(event['happened_on'])
-            : said('line', {
-                'on': day(event['happened_on']),
-                'reference': named(event['reference']),
-              }),
-        if (event['due_on'] case final due?) said('payBy', {'on': day(due)}),
-        if (paper == null && letter == null)
-          said('noPaper')
-        else if (paper?['withheld'] == true)
-          said('paperWithheld'),
-        if (letter != null)
-          letter['withheld'] == true
-              ? said('letterWithheld')
-              : said('letter', {
-                  'subject': named(
-                    inLanguage(strings, letter['subject'], letter['subject_ar']) ??
-                        letter['reference'],
-                  ),
-                }),
-        strings('legal.taxLedger.pay.by', {
-          'name': named(event['recorded_by']),
-          'on': day(event['recorded_at']),
-        }),
-        answered(approval, const {'approved': 'approved', 'rejected': 'refused'}),
-        if (withdrawing?['status'] == 'pending')
-          said('takeBackWaits', {'name': named(withdrawing!['asked_by'])}),
-        answered(withdrawing, const {'rejected': 'takeBackRefused'}),
-        if (withdrawn != null)
-          said('withdrawn', {
-            'name': named(withdrawn['by']),
-            'on': day(withdrawn['at']),
-            'reason': named(withdrawn['reason']),
-          }),
-      ],
-      children: [
-        QuoteText('${event['reason']}'),
-        if (paper != null && paper['withheld'] != true)
-          LinkText(titleOf(strings, paper) ?? '', onTap: desk.desk.intoPaper(context, paper['id'])),
-        if (approval?['status'] == 'pending')
-          LinkText(
-            strings('legal.shared.openApprovals'),
-            onTap: () =>
-                openAndReturn(context, LegalModule.approvals.screen(desk.auth, desk.filters)),
-          ),
-        if (may && event['may_be_taken_back'] == true)
-          ActRow([acts.takeBackChange(event)], done: (done) => settled(context, done)),
-      ],
-    );
-  }
-}
-
-class _Payment extends StatelessWidget {
-  const _Payment(this.payment, {required this.desk, required this.acts, required this.may});
-
-  final Json payment;
-  final TaxDesk desk;
-  final SettlementActs acts;
-  final bool may;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final paper = mapOrNull(payment['paper']);
-    String said(String key, [Json? args]) => strings('legal.taxLedger.pay.$key', args);
-
-    return RecordRow(
-      title: taxAndPlace(strings, payment),
-      end: MoneyText(payment['amount'], currency: payment['currency'] as String?),
-      lines: [
-        said('line', {
-          'on': isolated(formats.date('${payment['paid_on']}')),
-          'reference': named(payment['reference']),
-        }),
-        if (paper == null)
-          said('noProof')
-        else if (paper['withheld'] == true)
-          said('proofWithheld'),
-        said('by', {
-          'name': named(payment['recorded_by']),
-          'on': isolated(formats.date('${payment['recorded_at']}')),
-        }),
-      ],
-      children: [
-        if (payment['note'] case final note?) QuoteText('$note'),
-        if (paper != null && paper['withheld'] != true)
-          LinkText(titleOf(strings, paper) ?? '', onTap: desk.desk.intoPaper(context, paper['id'])),
-        if (may)
-          ActRow([
-            if (paper == null) acts.addReceipt(payment),
-            acts.takeBack(payment),
-          ], done: (done) => settled(context, done)),
-      ],
-    );
-  }
-}
-
-/// Tax asked back, from the request to the money arriving.
-class _Claim extends StatelessWidget {
-  const _Claim(this.claim, {required this.desk, required this.acts, required this.may});
-
-  final Json claim;
-  final TaxDesk desk;
-  final SettlementActs acts;
-  final bool may;
-
-  String _step(BuildContext context, Json step) {
-    final strings = Strings.of(context);
-
-    return together(strings, [
-      inLanguage(strings, step['label'], step['label_ar']),
-      isolated(formatsOf(context).date('${step['happened_on']}')),
-      if (step['amount'] != null)
-        amountIn(strings, _recorded({'amount': step['amount'], 'currency': claim['currency']})),
-      if (step['reference'] != null)
-        strings('legal.taxLedger.refund.reference', {'reference': named(step['reference'])}),
-    ]);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return RecordRow(
-      title: taxAndPlace(strings, claim),
-      end: MoneyText(claim['amount'], currency: claim['currency'] as String?),
-      chips: [
-        SaidChip((
-          text: inLanguage(strings, claim['state_label'], claim['state_label_ar']) ?? '',
-          tone: switch (claim['state']) {
-            'refused' => Urgency.danger,
-            'agreed' => Urgency.info,
-            _ => null,
-          },
-        )),
-      ],
-      children: [
-        QuoteText('${claim['basis']}'),
-        for (final step in rowsOf(claim['steps'])) ...[
-          ...remarksOf(context, [_step(context, step)]),
-          if (step['note'] case final note?) QuoteText('$note'),
-        ],
-        if (may && rowsOf(claim['may_become']).isNotEmpty)
-          ActRow([acts.step(claim)], done: (done) => settled(context, done)),
-      ],
+      ),
     );
   }
 }

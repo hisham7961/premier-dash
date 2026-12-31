@@ -33,7 +33,10 @@ Drawn drawn({
 }) => (head: head, rows: rows, foot: foot, most: most);
 
 class ViewBlockCard extends StatelessWidget {
-  const ViewBlockCard(this.block, {super.key});
+  const ViewBlockCard(this.block, {super.key, this.isHeaded = true});
+
+  /// Off where the piece over it has said its name and its note already.
+  final bool isHeaded;
 
   final ViewBlock block;
 
@@ -69,8 +72,8 @@ class ViewBlockCard extends StatelessWidget {
     };
 
     return RowsCard(
-      title: ViewScope.of(context).quiet ? null : block.title.of(strings),
-      note: block.says?.of(strings),
+      title: ViewScope.of(context).quiet || !isHeaded ? null : block.title.of(strings),
+      note: isHeaded ? block.says?.of(strings) : null,
       head: parts.head,
       rows: parts.rows,
       foot: parts.foot,
@@ -105,7 +108,7 @@ Drawn _figures(BuildContext context, FiguresBlock block) {
                 style: Theme.of(context).textTheme.displaySmall
                     ?.copyWith(fontSize: TypeStep.five, fontWeight: FontWeight.w500),
               ),
-              ..._aroundTile(context, first),
+              ...aroundTile(context, first),
             ],
           ),
         ),
@@ -116,7 +119,7 @@ Drawn _figures(BuildContext context, FiguresBlock block) {
           title: tile.title.of(strings),
           figure: ViewFigure(tile.value),
           onTap: context.opens(tile.link),
-          children: _aroundTile(context, tile),
+          children: aroundTile(context, tile),
         ),
     ],
     foot: whyMissing(context, [
@@ -126,7 +129,7 @@ Drawn _figures(BuildContext context, FiguresBlock block) {
 }
 
 /// What a figure was before, whether that is good news, and how it went lately.
-List<Widget> _aroundTile(BuildContext context, TileOf tile) {
+List<Widget> aroundTile(BuildContext context, TileOf tile, {bool isNoted = true}) {
   final strings = Strings.of(context);
   final small = Theme.of(context).textTheme.bodySmall;
   final change = tile.change;
@@ -159,7 +162,7 @@ List<Widget> _aroundTile(BuildContext context, TileOf tile) {
             ),
         ],
       ),
-    if (tile.says?.of(strings) case final words? when words.isNotEmpty)
+    if (tile.says?.of(strings) case final words? when isNoted && words.isNotEmpty)
       ProseText(words, style: small),
     if (tile.course.nonNulls.length > 1)
       CourseLately(

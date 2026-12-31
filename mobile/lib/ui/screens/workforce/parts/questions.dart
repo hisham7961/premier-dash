@@ -192,7 +192,8 @@ class _InStepsState extends State<_InSteps> {
     setState(() => _at = step);
     await WidgetsBinding.instance.endOfFrame;
     if (_top.currentContext case final top? when top.mounted) {
-      await Scrollable.ensureVisible(top, alignment: 0.1);
+      // From its first line, also where it is taller than the window.
+      await Scrollable.ensureVisible(top);
     }
   }
 

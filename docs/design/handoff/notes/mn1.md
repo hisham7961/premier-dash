@@ -48,6 +48,22 @@
 - **Expect in a proof:** "Change" and "Give a theme" of a row are the press on the row; the subtitle of both lists stands in the sheet of all pages; "Not said" is the last line of a row and the ring; "Difference" is the large figure; "Written by" and "read by" are the foot of the plan.
 - Not looked at: a failed answer, a reader without acts, an experiment written late or without a share.
 
-**Next:** `ProcessesScreen` is as it was (its words are brought from the web: `enterprise/ops`). The web settled: processes as the way agreed with its times as brackets; read `marketing` for the shape and `keep/road_of_steps.dart` for the steps.
+**Stands (part 6 of 8):** `ProcessesScreen` (the agreed time as the figure, the steps on one road that turns at the edge with a light along the part that time is for: `ops/way_agreed.dart`; what the process waits for grips in; what a proposal would change beside what is in force; targets with their days; thoughts with what speaks for and against: `ops/process_parts.dart`). The name on the black piece opens every other process.
+
+- `askAct(folds:, follows:)` hands both on to the sheet; `rowsAsk` says its rows by their names on a folded line (`FormAsk.says`).
+- States by hand: `node docs/design/handoff/looks/po.mjs ANSWER.json DIR [en]` takes the answer of `operations/agreements`; then `?process=` order_to_cash (all there is), fulfilment (a change waits), procure_to_pay (first proposal waits), import_to_stock (a target waits), told:returning (a log, every role), close_of_month (nothing).
+- **Expect in a proof:** the choice "Process" is the name in the black piece; the sentence of the page stands in the sheet of all pages; "Agreed times" and "What passes between two steps" of the version in force are the road and its line of times; the sentence on what an act does stands beside its button; "In force" is the usual state and has no word; an open thought or a target on lime is not listed again; "What it should come to" and "What could be behind it" without anything are the two lines that begin them.
+- Not looked at: an answer that fails, a reader without acts (the test holds it), the first day of a house, the sheets of a target and of a thought.
+
+**Stands (part 7 of 8, begun):** `BudgetsOfCompanyScreen` (a lane for every budget over the same months, `plan/budget_years.dart`; the one that waits on lime) and `BudgetScreen` (what the year is seen to come to over its periods, `plan/where_it_goes.dart` and `plan/year_against.dart`; a draft leads with the amount of its year and the asking grips in).
+
+- `YearAgainst` draws periods as columns with a stroke across each for what it is held against, and reads both to the finger: fit for any plan against what happened.
+- The words of `enterprise/supply` and `enterprise/tech` are brought already (`phone_words.mjs`), for the four pages that are left. The web of them (`pages/enterprise/supply`, `…/tech`) leads with the ways a bill is divided and with how far each project has come.
+- A figure kept in a box of a budget is written without its empty places and goes back as it came (`_inBox` in `plan_parts.dart`).
+- To look at: budgets 1 (holds, by month), 10 (one year), 4 (a draft over one that holds), 8 (waits, by quarter). Pages one after the other in one `drawn.sh` call.
+- **Expect in a proof:** the lines of a period (other versions, what it is measured against) open under "What each version says of each period"; "Change" and "Throw away" stand behind "Actions" on lime; the amount of a budget stands in its lane and no longer in the row under it; "Approved" is the usual state and is said once; currency and warnings of a version are folded with what they are set to; the later months of "Keep this outlook" are folded.
+- Not looked at: an answer that fails, the first day of a house, a reader without acts.
+
+**Next:** `SupplyRulesScreen`, `CostRulesScreen`, `tech/PlansScreen`, `tech/PlanScreen`, then part 8.
 
 RUN 53036923918 (asked 31 December): the seven pages before and the two of the procedures. Not read yet.

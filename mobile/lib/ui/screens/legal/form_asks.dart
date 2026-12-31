@@ -517,6 +517,7 @@ FormAsk rowsAsk(
     onChanged: (rows) => onChanged(rows.isEmpty ? null : rows),
   ),
   required: required,
+  says: (value) => [for (final one in rowsOf(value)) isolated(said(one))],
 );
 
 Json _whole(Json row) => row;

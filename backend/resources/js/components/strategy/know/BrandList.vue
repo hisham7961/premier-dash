@@ -24,11 +24,14 @@ import { useKnow } from '../../../composables/useKnow.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 import { useUsualState } from '../../../composables/useUsualState.js';
 
+/** Whether what narrows the list stands over it. Where it is narrowed already it always does. */
+defineProps({ narrows: { type: Boolean, default: true } });
 const { t, tn, locale } = useI18n();
 const know = useKnow();
 const ids = useId();
 const list = useStrategyList((ask, params) => ask('/brands', params), ['state', 'q'], { opens: { state: 'all' } });
 const { busy, refusals, decide } = useDecisions(() => list.resource.load());
+const isNarrowed = computed(() => Object.entries(list.filters.value).some(([key, value]) => value && !(key === 'state' && value === 'all')));
 const word = (key, more) => t(`strategy.know.brands.${key}`, more);
 
 const states = computed(() => [{ value: '', label: word('alive') }, ...know.optionsOf('states'), { value: 'all', label: word('all') }]);
@@ -68,7 +71,7 @@ defineExpose({ reload: () => list.resource.load() });
 
 <template>
   <div class="list">
-    <FilterBar>
+    <FilterBar v-if="narrows || isNarrowed">
       <SearchField :id="`${ids}-q`" :label="word('search')" :model-value="list.filters.value.q" @update:model-value="list.set({ q: $event })" />
       <UiField :label="word('state')" :for-id="`${ids}-state`"><UiSelect :id="`${ids}-state`" :options="states" :model-value="list.filters.value.state" @update:model-value="list.set({ state: $event })" /></UiField>
     </FilterBar>

@@ -132,7 +132,8 @@ class _Incident extends StatelessWidget {
         _found(context, null),
         _next(context, null),
       ],
-      if (_chosen.isNotEmpty) Aside(RemedyWork(_chosen, desk: desk, told: onWay)),
+      if (_chosen.isNotEmpty)
+        Aside(RemedyWork(_chosen, desk: desk, told: onWay, isActedAbove: _waits == 'way')),
       Aside(WaysCompared(one, desk: desk)),
       _why(context),
       if (rowsOf(one['plans']).isNotEmpty || (shareOf(one['plans_withheld']) ?? 0) > 0)

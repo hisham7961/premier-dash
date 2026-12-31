@@ -119,12 +119,9 @@ class ResultsOfSomebody extends StatelessWidget {
           rows: [
             for (final one in results) ResultRow(one, tap: tap, isTheirs: true, usualState: usual),
             if (usual != null)
-              RowSides(
-                18,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Space.two),
-                  child: UsualLine([stateWord(strings, StateOf.result, usual)]),
-                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, Space.two, 18, Space.three),
+                child: UsualLine([stateWord(strings, StateOf.result, usual)]),
               ),
           ],
         );

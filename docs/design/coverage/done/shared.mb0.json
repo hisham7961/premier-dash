@@ -1,4 +1,22 @@
 {
+  "phone:_FindSheet": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Which one of this list am I after?",
+      "leads": "The field, open with the keyboard under it and named for what it finds: product, code or batch.",
+      "why": "The search of a list was a field that stood over every register all the time. It is one pick on the line over the rows now, and this small sheet behind it: one field, already open, with Search under the thumb for whoever does not know the key of the keyboard. What was looked for stays in the pick until it is taken out."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Opened from the stock in Arabic on black: the sheet rises over the rows with one field named product, code or batch, the caret already in it, and a white Search as wide as the sheet under it. It asks nothing else and shows no list of its own."
+    }
+  },
   "phonepart:AnswerOffer": {
     "rethought": {
       "by": "mb0",
@@ -303,6 +321,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The deliveries with their counts failed: 220 stays on black, the rest did not load stands under it with Try again, and the rows below go on in both grounds"
     }
   },
   "phonepart:MoneyText": {

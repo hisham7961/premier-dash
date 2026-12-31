@@ -444,7 +444,7 @@ class _QuestionsState extends State<_Questions> {
     final wrong = _errors['starts_at'];
     // Today it cannot be earlier than the next hour; on any other day the morning is meant until another is named.
     String usual(String day) => day == here.toIso8601String().substring(0, 10) && here.hour >= 10
-        ? '${'${(here.hour + 1).clamp(0, 23)}'.padLeft(2, '0')}:00'
+        ? (here.hour == 23 ? '23:59' : '${'${here.hour + 1}'.padLeft(2, '0')}:00')
         : '10:00';
 
     return [

@@ -291,7 +291,8 @@ class VersionChanges extends StatelessWidget {
                   ],
                 ],
               ),
-            VersionCost(version),
+            // What it may cost from now on stands above where that is what changes.
+            if (!changes.any((one) => one['what'] == 'budget')) VersionCost(version),
           ],
         );
       },
@@ -336,7 +337,7 @@ class _FromTo extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Space.four,
         children: [side('before', from), side('after', to)],
       ),

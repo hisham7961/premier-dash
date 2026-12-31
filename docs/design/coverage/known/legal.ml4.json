@@ -237,6 +237,289 @@
       "page": "^legal/ExpansionScreen$",
       "what": "^\"(عبر الحدود|المحاكاة)\" to /(CrossBorderScreen|SimulatorScreen)$",
       "why": "The two neighbours of the page stand in the sheet that the button of the area opens, by the same names; seen there under the area on 31 December."
+    },
+    {
+      "page": "^AdviserScreen$",
+      "what": "^\"(أبوظبي|أم القيوين|الإمارات العربية المتحدة|البحرين|الشارقة|العراق|الفجيرة|الكويت|المملكة العربية السعودية|المنطقة الحرة|الولايات المتحدة|دبي|ديلاوير|رأس الخيمة|سوريا|عجمان|عُمان|مركز دبي|نيوجيرسي|وايومنغ|سوق أبوظبي)",
+      "after": "الدولة أو المكان الذي أصدرها",
+      "why": "The country or place that issued a standing is chosen from the same list, searched at its head, in a sheet over the form; opened by hand from Record a standing."
+    },
+    {
+      "page": "^AdviserScreen$",
+      "what": "^(هذا مطلوب أولاً\\.|بحث|مربع حوار|تعذّر تنفيذ هذا\\. حاول مرة أخرى بعد قليل\\.)$|^\"(رفض|إلغاء)\"",
+      "after": "تسجيل صفة مهنية",
+      "why": "The form of a standing opens over the page with Cancel beside Record it, marks each field that is needed when it is sent empty, and says a failure in the form; it was sent empty by hand, and a test fills it in and sends it."
+    },
+    {
+      "page": "^AdviserScreen$",
+      "what": "^2026-12-29 \"(تسري من|اتركه فارغاً)",
+      "after": "تسجيل صفة مهنية",
+      "why": "The two days of a standing are chosen in the calendar of the kit, which the walk does not open; the fields Valid from and Valid until stand in the form."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^\"(Example Tax Adviser|Example Law Office, Partner in Charge of Commercial Disputes)\\s.*(is|مكلَّف)",
+      "why": "That somebody is engaged is the full lane with its days left; what waits for an answer is counted on the lime piece under the lanes."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^\"بانتظار الموافقة لا يفتح أي منها",
+      "why": "What waits for approval has a piece of its own under that name with the same sentence; its row names the adviser, the field, the days and who asked."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^2027-(04-07|02-26) \"القانون\"|^2026-12-28 \"طلبه Owner في\"",
+      "why": "Over all companies a lane says its last day once, under the name of the adviser, and its first day at the end of the drawing."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^\"(دعوة مستشار|Example Payroll Adviser انتهت مدة الرابط)",
+      "why": "Everybody ever invited stands once, under Every adviser with Invite an adviser at its foot, and no longer once more for each company."
+    },
+    {
+      "page": "^(AdvisersScreen|CrossBorderScreen)$",
+      "what": "^\"(إضافة شركة|إعدادات الضرائب|التوسّع|المحاكاة|أعمالي)\" to /",
+      "why": "The pages of the center lie in the sheet behind the pill over the page, each under its part: Add a company, Tax settings, Expansion, Simulator and My work were seen there."
+    },
+    {
+      "page": "^(AdvisersScreen|CrossBorderScreen)$",
+      "what": "^\"عبر الحدود\" is",
+      "why": "The pill names the part of the center, and in its sheet the page one is on says under its name what it is for."
+    },
+    {
+      "page": "^CrossBorderScreen$",
+      "what": "^2026-(10-01|12-31) \"لم يتم اختيار",
+      "why": "The days of the quarter stand on the black piece under what it answers."
+    },
+    {
+      "page": "^CrossBorderScreen$",
+      "what": "/entities/(3|5)/crossings\\?.*search=",
+      "why": "These two companies keep books that name no party, so there is no list and nothing to search in; where there is one, Search opens from its head."
+    },
+    {
+      "page": "^CrossBorderScreen$",
+      "what": "^\"(لم يُحسم|الاتجاه (استيراد|بين بلدان أخرى|تصدير|داخل بلد واحد|لم يُحسم))\"",
+      "after": "الاتجاه",
+      "why": "The direction is a row of picks over the documents, All, Export and Not settled among them; one that no document took is named on the black piece as none."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "^(القانون|الضرائب)$",
+      "why": "The field stands under the name of the adviser, before the company, on one line."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "^2026-12-30 \"المطلوب حتى\"",
+      "why": "The day a view is wanted by stands in the blue piece Waits for their view, first under the name of the record."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "^2026-12-(15|11) \"أجاب عنه Example Tax Adviser",
+      "why": "The day of a verdict stands behind the verdict in the row of the question; who gave it, and the hour, on the page the row opens."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "^سُجِّل أمر آخر$",
+      "why": "A record given to the adviser and one taken back have their names in the log, where it said that something else was recorded."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "^\"?إجراءات\"?( \\(button\\))?$",
+      "why": "What the three dots held is done in the row of what was assigned: it opens to who gave it, on which day, and Take back."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "عرض الكل",
+      "why": "The button at the foot of the long lists reads اعرض الكل and opens the same rows."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "^2026-12-(27|26|20|19|15|11|09) \"Example Tax Adviser\"",
+      "why": "The log is told day by day: the day is the heading, and the hour and who did it stand under what was done."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "^\"(Cancel the three draft invoices|النسبة على البضائع المبيعة|إقرار ضريبة المبيعات).* is ",
+      "why": "The state of a row is said by the piece it stands in, Waits for your answer first or Waits for their view, and the day it is needed by leads the row or stands under it in large words."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "^\"المستندات التي أضافها",
+      "why": "The papers the adviser brought in stand under that heading as rows of their own."
+    },
+    {
+      "page": "^PortalPartScreen$",
+      "what": "^2026-12-\\d\\d \"(Example Tax Adviser|Owner)\"|^\\d\\d:20 \"Example Tax Adviser\"|^Example Tax Adviser، # ، #$",
+      "why": "The log is told day by day: the day is the heading of what was done on it, and the hour stands under each entry, with the name where the business did it."
+    },
+    {
+      "page": "^PortalPartScreen$",
+      "what": "^الصفحات التي فتحتها وما فعلته فيها\\.$",
+      "why": "The sentence that says what the list holds stands under Activity on the first page of the portal, where the list is chosen."
+    },
+    {
+      "page": "^PortalPartScreen$",
+      "what": "^سُجِّل أمر آخر$",
+      "why": "A record given to the adviser, one taken back and words of a document that were shown have their names in the log."
+    },
+    {
+      "page": "^PortalPartScreen$",
+      "what": "^شركة خط الأرز لتجارة المستلزمات الطبية ذ\\.م\\.م$",
+      "why": "An adviser with one engagement reads whose house it is on the first page; with several the house is chosen by its name over every list."
+    },
+    {
+      "page": "^ProductFileScreen$",
+      "what": "^مطلبان ما زالا مفتوحين\\.$",
+      "why": "The lead says it with what follows from it: two things this market asks for are still open, so the file does not support selling it here yet."
+    },
+    {
+      "page": "^ProductFileScreen$",
+      "what": "^\"(تصنيفه في هذا السوق|من يتحمّل مسؤوليته هنا|شهادات المواقع التي تشمل هذا المنتج|الملصق) ",
+      "why": "A folded part says by name what lies in it, the class, the roles, the certificate or the language, and its count at the end of the row."
+    },
+    {
+      "page": "^legal/RequestScreen$",
+      "what": "^(The signed stock count of the end of the month|شيء ناقص|Without it I cannot say what the goods sold have cost\\.)$|لإقفال|^GET /legal/tasks/people\\?.*kind=adviser_request",
+      "why": "The walk presses the first row that leads here, and that is now the request whose day comes first. This one opens from its own row under What the adviser asks of you, with its reason, the closing it is for as a link, and Give to somebody else."
+    },
+    {
+      "page": "^legal/RequestScreen$",
+      "what": "^2027-01-02 |^2026-12-27 |على أن يُنجز في موعد أقصاه",
+      "why": "The walk presses the first row that leads here, and that is now the request whose day comes first. Its own page says when it was asked and by when it is needed on the black piece, once; the work under it does not say them again."
+    },
+    {
+      "page": "^legal/RequestScreen$",
+      "what": "^لم يردّ أحد بعد\\.$",
+      "why": "That nobody has answered is the lime piece itself: Waiting for the business, with Answer the adviser."
+    },
+    {
+      "page": "^legal/RequestScreen$",
+      "what": "^ينتظر أحد الإقفالات هذا الرد\\.",
+      "why": "The walk presses the first row that leads here, and that is now the request whose day comes first. For a request that a closing waits for, the sentence stands in the window of the answer, under the field."
+    },
+    {
+      "page": "^legal/ReviewScreen$",
+      "what": "^(النسبة على البضائع المبيعة \\(مثال\\)|نسخة من قاعدة، الإصدار # ، ابتداءً من #|We want to use this rate from January\\.)$|\"نسخة من قاعدة الإصدار|/RuleVersionScreen",
+      "why": "The walk presses the first question of the engagement, and that is now the one whose day comes first. This one opens from the row under it, with the rule, its version and first day, what was asked, and Open the record, which leads to that version."
+    },
+    {
+      "page": "^legal/ReviewScreen$",
+      "what": "^2026-12-25 \"طلبه Owner|^2027-01-03 \"المطلوب حتى\"",
+      "why": "The walk presses the first question of the engagement, and that is now the one whose day comes first. On its own page both days stand on the black piece, at the two ends of the line."
+    },
+    {
+      "page": "^legal/ReviewScreen$",
+      "what": "^\"?(الإجابة عنه|54654b3ef074ee41[0-9a-f]+)\"?( \\((text|held down)\\))?$",
+      "why": "The walk presses the first question of the engagement, and that is now the one whose day comes first. The characters of each version lie in Which version this is about; an answer has its piece once there is one, until then the page says Waiting for the adviser."
+    },
+    {
+      "page": "^legal/ReviewScreen$",
+      "what": "^\"أي إصدار يخصه هذا تتغير",
+      "why": "The part folds behind its name, and the sentence about the characters is the first line in it."
+    },
+    {
+      "page": "^AdviserScreen$",
+      "what": "^\"بحث\" \\(text\\)$",
+      "after": "الدولة أو المكان الذي أصدرها",
+      "why": "The list of the countries is searched in the field at the head of its sheet, Search."
+    },
+    {
+      "page": "^AdviserScreen$",
+      "what": "^\"(المجال (القانون|المحاسبة)|الدولة أو المكان الذي أصدرها أبوظبي|تسري (من|حتى) 29 ديسمبر 2026).* is |^\"مسح\"",
+      "after": "تسجيل صفة مهنية",
+      "why": "The field keeps what was chosen in it; the walk before had filled the form and this one closed it again, so its fields are read empty. A test chooses in each and reads it back."
+    },
+    {
+      "page": "^CrossBorderScreen$",
+      "what": "^\"بحث\"$",
+      "why": "Search stands once, in the head of the documents; the kinds and the companies without documents have no field of their own."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "^2026-12-(25|24|17|16|14|10|08|06|04|21) \"Owner\"|^2026-12-12 \"Example Tax Adviser\"|^\\d\\d:20 \"(Example Tax Adviser|Owner)\"",
+      "why": "The log says its day once as a heading over all that was done on it, by whom and at which hour under each entry."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "^2027-02-07 \".*حتى\"",
+      "why": "That most of what was assigned is to be read only and until the last day of the engagement is said once under the rows; a row names what differs from it."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "^\"عرض أقل\"",
+      "why": "What was assigned for one purpose stands together, so fewer lists are long enough to be cut and folded again."
+    },
+    {
+      "page": "^PortalPartScreen$",
+      "what": "^(ما كتبته أنت ومن تعمل معهم هنا|ما أضفته أنت، وما سُلّم إليك رداً على طلب|كل ما طلبته وكيف أُجيب عنه|كل ما سُئلت عنه وما أجبت به)\\.$",
+      "why": "The sentence of each list stands under its name on the first page of the portal, All that has been, where the list is chosen."
+    },
+    {
+      "page": "^PortalPartScreen$",
+      "what": "^2026-12-(20 \"أضفته في|(06|10) \"سُلّم إليك في)\"",
+      "why": "The day a paper was given or brought in stands behind its kind, on the line under its name."
+    },
+    {
+      "page": "^PortalPartScreen$",
+      "what": "^2026-12-12 \"Example Tax Adviser المستشار\"",
+      "why": "The day and the hour of a note stand under its words, after the name of who wrote it."
+    },
+    {
+      "page": "^PortalPartScreen$",
+      "what": "^\"(The signed stock count|Cancel the three draft invoices|The receipt for the first-quarter return).* is ",
+      "why": "The state is the heading over the requests, Waits for the business or Closed; a row that waits says how far its day is."
+    },
+    {
+      "page": "^PortalPartScreen$",
+      "what": "^\"Customs papers for the two sales abroad رُدَّ عليه",
+      "why": "The request that was answered leads the list on lime under Answered, with the answer in full and the way to close it."
+    },
+    {
+      "page": "^PortalPartScreen$",
+      "what": "^\"(إقرار ضريبة المبيعات|النسبة على البضائع المبيعة) .* is |to /legal/ReviewScreen was called",
+      "why": "Questions that wait for the adviser lead on lime and on black with the days left in large words and the act that answers; the word waiting for you is said by that."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^(ساري|سارية)$|^\".* سارية .*، حالة واحدة\" is \".*without \"سارية\"|^the link to /RuleVersionScreen was called \".* سارية ",
+      "why": "In force is the usual state of a rule and no word in each row any more: the head of the subject says since when its version is in force, over the rules it holds."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^(أين وصل|النسخ)$",
+      "why": "The two headings only. How far a version has come is the line that says how many steps of the way are done and opens them, and the versions are the line of days in the lead, with a row for each earlier one under it."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^\"(الملكية الأجنبية|الأنشطة المسموح بها|الإقامة) الكويت .*\" is \"الكويت\" now",
+      "why": "The subject is a row of the board in the lead now: its name stands over the answers of the places, and a press on the row opens the subject as before."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^\"(الملكية الأجنبية فوق الحدّ|الأنشطة المسموح بها متاح|الإقامة متاحة|متطلبات التدقيق لا يستدعيه الحجم)\"",
+      "after": "الأماكن المقارَنة",
+      "why": "With one place chosen as well the subject is a row of the board in the lead: its name over the answer of that place, and the press opens the subject."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^[\\d.]+ KWD \"هل يمكن ذلك هناك\" stands under another name: \"كم يكلّف\"",
+      "why": "An amount stands in the piece What it costs, under the name of its subject; the group it stood in before was named by the question whether it can be done."
+    },
+    {
+      "page": "^ExpansionSubjectScreen$",
+      "what": "^(الملكية الأجنبية|فوق الحدّ|ضمن المسموح|نسبة # المقصودة تتجاوز حدّ # ، فيلزم شريك محلي أو نوع آخر من الشركات\\.|للمالك الأجنبي أن يملك حتى # دون ترخيص بما يزيد \\(مثال\\)\\.|الملكية الأجنبية الكاملة مسموح بها، فنسبة # المقصودة مقبولة\\.|للمالك الأجنبي أن يملك شركة المنطقة الحرة كاملة \\(مثال\\)\\.)$|^17 \"Example fee schedule page\"|^\\d+% \"(نسبة المقصودة تتجاوز حدّ|للمالك الأجنبي أن يملك حتى|الملكية الأجنبية الكاملة مسموح بها)",
+      "why": "The walk opened the subject of import and export here, for the subjects stand in another order in the study. Foreign ownership was opened by hand: each place with its bar, its answer and the sentence it rests on stands there."
+    },
+    {
+      "page": "^ExpansionSubjectScreen$",
+      "what": "^الملكية الأجنبية، الكويت\\. وما تكتبه يُستخدم في كل دراسة لهذا المكان\\.$|النسبة التي يقف عندها الحدّ|هل للأجنبي أن يملك الشركة؟|^\"(نعم، كاملة|نعم، حتى نسبة معيّنة|لا|لم يُحسم)\"",
+      "after": "^تصحيح هذا",
+      "why": "These fields are asked for foreign ownership alone, and the walk opened another subject. The form was opened from foreign ownership by hand, with the choice and the share filled in, and sent."
+    },
+    {
+      "page": "^legal/ProductsScreen$",
+      "what": "^\"بلاغات ضرر مفتوحة ",
+      "why": "The open reports of harm are the second figure of the piece Open now under the lead, with its count in front of its name, and lead to the reports."
     }
   ]
 }

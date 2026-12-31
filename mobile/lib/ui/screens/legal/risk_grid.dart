@@ -143,6 +143,7 @@ class _Cells extends StatelessWidget {
           ?remark,
         ].join(strings.isArabic ? '، ' : ', '),
         excludeSemantics: true,
+        onTap: () => onOpen(mapOf(cell['filter'])),
         child: _Square(
           shade: proposed > 0 ? 0 : (count / most * 3).ceil().clamp(1, 3),
           count: formatsOf(context).count(proposed > 0 ? proposed : count),
