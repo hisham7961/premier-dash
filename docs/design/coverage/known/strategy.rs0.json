@@ -40,6 +40,51 @@
       "page": "strategy\\.knowledge$",
       "what": "(0%|1\\.5) \"ما يستند إليه ما وصل في موعده ومتوسط التأخير يوم\"",
       "why": "The two figures stand in the words of the fact itself and once more, with their source and days, in what it rests on; the name of the press repeated them and is the name of the fact now."
+    },
+    {
+      "page": "strategy\\.(briefings|rivalsChanges|warRoom)$",
+      "what": "(\"العروض المحفوظة\" \\(button\\)|\"الشركة\" \\(choice\\))",
+      "why": "The star of the kept views and the choice of the company, with all eight, stand in the bar of the briefs, of the changes and of the war room; opened by hand at a desk in Arabic."
+    },
+    {
+      "page": "strategy\\.(channels|coverage)$",
+      "what": "POST /strategy/companies/#?\\d*/views.*strategy\\.decisions",
+      "why": "What is kept is the view of the page the press was made on: the walk had gone over to the decisions by a way of this page. The star here keeps this page under its own name."
+    },
+    {
+      "page": "strategy\\.coverage$",
+      "what": "GET /strategy/companies/#?\\d*/(watched/#?\\d*|finds)\\S*.*by a press",
+      "why": "The things followed are the rows of this page, and each leads to its record: the fifth is among them, looked for by hand. A request behind a press is made when that way is taken."
+    },
+    {
+      "page": "strategy\\.markets$",
+      "what": "markets/#?\\d*/decision.*followed",
+      "why": "Following a market is the act Follow on its record, and sends the same decision: pressed by hand on the fourth market."
+    },
+    {
+      "page": "strategy\\.markets$",
+      "what": "^\"خيارات أخرى\" \\(button\\)|\"More filters\" is \"Filters\"",
+      "why": "In a hand all filters of the markets stand behind one press called Filters, and the acts on a market stand open on its record and in no menu."
+    },
+    {
+      "page": "strategy\\.reputation$",
+      "what": "\"النوع\" does not offer",
+      "why": "The kind of page stands with the other filters over the pages that name us and offers all, an article, reviews, a video, a shop and a directory as before; read by hand in Arabic."
+    },
+    {
+      "page": "strategy\\.watched$",
+      "what": "لم يتغير منذ أول مشاهدة|It has not changed since it was first seen",
+      "why": "Where a thing was seen at least once these words still stand. Where nobody could read it yet the page says that nothing was read of it, and under how it is followed that it has not changed since."
+    },
+    {
+      "page": "strategy\\.watched$",
+      "what": "pages and (# )?searches so far",
+      "why": "What it took is a block of its own: the count of pages large, with Pages read so far under it, and the searches beside it only where there were any."
+    },
+    {
+      "page": "strategy\\.partners$",
+      "what": "POST /strategy/companies/#?\\d*/partners",
+      "why": "The site of a new partner is folded under what may be added, with its hint, so the walk leaves it empty; the name, the role, the countries and why are sent as before, and an address goes with them once it is filled in."
     }
   ]
 }
