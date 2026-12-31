@@ -124,6 +124,46 @@
       }
     }
   },
+  "phone:SchedulesScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "What comes by itself in this office, does it come, and what waits for me before it does?",
+      "leads": "The hour that comes next, or the one that came and was not begun, over the hours of the day with a face for each schedule and a mark at those that were missed, paused or proposed",
+      "why": "Four grey sentences and a list of whole sentences became a drawing of the day; what was missed is counted once on coral with its reason, the proposed one is turned on from lime, and the rows stand under how often they come and say only what sets them apart. The quiet hours are changed where they are told, and the rhythms that would fit are folded."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:schedules.last": "An hour that is pressed names all who have something then; the day and the reason they share stand under the hour once",
+      "phonepart:ComingDays": {
+        "words": "Seven panels a week became seven columns of discs from left to right, and the pressed day is told on sky, hour by hour; an empty day says so",
+        "looked": "mw2 pressed 3 January and 1 January, 7 and 14 days, in both languages"
+      },
+      "phonepart:HeardOf": {
+        "words": "Events stand under their day with the hour as the figure, where each repeated its whole date",
+        "looked": "the tests of the events open it with a law that changed; the world itself has none and shows the empty state"
+      },
+      "phonepart:HourThatComes": {
+        "words": "The next hour is a figure with its day under it, and no line in each row",
+        "looked": "stands in the first piece of the page as it opens"
+      },
+      "phonepart:HoursOfDay": {
+        "words": "Faces over the hours they have something at, spread by their distance, as low as the width allows; lines instead at large letters where they have no room",
+        "looked": "mw2 pressed 08:00 in both languages, and looked at 360 with letters at 1.5 and at 834"
+      },
+      "phonepart:ApartKey": {
+        "words": "Names the marks at the faces once, and only those that are there",
+        "looked": "stands under the hours of the day"
+      },
+      "phonepart:ScheduleLine": {
+        "words": "The heading says how often, the row the hour and who; a miss that all share is a mark under the hour",
+        "looked": "stands in the groups under the first pieces and in the sheet of an hour"
+      }
+    }
+  },
   "phone:workforce/cost/BudgetsScreen": {
     "rethought": {
       "by": "mw2",

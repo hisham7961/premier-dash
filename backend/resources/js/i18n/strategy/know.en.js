@@ -98,7 +98,7 @@ export default {
         found: 'New: {new}. Known already: {known}.', nothingNew: 'Nothing new was found. Known already: {known}.', couldNot: 'What could not be read',
     },
     onboarding: {
-        far: 'How far you are',
+        ring: 'Every question about the company, by the part it asks after', settledOf: 'settled of {of}', found: 'Found, and waits for a word', stillOpen: 'Questions still open', orderedBy: 'What it is needed for, chosen above, decides which come first.',
         title: 'Getting to know the company', subtitle: 'Confirm what the records say, and answer only what nobody has said yet. Stop whenever you like.', purpose: 'What it is needed for', purposeHint: 'It decides which questions come first.', done: '{done} of {of} questions are settled',
         finished: 'Every question has an answer', finishedNote: 'Look through the changes and make a version of the profile. Research and comparisons start from it.', toVersion: 'See the changes', toKnowledge: 'Everything that is known about the company',
         groups: { first: 'Needed first', then: 'Makes the result better', later: 'Can wait', done: 'Settled' }, states: { to_confirm: 'To confirm', to_answer: 'Open', not_known: 'Nobody knows', done: 'Settled' }, questions: { one: '{n} question', other: '{n} questions' }, waits: { one: '{n} finding to confirm', other: '{n} findings to confirm' },

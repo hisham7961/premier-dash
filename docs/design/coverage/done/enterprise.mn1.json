@@ -84,6 +84,46 @@
       }
     }
   },
+  "phone:ProcedureScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "How is this done here, and is it done so?",
+      "leads": "The steps as one road on black: as full as the cases followed it, a coral way around each step that was left out, hatched where no source tells of it",
+      "why": "The table of ten facts that stood first is a short piece at the foot; steps, summary and text that said the same thing are one road; the draft shows only what it would change; what it wants next (approval, a day to look again, a better version) grips in on lime; the older versions and the choice of a day became one line of time"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WhenItHeld": {
+        "words": "Every version is a bar on one line of time and opens with who wrote it, why and its words; another day is chosen at its foot, which the page read out of a field between the facts before",
+        "looked": "mn1 drew it with procedures 1, 2, 6 and 12 by hand-written answers"
+      },
+      "phonepart:ProcedureChanges": {
+        "words": "Only new, changed and dropped steps and lines against the version in force, where the whole draft was printed again before",
+        "looked": "mn1 drew it with a draft and a waiting version"
+      },
+      "phonepart:HowFollowed": {
+        "words": "The cases as parts of one bar over their four counts, the ones that went otherwise folded under it",
+        "looked": "mn1 drew it at 1024 and 390 with 64 cases"
+      }
+    }
+  },
+  "phone:WriteProcedureScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "How will this read, and what is still missing before I can keep it?",
+      "leads": "The procedure as it will read, growing with every part that is written, its steps already as a road",
+      "why": "One sheet of twelve fields behind an empty page became three parts in the order of thinking (what it is, how it is done, who keeps and reads it), each on a sheet of its own and changed until the draft is kept; the part that is missing stands on lime"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:enterprise/keep/PlanScreen": {
     "rethought": {
       "by": "mn1",
@@ -152,6 +192,17 @@
         "words": "The plan that is due, waits, is a draft or was never tried, with the one way that is next for this reader.",
         "looked": "mn1, with a version that waits for approval"
       }
+    }
+  },
+  "phonepart:RoadOfSteps": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "Numbered lines became a road drawn along the steps, used by the page, by versions folded under a row and by the form; past seven steps it opens with the first five and unfolds"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
     }
   },
   "phonepart:Stretches": {
