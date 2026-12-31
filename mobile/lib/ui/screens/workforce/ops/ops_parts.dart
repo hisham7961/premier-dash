@@ -23,7 +23,7 @@ import '../parts/faced_row.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/ways_out.dart';
-import '../parts/who.dart' show Somebody, calledWho;
+import '../parts/who.dart' show Somebody;
 import '../workforce_page.dart';
 import 'ops_words.dart';
 
@@ -113,33 +113,6 @@ class CountLine extends StatelessWidget {
       ),
       lines: [if (how) opsSay(strings, 'how.$count')],
       onTap: number == null ? null : tap(listOfCount(count)),
-    );
-  }
-}
-
-/// The next times of an office: which schedule, when by the clock of the place, and who does it.
-class TimeLine extends StatelessWidget {
-  const TimeLine(this.time, {super.key, required this.tap, this.isHour = false});
-
-  /// `{schedule, names, who, at, there}`.
-  final Json time;
-  final Tap tap;
-
-  /// Under the name of its day.
-  final bool isHour;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final who = mapOrNull(time['who']);
-
-    return RowTile(
-      title: scheduleCalled(strings, time),
-      lines: [
-        isHour ? hourThere(context, time) : momentInRow(context, time['at'], time['there']),
-        who == null ? opsSay(strings, 'coming.summary') : calledWho(strings, who),
-      ],
-      onTap: tap('/workforce/schedules/${time['schedule']}'),
     );
   }
 }

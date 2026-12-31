@@ -69,18 +69,21 @@ const facts = computed(() => {
     const spent = (cost?.spent ?? []).map((one) => [written(one.amount, one.currency, locale.value), one.per_result === null ? null : word('perResult', { amount: written(one.per_result, one.currency, locale.value) })].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '));
 
     return [
-        { key: 'open', label: word('open'), value: [tn('workforce.quality.measures.open', load.open), load.late > 0 ? tn('workforce.quality.measures.late', load.late) : null, load.stuck > 0 ? tn('workforce.quality.measures.stuck', load.stuck) : null].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '), sentence: true },
+        { key: 'open', isNone: load.open === 0 && load.late === 0 && load.stuck === 0, label: word('open'), value: [tn('workforce.quality.measures.open', load.open), load.late > 0 ? tn('workforce.quality.measures.late', load.late) : null, load.stuck > 0 ? tn('workforce.quality.measures.stuck', load.stuck) : null].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '), sentence: true },
         { key: 'median', label: word('median'), value: median === null ? t('strategy.parts.notKnown') : asLength(median, tn), sentence: true },
-        { key: 'models', label: word('models'), value: models.length > 0 ? formatList(models.map((one) => word('modelRuns', { model: `\u2068${one.model}\u2069`, n: count(one.results) })), locale.value) : word('noModel'), sentence: true },
+        { key: 'models', isNone: models.length === 0, label: word('models'), value: models.length > 0 ? formatList(models.map((one) => word('modelRuns', { model: `\u2068${one.model}\u2069`, n: count(one.results) })), locale.value) : word('noModel'), sentence: true },
         ...(cost === null ? [] : [{
-            key: 'cost', label: word('cost'), sentence: true, value: costOf(spent, cost.unknown),
+            key: 'cost', isNone: spent.length === 0 && cost.unknown === 0, label: word('cost'), sentence: true, value: costOf(spent, cost.unknown),
             note: cost.unknown > 0 ? tn('workforce.quality.employee.costUnknown', cost.unknown) : null,
         }]),
         ...(isOneVersion.value ? [{ key: 'versions', label: word('versions'), value: inOneLine([versionName(now.value.versions[0].number), t(`workforce.quality.versionStates.${now.value.versions[0].state}`)], locale.value), sentence: true }] : []),
-        { key: 'months', label: word('months'), value: now.value.months.length === 0 ? word('noMonths') + monthsLeftOut.value : null, sentence: true },
-        { key: 'found', label: word('found'), value: findings.length === 0 ? word('noneFound') : null, sentence: true },
+        { key: 'months', isNone: now.value.months.length === 0, label: word('months'), value: now.value.months.length === 0 ? word('noMonths') + monthsLeftOut.value : null, sentence: true },
+        { key: 'found', isNone: findings.length === 0, label: word('found'), value: findings.length === 0 ? word('noneFound') : null, sentence: true },
     ];
 });
+/** What there is stands by name; what there is none of is said in full words, all of it in one paragraph. */
+const told = computed(() => facts.value.filter(({ isNone }) => !isNone).map(({ isNone, ...fact }) => fact));
+const noneOf = computed(() => facts.value.filter(({ isNone }) => isNone).map(({ value }) => `${value.replace(/\.$/, '')}.`).join(' '));
 /** What cannot be said yet, each reason once. */
 const untold = computed(() => [...Map.groupBy(now.value.measures.filter((one) => measured(one, t, locale.value) === null), (one) => saidIn(one.why ?? one.state, locale.value))].map(([why, ones]) => ({ why, names: ones.map((one) => inLocale(one, 'name', locale.value)) })));
 const isCounted = computed(() => untold.value.reduce((sum, { names: some }) => sum + some.length, 0) < now.value.measures.length);
@@ -114,7 +117,7 @@ const monthsLeftOut = computed(() => leftOut(now.value.months_left_out?.length, 
           </template>
           <template #beside="{ grips }">
             <Tile hue="sky" :title="word('work')" :grips="grips">
-              <div class="did"><p class="did__results"><strong class="big">{{ count(now.results) }}</strong> <span>{{ word('results') }}</span></p><FactList :facts="facts" /></div>
+              <div class="did"><p class="did__results"><strong class="big">{{ count(now.results) }}</strong> <span>{{ word('results') }}</span></p><FactList :facts="told" /><p v-if="noneOf" class="did__none">{{ isolateFigures(noneOf) }}</p></div>
             </Tile>
           </template>
           <Tile v-if="isCounted && untold.length > 0" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
@@ -142,6 +145,7 @@ const monthsLeftOut = computed(() => leftOut(now.value.months_left_out?.length, 
 .did { display: grid; gap: var(--space-4); align-content: start; flex: 1 1 auto; }
 .did__results { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; font-size: var(--type-3); }
 .did__results strong { font-size: var(--type-6); font-weight: var(--weight-lead); }
+.did__none { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-name); color: inherit; }
 @media (max-width: 640px) { .leads { gap: var(--space-3); } }
