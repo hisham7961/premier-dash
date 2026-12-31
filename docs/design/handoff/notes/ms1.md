@@ -27,7 +27,7 @@
 - A record has no tabs: `FoldRow`s with how much lies in each, and `?tab=` opens the one it names.
 - What a page asks besides its record (`_RivalScreenState.orNone`) may fail without taking the record with it.
 
-**Handed over:** RUN 52973775811 (CompareScreen of several companies), not read yet.
+**Handed over, words not read yet:** RUN 52973775811 (CompareScreen of several companies), 52969433156 (the rivals), 52975833770 (BrandsScreen, BrandScreen, OfferScreen).
 
 **Not yet:** the lead's word on `RivalScreen` and `RivalItemScreen` (`machine/notes/ms1.txt`): `orNone` still swallows an extra answer that fails; its place has to be kept while it comes and say so with "again", and be gone only for a reader to whom it is closed. The words of the proof 52969433156 are not read. the rows of what was seen (`_Sightings`) and of our answers (`_AnswerList`) are still `RowTile`; `EffectFigures` still swipes its cases (`CompareCards`).
 
