@@ -120,3 +120,10 @@ The proof 53004202477 had not answered.
 - Not seen: a page without a connection (the harness cannot draw without its server) and a refused answer; the sheets of a subject's page; the sending of `Engage an adviser` on the page (its test holds it); PortalRoomScreen was not opened this time.
 - `xserve.sh ml4 8537 stop`, with the port before `stop`.
 - The merge 836ba871b (ms1, 19:04 UTC) had set 90 files of other pieces back to 18:48; 45 of them, those this tree had, are back with run 53023790707. The other 44 lie by name in `tmp/shots/ml4/lost-in-the-join-of-ms1.txt`; `git checkout c7c5966b1 -- FILE` has each as it was joined.
+
+**Mended (31 December, 20:00 UTC, the last page of the round).**
+- PortalRoomScreen: `This room closes` over the days left and `Open until: DAY` under them as in the release before; the heading `Documents` is seen again, at the foot of the folder, and heads what holds for all of them (`allInABrowser`); a paper says `you may: read` and no longer a bare `read`. Seen: a paper that cannot be opened, one without copies, a room without papers, one that closes today, 360 with large letters, the tablet; a test holds the first three. `SHOT_GIVE="/rooms/2=FILE.json"` where the app comes up, and the file is read anew at each draw, so states are looked at without a second start.
+- `Strings.bound` binds an Arabic count as well (its figure ends in U+2069), and `LeadWord` of the law binds what it says: "10 أيام" is never parted.
+- EngagementScreen: what was assigned for one purpose stands together, its purpose and terms said once (`_inHeaps`, for the portal too); the window that takes a record back names it. The opened row was seen: who assigned it, on which day, and Take back.
+- PackScreen on a subject with two versions (`/legal/rules/packs/9`): the row of the other version, `New version` and the row of the changed rule are there and open what they opened. A source in Latin letters keeps its order in the Arabic comparison (`DifferenceLines`).
+- ReviewTile, RequestTile, NoteTile and EngagementStanding are gone from the sources already.
