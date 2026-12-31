@@ -62,6 +62,7 @@ const climbs = net.map((one, n) => ({ ...one, isOpen: n === 11, before: undefine
     <div class="g__tile" data-wide="5"><h3>{{ L('من أين جاء', 'Where it came from') }}</h3><div class="k__row"><Ring v-model:near="near" :parts="partsNow" :label="L('القنوات', 'Channels')" :size="220"><b>5</b><span>{{ L('قنوات', 'channels') }}</span></Ring><Legend v-model:near="near" class="k__grow" :items="parts" /></div></div>
     <div class="g__tile" data-wide="7"><h3>{{ L('كل مئة دينار', 'Every hundred dinars') }}</h3><Split v-model:near="near" :parts="partsNow" :label="L('القنوات', 'Channels')" :height="92" /><div class="k__gap"><Hundred v-model:near="near" :parts="parts" :across="25" :label="L('القنوات من مئة', 'Channels of a hundred')" /></div></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('مساحة كل بلد', 'Each country by its area') }}</h3><Hills :items="parts.slice(0, 4)" :label="L('البلاد', 'Countries')" :height="190" v-bind="KD" /><Legend :items="parts.slice(0, 4)" /></div>
+    <div class="g__tile block block--orchid" data-wide="8"><h3>{{ L('مئة عميل بما طلبوا', 'A hundred customers by what they asked for') }}</h3><Bubbles :items="manyOf" :label="L('العملاء', 'Customers')" v-bind="KD" :height="330" /></div>
     <div class="g__tile" data-wide="12"><h3>{{ L('أين يقف نقل المستودع', 'Where the move of the warehouse stands') }}</h3><Stations :items="way" :label="L('المحطات', 'The stations')" /></div>
     <div class="g__tile" data-wide="8"><h3>{{ L('ما يضغط في المركز', 'What presses in the center') }}</h3><Orbit :groups="quartersOf" :states="states" :label="L('الأمور', 'The matters')" :height="430"><Dial :value="72" :goal="80" hue="teal" :size="128" :thick="18" :label="L('الالتزام 72 من مئة', 'Kept: 72 of a hundred')"><b class="k__mid">72%</b></Dial></Orbit></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('المحطات في مكان ضيق', 'The stations in a narrow place') }}</h3><Stations :items="way" :label="L('المحطات', 'The stations')" /></div>
@@ -69,14 +70,13 @@ const climbs = net.map((one, n) => ({ ...one, isOpen: n === 11, before: undefine
     <div class="g__tile block block--coral" data-wide="4"><h3>{{ L('المستحق بعمره', 'Owed by its age') }}</h3><Ages :items="agesOf" :label="L('الأعمار', 'Ages')" :height="230" /></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('وفيه رصيد لهم', 'With one in credit') }}</h3><Ages :items="agesBack" :label="L('الأعمار', 'Ages')" :height="230" /></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('كم من مئة', 'How far of a hundred') }}</h3><Reaches :items="[['a', L('الجودة', 'Quality'), 92], ['b', L('الالتزام بالمواعيد', 'On time'), 61], ['c', L('الرضا', 'Content'), 0], ['d', L('السرعة', 'Speed'), 100]].map(([key, name, value]) => ({ key, name, value }))" :height="150" /></div>
-    <div class="g__tile block block--orchid" data-wide="8"><h3>{{ L('مئة عميل بما طلبوا', 'A hundred customers by what they asked for') }}</h3><Bubbles :items="manyOf" :label="L('العملاء', 'Customers')" v-bind="KD" :height="330" /></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('سبعة، أحدهم عملاق', 'Seven, one of them a giant') }}</h3><Bubbles :items="customers.map((one, n) => ({ ...one, value: n === 0 ? '9412300' : one.value, kind: 'rest' }))" :label="L('العملاء', 'Customers')" v-bind="KD" :height="330" /></div>
     <div class="g__tile on-signal" data-wide="4"><h3>{{ L('كم مرة بلغ الهدف', 'How often the goal was reached') }}</h3><Units percent="403.2" :label="'403%'" hue="lime" /></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('هامش مقدّر', 'A margin that is an estimate') }}</h3><Hundred value="88.3" open hue="violet" :across="25" label="88%" /><div class="k__gap"><Pair now="12.2" before="11.2" /></div></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('مئتا يوم', 'Two hundred days') }}</h3><Tiny :values="longDays.map(({ value }) => value)" :height="90" /></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('كلها صفر', 'All of them nought') }}</h3><Posts :items="noughts" :label="L('صفر', 'Nought')" v-bind="KD" :height="190" /></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('شهران بلا رقم', 'Two months without a figure') }}</h3><Posts :items="gap" hue="azure" :label="L('ناقص', 'Missing')" v-bind="KD" :height="190" /></div>
-    <div class="g__tile" data-wide="4"><h3>{{ L('ربح وخسارة', 'Profit and loss') }}</h3><Posts :items="signed" hue="teal" :label="L('ربح وخسارة', 'Profit and loss')" v-bind="KD" :height="190" /></div>
+    <div class="g__tile" data-wide="8"><h3>{{ L('ربح وخسارة', 'Profit and loss') }}</h3><Posts :items="signed" hue="teal" :label="L('ربح وخسارة', 'Profit and loss')" v-bind="KD" :height="190" /></div>
   </div>
 </template>
 
