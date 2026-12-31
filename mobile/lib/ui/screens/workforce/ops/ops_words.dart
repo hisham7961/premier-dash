@@ -166,6 +166,10 @@ String longDay(Strings strings, String day) {
       '${isolated(formats.date(day))}';
 }
 
+/// The month of a day by its name alone, under days that say their number.
+String monthOf(BuildContext context, String day) =>
+    formatsOf(context).dateShort(day).replaceAll(RegExp(r'[\s\d٠-٩]'), '');
+
 /// A day before or after another.
 String dayFrom(String day, int by) =>
     isoDayOf(DateTime.parse('${day}T00:00:00Z').add(Duration(days: by)));
@@ -185,6 +189,13 @@ String daysSaid(Strings strings, Json one) => one['every'] == 'week'
 
 /// Every Sunday at 08:00, Kuwait Time, Layla prepares “The week” for Finance.
 String rhythmSaid(Strings strings, Json one) {
+  final (key, words) = rhythmTold(strings, one);
+
+  return opsSay(strings, key, words);
+}
+
+/// Which sentence says a schedule, and the words that stand in it.
+(String, Map<String, Object?>) rhythmTold(Strings strings, Json one) {
   String? called(Object? who, [String key = 'name']) =>
       switch (inLanguage(strings, mapOf(who)[key], mapOf(who)['${key}_ar'])) {
         final name? when name.isNotEmpty => isolated(name),
@@ -200,20 +211,18 @@ String rhythmSaid(Strings strings, Json one) {
     'department': department ?? '',
   };
   if (one['does'] == 'day_end') {
-    return opsSay(strings, 'sentence.day_end', {
-      ...words,
-      'who': called(one['for']) ?? opsSay(strings, 'sentence.whoever'),
-    });
+    return (
+      'sentence.day_end',
+      {...words, 'who': called(one['for']) ?? opsSay(strings, 'sentence.whoever')},
+    );
   }
+  final hasSomebody = mapOrNull(one['who']) != null;
 
-  if (one['does'] == 'project' && mapOrNull(one['who']) != null) {
-    return opsSay(strings, 'sentence.project', words);
-  }
-
-  return opsSay(
-    strings,
-    'sentence.${mapOrNull(one['who']) == null
+  return (
+    'sentence.${!hasSomebody
         ? 'nobody'
+        : one['does'] == 'project'
+        ? 'project'
         : department == null
         ? 'workOfNone'
         : 'work'}',
