@@ -10,7 +10,7 @@
 
 **Settled for our places, the sites and their pages**
 - A place is a `Door`: ajar where the last visit read it, crossed where nobody comes in. The first nobody can open is asked on lime with "Read it now", coral for whoever may only read.
-- A visit is a stone: full where the page was read, coral where it failed, an empty outline where nothing was asked (`cameOf`). What is changed only on the web stands on amber and says so; lime is for a step that can be taken here.
+- A visit is a stone: full where the page was read, coral where it failed, low and grey where nothing was asked (`cameOf`). What is changed only on the web stands on amber and says so; lime is for a step that can be taken here.
 - What a page says stands large (price and stock, or its title) over `PageCourse`; the words of what is large lie behind a press, and stay in sight where something is doubted or translated.
 - Everything painted stands in `parts/charts.dart`: a test holds it.
 
