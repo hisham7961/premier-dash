@@ -116,3 +116,5 @@ The run of this part is 52867873769.
 **How to look.** `/workforce/governance`; as `workforce_colleague` nothing can be pressed. No rules, nothing lent, nobody employed, many rules, one's own request: seen with invented answers put in by the browser.
 
 **Left.** No reason is written yet for what moved in `quality`, `models`, `performance.advice`, `memory`, `memoryItem`, `preferences`, `publicKnowledge` and `governance`; the answers of 52862220943, 52856827936 and 52850622980 are there (`told.sh`), read by nobody. Words of the register are still missing for the parts, tabs, filters and forms of `memory` (`mine.mjs dw2` names them), for the shell of the centre (`OfficeBar`, `OfficeSheet`, `KeptViews`, `ClosedOffice`, `HeldNote`, `WorkforceNav`, `WorkforceCenter`) and for `assistant`, which nobody has thought anew.
+
+The run of the seventh part is 52872238339 (`governance`).
