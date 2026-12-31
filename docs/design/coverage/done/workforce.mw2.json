@@ -199,6 +199,16 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:SentenceToSet": {
+        "words": "the sentence being written, lime for what is asked now, dotted lines under what can be pressed",
+        "looked": "walked through all five questions of a new schedule in Arabic: who? became Khalid, what? became the kind of work chosen"
+      },
+      "phonepart:ChoiceKeys": {
+        "words": "how often, the seven days from Sunday and the 28 days as keys of one size",
+        "looked": "pressed Every week and Sunday on a new schedule, Every month and 14 on schedule 16: the sentence and the days beside it followed"
+      }
     }
   },
   "phone:workforce/cost/BudgetsScreen": {
@@ -216,6 +226,25 @@
     "with": {
       "phonepart:BudgetRow": "The words of one budget as they are read before the answer: amount, share of the month of the office, reason, whom it pays; also over the button in the window of approval",
       "phonepart:PlannedBar": "Hatched, for nobody allowed it yet: how much of the month of the whole office the asked amount would take"
+    }
+  },
+  "phone:workforce/ops/HealthScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "Does the work of this office get done, and where does it stand still?",
+      "leads": "The way of the work in five stations from the clock of the server to what ended, broken in coral where nothing goes on",
+      "why": "Seven panels of labels and numbers became one drawing with the number at each station; what stands still is counted once on coral with what a person can do, or teal says that everything runs. What is nought is one line under the numbers that are left, skills are bars by use, the rules are folded. Over all offices the number of offices is said, where it read Not known."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RunningWay": {
+        "words": "five discs on a line, dotted behind the clock and behind what waits while they stand still",
+        "looked": "stands on the page as it opens; seen for the office and, after The whole installation, for all offices"
+      }
     }
   },
   "phonepart:DollarText": {
@@ -245,6 +274,17 @@
       "by": "mw2",
       "on": "2026-12-31",
       "why": "The pages beside this one are rows of one panel with an arrow each, and a quiet line of the page may stand at their foot"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:HourThatComes": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The next hour is the figure of the block, what it is over it and its day under it, in place of a line of date and time; it is on the list of schedules and on the page of one alike."
     },
     "seen": {
       "by": "mw2",
