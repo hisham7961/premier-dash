@@ -8,6 +8,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/papers.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show FoldRow;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
 import 'package:premier_dashboard/ui/screens/legal/risk_forecast.dart';
@@ -44,6 +45,27 @@ Future<LegalScreen> _register(
   textScale: textScale,
 );
 
+/// Opens every line that holds more under it, so that a test reads all there is on the page. What it needs from outside is
+/// asked for only by whoever opens it, and has a test of its own.
+Future<void> _unfold(WidgetTester tester, LegalScreen page) async {
+  final folds = find.byWidgetPredicate(
+    (widget) =>
+        widget is FoldRow &&
+        !widget.isOpen &&
+        !const {
+          'What this page needs from outside',
+          'ما تحتاجه هذه الصفحة من خارج المنصة',
+        }.contains(widget.name),
+  );
+  for (var at = 0; at < folds.evaluate().length; at++) {
+    final name = find.descendant(of: folds.at(at), matching: find.byType(Text)).first;
+    await tester.ensureVisible(name);
+    await tester.pump();
+    await tester.tap(name);
+    await page.settle();
+  }
+}
+
 /// Opens the one risk of the register by pressing it.
 Future<LegalScreen> _risk(
   WidgetTester tester,
@@ -78,6 +100,7 @@ void main() {
     for (final sum in ['10,356.000', '12,292.000', '5,236.000']) {
       expect(page.says(sum), isFalse, reason: sum);
     }
+    await _unfold(tester, page);
     expect(page.says('No approved rule states the penalty for 2 of them'), isTrue);
     expect(page.says('1 left out until somebody confirms it'), isTrue);
   });
@@ -162,6 +185,7 @@ void main() {
       },
     );
 
+    await _unfold(tester, page);
     expect(page.says('Only one of these can be charged'), isTrue);
     expect(page.reads(['Charged by the month', '300.000']), isTrue);
     expect(page.says('1,036.000'), isFalse);
@@ -428,6 +452,7 @@ void main() {
 
   testWidgets('in Arabic nothing is left in English and no figure drifts', (tester) async {
     final page = await _register(tester, locale: 'ar');
+    await _unfold(tester, page);
     expect(page.says('غرامات قد تُفرض'), isTrue);
     expect(page.driftingFigures(), isEmpty);
     expect(
