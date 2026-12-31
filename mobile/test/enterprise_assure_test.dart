@@ -1,6 +1,7 @@
 /// One improvement and one amount that seems to be missing, on the phone.
 library;
 
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/assure/begin_improvement_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/assure/improvement_screen.dart';
@@ -199,9 +200,42 @@ void main() {
     expect(screen.says('Returns wait'), isTrue);
     await screen.tap('Write it down');
     expect(screen.says('Takes too long'), isTrue);
-    await screen.send('Begin it');
-    // Where it was seen and its days have to be said.
+    // Where it was seen has to be said, and until then nothing can be begun.
+    await screen.send('Write it down');
+    expect(screen.says('Begin it'), isFalse);
     expect(screen.asked.where((one) => one.method == 'POST'), isEmpty);
+  });
+
+  testWidgets('what was said in three parts is begun in one', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => BeginImprovementScreen(
+        auth: auth,
+        filters: filters,
+        seen: const {
+          'title': 'Returns wait',
+          'cause': 'slow',
+          'about': 'returns',
+          'area': 'treasury',
+        },
+      ),
+      center: _oneCompany,
+      answers: {
+        '$_at/improvements/choices': _choices,
+        '$_at/improvements/3': _improvement(),
+        'POST $_at/improvements': _improvement(),
+      },
+    );
+    await screen.tap('Write it down');
+    for (final label in ['First day', 'Last day']) {
+      await screen.tap(label);
+      await tester.tap(find.byType(TextButton).last);
+      await screen.settle();
+    }
+    await screen.send('Write it down');
+    await screen.tap('Begin it');
+    final body = screen.asked.lastWhere((one) => one.method == 'POST').body! as Map;
+    expect(body.keys, {'kind', 'title', 'about', 'cause', 'area', 'from_day', 'until_day'});
   });
 
   testWidgets('missing money is suspected and not proven, and is let go only with why', (

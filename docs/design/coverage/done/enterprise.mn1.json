@@ -1,4 +1,18 @@
 {
+  "phone:BeginImprovementScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What did I see, and what will be written of it?",
+      "leads": "The line as it will stand in the ledger, its name large, with what it brings and why; the part asked for next grips in on lime",
+      "why": "An empty page with one button before a sheet of eight fields became the record in the making: three parts of two and three questions, each a row that says what was answered and opens its own sheet; nothing is sent until all three are said and the lime offers to begin it"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phone:ImprovementScreen": {
     "rethought": {
       "by": "mn1",

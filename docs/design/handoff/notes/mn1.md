@@ -1,6 +1,6 @@
 # mn1: what people write about the connected companies, in the app
 
-**Stands (part 1 of 4, begun):** `ImprovementScreen` (what it is worth over every word said of it, the next step gripping in on lime, the road with its days), `LeakScreen` (the difference over what was expected, who follows it).
+**Stands (part 1 of 4, begun):** `ImprovementScreen` (what it is worth over every word said of it, the next step gripping in on lime, the road with its days), `LeakScreen` (the difference over what was expected, who follows it), `BeginImprovementScreen` (the record in the making, three parts written each in its own sheet, begun when none is missing).
 
 - **For every page of the centre:** `EnterprisePage(hasSides: true)` with `Sides.led([lead pair, …rest])` gives two columns from 780; the section of the frame says `isFrame: true`.
 - `enterprise/stretches.dart` (`Stretches`): lengths on one line, whole, hatched or an outline, with marks across it; `isTime: true` where the line is time (left to right in both languages). Made for the worth, the missing money, and meant for the plans (what a plan promises against what the company can bear) and the price rules.
@@ -10,5 +10,7 @@
 
 **To look at it:** the invented world has no leak, no price rule and no tried plan. `docs/design/handoff/looks/give.sh` writes answers by hand (it wants `looks/rec.mjs` and `kp.mjs` in `tmp/shots/dn3/states/`) and prints what `SHOT_GIVE` takes: `SHOT_GIVE="$(bash …/give.sh | tail -1)" phone.sh mn1 8545`. Then improvements 2 waits for approval, 5 to be verified, 6 verified with a ground that moved, 7 a loss, 8 dropped; leaks 9 open, 8 followed, 7 not late yet, 6 settled; the price rules; plans 4 tried, 5 failed, 2 a draft.
 
-**Left of part 1:** BeginImprovementScreen, PriceRulesScreen, HangsOnScreen, keep/PlansScreen, keep/PlanScreen stand as they were. The web answers them so: begin (four parts, and the line as it will stand in the ledger), price rules (those in force store by store, the one that waits on lime), hangs on (how long the company can be without each, on one scale of hours; what nothing backs up on lime), plans (each plan against what the company can bear), plan (how soon work goes on, the first three steps, whom to call).
+**Left of part 1:** PriceRulesScreen, HangsOnScreen, keep/PlansScreen, keep/PlanScreen stand as they were. The web answers them so: price rules (those in force store by store, the one that waits on lime), hangs on (how long the company can be without each, on one scale of hours; what nothing backs up on lime), plans (each plan against what the company can bear), plan (how soon work goes on, the first three steps, whom to call).
 **Not looked at:** an answer that fails, a reader without acts, English at 360.
+**Not proven:** `both.sh mn1 enterprise '^(ImprovementScreen|LeakScreen)$'` walked one page in both releases and compared none ("0 compared"): it says nothing of what is lost. The leaks have no record here, so only an answer by hand shows them.
+**Expect in a proof:** the eight fields of the one sheet of "Write it down" are in three sheets (what was seen, what is behind it, what it may be worth); the stage of an improvement is the road; "Not said yet" stands once for all words that were not said; "Nothing was written down of it" only as the step that waits.
