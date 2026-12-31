@@ -21,6 +21,9 @@ const Map<String, String> peoplePhoneEn = {
   'workforce.phone.people.people.here': 'Here now',
   'workforce.phone.people.people.former': 'Former',
   'workforce.phone.people.people.note': 'People with an account and rights of their own. Whether they are there is what they said themselves.',
+  'workforce.phone.people.people.allOfThem': 'All of them:',
+  'workforce.phone.people.people.you': 'You',
+  'workforce.phone.people.people.youNotSaid': 'You have not said whether you are there.',
   'workforce.phone.people.people.none': 'No colleague was taken into this office yet.',
   'workforce.phone.people.people.noneFound':
       'No colleague is in the department you chose. Show the whole office to see the others.',
@@ -255,6 +258,9 @@ const Map<String, String> peoplePhoneAr = {
   'workforce.phone.people.people.former': 'السابقون',
   'workforce.phone.people.people.note':
       'أشخاص لهم حساباتهم وصلاحياتهم. وجودهم هو ما قالوه بأنفسهم.',
+  'workforce.phone.people.people.allOfThem': 'كلهم:',
+  'workforce.phone.people.people.you': 'أنت',
+  'workforce.phone.people.people.youNotSaid': 'لم تقل بعد هل أنت موجود.',
   'workforce.phone.people.people.none': 'لم يُضم أي زميل إلى هذا المكتب بعد.',
   'workforce.phone.people.people.noneFound':
       'لا زميل في القسم الذي اخترته. اعرض المكتب كله لترى الآخرين.',

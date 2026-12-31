@@ -10,12 +10,10 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' show Json, inLanguage, rowsOf;
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/choice_menu.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
-import '../../legal/compliance_pieces.dart' show RowsCard;
 import 'kept_screen.dart';
 import 'question_screen.dart';
 import 'what_if_parts.dart';
@@ -117,34 +115,45 @@ class _BusinessQuestionsState extends State<BusinessQuestions> with Acts {
     final scenarios = rowsOf(told['scenarios']);
     final company = _company!;
 
+    final models = rowsOf(told['models']);
+    String called(Json one) => inLanguage(strings, one['name'], one['name_ar']) ?? '';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (companies.length > 1)
-          ChoiceField(
-            label: whatIfSay(strings, 'company'),
-            value: '$company',
-            required: true,
-            choices: [
-              for (final one in companies)
-                ('${one['id']}', inLanguage(strings, one['name'], one['name_ar']) ?? '', null),
-            ],
-            onChanged: (value) => setState(() {
-              _company = int.tryParse('$value') ?? company;
-              _chosen.clear();
-              _beside = const [];
-            }),
-          ),
-        RowsCard(
+        RowPanel(
           title: whatIfSay(strings, 'question'),
-          rows: [
-            for (final one in rowsOf(told['models']))
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                title: ProseText(saidIn(strings, one['title'])),
-                subtitle: ProseText(saidIn(strings, one['about'])),
-                trailing: const Icon(Signs.onward),
+          children: [
+            // Which company is asked about: no choice where there is one.
+            if (companies.length > 1)
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: Space.two),
+                alignment: AlignmentDirectional.centerStart,
+                child: ScopePick(
+                  label: whatIfSay(strings, 'company'),
+                  value: called(companies.firstWhere((one) => one['id'] == company)),
+                  onTap: () async {
+                    final chosen = await showChoiceSheet<int>(
+                      context,
+                      title: whatIfSay(strings, 'company'),
+                      value: company,
+                      choices: [for (final one in companies) (idOf(one['id']), called(one), null)],
+                    );
+                    if (chosen == null || chosen == company || !mounted) return;
+                    setState(() {
+                      _company = chosen;
+                      _chosen.clear();
+                      _beside = const [];
+                    });
+                  },
+                ),
+              ),
+            // What each works with stands at the head of its own page.
+            for (final one in models)
+              EntryRow(
+                name: saidIn(strings, one['title']),
+                goesOn: true,
                 onTap: () => _open(
                   QuestionScreen(
                     auth: widget.auth,
@@ -160,51 +169,63 @@ class _BusinessQuestionsState extends State<BusinessQuestions> with Acts {
               ),
           ],
         ),
-        RowsCard(
-          title: whatIfSay(strings, 'scenarios'),
-          note: scenarios.length > 1 ? whatIfSay(strings, 'compareHow') : null,
-          empty: whatIfSay(strings, 'none'),
-          rows: [
-            for (final one in scenarios)
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                leading: scenarios.length < 2
-                    ? null
-                    : Checkbox(
-                        semanticLabel: whatIfSay(strings, 'chosen', {'name': '${one['name']}'}),
-                        value: _chosen.contains(one['id']),
-                        onChanged: one['is_open'] != true
-                            ? null
-                            : (on) => setState(() {
-                                on == true
-                                    ? _chosen.add(idOf(one['id']))
-                                    : _chosen.remove(one['id']);
-                                _beside = const [];
-                              }),
-                      ),
-                title: ProseText('${one['name']}'),
-                subtitle: ProseText(aboutKept(strings, one)),
-                onTap: () => _open(
-                  KeptScenarioScreen(
-                    auth: widget.auth,
-                    filters: widget.filters,
-                    id: idOf(one['id']),
-                    companies: [company],
+        if (scenarios.isEmpty)
+          Tile(
+            padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.three),
+            child: Text(
+              '${whatIfSay(strings, 'scenarios')}: ${whatIfSay(strings, 'none')}',
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
+          )
+        else
+          RowPanel(
+            title: whatIfSay(strings, 'scenarios'),
+            about: scenarios.length > 1 ? whatIfSay(strings, 'compareHow') : null,
+            foot: scenarios.length < 2 && refusals.isEmpty
+                ? null
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      RefusalNote(refusals),
+                      if (scenarios.length > 1)
+                        Act(
+                          whatIfSay(strings, 'compare'),
+                          onPressed: busy || !mayCompare(_chosen, scenarios) ? null : _compare,
+                        ),
+                    ],
+                  ),
+            children: [
+              for (final one in scenarios)
+                EntryRow(
+                  lead: scenarios.length < 2
+                      ? null
+                      : Checkbox(
+                          semanticLabel: whatIfSay(strings, 'chosen', {'name': '${one['name']}'}),
+                          value: _chosen.contains(one['id']),
+                          onChanged: one['is_open'] != true
+                              ? null
+                              : (on) => setState(() {
+                                  on == true
+                                      ? _chosen.add(idOf(one['id']))
+                                      : _chosen.remove(one['id']);
+                                  _beside = const [];
+                                }),
+                        ),
+                  name: '${one['name']}',
+                  about: aboutKept(strings, one),
+                  goesOn: true,
+                  onTap: () => _open(
+                    KeptScenarioScreen(
+                      auth: widget.auth,
+                      filters: widget.filters,
+                      id: idOf(one['id']),
+                      companies: [company],
+                    ),
                   ),
                 ),
-              ),
-          ],
-          foot: [
-            RefusalNote(refusals),
-            if (scenarios.length > 1)
-              OutlinedButton(
-                onPressed: busy || !mayCompare(_chosen, scenarios) ? null : _compare,
-                child: Text(whatIfSay(strings, 'compare')),
-              ),
-          ],
-        ),
+            ],
+          ),
         if (_beside.isNotEmpty) ToldBlocks(_beside, auth: widget.auth, filters: widget.filters),
-        ProseText(whatIfSay(strings, 'finance'), style: Theme.of(context).textTheme.titleMedium),
       ],
     );
   }
