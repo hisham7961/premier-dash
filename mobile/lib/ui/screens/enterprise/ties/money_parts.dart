@@ -110,6 +110,46 @@ HueStep? hueOfRecord(Json side, Spectrum hues) => side['hidden'] == true || side
         _ => null,
       };
 
+/// Where a record stands and its day.
+String placeAndDay(BuildContext context, Json side) => together(Strings.of(context), [
+  if (side['place'] != null) isolated('${side['place']}'),
+  if (side['day'] != null) isolated(formatsOf(context).dayInList('${side['day']}')),
+]);
+
+/// The side of a tie that is not [about].
+Json otherOf(Json tie, Json? about) {
+  final (from, to) = (mapOf(tie['from']), mapOf(tie['to']));
+
+  return isSameRecord(to, about) ? from : to;
+}
+
+bool isSameRecord(Json side, Json? about) =>
+    about != null &&
+    side['key'] == about['key'] &&
+    side['origin'] == about['origin'] &&
+    mapOf(side['kind'])['key'] == mapOf(about['kind'])['key'];
+
+/// Evidence as the list of reasons reads it: a word both sides share stands once.
+List<Json> evidenceOf(Object? evidence) => [
+  for (final one in rowsOf(evidence))
+    {'title': one['title'], 'ours': one['said'], 'theirs': one['said']},
+];
+
+/// The rate two currencies were tied at, or null.
+String? rateSaid(BuildContext context, Json tie) {
+  final strings = Strings.of(context);
+
+  return switch (mapOrNull(tie['rate'])) {
+    final rate? => moneySay(strings, 'atRate', {
+      'rate': isolated('${rate['value']}'),
+      'day': rate['on'] == null
+          ? moneySay(strings, 'noDay')
+          : isolated(formatsOf(context).date('${rate['on']}')),
+    }),
+    null => null,
+  };
+}
+
 /// One record on the way of the money: a light for its matter, what it is and goes by, its place and day, and its amount.
 /// It leads to its own way. Where something is known of it here, or may be done with it, it opens in its place and the
 /// way to it is the first thing under it.
@@ -152,8 +192,7 @@ class SideTile extends StatelessWidget {
     final about = together(strings, [
       if (side['hidden'] == true) moneySay(strings, 'hidden'),
       if (side['gone'] == true) moneySay(strings, 'gone'),
-      if (side['place'] != null) isolated('${side['place']}'),
-      if (side['day'] != null) isolated(formatsOf(context).date('${side['day']}')),
+      placeAndDay(context, side),
     ]);
     final figure = shown == null ? null : MetricText(Metric.from(shown));
     final light = PointLight(hueOfRecord(side, context.hues));
@@ -254,21 +293,14 @@ class TieTile extends StatelessWidget {
   final VoidCallback? Function(Json side)? opens;
   final MoneyActs? acts;
 
-  bool _isAbout(Json side) =>
-      about != null &&
-      side['key'] == about!['key'] &&
-      side['origin'] == about!['origin'] &&
-      mapOf(side['kind'])['key'] == mapOf(about!['kind'])['key'];
-
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final (from, to) = (mapOf(tie['from']), mapOf(tie['to']));
-    final shown = _isAbout(to) ? from : to;
-    final isBoth = !_isAbout(from) && !_isAbout(to);
+    final shown = otherOf(tie, about);
+    final isBoth = !isSameRecord(from, about) && !isSameRecord(to, about);
     final state = mapOf(tie['state']);
     final isProposed = state['key'] == 'proposed';
-    final rate = mapOrNull(tie['rate']);
     final mayAct = acts != null && from['hidden'] != true && to['hidden'] != true;
 
     return SideTile(
@@ -278,30 +310,20 @@ class TieTile extends StatelessWidget {
       state: isProposed ? NewsMark(titleIn(strings, state), news: News.watch) : null,
       isOpen: isProposed && mayAct,
       lines: [
-        if (!isProposed) titleIn(strings, state),
+        // That it is tied is why the row is there.
+        if (!isProposed && state['key'] != 'tied') titleIn(strings, state),
         if (isBoth) sideName(strings, from),
         if (tie['decided_by'] != null)
           '${moneySay(strings, 'saidBy', {'name': isolated('${tie['decided_by']}')})} ${isolated('${tie['why'] ?? ''}')}',
-        if (rate != null)
-          moneySay(strings, 'atRate', {
-            'rate': isolated('${rate['value']}'),
-            'day': rate['on'] == null
-                ? moneySay(strings, 'noDay')
-                : isolated(formatsOf(context).date('${rate['on']}')),
-          }),
+        rateSaid(context, tie),
       ],
       acts: [if (mayAct && isProposed) acts!.confirm(tie), if (mayAct) acts!.undo(tie)],
       children: [
-        Reasons(_reasons(tie['for'])),
-        if (rowsOf(tie['against']).isNotEmpty) Reasons(_reasons(tie['against']), against: true),
+        Reasons(evidenceOf(tie['for'])),
+        if (rowsOf(tie['against']).isNotEmpty) Reasons(evidenceOf(tie['against']), against: true),
       ],
     );
   }
-
-  static List<Json> _reasons(Object? evidence) => [
-    for (final one in rowsOf(evidence))
-      {'title': one['title'], 'ours': one['said'], 'theirs': one['said']},
-  ];
 }
 
 /// What waits for a second person: what is asked, how much it is about and why, with the yes and the no of one size under

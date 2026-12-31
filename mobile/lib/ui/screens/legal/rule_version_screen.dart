@@ -296,7 +296,7 @@ class _Rule {
                         : value.length <= 24
                         ? FigureSize.high
                         : FigureSize.head)
-                    .style(context),
+                    .words(context),
           ),
           Text(
             together(strings, [saidOf(strings, one['label']), note]),
