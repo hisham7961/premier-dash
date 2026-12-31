@@ -122,7 +122,7 @@ const about = computed(() => (way.value ? [
 .next__steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .next__steps li { height: 8px; border: 1.5px solid currentcolor; border-radius: var(--corner-pill); }
 .next__steps .is-past, .next__steps .is-at { background: currentcolor; }
-.next__at { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-1); margin: var(--space-1) 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.next .next__at { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-1); margin: var(--space-1) 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .next__at span { grid-column: calc(var(--at) + 1) / -1; }
 .next__at.is-late-on span { grid-column: 1 / calc(var(--at) + 2); text-align: end; }
 .next .next__gone { margin-block-end: 0; font-weight: var(--weight-name); }

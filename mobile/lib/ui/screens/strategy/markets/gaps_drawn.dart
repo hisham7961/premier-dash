@@ -1,14 +1,18 @@
-/// The gaps by their kind, the first that waits for an answer, and a gap as a row.
+/// The gaps by their kind, the first that waits for an answer, a gap as a row, and what one of them is judged by.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/formats.dart' show Formats;
+import '../../../../models/json.dart' show mapOrNull;
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart' hide Choice, EntryRow;
 import '../../../kit/rows.dart' as kit show EntryRow;
 import '../../../widgets/primitives.dart';
-import '../parts/charts.dart' show Bead, Beads;
+import '../../legal/paper_pieces.dart' show QuoteText;
+import '../parts/charts.dart' show Bead, Beads, PlaceOverDays;
 import '../parts/coded.dart';
+import '../parts/former.dart';
 import '../parts/lights.dart';
 import '../parts/said.dart';
 import '../parts/words.dart' show PartsBelow, beside;
@@ -16,6 +20,13 @@ import 'market_desk.dart';
 
 String gapName(MarketDesk desk, Json one) =>
     inLanguage(desk.strings, one['subject'], one['subject_ar']) ?? '';
+
+/// The one mark of a gap: a ring while nobody has judged it, full where it is confirmed, faint where it was set aside.
+(HueStep, Bead) markOfGap(BuildContext context, String state) => switch (state) {
+  'confirmed' => (context.hues.teal, Bead.done),
+  'suggested' => (context.hues.amber, Bead.ahead),
+  _ => (context.hues.petrol, Bead.done),
+};
 
 /// The gaps under their kinds, in the order in which the server names them.
 Map<String, List<Json>> gapsByKind(List<Json> rows) {
@@ -53,12 +64,6 @@ class GapLanes extends StatelessWidget {
   final void Function(String kind) onKind;
   final Cuts? grip;
 
-  static (HueStep, Bead) _mark(BuildContext context, String state) => switch (state) {
-    'confirmed' => (context.hues.teal, Bead.done),
-    'suggested' => (context.hues.amber, Bead.ahead),
-    _ => (context.hues.petrol, Bead.done),
-  };
-
   @override
   Widget build(BuildContext context) => Tile(
     title: desk.t('gaps.title'),
@@ -78,7 +83,7 @@ class GapLanes extends StatelessWidget {
               name: desk.label(some.first['kind']) ?? '',
               figureText: isWhole ? desk.count(some.length) : null,
               beneath: Beads(size: 14, [
-                for (final one in some) _mark(context, wordOf(one['state'])),
+                for (final one in some) markOfGap(context, wordOf(one['state'])),
               ]),
               onTap: kinds.length > 1 ? () => onKind(kind) : null,
             ),
@@ -93,7 +98,7 @@ class GapLanes extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: Space.one,
                     children: [
-                      Beads(size: 12, [_mark(context, state)]),
+                      Beads(size: 12, [markOfGap(context, state)]),
                       Flexible(
                         child: Text(desk.label(one['state']) ?? '', style: context.type.bodySmall),
                       ),
@@ -199,7 +204,7 @@ class GapRow extends StatelessWidget {
       for (final line in linesOf(desk, one))
         if (!said.contains(line) && line != seen) line,
     ];
-    final (hue, bead) = GapLanes._mark(context, wordOf(one['state']));
+    final (hue, bead) = markOfGap(context, wordOf(one['state']));
 
     return kit.EntryRow(
       name: isolated(gapName(desk, one)),
@@ -214,4 +219,137 @@ class GapRow extends StatelessWidget {
       goesOn: true,
     );
   }
+}
+
+/// A side of a gap under its name, all that is said there, or that nobody said anything.
+class GapSide extends StatelessWidget {
+  const GapSide(this.one, this.side, {super.key, required this.desk});
+
+  final Json one;
+  final String side;
+  final MarketDesk desk;
+
+  @override
+  Widget build(BuildContext context) => PartsBelow(spacing: Space.one, [
+    Text(desk.t('gap.$side'), style: context.type.titleSmall),
+    if (sentencesOf(desk.strings, one[side]).isEmpty)
+      ProseText(desk.t('gap.${side}Unknown'), style: context.type.bodySmall)
+    else
+      SaidLines(one[side]),
+  ]);
+}
+
+/// What is missing, who asks for it held against what speaks against it, and the place itself over its days.
+class GapLead extends StatelessWidget {
+  const GapLead(this.one, {super.key, required this.desk, this.grip});
+
+  final Json one;
+  final MarketDesk desk;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    title: desk.label(one['kind']),
+    about: one['market'] == null ? null : desk.name(one['market']),
+    child: Builder(
+      builder: (context) {
+        final small = context.type.bodySmall;
+        final from = DateTime.tryParse('${one['first_seen_on']}');
+        final to = DateTime.tryParse('${one['last_seen_on']}');
+        final today = DateUtils.dateOnly(Formats.toBusiness(DateTime.now()));
+        final (hue, bead) = markOfGap(context, wordOf(one['state']));
+        String day(Object? day) => isolated(desk.formats.dayInList('$day'));
+
+        return PartsBelow(spacing: Space.four, [
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.25,
+            child: NameText(isolated(gapName(desk, one)), style: context.type.headlineSmall),
+          ),
+          GapSide(one, 'asked', desk: desk),
+          GapSide(one, 'against', desk: desk),
+          if (from != null && to != null)
+            PartsBelow(spacing: Space.one, [
+              PlaceOverDays(
+                from: from,
+                to: to,
+                today: today,
+                hue: hue,
+                isOpen: bead == Bead.ahead,
+                says: desk.t('gap.seenFrom', {
+                  'from': desk.day(one['first_seen_on']),
+                  'to': desk.day(one['last_seen_on']),
+                }),
+              ),
+              ExcludeSemantics(
+                child: Wrap(
+                  textDirection: TextDirection.ltr,
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: Space.three,
+                  children: [
+                    Text(day(one['first_seen_on']), style: small),
+                    if (to.isAfter(from)) Text(day(one['last_seen_on']), style: small),
+                    if (!PlaceOverDays.isSeen(to, today))
+                      Text(desk.strings('range.today'), style: small),
+                  ],
+                ),
+              ),
+            ]),
+          AboveGrip(
+            grip,
+            child: switch (desk.label(one['found_by'])) {
+              final by? => Text(desk.says(desk.t('gap.foundBy'), by), style: small),
+              null => null,
+            },
+          ),
+        ]);
+      },
+    ),
+  );
+}
+
+/// How a gap stands, how sure it is, what was said to it before, and the word on it: lime while it waits for this reader.
+class GapWord extends StatelessWidget {
+  const GapWord(this.one, {super.key, required this.desk, this.acts, this.grip});
+
+  final Json one;
+  final MarketDesk desk;
+  final Widget? acts;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    rank: acts != null && wordOf(one['state']) == 'suggested' ? Rank.signal : Rank.usual,
+    grip: grip,
+    padding: Tile.room.copyWith(top: grip == null ? null : 0),
+    child: Builder(
+      builder: (context) => PartsBelow(spacing: Space.three, [
+        BesideGrip(
+          grip,
+          child: Text(desk.label(one['state']) ?? '', style: context.type.titleMedium),
+        ),
+        if (desk.byAndAt(one['decided_by'], one['decided_at']) case final by?)
+          Text(by, style: context.type.bodySmall),
+        if (one['decided_because'] case final String why) QuoteText(why),
+        if (mapOrNull(one['confidence']) case final sure?) ConfidenceNote(sure),
+        PartsBelow(spacing: 0, [?acts, FormerAnswers(one['answered_before'])]),
+      ]),
+    ),
+  );
+}
+
+/// What others offer already and what we could: the answer to the gap in one piece.
+class GapAnswer extends StatelessWidget {
+  const GapAnswer(this.one, {super.key, required this.desk});
+
+  final Json one;
+  final MarketDesk desk;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    child: PartsBelow(spacing: Space.four, [
+      for (final side in const ['could', 'offered']) GapSide(one, side, desk: desk),
+    ]),
+  );
 }

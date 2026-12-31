@@ -20,22 +20,23 @@
   },
   "web:workforce.academyEmployee": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-29",
+      "by": "rw0",
+      "on": "2026-12-31",
       "question": "What may this employee do, what has it still to show, and what follows if it is tested now?",
-      "leads": "Its face in a ring of its exercises, each a part by its last answer, beside the skills it may use and those it may not; on the signal, the test with what it is made of",
-      "why": "Folded boxes hid every exercise and the button stood far from what it does. Exercises lie open by skill, those that are missing first, with the right answer one press away; the last test is a piece with its reason"
+      "leads": "Its face in a ring of its exercises, each a part by its last answer, beside the skills it may use, or in large letters that it may use none yet; on the signal, the test with what it is made of",
+      "why": "Folded boxes hid every exercise and the button stood far from what it does. Exercises lie open by skill, those that are missing first; the last test is a piece with its reason. That it may use no skill yet was a quiet line in the lead and is its answer now."
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-29"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {},
-    "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "The face stands in a ring with one part for every exercise: whole for Khalid, one coral part for Lina, and the missing skill comes first under it. The button to test says what it takes: 22 exercises, 365 days, version 1. Whoever is not here gets a sentence and the way back"
-    }
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a face in the ring of its exercises and by a word; its first figure, how many exercises a test has, belongs to the test under them"
+      }
+    ]
   },
   "web:workforce.employee.look": {
     "rethought": {

@@ -362,26 +362,8 @@ class LinkOrWords extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (onTap) {
-    // As wide as its words, so that it stands beside its name like every other fact.
-    final open? => Semantics(
-      link: true,
-      child: InkWell(
-        onTap: open,
-        borderRadius: BorderRadius.circular(Corner.mark),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: ProseText(
-              words,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: PremierColors.of(context).brand, fontWeight: FontWeight.w500),
-            ),
-          ),
-        ),
-      ),
-    ),
+    // It carries the arrow of every link that leaves the page.
+    final open? => WordLink.on(words, onPressed: open),
     null => ProseText(words, style: isQuiet ? Theme.of(context).textTheme.bodySmall : null),
   };
 }

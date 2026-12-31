@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../widgets/figure_text.dart' show isolateFiguresInProse;
 import '../../../../core/formats.dart';
 import '../../../../l10n/countries.dart';
 import '../../../../l10n/strings.dart';
@@ -192,7 +193,12 @@ class _Evidence extends StatelessWidget {
 
     return FoldRow(
       isOpen: isAlone,
-      name: isQuoted ? _quoted(quote) : isolated(said ?? from ?? kind),
+      // The figures of a sentence keep their order in an Arabic row.
+      name: isQuoted
+          ? _quoted(quote)
+          : said != null && strings.isArabic
+          ? isolateFiguresInProse(said)
+          : isolated(said ?? from ?? kind),
       lead: isAgreed ? null : PointLight(hueOfGround(standing, context.hues)),
       about: beside(strings, [
         if (standing != null && !isAgreed) strings('strategy.parts.standing.$standing'),

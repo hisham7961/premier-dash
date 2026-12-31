@@ -60,6 +60,33 @@
       "phonepart:WayThere": "The numbers before the titles and the words Done, Now, Waits and Later over groups became one cable: plugged, lit, with a clock, in outline; a finger reads each step, and at rest it tells where the way ends."
     }
   },
+  "phone:EventsScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What happened at the connected sources, and does any of it wait for me?",
+      "leads": "How many events there are, each a dot over its day in the hue of how grave it is, open while nothing came of it",
+      "why": "The two boxes of health, the button to what follows and the boxed list became one black drawing of the days with how all of it is worked off gripping into it; the events stand under their day, and what most of them say is said once at the foot"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:EventDays": {
+        "words": "A drawing of dots took the place of a list one had to count; the finger reads a day with its sources, and one press keeps the list to that day",
+        "looked": "mn2, on the events of company 1 and 5 with phone.sh draw; the link of its day pressed by key:events.day and in enterprise_hub_test"
+      },
+      "phonepart:EventRow": {
+        "words": "The box to tick became a ring in the hue of how grave the event is, the money stands at the end, and the usual gravity and outcome are left to the foot of the list",
+        "looked": "mn2, on the events of company 1, two rings filled by key:pick.32 and key:pick.28"
+      },
+      "phonepart:HubHealth": {
+        "words": "Two chips in two boxes became one piece: teal while all is worked off, lime with the way to those set aside where this reader can play them again, amber or coral for anybody else",
+        "looked": "mn2, fine with the answer of the server, set aside with an answer given by hand, behind and nothing yet in the tests"
+      }
+    }
+  },
   "phone:HoldersScreen": {
     "rethought": {
       "by": "mn2",
