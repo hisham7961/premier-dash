@@ -310,9 +310,6 @@ class _Lead extends StatelessWidget {
                       style: FigureSize.lead.style(context),
                     ),
                   )
-                // With nothing under them these words are the foot, and keep to the side the next piece leaves free.
-                else if (used.isEmpty)
-                  AboveGrip(grip, child: Text(t('nothing'), style: FigureSize.high.words(context)))
                 else
                   Text(t('nothing'), style: FigureSize.high.words(context)),
                 if (isSomething && beside != null)
