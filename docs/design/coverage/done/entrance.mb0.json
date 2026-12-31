@@ -1,4 +1,17 @@
 {
+  "phone:ForcePasswordScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Why am I asked for a new password, and what must it have?",
+      "leads": "The reason in one line and the three fields in the order they are thought of, on the pane of the door",
+      "why": "It left the plain page with a head and stands at the door like every step before one is in. The name stays over each box, each password has its eye, two that differ are told apart before anything is sent, and what the server refuses is said at the field it is about. Who is asked and the way to sign out stand at the foot."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:LockScreen": {
     "rethought": {
       "by": "mb0",
@@ -26,6 +39,42 @@
       "on": "2026-12-31"
     },
     "with": {}
+  },
+  "phone:SecondFactorScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Does my password alone open this account, and which devices are in it?",
+      "leads": "The two gates before the account, drawn: with the second one a single thread gets in, without it that gate stands open",
+      "why": "A chip and three grey boxes became the drawing of the gates with its state in words. What is still in hand grips into it: a key for each recovery code left, and the piece turns lime once none is left or no second factor is on. Each device has its sign-out at the end of its own row. A new key and new codes stand on black, two codes beside each other."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:SecondFactorScreen.build": "The three faces of the page, how it stands, the new authenticator and the new codes, each drawn in both languages",
+      "phonepart:TwoGates": {
+        "words": "The drawing of the two gates, open and shut",
+        "looked": "mb0, drawn with the second factor on, off and with no code left"
+      }
+    }
+  },
+  "phone:SetupScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Which server does this app belong to?",
+      "leads": "The address field, under a letter that no current has reached yet",
+      "why": "The sign of a server in the middle of an empty page went; the letter is there in hairlines until it is known where its current comes from, and it comes nearer while the address is tried. The example stands under the field and what is wrong takes its place there."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phoneform:setup_screen": "One field for the address with its example under it, and connecting on lime"
+    }
   },
   "phone:ShellScreen": {
     "rethought": {
@@ -78,6 +127,72 @@
       }
     }
   },
+  "phone:StopRecoveryScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Somebody is getting into my account: how do I stop them?",
+      "leads": "What it is for in one sentence and the three things that prove whose account it is, under a current held where it stands",
+      "why": "The other proof stands under the first and not among the acts, and what is refused is said at its field. Once it is stopped the answer of the server is the head of the page, the letter is whole again, and one act leads to signing in."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:TwoFactorScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "The password was right: which six digits let me in now?",
+      "leads": "Six cells for the six digits, with the keyboard up, under the letter whose current has come half way and goes on with each digit",
+      "why": "One bare box became a cell for each digit, filled by typing, by pasting the whole code or by the phone's own offer, and the sixth sends it as on the web. The way back to signing in is the round button at the top and the system's own gesture, where it was the last of four lines. A refused code is said at the cells, a locked account over them."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:UnreachedScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Is it me or the server, and am I still signed in?",
+      "leads": "The letter that its current does not reach, and under it that the server is not answering",
+      "why": "A crossed cloud in an empty page became the current itself, cut short before the letter and nearer to it while it is asked again. When it was asked last and at which address stand at the foot, so whoever waits sees that somebody goes on asking. Asking again is lime, signing in anew is quiet."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:UpdateScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Why does it show me nothing, and which side has to move?",
+      "leads": "The letter cut in two, and the number of the app beside the number of the server with the older one marked",
+      "why": "Two numbers in one small grey line became two pieces side by side that say which of them is behind, since that is what whoever helps asks first. The cut letter says at a glance that two halves do not fit. Nothing is signed out and asking again stays the one act."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:WayBackScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What do I need now, and how far am I on the way back into my account?",
+      "leads": "The step one is at, named large with three marks over it, while the letter fills with its current from step to step",
+      "why": "One long page under one title became steps that are each named for what they ask: the link, brought by one touch out of the clipboard, the password, the new authenticator, the codes. Before its hour the hour itself leads, with the way to stop a recovery beside looking again. The key and the codes stand on black, and wrong digits are said at their field."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phoneform:login_screen": {
     "rethought": {
       "by": "mb0",
@@ -90,5 +205,52 @@
       "by": "mb0",
       "on": "2026-12-31"
     }
+  },
+  "phoneform:way_back_screens": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Each field keeps its name over the box, the link has a touch that pastes it, the code a cell for each digit, and the act wakes only once everything it needs is there.",
+      "question": "What proves that this account is mine?",
+      "leads": "The field the step cannot do without, with its name over it"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:DoorBack": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "A page at the door that was gone into has its way back at the top, beside the name of what is under way or over the word of the house, where no head of a page stands."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:InRecovery": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Under the refusal of an account that is being recovered both ways out stand under each other over the whole width: on with the link first, and the quiet one that stops it."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:LostBoth": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "It is folded under the second step and says that it is, with an arrow that turns; opened it tells whom to go to first and then offers the link as a button over the whole width."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {}
   }
 }

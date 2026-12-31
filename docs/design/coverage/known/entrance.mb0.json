@@ -9,6 +9,21 @@
       "page": "^ShellScreen$",
       "what": "^المزيد$|^More$",
       "why": "The sheet is the map of the whole house now and is named so; the place in the bar that opens it keeps its name."
+    },
+    {
+      "page": "^TwoFactorScreen$",
+      "what": "^(العودة لتسجيل الدخول|Back to sign in)$",
+      "why": "The way back to signing in is the round button at the top of the page, called so to whoever hears it, and the back gesture of the phone does the same."
+    },
+    {
+      "page": "^WayBackScreen$",
+      "what": "(يعمل هذا الرابط من .*وُضع هذا الانتظار|This link works from .*The wait is there)",
+      "why": "The hour stands alone and large under the words that the link works from it, and the reason for the wait is the sentence beneath."
+    },
+    {
+      "page": "^UpdateScreen$",
+      "what": "^(App .*, server .*|التطبيق .*، والخادم .*)$",
+      "why": "Each of the two numbers stands on a piece of its own, named for the app and for the server, with the older one marked."
     }
   ]
 }

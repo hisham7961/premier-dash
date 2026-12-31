@@ -8,8 +8,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
+import '../kit/kit.dart';
+import '../widgets/primitives.dart' show isolated;
+import 'access_pieces.dart';
+import 'door.dart';
 
 class ForcePasswordScreen extends StatefulWidget {
   const ForcePasswordScreen({super.key, required this.auth});
@@ -25,6 +27,11 @@ class _ForcePasswordScreenState extends State<ForcePasswordScreen> {
   final _next = TextEditingController();
   final _confirm = TextEditingController();
 
+  /// The second one is not the first, which is said before anything is sent.
+  bool _isDifferent = false;
+
+  int get _least => widget.auth.user?.passwordMinLength ?? 4;
+
   @override
   void dispose() {
     _current.dispose();
@@ -34,84 +41,82 @@ class _ForcePasswordScreenState extends State<ForcePasswordScreen> {
   }
 
   Future<void> _submit() async {
+    setState(() => _isDifferent = _confirm.text.isNotEmpty && _next.text != _confirm.text);
+    if (_isDifferent) return Feel.refuse();
     FocusScope.of(context).unfocus();
     await widget.auth.changePassword(
       current: _current.text,
       next: _next.text,
       confirmation: _confirm.text,
     );
+    if (mounted && widget.auth.lastError != null) Feel.refuse();
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final auth = widget.auth;
+    final user = auth.user;
+    final said = auth.lastError == null ? null : authErrorText(strings.call, auth.lastError);
+    String? at(String field) => auth.lastErrorAt == field ? said : null;
+    const fields = {'current_password', 'password', 'password_confirmation'};
+    // How many of the three are there, as the server will want them.
+    final done = [
+      _current.text.isNotEmpty,
+      _next.text.length >= _least,
+      _confirm.text.isNotEmpty && _confirm.text == _next.text,
+    ].where((one) => one).length;
 
-    return Scaffold(
-      appBar: HeadBar(
-        title: Text(strings('auth.mustChange')),
-        actions: [TextButton(onPressed: () => auth.signOut(), child: Text(strings('app.signOut')))],
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(strings('auth.mustChangeBody'), style: Theme.of(context).textTheme.bodyMedium),
-              const SizedBox(height: 20),
-              TextField(
-                controller: _current,
-                obscureText: true,
-                decoration: InputDecoration(labelText: strings('auth.currentPassword')),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _next,
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: strings('auth.newPassword'),
-                  // The rule, stated before it is enforced. The owner lowered the minimum to
-                  // four characters with no composition rules, and this screen said nothing
-                  // at all — so the only way to learn what was acceptable was to be refused.
-                  // Read from the server rather than written here, so the screen that asks
-                  // and the server that judges cannot disagree the day he changes it.
-                  helperText: strings('auth.passwordMin', {
-                    'n': '${auth.user?.passwordMinLength ?? 4}',
-                  }),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _confirm,
-                obscureText: true,
-                decoration: InputDecoration(labelText: strings('auth.confirmPassword')),
-                onSubmitted: (_) => _submit(),
-              ),
-              if (auth.lastError != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  authErrorText(strings.call, auth.lastError),
-                  style: TextStyle(
-                    color: PremierColors.of(context).negative,
-                    fontSize: TypeStep.one,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: auth.busy ? null : _submit,
-                child: auth.busy
-                    ? const SizedBox(
-                        height: 18,
-                        width: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(strings('app.save')),
-              ),
-            ],
-          ),
+    return Door(
+      reach: 0.62 + 0.07 * done,
+      asks: strings('auth.mustChange'),
+      says: strings('auth.mustChangeBody'),
+      foot: [
+        if (user != null) Text(isolated(user.name)),
+        Act(
+          strings('app.signOut'),
+          kind: ActKind.plain,
+          onPressed: auth.busy ? null : () => auth.signOut(),
+        ),
+      ],
+      child: AutofillGroup(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            if (said != null && !fields.contains(auth.lastErrorAt)) DoorSays(said),
+            SecretField(
+              label: strings('auth.currentPassword'),
+              controller: _current,
+              error: at('current_password'),
+              onChanged: (_) => setState(() {}),
+            ),
+            SecretField(
+              label: strings('auth.newPassword'),
+              controller: _next,
+              fills: AutofillHints.newPassword,
+              // The rule, stated before it is enforced, and read from the server rather than written here, so
+              // that the screen that asks and the server that judges cannot disagree the day it is changed.
+              hint: strings('auth.passwordMin', {'n': '$_least'}),
+              error: at('password'),
+              onChanged: (_) => setState(() => _isDifferent = false),
+            ),
+            SecretField(
+              label: strings('auth.confirmPassword'),
+              controller: _confirm,
+              fills: AutofillHints.newPassword,
+              error: _isDifferent ? strings('recover.different') : at('password_confirmation'),
+              onChanged: (_) => setState(() => _isDifferent = false),
+              onDone: _submit,
+            ),
+            Act(
+              strings('app.save'),
+              kind: ActKind.main,
+              isWide: true,
+              isUnderWay: auth.busy,
+              onPressed: _submit,
+            ),
+          ],
         ),
       ),
     );
