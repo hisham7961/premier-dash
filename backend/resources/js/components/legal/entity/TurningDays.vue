@@ -48,9 +48,10 @@ const at = (on) => `${((Date.parse(on) - from.value) / Math.max(1, Date.parse(to
 
 <style scoped>
 .turned { display: grid; gap: var(--space-5); }
-.turned__course { direction: ltr; position: relative; block-size: 64px; margin-inline: var(--space-2); background: linear-gradient(var(--text-3), var(--text-3)) 0 14px / 100% 4px no-repeat; }
-.turned__mark { position: absolute; inset-block-start: 6px; inline-size: 20px; block-size: 20px; margin-inline-start: -10px; border: 5px solid var(--fill-a, var(--tile)); border-radius: var(--corner-pill); background: var(--sky); transition: transform var(--time-quick) var(--spring); }
-.turned__mark.is-near { transform: scale(1.4); z-index: 1; }
+.turned__course { direction: ltr; position: relative; block-size: 64px; margin-inline: var(--space-2); }
+.turned__course::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 14px; block-size: 4px; border-radius: var(--corner-pill); background: var(--text-3); }
+.turned__mark { position: absolute; inset-block-start: 6px; inline-size: 20px; block-size: 20px; transform: translateX(-50%); border: 5px solid var(--fill-a, var(--tile)); border-radius: var(--corner-pill); background: var(--sky); transition: transform var(--time-quick) var(--spring); }
+.turned__mark.is-near { transform: translateX(-50%) scale(1.4); z-index: 1; }
 .turned__end { position: absolute; inset-block-start: 36px; inset-inline-start: 0; font-size: var(--type-1); color: var(--text-2); }
 .turned__end--now { inset-inline: auto 0; }
 .turned__days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-1) var(--space-5); margin: 0; padding: 0; list-style: none; }
