@@ -1,4 +1,23 @@
 {
+  "phone:TaxRegistrationsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Where is the company registered for tax, under which number, and does Odoo hold the same?",
+      "leads": "Each registration in force as a plate with its number large, hatched until somebody held it against its certificate; what does not agree with Odoo grips into it on lime",
+      "why": "The three counts and the list of the same registration became one black piece with the plates; the comparison came up from the foot onto lime, the setting that is still open first with the press that settles it. What is not in force and what the settings said before are folds of one piece, and in force has no word"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RegistrationPlate": {
+        "words": "Tax and place over the number, then since when, and what Odoo holds; whole once it was checked, hatched before",
+        "looked": "ml1 drew the plate of the Emirates, not yet checked, in both languages"
+      }
+    }
+  },
   "phone:TaxStandingScreen": {
     "rethought": {
       "by": "ml1",
@@ -44,6 +63,17 @@
         "words": "The rules came out of a fold in every row into one piece about the answer that is read, with the act that asks again at its foot",
         "looked": "ml1, by pressing two fields one after the other"
       }
+    }
+  },
+  "phonepart:EarlierRegistration": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "A number the tax settings held before is a row of two or three quiet lines, and the rows lie in a fold that says how many there are, since they are read once in a long while"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
     }
   }
 }
