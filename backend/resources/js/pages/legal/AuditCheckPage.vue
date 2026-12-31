@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import CheckAgain from '../../components/legal/audit/CheckAgain.vue';
 import DataTable from '../../components/DataTable.vue';
+import DotCount from '../../components/layout/DotCount.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import LastRun from '../../components/legal/audit/LastRun.vue';
@@ -72,8 +73,8 @@ const amounts = computed(() => {
 
     return rows.value.filter((row) => share(row) !== null).map((row) => ({ id: row.id, share: share(row), row, said: called(row) ?? said(row) })).sort((a, b) => b.share - a.share);
 });
-/** How much of what the last run looked at is still open. Of a year the server sends both over the days of that year. */
-const reach = computed(() => (state.value === 'open' && meta.value.looked_at?.examined > 0 ? Math.min(1, meta.value.total / meta.value.looked_at.examined) : null));
+/** Findings without amounts to compare are counted, a dot each. They are of every run there was, so they are no share of what the last one looked at. */
+const isCounted = computed(() => amounts.value.length < 2 && meta.value.total > 0);
 
 /* The day all of them in view were first found on is said once under them and is no column. */
 const { columns, same } = useQuietColumns(() => [
@@ -92,7 +93,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
 <template>
   <LegalPage :title="words(about, 'title') ?? t('legal.audit.title')" whose :within="{ query: address }">
     <RecordState :resource="resource" :title="t('legal.audit.check.notHere')" :body="t('legal.audit.check.notHereBody')">
-      <Gripping v-if="about" form="step" :wide="8" :reach="120" :rows="amounts.length > 1 || reach !== null ? [200, 170] : [140, 120]">
+      <Gripping v-if="about" form="step" :wide="8" :reach="120" :rows="amounts.length > 1 || isCounted ? [200, 170] : [140, 120]">
         <template #lead="{ grips }">
           <Tile rank="lead" :grips="grips" :title="t(`legal.audit.state.${state}`)">
             <p class="lead big">{{ formatNumber(meta.total, { locale }) }}</p>
@@ -109,11 +110,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
                 <strong><MoneyText :value="amounts[0].row.amount" :currency="amounts[0].row.currency" :decimals="amounts[0].row.currency_decimals" /></strong>
               </p>
             </div>
-            <template v-else-if="reach !== null">
-              <!-- What the band is of: the open ones among all the last run looked at. -->
-              <p class="reach__key push"><span><i class="is-open" aria-hidden="true" />{{ isolateFigures(`${formatNumber(meta.total, { locale })} ${t('legal.audit.state.open')}`) }}</span><span><i aria-hidden="true" />{{ isolateFigures(t('legal.audit.examined', { n: formatNumber(meta.looked_at.examined, { locale }) })) }}</span></p>
-              <div class="reach" aria-hidden="true"><i :style="{ inlineSize: `${reach > 0 ? Math.max(1, reach * 100) : 0}%` }" /></div>
-            </template>
+            <DotCount v-else-if="isCounted" class="counted push" :count="meta.total" :hue="state === 'open' ? 'amber' : 'chalk'" :large="4" />
           </Tile>
         </template>
         <template #beside="{ grips }">
@@ -167,12 +164,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
 .largest { flex: 1 1 10rem; display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
 .largest strong { font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); color: var(--text); }
 .amounts i { flex: 1; max-inline-size: 120px; border-radius: var(--corner-mark); background: var(--amber-fill); }
-.reach { flex: 1 1 44px; min-block-size: 44px; max-block-size: 120px; overflow: hidden; border-radius: var(--corner-small); background: var(--sky-hue); }
-.reach i { display: block; block-size: 100%; background: var(--amber-hue); }
-.reach__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-2); padding-block-start: var(--space-4); font-size: var(--type-1); color: var(--text-2); }
-.reach__key span { display: inline-flex; align-items: center; gap: var(--space-2); }
-.reach__key i { inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--sky-hue); }
-.reach__key i.is-open { background: var(--amber-hue); }
+.counted { padding-block-start: var(--space-4); }
 .todo { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .states { margin-block: var(--space-2) var(--space-3); }
 .standing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

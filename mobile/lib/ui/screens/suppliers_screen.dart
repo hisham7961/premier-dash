@@ -294,6 +294,7 @@ class _BothSides extends StatelessWidget {
                   '${one.name}, ${strings('suppliers.ordered')} ${said(one.committed)}'
                   '${hasOwed && one.openPayable.isAvailable ? ', ${strings('suppliers.owed')} ${said(one.openPayable)}' : ''}',
               excludeSemantics: true,
+              onTap: () => onOpen(one),
               child: RowTouch(
                 padding: const EdgeInsets.symmetric(vertical: Space.one),
                 onTap: () => onOpen(one),

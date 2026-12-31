@@ -203,8 +203,6 @@ class _Engagement {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.three,
             children: [
-              // A damma over the first letter of a state stands higher than its line.
-              if (!_stands) const SizedBox(height: Space.one),
               Wrap(
                 spacing: Space.three,
                 crossAxisAlignment: WrapCrossAlignment.end,

@@ -243,3 +243,21 @@ The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every l
 **How to look.** `assistant` with somebody in it: `testing/workforceTalk.mjs` put in by the browser with office 21 written as 1.
 
 **Left.** Result tables of three figures stand open at 390 (`/workforce/results/34`: 10,600 px where the release before had 24,400). A dialog that waits on the dark ground shows its bars hardly at all (shared). The threads of `WhatItMaySee` still begin at the edge of their column.
+
+## 31 December, the ten that came back, looked at once more
+
+**Stands now.** The three windows of project 5, `OfficeSheet`, `ClosedOffice`, `ComingLine`, `OpenThreads` and the three parts no page carries were opened again after the joining, in both languages, on both grounds, at 1440 and 390: they stand. In `WhatItMaySee` a thread begins where the name of its permission ends (`data-mark="from"` of `Threads`, for a short name in a wide row).
+
+**Shared.** The bars of a window that waits are `--line` and seen on the dark ground (`--waiting`, set by `UiModal`, read by `.skeleton`).
+
+**Reasons.** The thirty-six written since the last judgement were read; those of `costs.load`, `governance` and `results.item` (the rows of both Financial summaries, the days of what is not known, the file) were pressed on the page and hold. The last line of `assistant` has its reason: the star was pressed on the approvals. `still.mjs` names nothing of these pages but the two days of `results.item`, which came back after that proof.
+
+**How to look.** The three parts no page carries: any page of `dev.sh`, `import()` of the part from the server of the source, `createApp` in its `main` with the `$router` of the page.
+
+**Seen and left.** `performance` at 390: three choices in the bar run on under the star, and the last one, the days, is out of sight (the frame's, `OfficeBar`).
+
+## 31 December, the two that were left: the days at 390, the tables of a result
+
+**Stands now.** `performance` in a small window: the days it is counted over stand beside its two pages, as the quiet choice at the end of that row, and the bar keeps the office and whom it is shown for, both in full (`QualityTabs` takes a choice into its slot; under 375 wide it stands under the pages). On a desk the days stay in the bar. A table of a result begins with three rows in a small window and with six on a desk (`ResultPart`, so the review and the second of two results as well), Show all under it: result 34 is 8,500 px at 390, from 10,450, and 21,800 in the release before.
+
+**Looked at again and left as it was.** The three windows of project 5, `OpenThreads`, `ComingLine`: they have their judge and stand. The two rows of Profitability stand in both Financial summaries of result 34 after Show all 25. Its last days move with the calendar of the invented world (17 and 20 March in the run, 20 and 23 today): the server sends them and What is not known says both. The reasons for `costs` and `assistant` were there already.
