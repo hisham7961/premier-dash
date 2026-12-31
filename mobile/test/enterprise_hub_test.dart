@@ -534,7 +534,8 @@ void main() {
     expect(screen.says('It stands in the brief'), isTrue);
     expect(screen.says('As usual again'), isFalse);
     await tester.ensureVisible(find.byKey(const ValueKey('kind.order.new')));
-    await tester.tap(find.byKey(const ValueKey('kind.order.new')));
+    // The row takes no touch at all.
+    await tester.tap(find.byKey(const ValueKey('kind.order.new')), warnIfMissed: false);
     await screen.settle();
     expect(screen.says('What follows of'), isFalse);
   });
