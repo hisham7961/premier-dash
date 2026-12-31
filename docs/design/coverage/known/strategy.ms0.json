@@ -234,13 +234,13 @@
     {
       "page": "^strategy/plans/PlanScreen$",
       "what": "^\"(End the plan|إنهاء الخطة)\"",
-      "why": "Ending a plan belongs to the whole plan and not to its version, so it stands behind the button Actions for whoever may approve."
+      "why": "Ending a plan belongs to the whole plan and not to its version, so it stands at the foot of the versions, for whoever may approve."
     },
     {
       "page": "^strategy/plans/PlanScreen$",
       "what": "^(لا تُتابع بعد ذلك|السبب|\"السبب\"|يُحفظ مع القرار|هذا مطلوب أولاً)",
       "after": "إنهاء الخطة",
-      "why": "The window that ends a plan still says this and still asks for the reason; it is opened from Actions now, not by a button on the page."
+      "why": "The window that ends a plan still says this and still asks for the reason; it is opened at the foot of the versions now, not by a button on the page."
     },
     {
       "page": "^strategy/plans/PlansScreen$",
@@ -1975,6 +1975,185 @@
       "page": "^ObjectivesScreen$",
       "what": "^GET /strategy/companies/1/plans\\?companies\\[\\]=1&page=1, by a press$",
       "why": "The page of the plans asked this when it was pressed in the row of pages; it is a line of the sheet of all pages now."
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^[\\d./*:-]+( KWD)? \"(النسخة|في الخطة KWD الآن KWD|إذا استمر الوضع كما كان فسيبلغ نحو KWD بحلول|الإبقاء على الهدف يلزم من الآن نحو KWD إضافية كل شهر|عرض الكل)\"",
+      "why": "Each review is a row in the fold Reviews under What followed, with its day, its version and how many things changed; opened it says of each what the plan holds, where it is now, where it leads and what keeping the target asks a month. Opened by hand on version 8.",
+      "after": "المراجعات$"
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^(مقارنة ما افترضته الخطة وأرادته بما هو قائم الآن\\. .*|حلّت محلها مراجعة أحدث|تغيّر ما يقوله ملف الشركة: (الأسواق|الأهداف)|كُتبت الخطة بناءً على ما كان في الملف سابقاً\\.|(الكويت|عُمان): تغيّرت المتطلبات القانونية عما كانت عليه عند تقديم الخطة\\.|يجب مراجعة العمل المخطط هناك في ضوء ذلك\\.|إذا استمر الوضع كما كان، فسيبلغ نحو # KWD بحلول # \\.|ما يمكن فعله|الإبقاء على الهدف.*|خفض الهدف مع بيان ما يُتنازل عنه\\.)$",
+      "why": "The fold Reviews says it in these words: what a review compares over its button, the state under the day of each, and in the opened row what changed and what can be done. Opened by hand.",
+      "after": "المراجعات$"
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^\"مراجعة الآن\" \\(button\\)|^\"28 ديسمبر 2026، النسخة 1 بانتظار قرار|^(GET|POST) /strategy/companies/1/plans/1/reviews\\?",
+      "why": "Review now stands at the head of the fold Reviews, and the review that waits is its first row; the walk opened the versions and not this fold. Opened by hand, not sent."
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^[\\d./*:-]+ \"(النسخة|الكتابة|القرار|الكتابة Owner|Looked at again Of what this plan version rests on so many things have changed)\"",
+      "why": "All versions, a fold with its count of eight, holds a row for each: its number, its state, when it was written, when it was decided, and the reason that was given. Opened by hand on version 8."
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^(النسخة # ، المعروضة الآن|مصدرها: (كتبها شخص|اقترحتها مراجعة)|الكتابة: .*|القرار: (ليس بعد|# ، #)|متروكة|Looked at again\\. Of what this plan \\(version # \\) rests on, so many things have changed: # \\.)$",
+      "why": "In the fold All versions every row says it: which one is shown now, that a review proposed it, when it was written and decided. That a person wrote it is said by their name, and one not decided yet by its state.",
+      "after": "النسخ$"
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^(التغيير هنا جوهري، ولا يسري إلا بعد اعتماده\\.|النتيجة الرئيسية: Pharmacies there that ordered|معدّل|يحتاج إلى اعتماد)$",
+      "why": "What a version changes against the one in force stands on the lime piece over Approve: that it makes a target easier, which key result, and both targets beside each other; What changed from version 1 to version 8 is a fold of the versions as well.",
+      "after": "النسخ$"
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^\"النسخة [67] (مسودة|متروكة) مصدرها: اقترحتها مراجعة",
+      "why": "Versions 6 and 7 are rows of the fold All versions, each opening its version by a press.",
+      "after": "النسخ$"
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^1 \"ما تغير من النسخة إلى النسخة\"$",
+      "why": "What changed from version 1 to version 8 is one fold of the versions and is counted there once."
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^إجراءات$|^\"إجراءات\" \\(button\\)$|^POST /strategy/companies/1/plans/1/versions/8/withdraw\\?",
+      "why": "There is no sheet of acts any more: approve, turn down and take back stand on the lime piece of the version that waits, and End the plan at the foot of the versions."
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^تعود مسودة ويمكن تعديلها من جديد\\.$",
+      "why": "The sheet that takes a version back says this under its title, with the plan and version 8 named; opened from the lime piece by hand.",
+      "after": "سحبها من الاعتماد$"
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^POST /strategy/companies/1/plans/1/(words|end)\\?",
+      "why": "Put it in words stands at the foot of What the plan says and End the plan at the foot of the versions, both on version 8 as well; seen there and not sent."
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^الأهم$|^قُطع # من الطريق$",
+      "why": "What matters most is the last row of the objectives; how much of the way is done is the figure over each measure of the black piece, 9%, 23%, 21% and 36%.",
+      "after": "الأهداف$"
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^من # إلى # ، Owner(، عُمان)?$|^\"المراحل \\([12]\\)\" \\(button\\)$",
+      "why": "Each piece of work is drawn on one run of days with its stages as rings; opened, its row says from when to when, and the stages stand under their own heading with no further press.",
+      "after": "الأعمال$"
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^\"عرض الكل \\((42|22)\\)\" \\(button\\)$|^\"[^\"]+ \\(مثال\\)\" \\(link\\)$|^22 \"Show all\"$",
+      "why": "What the law says stands in one row for each country; opened, What has to be met first (42), Known costs (6) and Where it says so (22) are folds with their count, and what they hold leads on as before."
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"As of\"$|^What the law says in these places$",
+      "why": "Law in Kuwait and Law in Oman are two rows under What it rests on, each with the day it was read at the foot once it is opened."
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^In short$",
+      "why": "The summary of a plan is the sentence right under its name on the black piece and needs no heading."
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^Decided by Second approver, # , #$|^[\\d*:-]+ \"(Decided by Second approver|Grow at home begin in Oman The plan In force Version written by Owner by Second approver W…)\"",
+      "why": "Who wrote the version and who decided it, each with day and hour, stand in the first row of Versions; the black piece keeps the state, the number and the name."
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^\"(Goals|Work|Assumptions and risks)\" \\(button\\)$|^\"(Plans|What it is about|Reviews|Versions)\" is ",
+      "why": "The parts of a plan were tabs; they stand one under another on one page, as Objectives and key results, Work and its order, What it rests on, What followed and Versions."
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^\"الخطط\" is \"الفرص والاستراتيجية الخطط\" now",
+      "why": "The button that opens the sheet of all pages says the group and the page, Opportunities and strategy, Plans; it took the place of the row of pages."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^(القرارات|Decisions)$",
+      "why": "Looked at, and nothing changed is one row now and names what was looked at under it in one line: what we know about the company, and the decisions."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^\"Today\" \\(button\\)$",
+      "why": "The way back from When I am told and how to the brief of the day is the last row there, called Today’s briefing."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^\\d\\d:00 \"الساعة\"$|^(في هذه الأيام|الساعة)$|^\"(الساعة \\d\\d:00|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)\" \\(button\\)$|^\"(تعديل: )?الموجز (اليومي|الأسبوعي)( الساعة: [^\"]*)?\" is ",
+      "why": "The row Daily brief or Weekly brief opens its own sheet with the hour as a list of twenty-four and the seven days as picks, all of them on; its hour and days stand under its name. Opened by hand.",
+      "after": "كيف أُبلَّغ"
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^\"(أداء الشركة|ما أبلغت به المصادر|الخطط والأهداف|المواقع والقنوات والسمعة|البحث وقوائم المتابعة|ما نعرفه عن أنفسنا)\" \\(button\\)$|^\"(يأتي أولاً (أداء الشركة|القرارات|الأسواق)|لغة الموجزات)\" is |^\"مسح\"$|^PUT /strategy/companies/1/office/settings\\?",
+      "why": "What I want and who stands in for me still asks what comes first, with the same twelve parts to choose from, and the language, which can be cleared; the sheet and its list were opened by hand, not sent."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^\"طرق وصول الرسائل تُحدد الطريق",
+      "why": "The ways the messages come are a piece with a row for each way and whether it works; Open my notifications is its last row and leads there."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^اتخذ خطوة بشأنه$|^\"(ما الخطوة؟|أرسلها)\" \\(button\\)$",
+      "why": "Follow up stands beside Open in each point that is opened; its sheet names the point, asks for a task or a question for a decision, and sends it. Opened by hand from the late deliveries.",
+      "after": "تابع$"
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^[\\d.%:-]+( KWD)? \"|^(كُتب في # ، #|عرض المزيد|تيرازيل كير .*|هامش الربح .*|لم يشترِ .*|تراجعت المبيعات شهراً بعد شهر.*|مشتريات .*|Halvenda Stores يذكر .*|الموجز الشهري، من # إلى #|ثلاث سلاسل صيدليات .*)$",
+      "why": "The further briefs come by themselves when the end of the list is near: it was drawn to its end by hand, and the older ones stand there each with its sentence, its kind and its day.",
+      "after": "عرض المزيد$"
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^[\\d.]+%?( KWD)? \"(The serum of Tirazel|شركة مرسونة)",
+      "why": "The fall in price of the serum and the offer on the shampoo are rows of this list, named by their sentence with the figures in it; each stood once more in the old list after Load more."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^أي موجز$|^\"(كما في يوم|أي موجز أسبوعي)\" is |^\"(رفض|أي موجز( يومي| شهري| فصلي| سنوي)?|اطلب كتابته)\" \\(button\\)$",
+      "why": "Ask for a brief opens a sheet that says what it covers, with the day as a pick over the five kinds; a press on a kind asks for that brief, so there is no field to open and no second button.",
+      "after": "اطلب كتابة موجز"
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^عوامل التصفية$|^\"(تطبيق|مسح|النوع (يومي|شهري|فصلي|سنوي))\" \\(button\\)$|^\"(النوع|النوع أسبوعي|الأيام من|الأيام إلى|الاستجابة)\" is ",
+      "why": "Kind, answer, days from and days to are four picks over the list, each with its own sheet where the first line shows all again; a press narrows at once, with nothing to apply. Opened by hand.",
+      "after": "عوامل التصفية"
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"(توكيلاو|تونس|تونغا|تيمور - ليشتي|جامايكا|جبل طارق|جزر آلاند|جزر البهاما|جزر القمر|جزر المارتينيك|جزر المالديف|جزر بيتكيرن|جزر توركس وكايكوس|جزر سليمان|جزر فارو|جزر فوكلاند|جزر فيرجن الأمريكية|جزر فيرجن البريطانية|جزر كايمان|جزر كوك|جزر كوكوس \\(كيلينغ\\)|جزر مارشال|جزر ماريانا الشمالية|جزر والس وفوتونا|جزيرة بوفيه|جزيرة كريسماس|جزيرة مان|جزيرة نورفولك|جزيرة هيرد وجزر ماكدونالد|جمهورية أفريقيا الوسطى|جمهورية الدومينيكان|جنوب أفريقيا|جورجيا|جورجيا الجنوبية وجزر ساندويتش الجنوبية|جيبوتي|جيرسي|دومينيكا|رواندا|روسيا|رومانيا|روينيون|زامبيا|زيمبابوي|ساحل العاج|ساموا)\" \\(button\\)$",
+      "after": "الدولة$",
+      "why": "The list of countries under What is shown is the same whole list, with a field to search it; the walk scrolled past the middle of it. Searched for by hand, the islands stand there."
+    },
+    {
+      "page": "^BriefScreen$",
+      "what": "^2026-12-28 \"(آخر قراءة|Last read)\"$",
+      "why": "When each source was last read stands in the fold What the brief was written of, once for the invoices and once for the entries of the result; opened by hand on brief 70."
+    },
+    {
+      "page": "^BriefScreen$",
+      "what": "^\"(عرض أقل|Show fewer)\" \\(button\\)$",
+      "why": "A part of the brief opens with all of its points and is closed by its own row, so there is no second fold in it to be made shorter again."
+    },
+    {
+      "page": "^BriefScreen$",
+      "what": "^\"Briefings\" is \"Executive management Briefings\" now",
+      "why": "The button that opens the sheet of all pages says the group and the page; it took the place of the row of pages."
     }
   ]
 }
