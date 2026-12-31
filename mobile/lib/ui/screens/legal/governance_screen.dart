@@ -300,7 +300,11 @@ class _DecisionsState extends State<_Decisions> {
           _lead(context, null, null),
           _next(context, waiting, write, null),
         ],
-        if (settled.isNotEmpty) RowPanel(children: [for (final act in settled) _row(act)]),
+        if (settled.isNotEmpty)
+          RowPanel(
+            foot: ProseText(strings('legal.decision.registerBody'), style: context.type.bodySmall),
+            children: [for (final act in settled) _row(act)],
+          ),
       ],
     );
   }
@@ -320,7 +324,8 @@ class _DecisionsState extends State<_Decisions> {
 
     return Tile(
       title: strings('legal.governance.register'),
-      about: strings('legal.decision.registerBody'),
+      // What the register keeps is said under its rows, and here only while there are none.
+      about: acts.every(_Decisions.waits) ? strings('legal.decision.registerBody') : null,
       rank: Rank.lead,
       grip: grip,
       child: Builder(
