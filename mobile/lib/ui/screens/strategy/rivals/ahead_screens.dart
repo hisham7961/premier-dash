@@ -27,7 +27,6 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../office/brief_points.dart' show PointLight;
 import '../parts/asking.dart';
-import '../parts/compare.dart';
 import '../parts/figures.dart';
 import '../parts/listing.dart';
 import '../parts/record.dart';
@@ -562,7 +561,7 @@ class _EffectState extends State<_Effect> {
           subtitle: t('note'),
           child: PartsBelow([
             if (mapOf(answer['meta'])['withheld'] == true) NoteBox(lines: [t('withheld')]),
-            EffectFigures(one),
+            EffectFigures(one, isBeneathPrices: now != null && shareOf(now['percent']) != null),
             if (EffectFigures.hasCases(one) || _supposed != null)
               ActBar(
                 firm: false,
@@ -869,6 +868,8 @@ class _NowBesideOurs extends StatelessWidget {
               'name': isolated(inLanguage(strings, offer['name'], offer['name_ar']) ?? ''),
             }),
           ),
+          if (EffectFigures.matchedAs(context, mapOrNull(effect['match'])) case final said?)
+            ProseText(said, style: context.type.bodySmall),
         ]),
       ),
     );
@@ -879,7 +880,10 @@ class _NowBesideOurs extends StatelessWidget {
 /// cases are assumptions and stand under that word. A figure somebody may not read is not there, and one that
 /// nobody has says so.
 class EffectFigures extends StatelessWidget {
-  const EffectFigures(this.effect, {super.key});
+  const EffectFigures(this.effect, {super.key, this.isBeneathPrices = false});
+
+  /// Our offer and how far apart the two prices are stand over it already.
+  final bool isBeneathPrices;
 
   /// As `RivalAnswer::effect` gives it, of today or as it was kept.
   final Json effect;
@@ -911,32 +915,31 @@ class EffectFigures extends StatelessWidget {
     final (now, after) = (mapOrNull(position['now']), mapOrNull(position['after']));
     final small = Theme.of(context).textTheme.bodySmall;
     final subscriptions = mapOrNull(effect['subscriptions']);
+    final told = _beside(context, after);
 
     return PartsBelow([
-      PartsBelow(spacing: 2, [
-        FactRow(
-          t('offer'),
-          value: isolated(inLanguage(strings, offer['name'], offer['name_ar']) ?? ''),
-        ),
-        if (match != null)
-          ProseText(
-            '${rivalSays(context, 'words.verdicts.${match['verdict']}')}. '
-            '${rivalSays(context, 'words.match_states.${match['state']}')}',
-            style: small,
-          ),
-        FactRow(
-          t('now'),
-          value:
-              _beside(context, now) ??
-              sentenceOf(strings, position['why_none']) ??
-              strings('strategy.parts.notKnown'),
-        ),
-        if (codedOf(strings, now?['basis']) case final basis?) ProseText(basis, style: small),
-        if (_beside(context, after) case final told?) ...[
-          FactRow(t('after'), value: told),
-          ProseText(t('afterNote'), style: small),
-        ],
-      ]),
+      if (!isBeneathPrices || told != null)
+        PartsBelow(spacing: 2, [
+          if (!isBeneathPrices) ...[
+            FactRow(
+              t('offer'),
+              value: isolated(inLanguage(strings, offer['name'], offer['name_ar']) ?? ''),
+            ),
+            if (matchedAs(context, match) case final said?) ProseText(said, style: small),
+            FactRow(
+              t('now'),
+              value:
+                  _beside(context, now) ??
+                  sentenceOf(strings, position['why_none']) ??
+                  strings('strategy.parts.notKnown'),
+            ),
+            if (codedOf(strings, now?['basis']) case final basis?) ProseText(basis, style: small),
+          ],
+          if (told != null) ...[
+            FactRow(t('after'), value: told),
+            ProseText(t('afterNote'), style: small),
+          ],
+        ]),
       for (final one in rowsOf(effect['accounts']))
         _block(
           context,
@@ -959,9 +962,16 @@ class EffectFigures extends StatelessWidget {
           kinds: const [('recurring_revenue', MetricKind.money)],
           cases: rowsOf(subscriptions['cases']),
         ),
-      SaidLines(effect['limits'], title: t('limits')),
+      if (sentencesOf(strings, effect['limits']).isNotEmpty)
+        Folded(title: t('limits'), bare: true, children: [SaidLines(effect['limits'])]),
     ]);
   }
+
+  /// How ours and theirs are alike, and whether somebody confirmed it.
+  static String? matchedAs(BuildContext context, Json? match) => match == null
+      ? null
+      : '${rivalSays(context, 'words.verdicts.${match['verdict']}')}. '
+            '${rivalSays(context, 'words.match_states.${match['state']}')}';
 
   /// Whether other cases can be tried: only where at least one figure of ours is known.
   static bool hasCases(Json effect) => [
@@ -971,6 +981,12 @@ class EffectFigures extends StatelessWidget {
 
   static bool _isThere(Object? figure) =>
       figure is Map && (Metric.from(figure).isAvailable || Metric.from(figure).isRange);
+
+  static String? _currencyOf(List<Json> cases, String key) =>
+      cases.map((one) => Metric.from(one[key]).currency).nonNulls.firstOrNull;
+
+  static int? _decimalsOf(List<Json> cases, String key) =>
+      cases.map((one) => Metric.from(one[key]).decimals).nonNulls.firstOrNull;
 
   static bool _isTried(List<Json> cases, List<(String, MetricKind)> kinds) =>
       cases.any((one) => kinds.any((kind) => _isThere(one[kind.$1])));
@@ -1011,6 +1027,12 @@ class EffectFigures extends StatelessWidget {
       basis: true,
     );
 
+    // What no case has a figure for is not said of each of them: its reason stands under them.
+    final told = {
+      for (final (key, _) in kinds)
+        if (cases.any((one) => _isThere(one[key]))) key,
+    };
+
     // Of figures nobody has only the reason is said, once.
     final isMeasured = now.any((one) => _isThere(one.$3));
 
@@ -1020,36 +1042,62 @@ class EffectFigures extends StatelessWidget {
         ProseText(t('days', {'days': days}), style: theme.bodySmall),
       SaidLines(note),
       if (isMeasured)
-        for (final (key, kind, metric) in now)
-          FigureRow(
-            start: Text(t('figures.$key'), style: theme.bodySmall),
-            end: MetricText(Metric.from(metric), kind: kind, strong: true),
-          ),
+        _InPairs([
+          for (final (key, kind, metric) in now)
+            (
+              t('figures.$key'),
+              MetricText(Metric.from(metric), kind: kind, strong: true, style: theme.titleMedium),
+            ),
+        ]),
       if (_isTried(cases, kinds)) ...[
         Text(t('cases'), style: theme.titleSmall),
-        CompareCards(
-          items: [
-            for (final one in cases)
-              Compared(
-                title: [
-                  part('volume', one['volume']),
-                  if ((shareOf(one['price']) ?? 0) != 0) part('price', one['price']),
-                ].join('. '),
-                subtitle: t('case.title'),
-                lines: [
-                  for (final (key, kind) in kinds)
-                    if (one.containsKey(key))
-                      ComparedLine(
-                        t('figures.$key'),
-                        value: MetricText(
-                          Metric.from(one[key]),
-                          kind: kind,
-                          signed: key.endsWith('_change'),
-                        ),
-                      ),
-                ],
+        ProseText('${t('case.title')}. ${t('figures.${kinds.first.$1}')}', style: theme.bodySmall),
+        Builder(
+          builder: (context) => InHue(
+            (hues) => hues.violet,
+            child: Bars(
+              measure: Measure(
+                currency: _currencyOf(cases, kinds.first.$1),
+                decimals: _decimalsOf(cases, kinds.first.$1),
               ),
-          ],
+              [
+                for (final one in cases)
+                  Bar(
+                    [
+                      part('volume', one['volume']),
+                      if ((shareOf(one['price']) ?? 0) != 0) part('price', one['price']),
+                    ].join('. '),
+                    Metric.from(one[kinds.first.$1]).decimal,
+                    // Only sales as they are were counted. The others are supposed.
+                    isNotYet:
+                        (shareOf(one['volume']) ?? 0) != 0 || (shareOf(one['price']) ?? 0) != 0,
+                    moved: Wrap(
+                      spacing: Space.three,
+                      runSpacing: Space.one,
+                      children: [
+                        for (final (at, (key, kind)) in kinds.indexed)
+                          if (at == 0
+                              ? Metric.from(one[key]).isRange
+                              : told.contains(key) && one.containsKey(key))
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              spacing: Space.one,
+                              children: [
+                                Flexible(child: Text(t('figures.$key'), style: theme.bodySmall)),
+                                MetricText(
+                                  Metric.from(one[key]),
+                                  kind: kind,
+                                  signed: key.endsWith('_change'),
+                                  style: theme.bodySmall,
+                                ),
+                              ],
+                            ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ],
       SaidLines([
@@ -1058,6 +1106,41 @@ class EffectFigures extends StatelessWidget {
       ], isQuiet: true),
     ]);
   }
+}
+
+/// Figures under their names, two beside each other as long as the letters leave room for it.
+class _InPairs extends StatelessWidget {
+  const _InPairs(this.all);
+
+  final List<(String, Widget)> all;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final isPair = MediaQuery.textScalerOf(context).scale(10) <= 13;
+      final wide = isPair ? (room.maxWidth - Space.three) / 2 : room.maxWidth;
+
+      return Wrap(
+        spacing: Space.three,
+        runSpacing: Space.three,
+        children: [
+          for (final (name, figure) in all)
+            SizedBox(
+              width: wide,
+              child: MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name, style: context.type.bodySmall),
+                    figure,
+                  ],
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
 }
 
 /// One answer from the choice to what came of it. What was expected on the day it was chosen stays as it was.
