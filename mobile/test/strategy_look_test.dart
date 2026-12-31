@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
@@ -503,6 +504,32 @@ void main() {
       expect(screen.lines, contains('All (4)'));
     });
 
+    testWidgets('the best that waits says that it is weak and only a trial before it is answered', (
+      tester,
+    ) async {
+      final kept = centerAnswer('finds');
+      final screen = await _open(
+        tester,
+        'finds',
+        answers: {
+          '$_at/finds': {
+            ...kept,
+            'data': [
+              for (final one in kept['data'] as List)
+                if ((one as Map)['id'] == 1)
+                  {...one, 'strength': _word('weak', 'Weak'), 'is_exploratory': true},
+            ],
+          },
+        },
+      );
+      final words = const Strings(Locale('en'));
+      final answer = screen.lines.indexOf('Confirm');
+      for (final key in const ['finds.weak', 'exploratory']) {
+        final said = screen.lines.indexOf(words('strategy.look.$key'));
+        expect(said, inInclusiveRange(0, answer));
+      }
+    });
+
     testWidgets('the best that waits is answered where it stands, and only by who may', (
       tester,
     ) async {
@@ -960,6 +987,9 @@ void main() {
 
     testWidgets('a change shows what it rests on', (tester) async {
       final screen = await _open(tester, 'watchlists');
+      await screen.tap(
+        screen.lines.firstWhere((line) => line.contains('went from') || line.contains('4.000')),
+      );
       await screen.tap('What it rests on');
 
       expect(screen.timesRead('$_at/watch-changes/1'), 1);
@@ -1172,8 +1202,8 @@ void main() {
     testWidgets('counts what is followed and not what is suggested', (tester) async {
       final screen = await _open(tester, 'coverage');
 
-      expect(screen.lines, contains('1 of 3 followed items were seen on time'));
-      expect(screen.lines, contains('Not tried yet'));
+      expect(screen.lines, containsAllInOrder(['1', 'seen on time of 3 followed']));
+      expect(screen.says('Not tried yet'), isTrue);
     });
 
     testWidgets('of suggestions alone does not say that none was seen', (tester) async {

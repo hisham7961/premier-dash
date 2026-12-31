@@ -84,6 +84,20 @@ List<(String group, List<Json> subjects)> answeredIn(Json comparison, List<Json>
   ];
 }
 
+/// Every subject of a comparison in the order it is read in: whether it can be done, what it costs, then the rest.
+List<Json> subjectsIn(Json comparison) => [
+  for (final group in _groups)
+    for (final subject in rowsOf(comparison['dimensions']))
+      if (subject['group'] == group) subject,
+];
+
+/// What a place comes to on a subject in a word, or why nothing is said there.
+String answerIn(Strings strings, Json cell) => isAnswered(cell) && answerFor(cell) != null
+    ? strings(
+        'legal.expansion.answer.${cell['dimension']}.${mapOf(cell['for_this_study'])['outcome']}',
+      )
+    : nothingIn(strings, cell);
+
 /// The names of the subjects none of [places] has an answer to, those the rules would state apart
 /// from those somebody would have to look up.
 ({List<String> byRules, List<String> byPeople}) unansweredIn(

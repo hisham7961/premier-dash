@@ -204,9 +204,18 @@ class LookWords {
         last['reason'] == null &&
         !const {'cannot', 'stale', 'held'}.contains(stands);
     if (asked == null || asked == seen || wasSeen) return null;
+
+    return tried(item);
+  }
+
+  /// The last try with what became of it, or null before the first.
+  String? tried(Json item) {
+    final last = mapOf(item['last']);
     final came = said(last['reason']) ?? said(last['came_to']);
 
-    return came == null ? null : this('item.tried', {'when': moment(asked), 'what': came});
+    return last['asked_at'] == null || came == null
+        ? null
+        : this('item.tried', {'when': moment(last['asked_at']), 'what': came});
   }
 }
 
@@ -406,52 +415,6 @@ class _WhileUnderWayState extends State<WhileUnderWay> with WidgetsBindingObserv
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
-}
-
-/// Something that is followed: how it stands, when it was seen, and when it is looked at next. What only
-/// was suggested says why.
-class WatchedTile extends StatelessWidget {
-  const WatchedTile(
-    this.item, {
-    super.key,
-    required this.auth,
-    required this.filters,
-    this.withList = false,
-    this.acts,
-  });
-
-  final Json item;
-  final AuthController auth;
-  final FiltersController filters;
-
-  /// With the name of its list, where the rows are of several.
-  final bool withList;
-  final Widget? acts;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = LookWords(context);
-    final isSuggested = codeOf(item['stands']) == 'suggested';
-
-    return RowTile(
-      title: isolated('${item['name']}'),
-      chips: stateChips(context, 'stands', item['stands']),
-      onTap: centerTap(context, '/strategy/watched/${item['id']}', auth: auth, filters: filters),
-      lines: isSuggested
-          ? [words.said(item['kind']), ...sentencesOf(words.strings, item['because'])]
-          : [
-              words.line([
-                words.said(item['kind']),
-                if (withList) words.name(item['list']),
-                if (words.moment(item['changed_at']) case final moment?)
-                  words('item.changed', {'when': moment}),
-              ]),
-              words.line([words.seen(item), words.next(item)]),
-              words.trouble(item),
-            ],
-      children: [?acts],
-    );
-  }
 }
 
 /// What changed: the sentence, how much it weighs, when it was seen, and what it rests on.

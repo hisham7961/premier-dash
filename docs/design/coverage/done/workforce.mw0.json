@@ -1,4 +1,27 @@
 {
+  "phone:CallMeetingScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What do we have to settle, who sits down at it, and when does it begin?",
+      "leads": "A table on the black piece: the subject and the aim are written on it, and whoever is asked in sits round it",
+      "why": "Two steps of form fields became one page: the words lie on the table, a press on a face seats somebody and a press at the table lets them go, each AI employee brings a line for its question, the day is one of the next seven with its hour, and when it begins and with how many stands over the one lime button; kind, agenda, records and limits are folded with the usual kind said"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phoneform:call_meeting": {
+        "words": "Subject and aim on the table, the questions of the employees under the faces, now or later, what is kept, and the rest in one fold",
+        "looked": "mw0 filled it in both languages and grounds, with one, three and seven at the table, now and on a day"
+      },
+      "phonepart:MeetingTable": {
+        "words": "Six places from the first moment, taken one after the other: a square ring for an AI employee and a round one for a colleague, with the subject lying between the two sides",
+        "looked": "mw0 seated and unseated by a press on the faces, on the phone, the tablet and with large letters"
+      }
+    }
+  },
   "phone:CountScreen": {
     "rethought": {
       "by": "mw0",
@@ -164,6 +187,33 @@
       "phonepart:DuePick": {
         "words": "Seven days from today by the clock of the office, left to right, with the chosen day in words above them",
         "looked": "mw0 chose a Sunday and took it away again by the cross"
+      }
+    }
+  },
+  "phone:MeetingScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "How does this meeting stand, what came of it, and what of that is for me to decide or to do?",
+      "leads": "The table with its subject, aim, state and hours lying on it and everybody who was asked in sitting round it, a whole ring for who came",
+      "why": "Heading, state, hours and the list of who took part became one drawing; one piece grips into it by how the meeting stands: a decision this reader may take on lime, the short telling once it ended, the open questions while it runs, the agenda before it begins, and what stands there is not told again below; decisions and who does what come before the talk, parts with nothing in them are one piece, and what all have done alike is said once"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:PointOfMinutes": "The words of a point are set as its name, and who, when and how it stands follow under them, with the answers behind a line",
+      "phonepart:PointsCard": "One part of the minutes as a panel, or as the coloured piece at the table where it is what counts now",
+      "phonepart:OnTheTableEdge": {
+        "words": "Teal for what runs or came of it, lime only where this reader is asked for a yes or a no",
+        "looked": "mw0 opened meetings 1, 4 and 5 with it on teal; the lime one is held by the tests, the example has no decision that waits"
+      },
+      "phonepart:RecordCard": "What people said and what the employees found in the order it came, each under a face; without any it is named among the empty parts",
+      "phonepart:WhoTookPart": "Only those are listed of whom more is known than the table shows: their hours, whether their words are kept, what they were asked",
+      "phonepart:MeetingLead": {
+        "words": "Kind over the table, state and hours on it, and at its foot who called it, what it is about and who confirmed the minutes",
+        "looked": "mw0 opened an ended, a planned, a running, an asked for and a called off meeting"
       }
     }
   },
@@ -667,6 +717,19 @@
       "why": "Each question of who takes over says under it how much goes with the answer, and what is left open is folded, since it may wait.",
       "question": "Who takes over what this person has in hand, answers for and reviews?",
       "leads": "One question for each of the three they have any of, with how many pieces of work go over with the answer."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:meeting.parts.write": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What do I want to put into the minutes, and as what?",
+      "leads": "What is kept of it, and then the kind it is written down as",
+      "why": "The kind comes first since it changes what is asked: a thing to do brings who and by when, a decision where it belongs; it was looked at over the new page and keeps its order"
     },
     "seen": {
       "by": "mw0",
