@@ -657,3 +657,70 @@ class WaitedBand extends StatelessWidget {
         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [figure, said]);
   }
 }
+
+/// How many stand at each stage of one way, from asked for to done, in the order they are read: a bead for each stage on
+/// one line, full where something stands there.
+class StagesOnWay extends StatelessWidget {
+  const StagesOnWay(this.stages, {super.key, required this.chief});
+
+  /// Its words and how many stand there: nothing where that is not known.
+  final List<(String, int?)> stages;
+
+  /// The stage the page is about: its count is the figure of the piece.
+  final int chief;
+
+  static const double _bead = 44, _large = 76;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final (index, (words, count)) in stages.indexed)
+        Expanded(
+          child: MergeSemantics(
+            child: Column(
+              spacing: Space.one,
+              children: [
+                SizedBox(
+                  height: _large,
+                  child: Row(
+                    children: [
+                      Expanded(child: _line(context, isDrawn: index > 0)),
+                      Container(
+                        height: index == chief ? _large : _bead,
+                        constraints: BoxConstraints(minWidth: index == chief ? _large : _bead),
+                        padding: const EdgeInsets.symmetric(horizontal: Space.two),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(Corner.pill),
+                          color: count != 0 ? context.hues.sky.hue : null,
+                          border: count != 0
+                              ? null
+                              : Border.all(color: context.shades.edge, width: 1.5),
+                        ),
+                        child: count == null
+                            ? Icon(Signs.check, size: 18, color: context.hues.sky.on)
+                            : Text(
+                                formatsOf(context).count(count),
+                                style:
+                                    (index == chief
+                                            ? context.type.headlineMedium
+                                            : context.type.titleSmall)
+                                        ?.copyWith(color: count > 0 ? context.hues.sky.on : null),
+                              ),
+                      ),
+                      Expanded(child: _line(context, isDrawn: index < stages.length - 1)),
+                    ],
+                  ),
+                ),
+                Text(words, textAlign: TextAlign.center, style: context.type.bodySmall),
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
+
+  Widget _line(BuildContext context, {required bool isDrawn}) =>
+      Container(height: 1.5, color: isDrawn ? context.shades.edge : null);
+}
