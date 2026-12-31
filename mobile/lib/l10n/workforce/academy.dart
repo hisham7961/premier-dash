@@ -351,7 +351,8 @@ const Map<String, String> academyEn = {
   'workforce.academy.exercises.cost': 'Costs',
   'workforce.academy.remarks.said': 'What was said',
   'workforce.academy.remarks.next': 'What comes of it',
-  'workforce.academy.remarks.nextNote': 'If it is not right, it is turned down with a word to whoever said it.',
+  'workforce.academy.remarks.nextNote':
+      'If it is not right, it is turned down with a word to whoever said it.',
   'workforce.academy.remarks.about': 'On this result',
   'workforce.academy.remarks.subtitle': 'What people say of results, and what was made of it.',
   'workforce.academy.remarks.mine': 'You see what you said yourself.',
