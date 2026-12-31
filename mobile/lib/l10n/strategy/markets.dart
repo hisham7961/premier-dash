@@ -387,6 +387,12 @@ const Map<String, String> marketsEn = {
       'A paper is written, revised and tried with other numbers on the web.',
   'strategy.markets.phone.partnersOnTheWeb': 'A business is added on the web.',
   'strategy.markets.phone.partnerOnTheWeb': 'What it handles, its channels, risks and contact are entered on the web, and a paper is brought there.',
+  'strategy.markets.list.knownOne': '{n} entry',
+  'strategy.markets.list.known': '{n} entries',
+  'strategy.markets.list.alsoSuggested': 'Also suggested',
+  'strategy.markets.phone.nothingKnown': 'Followed, nothing known yet',
+  'strategy.markets.phone.dot': 'One dot stands for {n}',
+  'strategy.markets.phone.openMarket': 'Open the market',
 };
 
 const Map<String, String> marketsAr = {
@@ -789,4 +795,14 @@ const Map<String, String> marketsAr = {
   'strategy.markets.entries.openAsksZero': 'لا نقاط',
   'strategy.markets.entries.openAsksTwo': 'نقطتان',
   'strategy.markets.entries.openAsksFew': '{n} نقاط',
+  'strategy.markets.list.knownZero': 'لا معلومات',
+  'strategy.markets.list.knownOne': 'معلومة واحدة',
+  'strategy.markets.list.knownTwo': 'معلومتان',
+  'strategy.markets.list.knownFew': '{n} معلومات',
+  'strategy.markets.list.knownMany': '{n} معلومة',
+  'strategy.markets.list.known': '{n} معلومة',
+  'strategy.markets.list.alsoSuggested': 'أسواق أخرى مقترحة',
+  'strategy.markets.phone.nothingKnown': 'متابَعة ولا يُعرف عنها شيء بعد',
+  'strategy.markets.phone.dot': 'كل نقطة تمثل {n}',
+  'strategy.markets.phone.openMarket': 'فتح السوق',
 };
