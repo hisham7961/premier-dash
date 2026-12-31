@@ -188,7 +188,8 @@ class OptionsOnScale extends StatelessWidget {
             return FoldRow(
               name: isolated('${one['name']}'),
               lead: PointLight(hues['$key']),
-              figureText: pointsSaid(strings, one['score']),
+              // With a figure in every row the lines under them are of one length, and one scale.
+              figureText: pointsSaid(strings, one['score']) ?? words.notKnown,
               about: [
                 if (one['score'] == null) word(blockers.isNotEmpty ? 'blocked' : 'tooLittle'),
                 if (speakFor.isNotEmpty) strings('strategy.phone.room.forIt', {'who': speakFor}),

@@ -101,6 +101,7 @@ class OptionsPanel extends StatelessWidget {
 
     return RowPanel(
       title: words('version.options'),
+      about: words('version.optionsNote'),
       foot: note == null ? null : BoardNote(note!),
       children: [
         for (final one in [...options.where(isChosen), ...options.where((one) => !isChosen(one))])

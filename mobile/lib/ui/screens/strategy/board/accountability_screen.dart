@@ -31,6 +31,7 @@ class AccountabilityScreen extends StatelessWidget {
     page: 'strategy.accountability',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final desk = BoardDesk(auth: auth, filters: filters, subject: subject);
 

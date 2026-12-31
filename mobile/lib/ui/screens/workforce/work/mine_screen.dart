@@ -193,7 +193,7 @@ class _MineScreenState extends State<MineScreen> {
       lineOf(strings, order),
       isOwn: one.what == 'yours',
       usualStage: isRead ? order['stage'] : null,
-      usualWhy: isRead ? sentenceOf(strings, order['why']) : null,
+      usualWhy: _isUsual(order) ? sentenceOf(strings, order['why']) : null,
       since: _sinceOf(context, order),
       tap: (_) => _open(context, order),
       end: others.isEmpty ? null : ActsMark(others),
@@ -217,6 +217,9 @@ class _MineScreenState extends State<MineScreen> {
 
 /// One piece of work and the kind it is asked under.
 typedef _Asked = ({String what, Json order});
+
+/// That somebody has to look at it is what every review is asked for. One that did not pass its checks says so.
+bool _isUsual(Json order) => mapOrNull(order['why'])?['key'] == 'somebody_looks_at_it';
 
 String? _sinceOf(BuildContext context, Json order) => order['since'] == null
     ? null
@@ -390,7 +393,7 @@ class _First extends StatelessWidget {
                   ),
                   if (note != null && note.isNotEmpty)
                     ProseText(isolated(note), style: context.type.bodyLarge)
-                  else if (one.what != 'to_review')
+                  else if (!_isUsual(order))
                     if (sentenceOf(strings, order['why']) case final why?)
                       ProseText(why, style: context.type.bodyMedium),
                   Text(

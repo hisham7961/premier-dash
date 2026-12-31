@@ -34,4 +34,13 @@
 - An act in one more place: the first product without a kind is classified on the lime piece with the same sheet as in the rows; its own row says "Not classified" for as long.
 - Not seen: nothing sold at all, more than 240 products (then a hundred dots), the search with no match.
 
-**Next:** FilingsScreen, FilingScreen, FilingAdjustmentsScreen, FilingReportsScreen are as they were; nothing of them was begun. The answers of the pages of the web are in `docs/design/pages/legal.md`, lines 188 to 192.
+**Stands:** FilingsScreen (`/legal/filings?entity=1` with five, `entity=2` one without a day, without `entity` a company with none; the sheet by `TAP='فتح إقرار'`; `AS=reader` sees no lime): `filing_stairs.dart` holds `FilingStairs`, the five steps on black, and `FilingMarks`, the same in a row; which step is where says `stepsOf` in `models/filings.dart`, by the status of the register or by the word of the page of a filing (`standingOf`), as the web has it.
+- Meant: what all rows agree on is said once over them (`_Agreed`), so a row is named by its period; the choice of the stage is the round press at the head; the day under a settled filing has the word "Due" and not how far it is.
+- A large Arabic day in a `FittedBox` measures some points too narrow and drops its year: it takes no-break spaces, `softWrap: false` and `overflow: TextOverflow.visible`.
+- Not seen in the running app, only in tests: books that are not chosen, books closed to the reader, a stage with nothing in it. The sheet that opens a filing (`openFilingSheet` in `filing_acts.dart`) stands as it was and was only looked at.
+
+**Next:** FilingScreen, FilingAdjustmentsScreen, FilingReportsScreen are as they were; nothing of them was begun.
+- FilingScreen: `FilingStairs(standingOf(one), said: {place of the step: who and when})` is made for its lead and has a readout under the finger for `said`; that readout was not seen yet. The web puts the one next thing to do on the signal beside it (`nextOf`), with the number of the authority once it was handed in, and the facts of the return in a block of their own.
+- FilingAdjustmentsScreen: the web draws the books as a post with what is put back on one side and what is left out on the other, the act of each under its side, and the first place nobody settled on lime.
+- FilingReportsScreen: the web leads with the drafts of returns as hatched sheets, the statements and the working papers beside them by name.
+- What the web says of these pages: `docs/design/pages/legal.md`, lines 188 to 192. The proof of the pages before (53030648697) was not read.

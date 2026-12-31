@@ -1,4 +1,28 @@
 {
+  "phone:AskScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "What do I want to know or have done, and what plan would come of it?",
+      "leads": "the request itself in the size of a sentence on black, with four ways that take one press gripping into it on sky; once asked, what the plan waits for on lime",
+      "why": "The boxed field became the black piece; examples are small beds under it; all 23 ways are folded by their matter instead of one list of six and Show all; how the request was read is one line in the request with Correct it beside it, and its sources lie under that line; what the plan cannot begin without stands on lime with who could do it; the plan follows as the black thread. What happens is said over the button of the foot."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phoneform:ask_screen": "name, day and who answers for it come first, then priority, what is expected and the day to look again; all of it behind one line that says it can wait",
+      "phonepart:PlanWaits": {
+        "words": "the sentence of the server on why the plan cannot begin, which the app had dropped, and each part nobody does with the act that gives it to somebody",
+        "looked": "seen by asking what to order again, a plan that wants a purchase planner"
+      },
+      "phonepart:WaysAtOnce": {
+        "words": "one way of each matter that fits and needs nothing said besides; a press asks for its plan",
+        "looked": "seen on opening the page, in both languages and at 360 with large letters"
+      }
+    }
+  },
   "phone:CostLinesScreen": {
     "rethought": {
       "by": "mw2",
@@ -45,6 +69,19 @@
       "question": "How much is open, what is late, and who can take more?",
       "leads": "The number of open tasks over a disc for each under its stage, with what is late on coral by name gripping into it",
       "why": "The table of stages at the foot became the drawing of the lead, fullest stage first; the counts beside the figure went where they belong: what is late on coral with its tasks, what waits for a budget on amber only where there is any, what waits to begin in one line. The twenty cards of employees became faces under how many tasks more each takes; a press on a face tells its table and skills with the way to its page"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:PlanVersionScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "How did this version of the plan end, and what was in it?",
+      "leads": "its state as the largest word on a block of its colour, with who approved it and when, gripping into the black thread of its parts",
+      "why": "The page named neither its state nor who said yes nor why it was made: all of that stood only in the row it was opened from. It leads now, and the parts grip into it; what was understood and what it may cost are folded with their short answer in sight."
     },
     "seen": {
       "by": "mw2",
@@ -211,6 +248,17 @@
       "by": "mw2",
       "on": "2026-12-31",
       "why": "Three rows of label and amount became one band of charged, estimated and held with its key; a part of which there is nothing is left out"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:Understood": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The rows of label and value became a name with its value beside it and where that is known from under the value; at large letters the name stands over it"
     },
     "seen": {
       "by": "mw2",

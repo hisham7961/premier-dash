@@ -267,7 +267,14 @@ class VoicesPanel extends StatelessWidget {
         false when !isWithheld => 'agree',
         _ => 'cannotTell',
       }),
-      foot: SaidLines(one['agreement_note'], isQuiet: true),
+      foot: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          SaidLines(one['agreement_note'], isQuiet: true),
+          ProseText(word('subtitle'), style: context.type.bodySmall),
+        ],
+      ),
       children: [
         if (isWithheld) const RegionNotes(isWithheld: true),
         for (final voice in voices)
