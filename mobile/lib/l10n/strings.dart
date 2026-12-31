@@ -1674,6 +1674,7 @@ const Map<String, String> _en = {
   'legal.source.none': 'No source is on record yet',
   'legal.source.noneBody': 'Add the places where your countries publish their laws. The page of a country can have the web searched for them.',
   'legal.source.noneMatch': 'No source matches these filters.',
+  'legal.source.nobodySaid': 'Nobody has said yet what they are',
   'legal.source.notHere': 'This source is not on record',
   'legal.source.notHereBody': 'It may have been removed, or the link is wrong.',
   'legal.source.notWatched': 'Nobody watches {n} sources',
@@ -17191,6 +17192,7 @@ const Map<String, String> _ar = {
   'legal.source.noneBody':
       'أضف المواضع التي تنشر فيها بلدانك قوانينها. ويمكن من صفحة البلد طلب البحث عنها في الإنترنت.',
   'legal.source.noneMatch': 'لا مصدر يطابق هذه المرشحات.',
+  'legal.source.nobodySaid': 'لم يحدّد أحد ماهيتها بعد',
   'legal.source.notHere': 'هذا المصدر غير مسجَّل',
   'legal.source.notHereBody': 'ربما أُزيل، أو أن الرابط غير صحيح.',
   'legal.source.notWatched': '{n} مصدر لا يراقبه أحد',

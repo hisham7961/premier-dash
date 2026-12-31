@@ -90,6 +90,10 @@ For whoever has the server: the Arabic for evidence that stands says that it pro
 **Stands:** WhatAppliesScreen (`/legal/discovery/duties?entity=1`, `3`): `answerBand` of discovery_screen.dart on black, on amber what the rules do not know, each thing once (gathered from the first 25 duties the page reads), then the duties.
 - Meant, for the reasons: "Applies" of a duty has no word, the band says it; the count of what nobody can say is on amber; counts of nought are gone; the reason, the missing facts, the rules and texts are under the row; the duty itself opens by "The duty in full" there; "Due" before a day is gone; "No date" stands in the line under the name; rules that could not be put to it are one line that opens.
 - Not seen: a company that is planned, nobody has gone through it, nothing in the country chosen, rules that stopped, a duty a person added.
-**Not begun:** CustomReportScreen, FoundPagesScreen (`?part=found`), PlainPage (`market_pieces.dart`), CenterSettingsScreen.
+**Stands:** FoundPagesScreen (`/legal/sources?part=found`, `TAP='أُخذ بها'`, `'مُنحّاة'`, `'Every subject|Licensing'`, `AS=reader`): the count over `DaysAround` of the days the texts name on black, `WorkTurn` on lime leading to the page of the one that waits, the others as rows.
+- The three states stand over the black piece, not in it: another one can be asked for while an answer is on its way or failed (a test holds that).
+- Meant, for the reasons: "Only observed" is no longer a word of each row; "Found ..." heads the lime piece; country and subject shared by all are the head of the rows; the note about evidence is at the foot.
+- Not seen: a text with a change that waits or one that could not be read (its test holds), more than 25, the first day.
+**Not begun:** CustomReportScreen, PlainPage (`market_pieces.dart`), CenterSettingsScreen.
 Pictures of several states in one go: a loop over `phone.sh ml0 draw … NAME=a1- TAP=…`, then `sheet.py`. The answers are read with `curl` and a token of `tokens.json` from `/api/v1/legal/…`.
 **Proof 52999787418** (31 December): RisksScreen, OfficerRunScreen, RiskScreen, legal/CasesScreen, legal/CaseScreen, ActivityScreen, LawSearchScreen, CompanyLawSearchScreen, WhatAppliesScreen; not read yet. Nothing is KEPT any more.
