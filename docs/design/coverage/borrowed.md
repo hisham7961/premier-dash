@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 178 | 883 | 644 |
-| A flow in bands (`flow`) | 52 | 1572 | 1083 |
+| Ruled paper (`paper`) | 179 | 886 | 647 |
+| A flow in bands (`flow`) | 52 | 1572 | 1086 |
 | A heading that states the finding (`finding`) | 84 | 149 | 110 |
-| Any of the three | 314 | 1762 of 3814 | 1207 |
+| Any of the three | 315 | 1762 of 3815 | 1210 |
 
 ## Where mending reaches furthest
 
@@ -1008,6 +1008,7 @@ Built of the new parts, and not finished:
 - `web:workforce.skillReviews`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.materials`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.feedback`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:workforce.rooms.versions`: paper ×1, flow ×1; first pages/workforce/arrange/VersionsPage.vue:254
 - `web:workforce.costs.budgets`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.costs.lines`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.costs.load`: paper ×2, flow ×1; first pages/workforce/cost/LoadPage.vue:109
@@ -1119,7 +1120,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOfSomebody`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phonepart:WorkLine`: flow ×2; first kit/draw/drawing.dart:522
 
-And 23 that wait for their redesign.
+And 22 that wait for their redesign.
 
 ## Enterprise center (V7) (112 of 256 lines)
 
@@ -1225,7 +1226,7 @@ Built of the new parts, and not finished:
 
 And 6 that wait for their redesign.
 
-## Between the centers (618 of 1459 lines)
+## Between the centers (618 of 1460 lines)
 
 Built of the new parts, and not finished:
 
@@ -1238,6 +1239,7 @@ Built of the new parts, and not finished:
 - `tabs:BrandScorePage.days`: paper ×2, flow ×2; first components/layout/NeedsYou.vue:116
 - `tabs:ComparisonsPage.view`: paper ×3, flow ×2; first components/layout/NeedsYou.vue:116
 - `tabs:ComparisonsPage.asked.price`: paper ×3, flow ×2; first components/layout/NeedsYou.vue:116
+- `tabs:VersionsPage.floor`: paper ×1, flow ×1; first pages/workforce/arrange/VersionsPage.vue:254
 - `tabs:ProjectsPage.isOver`: paper ×2, flow ×1; first components/workforce/plan/ProjectsOnTheirWay.vue:84
 - `tabs:PublicKnowledgePage.state`: flow ×1; first components/ui/FirstShape.vue:43
 - `tabs:HealthPage.whose`: paper ×2, flow ×1; first components/workforce/ops/RunningWay.vue:66
@@ -1293,6 +1295,7 @@ Built of the new parts, and not finished:
 - `dialog:strategy.rivals.directory.name`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:116
 - `dialog:workforce.academy.remarks.act.title`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:workforce.academy.exercises.add`: flow ×1; first components/ui/FirstShape.vue:43
+- `dialog:VersionsPage.backTitle`: paper ×1, flow ×1; first pages/workforce/arrange/VersionsPage.vue:254
 - `dialog:workforce.chief.understood.correct`: paper ×3, flow ×2; first components/workforce/plan/MissingPart.vue:74
 - `dialog:workforce.cost.budgets.changeTitle`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:BudgetsPage.act`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1509,4 +1512,4 @@ Built of the new parts, and not finished:
 - `phonepart:PaymentCard`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:SegmentBars`: flow ×2; first kit/draw/drawing.dart:522
 
-And 339 that wait for their redesign.
+And 337 that wait for their redesign.
