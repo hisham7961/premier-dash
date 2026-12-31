@@ -31,6 +31,19 @@
       "on": "2026-12-31"
     }
   },
+  "phone:ConflictScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "Two records say different things of one order: which of them is right?",
+      "leads": "The two amounts face to face with their lengths from the middle outward, every other difference on a torn thread",
+      "why": "Four panels of label and value became two records beside each other; who says it and when heads its own side; the three answers stand on lime with what follows from each, and the one pressed is chosen already in the sheet that asks why"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:EnterprisePage": {
     "rethought": {
       "by": "mn0",
@@ -221,6 +234,19 @@
         "why": "The answer of this page is a name and what would change about it, and most requests of the center carry no amount"
       }
     ]
+  },
+  "phone:enterprise/trust/QuestionsScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "Did a source start telling something else than usual, and what do I look at first?",
+      "leads": "How many changes wait, over a lane for each thing along the same days: grey up to the usual, amber over it, hatched where something is missing",
+      "why": "The list of sentences became lanes against a dashed usual, read under the finger; the first contradiction or change is answered on lime; the rest lies folded under its source, the figures that rest on it named once; an empty list of contradictions became one line of the lead"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
   },
   "phonepart:CaseLane": {
     "rethought": {

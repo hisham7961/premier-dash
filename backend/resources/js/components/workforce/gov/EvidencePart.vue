@@ -73,6 +73,7 @@ const way = computed(() => (about.value?.kind === 'work' ? { to: `/workforce/wor
       <div v-if="parts.length > 0" class="rests__parts"><p>{{ word(about.kind === 'plan' ? 'givenTo' : 'cameFrom') }}</p><FactList :facts="parts" /></div>
       <p v-if="(['work', 'lesson'].includes(about.kind) || ofAProject) && request.status === 'pending' && !about.is_the_same" class="rests__missing">{{ word(about.kind === 'lesson' ? 'movedLesson' : 'moved') }}</p>
       <p v-if="about.kind === 'grant'" class="rests__quiet">{{ word(about.asked_by_itself ? 'grantItself' : 'grant') }}</p>
+      <slot />
       <OpenableLink v-if="way" class="rests__way" :to="way.to">{{ way.says }}</OpenableLink>
     </div>
   </WorkforceRegion>
