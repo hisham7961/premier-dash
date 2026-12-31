@@ -30,6 +30,19 @@
       }
     }
   },
+  "phone:ProductMakersScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Who makes our products, and does every site still have its certificate?",
+      "leads": "How many site certificates are in force, each along the days it still has",
+      "why": "The list of names led and a site without a certificate was found only by unfolding every maker. The certificates of all sites are drawn on one line of days now, a site with none in force grips in on lime with the act that records one, and where none is missing the countries of the sites stand there. Search went from a field of its own into the head of the list, and a certificate lies on a ground of its own inside the opened maker."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phone:ProductMarketsScreen": {
     "rethought": {
       "by": "ml4",
@@ -82,6 +95,28 @@
         "words": "Two rows of a menu became two counts on coral, each of them the way to its list.",
         "looked": "seen on the piece of what is open"
       }
+    }
+  },
+  "phonepart:BesideAnswers": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The second and third count of a page stood as cells as large as the first. They are small beside the figure that leads, coral only where something is wrong."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PapersAlong": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Papers that end stood as rows with a date each. They hang on one line of days, the soonest first, what is over left of today; the pages of the products and of the makers draw it."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
     }
   }
 }

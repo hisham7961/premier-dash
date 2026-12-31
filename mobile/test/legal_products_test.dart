@@ -1251,12 +1251,55 @@ void main() {
     final page = await _open(tester, _theMakers, {
       '/legal/product-parties': _makers([_maker()]),
     });
-    expect(page.says('Germany, EX-HRB-1\nOne site'), isTrue);
-    await page.tap('Example Manufacturing GmbH');
+    // What is in force leads, along the day it ends, and into it the country the site stands in.
+    _inOrder(page, [
+      'Site certificates in force',
+      '1',
+      'EXAMPLE-GMP',
+      'Where the sites are',
+      'Germany',
+    ]);
+    _inOrder(page, ['Parties', 'Example Manufacturing GmbH', 'Germany, EX-HRB-1', 'One site']);
+    await page.tap('Germany, EX-HRB-1');
 
-    _inOrder(page, ['Example plant 2', 'Example street 2', 'EXAMPLE-GMP', 'In force', 'GMP-77']);
+    _inOrder(page, [
+      'One site',
+      'Example plant 2',
+      'Example street 2',
+      'EXAMPLE-GMP',
+      'In force',
+      'GMP-77',
+    ]);
     // What nobody wrote down is left out and not drawn as an empty line.
     expect(page.lines, isNot(contains('Scope')));
+  });
+
+  testWidgets('a site with nothing in force asks for its certificate, of whoever may record one', (
+    tester,
+  ) async {
+    final site = (_maker()['sites'] as List).single as Json;
+    final bare = {
+      '/legal/product-parties': _makers([
+        _maker({
+          'sites': [
+            {...site, 'certificates': <Json>[]},
+          ],
+        }),
+      ]),
+    };
+    final page = await _open(tester, _theMakers, bare);
+    _inOrder(page, [
+      'Site certificates in force',
+      '0',
+      'No certificate in force',
+      'Example plant 2',
+      'Add a certificate',
+      'Where the sites are',
+    ]);
+
+    final reading = await _open(tester, _theMakers, bare, permissions: const ['legal.view']);
+    expect(reading.says('No certificate in force'), isTrue);
+    expect(reading.says('Add a certificate'), isFalse);
   });
 
   testWidgets(
