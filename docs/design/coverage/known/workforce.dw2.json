@@ -663,6 +663,11 @@
       "page": "^workforce\\.costs\\.lines$",
       "what": "costs/entries\\?companies\\[\\]=1&department=2&per_page=100, by a press",
       "why": "A hundred on a page is chosen in the pager, which stands under the calls once there are more than twenty-five; one department of this office has three. The department itself comes with the way from Where it went and is asked for as before"
+    },
+    {
+      "page": "^workforce\\.assistant$",
+      "what": "^POST /workforce/offices/1/views\\?companies\\[\\]=1 (with|sends) \\{\"name\":\"Written by the tour to be compared\",\"page\":\"workforce\\.approvals\"",
+      "why": "The star keeps the view of the page it stands over: pressed on the assistant it sends workforce.assistant, on the approvals workforce.approvals, as before. The tour of the release before stood on the approvals when it pressed it, and that name went with it"
     }
   ],
   "faults": [
