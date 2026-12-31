@@ -238,7 +238,7 @@ The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every l
 
 **Stands now.** Every line of the piece has its judge. A plan with nothing missing says so at the foot of its drawing and has no piece for it (`PlanPart`). In a drawn plan a thread begins where the words of its part end (`justify-items: start` in `PlanSteps`), so that short names leave no stump of a line. `VersionsPart` shows the last three, Show all the rest. What held and what did not apply fold beside each other (`CheckRows`). The state on the coloured piece of a result, a review and a project goes on in a second line ("Draft, waits for a look" ran into the edge at 390).
 
-**Reasons.** 52970685004 is worked through: two of the frame on `models`, one of `assistant`, one figure of `results.item`. What `still.mjs` names on `results.item` (2027-03-17, 2027-03-20) came back to the page after that proof, both days stand under What is not known.
+**Reasons.** 52975358576 and 52973253918 are worked through as well: `results.item`, `memory` and `costs.lines` had what belongs to the frame, a file of one table and the pager. The fifteen colours 52975358576 names on `results.item` lie on the bar and every shared part at once: taken while the ground was changing, not a colour of the page. 52970685004: two of the frame on `models`, one of `assistant`, one figure of `results.item`. What `still.mjs` names on `results.item` (2027-03-17, 2027-03-20) came back to the page after that proof, both days stand under What is not known.
 
 **How to look.** `assistant` with somebody in it: `testing/workforceTalk.mjs` put in by the browser with office 21 written as 1.
 
