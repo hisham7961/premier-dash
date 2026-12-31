@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 175 | 954 | 733 |
+| Ruled paper (`paper`) | 175 | 954 | 734 |
 | A flow in bands (`flow`) | 57 | 2326 | 1665 |
 | A heading that states the finding (`finding`) | 89 | 159 | 120 |
-| Any of the three | 321 | 2406 of 3880 | 1699 |
+| Any of the three | 321 | 2406 of 3880 | 1700 |
 
 ## Where mending reaches furthest
 
@@ -1932,6 +1932,7 @@ Built of the new parts, and not finished:
 - `part:workforce/WorkforceRegion`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/academy/LessonRead`: paper ×2; first components/layout/StoryPart.vue:35
 - `part:workforce/academy/LessonTold`: paper ×2; first components/layout/StoryPart.vue:35
+- `part:workforce/academy/OwnCurriculum`: paper ×1; first components/workforce/academy/OwnCurriculum.vue:40
 - `part:workforce/cost/SavingsPart`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/cost/WaitingForMoney`: paper ×1; first components/workforce/cost/WaitingForMoney.vue:70
 - `part:workforce/gov/PutToRest`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
@@ -2011,4 +2012,4 @@ Built of the new parts, and not finished:
 - `phonepart:PanelSkeleton`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:Skeleton`: flow ×2; first kit/draw/drawing.dart:528
 
-And 348 that wait for their redesign.
+And 347 that wait for their redesign.
