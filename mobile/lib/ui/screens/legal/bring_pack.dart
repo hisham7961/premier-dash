@@ -17,8 +17,8 @@ import '../../../models/json.dart';
 import '../../../models/law.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/mark.dart' show News;
+import '../../kit/mark.dart' show News, NewsMark;
+import '../../kit/rows.dart' show EntryRow;
 import '../../kit/said.dart' show Caution, StateLine;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -116,21 +116,22 @@ class _BringPackState extends State<BringPack> with Acts {
   }
 
   List<Widget> _found(BuildContext context, Strings strings, Json read) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
     final pack = mapOf(read['pack']);
     final before = mapOrNull(read['compared_with']);
     final rules = rowsOf(read['rules']);
     final refusedRules = rowsOf(read['refused']);
     final wrong = {for (final one in refusedRules) one['key']};
+    final changed = [
+      for (final one in rules)
+        if (!wrong.contains(one['key']) && mapOf(one['change'])['code'] != 'same') one,
+    ];
     final byModel = (read['proposed_by_a_model'] as num?)?.toInt() ?? 0;
     final notHere = listOf(read['texts_not_here']).length;
 
-    Widget rule(Json one, Widget chip, List<Widget> lines) => PanelRow(
-      children: [
-        FigureRow(start: Text(isolated(titleIn(strings, one) ?? '${one['key']}')), end: chip),
-        ...lines,
-      ],
+    Widget rule(Json one, NewsMark mark, String about) => EntryRow(
+      name: isolated(titleIn(strings, one) ?? '${one['key']}'),
+      about: about.ifAny,
+      figure: mark,
     );
 
     return [
@@ -160,33 +161,29 @@ class _BringPackState extends State<BringPack> with Acts {
         note: byModel > 0 ? strings.plural('legal.place.byModel', byModel) : null,
       ),
       if (notHere > 0)
-        ProseText(
-          strings.plural('legal.law.textsNotHere', notHere),
-          style: theme.textTheme.bodyMedium?.copyWith(color: colors.warning),
+        NewsMark(strings.plural('legal.law.textsNotHere', notHere), news: News.watch),
+      if (refusedRules.isNotEmpty || changed.isNotEmpty)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // What keeps the file out comes first, with why.
+            for (final one in refusedRules)
+              rule(
+                one,
+                NewsMark(strings('legal.law.refused'), news: News.critical),
+                [
+                  for (final problem in listOf(one['problems']))
+                    problem is Map ? saidOf(strings, problem) ?? '' : '$problem',
+                ].join('\n'),
+              ),
+            for (final one in changed)
+              rule(
+                one,
+                NewsMark(saidOf(strings, one['change']) ?? '', isQuiet: true),
+                saidOf(strings, one['kind']) ?? '',
+              ),
+          ],
         ),
-      for (final one in refusedRules)
-        rule(one, StatusChip(strings('legal.law.refused'), tone: colors.negative), [
-          for (final problem in listOf(one['problems']))
-            ProseText(
-              problem is Map ? saidOf(strings, problem) ?? '' : '$problem',
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.negative),
-            ),
-        ]),
-      for (final one in rules)
-        if (!wrong.contains(one['key']) && mapOf(one['change'])['code'] != 'same')
-          rule(
-            one,
-            StatusChip(
-              saidOf(strings, one['change']) ?? '',
-              tone: switch (mapOf(one['change'])['code']) {
-                'added' => colors.info,
-                'changed' => colors.warning,
-                'removed' => colors.negative,
-                _ => null,
-              },
-            ),
-            [ProseText(saidOf(strings, one['kind']) ?? '', style: theme.textTheme.bodySmall)],
-          ),
     ];
   }
 }
