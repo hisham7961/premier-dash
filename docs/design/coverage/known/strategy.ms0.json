@@ -235,6 +235,56 @@
       "page": "^StrategySettingsScreen$",
       "what": "^\"(تشغيل|Turn on)\"",
       "why": "A company is turned on by the switch in its row, which asks first as the button did."
+    },
+    {
+      "page": "^strategy/plans/HealthScreen$",
+      "what": "(ممَّ يتكون كل جزء|What each part is made of|الجزء غير المعروف يُعد|A part that is not known)",
+      "why": "How the score is counted is one fold under the parts, and says there that an unknown part is left out and never counted as nought."
+    },
+    {
+      "page": "^strategy/plans/HealthScreen$",
+      "what": "\"(الوزن يضيف|الوزن|Weight adds|Weight)\"",
+      "why": "The weight of a part and what it brings stand in one line under its name, in place of two columns of figures: its weight as a share, then the points it gives."
+    },
+    {
+      "page": "^strategy/plans/HealthScreen$",
+      "what": "# (من|of) #",
+      "why": "The score of a part is its petal and the figure at the end of its row; a finger on the rose reads it out of a hundred."
+    },
+    {
+      "page": "^strategy/plans/HealthScreen$",
+      "what": "100 \"(الصحة المالية|Financial health)\"",
+      "why": "The figure of a part stands once, at the end of its row, where it stood beside a bar as well."
+    },
+    {
+      "page": "^strategy/rivals/CompareScreen$",
+      "what": "\"(السابق|التالي|The one before|The next one)\"",
+      "why": "The names over the compared cards take one straight to any of them, and a stroke of the thumb goes to the next."
+    },
+    {
+      "page": "^strategy/rivals/CompareScreen$",
+      "what": "(سيروم فيتامين سي من صحبارا|كريم الليل من صحبارا|شامبو الأرغان من نديمار|Sahbara Vitamin C Serum|Sahbara Night Cream|Nadimar Argan Shampoo)",
+      "why": "An offer of ours is chosen by its name over the cards; its stated price, the day and what was paid stand in the card under it and are no part of the press."
+    },
+    {
+      "page": "^strategy/rivals/CompareScreen$",
+      "what": "\"(الحدود والفروق|Limits and differences|Open their item|من|Prices that compare At least are needed to say where you stand)\"",
+      "why": "One card of the comparison is laid out at a time, with its limits and the way to their item; those of the other cards come with their names."
+    },
+    {
+      "page": "^strategy/plans/HealthScreen$",
+      "what": "\"عدة شركات\" to /PortfolioScreen",
+      "why": "The page of several companies is one press on in the sheet of all pages, opened from the name of the group under the head."
+    },
+    {
+      "page": "^strategy/rivals/CompareScreen$",
+      "what": "(\"المنافسون\" to /RivalsScreen|companies/1/rivals\\?|rival-changes\\?.*weight=material)",
+      "why": "The list of the competitors is one press on in the sheet of all pages under the head, and asks its own questions there."
+    },
+    {
+      "page": "^strategy/rivals/CompareScreen$",
+      "what": "\"اختيار العروض والمنافسين\"",
+      "why": "The press that chooses who is compared also says how many stand in it now: who shows here."
     }
   ]
 }
