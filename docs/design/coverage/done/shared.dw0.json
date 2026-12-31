@@ -28,6 +28,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Withdraw this request? over the Strategy budget itself with its hatched third; nobody decides on it after that, it says beside the press."
     }
   },
   "dialog:StopDialog": {
@@ -59,6 +64,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "One box with PDF in it, and beside the press December 2026 by department and that the rights are looked at again when it is made."
     }
   },
   "dialog:useMeetingActs.asks": {
@@ -341,6 +351,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "What did this call cost? names the work, Farah and the hour, has the estimate of 0.0246 under the amount, and says that the bill takes its place in the month of the call."
     }
   },
   "dialog:workforce.gov.emergency.liftTitle": {
@@ -354,6 +369,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Let it go on: An employee: Tariq? with one box for why; that nothing begins by this alone is read before the press."
     }
   },
   "dialog:workforce.office.legend.title": {
@@ -1033,6 +1053,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "December 2026 beside the company in the bar, in two lines at 390 and never cut; the page under it follows, and an empty month names the one before."
     }
   },
   "filter:MonthsPart": {
@@ -1051,6 +1076,11 @@
       "by": "dw0",
       "on": "2026-12-30",
       "words": "dw0 put seven months of three versions into the answer in the browser on the performance of Khalid, in Arabic and English, light and dark, 1440 and 390 where the months are rows"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Seen with six months given by hand: a column a month under the version that worked, September hollow and not known, July outlined because it was counted otherwise. The choice of the measure has its meaning beside it."
     }
   },
   "filter:PerformancePage": {
@@ -1414,6 +1444,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "In its row it opens with whom it pays and the 0.50 for one run, the reason in the words it was typed in, then End and Change; in the window that withdraws it the amount leads, and nothing is said twice."
     }
   },
   "part:workforce/cost/CostLine": {
@@ -1425,6 +1460,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "The face, the name of the work, then who and at what hour; the amount holds one column, and only the estimated one carries a word and Enter the bill."
     }
   },
   "part:workforce/cost/CostTabs": {
@@ -1436,6 +1476,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Four words over a thin line, the one that is read underlined; they fit 390 in English without being cut, and choices of the page share their row."
     }
   },
   "part:workforce/cost/RoomOfEach": {
@@ -1447,6 +1492,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Room for three more, for two, for one: a figure each and the faces with an amber dot for what already lies on a table. Who has as much room as another is not told again."
     }
   },
   "part:workforce/cost/StagesDrawn": {
@@ -1458,6 +1508,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "38 open tasks as discs over nine stages, sixteen piled up under In review while the other eight hold one to six; in a hand the stages turn into rows and the pile lies down."
     }
   },
   "part:workforce/gov/DecidesPart": {
@@ -1501,6 +1556,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Tariq, an employee, paused: the reason in the direction of its own words, the press to let go on at the end of the row, and since when under Details."
     }
   },
   "part:workforce/gov/PutToRest": {
@@ -1512,6 +1572,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Five bands from everything to one task, each drawn in by a step, the red press only on the two that stop offices; what costs money lies apart in an outline under them."
     }
   },
   "part:workforce/gov/SwitchList": {
@@ -1523,6 +1588,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Research twice, the provider and the model in two columns under the bands, and one line that all of them run; turned off, the row says so and its press turns to Turn on."
     }
   },
   "part:workforce/gov/WaitingByCenter": {
@@ -2737,6 +2807,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Choose a verdict, a note, and that whoever did the work reads it, above the black press; it lies level with the figure it is about on a desk and right after the checks in a hand."
     }
   },
   "part:workforce/quality/MeasureTable": {
@@ -4034,24 +4109,38 @@
   },
   "tabs:MessagesPage.box@MessagesPage": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "why": "What came in, what was sent and what waits for an answer are the parts of one list beside the message that is read"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "What came in, what was sent and what waits for an answer are the parts of one list beside the message that is read",
+      "question": "What was written to me and what have I sent?",
+      "leads": "the inbox, chosen from the start"
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Inbox, unread, mentions, sent and all in one row over the page; with nothing in the inbox they stay in reach over the sentence that says so and the press to write."
     }
   },
   "tabs:MessagesPage.box@MessagesPage~2": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "why": "On the address of one message the same three parts stand over its list, so that the next message is one press away"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "On the address of one message the same three parts stand over its list, so that the next message is one press away",
+      "question": "Where does the message I have open lie, and which is next?",
+      "leads": "the box the open message was found in"
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "The boxes stand over the list beside message 5, the inbox chosen; in a hand the message takes the page and one press, Inbox, leads back to them."
     }
   },
   "tabs:OrganisationPage.way": {

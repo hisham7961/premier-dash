@@ -124,6 +124,22 @@ class _Line extends StatelessWidget {
     final small = theme.bodySmall?.copyWith(color: muted);
 
     // The name says that it opens something, and the figures stay in line with those that do not.
+    final name = Text.rich(
+      TextSpan(
+        children: [
+          if (line['account'] case final code?)
+            TextSpan(text: '${isolated('$code')}  ', style: small),
+          TextSpan(text: written('${cellOf(line, 'line', strings.isArabic)}')),
+        ],
+      ),
+      style: onTap == null
+          ? style
+          : style?.copyWith(
+              decoration: TextDecoration.underline,
+              decorationColor: context.shades.text3,
+            ),
+    );
+
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -134,31 +150,15 @@ class _Line extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 2,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                spacing: Space.two,
-                children: [
-                  Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          if (line['account'] case final code?)
-                            TextSpan(text: '${isolated('$code')}  ', style: small),
-                          TextSpan(text: written('${cellOf(line, 'line', strings.isArabic)}')),
-                        ],
-                      ),
-                      style: onTap == null
-                          ? style
-                          : style?.copyWith(
-                              decoration: TextDecoration.underline,
-                              decorationColor: context.shades.text3,
-                            ),
-                    ),
-                  ),
-                  if (!alone && leading != null) _figure(leading!, style),
-                ],
-              ),
+              // Beside its figure as long as the name reads there, over it where large letters leave it no line.
+              if (!alone && leading != null)
+                NameAndFigure(
+                  least: 0,
+                  way: Directionality.of(context),
+                  children: [name, _figure(leading!, style)],
+                )
+              else
+                name,
               if (!alone)
                 for (final column in others)
                   if (_has(column) || !_notAlways.contains(column.id))

@@ -478,6 +478,278 @@
       "page": "^PortalPartScreen$",
       "what": "^\"(إقرار ضريبة المبيعات|النسبة على البضائع المبيعة) .* is |to /legal/ReviewScreen was called",
       "why": "Questions that wait for the adviser lead on lime and on black with the days left in large words and the act that answers; the word waiting for you is said by that."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^(ساري|سارية)$|^\".* سارية .*، حالة واحدة\" is \".*without \"سارية\"|^the link to /RuleVersionScreen was called \".* سارية ",
+      "why": "In force is the usual state of a rule and no word in each row any more: the head of the subject says since when its version is in force, over the rules it holds."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^(أين وصل|النسخ)$",
+      "why": "The two headings only. How far a version has come is the line that says how many steps of the way are done and opens them, and the versions are the line of days in the lead, with a row for each earlier one under it."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^\"(الملكية الأجنبية|الأنشطة المسموح بها|الإقامة) الكويت .*\" is \"الكويت\" now",
+      "why": "The subject is a row of the board in the lead now: its name stands over the answers of the places, and a press on the row opens the subject as before."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^\"(الملكية الأجنبية فوق الحدّ|الأنشطة المسموح بها متاح|الإقامة متاحة|متطلبات التدقيق لا يستدعيه الحجم)\"",
+      "after": "الأماكن المقارَنة",
+      "why": "With one place chosen as well the subject is a row of the board in the lead: its name over the answer of that place, and the press opens the subject."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^[\\d.]+ KWD \"هل يمكن ذلك هناك\" stands under another name: \"كم يكلّف\"",
+      "why": "An amount stands in the piece What it costs, under the name of its subject; the group it stood in before was named by the question whether it can be done."
+    },
+    {
+      "page": "^ExpansionSubjectScreen$",
+      "what": "^(الملكية الأجنبية|فوق الحدّ|ضمن المسموح|نسبة # المقصودة تتجاوز حدّ # ، فيلزم شريك محلي أو نوع آخر من الشركات\\.|للمالك الأجنبي أن يملك حتى # دون ترخيص بما يزيد \\(مثال\\)\\.|الملكية الأجنبية الكاملة مسموح بها، فنسبة # المقصودة مقبولة\\.|للمالك الأجنبي أن يملك شركة المنطقة الحرة كاملة \\(مثال\\)\\.)$|^17 \"Example fee schedule page\"|^\\d+% \"(نسبة المقصودة تتجاوز حدّ|للمالك الأجنبي أن يملك حتى|الملكية الأجنبية الكاملة مسموح بها)",
+      "why": "The walk opened the subject of import and export here, for the subjects stand in another order in the study. Foreign ownership was opened by hand: each place with its bar, its answer and the sentence it rests on stands there."
+    },
+    {
+      "page": "^ExpansionSubjectScreen$",
+      "what": "^الملكية الأجنبية، الكويت\\. وما تكتبه يُستخدم في كل دراسة لهذا المكان\\.$|النسبة التي يقف عندها الحدّ|هل للأجنبي أن يملك الشركة؟|^\"(نعم، كاملة|نعم، حتى نسبة معيّنة|لا|لم يُحسم)\"",
+      "after": "^تصحيح هذا",
+      "why": "These fields are asked for foreign ownership alone, and the walk opened another subject. The form was opened from foreign ownership by hand, with the choice and the share filled in, and sent."
+    },
+    {
+      "page": "^legal/ProductsScreen$",
+      "what": "^\"بلاغات ضرر مفتوحة ",
+      "why": "The open reports of harm are the second figure of the piece Open now under the lead, with its count in front of its name, and lead to the reports."
+    },
+    {
+      "page": "^PortalScreen$",
+      "what": "^بانتظار إجابتك$",
+      "why": "The heading only. The first question leads the page as Wanted from you first, with the days left and Answer now, and the ones after it stand under Then."
+    },
+    {
+      "page": "^PortalScreen$",
+      "what": "^(المجال|المدة)$",
+      "why": "The two labels only. The field and how many days the engagement still has stand in one line under the name of the business, and its days are the line of the drawing."
+    },
+    {
+      "page": "^PortalScreen$",
+      "what": "^2026-12-04 \"(الضرائب|من حتى)\"|^2027-02-07 \"من حتى\"",
+      "why": "The first and the last day of the engagement stand at the two ends of the line that is drawn under the name of the business, with today between them."
+    },
+    {
+      "page": "^PortalScreen$",
+      "what": "^\"عرض الكل \\((9|11)\\)\" \\(button\\)$|^11 \"عرض الكل\" stands",
+      "why": "What was assigned is three pieces now: what waits, what was handed over and the pages of the center. Each opens the rest of its own rows, and so the number in its button is its own."
+    },
+    {
+      "page": "^PortalScreen$",
+      "what": "^\"(المركز الضريبي|وضع الامتثال|كل التسجيلات الضريبية) صفحة عن الكيان كله",
+      "why": "The pages that were opened stand under Pages open to you, each by the name the page itself carries: tax position, compliance status, tax registrations. The reason they were given for stands once over them, and that they are to be read only until the last day stands once under what was assigned."
+    },
+    {
+      "page": "^PortalScreen$",
+      "what": "^2027-02-07 \"(صفحة عن الكيان كله للقراءة فقط|التزام للقراءة فقط|إقرار للقراءة فقط) حتى\"",
+      "why": "That most of what was assigned is to be read only, and until the last day of the engagement, is said once at the foot of the list."
+    },
+    {
+      "page": "^PortalScreen$",
+      "what": "^2027-02-07 \"تقرير يجوز أخذ نسخة حتى\"",
+      "why": "The report says in its row that a copy may be taken and until which day, 10 February in the world of today, without the year that everybody knows."
+    },
+    {
+      "page": "^PortalScreen$",
+      "what": "^\"(إقرار ضريبة المبيعات|النسبة على البضائع المبيعة) \\(مثال\\).* (التزام|نسخة من قاعدة|إقرار)\\. للقراءة فقط\\. حتى .* is .*without \"للقراءة فقط حتى",
+      "why": "That a thing is to be read only, and until when, is what nearly all rows say; it is told once at the foot of the list, and a row says its own terms where they differ."
+    },
+    {
+      "page": "^PortalScreen$",
+      "what": "^\"(إقرار ضريبة المبيعات|النسبة على البضائع المبيعة) \\(مثال\\) بانتظارك .*without \"بانتظارك|^the link to /legal/ReviewScreen was called \".?إقرار ضريبة المبيعات \\(مثال\\).? بانتظارك",
+      "why": "That it waits for the adviser is said by the piece the question stands in, Wanted from you first or Then. The day it is wanted by stands in the first in full, and in a later one as the days that are left."
+    },
+    {
+      "page": "^PortalScreen$",
+      "what": "^\"(Cancel the three draft invoices of September in Odoo|The signed stock count of the end of the month) بانتظار المنشأة",
+      "why": "A request that is still open says until which day it is needed and how many days are left, with the amber mark; one that was answered says so in its place. The page of the request says whom it waits for."
+    },
+    {
+      "page": "^PortalScreen$",
+      "what": "^\"عرض أقل\"$",
+      "why": "What was assigned is no longer one long list, so one list less has to be shortened again; those that open whole still close."
+    },
+    {
+      "page": "^ProductMarketsScreen$",
+      "what": "^\"يُباع حيث لا ملف سارياً له هذا ما تُظهره السجلات.*\" is \"(الكويت|الإمارات العربية المتحدة)\" now",
+      "why": "The warning is what the black piece says first, with the number of countries; what the records show and what they do not is the first sentence at its foot, and the countries are its rows."
+    },
+    {
+      "page": "^ProductMarketsScreen$",
+      "what": "^\"الأسواق الكويت موقوف .*\" is \"الكويت موقوف ",
+      "why": "The country stands under how many markets there are; its state, the role, the company and the stock are the same, and what was sold there is the bar under them."
+    },
+    {
+      "page": "^ProductMarketsScreen$",
+      "what": "^83 \"المبيع هناك وحدة غير معروفة\"$",
+      "why": "What was sold in a country is said once, over the bar of that country, where it stood in the warning and in the row of the market before."
+    },
+    {
+      "page": "^ProductMarketsScreen$",
+      "what": "^\"المكوّنات Written by the tour",
+      "after": "التركيبة",
+      "why": "The ingredient that was added has a row of its own under the name of the list, with its share; the name of the list is not part of the row."
+    },
+    {
+      "page": "^ProductMarketsScreen$",
+      "what": "^POST /legal/products/1/files\\?.*sends .*\"jurisdiction_id\":2,.* and sent .*\"jurisdiction_id\":13,",
+      "why": "The file is opened from the row of a country that has none, and that country is chosen already: the United Arab Emirates. The tour had taken the first name of the list before. The four fields sent are the same."
+    },
+    {
+      "page": "^ProductMarketsScreen$",
+      "what": "^\"فتح ملف سوق\"$",
+      "why": "The country without a file has this act in its own row, and the one for any country at the foot of the piece is called Open another market file, so the two are told apart."
+    },
+    {
+      "page": "^AdviserScreen$",
+      "what": "^POST /legal/advisors/\\d+/credentials\\?.* sends ",
+      "why": "The standing is sent with the same fields. The name of the body in Arabic is not needed and lies in the fold What can be added later, which the tour leaves shut; a test fills it in and it is sent."
+    },
+    {
+      "page": "^EngagementScreen$",
+      "what": "^2026-10-19 \"Owner\"$",
+      "why": "Who engaged the adviser and on which day stands in the fold How the engagement was granted; in the log below it that day is the heading over all that was done on it, and is not said again at each entry."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^the table \"كم يكلّف\" had [12] rows and has [01]$",
+      "why": "The amounts are all there, under the name of their subject and beside the name of their place. An amount with two ends takes the line under the name of the place where the line is too short, and the tour counts only the lines that hold a name and a figure as a table."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^\"متطلبات التدقيق تصحّ هذه الأجوبة بشروط مختلفة، .*\" is \"الكويت\" now",
+      "why": "The audit is a row of the board in the lead: its name over the answers of the places, and under them that they hold under different conditions and are not set against each other."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^\"(التجارة الاستيراد والتصدير|تشغيل العمل الخدمات المصرفية|المخاطر المخاطر محتملة) .*\" is \"(الاستيراد والتصدير|الخدمات المصرفية|المخاطر محتملة) ",
+      "why": "The name of the group is the heading of its piece and no longer part of its first row, which says the same as before."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^\"الإقامة الكويت متاحة .*\" is \"(تكاليف التشغيل والتجديد|الاستيراد والتصدير) ",
+      "why": "Residence is a row of the board in the lead, its name over the answers of the places; the press opens the subject. What stands at its old place is the next subject."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^(9% \"على الربح الخاضع|8% \"على الرواتب|11\\.5% \"على الرواتب)",
+      "why": "Places whose rate is the same stand together before it, Kuwait and Dubai, so the rate is said once; that Oman says nothing stands once under all of the taxes."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^6 \"عرض الكل\"$|^(49|100)% \"(الملكية الأجنبية للمالك|يريد المُلّاك امتلاك)",
+      "why": "The first thing to find out leads on the lime with its sentence and its shares, so it is not said again in the list further down, and that list has one less to show."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^(6|7) \"قواعد\"$|^(12|23) \"قاعدة\"$|^2026-12-29 \"القواعد المعتمدة السارية في\"$",
+      "why": "How many rules each place has stands topic by topic in the fold What the rules on file cover, all fourteen topics as before; the tour opened the fold fewer times."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^(3|4|5) \"قواعد\"$|^2026-12-28 \"Owner\"$|^60% \"يريد المُلّاك امتلاك|^1 \"Fixture authority publication Article\"$|^\"(ما يستند إليه هذا|سوق)\"$",
+      "why": "Each is on the page as before: the rules of a place in the fold What the rules on file cover, a version with its day and its author in the fold How the question changed, and what an advice rests on, with its sources and the facts of the company, in the fold under that advice. The first advice stands in the lead alone, so the tour met them fewer times."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^\"المكان\" is \"المكان الكويت\" now$",
+      "after": "^تسجيل ما وُجد",
+      "why": "The place is chosen already where the form is opened from the piece about that place, and can be changed."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^\"ما يفترضه الجواب Written by the tour",
+      "after": "^تسجيل ما وُجد",
+      "why": "The assumption that was added is a row of its own under the name of the list; the name is not part of the row."
+    },
+    {
+      "page": "^ExpansionSubjectScreen$",
+      "what": "^2026-11-18 \"قُرئ في يوم\" stands",
+      "why": "The day it was read stands behind how it is known, on one line: read in the source itself, read on that day."
+    },
+    {
+      "page": "^ExpansionSubjectScreen$",
+      "what": "^PUT /legal/jurisdictions/1/research/foreign_ownership\\?",
+      "why": "The tour opened another subject here, for the subjects stand in another order in the study. The correction of foreign ownership was filled in by hand and sent to the same address with the same fields."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^POST /legal/packs/146/versions\\?|^تعذّر تنفيذ هذا\\. حاول مرة أخرى بعد قليل\\.$|^\"(يسري من|نُشر في) 29 ديسمبر 2026\" is|^2026-12-29 \"نُشر في\"$",
+      "why": "The days of a version are chosen in the calendar of the app, which the tour does not press through, so its form stayed unfinished here. It was filled in by hand on this same page and sent to the same address with the same fields, and a test does the same."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^\"مسح\"$",
+      "why": "A day that was chosen can be cleared at its field; the tour chose none here, so it had none to clear."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^\"القواعد .*\" is \".*\" now, without \"القواعد",
+      "why": "The name of the list is the heading of its piece and no part of its first row any more; the rule in the row says the same."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^\"القاعدة التي (تبقى|تُحسب معها) إبلاغ المشترك",
+      "after": "^قل إن قاعدتين",
+      "why": "The rule that was picked stands in its field under the name of the field. The tour takes down the next press after it, which is another one now."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^2026\\.01 \"من\"$",
+      "why": "The version before stands once, in the list of the versions with its first day and how many rules it has; what the new one changes names it in the line under its heading."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^\"النسخ 2026\\.12 سارية من ",
+      "why": "The versions are a list of their own further down with a row for each: this one is in force and shown above, and the one before opens from its row."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^\"رسم جمركي على المستلزمات الطبية \\(مثال\\) تغيرت",
+      "why": "What the version changes in a rule stands under the row that names it, each thing with what it is now and what it was; the row opens the rule and is no longer one press with all of that in it."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^\"(ضريبة تُحصَّل عند الاستيراد|شهادة منشأ|ملف لأسعار الأطراف المرتبطة|السلع المبيعة تحت تسجيل في الخارج|السلع: من حيث تُشحن) \\(مثال\\) لم تعد في الحزمة",
+      "why": "That these five rules are no longer in the pack is said once over them; each has its row with its kind, and opens."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^\"كيف يبدأ العمل بقاعدة\"$",
+      "why": "The fold stands at the foot of the page as before; the tour came by it fewer times."
+    },
+    {
+      "page": "^ProductMakersScreen$",
+      "what": "^لا أحد مطابق\\.$|^GET /legal/product-parties\\?.*search=",
+      "why": "The name is looked for from Search in the head of the list, in a sheet with the field and one press that asks. The tour filled the field and went on without that press; a test sends it and reads that nobody matches."
+    },
+    {
+      "page": "^ProductMakersScreen$",
+      "what": "^POST /legal/product-parties/2/sites\\?.*sends .*\"country_code\":\"KW\".* and sent .*\"country_code\":\"IS\"",
+      "why": "The form of a site opens with the country of whoever the site belongs to chosen, here Kuwait, where the tour had picked the first name of the list. The three fields sent are the same."
+    },
+    {
+      "page": "^ProductReportsScreen$",
+      "what": "^\".?Crescent Hand Sanitiser Medium.? .?AE-2026-0002.?.*\" to /legal/product_cases_screen/ProductReportScreen$",
+      "why": "The report has its row in the list, with its number, its day, how serious it is and where it stands, and the row opens it. The more serious one leads the page and was the one the tour opened."
+    },
+    {
+      "page": "^legal/ProductsScreen$",
+      "what": "^\"(أعمالي|إضافة شركة|إعدادات الضرائب)\" to /",
+      "after": "^القطاعات والمنتجات",
+      "why": "The pages of the center lie in the sheet behind the pill over the page, each under its part, by the same names."
+    },
+    {
+      "page": "^legal/ProductsScreen$",
+      "what": "^\"مسح\"$",
+      "why": "What was searched for is cleared in its field, and a filter at its own pick over the rows; the tour had filled in one of them less here."
     }
   ]
 }

@@ -73,12 +73,16 @@ export function formatDate(value, locale = 'en') {
         .format(new Date(value));
 }
 
-/** A calendar day beside others: `13 Dec`, and `13 Dec 2027` where it is not in the year being lived. */
+/**
+ * A calendar day beside others: `13 Dec`, and `13 Dec 2027` where its year would be missed. It is read rightly without it in the year
+ * being lived, and within two months of today on the other side of the turn of the year; a day of this year that could be taken for
+ * such a one, ten months away, keeps its year. The app writes its lists by the same rule (`Formats.goesWithoutYear`).
+ */
 export function formatDay(value, locale = 'en') {
     if (!value) return '—';
-    const isThisYear = String(value).slice(0, 4) === dtf('en-CA', { year: 'numeric' }).format(new Date());
+    const [day, today] = [String(value).slice(0, 10), dayIn(new Date())], apart = Math.abs(Date.parse(day) - Date.parse(today)) / 86_400_000;
 
-    return isThisYear ? dtf(locale, { day: 'numeric', month: 'short' }, 'UTC').format(new Date(String(value).slice(0, 10))) : formatDate(value, locale);
+    return apart <= (day.slice(0, 4) === today.slice(0, 4) ? 300 : 60) ? dtf(locale, { day: 'numeric', month: 'short' }, 'UTC').format(new Date(day)) : formatDate(value, locale);
 }
 
 /**

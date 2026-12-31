@@ -836,6 +836,7 @@ void main() {
           '$_at/markets/3/offers': centerAnswer('markets-one-offers'),
         },
       );
+      await screen.tap('Years that were measured');
       final years = screen.lines.where(RegExp(r'^20\d\d$').hasMatch).join(' ');
       expect(years, contains('2025 2024 2023 2022 2021'));
     });

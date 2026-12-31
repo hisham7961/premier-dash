@@ -1,5 +1,8 @@
 <script setup>
-/* The limit that is nearest its end: whose it is, what is left of it and until when, and the way to its budget. In the hue of how it stands. */
+/*
+ * The limit that is nearest its end: whose it is, how much of it is used, what is left and until when, and the way to its budget. In the hue of how it stands.
+ * While nothing of any limit is used none of them is near its end: what is left leads then, and the piece is called for that.
+ */
 import { computed } from 'vue';
 import FigureText from '../../ui/FigureText.vue';
 import Stretch from '../../marks/Stretch.vue';
@@ -27,6 +30,7 @@ const hue = computed(() => ({ near: 'amber', used_up: 'coral' }[props.limit.stat
 const name = computed(() => inLocale(props.limit, 'name', locale.value));
 const isMoney = computed(() => (props.limit.unit ?? 'money') === 'money');
 const share = computed(() => Math.min(100, shareOf(props.limit.taken, props.limit.limit)));
+const isUntouched = computed(() => Number(props.limit.taken) === 0 && props.limit.state !== 'used_up');
 /** What is charged is whole, and what of it is an estimate is hatched, as on the measure beside it. */
 const sure = computed(() => (Number(props.limit.taken) > 0 ? share.value * (1 - Math.min(1, Number(props.limit.estimated ?? 0) / Number(props.limit.taken))) : 0));
 /** A limit of the month is read against how much of the month is over. */
@@ -34,13 +38,14 @@ const month = computed(() => (props.limit.window === 'month' ? monthGone(props.l
 </script>
 
 <template>
-  <Tile :hue="hue" :title="say('nearest')" :grips="grips">
-    <div class="room">
+  <Tile :hue="hue" :title="say(isUntouched ? 'whatIsLeft' : 'nearest')" :grips="grips">
+    <div class="room" :class="{ 'room--untouched': isUntouched }">
       <p class="room__name"><bdi>{{ name }}</bdi></p>
       <div class="room__used">
-        <b>{{ formatPercent(limit.share, { locale, decimals: 1 }) }}</b>
+        <b v-if="!isUntouched">{{ formatPercent(limit.share, { locale, decimals: 1 }) }}</b>
         <span class="room__bar" :class="{ 'room__bar--timed': month !== null }"><span class="room__track" aria-hidden="true"><i v-if="sure > 0" :style="{ inlineSize: `${sure}%` }" /><Stretch v-if="share > sure" look="inked" :round="10" :style="{ inlineSize: `${share - sure}%` }" /></span><span v-if="month !== null" class="room__now" :class="{ 'is-early': month < 30 }" :style="month < 30 ? { insetInlineStart: `${month}%` } : { insetInlineEnd: `${100 - month}%` }">{{ say('today') }}</span></span>
-        <small>{{ isolateFigures(`${writtenLimit(limit, limit.taken, locale, tn)} ${say('ofAll', { limit: writtenLimit(limit, limit.limit, locale, tn) })}`) }}<template v-if="share > sure">. {{ say('hatched') }}</template></small>
+        <small v-if="isUntouched">{{ say('untouched') }}</small>
+        <small v-else>{{ isolateFigures(`${writtenLimit(limit, limit.taken, locale, tn)} ${say('ofAll', { limit: writtenLimit(limit, limit.limit, locale, tn) })}`) }}<template v-if="share > sure">. {{ say('hatched') }}</template></small>
       </div>
       <p class="room__left">
         <b v-if="limit.state === 'used_up'">{{ say('overWord') }}</b>
@@ -68,4 +73,8 @@ const month = computed(() => (props.limit.window === 'month' ? monthGone(props.l
 .room__track i { background: currentColor; }
 .room__left { display: grid; font-size: var(--type-2); }
 .room__left > :first-child { font-size: var(--type-5); font-weight: var(--weight-figure); }
+.room--untouched .room__left { order: 1; margin-block-start: auto; }
+.room--untouched .room__left > :first-child { font-size: var(--type-7); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
+.room--untouched .room__used { order: 2; margin-block: 0 auto; }
+.room--untouched > :last-child:not(.room__left) { order: 3; }
 </style>

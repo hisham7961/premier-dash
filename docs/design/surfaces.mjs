@@ -360,15 +360,17 @@ export function phoneNames(root, also = []) {
         for (const file of under(lib, /\.dart$/)) for (const [, name] of readFileSync(file, 'utf8').matchAll(/^(?:\w+ )*?class (\w+)/gm)) {
             // What is private to its file and no page or form is on no list.
             if (name.startsWith('_') && !/(Screen|Sheet|Dialog)$/.test(name)) continue;
-            files.set(name, new Set([...(files.get(name) ?? []), relative(lib, file)]));
+            const has = files.get(name) ?? files.set(name, new Map()).get(name), path = relative(lib, file);
+            has.set(path, new Set([...(has.get(path) ?? []), tree]));
         }
     }
     const folderOf = (file) => dirname(file).replace(/^screens\//, '');
     const twice = {};
     for (const [name, all] of files) {
-        if (all.size < 2) continue;
-        const beside = Map.groupBy(all, folderOf);
-        twice[name] = Object.fromEntries([...all].map((file) => [`mobile/lib/ui/${file}`, `${folderOf(file)}/${beside.get(folderOf(file)).length > 1 ? `${basename(file, '.dart')}/` : ''}${name}`]));
+        // A class that went to another file, or to another folder, is the same thing in both releases: only those that one release alone has are two.
+        const most = (fits) => Math.max(...[root, ...also].map((tree) => [...all].filter(([file, trees]) => trees.has(tree) && fits(file)).length));
+        if (most(() => true) < 2) continue;
+        twice[name] = Object.fromEntries([...all.keys()].map((file) => [`mobile/lib/ui/${file}`, `${folderOf(file)}/${most((one) => folderOf(one) === folderOf(file)) > 1 ? `${basename(file, '.dart')}/` : ''}${name}`]));
     }
 
     return Object.assign((name, file) => twice[name]?.[`mobile/lib/ui/${file.replace(/^.*mobile\/lib\/ui\//, '')}`] ?? name, { twice });

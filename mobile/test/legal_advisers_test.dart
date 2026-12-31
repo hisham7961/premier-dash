@@ -589,6 +589,8 @@ void main() {
     await page.tap(t('from'));
     await page.tap('Take this day');
     await page.enter(t('what'), 'The card itself.');
+    await page.tap(en('legal.frame.mayWait'));
+    await page.enter(t('bodyAr'), 'نقابة المثال');
     await page.tap(t('save'));
 
     expect(
@@ -597,6 +599,7 @@ void main() {
         containsPair('discipline', 'law'),
         containsPair('jurisdiction_id', isNotNull),
         containsPair('body', 'The bar of the example'),
+        containsPair('body_ar', 'نقابة المثال'),
         containsPair('number', 'EX-7'),
         containsPair('valid_from', isNotNull),
         containsPair('attested_on', 'The card itself.'),

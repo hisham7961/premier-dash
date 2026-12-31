@@ -240,6 +240,41 @@
       "page": "^consolidation/PaperScreen$",
       "what": "^\\d+ \"Cedarline Medical Supplies من\" is said|^(?:17|22) \"Cedarline Medical Supplies من\"",
       "why": "How many accounts of a company have a place is said once, in the row that opens them; it stood in the row and in its button."
+    },
+    {
+      "page": "^GroupLineScreen$",
+      "what": "^(الإجمالي|Total)$|^[\\d.]+ KWD \"(الإجمالي|Total)\" stands under another name",
+      "why": "The total of the parts is the figure of the line itself, which leads the page; it is not said a second time at their foot."
+    },
+    {
+      "page": "^GroupLineScreen$",
+      "what": "^\"\\d+ .*(بعملته الأصلية|in its own currency|In its own currency)",
+      "why": "A part from books in another currency is a row by its account, its company and its amount. The amount in its own money, the rate, the day of the rate and the share open under it, with the way to what is behind the amount."
+    },
+    {
+      "page": "^(GroupLineScreen|GroupPartScreen)$",
+      "what": "^GET /finance/consolidation/groups/1/reports/3\\?",
+      "why": "The report is read again when the reader comes back from one of its lines, as every page of a group is."
+    },
+    {
+      "page": "^GroupPartScreen$",
+      "what": "^(الشركة|Company)$",
+      "why": "The company stands by its name over the figure, beside the kind of the report and its days."
+    },
+    {
+      "page": "^GroupPartScreen$",
+      "what": "^1 \"(السعر|Rate)\"$|^(السعر|Rate)$",
+      "why": "A company that keeps its books in the money of the group has no rate. Where the money is another one the rate stands there, with what it is taken from."
+    },
+    {
+      "page": "^GroupPartScreen$",
+      "what": "^(في التقرير|In the report)$|^[\\d.]+ KWD \"(في التقرير|In the report)\" stands under another name",
+      "why": "What goes into the report is the same amount in the same money as the sum that leads the page, and is said once; where the two differ, both stand."
+    },
+    {
+      "page": "^GroupPartScreen$",
+      "what": "^\"(عرض المزيد|Show more)\" \\(button\\)$",
+      "why": "The list brings the next entries by itself as its end comes near, and all of them at once in a window as tall as the walk's; the button stands at its end while more are to come."
     }
   ]
 }

@@ -1,0 +1,139 @@
+{
+  "phone:AccountScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Does what this provider sends still arrive, and if not, what do I do?",
+      "leads": "The state in large words over threads that run from the provider through the account to its company, cut where a kind of data broke off; the next step grips in on lime, or the last whole reading on teal",
+      "why": "The dropdown of five parts became the days of what is read on the page and four rows that say what they hold before each opens a page of its own; what can be done with the account stands behind the mark by its name"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RightOfAccount": {
+        "words": "Until when the right holds leads over a bar of its term; limits and connector follow in one piece each",
+        "looked": "opened from its row and by its address, on an account without a stored right"
+      },
+      "phonepart:StorageOfAccount": {
+        "words": "The storage that waits is asked for on lime beside the lead, decided ones are rows with their act in sight",
+        "looked": "opened by its own test, no account of the invented world names a storage"
+      },
+      "phonepart:WordsNobodyKnows": {
+        "words": "Unchanged in what it says; it stands after what is read and only for whoever keeps the connection",
+        "looked": "opened by the test of a word nobody described"
+      }
+    }
+  },
+  "phone:CatalogueScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Can the system I work with be connected, and what would it tell me?",
+      "leads": "how many can be connected of all that are known, each a socket in the row of its area, on black; what was begun and not finished grips into it on lime",
+      "why": "Seven framed lists with four lines a row became one board of sockets that is pressed to narrow the list; search and area moved from two boxes over the page into one line of the list; what most providers ask and how far they are proven is said once under it; three of an area are read and the rest unfolds."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:SocketMark": "a filled dot can be connected, a ring is plugged in, an outline is not there yet",
+      "phonepart:SocketRow": "an area with its sockets, pressed to make the list about it, the others step back",
+      "phonepart:SocketKey": "what each look means with its count, in the foot that the lime piece grips"
+    }
+  },
+  "phone:ConnectScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What do I do now to connect this account, and how far is it until it reads by itself?",
+      "leads": "which step of how many, over the whole way as one cable from socket to socket that answers the finger; the step in hand grips into it on lime with its one act",
+      "why": "Eight boxes of steps under each other became one drawing on black and one lime step; what the right asks stands under its act and once more in the sheet beside the key; done steps are rows with their act at the end, later ones one line that opens; a source that is nobody's is given on the step itself."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WayThere": "The numbers before the titles and the words Done, Now, Waits and Later over groups became one cable: plugged, lit, with a clock, in outline; a finger reads each step, and at rest it tells where the way ends."
+    }
+  },
+  "phone:ProviderScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What would this one tell me, and can I connect it?",
+      "leads": "each kind of data as a bar that ends at today and goes as far back as the provider allows, on black; the first step grips into it on lime, or bringing a file where nothing can be connected",
+      "why": "Seven boxes of one shape became the drawing, the step and what it asks; New and Goes back were two lines under every kind and are now a heading over those that agree and a figure; the form moved from the foot of the page to the first window; an account that was begun is gone on with before another is opened."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:HowFarBack": "Two lines of words under each kind of data became one bar per kind on the same days, all ending at today on the right in both languages."
+    }
+  },
+  "phone:SeenPage": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Is this page of rows what I expected of the account?",
+      "leads": "a dot for every row that came, those that do not fit in coral, and the sentence that counts them",
+      "why": "Every field of every row was a line of label and value; now the first record stands open as pairs and the others fold, whether it is right is asked under that first record, and the places that held nothing or were not understood are folded at the foot."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phoneform:connect_parts": "The key, its last day and the settings are asked as before; what to give and what never stands over the box, that it is kept encrypted beside the button."
+    }
+  },
+  "phonepart:SocketMark": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "A state said in words on every row became one mark: filled can be connected, a ring is plugged in, an outline is not there; the gaps of a provider use the same outline."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SourceEntry": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "One source as a row of the list and as the matter of the step: the same words in both, and only the button is larger where the page asks for it."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SourcesFound": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "A chip and four lines a source became its name, its company and one quiet line; only one that is nobody's or held back has a state, and the one the step is about stands on lime and not in the list."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WhatItAsks": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "One paragraph of the provider's way became numbered steps on a line, the rights to give stand as pills, and what is never given has its own heading."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  }
+}

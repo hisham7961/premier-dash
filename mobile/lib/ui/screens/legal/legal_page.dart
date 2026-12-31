@@ -28,7 +28,14 @@ import 'whose_company.dart';
 /// What a page is about: the legal entity and the filing period its reader chose, and what its
 /// registers are narrowed to.
 class LegalSubject {
-  const LegalSubject._(this._entity, this._period, this.directory, this.view, {this.every = false});
+  const LegalSubject._(
+    this._entity,
+    this._period,
+    this.directory,
+    this.view, {
+    this.every = false,
+    this.earlier,
+  });
 
   final Map<String, dynamic>? _entity;
   final FilingPeriod? _period;
@@ -44,6 +51,9 @@ class LegalSubject {
 
   /// For a page built with `period: true`.
   FilingPeriod get period => _period!;
+
+  /// The quarter or the year before it, for a page that has nothing in the one chosen. Null where none is on offer.
+  final FilingPeriod? earlier;
 
   /// The whole answer the entity was chosen from, for the page that counts them.
   final Map<String, dynamic> directory;
@@ -408,7 +418,14 @@ class _LegalPageState extends State<LegalPage> {
                     ),
                   ...widget.regions(
                     context,
-                    LegalSubject._(entity, period, directory, view, every: _ofEvery),
+                    LegalSubject._(
+                      entity,
+                      period,
+                      directory,
+                      view,
+                      every: _ofEvery,
+                      earlier: period?.before(_periods),
+                    ),
                   ),
                 ],
         ),

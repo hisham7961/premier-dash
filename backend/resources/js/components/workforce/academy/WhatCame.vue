@@ -47,7 +47,7 @@ const shareOf = ({ size }) => (size === null || most.value === 0 ? 0 : Math.max(
 </template>
 
 <style scoped>
-.came { container-type: inline-size; display: grid; gap: var(--space-4); }
+.came { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .came dl, .came dd { margin: 0; }
 /* The figures share one column, else a longer one would shorten its own way and the bars would stand on different scales. */
 .came__bars { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7.5rem, auto); gap: var(--space-3) var(--space-4); }
@@ -60,7 +60,7 @@ const shareOf = ({ size }) => (size === null || most.value === 0 ? 0 : Math.max(
 .came__none { font-size: var(--type-1); color: var(--text-3); }
 .came__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-block-end: var(--space-2); }
 .came__measure { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
-.came__apart bdi { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.came__apart bdi { font-size: min(var(--type-6), 12cqi); white-space: normal; font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 @container (min-width: 44rem) { .came__bars { grid-template-columns: 7rem minmax(0, 1fr) minmax(7.5rem, auto); } .came__bars dt { grid-column: 1; } .came__bars dd { grid-column: 2 / -1; } }
 .brief { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) minmax(5rem, auto); gap: var(--space-1) var(--space-2); font-size: var(--type-0); color: var(--text-3); }
 .brief__one { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }

@@ -81,7 +81,7 @@ function close() {
         <template #lead="{ grips }"><Tile rank="lead" :title="word('order.stands')" :period="isolateFigures(word('board.asOf', { when: formatTime(meta.as_of, locale) }))" :grips="grips"><WorkLanes :parts="now.parts" :to-list="toList" /></Tile></template>
         <template #beside="{ grips }"><YoursPart :groups="asks" :grips="grips" /></template>
       </Gripping>
-      <WorkBoard :parts="now.parts" :to-list="toList"><InHand v-for="(group, at) in others" :key="group.what" :group="group" :hue="at === 0 ? 'orchid' : 'graphite'" /></WorkBoard>
+      <WorkBoard class="under" :parts="now.parts" :to-list="toList"><InHand v-for="(group, at) in others" :key="group.what" :group="group" :hue="at === 0 ? 'orchid' : 'graphite'" /></WorkBoard>
       <template #empty><UiButton v-if="mayGive" size="sm" @click="isGiving = true">{{ word('give.open') }}</UiButton></template>
     </WorkforceRegion>
     <WorkList v-else-if="shown === 'list'" :list="list" />
@@ -89,3 +89,8 @@ function close() {
     <GiveWork v-if="isGiving" :to="named" :task="task" @close="close" />
   </WorkforcePage>
 </template>
+
+<style scoped>
+/* What lies in each lane stands as far under the lead as the pieces of the page stand from each other. */
+.under { --gap: var(--frame-gap); }
+</style>

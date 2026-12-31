@@ -777,6 +777,50 @@ void main() {
     );
   });
 
+  testWidgets('answers beside each other say what they cannot be read without', (tester) async {
+    final page = await _opened(
+      tester,
+      more: {
+        '$_studies/2/comparison': _comparison({
+          'dimensions': [
+            _row(
+              'foreign_ownership',
+              'eligibility',
+              'permission',
+              _found('foreign_ownership', 'Up to 49%.', {
+                'outcome': 'capped',
+                'for_this_study': {'outcome': 'capped'},
+              }),
+              _found('foreign_ownership', 'All of it.', {
+                'outcome': 'permitted',
+                'for_this_study': {'outcome': 'permitted'},
+                'needs_expert_verification': true,
+                ..._under('free_zone', 'In a free zone', 'في منطقة حرة'),
+              }),
+              apart: 'These hold under different conditions.',
+            ),
+          ],
+        }),
+      },
+    );
+
+    expect(
+      page.reads([
+        'Foreign ownership',
+        'Above the limit',
+        'Within the rules',
+        'These hold under different conditions.',
+      ]),
+      isTrue,
+    );
+    expect(page.says('in a free zone, not checked by an expert'), isTrue);
+
+    // One place's answer is set against nobody's.
+    await page.tap('Every place');
+    await page.tap('Dubai');
+    expect(page.says('These hold under different conditions.'), isFalse);
+  });
+
   testWidgets('costs under different conditions are not set against each other', (tester) async {
     final page = await _opened(tester);
 

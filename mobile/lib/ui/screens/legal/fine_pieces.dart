@@ -103,7 +103,9 @@ class RiskFine extends StatelessWidget {
           RowPanel(
             title: said('paid'),
             about: payments.isEmpty ? said('nothingPaid') : null,
-            foot: may['pay'] == true ? ActRow([on.pay(id, standing)], done: done) : null,
+            foot: may['pay'] == true
+                ? ActRow([on.pay(id, standing, left: fine['left'])], done: done)
+                : null,
             children: [
               for (final one in payments)
                 _Payment(one, act: may['loosen'] == true ? on.loosen(id, one) : null),

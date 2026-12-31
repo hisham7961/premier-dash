@@ -354,7 +354,7 @@ class Happening {
   final String? about;
   final NewsMark? state;
 
-  /// It is planned or expected. Its mark is hatched and the line to it broken.
+  /// It is planned or expected. Its mark is an open ring and the line to it broken.
   final bool isNotYet;
 
   /// Its own words say that it did not happen yet, so the line over them does not say it as well.
@@ -367,6 +367,11 @@ class TimeLine extends StatelessWidget {
   const TimeLine(this.happenings, {super.key});
 
   final List<Happening> happenings;
+
+  static String _over(BuildContext context, Happening one) => [
+    if (one.day.isNotEmpty) one.day,
+    if (one.isNotYet && !one.saysSo) Strings.of(context)('kit.notYet'),
+  ].join('  ·  ');
 
   @override
   Widget build(BuildContext context) => Column(
@@ -381,11 +386,11 @@ class TimeLine extends StatelessWidget {
             goesOn: at < happenings.length - 1,
             isNextNotYet: at < happenings.length - 1 && happenings[at + 1].isNotYet,
           ),
-          child: RowTouch(
-            onTap: one.onOpen,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 26),
-              child: MergeSemantics(
+          child: MergeSemantics(
+            child: RowTouch(
+              onTap: one.onOpen,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 26),
                 child: Row(
                   spacing: Space.two,
                   children: [
@@ -394,18 +399,18 @@ class TimeLine extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           // A step without a day of its own is its words alone.
-                          if (one.day.isNotEmpty || one.state != null || !one.saysSo)
+                          if (_over(context, one) case final over
+                              when over.isNotEmpty || one.state != null)
                             Wrap(
                               spacing: Space.three,
                               children: [
-                                Text(
-                                  one.isNotYet && !one.saysSo
-                                      ? '${one.day}  ·  ${Strings.of(context)('kit.notYet')}'
-                                      : one.day,
-                                  style: context.type.bodySmall?.copyWith(
-                                    color: context.shades.text3,
+                                if (over.isNotEmpty)
+                                  Text(
+                                    over,
+                                    style: context.type.bodySmall?.copyWith(
+                                      color: context.shades.text3,
+                                    ),
                                   ),
-                                ),
                                 ?one.state,
                               ],
                             ),
