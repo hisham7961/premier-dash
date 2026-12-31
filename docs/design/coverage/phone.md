@@ -230,7 +230,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:FileSheet.build` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:FileSheet.ActSheet` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 
-## Legal and compliance (206 lines, 255 surfaces within them)
+## Legal and compliance (206 lines, 256 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -367,8 +367,8 @@ Counts of everything are in `web.md`.
 | ····· | `phone:FilingReportsScreen` | screen | screens/legal/filing_reports_screen.dart | empty |
 | ····· | `phone:FilingScreen` | screen | screens/legal/filing_screen.dart | empty, sending, waiting |
 | | `phonetabs:Parts.build@filing_screen` | filter | in it | |
-| ····· | `phone:FilingsScreen` | screen | screens/legal/filings_screen.dart | empty, refused |
-| | `phonetabs:Register.said` | filter | in it | |
+| r···· | `phone:FilingsScreen` | screen | screens/legal/filings_screen.dart | empty, refused |
+| | `phonepart:FilingStairs`*, `phonepart:FilingMarks`* | part | in it | |
 | ····· | `phone:PickSheet` | sheet | screens/legal/form_asks.dart, not reached: its screen was not opened | empty |
 | | `phonesheet:form_asks.Function`, `phonesheet:PickField.PressField@form_asks`, `phonesheet:legal.form.add` | sheet | in it | |
 | | `phonepart:AmountField`, `phonepart:RowsField` | part | in it | |
@@ -726,7 +726,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:sources_screens._ask` | gone | screens/strategy/fetch/sources_screens.dart |  |
 | ····· | `phonesheet:ViewBar.ChoiceCell` | gone | screens/strategy/view_bar.dart |  |
 
-## AI workforce and virtual office (93 lines, 150 surfaces within them)
+## AI workforce and virtual office (93 lines, 153 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -803,9 +803,11 @@ Counts of everything are in `web.md`.
 | r···j | `phone:PeopleScreen` | screen | screens/workforce/people/people_screen.dart | empty, sending, refused |
 | r···j | `phone:PersonScreen` | screen | screens/workforce/people/person_screen.dart | empty |
 | | `phonepart:PersonLead`*, `phonepart:AroundThem`*, `phonepart:MaySayYes`* | part | in it | |
-| ····· | `phone:AskScreen` | screen | screens/workforce/plan/ask_screen.dart | empty |
+| r···· | `phone:AskScreen` | screen | screens/workforce/plan/ask_screen.dart | empty, refused |
+| | `phoneform:ask_screen` | form | in it | |
+| | `phonepart:PlanWaits`*, `phonepart:WaysAtOnce`* | part | in it | |
 | r···· | `phone:ProjectScreen` | screen | screens/workforce/plan/project_screen.dart | empty |
-| ····· | `phone:PlanVersionScreen` | screen | screens/workforce/plan/project_screen.dart, not reached: no address and no press led to it |  |
+| r···· | `phone:PlanVersionScreen` | screen | screens/workforce/plan/project_screen.dart, not reached: no address and no press led to it | empty, refused |
 | r···· | `phone:ProjectsScreen` | screen | screens/workforce/plan/projects_screen.dart | empty |
 | | `phonepart:ProjectsAlong`* | part | in it | |
 | ····· | `phone:workforce/quality/AdviceScreen` | screen | screens/workforce/quality/advice_screen.dart | empty |
@@ -1023,8 +1025,8 @@ Counts of everything are in `web.md`.
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | rs··· | `phonesheet:hint.index` | sheet | widgets/metric_hint.dart, on 493 pages |  |
-| ····· | `phonesheet:ranking.export` | sheet | widgets/ranking.dart, on 3 pages |  |
+| rs··· | `phonesheet:ranking.export` | sheet | widgets/ranking.dart, on 3 pages |  |
 | rs··· | `phonesheet:ranking.order` | sheet | widgets/ranking.dart, on 3 pages |  |
 | rs··· | `phonetabs:OwnPage.build` | tabs | widgets/own_page.dart, on 22 pages |  |
-| ····· | `phonesheet:ranking.exportAll` | gone | widgets/ranking.dart |  |
+| rswkj | `phonesheet:ranking.exportAll` | gone | widgets/ranking.dart |  |
 | ····· | `phonesheet:RankingPanel._metricName` | gone | widgets/ranking.dart |  |
