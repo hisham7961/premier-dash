@@ -205,23 +205,35 @@ class RunsBefore extends StatelessWidget {
   }
 }
 
-/// The work around one piece of it: what it is a part of, its parts, what it waits for and what waits for it.
+/// The work around one piece of it: what it is a part of, its parts, what it waits for and what waits for it. A piece
+/// that is two of these at once stands once, under what it is.
 class AroundIt extends StatelessWidget {
   const AroundIt(this.order, {super.key, required this.tap});
 
   final Json order;
   final Tap tap;
 
-  /// By how much each matters to whoever wonders why it stands where it does.
-  static List<(String, List<Json>)> groupsOf(Json order) => [
+  /// By how much each matters to whoever wonders why it stands where it does: what the pieces are to this one, and them.
+  static List<(List<String>, List<Json>)> groupsOf(Json order) {
+    final (rowOf, isTo) = (<int, Json>{}, <int, List<String>>{});
     for (final (name, rows) in [
       ('needs', rowsOf(order['needs'])),
       ('parent', [?mapOrNull(order['parent'])]),
       ('children', rowsOf(order['children'])),
       ('holds_up', rowsOf(order['holds_up'])),
-    ])
-      if (rows.isNotEmpty) (name, rows),
-  ];
+    ]) {
+      for (final row in rows) {
+        rowOf.putIfAbsent(idOf(row['id']), () => row);
+        (isTo[idOf(row['id'])] ??= []).add(name);
+      }
+    }
+    final groups = <String, (List<String>, List<Json>)>{};
+    for (final MapEntry(:key, :value) in isTo.entries) {
+      (groups[value.join('_')] ??= (value, [])).$2.add(rowOf[key]!);
+    }
+
+    return [...groups.values];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -231,9 +243,13 @@ class AroundIt extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        for (final (name, rows) in groupsOf(order))
+        for (final (names, rows) in groupsOf(order))
           RowsCard(
-            title: workSay(strings, 'around.$name'),
+            title: strings.or(
+              'workforce.phone.work.around.${names.join('_')}',
+              [for (final name in names) workSay(strings, 'around.$name')]
+                  .join(strings.isArabic ? '، ' : ', '),
+            ),
             most: 6,
             rows: [
               for (final one in rows) RowSides(18, child: OrderRow(lineOf(strings, one), tap: tap)),

@@ -302,6 +302,382 @@
       "page": "^OrganisationScreen$",
       "what": "^(GET /workforce/offices/\\d+/employees\\?.*department=\\d+&page=1, by a press|POST /workforce/offices/\\d+/views\\?.*)$",
       "why": "The page of a department asks for its employees without a page number where all of them are read at once; which page a view is kept for is whichever the walk stood on when it pressed the mark."
+    },
+    {
+      "page": "^(CallMeetingScreen|MeetingScreen|MeetingsScreen|MessageScreen|workforce/talk/MessagesScreen|PeopleScreen|PersonScreen|MyAssistantScreen|EmergencyScreen|TrailScreen|OfficeSettingsScreen|OfficeApprovalScreen|OfficeApprovalsScreen|workforce/gov/GovernanceScreen|workforce/office/OfficeScreen|workforce/parts/QuestionsScreen)$",
+      "what": "^\"(المهارات|الجودة|سلامة التشغيل|الغرف والمقاعد|النتائج|الإيقاف والطوارئ|الاعتمادات)\" to /(SkillsScreen|QualityScreen|workforce/ops/HealthScreen|RoomsScreen|ResultsScreen|EmergencyScreen|OfficeApprovalsScreen)$",
+      "why": "A chip of the row of pages over this one. The same page stands with a line of its own in the sheet of all pages, behind the button with the name of the centre."
+    },
+    {
+      "page": "^(CallMeetingScreen|MeetingScreen|MeetingsScreen|MessageScreen|workforce/talk/MessagesScreen|PeopleScreen|PersonScreen|MyAssistantScreen|EmergencyScreen|TrailScreen|OfficeSettingsScreen|OfficeApprovalScreen|OfficeApprovalsScreen|workforce/gov/GovernanceScreen|workforce/office/OfficeScreen|workforce/parts/QuestionsScreen)$",
+      "what": "^GET /workforce/(offices/\\d+/(skills|quality|health|layout|views|emergency|emergency/targets|approvals|tower/(approvals|quality)\\.for_you)|center/emergency)\\?companies\\[\\]=\\d+(&for=me)?(&per_page=\\d+)?(&page=1)?, by a press$",
+      "why": "What another page asks when it is opened. A chip in the row of pages led to it; the sheet of all pages leads to it now, and it asks the same."
+    },
+    {
+      "page": "^(CallMeetingScreen|MeetingScreen|MeetingsScreen|MessageScreen|workforce/talk/MessagesScreen|PeopleScreen|PersonScreen|MyAssistantScreen|EmergencyScreen|TrailScreen|OfficeSettingsScreen|OfficeApprovalScreen|OfficeApprovalsScreen|workforce/gov/GovernanceScreen|workforce/office/OfficeScreen|workforce/parts/QuestionsScreen)$",
+      "what": "^(الإعدادات|Settings|الهيكل التنظيمي|Organisation|الغرف والمقاعد)$|^\"الإعدادات\" is \"الإعدادات أين يعمل المركز",
+      "why": "The name of another page, written in the row of chips. It stands in the sheet of all pages, with the sentence that says what it is for."
+    },
+    {
+      "page": "^(CallMeetingScreen|MeetingScreen|MeetingsScreen|MessageScreen|workforce/talk/MessagesScreen|PeopleScreen|PersonScreen|MyAssistantScreen|EmergencyScreen|TrailScreen|OfficeSettingsScreen|OfficeApprovalScreen|OfficeApprovalsScreen|workforce/gov/GovernanceScreen|workforce/office/OfficeScreen|workforce/parts/QuestionsScreen)$",
+      "what": "^\"(الحوكمة والرقابة|Governance and Control|مركز العمليات|Operations Center|إدارة القوى العاملة|Workforce Management|التعلّم والأداء|المقر الافتراضي)\" is \"(الحوكمة والرقابة|Governance and Control|مركز العمليات|Operations Center|إدارة القوى العاملة|Workforce Management|التعلّم والأداء|المقر الافتراضي) ",
+      "why": "The button that opens the pages of the centre names the page one is on beside the centre; that name stood in a chip beside it."
+    },
+    {
+      "page": "^OfficeSettingsScreen$",
+      "what": "^\"(الإعدادات|Settings)\" is \"(الحوكمة والرقابة|Governance and Control) ",
+      "why": "The chip of the page one is on became part of the button that opens the pages of the centre."
+    },
+    {
+      "page": "^EmergencyScreen$",
+      "what": "^\\S+ \"(تأكد في|Confirmed)\"",
+      "why": "Each of these came to rest in the minute it was asked for, and the one moment in the row says both. A later confirmation is said in a line of its own."
+    },
+    {
+      "page": "^EmergencyScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(طلبه طارق السحابي في|Asked for by طارق السحابي|أذن Owner بالاستئناف في|Let go on by Owner)\" is |^\\d\\d:\\d\\d \"Asked for by طارق السحابي\"$",
+      "why": "The day is written without the year everybody knows, as in every list of the app; the hour stands behind it, once."
+    },
+    {
+      "page": "^EmergencyScreen$",
+      "what": "^يعمل$|^النموذج: نموذج تجريبي$",
+      "why": "The name of a model stands over the word for what it is, in two lines; that all of them run is said once at the foot of the piece."
+    },
+    {
+      "page": "^EmergencyScreen$",
+      "what": "^\"(موظف: طارق|جدول: ما سينفد من المخزون|قسم: المنتجات والمشتريات|An employee: Tariq|A schedule: ما سينفد من المخزون|A department: Products and procurement) |^the link to /EmployeeScreen was called \"موظف",
+      "why": "The name of what rests is the press that leads to it, and its kind stands behind the name. Why it rests, who asked and the way to let it go on stand under it and are no longer part of the press."
+    },
+    {
+      "page": "^EmergencyScreen$",
+      "what": "^(هل تأذن بالاستئناف: موظف: طارق؟|لا يبدأ شيء بهذا وحده\\. يُستأنف العمل المنتظر من آخر خطوة آمنة، وتُراجَع كل صلاحية وميزانية من جديد\\.|سبب الإذن بالاستئناف|\"سبب الإذن بالاستئناف\" \\(long text\\))$|^POST /workforce/offices/\\d+/emergency/\\d+/lift\\?companies\\[\\]=1 with \\{\"why\":null\\}$",
+      "why": "The button stands in every row that rests and opens the same window with the same question, box and answer to the server; the judge opened it in both languages. The walk has a minute for a page and pressed the seven stops before it, which lead the page now."
+    },
+    {
+      "page": "^EmergencyScreen$",
+      "what": "^GET /workforce/offices/\\d+/orders\\?companies\\[\\]=1&per_page=6&stage=open&who=d14, by a press$",
+      "why": "What the page of a department asks. The row of the department that rests leads there as before; the walk pressed another row."
+    },
+    {
+      "page": "^OfficeApprovalScreen$",
+      "what": "^(مقدّم الطلب|تاريخ الطلب|Asked by|Asked on)$|^\\S+ \"(تاريخ الطلب|Asked on)\" stands under another name",
+      "why": "Who asked and when stand as a face with the moment under it on the piece that says whose word it waits for."
+    },
+    {
+      "page": "^OfficeApprovalScreen$",
+      "what": "^(يمكن البت فيه حتى|Can be decided until)$",
+      "why": "The last day to decide is the open end of what happened with the request, or the words that there is none."
+    },
+    {
+      "page": "^OfficeApprovalScreen$",
+      "what": "^(بشأن|About)$",
+      "why": "What it is about is the name that leads the page, with the face of the employee, and needs no label."
+    },
+    {
+      "page": "^OfficeApprovalScreen$",
+      "what": "^(هو بانتظار قرارك\\.|It waits for you\\.)$",
+      "why": "The head of the lime piece says that it waits for the reader; before it was a sentence among the facts."
+    },
+    {
+      "page": "^OfficeApprovalScreen$",
+      "what": "^(المطلوب بالتحديد|What exactly is asked)$",
+      "why": "Where all that is asked is told by the piece that leads the page, there is no second part that repeats it; in every other request the part stands under this name."
+    },
+    {
+      "page": "^OfficeApprovalScreen$",
+      "what": "^(المتوقع وما جاء|What was expected and what came)$",
+      "why": "Of a lesson both figures lead the page as a pair, each with its own name, so the heading over them is gone."
+    },
+    {
+      "page": "^OfficeApprovalScreen$",
+      "what": "^\"(ما يستند إليه فتح الدرس|What it rests on Open the lesson)\" is |^the link to /LessonScreen was called ",
+      "why": "The way to the lesson is heard by its own words alone, without the head of the piece it stands in."
+    },
+    {
+      "page": "^OfficeSettingsScreen$",
+      "what": "^(لم يُفتح|Not opened)$",
+      "why": "The companies without an office stand in a part of their own whose head says so, each with a closed door."
+    },
+    {
+      "page": "^OfficeSettingsScreen$",
+      "what": "^\"(إجراءات|Actions)\" \\(button\\)$",
+      "why": "The three dots of an office are called by the name of the office now, and a company without one opens its office with the plus in its row."
+    },
+    {
+      "page": "^OfficeSettingsScreen$",
+      "what": "^\"(يُضبط في مكان آخر الأشخاص وصلاحياتهم|Set elsewhere People and their permissions)\" is |^the link to /UsersScreen was called ",
+      "why": "The way to the people is heard by its own name; the head over it is heard once as a heading."
+    },
+    {
+      "page": "^workforce/parts/QuestionsScreen$",
+      "what": "^يبقى مسودة حتى يوافق عليه أحد\\.$",
+      "why": "What a form becomes is said over the button of its last step, where it is sent; the steps before say what comes next there."
+    },
+    {
+      "page": "^workforce/parts/QuestionsScreen$",
+      "what": "^يُباع بسعر # ، كلفته #$|^\"ما يجب أن يأتي الخطوة 2 من 3 ",
+      "why": "The box is called by its own name, without the count of the steps, which the line at the head draws; the prices stand under the product wherever one is chosen."
+    },
+    {
+      "page": "^workforce/gov/GovernanceScreen$",
+      "what": "^(قراءة السجلات، قراءة الأرقام، المحاكاة|فتح مهمة، سؤال زميل|كتابة مسودة مستند، اقتراح قرار|Read records, Read figures, Simulate|Open a task, Ask a colleague|Draft a document, Propose a decision)|^تسليم عمل وتخطيط العمل$",
+      "why": "The acts of a level stand each in a bead of its own under the level that is pressed, with the rule of the office that holds for it; before they were one long sentence in a fold."
+    },
+    {
+      "page": "^workforce/gov/GovernanceScreen$",
+      "what": "^(لا أحد|Nobody)$",
+      "why": "A level at which nobody works says so when it is pressed, and its step has a nought over it from the start."
+    },
+    {
+      "page": "^workforce/gov/GovernanceScreen$",
+      "what": "^\"[1-4]\\. (يجيب|يُعدّ|يشارك|يقود|Answers|Prepares|Takes part|Leads) ",
+      "why": "The four levels are four steps beside each other that are pressed, each with how many work at it; the sentence of a level stands under the steps once it is chosen."
+    },
+    {
+      "page": "^workforce/gov/GovernanceScreen$",
+      "what": "^\"(ما لا يفعله أي موظف ذكاء اصطناعي|What no AI employee ever does) ",
+      "why": "What no employee ever does stands open on a piece of its own and no longer in a fold."
+    },
+    {
+      "page": "^workforce/gov/GovernanceScreen$",
+      "what": "^\"(هلا|جابر|لمى|ريم|نورة|طارق|وليد|فهد|رنا|ليان|سمر|فرح|سارة|وفاء|لينا|خالد|سلطان|غادة|يوسف) موظف ذكاء اصطناعي، |^\"(Hala|Jaber|Lama|Reem|Noura|Tariq|Waleed|Fahad|Rana|Layan|Samar|Farah|Sara|Wafa|Lina|Khalid|Sultan|Ghada|Yousef) AI employee, ",
+      "why": "Everybody at a level is a face with a name under the step that is pressed and leads to the same page; one level is open at a time."
+    },
+    {
+      "page": "^workforce/gov/GovernanceScreen$",
+      "what": "^\"(صلاحيات ممنوحة لمدة يجب|Permissions lent for a time Somebody) ",
+      "why": "The whole piece was heard as one press; now the employee, the request and the taking back are each heard as a press of their own."
+    },
+    {
+      "page": "^workforce/gov/GovernanceScreen$",
+      "what": "^2026-12-07 \"(وضعها طارق السحابي في|Set by طارق السحابي on)\"$",
+      "why": "The day three rules were set is the same and is said once at the foot of the amber piece."
+    },
+    {
+      "page": "^TrailScreen$",
+      "what": "^(ناصر الواحة|طارق السحابي|Owner|هدى النخيل)(،|,) (زميل|Colleague)(،|,) # (،|,) #$",
+      "why": "Who did it stands once as a face with a name over all they did on that day, the day once over all of its acts, and each row keeps its hour."
+    },
+    {
+      "page": "^TrailScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(ناصر الواحة|طارق السحابي|Owner|هدى النخيل) (زميل|Colleague)\"|^\\d\\d:\\d\\d \"طارق السحابي (زميل|Colleague)\"$",
+      "why": "A day is the head of its acts and a mark on the drawing, and is not written again in each row; the hour stands once for acts of one minute."
+    },
+    {
+      "page": "^TrailScreen$",
+      "what": "^\"(إيقاف عمل مؤقتاً|أُعدّت مسودة نسخة لموظف ذكاء اصطناعي|أُعدّت مسودة موظف ذكاء اصطناعي|طلب صلاحيات إضافية لموظف ذكاء اصطناعي|منح صلاحيات إضافية لموظف ذكاء اصطناعي|Work put to rest|Version of an employee drafted|Employee drafted|More permissions asked for an AI employee)( |\")",
+      "why": "The row leads to the same page; who did it and on which day stand once over it."
+    },
+    {
+      "page": "^TrailScreen$",
+      "what": "^\"?(عوامل التصفية|Filters)\"?( \\(button\\))?$",
+      "why": "The four questions of the one sheet stand each as a pick of its own over the days: what happened, who, from which day, until which day."
+    },
+    {
+      "page": "^TrailScreen$",
+      "what": "^\"?(عرض المزيد|Load more)\"?( \\(button\\))?$|^GET /workforce/offices/\\d+/trail\\?companies\\[\\]=1&page=2, by a press$|^(الحالة: من بانتظار الاعتماد إلى قيد التنفيذ|الحالة: من قيد التنفيذ إلى بانتظار قرار)$|^(22|30) \"مراجعة رقم\"|^[34] \"مشروع رقم\"$",
+      "why": "The next acts are read by themselves when the reader comes near the end of the list, in every list of the app. What stood behind the button stands there."
+    },
+    {
+      "page": "^TrailScreen$",
+      "what": "^\"(وضع قاعدة للقوى العاملة|وُضعت خطة مشروع)\" \\(button\\)$",
+      "why": "Both are among the choices of the pick What happened, which is a list in the order of its letters; the walk saw the first of them without a scroll."
+    },
+    {
+      "page": "^OfficeApprovalsScreen$",
+      "what": "^\".+ (بانتظار القرار|Waits for a decision|بانتظار الق…|Waits for a dec…) ?.*\" is \"(زميل |Colleague |\\d+ (المركز القانوني|Legal center)|تدوين قرار|تغيير تسجيل)",
+      "why": "A request that waits under Waits for you no longer says that it waits; who asked is a face, and the row leads to the same page. The first of all stands on the lime piece."
+    },
+    {
+      "page": "^OfficeApprovalsScreen$",
+      "what": "^Owner، زميل، طُلب في # ، #$",
+      "why": "Who asked for most of the rest is said once at the head of the list; a row says it where it is somebody else."
+    },
+    {
+      "page": "^OfficeApprovalsScreen$",
+      "what": "^(لم يُطلب شيء آخر في هذا المكتب\\.|Nothing else was asked in this office\\.)$",
+      "why": "It was said while two hundred others were asked for, because the first page of the answer held only what waits for the reader. The list reads on now and shows them."
+    },
+    {
+      "page": "^OfficeApprovalsScreen$",
+      "what": "^\"?(عوامل التصفية|Filters|تطبيق|إلغاء|مسح)\"?( \\(button\\))?$|^\"الحالة انتهت مهلته\" is \"الحالة\" now$",
+      "why": "The state and the centre are two picks over the list, each with its choices and Show all; one press chooses, so there is nothing to apply or to clear."
+    },
+    {
+      "page": "^OfficeApprovalsScreen$",
+      "what": "^\"?(عرض المزيد|Load more|عرض أقل|Show fewer)\"?( \\(button\\))?$",
+      "why": "The next page is read by itself near the end of the list, and what waits for the reader stays open once all of it is shown."
+    },
+    {
+      "page": "^PeopleScreen$",
+      "what": "^\"(الحاليون|Here now)\" \\(button\\)$",
+      "why": "Those who are here are the wall of faces, and those who left a fold under it: no choice stands before the people."
+    },
+    {
+      "page": "^PeopleScreen$",
+      "what": "^\"(طارق السحابي|هدى النخيل|Dalal Al-Marsa|ناصر الواحة) (زميل|Colleague)",
+      "why": "Each of them is a face with a name, a title and a part in the department, under the word they said, and leads to the same page."
+    },
+    {
+      "page": "^PeopleScreen$",
+      "what": "^(أشخاص لهم حساباتهم وصلاحياتهم\\. وجودهم هو ما قالوه بأنفسهم\\.|People with an account and rights of their own\\. Whether they are there is what they said themselves\\.)$",
+      "why": "The sentence is back at the foot of the black piece since the evening of 31 December."
+    },
+    {
+      "page": "^PeopleScreen$",
+      "what": "^POST /workforce/offices/\\d+/people\\?companies\\[\\]=1 with \\{\"department_id\":1",
+      "why": "The sheet of taking in a colleague asks the same and sends the same; the title and the day wait in a fold, and the walk sent it without them."
+    },
+    {
+      "page": "^PersonScreen$",
+      "what": "^طارق السحابي(،|,) (زميل|Colleague)$",
+      "why": "The name leads the page as large letters, and that they are a colleague stands under it with their title."
+    },
+    {
+      "page": "^PersonScreen$",
+      "what": "^(أعمال مفتوحة|Open work|# عملاً|# pieces of work|لا شيء|None|العمل الذي بين يديه|Work in hand)$|^16 \"(عملاً|pieces of work)\"$|^(مسؤول عن # عملاً مفتوحاً\\.|Answers for # open pieces of work\\.)$|^12 \"(مسؤول عن عملاً مفتوحاً|Answers for open pieces of work)\"",
+      "why": "One number of open work is told by its three parts, each with its figure and a dot for each piece: to do, to review, to answer for. With nothing in hand the piece says so in one sentence, and an empty part under it is gone."
+    },
+    {
+      "page": "^PersonScreen$",
+      "what": "^GET /workforce/offices/\\d+/orders\\?companies\\[\\]=1&per_page=6&stage=open&who=u36$",
+      "why": "The page asks for the pieces of work only of somebody who has some; that there is none stands in the answer of the page itself."
+    },
+    {
+      "page": "^PersonScreen$",
+      "what": "^\"(ريم|نورة|عمر|طارق|سارة|زياد|يدير خالد) موظف ذكاء اصطناعي، |^\"(Reem|Noura|Omar|Tariq|Ziad|Manages Khalid) AI employee, ",
+      "why": "Everybody around this person stands once, under all they are to them, as a face with a name where there are more than three; each face leads to the same page."
+    },
+    {
+      "page": "^CallMeetingScreen$",
+      "what": "^(السؤال # من #|Question # of #)$|^[12] \"(السؤال من|Question of)\"",
+      "why": "Calling a meeting was two questions after one another and is one page, so there is nothing to count."
+    },
+    {
+      "page": "^CallMeetingScreen$",
+      "what": "^(من لم يُكلَّف بسؤال خاص من موظفي الذكاء الاصطناعي يعمل على هذا\\.|An AI employee without a question of its own works on this\\.)$",
+      "why": "It is said at the question of each AI employee, where it is left empty: then the aim of the meeting is what it works on."
+    },
+    {
+      "page": "^CallMeetingScreen$",
+      "what": "^\"(المكتب شركة خط الأرز لتجارة المستلزمات الطبية ذ\\.م\\.م|Office Cedarline Medical Supplies Trading Company W\\.L\\.L\\.|العروض المحفوظة|Saved views)\" \\(button\\)$",
+      "why": "While something is written the page stays with the office it was begun in, as giving work does: changing the office or opening a kept view would have thrown away what was typed. The office is named at the head."
+    },
+    {
+      "page": "^CallMeetingScreen$",
+      "what": "^\"(الموعد الآن|When Now|الموعد لاحقاً|اليوم والوقت|رفض)\" \\(button\\)$",
+      "why": "Now or later are two halves of one switch, and later opens the next seven days with the calendar beside them; no box is opened first and nothing has to be refused to come back."
+    },
+    {
+      "page": "^CallMeetingScreen$",
+      "what": "^هذا مطلوب أولاً\\.$|^النتائج الموضوعة أمام الاجتماع هي ما يعمل به موظفو الذكاء الاصطناعي\\.$",
+      "why": "What is wanted before the invitation can be sent is said over its button, and what the results are for stands at the box where they are chosen."
+    },
+    {
+      "page": "^CallMeetingScreen$",
+      "what": "^\"(مراجعة|تخطيط)\" \\(button\\)$|^\"اجتماع عمل\" is ",
+      "why": "The kind of the meeting is asked with the records and the limits in the fold at the foot, whose line says what it is set to; its choices are the same."
+    },
+    {
+      "page": "^MeetingScreen$",
+      "what": "^\"(طارق السحابي|ناصر الواحة|هدى النخيل) (زميل|Colleague)\" is |^\"(المشاركون يظهر|Who takes part Only) ",
+      "why": "Everybody has a seat at the table with a face, a name and what they did, and is heard so in one sentence; the seat leads to their page."
+    },
+    {
+      "page": "^MeetingScreen$",
+      "what": "^\"(يوسف موظف ذكاء اصطناعي|Yousef AI employee), ?|^\"يوسف موظف ذكاء اصطناعي، |^the link to /EmployeeScreen was called |^\"Deliveries of this week (جارٍ|Running) |^\"المقر الافتراضي\"$",
+      "why": "Who called or asked for the meeting is one line at the foot of the table that leads to them; the state, the hours and the aim lie on the table and are no longer part of that press."
+    },
+    {
+      "page": "^MeetingsScreen$",
+      "what": "^\\S+ \"(مجدول|Planned for)\" stands under another name|^\"بداية السنة الجديدة (مجدول|Planned) ",
+      "why": "The meetings that come stand under their day, which is said once; that they are planned is the head of the list, and a row keeps its hour."
+    },
+    {
+      "page": "^MeetingsScreen$",
+      "what": "^\"Deliveries of this week (جارٍ|Running) |^\"السيولة في الأسابيع القادمة (مطلوب|Asked for) |^the link to /MeetingScreen was called ",
+      "why": "The meeting that is on leads as a table with who sits round it, and one without a proposed time waits on amber; both lead to the same page."
+    },
+    {
+      "page": "^MeetingsScreen$",
+      "what": "^\"البحث عن اجتماع\" \\(text\\)$",
+      "why": "The search is one press beside the other picks and opens the same box; it no longer takes a line of the first window."
+    },
+    {
+      "page": "^MessageScreen$",
+      "what": "^\"(عن هذا العمل|About this work) ",
+      "why": "The way to the work is heard by the name of the work; what it is stands over it as a small word."
+    },
+    {
+      "page": "^MessageScreen$",
+      "what": "^\"(عمل: أثره على السيولة|اجتماع: [^\"]+)\"( \\(button\\)$| is )",
+      "why": "The records a message can point to are found by a word typed in the box and are the same kinds as before; the walk had typed another word when it took the list down."
+    },
+    {
+      "page": "^(MessageScreen|workforce/talk/MessagesScreen)$",
+      "what": "^POST /workforce/offices/\\d+/messages\\?companies\\[\\]=1 sends ",
+      "why": "The same fields with the same answers are sent. The key that keeps a message from being sent twice is made anew each time."
+    },
+    {
+      "page": "^workforce/talk/MessagesScreen$",
+      "what": "^\"?(عوامل التصفية|Filters)\"?( \\(button\\))?$|^\"الكل\" is \"عرض الكل\" now$",
+      "why": "The one thing the sheet of filters asked is a pick over the messages now, the kind of a message, and Show all is the first of its choices."
+    },
+    {
+      "page": "^workforce/talk/MessagesScreen$",
+      "what": "^\"(Looked at once more|بدأتُ به ولم أنتهِ|قرار الدفعات يحتاج|أحتاج قائمة بما سينفد|رسالة المستشفى الأول|يُقفل الشهر|واضح، سأبدأ|تكفينا الصيدليات)|^2026-12-(27|14) \"من ",
+      "why": "A row begins with the face of who wrote it and says the hour; its day stands once over all messages of that day."
+    },
+    {
+      "page": "^workforce/office/OfficeScreen$",
+      "what": "^\"(عرض المكتب|Office view)\" \\(button\\)$",
+      "why": "Of the two ways to read the office the one that is chosen is said as chosen; pressing it did nothing."
+    },
+    {
+      "page": "^workforce/office/OfficeScreen$",
+      "what": "^/workforce(\\?office=1)?$",
+      "why": "The walk came back to the first page of the workforce over a chip in the row of pages, which is the sheet of all pages now."
+    },
+    {
+      "page": "^(OrganisationScreen|DepartmentScreen)$",
+      "what": "^(الاجتماعات|\"المقر الافتراضي\" to /workforce/office/OfficeScreen|\"الغرف والمقاعد\" to /RoomsScreen|\"(الغرف والمقاعد|الهيكل التنظيمي)\" \\(button\\)|\"المقر الافتراضي\")$",
+      "why": "The office, its rooms and the meetings stood as chips over this page; each is a name in the sheet of all pages, which the button with the name of the centre opens at the same place."
+    },
+    {
+      "page": "^(OrganisationScreen|DepartmentScreen)$",
+      "what": "^\"(المقر الافتراضي|الهيكل التنظيمي)\" is \"المقر الافتراضي الهيكل التنظيمي\" now$",
+      "why": "The two chips are one button now, which names the centre and the page one is on and opens the sheet of all pages."
+    },
+    {
+      "page": "^(OrganisationScreen|DepartmentScreen)$",
+      "what": "^GET /workforce/offices/\\d+/layout\\?companies\\[\\]=1, by a press$",
+      "why": "The chip of the rooms opened their page, which asks this; the same page is opened from the sheet of all pages and asks it there."
+    },
+    {
+      "page": "^DepartmentScreen$",
+      "what": "^GET /workforce/offices/\\d+/orders\\?companies\\[\\]=1&per_page=6&stage=open&who=d\\d+, by a press$",
+      "why": "A press on whoever leads opened their page, which asked this for the work in hand; the face of the lead opens the same page, and the work in hand comes with it."
+    },
+    {
+      "page": "^DepartmentScreen$",
+      "what": "^(الأقسام|كل قسم تحت القسم الذي يتبعه، والمالك فوقها جميعاً\\.|\"(فتح أقسام|إضافة قسم خاص بنا)\" \\(button\\)|\"العمليات يقوده سلطان، .*\" \\(button\\)|\"(المالية|التجارة) يقوده .*)$",
+      "after": "الهيكل التنظيمي$",
+      "why": "A chip over the department led to the page of the organisation, and the tour told that page here; it is opened by the way back or from the sheet of all pages, and holds the departments, who leads them and both acts."
+    },
+    {
+      "page": "^DepartmentScreen$",
+      "what": "^\"طارق السحابي زميل، المدير العام، المكتب التنفيذي لم يذكر هل هو موجود مدير\" is \"زميل طارق السحابي",
+      "why": "The row of a colleague leaves out the department, which is the title of the page they stand on; title, word and part are said as before."
+    },
+    {
+      "page": "^DepartmentScreen$",
+      "what": "^\"البحث بالاسم أو المسمى\" \\(text\\)$",
+      "why": "The search of the employees of a department is a pill beside state and kind; where eight or fewer work there all three open with the press on the filters at the foot of the team."
+    },
+    {
+      "page": "^DepartmentScreen$",
+      "what": "^\"هلا موظف ذكاء اصطناعي، مساعدة شخصية، المكتب التنفيذي نشط المستوى 2\" is \"موظف ذكاء اصطناعي هلا",
+      "why": "The row says who she is, her title, her work and her level; the department is the title of the page she stands on."
     }
   ],
   "renamed": [
