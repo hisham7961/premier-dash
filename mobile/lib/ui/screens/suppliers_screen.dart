@@ -155,7 +155,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
         ],
         cautions: (context, meta) => [
           Caution(
-            title: strings('suppliers.title'),
+            title: strings('suppliers.scopeTitle'),
             body: strings('suppliers.scopeNote'),
             sign: Signs.building,
           ),
