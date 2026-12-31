@@ -3958,7 +3958,7 @@
 {"id":"phone:workforce/ops/TowerScreen","kind":"screen","name":"workforce/ops/TowerScreen","file":"screens/workforce/ops/tower_screen.dart","center":"workforce","states":["empty","waiting"],"on":["workforce/ops/TowerScreen"]},
 {"id":"phone:workforce/parts/QuestionsScreen","kind":"screen","name":"workforce/parts/QuestionsScreen","file":"screens/workforce/parts/questions.dart","center":"workforce","states":["empty","refused"],"on":["workforce/parts/QuestionsScreen"]},
 {"id":"phone:EmployeeScreen","kind":"screen","name":"EmployeeScreen","file":"screens/workforce/people/employee_screen.dart","center":"workforce","left":7,"states":["empty","sending"],"on":["EmployeeScreen"]},
-{"id":"phone:EmployeesScreen","kind":"screen","name":"EmployeesScreen","file":"screens/workforce/people/employees_screen.dart","center":"workforce","states":["empty"],"on":["EmployeesScreen"]},
+{"id":"phone:EmployeesScreen","kind":"screen","name":"EmployeesScreen","file":"screens/workforce/people/employees_screen.dart","center":"workforce","states":["empty","refused"],"on":["EmployeesScreen"]},
 {"id":"phone:MoveSheet","kind":"sheet","name":"MoveSheet","file":"screens/workforce/people/move_sheet.dart","center":"workforce","why":"its screen was not opened","met":false,"states":["empty","sending","refused"],"on":["MoveSheet"]},
 {"id":"phone:OrganisationScreen","kind":"screen","name":"OrganisationScreen","file":"screens/workforce/people/organisation_screen.dart","center":"workforce","states":["empty"],"on":["OrganisationScreen"]},
 {"id":"phone:DepartmentScreen","kind":"screen","name":"DepartmentScreen","file":"screens/workforce/people/organisation_screen.dart","center":"workforce","states":["empty"],"on":["DepartmentScreen"]},

@@ -793,7 +793,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:EmployeeScreen` | screen | screens/workforce/people/employee_screen.dart | empty, sending |
 | | `phonesheet:act`, `phonesheet:title@employee_screen` | sheet | in it | |
 | | `phonepart:HoldsOf`, `phonepart:TestedPart`*, `phonepart:WorksWith`*, `phonepart:LevelLead`*, `phonepart:HeldLead`*, `phonepart:OfficerPart`*, `phonepart:LearnedPart`*, `phonepart:SkillsPiece`*, `phonepart:ResultsOfSomebody` | part | in it | |
-| r···· | `phone:EmployeesScreen` | screen | screens/workforce/people/employees_screen.dart | empty |
+| r···· | `phone:EmployeesScreen` | screen | screens/workforce/people/employees_screen.dart | empty, refused |
 | | `phonepart:TeamNow`*, `phonepart:FellShort`* | part | in it | |
 | ····· | `phone:MoveSheet` | sheet | screens/workforce/people/move_sheet.dart, not reached: its screen was not opened | empty, sending, refused |
 | | `phonesheet:ChoiceMenu.build` | sheet | in it | |
