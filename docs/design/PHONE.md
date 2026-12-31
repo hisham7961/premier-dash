@@ -34,6 +34,7 @@ A window has one lime block, one to three others, and the rest quiet. A page has
 | `Sides`, `Aside` | two columns from 780 wide, one after the other on a phone; where they stand deeper in a page, `PageBody(hasSides: true)` | `Sides([lead, Aside(waiting), rows])` |
 | `Bento`, `Span` | small pieces beside each other, equally high | `Bento([Span(Wide.pair, child: a), Span(Wide.pair, child: b)])` |
 | `PagedList(lead:, find:, note:, order:)` | a list of records that opens on what the server says of all of them; the first rows grip into it, and what orders and narrows them stands in the one line between | `PagedList(lead: ..., find: ..., order: ...)` |
+| `PagedList(leadWaits: true)` | the lead tells of itself and of no row: it stands while the rows come, where there are none and where they could not be read, built with no rows for as long. A choice of what the rows are may then stand on it | `StockScreen` |
 | `SheetGrip`, `SliverGripping`, `RowsGround` | that hold on its own, where the rows are built as they are read | `final grip = SheetGrip(width)` |
 | `MoreAside` | a line that is drawn sideways goes out at the edge behind which there is more | `MoreAside(child: SingleChildScrollView(...))` |
 | `openPage`, `growPage` | goes on; from 720 wide the page opens beside its list | `growPage(tile, OrdersScreen(...))` |
