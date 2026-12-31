@@ -23,6 +23,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Pausing, resuming, turning on and ending were opened: each names the schedule and its whole rhythm, says what follows, and only ending is red."
     }
   },
   "dialog:fits.takeTitle": {
@@ -36,6 +41,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The rhythm it would add is written out, only the hour can be altered, and how the hour is read is said under the field."
     }
   },
   "dialog:form.addTitle": {
@@ -49,6 +59,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Opened at 1440 and 390: all of it fits the desk window, and the effect is told beside the button before it is pressed."
     }
   },
   "dialog:form.changeTitle": {
@@ -62,6 +77,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "It opens with what stands now in each field, so a change is one field and one press."
     }
   },
   "dialog:form.quietTitle": {
@@ -75,6 +95,18 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Two hours side by side and what quiet means under them; nothing else asks for attention."
+    }
+  },
+  "dialog:workforce.cost.division.change": {
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Way, day and reason, and beside the button what happens to money spent before that day. The dialog keeps to the width its fields need."
     }
   },
   "dialog:workforce.memory.act.addTitle": {
@@ -244,6 +276,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "What came of an event is narrowed from inside the dark band beside the count, and on a phone it takes a line of its own under it."
     }
   },
   "filter:ReviewsPage": {
@@ -270,6 +307,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "It stands beside the tabs and says what it leaves out: all but the ended. Chosen to ended, the page answers with a sentence and the way back."
     }
   },
   "form:WhatItMaySee": {
@@ -295,6 +337,20 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    }
+  },
+  "part:workforce/cost/DivisionPart": {
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Two companies and the undivided rest with a total under a line; the way it is divided and since when stands above. A plain table, which three rows deserve."
+    }
+  },
+  "part:workforce/cost/WaitingForMoney": {
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Two tasks without room in a budget were put in: the number on lime, the reason once, who waits since when, and the budget is one press away."
     }
   },
   "part:workforce/gov/GrantRow": {
@@ -517,6 +573,13 @@
       "on": "2026-12-30"
     }
   },
+  "part:workforce/ops/ComingLine": {
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The hour first, then the face, the name and the kind of work, on one line that breaks cleanly under the name at 390."
+    }
+  },
   "part:workforce/ops/ComingPart": {
     "rethought": {
       "by": "dw2",
@@ -526,6 +589,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "A busy day lists its hours with who does what. A day with three or fewer is told larger, so the piece is not left with a thin line in a wide window."
     }
   },
   "part:workforce/ops/FitsPart": {
@@ -537,6 +605,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Opened, six rhythms stand in two columns by their hour, each a full sentence with one button; what is set already and what nobody here can do is said once at the end."
     }
   },
   "part:workforce/ops/HealthOf": {
@@ -548,6 +621,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The tile on the right answers the question before it is asked: coral with a number when something needs a look, teal with one sentence when all of it runs. Work, skills and running figures follow in smaller type."
     }
   },
   "part:workforce/ops/HoursOfDay": {
@@ -559,6 +637,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "One line for the day with the faces piled on their hour, a lime mark for now and the next hour as the only large figure. A full eight o'clock is seen at once, which 3,400 pixels of rows never showed."
     }
   },
   "part:workforce/ops/LastTime": {
@@ -570,6 +653,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "What came of the last time, a mark and a date, in the colour of its meaning; left empty where the group has said it for all."
     }
   },
   "part:workforce/ops/MissedTimes": {
@@ -581,6 +669,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Three missed schedules were put in: the number leads on coral, the common reason is said once, the names follow, and the corner goes to the health page."
     }
   },
   "part:workforce/ops/NextOnes": {
@@ -592,6 +685,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The next hour in large figures on sky blue with who begins then and what; more than four become a plus and a number."
     }
   },
   "part:workforce/ops/RunningWay": {
@@ -603,6 +701,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Five discs on one line from the clock to what has ended. A dotted coral joint shows exactly where the work stands still, and upright on a phone it reads even better."
     }
   },
   "part:workforce/ops/ScheduleForm": {
@@ -614,6 +717,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "From what comes again down to how often, in the order one would say it; the rarer choices are folded and named, and whose rights it uses stands beside the button. The phone scrolls the fields and keeps the buttons."
     }
   },
   "part:workforce/ops/ScheduleNext": {
@@ -625,6 +733,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "One hour and one day on sky blue; paused or proposed, the same place turns to the one thing that can be done about it."
     }
   },
   "part:workforce/ops/ScheduleRow": {
@@ -636,6 +749,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Face, name, rhythm, hour, last time, act: the hour lines up down the group. A name is no longer written twice where the work is called as its schedule."
     }
   },
   "part:workforce/ops/ScheduleTold": {
@@ -647,6 +765,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The rhythm as one large sentence with who does it, then the marks of its last times, the pressed one told in words. Where none has come, the days of its week stand there instead."
     }
   },
   "part:workforce/ops/SkillsUsed": {
@@ -658,6 +781,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Bars share one measure, with what failed and what was refused at their end in coral and hatching; how long each takes is a line under it."
     }
   },
   "part:workforce/ops/ToTurnOn": {
@@ -669,6 +797,22 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "What an employee proposed, in lime: the sentence, the face, the days it would come, and the button. Under a missed tile only the sentence and the button remain."
+    }
+  },
+  "part:workforce/ops/WeekOfIt": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "The seven days of a week by their letters from left to right, the days a schedule comes filled. It stands where no time has come yet: on ink in sky blue, on lime in ink. The sentence above it says the same aloud."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
     }
   },
   "part:workforce/quality/AdviceDrawn": {
@@ -770,6 +914,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The week is drawn as columns of faces and the pressed day turns sky blue; its times are read right under it."
     }
   },
   "tabs:HealthPage.whose": {
@@ -783,6 +932,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "This office or the whole installation, two words above everything they change; the page keeps its shape between them."
     }
   },
   "tabs:MemoryPage.part": {
@@ -822,6 +976,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Schedules, the days ahead and events change the whole view under them and stay in one place, also at 390."
     }
   },
   "web:workforce.assistant": {
@@ -906,6 +1065,11 @@
         "words": "This office or the whole installation, for whoever may see both; the same way is drawn for each",
         "looked": "the owner, by The whole installation"
       }
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Before, lists of numbers to be read one by one. Now the way of the work is the page: where it goes, where it stands still, and what needs a look at its side. Looked at with one fault, with none and with three."
     }
   },
   "web:workforce.memory": {
@@ -1081,6 +1245,11 @@
         "words": "From and until in one row, with what happens to what falls into them",
         "looked": "the owner, by Change quiet hours under the hours of the day"
       }
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The day is drawn where a list of grey rows was, the next hour leads, and what waits for a yes is the one lime piece. The rows under it are half as long and speak only where they differ."
     }
   },
   "web:workforce.schedules.item": {
@@ -1095,6 +1264,11 @@
       "by": "dw2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Three states were opened: running late, paused and only proposed. The sentence leads in each and the coloured piece beside it always holds the one act of that state. A long English name in Arabic keeps its order."
+    }
   }
 }
