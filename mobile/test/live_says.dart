@@ -10,10 +10,11 @@ part of 'live_tour.dart';
 
 /// Of one page no more than this is pressed, for no longer than this. Of a second record of a kind,
 /// less: it holds what the first held, with other figures.
+/// The number ends a page and not the time, which a busy machine takes more of: two releases are gone through equally far.
 /// `TOUR_MOST` and `TOUR_MINUTES` give a page more of both, for whoever looks for one press on a machine of their own.
 final _mostTold = int.parse(_env['TOUR_MOST'] ?? '160');
 const _mostToldAgain = 8;
-final _longestTold = Duration(minutes: int.parse(_env['TOUR_MINUTES'] ?? '6'));
+final _longestTold = Duration(minutes: int.parse(_env['TOUR_MINUTES'] ?? '12'));
 const _mostForPages = 40;
 const _longestForPages = Duration(minutes: 2);
 
@@ -366,8 +367,9 @@ class _Teller {
 
       while (at == 0 || state.far <= deepest) {
         final places = _free().toList();
-        final place = places.where((one) => _isUntried(one, tried)).firstOrNull;
+        final place = _inTurn(places).where((one) => _isUntried(one, tried)).firstOrNull;
         if (place == null) break;
+        final isFold = !_isAfterPages && _shut().any((one) => one.at == place.at);
         if (_isOver || isMenu && choices >= _choicesTold) {
           if (!isMenu) _left++;
           continue;
@@ -400,7 +402,7 @@ class _Teller {
           _sights.add({'path': now, 'leaves': true, 'asks': _asks()});
           isMoved = true;
         } else if (_open.length > depth) {
-          await _opened(stop, way, now, state.far);
+          await _opened(stop, way, now, state.far, seen: at == 0 && far == 0 ? seen : null);
           if (_open.length > depth && _open.last is! PageRoute<dynamic>) form.askers.add(step);
           if (_open.length > depth) await tour._back(depth);
           await _whole();
@@ -438,7 +440,7 @@ class _Teller {
                 states.add((
                   steps: way,
                   path: now,
-                  far: state.far + 1,
+                  far: isFold ? state.far : state.far + 1,
                   free: untried,
                   isShut: isShut,
                   hasSent: _client.wrote.isNotEmpty,
@@ -466,14 +468,59 @@ class _Teller {
       }
       if (!isLost && !_isAfterPages && _hasFolded()) {
         final found = await _unfold(stop, state.steps, state.path, state.far);
-        if (found != null && state.far < deepest) states.addAll(found);
+        if (found != null) states.addAll(found);
       }
     }
 
     if (isMenu || _isAfterPages) return;
+    if (form.hasFields) await _typed(stop, steps, path, depth);
     await _filledIn(stop, form, depth);
     await _return(stop, steps, depth);
   }
+
+  /// What is asked for while somebody types, and what the key that ends the typing sends: many a list is searched by
+  /// nothing else. [steps] lead to the fields.
+  Future<void> _typed(_Stop stop, List<_Step> steps, List<String> path, int depth) async {
+    if (_isOver || !await _return(stop, steps, depth)) return;
+    void told(String by) {
+      if (_client.asked.isEmpty) return;
+      _sights.add({
+        'path': [...path, by],
+        'asks': _asks(),
+      });
+    }
+
+    _presses++;
+    _trace('type ${path.join(' > ')}');
+    _client
+      ..asked.clear()
+      ..wrote.clear();
+    await _fill();
+    await tester.pump(_typingEnds);
+    await tour._settle();
+    told('typed');
+    final many = _fields().where(_isSentByKey).length;
+    for (var at = 0; at < math.min(many, _choicesTold); at++) {
+      if (at > 0) {
+        if (!await _return(stop, steps, depth)) return;
+        await _fill();
+      }
+      final field = _fields().where(_isSentByKey).elementAtOrNull(at);
+      if (field == null) return;
+      _client
+        ..asked.clear()
+        ..wrote.clear();
+      await tester.showKeyboard(find.byElementPredicate((one) => one == field));
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tour._settle();
+      told('typed and sent');
+    }
+  }
+
+  /// Longer than any page waits for the next letter.
+  static const _typingEnds = Duration(milliseconds: 700);
+
+  static bool _isSentByKey(Element field) => (field.widget as EditableText).onSubmitted != null;
 
   /// A form says what it sends once it is filled in, with what is folded away in it.
   Future<void> _filledIn(_Stop stop, _Form form, int depth) async {
@@ -506,8 +553,64 @@ class _Teller {
     }
   }
 
-  /// Takes down what opened over the page, once in a run for what is the same wherever it is opened.
-  Future<void> _opened(_Stop stop, List<_Step> steps, List<String> path, int far) async {
+  /// The order in which places are pressed: from the top down, and on a list that something is chosen from by their
+  /// names, so that of two lists with the same choices the same is chosen, however they stand.
+  List<_Place> _inTurn(List<_Place> places) =>
+      _open.last is PageRoute<dynamic> || _fields().isNotEmpty ? places : _byName(places);
+
+  static List<_Place> _byName(List<_Place> places) {
+    String bare(_Place one) => one.words.replaceAll(RegExp('[\u2066-\u2069\u200e\u200f]'), '');
+    return places.toList()..sort((a, b) => bare(a).compareTo(bare(b)));
+  }
+
+  /// What a choice makes of the page under it is that page's own, however often the list it is made on was told: whom it
+  /// is read for, since when, which part of it. [steps] open the list, and [seen] is what the page said before.
+  Future<void> _choose(_Stop stop, List<_Step> steps, List<String> path, Set<String> seen) async {
+    final depth = _open.length;
+    final words = MaterialLocalizations.of(tour._navigator.context);
+    final tried = <String>{words.closeButtonLabel, words.cancelButtonLabel};
+    for (var made = 0; made < _choicesTold - 1 && !_isOver;) {
+      final places = _free().where((one) => !tried.contains(one.words)).toList();
+      final place = _byName(places).where((one) => _isUntried(one, tried)).firstOrNull;
+      if (place == null) return;
+      final stage = tour._auth.stage;
+      final now = [...path, place.words];
+      _presses++;
+      _trace('choose ${now.join(' > ')}');
+      _client
+        ..asked.clear()
+        ..wrote.clear();
+      await tester.tapAt(place.at);
+      await tour._settle();
+      // A form that stays open makes nothing of the page yet, and is told once for all.
+      if (tour._auth.stage != stage || _open.length >= depth) return;
+      if (_isElsewhere(
+        stop,
+        [...steps, (way: place.way, words: place.words, nth: -1)],
+        now,
+        _page,
+      )) {
+        return;
+      }
+      await _whole();
+      if (_client.asked.isNotEmpty || !setEquals(tour._words(), seen)) {
+        await _sight(now);
+        made++;
+      }
+      tour._auth.setApiLocale(tour._language);
+      if (!await _return(stop, steps, depth)) return;
+    }
+  }
+
+  /// Takes down what opened over the page, once in a run for what is the same wherever it is opened. [seen] is what the
+  /// page under it says, where what is chosen here changes it.
+  Future<void> _opened(
+    _Stop stop,
+    List<_Step> steps,
+    List<String> path,
+    int far, {
+    Set<String>? seen,
+  }) async {
     if (_isElsewhere(stop, steps, path, _page)) return;
     final classes = tour._classes;
     final isMenu = classes.isEmpty;
@@ -529,6 +632,9 @@ class _Teller {
         'classes': classes,
         'asks': asks,
       });
+      if (seen != null && _open.last is! PageRoute<dynamic>) {
+        await _choose(stop, steps, path, seen);
+      }
       return;
     }
     await _sight(path, form: form, asks: asks, pictures: true);
@@ -536,15 +642,7 @@ class _Teller {
     final folds = !isMenu && _hasFolded() ? await _unfold(stop, steps, path, far + 1) : null;
     if (folds != null && !await _return(stop, steps, depth)) return;
     if (far < _deepest || !isMenu && _fields().isNotEmpty) {
-      await _within(
-        stop,
-        steps,
-        path,
-        depth,
-        far + 1,
-        isMenu: isMenu,
-        folds: far < _deepest ? folds ?? const [] : const [],
-      );
+      await _within(stop, steps, path, depth, far + 1, isMenu: isMenu, folds: folds ?? const []);
     }
   }
 
@@ -595,7 +693,8 @@ class _Teller {
 
   /// Opens whatever is folded where it stands, all of it at once, and takes that down: the rows of a list are drawn by
   /// one line of code, and the press of one of them says nothing of what the others hold. [steps] lead to what is open.
-  /// Says what each of them brought, for whoever presses it, and null where nothing was folded.
+  /// Says what each of them brought, for whoever presses it, and null where nothing was folded. What is opened where it
+  /// stands leads nowhere, so it is no nearer to what lies too [far].
   Future<List<_State>?> _unfold(_Stop stop, List<_Step> steps, List<String> path, int far) async {
     final depth = _open.length;
     final outer = {for (final one in _shut()) _bare(one.way)};
@@ -639,7 +738,7 @@ class _Teller {
             found.add((
               steps: [...steps, for (final one in ways) (way: one.way, words: one.words, nth: 0)],
               path: [...path, for (final one in ways) one.words],
-              far: far + 1,
+              far: far,
               free: brought,
               isShut: false,
               hasSent: false,
@@ -709,10 +808,17 @@ class _Teller {
     return tour._places().where((place) => !tabs.any((tab) => tab.contains(place.at)));
   }
 
+  /// Makes the window as tall as what is open, also where a form is longer than the page it was opened on, or grew when a
+  /// part of it was opened: what lies under the edge cannot be pressed. What still scrolls in the tallest window it was
+  /// given has a height of its own, and is not waited for again.
   Future<void> _whole() async {
     await tour._dress(theme: tour._themes.first);
-    if (tour._height == _high) await tour._stretch();
+    if (tour._height > _high && tour._under() <= (_scrolls[_open.last] ?? 0)) return;
+    await tour._stretch();
+    _scrolls[_open.last] = tour._under();
   }
+
+  final _scrolls = Expando<double>();
 
   // ── Forms ───────────────────────────────────────────────────────────────────────────────
 
