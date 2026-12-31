@@ -1,4 +1,15 @@
 {
+  "phonepart:ItemPlaces": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "A grey box inside the card became rows on the sheet itself: each warehouse by the hue of its shelf, one shelf named beside it and several under it, then on hand, free, reserved and worth as four facts"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:RankingPanel": {
     "rethought": {
       "by": "mb0",
@@ -10,11 +21,35 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:StockItemRow": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Two lines and a bar where seven lines stood: the figure the list is ordered by, what is free under it, and the bar cut where one warehouse ends"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:TradingCalendar": {
     "rethought": {
       "by": "mb0",
       "on": "2026-12-31",
       "why": "Up to seven weeks the days stand under their weekdays with their number in them, and the share of each weekday stands over its own days; the squares filled a third of the block before"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:list.scopeTitle": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "What the count of the stock leaves out was a line between the filters and the first row; it is behind its name at the foot of the shelves it speaks of",
+      "question": "What does the count of the stock leave out?",
+      "leads": "The sentence of the server, in the language of the reader"
     },
     "seen": {
       "by": "mb0",
@@ -54,6 +89,45 @@
       "why": "The order of the rows and how many of them are shown are asked in one sheet, since both only change how the same answer is read",
       "question": "In which order, and how many rows of the ranking?",
       "leads": "The seven orders with the one that holds marked, and under them five lengths of the list in one line"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:stock.allWarehouses": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Stands only where there are more than eight warehouses; up to that number each is a shelf on the black piece and is pressed there",
+      "question": "Which of many warehouses should the stock be read for?",
+      "leads": "All of them, chosen until another is"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:stock.sortBy@list_screens": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "New for the products: by price, by cost for whoever may see it, or by name; before, they came by name alone",
+      "question": "Should the dearest come first, the costliest, or the alphabet?",
+      "leads": "The sale price, the order it opens in"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:stock.sortBy@logistics_screens": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The three figures the products of the stock are read for, as whole rows; what is chosen becomes the figure of each row",
+      "question": "By which figure should the items of the stock be ordered?",
+      "leads": "What is on hand, the order it opens in"
     },
     "seen": {
       "by": "mb0",

@@ -13,7 +13,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../state/workforce_view.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice, openPage;
 import '../../../widgets/choice_menu.dart' show legalEntityName;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
@@ -21,16 +21,14 @@ import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show Choice, bothAsks;
 import '../../strategy/parts/listing.dart' show CenterTabs;
 import '../../strategy/parts/record.dart' show RecordSection;
-import '../../strategy/parts/words.dart' show countOf;
+import '../academy/led_list.dart' show LedPair;
 import '../academy/tested_part.dart';
 import '../closed_office.dart' show listOfActs;
 import '../cost/cost_parts.dart' show CostOf;
-import '../parts/amounts.dart';
 import '../parts/asking.dart';
 import '../parts/foot.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
-import '../parts/who.dart';
 import '../quality/advised.dart';
 import '../talk/talk_with.dart';
 import '../talk/talk_words.dart' show talkSay;
@@ -38,12 +36,15 @@ import '../work/give_work.dart' show giveWork;
 import '../work/work_of_somebody.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
+import 'employee_lead.dart';
 import 'employee_parts.dart';
+import 'employee_terms.dart';
 import 'hand_over.dart';
 import 'history_part.dart';
 import 'move_sheet.dart';
 import 'people_screen.dart' show departmentChoices;
 import 'staff_words.dart';
+import 'team_now.dart' show Portraits;
 
 String _t(Strings strings, String key, [Map<String, Object?>? args]) =>
     peopleSay(strings, 'employee.$key', args);
@@ -104,6 +105,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
     auth: widget.auth,
     filters: widget.filters,
     foot: FootBar(_foot),
+    hasSides: true,
     regions: (context, subject) {
       final staff = StaffRepository(subject.desk);
 
@@ -236,220 +238,114 @@ class _Record extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final id = idOf(one['id']);
+    final part = isPart == 'talk' && talk == null ? 'now' : isPart;
+    // The parts stand first, so that they stay where they are while what is under them changes.
+    final parts = CenterTabs(
+      tabs: [
+        for (final part in ['now', 'terms', if (talk != null) 'talk', 'learned', 'history'])
+          (part, _t(strings, 'part.$part')),
+      ],
+      value: part,
+      onChanged: onPart,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        _head(context, strings),
-        CenterTabs(
-          tabs: [
-            for (final part in ['now', 'terms', if (talk != null) 'talk', 'learned', 'history'])
-              (part, _t(strings, 'part.$part')),
-          ],
-          value: isPart == 'talk' && talk == null ? 'now' : isPart,
-          onChanged: onPart,
-        ),
+        parts,
         // Each part asks for itself, so that one that fails or is closed never takes the page with it.
-        ...switch (isPart) {
-          'talk' when talk != null => [talk!],
+        ...switch (part) {
+          'talk' => [Tile(rank: Rank.lead, child: WhoseHead(one)), talk!],
           'terms' => _terms(context, strings),
           'learned' => [
-            TestedPart(AcademyRepository(desk), deployment: idOf(one['id']), tap: tap),
-            PerformancePart(staff, deployment: idOf(one['id']), tap: tap),
-            LearnedPart(MemoryRepository(desk), deployment: idOf(one['id']), tap: tap),
+            HeldLead(one, staff: staff, tap: tap),
+            TestedPart(AcademyRepository(desk), deployment: id, tap: tap),
+            LearnedPart(MemoryRepository(desk), deployment: id, tap: tap),
           ],
-          'history' => [HistoryPart(desk: desk, deployment: idOf(one['id']), tap: tap)],
+          'history' => [
+            Tile(
+              rank: Rank.lead,
+              child: Builder(builder: _since),
+            ),
+            HistoryPart(desk: desk, deployment: id, tap: tap),
+          ],
           _ => _now(context, strings),
         },
       ],
     );
   }
 
-  List<Widget> _terms(BuildContext context, Strings strings) => [
-    if (mapOrNull(one['in_force']) case final version?)
-      _version(context, strings, version, _t(strings, 'inForce')),
-    if (mapOrNull(one['open_version']) case final version?)
-      _version(context, strings, version, _t(strings, 'openVersion')),
-    _skills(context, strings),
-    cost,
-  ];
+  /// How it stands today, over the way it came there.
+  Widget _since(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.three,
+    children: [
+      WhoseHead(one),
+      Text(
+        stateWord(Strings.of(context), StateOf.deployment, one['state']),
+        style: context.type.headlineMedium,
+      ),
+      if (inLanguage(Strings.of(context), one['state_reason'], one['state_reason_ar'])
+          case final why?)
+        Text(isolated(why), style: context.type.bodyMedium),
+      if (one['state_at'] != null) SinceWhen(since: one['state_at']),
+    ],
+  );
+
+  List<Widget> _terms(BuildContext context, Strings strings) {
+    final (inForce, open) = (mapOrNull(one['in_force']), mapOrNull(one['open_version']));
+
+    return [
+      LedPair(
+        isBeside: true,
+        above: (grip) =>
+            LevelLead(one, level: mapOf((inForce ?? open)?['terms'])['level'], grip: grip),
+        below: (grip) => SkillsPiece(rowsOf(one['skills']), tap: tap, grip: grip),
+      ),
+      if (inForce != null) TermsPanel(inForce, title: _t(strings, 'inForce'), isLed: true),
+      if (open != null) TermsPanel(open, title: _t(strings, 'openVersion'), isLed: inForce == null),
+      cost,
+    ];
+  }
 
   List<Widget> _now(BuildContext context, Strings strings) => [
+    LedPair(
+      isBeside: true,
+      above: (grip) => StandingLead(one, staff: staff, grip: grip),
+      below: (grip) => WorksWith(one, tap: tap, grip: grip),
+    ),
     if (one['officer'] != null) OfficerPart(staff, deployment: idOf(one['id']), tap: tap),
-    ...ofWork,
-    _place(context, strings),
+    // Where nothing is in its hands the piece that leads has said so.
+    if (handsOf(one) == (0, 0))
+      ...ofWork.skip(1)
+    else
+      Sides([ofWork.first, for (final made in ofWork.skip(1)) Aside(made)]),
     for (final part in const ['manages', 'reviews'])
-      if (listOf(one[part]).isNotEmpty)
-        RowsCard(
+      if (rowsOf(one[part]) case final others when others.isNotEmpty)
+        Tile(
           title: _t(strings, part),
-          most: 5,
-          rows: [
-            for (final other in rowsOf(one[part]))
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: WhoLine(other, size: 32, onTap: tap(Somebody.from(other)?.to)),
-              ),
-          ],
+          beside: Text('${others.length}'),
+          child: Portraits(others, open: tap),
         ),
+    _place(context, strings),
   ];
 
-  Widget _head(BuildContext context, Strings strings) {
-    final about = inLanguage(strings, one['about'], one['about_ar']);
-    final held = [
-      for (final line in rowsOf(one['held_back'])) ?inLanguage(strings, line['en'], line['ar']),
-    ];
-
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          WhoLine(
-            one,
-            size: 56,
-            beneath: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: StateMark(StateOf.deployment, one['state'], why: whyOf(one)),
-            ),
-          ),
-          if (one['state_at'] != null) SinceWhen(since: one['state_at']),
-          if (held.isNotEmpty)
-            NoteBox(tone: Urgency.warning, title: _t(strings, 'heldBack'), lines: held),
-          if (about != null) ProseText(isolated(about)),
-        ],
-      ),
-    );
-  }
-
-  Widget _place(BuildContext context, Strings strings) {
-    final responsible = mapOrNull(one['responsible']);
-    final orders = idOf(one['open_orders'] ?? 0);
-    FactRow who(String key) => FactRow(
-      _t(strings, key),
-      child: LinkOrWords(
-        nameOrNobody(strings, one[key]),
-        onTap: tap(Somebody.from(one[key])?.to),
-        isQuiet: one[key] == null,
-      ),
-    );
-    FactRow named(String key, String? value) =>
-        FactRow(_t(strings, key), value: value ?? _t(strings, 'none'), quiet: value == null);
-
-    return SectionCard(
-      title: _t(strings, 'place'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          named('department', namedIn(strings, one['department'])),
-          if (listOf(one['leads']).isNotEmpty)
-            named(
-              'leads',
-              together(strings, [for (final led in listOf(one['leads'])) ?namedIn(strings, led)]),
-            ),
-          who('manager'),
-          who('reviewer'),
-          who('responsible'),
-          if (responsible?['reaches_the_office'] == false)
-            NoteBox(tone: Urgency.warning, lines: [peopleSay(strings, 'person.noReach')]),
-          named('kind', kindTold(strings, one)),
-          if (one['from_on'] != null) named('from', dayOf(context, one['from_on'])),
-          if (one['until_on'] != null) named('until', dayOf(context, one['until_on'])),
-          FactRow(
-            _t(strings, 'openWork'),
-            value: orders == 0
-                ? peopleSay(strings, 'person.noWork')
-                : strings.plural('workforce.phone.people.person.orders', orders),
-            quiet: orders == 0,
-          ),
-          if (one['next_turn'] != null) named('nextTurn', momentOf(context, one['next_turn'])),
-        ],
-      ),
-    );
-  }
-
-  /// What a version lets it do. Every word of it is written and approved in the Studio.
-  Widget _version(BuildContext context, Strings strings, Json version, String title) {
-    final terms = mapOf(version['terms']);
-    final limits = mapOf(terms['limits']);
-    final budget = mapOf(terms['budget']);
-    final trial = mapOf(version['trial']);
-    final missing = [
-      for (final line in rowsOf(version['missing'])) ?inLanguage(strings, line['en'], line['ar']),
-    ];
-    final duties = [
-      for (final duty in rowsOf(terms['duties'])) ?inLanguage(strings, duty['en'], duty['ar']),
-    ];
-
-    return SectionCard(
-      title: title,
-      subtitle: together(strings, [
-        strings('workforce.parts.result.version', {'n': countOf(context, version['number'])}),
-        if (const {'draft', 'testing', 'in_review', 'approved'}.contains(version['state']))
-          stateWord(strings, StateOf.deployment, version['state']),
-      ]),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          ProseText(levelTold(strings, terms['level'])),
-          if (missing.isNotEmpty) NoteBox(title: _t(strings, 'missing'), lines: missing),
-          if (duties.isNotEmpty)
-            Folded(
-              bare: true,
-              title: _t(strings, 'duties'),
-              children: [for (final duty in duties) ProseText('• ${isolated(duty)}')],
-            ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FactRow(
-                _t(strings, 'trial.title'),
-                value: _t(
-                  strings,
-                  'trial.${switch (trial['passed']) {
-                    true => 'passed',
-                    false => 'failed',
-                    _ => 'none',
-                  }}',
-                ),
-                quiet: trial['passed'] == null,
-              ),
-              FactRow(_t(strings, 'atOnce'), value: countOf(context, limits['at_once'])),
-              for (final span in const ['run', 'day', 'month'])
-                if (budget[span] case final Object amount)
-                  FactRow(
-                    _t(strings, 'budget.$span'),
-                    child: MoneyText(amount, currency: budget['currency'] as String?),
-                  ),
-              // No budget named is no money at all, and not one without an end.
-              if (const ['run', 'day', 'month'].every((span) => budget[span] == null))
-                FactRow(
-                  _t(strings, 'budget.title'),
-                  value: _t(strings, 'budget.none'),
-                  quiet: true,
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _skills(BuildContext context, Strings strings) => RowsCard(
-    title: _t(strings, 'skills'),
-    empty: _t(strings, 'noSkills'),
-    most: 6,
-    rows: [
-      for (final skill in rowsOf(one['skills']))
-        RowTile(
-          title: isolated(
-            inLanguage(strings, skill['name'], skill['name_ar']) ?? '${skill['key']}',
-          ),
-          chips: [StateMark(StateOf.skill, skill['ready'] == true ? 'ready' : 'missing')],
-          onTap: tap('/workforce/skills/${skill['key']}'),
+  /// What is seldom asked for: what it leads, for whom it works and between which days.
+  Widget _place(BuildContext context, Strings strings) => Tile(
+    title: _t(strings, 'place'),
+    child: Pairs([
+      (_t(strings, 'department'), namedIn(strings, one['department']) ?? _t(strings, 'none')),
+      if (listOf(one['leads']).isNotEmpty)
+        (
+          _t(strings, 'leads'),
+          together(strings, [for (final led in listOf(one['leads'])) ?namedIn(strings, led)]),
         ),
-    ],
+      (_t(strings, 'kind'), kindTold(strings, one)),
+      for (final day in const ['from', 'until'])
+        if (one['${day}_on'] != null) (_t(strings, day), dayOf(context, one['${day}_on'])),
+    ]),
   );
 }
 
@@ -683,6 +579,8 @@ class _EmployeeActs {
             action: t('next'),
             held: answers!,
             asks: (_) => _placeAsks(strings, departments, rowsOf(employees['data']), people),
+            // The four who and where decide; from when and until when is seldom set.
+            mayWait: const {'from', 'until'},
             send: (answers) async => answers,
           ),
         );
@@ -831,6 +729,7 @@ class _EmployeeActs {
 
   PageAct _rename(Strings strings) => askAct(
     _t(strings, 'rename'),
+    mayWait: const {'about', 'about_ar'},
     held: {
       for (final key in const ['name', 'title', 'about']) ...{
         key: _one[key],

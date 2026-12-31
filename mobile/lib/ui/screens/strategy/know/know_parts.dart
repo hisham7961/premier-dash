@@ -11,7 +11,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -81,6 +81,8 @@ class KnowPage extends StatelessWidget {
           load: repository.choices,
           rows: 6,
           panel: true,
+          // Every page of what we know opens on its black piece.
+          shape: const LeadShape(),
           builder: (context, lists) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,

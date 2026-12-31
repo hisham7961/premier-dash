@@ -13,13 +13,13 @@ import '../../../l10n/strings.dart';
 import '../../../models/forecast.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../widgets/choice_menu.dart';
+import '../../kit/kit.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/forecast.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'paper_pieces.dart';
+import 'area_pieces.dart';
 import 'form_asks.dart';
 import 'risk_words.dart';
 
@@ -57,27 +57,26 @@ class _RiskForecastState extends State<RiskForecast> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return SectionCard(
+    return Tile(
       title: strings('legal.risk.forecast'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
         children: [
-          ChoiceMenu<int>(
-            label: strings('legal.risk.ahead'),
-            value: _ahead,
+          Segments<int>(
             choices: [
               for (final months in const [3, 6, 12])
                 (months, strings.plural('legal.risk.monthsAhead', months)),
             ],
-            onChanged: (months) => setState(() => _ahead = months ?? _ahead),
+            chosen: _ahead,
+            isWide: true,
+            onChoose: (months) => setState(() => _ahead = months),
           ),
-          const SizedBox(height: 14),
           AsyncSection<Json>(
             key: ValueKey(_ahead),
             load: () => widget.risks.forecast(foundFrom('any', today()), today(), months: _ahead),
             rows: 1,
-            panel: true,
-            builder: (context, answer) => _Answer(answer),
+            builder: (context, answer) => InHue((hues) => hues.coral, child: _Answer(answer)),
           ),
         ],
       ),
@@ -94,9 +93,7 @@ class _Answer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final formats = formatsOf(context);
-    final small = theme.textTheme.bodySmall;
 
     final projection = mapOf(answer['projection']);
     final (currency, places) = (
@@ -133,9 +130,10 @@ class _Answer extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
       children: [
         if (!available)
-          ProseText(why, style: theme.textTheme.bodyMedium)
+          ProseText(why, style: context.type.bodyMedium)
         else ...[
           ForecastChart(
             forecast: Forecast(
@@ -146,47 +144,29 @@ class _Answer extends StatelessWidget {
               currencyDecimals: places,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
+          SmallWords([
             '${strings('legal.risk.forecastChart')} (${isolated(currency ?? '')})',
-            style: small,
-          ),
-          const SizedBox(height: 10),
+            ...remarks,
+          ]),
           // A chart on a handset has no room for its figures, so the months ahead are written out.
-          for (final point in points) ...[
-            const Divider(),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 9),
-              child: FigureRow(
-                start: Text(
-                  formats.bucket('${point['bucket']}', 'month'),
-                  style: theme.textTheme.bodyMedium,
-                ),
-                end: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      money(point['value']),
-                      style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-                    ),
-                    if (point['lower'] != null && point['upper'] != null)
-                      Text(
-                        strings('metric.rangeSpan', {
-                          'low': money(point['lower']),
-                          'high': money(point['upper']),
-                        }),
-                        style: small,
-                      ),
-                  ],
-                ),
+          for (final point in points)
+            EntryRow(
+              name: formats.bucket('${point['bucket']}', 'month'),
+              about: point['lower'] == null || point['upper'] == null
+                  ? null
+                  : strings('metric.rangeSpan', {
+                      'low': money(point['lower']),
+                      'high': money(point['upper']),
+                    }),
+              figure: Digits(
+                Decimal.tryParse(point['value']),
+                currency: currency,
+                decimals: places,
+                style: FigureSize.row.style(context),
               ),
             ),
-          ],
         ],
-        for (final remark in remarks) ...[
-          const SizedBox(height: 6),
-          ProseText(remark, style: small),
-        ],
+        if (!available) SmallWords(remarks),
         if (answer['exposure_withheld'] != true)
           _How(
             notes: [
@@ -226,31 +206,27 @@ class _How extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
 
-    return FoldedPart(
-      title: strings('legal.risk.forecastHow'),
-      inset: 0,
-      children: [
-        for (final note in notes)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: ProseText(note, style: small),
-          ),
-        if (methods.isNotEmpty)
-          Text(
-            strings('legal.risk.averageError'),
-            style: small?.copyWith(fontWeight: FontWeight.w500),
-          ),
-        for (final (:name, :error) in methods)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: FigureRow(
-              start: Text(name, style: small),
-              end: Text(error, style: small),
+    return FoldRow(
+      name: strings('legal.risk.forecastHow'),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          SmallWords(notes),
+          if (methods.isNotEmpty)
+            Text(strings('legal.risk.averageError'), style: context.type.titleSmall),
+          for (final (:name, :error) in methods)
+            NameAndFigure(
+              least: 120,
+              way: Directionality.of(context),
+              children: [
+                Text(name, style: context.type.bodySmall),
+                Text(error, style: context.type.bodySmall),
+              ],
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

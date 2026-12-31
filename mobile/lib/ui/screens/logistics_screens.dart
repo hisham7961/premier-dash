@@ -10,6 +10,8 @@
 /// web does because both read it from the same `meta`.
 library;
 
+import 'dart:async' show unawaited;
+
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 
@@ -24,9 +26,11 @@ import '../../models/stock_items.dart';
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
 import '../widgets/company_chip.dart';
+import '../widgets/inventory/item_places.dart';
+import '../widgets/inventory/places.dart';
 import '../widgets/inventory/stock_item_row.dart';
 import '../widgets/metric_hint.dart';
-import '../widgets/primitives.dart' show isolated;
+import '../widgets/primitives.dart' show ProseText, isolated;
 import 'list_screens.dart';
 import 'record_detail_screens.dart';
 import 'record_news.dart';
@@ -772,6 +776,115 @@ class _StockScreenState extends State<StockScreen> {
 
   Set<int> _companies = const {};
 
+  /// How much lies in each warehouse, counted in what the rows count, and narrowed by what narrows them. Null while it
+  /// is on its way, empty where it could not be had: the shelves then stand by their names alone.
+  Map<int, int>? _held;
+
+  /// The batches that are past their day, and the one that has been longest.
+  ({int total, LotRow? oldest})? _past;
+
+  Object? _placesAsked;
+  Object? _pastAsked;
+
+  /// More warehouses than this are offered by name in a sheet and are not counted one by one.
+  static const _mostShelves = 8;
+
+  /// The warehouses in the order their hues are given out, which no narrowing changes.
+  List<int> get _order => [for (final one in _warehouses) one.id]..sort();
+
+  bool get _hasShelves => _warehouses.isNotEmpty && _warehouses.length <= _mostShelves;
+
+  /// Reads what stands over the rows. The same question is asked again only where the rows are asked for again.
+  void _readHead(int page) {
+    if (page != 1) return;
+    unawaited(_readPast());
+    if (_view != _StockView.lots) unawaited(_readPlaces());
+  }
+
+  Object? _rowsAsked;
+
+  /// What the last answer says of itself, the server's sentence about what is counted among it.
+  Map<String, dynamic>? _counted;
+
+  /// Called as the rows are asked for. A first page of the same question means that somebody pulled the page down, and
+  /// then what stands over the rows is read again with them.
+  void _beginRows(int page) {
+    if (page == 1 &&
+        _isAgain((
+          _view,
+          _warehouseId,
+          _query,
+          _inStockOnly,
+          _expiredOnly,
+          _sort,
+          _scopeSignature,
+        ))) {
+      _placesAsked = null;
+      _pastAsked = null;
+    }
+    _readHead(page);
+  }
+
+  /// Whether the rows of the same question are read once more: somebody pulled the page down.
+  bool _isAgain(Object question) {
+    final isSame = _rowsAsked == question;
+    _rowsAsked = question;
+    return isSame;
+  }
+
+  Future<void> _readPast() async {
+    final question = _scopeSignature;
+    if (_pastAsked == question) return;
+    _pastAsked = question;
+    _past = null;
+    try {
+      final found = await widget.auth.records.lots({
+        'page': 1,
+        'per_page': 1,
+        'sort': 'expiry',
+        'direction': 'asc',
+        'expired_only': 1,
+        ..._companyScope,
+      });
+      if (!mounted || _pastAsked != question) return;
+      setState(() => _past = (total: found.total, oldest: found.rows.firstOrNull));
+    } catch (_) {
+      // What the batches hold is told by their own view; nothing is claimed about them here.
+    }
+  }
+
+  Future<void> _readPlaces() async {
+    if (!_hasShelves) return;
+    final question = (_view, _query, _inStockOnly, _scopeSignature, _order.join(','));
+    if (_placesAsked == question) return;
+    _placesAsked = question;
+    _held = null;
+    final byItem = _view == _StockView.items;
+    final ids = _order;
+    Future<int> count(int warehouse) async {
+      final of = {
+        'page': 1,
+        'per_page': 1,
+        'in_stock_only': _inStockOnly ? 1 : 0,
+        'warehouse_id': warehouse,
+        if (_query.isNotEmpty) 'search': _query,
+        ..._companyScope,
+      };
+      return byItem
+          ? (await widget.auth.records.stockByItem(of)).total
+          : (await widget.auth.records.stock(of)).total;
+    }
+
+    Map<int, int> found;
+    try {
+      final counts = await Future.wait(ids.map(count));
+      found = {for (final (at, id) in ids.indexed) id: counts[at]};
+    } catch (_) {
+      found = const {};
+    }
+    if (mounted && _placesAsked == question) setState(() => _held = found);
+  }
+
   /// The companies the lists are narrowed to, as the API reads them.
   ///
   /// Only the companies, and deliberately not the period that `FiltersController.recordQuery`
@@ -799,7 +912,9 @@ class _StockScreenState extends State<StockScreen> {
     final asked = _companies;
     try {
       final rows = await widget.auth.records.warehouses();
-      if (mounted && asked == _companies) setState(() => _warehouses = rows);
+      if (!mounted || asked != _companies) return;
+      setState(() => _warehouses = rows);
+      if (_view != _StockView.lots) unawaited(_readPlaces());
     } catch (_) {
       // A picker that could not be loaded is simply absent. The list itself still works,
       // unfiltered, and an error banner over a filter nobody asked for is noise.
@@ -853,46 +968,13 @@ class _StockScreenState extends State<StockScreen> {
     );
   }
 
-  /// Everything that narrows this screen, on the one line its register opens with.
-  ///
-  /// It was six rows deep before the first item: the heading with a sort menu behind an icon, a rail of three
-  /// view chips, a search field, a chip for what is in stock, a rail of warehouses, and the server's sentence
-  /// about what is counted. The three views are a pick, the warehouses are a pick, the search is a pick whose
-  /// field comes up in a sheet, the sort is a pick, and the sentence is the line that opens.
+  /// What narrows the rows, in their head. The three views stand on the black piece with every one of them in sight,
+  /// and so do the warehouses, as their shelves; where there are more than those can hold they are a pick here.
   List<Widget> _picks(BuildContext context) {
     final strings = Strings.of(context);
     final lots = _view == _StockView.lots;
 
     return [
-      ScopePick(
-        label: strings('list.view'),
-        value: strings(switch (_view) {
-          _StockView.items => 'stock.byItem',
-          _StockView.balances => 'stock.byLocation',
-          _StockView.lots => 'nav.lots',
-        }),
-        sign: Signs.layers,
-        onTap: () => openSheet<void>(
-          context,
-          title: strings('list.view'),
-          fits: true,
-          builder: (sheet) => Choices<_StockView>(
-            choices: [
-              for (final (view, key) in const [
-                (_StockView.items, 'stock.byItem'),
-                (_StockView.balances, 'stock.byLocation'),
-                (_StockView.lots, 'nav.lots'),
-              ])
-                (view, strings(key), null),
-            ],
-            chosen: _view,
-            onChoose: (value) {
-              Navigator.of(sheet).pop();
-              _switchTo(value);
-            },
-          ),
-        ),
-      ),
       FindPick(
         term: _query,
         says: strings(lots ? 'stock.searchLotsHint' : 'stock.searchHint'),
@@ -915,7 +997,7 @@ class _StockScreenState extends State<StockScreen> {
         ),
       // Fed by the API and not by the rows on screen: a filter built from the current page could only ever offer
       // what is already visible.
-      if (!lots && _warehouses.length >= 2)
+      if (!lots && _warehouses.length > _mostShelves)
         ScopePick(
           label: strings('stock.allWarehouses'),
           value: _warehouseId == null
@@ -980,6 +1062,157 @@ class _StockScreenState extends State<StockScreen> {
     ];
   }
 
+  /// What stands over the rows, whatever they are: the three views, and under them what the chosen one leads with.
+  Widget _head(BuildContext context, Widget child, {Cuts? grip}) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Segments<_StockView>(
+            choices: [
+              for (final (view, key) in const [
+                (_StockView.items, 'stock.byItem'),
+                (_StockView.balances, 'stock.byLocation'),
+                (_StockView.lots, 'nav.lots'),
+              ])
+                (view, Strings.of(context)(key)),
+            ],
+            chosen: _view,
+            onChoose: _switchTo,
+            isWide: true,
+          ),
+          const SizedBox(height: Space.four),
+          child,
+        ],
+      ),
+    ),
+  );
+
+  /// Where it lies: a shelf for each warehouse, and gripping into it the batch that is longest past its day.
+  Widget _whereItLies(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+    final oldest = _past?.oldest;
+    Widget shelves(BuildContext context, Cuts? own) => _head(
+      context,
+      grip: own,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Headline(strings(_view == _StockView.items ? 'stock.whereItems' : 'stock.whereLines')),
+          const SizedBox(height: Space.three),
+          _Shelves(
+            [
+              for (final id in _order)
+                if (_warehouses.where((one) => one.id == id).firstOrNull case final one?)
+                  (id: id, name: _label(one), held: _held?[id]),
+            ],
+            isWaiting: _held == null,
+            order: _order,
+            chosen: _warehouseId,
+            onChoose: (id) => setState(() => _warehouseId = id == _warehouseId ? null : id),
+          ),
+          _whatIsCounted(context, own),
+        ],
+      ),
+    );
+    if (!_hasShelves && _warehouses.isNotEmpty) {
+      return _head(context, grip: grip, _whatIsCounted(context, grip));
+    }
+    if (oldest == null) return shelves(context, grip);
+
+    return Gripping.isFor(context)
+        ? Gripping(
+            above: (own) => shelves(context, own),
+            below: (own) =>
+                _pastDay(context, oldest, Cuts(topStart: own.topStart, bottomEnd: grip?.bottomEnd)),
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [shelves(context, null), _pastDay(context, oldest, null)],
+          );
+  }
+
+  /// The server's own sentence about what the breakdown covers, behind its name at the foot of the shelves: a warehouse
+  /// not listed under an item has no recorded position, which is not the same as holding none.
+  Widget _whatIsCounted(BuildContext context, Cuts? grip) {
+    final said = _counted == null ? null : _note(context, _counted!, 'scope_note');
+    final strings = Strings.of(context);
+
+    return AboveGrip(
+      grip,
+      child: said == null
+          ? null
+          : WordLink(
+              strings('list.scopeTitle'),
+              onPressed: () => openSheet<void>(
+                context,
+                title: strings('list.scopeTitle'),
+                fits: true,
+                builder: (sheet) => ProseText(said, style: sheet.type.bodyMedium),
+              ),
+            ),
+    );
+  }
+
+  Widget _pastDay(BuildContext context, LotRow oldest, Cuts? grip) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(
+              grip,
+              child: Row(
+                children: [
+                  Expanded(child: Headline(strings('stock.expiredOnly'))),
+                  Text(formats.count(_past?.total), style: FigureSize.head.style(context)),
+                ],
+              ),
+            ),
+            EntryRow(
+              name: oldest.product ?? oldest.lot,
+              about: _endOf(strings, oldest.daysRemaining ?? 0),
+            ),
+            const SizedBox(height: Space.one),
+            AboveGrip(
+              grip,
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                child: Act(
+                  strings('orders.showThem'),
+                  kind: ActKind.main,
+                  onPressed: () => setState(() {
+                    _query = '';
+                    _expiredOnly = true;
+                    _warehouseId = null;
+                    _view = _StockView.lots;
+                  }),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// How far off the day of a batch is, in words. "Expires today" is written out rather than left to the plural table:
+  /// the Zero form only exists in Arabic, so English fell through to the base and said "0 days left" on the one row
+  /// that needed acting on this morning.
+  static String _endOf(Strings strings, int days) => days < 0
+      ? strings.plural('stock.expiredDaysAgo', -days)
+      : days == 0
+      ? strings('stock.expiresToday')
+      : strings.plural('stock.daysLeft', days);
+
   /// One row per item: its total, and on opening, where it is.
   ///
   /// The four complaints of the owner's note, on the handset. Which company each figure
@@ -1013,17 +1246,13 @@ class _StockScreenState extends State<StockScreen> {
       reader: '${widget.auth.user?.id}:$_scopeSignature',
       child: PagedList<StockItem>(
         key: ValueKey(('items', _warehouseId, _query, _inStockOnly, _sort, _scopeSignature)),
+        leadWaits: true,
+        lead: (context, rows, total, grip) => _whereItLies(context, grip),
         emptyText: strings('stock.empty'),
         counts: (context, total) => strings.plural('stock.counted', total),
         picks: _picks(context),
-        // The server's own sentence about what the breakdown covers, including the one thing a reader cannot see
-        // from the rows: a warehouse not listed under an item has no recorded position, which is not the same as
-        // holding none.
-        cautions: (context, meta) => [
-          if (_note(context, meta, 'scope_note') case final scope?)
-            Caution(title: strings('list.scopeTitle'), body: scope, sign: Signs.filter),
-        ],
         fetch: (page) async {
+          _beginRows(page);
           final answer = await widget.auth.records.stockByItem({
             'page': page,
             'per_page': 25,
@@ -1035,6 +1264,7 @@ class _StockScreenState extends State<StockScreen> {
             ..._companyScope,
           });
           _itemsMeta = answer.meta;
+          _counted = answer.meta;
           return answer;
         },
         itemBuilder: (context, item) => StockItemRow(
@@ -1043,6 +1273,9 @@ class _StockScreenState extends State<StockScreen> {
           // is given the controller's copy; both come from the same answer.
           meta: _itemsMeta,
           filters: widget.filters,
+          order: _order,
+          isInOne: _warehouseId != null,
+          byFree: _sort == 'available',
         ),
       ),
     );
@@ -1054,82 +1287,76 @@ class _StockScreenState extends State<StockScreen> {
 
     return PagedList<StockRow>(
       key: ValueKey(('balances', _warehouseId, _query, _inStockOnly, _scopeSignature)),
+      leadWaits: true,
+      lead: (context, rows, total, grip) => _whereItLies(context, grip),
       emptyText: strings('stock.empty'),
-      counts: (context, total) => strings.plural('stock.counted', total),
+      counts: (context, total) => strings.plural('stock.linesCounted', total),
       picks: _picks(context),
       cautions: (context, meta) => [
-        if (_note(context, meta, 'scope_note') case final scope?)
-          Caution(title: strings('list.scopeTitle'), body: scope, sign: Signs.filter),
+        // Valuation is a separate permission. Where it is withheld that is said once, over the rows it is true of; a
+        // nought in each would read as worthless stock.
+        if (meta['valuation_visible'] == false)
+          Caution(title: strings('stock.valueHidden'), body: strings('stock.valueHiddenWhy')),
       ],
-      fetch: (page) => widget.auth.records.stock({
-        'page': page,
-        'per_page': 25,
-        'sort': 'quantity',
-        'direction': 'desc',
-        'in_stock_only': _inStockOnly ? 1 : 0,
-        if (_warehouseId != null) 'warehouse_id': _warehouseId,
-        if (_query.isNotEmpty) 'search': _query,
-        ..._companyScope,
-      }),
-      // What is on the shelf leads: the product, then its code, its warehouse and its batch on the quiet line.
-      // How much is on hand is the figure — the one the list is ordered by — and what it is worth and how much
-      // of it is spoken for stand under the row. Four figures were competing for one line of a phone; two of
-      // them have a line of their own now and none of them is cut.
+      fetch: (page) async {
+        _beginRows(page);
+        final answer = await widget.auth.records.stock({
+          'page': page,
+          'per_page': 25,
+          'sort': 'quantity',
+          'direction': 'desc',
+          'in_stock_only': _inStockOnly ? 1 : 0,
+          if (_warehouseId != null) 'warehouse_id': _warehouseId,
+          if (_query.isNotEmpty) 'search': _query,
+          ..._companyScope,
+        });
+        _counted = answer.meta;
+        return answer;
+      },
+      // What is on the shelf leads: how much of it is the figure, what it is worth stands under that, and what is
+      // spoken for under the name. The warehouse is named where the rows are of several, by the hue its shelf has.
       //
       // Which company's shelf this is belongs on the quiet line: two companies can each call a store "Main
       // Warehouse" and each hold the same product in it, and without it those rows read as duplicates.
-      itemBuilder: (context, row) => EntryRow(
-        name: row.product,
-        about: formats.facts([
-          ?row.sku,
-          ?row.warehouse,
-          ?row.lot,
-          if (widget.filters case final controller?) ?companyRowWord(controller, row.companyId),
-        ]),
-        figure: Digits(
-          Decimal.tryParse(row.quantity),
-          written: formats.count(double.tryParse(row.quantity)),
-          style: EntryRow.figureStyle(context),
-        ),
-        under: strings('stock.onHand'),
-        beneath: Wrap(
-          spacing: Space.four,
-          runSpacing: Space.one,
-          children: [
-            // Valuation is a separate permission. Where it is withheld the row says so; a zero would read as
-            // worthless stock.
-            if (row.value != null)
-              Digits(
-                Decimal.tryParse(row.value),
-                currency: row.valueCurrency,
-                decimals: moneyDecimals([row.valueCurrencyDecimals]),
-                style: context.type.bodySmall?.copyWith(
-                  fontSize: TypeStep.zero,
-                  color: context.shades.text3,
+      itemBuilder: (context, row) {
+        final reserved = Decimal.tryParse(row.reserved);
+        final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+        return EntryRow(
+          name: row.product,
+          about: formats.facts([
+            if (row.sku case final sku?) isolated(sku),
+            if (_warehouseId == null) ?row.warehouse,
+            if (row.lot case final lot?) isolated(lot),
+            if (widget.filters case final controller?) ?companyRowWord(controller, row.companyId),
+          ]),
+          figureText: ItemPlaces.quantity(formats, row.quantity),
+          beneath: row.value == null && (reserved?.isZero ?? true)
+              ? null
+              : Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: Space.four,
+                  runSpacing: Space.one,
+                  children: [
+                    if (row.available != null && reserved?.isZero == false)
+                      Text(
+                        strings('stock.reservedAndAvailable', {
+                          'reserved': ItemPlaces.quantity(formats, row.reserved),
+                          'available': ItemPlaces.quantity(formats, row.available),
+                        }),
+                        style: quiet,
+                      ),
+                    if (row.value != null)
+                      Digits(
+                        Decimal.tryParse(row.value),
+                        currency: row.valueCurrency,
+                        decimals: moneyDecimals([row.valueCurrencyDecimals]),
+                        style: quiet,
+                      ),
+                  ],
                 ),
-              )
-            else
-              Text(
-                strings('stock.valueHidden'),
-                style: context.type.bodySmall?.copyWith(
-                  fontSize: TypeStep.zero,
-                  color: context.shades.text3,
-                ),
-              ),
-            if (row.available != null)
-              Text(
-                strings('stock.reservedAndAvailable', {
-                  'reserved': formats.count(double.tryParse(row.reserved ?? '0')),
-                  'available': formats.count(double.tryParse(row.available ?? '0')),
-                }),
-                style: context.type.bodySmall?.copyWith(
-                  fontSize: TypeStep.zero,
-                  color: context.shades.text3,
-                ),
-              ),
-          ],
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -1145,57 +1372,270 @@ class _StockScreenState extends State<StockScreen> {
 
     return PagedList<LotRow>(
       key: ValueKey(('lots', _query, _expiredOnly, _scopeSignature)),
-      emptyText: strings('stock.lotsEmpty'),
-      fetch: (page) => widget.auth.records.lots({
-        'page': page,
-        'per_page': 25,
-        'sort': 'expiry',
-        'direction': 'asc',
-        if (_expiredOnly) 'expired_only': 1,
-        if (_query.isNotEmpty) 'search': _query,
-        ..._companyScope,
-      }),
-      counts: (context, total) => strings.plural('stock.counted', total),
+      emptyText: strings(_expiredOnly ? 'stock.noneExpired' : 'stock.lotsEmpty'),
+      leadWaits: true,
+      lead: (context, rows, total, grip) => _whenItEnds(context, rows, total, grip),
+      fetch: (page) async {
+        if (page == 1) _isLotsRead = false;
+        try {
+          return await widget.auth.records.lots({
+            'page': page,
+            'per_page': 25,
+            'sort': 'expiry',
+            'direction': 'asc',
+            if (_expiredOnly) 'expired_only': 1,
+            if (_query.isNotEmpty) 'search': _query,
+            ..._companyScope,
+          });
+        } finally {
+          _isLotsRead = true;
+        }
+      },
+      counts: (context, total) => strings.plural('stock.batchesCounted', total),
       picks: _picks(context),
-      // The batch number is an identifier and the quantity of the batch is its own figure, said as such: "on
-      // hand" is a position on a shelf and belongs to the other view of this screen. How long it has left is
-      // the one mark on the row, and a batch with weeks left carries none.
+      // The list is in the order of their days, so how far off the day is is the figure of the row, and how much of it
+      // there is stands under that. Only what is over, or nearly, takes a colour.
       itemBuilder: (context, row) {
         final days = row.daysRemaining;
 
         return EntryRow(
           name: row.product ?? '—',
           about: formats.facts([
-            row.lot,
-            ?row.sku,
-            formats.date(row.expiryDate?.toIso8601String()),
+            isolated(row.lot),
+            formats.dayInList(row.expiryDate?.toIso8601String()),
+            if (row.sku case final sku?) isolated(sku),
+            if (widget.filters case final controller?) ?companyRowWord(controller, row.companyId),
           ]),
-          state: days == null
+          figure: days == null || days > 14
               ? null
-              : NewsMark(
-                  // Said in words, not only in a colour: an export may be printed and a reader may not separate
-                  // red from amber. "Expires today" is written out rather than left to the plural table: the
-                  // Zero form only exists in Arabic, so English fell through to the base and said "0 days left"
-                  // on the one row that needed acting on this morning.
-                  days < 0
-                      ? strings.plural('stock.expiredDaysAgo', -days)
-                      : days == 0
-                      ? strings('stock.expiresToday')
-                      : strings.plural('stock.daysLeft', days),
-                  news: days < 0
-                      ? News.critical
-                      : days <= 14
-                      ? News.watch
-                      : News.calm,
-                ),
-          figure: Digits(
-            Decimal.tryParse(row.quantity),
-            written: formats.count(double.tryParse(row.quantity)),
-            style: EntryRow.figureStyle(context),
-          ),
-          under: strings('stock.batchLabel'),
+              : NewsMark(_endOf(strings, days), news: days < 0 ? News.critical : News.watch),
+          figureText: days == null || days <= 14 ? null : _endOf(strings, days),
+          under: strings('stock.inThisBatch', {'n': ItemPlaces.quantity(formats, row.quantity)}),
         );
       },
     );
   }
+
+  /// Whether the batches were answered for: until then their line of days is drawn as its shape.
+  bool _isLotsRead = false;
+
+  /// The next batch to go out of date, and every batch read so far on the line of the days.
+  Widget _whenItEnds(BuildContext context, List<LotRow> rows, int total, Cuts? grip) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final dated = [
+      for (final row in rows)
+        if (row.daysRemaining != null) row,
+    ];
+    final next = dated.where((row) => row.daysRemaining! >= 0).firstOrNull ?? dated.firstOrNull;
+    final isOver = (next?.daysRemaining ?? 0) < 0;
+    // The server sends each day with how far off it is; the ends of the line are counted from the same two.
+    String on(int days) => formats.dayInList(
+      next?.expiryDate?.add(Duration(days: days - next.daysRemaining!)).toIso8601String(),
+    );
+
+    if (next == null && _isLotsRead) return _head(context, grip: grip, AboveGrip(grip));
+
+    return _head(
+      context,
+      grip: grip,
+      Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Headline(strings(_expiredOnly || isOver ? 'stock.longestPast' : 'stock.nextToEnd')),
+            const SizedBox(height: Space.two),
+            if (next == null)
+              const Shape(height: 148, radius: Corner.inner)
+            else
+              DueDays(
+                [
+                  for (final row in dated)
+                    DueDay(
+                      row.product ?? row.lot,
+                      row.daysRemaining!,
+                      says: _endOf(strings, row.daysRemaining!),
+                    ),
+                ],
+                says: strings('stock.lotsTitle'),
+                today: strings('range.today'),
+                starts: on,
+                ends: on,
+              ),
+            const SizedBox(height: Space.two),
+            AboveGrip(grip),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Where the stock lies: a shelf for each warehouse with a box for what lies on it, all in boxes of one size, so that a
+/// fuller shelf is seen to be fuller. A shelf that is pressed narrows the rows to it, and pressed again lets them all in.
+class _Shelves extends StatelessWidget {
+  const _Shelves(
+    this.each, {
+    required this.isWaiting,
+    required this.order,
+    required this.chosen,
+    required this.onChoose,
+  });
+
+  final List<({int id, String name, int? held})> each;
+  final bool isWaiting;
+  final List<int> order;
+  final int? chosen;
+  final ValueChanged<int> onChoose;
+
+  static const _box = Size(9, 11);
+  static const _gap = 3.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    if (each.isEmpty) return const Shape(height: 128, radius: Corner.inner);
+
+    final most = each.fold(0, (most, one) => (one.held ?? 0) > most ? one.held! : most);
+    // The fewer the shelves, the higher they are filled.
+    final layers = each.length <= 2
+        ? 3
+        : each.length <= 4
+        ? 2
+        : 1;
+
+    return LayoutBuilder(
+      builder: (context, room) {
+        final along = ((room.maxWidth + _gap) / (_box.width + _gap)).floor();
+        final stands = _stands(most, along * layers);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final one in each)
+              Semantics(
+                button: true,
+                selected: one.id == chosen,
+                label: [
+                  one.name,
+                  if (one.held case final held?) formats.count(held),
+                ].join(strings.isArabic ? '، ' : ', '),
+                excludeSemantics: true,
+                child: RowTouch(
+                  padding: const EdgeInsets.symmetric(vertical: Space.two),
+                  onTap: () => onChoose(one.id),
+                  child: AnimatedOpacity(
+                    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : Time.base,
+                    opacity: chosen == null || chosen == one.id ? 1 : 0.42,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Space.two,
+                      children: [
+                        Row(
+                          spacing: Space.two,
+                          children: [
+                            Expanded(child: NameText(one.name, style: context.type.titleSmall)),
+                            if (one.id == chosen) const Icon(Signs.check, size: 18),
+                            if (one.held case final held?)
+                              Text(
+                                formats.count(held),
+                                textDirection: TextDirection.ltr,
+                                style: FigureSize.head.style(context),
+                              )
+                            else if (isWaiting)
+                              const Shape(height: 21, width: 34),
+                          ],
+                        ),
+                        if (one.held != null || isWaiting)
+                          Once(
+                            builder: (context, far) => CustomPaint(
+                              size: Size(
+                                room.maxWidth,
+                                _layersOf(one.held ?? 0, stands, along) * (_box.height + _gap) + 2,
+                              ),
+                              painter: _Boxes(
+                                ((one.held ?? 0) / stands * far).ceil(),
+                                along: along,
+                                hue: hueOfPlace(one.id, order)(context.hues),
+                                shelf: context.shades.line,
+                                way: Directionality.of(context),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            if (stands > 1)
+              Text(
+                strings('stock.eachBox', {'n': formats.count(stands)}),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  static int _layersOf(int held, int stands, int along) =>
+      ((held / stands).ceil() / along).ceil().clamp(1, 99);
+
+  /// How many one box stands for, so that the fullest shelf holds: one, two, five, ten, and on in the same steps.
+  static int _stands(int most, int room) {
+    var ten = 1;
+    while (true) {
+      for (final step in const [1, 2, 5]) {
+        if (most <= room * step * ten) return step * ten;
+      }
+      ten *= 10;
+    }
+  }
+}
+
+class _Boxes extends CustomPainter {
+  const _Boxes(
+    this.count, {
+    required this.along,
+    required this.hue,
+    required this.shelf,
+    required this.way,
+  });
+
+  final int count;
+  final int along;
+  final HueStep hue;
+  final Color shelf;
+  final TextDirection way;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final foot = size.height - 2;
+    canvas.drawRRect(
+      RRect.fromLTRBR(0, foot, size.width, size.height, const Radius.circular(1)),
+      Paint()..color = shelf,
+    );
+    final body = Paint()..color = hue.hue;
+    final lid = Paint()..color = hue.lit;
+    for (var at = 0; at < count; at++) {
+      final (across, up) = (at % along, at ~/ along);
+      final far = across * (_Shelves._box.width + _Shelves._gap);
+      final left = way == TextDirection.ltr ? far : size.width - far - _Shelves._box.width;
+      final box =
+          Offset(left, foot - 1 - (up + 1) * _Shelves._box.height - up * _Shelves._gap) &
+          _Shelves._box;
+      canvas
+        ..drawRRect(RRect.fromRectAndRadius(box, const Radius.circular(2)), body)
+        ..drawRect(Rect.fromLTWH(box.left, box.top + 2, box.width, 1.5), lid);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Boxes old) =>
+      old.count != count ||
+      old.along != along ||
+      old.hue != hue ||
+      old.shelf != shelf ||
+      old.way != way;
 }

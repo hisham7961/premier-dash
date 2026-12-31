@@ -1,6 +1,7 @@
 /// What the pages about products, activities and borders are drawn with on a handset.
 library;
 
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/formats.dart';
@@ -11,10 +12,7 @@ import '../../../models/json.dart';
 import '../../../models/legal_products.dart' show plainDecimal;
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
-import '../../kit/panes.dart';
-import '../../kit/signs.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -22,7 +20,6 @@ import 'compliance_pieces.dart' show signalColor;
 import 'legal_modules.dart';
 import 'paper_pieces.dart';
 import 'searched_list.dart';
-import '../../kit/segments.dart';
 
 extension Rights on AuthController {
   bool may(String permission) => user?.can(permission) ?? false;
@@ -292,7 +289,12 @@ class FindList extends StatefulWidget {
     this.said,
     this.start = const {},
     this.notes,
+    this.lead,
   });
+
+  /// What the rows the list opened with answer together, over them and unchanged while somebody narrows the rows. A list
+  /// that is given one keeps what narrows it with the rows, and its rows have the room of a panel around them.
+  final List<Widget> Function(BuildContext context, List<Json> rows, Json meta)? lead;
 
   /// Null where the bar of the page says it already, and then [note] heads the rows.
   final String? title;
@@ -383,8 +385,86 @@ class _FindListState extends State<FindList> {
 
   Widget _note(ThemeData theme) => ProseText(widget.note ?? '', style: theme.textTheme.bodySmall);
 
+  /// The answer first, and under it one panel: its name with how many there are, what narrows it, and the rows.
+  Widget _led(BuildContext context) => AsyncSection<Json>(
+    load: () => widget.ask({...widget.start, 'page': 1}),
+    panel: true,
+    rows: 5,
+    builder: (context, opened) {
+      final meta = mapOf(opened['meta']);
+      final isAsOpened = mapEquals(_narrowed, widget.start);
+      final lead = widget.lead!(context, rowsOf(opened['data']), meta);
+      if (lead.isEmpty && isAsOpened && listOf(opened['data']).isEmpty) {
+        return StateBlock(state: LoadState.empty, body: widget.none(_narrowed));
+      }
+
+      Widget rows(BuildContext context, Json answer) {
+        final meta = mapOf(answer['meta']);
+
+        return PagedRows(
+          key: ValueKey(_narrowed.toString()),
+          first: answer,
+          page: _ask,
+          line: (_) => const SizedBox.shrink(),
+          row: (_) => const SizedBox.shrink(),
+          together: (rows) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [for (final row in rows) widget.row(row, meta)],
+          ),
+          notes: (_) => widget.notes?.call(meta) ?? const [],
+          empty: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.four),
+            child: ProseText(
+              widget.whyNone?.call(meta) ?? widget.none(_narrowed),
+              style: context.type.bodyMedium,
+            ),
+          ),
+        );
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          ...lead,
+          RowPanel(
+            title: widget.title,
+            beside: widget.hint == null
+                ? null
+                : FindPick(
+                    term: _narrowed['search'] ?? '',
+                    says: widget.hint!,
+                    onFind: (words) => _narrow({..._narrowed, 'search': words}),
+                  ),
+            children: [
+              if (widget.segments case (final name, final values)?)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.three),
+                  child: Segments<String>(
+                    choices: values,
+                    chosen: _narrowed[name] ?? '',
+                    onChoose: (chosen) => _narrow({..._narrowed, name: chosen}),
+                  ),
+                ),
+              if (isAsOpened)
+                rows(context, opened)
+              else
+                AsyncSection<Json>(
+                  key: ValueKey(_narrowed.toString()),
+                  load: () => _ask(1),
+                  rows: 4,
+                  builder: rows,
+                ),
+            ],
+          ),
+        ],
+      );
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
+    if (widget.lead != null) return _led(context);
     final strings = Strings.of(context);
     final theme = Theme.of(context);
 

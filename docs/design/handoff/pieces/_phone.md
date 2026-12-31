@@ -49,3 +49,5 @@ After an act: `SectionedPage.refresh(context)`. Words of the law, the money and 
 The tour opens at once whatever lies folded on a page, in its sheets and after a press, and takes it down under the path `folded`: what stands in a fold is found, and what a proof still names is gone or stands under another name. A fold has to say that it is one, for whoever hears the page as well (`Semantics(expanded:)`, `ExpansionTile`, or a button called “Show all” or “عرض الكل”).
 
 Your lines are `mobile:…` in `docs/design/coverage/phone.md`; `done/CENTER.KEY.json` and `known/CENTER.KEY.json` as on the web.
+
+**What is left out because it is drawn above is left out only where the drawing stands** (31 December, from the judge of `ml2`: a page of the law lost its days that way, where nothing could be drawn). A row that says nothing of a figure, a day or a state since the lead of the page draws it asks the same question the lead asks before it draws; where the lead draws nothing, the row says it.

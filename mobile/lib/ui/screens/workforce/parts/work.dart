@@ -9,6 +9,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show LinkText;
@@ -92,6 +93,7 @@ class OrderRow extends StatelessWidget {
     return FacedRow(
       name: isolated(inLanguage(strings, order['title'], order['title_ar']) ?? ''),
       who: isOwn ? null : who,
+      sign: isOwn ? null : Signs.layers,
       onTap: tap?.call(order['to'] as String?),
       isQuiet: isOver,
       end: end,

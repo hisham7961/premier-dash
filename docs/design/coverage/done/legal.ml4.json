@@ -1,4 +1,48 @@
 {
+  "phone:ProductFileScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "May this product be sold in this country, and what is still missing?",
+      "leads": "The answer in a word (Not yet) over one mark for each thing the market asks",
+      "why": "The answer led by a word, the import limit on amber under it; what is missing moved up onto lime with somebody to give it to; what is met became one line of names; the eight folded parts say what lies in them; what runs out is drawn along its days."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:FileAnswer": {
+        "words": "One mark a thing the market asks, coral, ring or teal, took the place of nine rows with a state each; limits and sales without a file stand on their own ground under the word.",
+        "looked": "ml4 drew the page of file 1 as the owner in both languages and looked at it"
+      },
+      "phonepart:FileLacks": {
+        "words": "What is missing was the head of a long list and is now the lime piece gripping into the answer, the first one large with its button, more than three folded.",
+        "looked": "ml4 drew the page of file 1 as the owner in both languages and looked at it"
+      },
+      "phonepart:FileForAPerson": {
+        "words": "What only a person can decide stood among the open rows and has a piece of its own on orchid; each opens on what was found and on giving it to somebody.",
+        "looked": "ml4 drew the page of file 1 as the owner in both languages and looked at it"
+      },
+      "phonepart:FileMeets": {
+        "words": "Five rows that ask nothing of anybody became one line with their names, which opens on them; rules that contradict each other stand over it.",
+        "looked": "ml4 drew the page of file 1 as the owner in both languages and looked at it"
+      }
+    }
+  },
+  "phone:ProductMakersScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Who makes our products, and does every site still have its certificate?",
+      "leads": "How many site certificates are in force, each along the days it still has",
+      "why": "The list of names led and a site without a certificate was found only by unfolding every maker. The certificates of all sites are drawn on one line of days now, a site with none in force grips in on lime with the act that records one, and where none is missing the countries of the sites stand there. Search went from a field of its own into the head of the list, and a certificate lies on a ground of its own inside the opened maker."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phone:ProductMarketsScreen": {
     "rethought": {
       "by": "ml4",
@@ -26,6 +70,58 @@
       }
     }
   },
+  "phone:ProductRecallScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What is taken back, which lots, how far is it and what comes next?",
+      "leads": "The name of the case, its lots at the size of a figure, and the steps with the day each was reached",
+      "why": "The lot stood fourth among facts. It leads now with product and market, a lot the books do not hold is told directly under it, the next step is on lime, the work comes before the duties and letters, and the decisions are folded as a line of days."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:ProductRecallsScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Which lots are being taken back right now, and how far is each case?",
+      "leads": "How many recalls are open and the way of each, with the lots gripping in large on coral",
+      "why": "A row held five small lines and never named the lot. The lots stand large with product and market, since they are what is read out on the telephone, and how far a case is became a drawing of its four steps."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:ProductReportScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "How bad is it, how far are we with it, and what do I do now?",
+      "leads": "The severity in one large word over the product, and the four steps of the report with their days",
+      "why": "Status, severity and six facts stood in one card and the act lay at the foot. The severity leads over the way of the report, the next step stands on lime with its button, a recall opened from it is a coral piece under it, and what nobody recorded is one line."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:ProductReportsScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Is somebody being harmed by one of our products, and which report comes first?",
+      "leads": "How many reports of harm are open, and since when each of them waits, a lane each up to today",
+      "why": "The page was a filter over two equal rows. The open ones are lanes of days now, the worst of them grips in on coral with its severity large and how long it waits, and the choice of open or all went into the head of the list."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phone:legal/ProductsScreen": {
     "rethought": {
       "by": "ml4",
@@ -51,6 +147,83 @@
         "words": "Two rows of a menu became two counts on coral, each of them the way to its list.",
         "looked": "seen on the piece of what is open"
       }
+    }
+  },
+  "phonepart:BesideAnswers": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The second and third count of a page stood as cells as large as the first. They are small beside the figure that leads, coral only where something is wrong."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CaseFollows": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Three panels, most of them empty, said that nothing is there. The duties stay a panel, each with its authority and its day; letters that are not there yet are one line with the act that prepares one."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CaseNext": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The act that moves a case lay at the foot of the page, far from what it leads to. The states it can go to, or the authority whose day comes first, stand on lime with the button under them; an ended case tells how on teal."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CaseWay": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "How far a case is was one word in a chip. It is a line of four stretches with the day each was reached, the one it stands on in lime, and where the letters are large only those reached are named."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CaseWork": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The tasks of a report, a recall and a file are rows with who has them and by when, handing on stands under its row, and without a task it is one line with the act that gives the first."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:NoneYet": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "A part of a case with nothing in it stood as an empty panel. It is one line now: its name, what is missing and the act that begins it."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PapersAlong": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Papers that end stood as rows with a date each. They hang on one line of days, the soonest first, what is over left of today; the pages of the products and of the makers draw it."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
     }
   }
 }

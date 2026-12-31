@@ -14,19 +14,21 @@ import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'choosing.dart';
-import 'compliance_pieces.dart' show DateDue, StateChip;
+import 'compliance_pieces.dart' show DateDue;
 import 'duty_pieces.dart' show StatusWord;
 import 'legal_links.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'product_pieces.dart' show newsOfSignal;
 import 'work_pieces.dart';
 
-const _settled = {'compliant', 'not_applicable'};
+/// A duty that stands so asks for nothing more.
+const settledDuties = {'compliant', 'not_applicable'};
 const _letterSignals = {
   'approved': Signal.info,
   'sent': Signal.info,
@@ -85,16 +87,15 @@ class CaseFollows extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        Panel(
+        RowPanel(
           title: said('duties'),
-          rows: [
-            if (note != null) NothingYet(note),
+          children: [
+            if (note != null) ProseText(note, style: context.type.bodyMedium),
             for (final duty in duties)
-              RecordRow(
-                title: isolated(inLanguage(strings, duty['title'], duty['title_ar']) ?? ''),
-                end: StatusWord(duty['compliance_status']),
-                lines: [
-                  inLanguage(strings, duty['doubt'], duty['doubt_ar']),
+              EntryRow(
+                name: isolated(inLanguage(strings, duty['title'], duty['title_ar']) ?? ''),
+                about: [
+                  ?inLanguage(strings, duty['doubt'], duty['doubt_ar']),
                   said('to', {
                     'authority': named(
                       inLanguage(strings, duty['authority'], duty['authority_ar']) ??
@@ -105,55 +106,82 @@ class CaseFollows extends StatelessWidget {
                   if (duty['form'] != null) said('form', {'form': named(duty['form'])}),
                   if (duty['channel'] != null) said('channel', {'channel': named(duty['channel'])}),
                   if (duty['due_on'] == null) said('noDay'),
-                ],
+                ].join('\n'),
+                goesOn: into(duty['link']) != null,
                 onTap: into(duty['link']),
-                children: [
-                  if (duty['due_on'] case final String on)
-                    DateDue(
-                      on,
-                      what: strings('legal.duty.due'),
-                      settled:
-                          _settled.contains(duty['compliance_status']) ||
-                          duty['lifecycle_state'] == 'closed',
-                    ),
-                  if (prepare != null) write(said('prepare'), {'duty_id': idOf(duty['id'])}),
-                ],
+                beneath: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: Space.two,
+                  children: [
+                    StatusWord(duty['compliance_status']),
+                    if (duty['due_on'] case final String on)
+                      DateDue(
+                        on,
+                        what: strings('legal.duty.due'),
+                        settled:
+                            settledDuties.contains(duty['compliance_status']) ||
+                            duty['lifecycle_state'] == 'closed',
+                      ),
+                    if (prepare != null) write(said('prepare'), {'duty_id': idOf(duty['id'])}),
+                  ],
+                ),
               ),
           ],
         ),
-        Panel(
-          title: said('letters'),
-          note: said('lettersNote'),
-          rows: [
-            if (letters.isEmpty) NothingYet(said('lettersNone')),
-            for (final letter in letters)
-              RecordRow(
-                title: switch (subjectOf(strings, letter)) {
-                  final subject? => isolated(subject),
-                  null => strings('legal.letter.subjectWithheld'),
-                },
-                quiet: subjectOf(strings, letter) == null,
-                end: StateChip(
-                  saidOf(strings, letter['state_label']) ?? '',
-                  _letterSignals[letter['state']] ?? Signal.none,
-                ),
-                lines: [
-                  together(strings, [
+        if (letters.isEmpty)
+          NoneYet(
+            said('letters'),
+            said('lettersNone'),
+            act: prepare == null
+                ? null
+                : write(said(duties.isEmpty ? 'prepare' : 'prepareOther'), const {}),
+          )
+        else
+          RowPanel(
+            title: said('letters'),
+            about: said('lettersNote'),
+            foot: prepare == null
+                ? null
+                : write(said(duties.isEmpty ? 'prepare' : 'prepareOther'), const {}),
+            children: [
+              for (final letter in letters)
+                EntryRow(
+                  name: switch (subjectOf(strings, letter)) {
+                    final subject? => isolated(subject),
+                    null => strings('legal.letter.subjectWithheld'),
+                  },
+                  state: NewsMark(
+                    saidOf(strings, letter['state_label']) ?? '',
+                    news: newsOfSignal(_letterSignals[letter['state']] ?? Signal.none),
+                  ),
+                  about: together(strings, [
                     strings('legal.letter.direction.${letter['direction']}'),
                     named(nameOf(strings, letter['authority']) ?? said('namesNobody')),
+                    strings('legal.shared.since', {'on': formats.date('${letter['since']}')}),
                   ]),
-                  strings('legal.shared.since', {'on': formats.date('${letter['since']}')}),
-                ],
-                onTap: into(letter['link']),
-              ),
-          ],
-          foot: prepare == null
-              ? null
-              : write(said(duties.isEmpty ? 'prepare' : 'prepareOther'), const {}),
-        ),
+                  goesOn: into(letter['link']) != null,
+                  onTap: into(letter['link']),
+                ),
+            ],
+          ),
       ],
     );
   }
+}
+
+/// A part with nothing in it yet: one line with what begins it, and no empty panel.
+class NoneYet extends StatelessWidget {
+  const NoneYet(this.title, this.says, {super.key, this.act});
+
+  final String title;
+  final String says;
+  final Widget? act;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.two),
+    child: EntryRow(name: title, about: says, beneath: act),
+  );
 }
 
 /// Who has what to do about a report of harm, a recall or a market's file, and by when.
@@ -173,21 +201,26 @@ class CaseWork extends StatelessWidget {
     final formats = formatsOf(context);
     String said(String key) => strings('legal.products.recalls.$key');
 
-    return Panel(
+    final give = switch (add) {
+      final sheet? => ActRow([RecordAct.asking(said('addTask'), sheet)]),
+      null => null,
+    };
+    if (tasks.isEmpty) return NoneYet(title, said('workNone'), act: give);
+
+    return RowPanel(
       title: title,
-      rows: [
-        if (tasks.isEmpty) NothingYet(said('workNone')),
+      foot: give,
+      children: [
         for (final task in tasks)
-          RecordRow(
-            title: task['words_withheld'] == true
+          EntryRow(
+            name: task['words_withheld'] == true
                 ? strings('legal.products.follows.taskWithheld')
                 : isolated('${task['title']}'),
-            quiet: task['words_withheld'] == true,
-            end: StateChip(
+            state: NewsMark(
               said('taskState.${task['state']}'),
-              _taskSignals[task['state']] ?? Signal.info,
+              news: newsOfSignal(_taskSignals[task['state']] ?? Signal.info),
             ),
-            lines: [
+            about: [
               if (task['detail'] != null) named(task['detail']),
               inTurn([
                 task['responsible'] == null
@@ -195,23 +228,17 @@ class CaseWork extends StatelessWidget {
                     : named(task['responsible']),
                 if (task['target_on'] case final String on) '${said('dueOn')} ${formats.date(on)}',
               ]),
-            ],
-            children: [
-              ActRow([
-                handOn(
-                  strings,
-                  auth,
-                  task['hand_on'],
-                  title: task['words_withheld'] == true ? null : task['title'] as String?,
-                ),
-              ], done: (answer) => workDone(context, answer)),
-            ],
+            ].nonNulls.join('\n'),
+            beneath: ActRow([
+              handOn(
+                strings,
+                auth,
+                task['hand_on'],
+                title: task['words_withheld'] == true ? null : task['title'] as String?,
+              ),
+            ], done: (answer) => workDone(context, answer)),
           ),
       ],
-      foot: switch (add) {
-        final sheet? => ActRow([RecordAct.asking(said('addTask'), sheet)]),
-        null => null,
-      },
     );
   }
 }
