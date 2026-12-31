@@ -240,7 +240,7 @@ class WaysOn extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (index, way) in ways.indexed) ...[
-            if (index > 0) const Divider(),
+            if (index > 0) const SizedBox(height: Space.one),
             PanelRow(
               onTap: () => openAndReturn(context, way.page()),
               children: [

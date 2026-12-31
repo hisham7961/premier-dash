@@ -759,9 +759,9 @@ class PagedRowsState extends State<PagedRows> with Acts {
         if (drawn case final together?)
           together
         else
-          for (final row in _rows) ...[const Divider(), widget.row(row)],
+          for (final row in _rows) ...[const SizedBox(height: Space.one), widget.row(row)],
         if (_hasMore) ...[
-          const Divider(),
+          const SizedBox(height: Space.one),
           TextButton(
             onPressed: busy ? null : _more,
             style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
@@ -771,7 +771,7 @@ class PagedRowsState extends State<PagedRows> with Acts {
         if (refusals.isNotEmpty)
           Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 14), child: RefusalNote(refusals)),
         if (notes.isNotEmpty) ...[
-          const Divider(),
+          const SizedBox(height: Space.one),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
             child: Column(

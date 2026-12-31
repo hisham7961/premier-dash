@@ -78,7 +78,7 @@ class LegalBasis extends StatelessWidget {
               inset: 0,
               children: [
                 for (final (index, reading) in readings.indexed) ...[
-                  if (index > 0) const Divider(height: 28),
+                  if (index > 0) const SizedBox(height: Space.six),
                   _Reading(
                     reading,
                     legal: legal,

@@ -771,7 +771,7 @@ class Panel extends StatelessWidget {
               row,
             ],
           if (foot case final last?) ...[
-            const Divider(),
+            const SizedBox(height: Space.two),
             Padding(padding: const EdgeInsets.fromLTRB(18, 12, 18, 16), child: last),
           ],
         ],

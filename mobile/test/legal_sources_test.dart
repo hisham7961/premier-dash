@@ -229,7 +229,7 @@ void main() {
         'Example Revenue Office: sales tax law',
         '1 passage changed and 1 passage added',
         'Kuwait, found on 22 Dec 2026',
-        'Nobody has read it yet, Concerns 1 of your entities',
+        'Nobody has read it yet, concerns 1 of your entities',
         'With Example owner, by 29 Dec 2026',
       ]),
       isTrue,
@@ -298,7 +298,7 @@ void main() {
     await page.tap('Changed texts announced, not in force yet');
 
     expect(page.says('1 Apr 2027'), isTrue);
-    expect(page.says('Accepted by Example owner on 22 Dec 2026'), isTrue);
+    expect(page.says('accepted by Example owner on 22 Dec 2026'), isTrue);
 
     await page.tap('Changed texts already decided');
     expect(page.last('/legal/changes').query['state'], 'all');
@@ -610,7 +610,7 @@ void main() {
       page.reads([
         'Example law 7 of 2025',
         'From 1 Jan 2026',
-        'Accepted, A person compared it with the official text.',
+        'Accepted, a person compared it with the official text.',
       ]),
       isTrue,
     );

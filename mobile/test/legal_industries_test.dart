@@ -331,8 +331,9 @@ void main() {
       isTrue,
     );
     _inOrder(page, [
-      'Vietnam: Has suppliers there',
-      'Nobody has researched the rules of this country here yet, so it brings no requirement.',
+      'Vietnam',
+      'Has suppliers there, since 1 Jan 2026, confirmed\n'
+          'Nobody has researched the rules of this country here yet, so it brings no requirement.',
     ]);
     expect(
       page.lines.where((line) => RegExp('Does not apply|compliant|allowed').hasMatch(line)),
