@@ -2138,7 +2138,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:ClosedPage` | part | widgets/own_page.dart, on 22 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:ClosedSection` | part | widgets/own_page.dart, on 8 pages |  |
 | rs··j | `phonepart:ProseText` | part | widgets/primitives.dart, on 494 pages |  |
-| rs··j | `phonepart:ScreenTitle` | part | widgets/primitives.dart, on 186 pages |  |
+| rs··j | `phonepart:ScreenTitle` | part | widgets/primitives.dart, on 190 pages |  |
 | rs··j | `phonepart:FactsLine` | part | widgets/primitives.dart, on 19 pages |  |
 | rs··j | `phonepart:UprightIcon` | part | widgets/primitives.dart, on 130 pages |  |
 | rs··j | `phonepart:MoneyText` | part | widgets/primitives.dart, on 494 pages |  |

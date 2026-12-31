@@ -835,17 +835,33 @@ class WidgetCard extends StatelessWidget {
   /// that would be caught.
   Widget? _panelScreen() => switch (built.source) {
     'insights' => _own('insights', 'nav.insights', InsightsScreen(auth: auth, filters: filters)),
-    'analytics.forecast' => _own('outlook', 'nav.outlook', OutlookScreen(auth: auth, filters: filters)),
+    'analytics.forecast' => _own(
+      'outlook',
+      'nav.outlook',
+      OutlookScreen(auth: auth, filters: filters),
+    ),
     'targets' => _own('targets', 'nav.targets', TargetsScreen(auth: auth, filters: filters)),
-    'finance' || 'finance.expenses' => _own('finance', 'nav.finance', FinanceScreen(auth: auth, filters: filters)),
+    'finance' || 'finance.expenses' => _own(
+      'finance',
+      'nav.finance',
+      FinanceScreen(auth: auth, filters: filters),
+    ),
     'subscriptions.movement' => _own(
       'subscriptions',
       'nav.subscriptions',
       SubscriptionsScreen(auth: auth, filters: filters),
     ),
-    'cash-flow.statement' => _own('cash-flow', 'nav.cashFlow', CashFlowScreen(auth: auth, filters: filters)),
+    'cash-flow.statement' => _own(
+      'cash-flow',
+      'nav.cashFlow',
+      CashFlowScreen(auth: auth, filters: filters),
+    ),
     'analytics.abc' => _own('abc', 'nav.abc', ConcentrationScreen(auth: auth, filters: filters)),
-    'analytics.reorder' => _own('reorder', 'nav.reorder', ReorderScreen(auth: auth, filters: filters)),
+    'analytics.reorder' => _own(
+      'reorder',
+      'nav.reorder',
+      ReorderScreen(auth: auth, filters: filters),
+    ),
     'admin.data-quality' => _own(
       'admin.dataQuality',
       'nav.dataQuality',
