@@ -159,6 +159,31 @@ test('a column nobody may read in any period leaves the table, and its reason st
     partly.close?.();
 });
 
+test('a period in which nothing moved waits to be asked for, and one with a figure nobody knows keeps its row', async () => {
+    const still = money('0.000');
+    const none = unavailable('missing_rate', 'No exchange rate for that day.', 'لا سعر صرف لذلك اليوم.');
+    const row = (day, inflow, outflow, closing) => ({ ...bucket, bucket: day, inflow, outflow, closing, supposed_outflow: still, closing_with_assumptions: money('800.000') });
+    const all = statement();
+    const buckets = [
+        row('2027-01-02', still, money('100.000'), money('800.000')),
+        row('2027-01-09', still, still, money('800.000')),
+        row('2027-01-16', still, still, none),
+        row('2027-01-23', none, still, money('800.000')),
+        row('2027-01-30', still, none, money('800.000')),
+    ];
+    const page = await openPage('/cash-flow', { answers: { ...answers(), '/analytics/cash-flow': { ...all, data: { ...all.data, buckets } } } });
+    try {
+        const table = () => page.all('table').find((one) => one.text().startsWith('Bucket\n')).text();
+        const days = () => ['Jan 2,', 'Jan 9,', 'Jan 16,', 'Jan 23,', 'Jan 30,'].map((day) => table().includes(day));
+        assert.deepEqual(days(), [true, false, true, true, true], 'what is not known is not nothing');
+
+        await page.click('Every period');
+        assert.deepEqual(days(), [true, true, true, true, true]);
+    } finally {
+        page.close();
+    }
+});
+
 test('the tax a statement counts is listed by period, with what a return says apart from what the rules work out', async () => {
     const page = await openPage('/cash-flow', { answers: { ...answers(), '/analytics/cash-flow': withTaxes(TAXES) } });
     try {
