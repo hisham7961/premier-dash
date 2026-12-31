@@ -132,6 +132,7 @@ class QuestionSheet extends StatefulWidget {
   /// What an entry's fields say, or what the form starts from: `{key, value, withheld}`.
   final List<Json> held;
   final Future<Json> Function(Json sent) save;
+
   /// What it is done to, by name, under the title.
   final String? about;
   final String? note;
