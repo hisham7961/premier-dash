@@ -75,6 +75,33 @@
       "on": "2026-12-31"
     }
   },
+  "phone:PerformanceOfScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "How good is the work of this one employee, and what does that rest on?",
+      "leads": "The employee with the measure that speaks for them at full size, its places filled or open, and every other counted measure small beside it",
+      "why": "Three boxes of choices and eleven paragraphs of measures stood before anything was said. The choices are one line of picks, the measures are drawn on black, what could not be counted stands once under its reason, one version became a fact of the work, the months are columns, and how each is counted waits in a fold."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:MeasuresLead": {
+        "words": "Face, name and the leading measure over two columns of small ones; the head opens the page of the employee",
+        "looked": "mw2 opened Omar and an invented Nour with shares and goals"
+      },
+      "phonepart:LaidBeside": {
+        "words": "Each measure once with a bar for either of the two, on one scale, right under the lead because it was asked for",
+        "looked": "mw2 opened the pick Beside and looked at an answer given by hand"
+      },
+      "phonepart:MeasureTold": {
+        "words": "Way of counting, goal, reason and sample of a measure; verified and too few are the usual and are left unsaid",
+        "looked": "mw2 pressed How each is counted"
+      }
+    }
+  },
   "phone:PerformanceScreen": {
     "rethought": {
       "by": "mw2",
@@ -513,11 +540,55 @@
     },
     "with": {}
   },
+  "phonepart:ResultFolds": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "Sources, bounds and the run behind a result each took a card; they lie in folds that say what is in them, so the answer stands alone in the first window."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:ResultInWhole": {
     "rethought": {
       "by": "mw2",
       "on": "2026-12-31",
       "why": "It is made of the pieces of the page of a result now, so that a result reads the same beside another or under a project as on its own page; tables are folded"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ResultPart": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "A table or a list inside an answer had the look of a panel of the page; it is a named piece of the result, and it is drawn where its lines are figures."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ResultSpeaks": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The sentences of an answer were rows with labels; they are read as text now, the leading one large, and a reviewer reads them exactly as whoever asked for the work."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ResultUntold": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "What a result does not know was scattered through its parts; it is one piece that names each gap with its reason, the same on the page of a result and of its review."
     },
     "seen": {
       "by": "mw2",

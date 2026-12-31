@@ -226,13 +226,15 @@ String saidUnder(BuildContext context, Json measure) {
   final strings = Strings.of(context);
   String t(String key, [Map<String, Object?>? args]) => qualitySay(strings, 'measures.$key', args);
 
-  return together(strings, [
+  final said = [
     if (measure['share'] != null) countsSaid(context, measure),
     if (measure['target'] case final target?)
       t(isUnwanted(measure) ? 'goalDown' : 'goalUp', {'goal': goalSaid(context, target)}),
     if (measure['reaches'] == false) t('short'),
     if (mapOf(measure['state'])['code'] != 'verified') saidIn(strings, measure['state']),
-  ]);
+  ];
+
+  return together(strings, [for (final (at, one) in said.indexed) at == 0 ? one : amidLine(one)]);
 }
 
 /// What lies on each table now: a mark for each open task over the face it lies with, full where it is late, half
