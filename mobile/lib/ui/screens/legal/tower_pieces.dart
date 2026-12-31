@@ -6,12 +6,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/metric.dart';
+import '../../../models/papers.dart';
 import '../../../models/tower.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Figure, MetricKind;
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show FirstFew, LinkLine, RowTile;
+import 'area_pieces.dart' show LeadsOn;
+import 'law_pieces.dart' show IfAny;
 import 'paper_pieces.dart';
 
 /// Opens the page an address names, or null where this phone has none or the reader may not open it.
@@ -22,46 +24,40 @@ class FoldedFigure extends StatelessWidget {
   const FoldedFigure({
     super.key,
     required this.title,
-    required this.figure,
+    this.figure,
     this.said,
+    this.state,
+    this.beneath,
     required this.children,
   });
 
   final String title;
-  final Widget figure;
+  final Widget? figure;
 
   /// What there is to know of it before it is opened.
   final String? said;
 
-  /// Each under a line of its own, to the edges.
+  /// Where that is news.
+  final NewsMark? state;
+
+  /// Over the whole line, open or not: how far it is, or what each company has of it.
+  final Widget? beneath;
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return ExpansionTile(
-      key: ValueKey(title),
-      shape: const Border(),
-      collapsedShape: const Border(),
-      tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-      title: FigureRow(
-        start: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two)),
-        end: figure,
-      ),
-      subtitle: switch (said) {
-        final String words when words.isNotEmpty => ProseText(
-          words,
-          style: theme.textTheme.bodySmall,
-        ),
-        _ => null,
-      },
-      children: [
-        for (final child in children) ...[const Divider(), child],
-      ],
-    );
-  }
+  Widget build(BuildContext context) => FoldRow(
+    key: ValueKey(title),
+    name: title,
+    about: said?.ifAny,
+    state: state,
+    figure: figure,
+    beneath: beneath,
+    within: (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
+      children: children,
+    ),
+  );
 }
 
 /// The figure at the end of a fold's line, or the words where there is none for all of them.
@@ -73,18 +69,10 @@ class FoldEnd extends StatelessWidget {
   final String? otherwise;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    if (otherwise case final String words when !isShown(metric)) {
-      return Text(words, style: theme.textTheme.bodySmall);
-    }
-
-    return MetricText(
-      metric,
-      kind: kind,
-      style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-    );
-  }
+  Widget build(BuildContext context) => switch (otherwise) {
+    final String words when !isShown(metric) => Text(words, style: context.type.bodySmall),
+    _ => MetricText(metric, kind: kind, style: context.type.titleSmall),
+  };
 }
 
 /// Sentences inside a fold.
@@ -95,12 +83,16 @@ class FoldSays extends StatelessWidget {
   final List<String> sentences;
 
   @override
-  Widget build(BuildContext context) => PanelRow(
-    children: [
-      if (title case final String words) PartName(words),
-      for (final sentence in sentences)
-        ProseText(sentence, style: Theme.of(context).textTheme.bodySmall),
-    ],
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Space.two),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
+      children: [
+        if (title case final String words) PartName(words),
+        for (final sentence in sentences) ProseText(sentence, style: context.type.bodySmall),
+      ],
+    ),
   );
 }
 
@@ -111,13 +103,15 @@ class PartName extends StatelessWidget {
   final String words;
 
   @override
-  Widget build(BuildContext context) =>
-      Semantics(header: true, child: Text(words, style: Theme.of(context).textTheme.labelLarge));
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Text(words, style: context.type.labelLarge?.copyWith(color: context.shades.text2)),
+  );
 }
 
 /// A line with a name and what it comes to, that opens where the reader can put it right.
 class NamedFigure extends StatelessWidget {
-  const NamedFigure(this.name, {super.key, required this.end, this.why, this.onTap});
+  const NamedFigure(this.name, {super.key, required this.end, this.why, this.onTap, this.beneath});
 
   final String name;
   final Widget? end;
@@ -125,21 +119,17 @@ class NamedFigure extends StatelessWidget {
   /// Why there is no figure at its end, or what else is worth knowing.
   final String? why;
   final VoidCallback? onTap;
+  final Widget? beneath;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final words = Text(isolated(name), style: theme.textTheme.bodyMedium);
-
-    return PanelRow(
-      onTap: onTap,
-      children: [
-        if (end case final Widget figure) FigureRow(start: words, end: figure) else words,
-        if (why case final String said when said.isNotEmpty)
-          ProseText(said, style: theme.textTheme.bodySmall),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => EntryRow(
+    name: isolated(name),
+    about: why?.ifAny,
+    figure: end,
+    beneath: beneath,
+    goesOn: onTap != null,
+    onTap: onTap,
+  );
 }
 
 /// What a count was made of: the first few, the others once somebody asks, and how many more there
@@ -159,30 +149,21 @@ class CountedRows extends StatelessWidget {
   final TowerLink link;
 
   @override
-  Widget build(BuildContext context) => FirstFew(
-    count: rows.length,
-    most: 6,
-    builder: (context, shown, more) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (title case final String words)
-          Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: PartName(words)),
-        for (final (index, row) in rows.take(shown).indexed) ...[
-          if (index > 0) const Divider(indent: 16),
-          _TowerLine(row, link: link),
-        ],
-        if (more.isNotEmpty)
-          Padding(padding: const EdgeInsets.fromLTRB(8, 0, 8, 6), child: more.single),
-        if (total > rows.length && shown == rows.length)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: ProseText(
-              Strings.of(context).plural('legal.tower.more', total - rows.length),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-      ],
-    ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (title case final String words)
+        Padding(
+          padding: const EdgeInsets.only(top: Space.two),
+          child: PartName(words),
+        ),
+      ShortList([for (final row in rows) _TowerLine(row, link: link)], first: 4),
+      if (total > rows.length)
+        ProseText(
+          Strings.of(context).plural('legal.tower.more', total - rows.length),
+          style: context.type.bodySmall,
+        ),
+    ],
   );
 }
 
@@ -195,32 +176,50 @@ class _TowerLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
+    final small = context.type.bodySmall;
+    final open = link(row.link);
+    final others = [
+      for (final (words, address) in row.opens)
+        if (link(address) case final open?) (words, open),
+    ];
 
-    return RowTile(
-      title: isolated(row.title),
-      onTap: link(row.link),
-      chips: [
-        if (row.state case final state?)
-          StatusChip(state.text, tone: toneColor(context, state.tone)),
-      ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final line in row.lines)
-          ProseText(
-            line.text,
-            style: small?.copyWith(
-              color: toneColor(context, line.tone),
-              fontWeight: line.tone == null ? null : FontWeight.w500,
+        EntryRow(
+          name: isolated(row.title),
+          state: switch (row.state) {
+            (:final text, tone: final tone?) => NewsMark(
+              text,
+              news: tone == Urgency.danger ? News.critical : News.watch,
             ),
+            (:final text, tone: null) => NewsMark(text),
+            null => null,
+          },
+          goesOn: open != null,
+          onTap: open,
+          beneath: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 2,
+            children: [
+              for (final line in row.lines)
+                ProseText(
+                  line.text,
+                  style: small?.copyWith(
+                    color: toneColor(context, line.tone),
+                    fontWeight: line.tone == null ? null : FontWeight.w500,
+                  ),
+                ),
+              // Why it is stopped, in the words of whoever stopped it.
+              if (row.quote case final String words) QuoteText(words),
+              for (final amount in row.amounts)
+                isShown(amount)
+                    ? MetricText(amount, strong: true)
+                    : Text(strings('legal.tower.noExposure'), style: small),
+            ],
           ),
-        // Why it is stopped, in the words of whoever stopped it.
-        if (row.quote case final String words) QuoteText(words),
-        for (final amount in row.amounts)
-          isShown(amount)
-              ? MetricText(amount, strong: true)
-              : Text(strings('legal.tower.noExposure'), style: small),
-        for (final (words, address) in row.opens)
-          if (link(address) case final open?) LinkLine(words, open),
+        ),
+        for (final (words, open) in others) LeadsOn(words, open),
       ],
     );
   }

@@ -1,5 +1,5 @@
 <script setup>
-/* One call that was paid for: for what, by whom and when, and its amount. The rest opens under it. What nearly every row repeats is left to the list. */
+/* One call that was paid for: for what, by whom and when, and its amount. The rest opens under it, by the last word of its line. What nearly every row repeats is left to the list. */
 import { computed } from 'vue';
 import MoneyText from '../../MoneyText.vue';
 import OneLine from '../shared/OneLine.vue';
@@ -37,24 +37,22 @@ const facts = computed(() => [
 </script>
 
 <template>
-  <OneLine :who="who">
+  <OneLine :who="who" class="call">
     <template #name><OpenableName :to="row.order && pageOfOrder(row.order.id)"><bdi>{{ nameOf(row.order, 'order') ?? t('workforce.cost.none.order') }}</bdi></OpenableName></template>
     <template #under>
       <OpenableName :to="row.deployment && pageOfEmployee(row.deployment.id)"><bdi>{{ nameOf(row.deployment, 'deployment') ?? t('workforce.cost.none.deployment') }}</bdi></OpenableName>
       <span v-for="line in [nameOf(row.skill, 'skill'), isUsualSource ? null : nameOf(row.source, 'source')].filter(Boolean)" :key="line">{{ line }}</span>
       <span v-if="!isUsual">{{ paid }}</span>
       <time :datetime="row.at">{{ formatDateTime(row.at, locale) }}</time>
+      <details class="more"><summary>{{ say('details') }}</summary><dl><div v-for="[name, value] in facts" :key="name"><dt>{{ name }}</dt><dd>{{ isolateFigures(value) }}</dd></div></dl></details>
     </template>
     <template #end>
       <span class="amount">
         <b><MoneyText :value="row.amount" currency="USD" :decimals="digits" /></b>
         <small v-if="row.state !== 'charged'">{{ say(`states.${row.state}`) }}</small>
       </span>
-    </template>
-    <div class="more">
-      <details><summary>{{ say('details') }}</summary><dl><div v-for="[name, value] in facts" :key="name"><dt>{{ name }}</dt><dd>{{ isolateFigures(value) }}</dd></div></dl></details>
       <UiButton v-if="mayBill && row.takes_a_bill" size="sm" @click="emit('bill')">{{ say(row.billed_at ? 'mend' : 'bill') }}</UiButton>
-    </div>
+    </template>
   </OneLine>
 </template>
 
@@ -62,11 +60,13 @@ const facts = computed(() => [
 .amount { display: grid; justify-items: end; }
 .amount b { font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); }
 .amount small { font-size: var(--type-1); color: var(--text-2); }
-.more { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.more details { flex: 1 1 auto; }
-.more summary { display: inline-flex; align-items: center; min-block-size: 32px; font-size: var(--type-1); color: var(--text-2); }
-.more dl { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.call { margin-inline: calc(-1 * var(--space-2)); padding-inline: var(--space-2); }
+.call:has(.more[open]) > :deep(.one__end) { align-self: start; }
+/* The last word of the line; opened, it takes a line of its own with what it tells. */
+.more[open] { flex: 1 1 100%; }
+.more summary { display: inline-flex; align-items: center; min-block-size: 32px; margin-block: calc(-1 * var(--space-1)); color: var(--text-2); }
+.more dl { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; padding-block: var(--space-3) var(--space-1); }
 .more dt { color: var(--text-3); }
-.more dd { margin: 0; overflow-wrap: anywhere; }
+.more dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
 @media (max-width: 640px) { .amount { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--space-2); } }
 </style>

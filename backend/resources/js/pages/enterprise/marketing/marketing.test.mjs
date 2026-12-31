@@ -57,6 +57,30 @@ test('what was tried stands with how it was compared, and nothing yet says what 
     reads.close();
 });
 
+test('one that is over and that nobody has read is asked for by its state, and named over what was tried', async () => {
+    const over = one({ id: 6, title: 'A second one', state: 'ended' });
+    const list = (ended) => ({ query }) => {
+        const rows = { ended, read: [was] }[query.get('state')] ?? [was, ...ended];
+
+        return { data: rows, meta: { ...page1, total: rows.length } };
+    };
+
+    const page = await open('/enterprise/marketing/experiments?entity=7', { [`${at}/experiments`]: list([over]) });
+    assert.match(read(page), /Ended, waiting to be read[\s\S]*A second one/);
+    assert.ok(page.asked.some(({ path, query }) => path === `${at}/experiments` && query.get('state') === 'ended'));
+    page.close();
+
+    // One that runs meanwhile stands beside it under its own title, and never in its place.
+    const runs = one({ id: 7, title: 'A third one', state: 'running' });
+    const two = await open('/enterprise/marketing/experiments?entity=7', { [`${at}/experiments`]: ({ query }) => (query.get('state') ? list([over])({ query }) : { data: [runs, was, over], meta: { ...page1, total: 3 } }) });
+    assert.match(read(two), /Ended, waiting to be read\s*A second one[\s\S]*Running now\s*A third one/);
+    two.close();
+
+    const none = await open('/enterprise/marketing/experiments?entity=7', { [`${at}/experiments`]: list([]) });
+    assert.doesNotMatch(read(none), /Ended, waiting to be read/);
+    none.close();
+});
+
 test('one that was read tells its span and its limits, and calls only a drawn one by chance', async () => {
     const page = await open('/enterprise/marketing/experiments/5?entity=7', { [`${at}/experiments/5`]: { data: was } });
     const text = read(page);

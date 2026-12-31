@@ -73,9 +73,14 @@ test('what waits for somebody else is not called a matter of this reader, and do
 
     assert.match(view.text(), /waits for somebody else/i);
     assert.doesNotMatch(view.text(), /What waits for you/);
-    assert.equal(view.all('.on-signal').length, 0);
+    const lit = (page) => ['article', 'section', 'div'].flatMap((tag) => page.all(tag)).filter((one) => /(?:^| )on-signal(?: |$)/.test([one.props.class].flat().join(' ')));
+    assert.equal(lit(view).length, 0);
     assert.ok(view.all('a').some((one) => String(one.props.href).startsWith('/strategy/decisions') && one.text().includes('All that waits')));
     view.close();
+
+    const own = await open('/strategy?entity=7');
+    assert.equal(lit(own).length, 1, 'and what is theirs does');
+    own.close();
 });
 
 test('a list that does not hold all that waits says so, also where no more than it holds were counted', async () => {
@@ -158,10 +163,18 @@ test('the page of the day leads with what the day came to, then what is critical
     const text = view.text();
 
     assert.ok(text.indexOf('Points in this brief') >= 0 && text.indexOf('Points in this brief') < text.indexOf('Critical in the last two days'));
+    const order = ['Points in this brief', 'Critical in the last two days', 'What waits for you', 'What the guardians found', 'What it was written from'].map((words) => text.lastIndexOf(words));
+    assert.ok(order.every((at, i) => at >= 0 && (i === 0 || order[i - 1] < at)), `what is critical comes before the rest: ${order.join()}`);
     assert.match(text, /Hamad Al-Mutairi took it on/);
     await view.click('Take it on: Sales of the shop fell three weeks in a row, 22% below the weeks before.');
     assert.equal(view.asked.filter(({ path, method }) => method === 'POST' && path === `${AT}/briefs/12/acknowledge`).length, 1);
     assert.equal(view.asked.filter(({ path }) => path === `${AT}/today`).length, 2);
+    view.close();
+});
+
+test('what is critical is told on a day that has no brief as well', async () => {
+    const view = await open('/strategy/briefing?entity=7', { [`${AT}/today`]: changed('office-today', { brief: null }) });
+    assert.match(view.text(), /Critical in the last two days[\s\S]*Sales of the shop fell three weeks in a row[\s\S]*What waits for you/);
     view.close();
 });
 

@@ -117,6 +117,7 @@ test('StateBlock still distinguishes the three, and withholds the retry that can
     // Each of the three has a mark of its own, by name.
     const marks = Object.fromEntries([...block.slice(block.indexOf('const MARKS'), block.indexOf('};', block.indexOf('const MARKS'))).matchAll(/(\w+): '(\w+)'/g)].map(([, state, mark]) => [state, mark]));
     assert.equal(new Set([marks.forbidden, marks.offline, marks.empty]).size, 3);
+    assert.deepEqual([marks.forbidden, marks.offline, marks.empty], ['locked', 'offline', 'nothing']);
     // "Try again" on a permission the reader has not been granted reads the refusal as a fault.
     assert.match(block, /v-if="retryable && \(state === 'error' \|\| state === 'offline' \|\| state === 'old'\)"/);
 });

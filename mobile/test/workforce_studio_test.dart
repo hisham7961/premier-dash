@@ -12,6 +12,8 @@ import 'package:premier_dashboard/ui/screens/workforce/studio/compare_screen.dar
 import 'package:premier_dashboard/ui/screens/workforce/studio/look_field.dart';
 import 'package:premier_dashboard/ui/screens/workforce/studio/new_employee_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/studio/preview_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/studio/studio_drawings.dart'
+    show VersionsMeet;
 import 'package:premier_dashboard/ui/screens/workforce/studio/studio_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/studio/templates_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/studio/version_screen.dart';
@@ -690,6 +692,24 @@ void main() {
             Asked asked,
           ) => asked.query['before'] == '4' ? historyAnswer(more: false) : historyAnswer(),
         },
+      );
+      // Which two they are, and which of them is the one of now.
+      final met = find.byType(VersionsMeet);
+      final sides = tester.widget<VersionsMeet>(met);
+      expect((sides.was, sides.now), ((1, 'Approved'), (2, 'Draft')));
+      expect(
+        [
+          for (final one in tester.widgetList<Text>(
+            find.descendant(of: met, matching: find.byType(Text)),
+          ))
+            ?one.semanticsLabel,
+        ],
+        ['Version 1', 'Version 2'],
+      );
+      // Only the older one was approved, and whoever did that stands under it.
+      expect(
+        tester.getRect(find.textContaining('Approved by')).right,
+        lessThan(tester.getCenter(met).dx),
       );
       expect(screen.says('It has to be tested and approved anew.'), isTrue);
       expect(screen.says('Stayed as it was'), isTrue);

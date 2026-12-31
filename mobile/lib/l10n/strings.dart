@@ -316,6 +316,10 @@ const Map<String, String> _en = {
   'nav.enterprise': 'Enterprise Connectivity & Operational Intelligence',
   'nav.workforce': 'AI Workforce Center',
   'nav.waiting': '{n} wait for you',
+  'nav.map': 'All centers and pages',
+  'nav.mapFind': 'Find a page or a record',
+  'nav.hereNow': 'You are in {place}',
+  'nav.inRecords': 'Look for “{term}” in the records',
   'nav.waitingOne': '1 waits for you',
   // ─── Duties, dates, sources and the work they make ───
   'app.saved': 'Saved',
@@ -2207,6 +2211,8 @@ const Map<String, String> _en = {
   'legal.frame.notHereYet':
       'What this needs is still on its way to the page. Press again in a moment.',
   'legal.frame.notCounted': 'Not known',
+  'legal.frame.withNothing': 'Nothing on record here',
+  'legal.frame.openCompany': 'Open its own list',
   'legal.frame.turnedOffFor':
       '{n} companies are left out, because this part is turned off for them.',
   'legal.frame.turnedOffForOne': 'One company is left out, because this part is turned off for it.',
@@ -6827,6 +6833,9 @@ const Map<String, String> _en = {
   'legal.compliance.requirement.control': 'Control',
   'legal.compliance.requirement.controls': 'Controls that answer it',
   'legal.compliance.requirement.linkControl': 'Link a control',
+  'legal.compliance.control.failedLast': 'Controls that failed when last tested',
+  'legal.compliance.control.testedOnce': 'Controls tested at least once',
+  'legal.compliance.control.ofAll': 'of {n}',
   'legal.compliance.control.working': 'Controls that worked when last tested',
   'legal.compliance.control.defined': '{n} controls are defined.',
   'legal.compliance.control.definedOne': '1 control is defined.',
@@ -6918,6 +6927,7 @@ const Map<String, String> _en = {
   'legal.compliance.workflow.startedOn': 'Started on {date}',
   'legal.compliance.workflow.doneOf': '{done} of {of} steps done',
   'legal.compliance.workflow.ofAll': 'of {of}',
+  'legal.compliance.workflow.showSteps': 'Show the steps',
   'legal.compliance.workflow.nowAt': 'Now: {step}',
   'legal.compliance.workflow.wants': 'Asks for: {what}',
   'legal.compliance.workflow.markDone': 'Mark it done',
@@ -7487,7 +7497,6 @@ const Map<String, String> _en = {
   'setup.unreachable': 'That address did not answer. Check it and try again.',
 
   'auth.signIn': 'Sign in',
-  'auth.lead': 'Every figure from your companies, in one place.',
   'auth.email': 'Email',
   // Since note ٤ an account may have a username and no e-mail address at all, and the sign-in
   // field takes either. `auth.email` is kept: it labels an address where an address is what is
@@ -7523,6 +7532,10 @@ const Map<String, String> _en = {
   'auth.biometricPrompt': 'Unlock Premier Dashboard',
   'auth.biometricReason': 'Confirm it is you to open the dashboard.',
   'auth.unlock': 'Unlock',
+  'auth.notConfirmed':
+      'It was not confirmed that it is you. Try again, or sign out and come in with your password.',
+  'auth.morning': 'Good morning',
+  'auth.evening': 'Good evening',
   'auth.mustChange': 'Change your password',
   'auth.mustChangeBody':
       'Your password was set for you and has to be replaced before you can go further.',
@@ -15432,6 +15445,10 @@ const Map<String, String> _ar = {
   'nav.enterprise': 'التكاملات والذكاء التشغيلي المؤسسي',
   'nav.workforce': 'مركز القوى العاملة الذكية',
   'nav.waiting': '{n} بانتظارك',
+  'nav.map': 'كل المراكز والصفحات',
+  'nav.mapFind': 'ابحث عن صفحة أو سجل',
+  'nav.hereNow': 'أنت الآن في {place}',
+  'nav.inRecords': 'ابحث عن «{term}» في السجلات',
   'nav.waitingOne': 'واحد بانتظارك',
   'nav.waitingTwo': 'اثنان بانتظارك',
   // ─── Duties, dates, sources and the work they make ───
@@ -17568,6 +17585,8 @@ const Map<String, String> _ar = {
   'legal.frame.eachCompanyNote': 'تُحتسب كل شركة وحدها، ولا رقم يجمعها كلها.',
   'legal.frame.notHereYet': 'ما يحتاجه هذا الزر لم يصل إلى الصفحة بعد. اضغط مرة أخرى بعد لحظة.',
   'legal.frame.notCounted': 'غير معروف',
+  'legal.frame.withNothing': 'لا شيء مسجّل فيها',
+  'legal.frame.openCompany': 'فتح قائمتها وحدها',
   'legal.frame.turnedOffFor': 'استُبعدت {n} شركة لأن هذا القسم متوقف لها.',
   'legal.frame.turnedOffForOne': 'استُبعدت شركة واحدة لأن هذا القسم متوقف لها.',
   'legal.frame.turnedOffForTwo': 'استُبعدت شركتان لأن هذا القسم متوقف لهما.',
@@ -22501,6 +22520,9 @@ const Map<String, String> _ar = {
   'legal.compliance.requirement.control': 'الضابط',
   'legal.compliance.requirement.controls': 'الضوابط التي تغطيه',
   'legal.compliance.requirement.linkControl': 'ربط ضابط',
+  'legal.compliance.control.failedLast': 'ضوابط فشلت في آخر اختبار',
+  'legal.compliance.control.testedOnce': 'ضوابط اختُبرت مرة على الأقل',
+  'legal.compliance.control.ofAll': 'من {n}',
   'legal.compliance.control.working': 'ضوابط نجحت في آخر اختبار',
   'legal.compliance.control.defined': '{n} ضابط معرَّف.',
   'legal.compliance.control.definedMany': '{n} ضابطاً معرَّفاً.',
@@ -22611,6 +22633,7 @@ const Map<String, String> _ar = {
   'legal.compliance.workflow.startedOn': 'بدأ في {date}',
   'legal.compliance.workflow.doneOf': 'أُنجز {done} من {of} خطوات',
   'legal.compliance.workflow.ofAll': 'من {of}',
+  'legal.compliance.workflow.showSteps': 'عرض الخطوات',
   'legal.compliance.workflow.nowAt': 'الآن: {step}',
   'legal.compliance.workflow.wants': 'المطلوب: {what}',
   'legal.compliance.workflow.markDone': 'تسجيل الإنجاز',
@@ -23251,7 +23274,6 @@ const Map<String, String> _ar = {
   'setup.unreachable': 'لم يستجب هذا العنوان. تحقّق منه وأعد المحاولة.',
 
   'auth.signIn': 'تسجيل الدخول',
-  'auth.lead': 'كل أرقام شركاتك في مكان واحد.',
   'auth.email': 'البريد الإلكتروني',
   'auth.signInName': 'اسم المستخدم أو البريد الإلكتروني',
   'auth.password': 'كلمة المرور',
@@ -23282,6 +23304,9 @@ const Map<String, String> _ar = {
   'auth.biometricPrompt': 'فتح لوحة بريمير',
   'auth.biometricReason': 'أكّد هويتك لفتح اللوحة.',
   'auth.unlock': 'فتح',
+  'auth.notConfirmed': 'لم تتأكد هويتك. حاول مرة أخرى، أو سجّل الخروج وادخل بكلمة المرور.',
+  'auth.morning': 'صباح الخير',
+  'auth.evening': 'مساء الخير',
   'auth.mustChange': 'غيّر كلمة المرور',
   'auth.mustChangeBody': 'كلمة مرورك عُيّنت لك ولا بد من استبدالها قبل المتابعة.',
   'auth.currentPassword': 'كلمة المرور الحالية',

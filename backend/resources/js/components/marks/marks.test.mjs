@@ -41,6 +41,7 @@ const MARKS = {
     KindShape: { kind: 'forces', isOpen: true },
     Strokes: { parts: [['in', 'teal', 184250, '184,250', 'full'], ['rest', 'teal', 3, null, 'open'], ['out', 'coral', 1, '1', 'empty']].map(([key, hue, n, figure, look]) => ({ key, name: key === 'in' ? LONG : key, hue, n, figure, look })), beside: [{ key: 'gone', name: 'Gone', figure: '2' }], eachSays: (n) => `About ${n}` },
     Fan: { ends: [{ key: 'orders', name: LONG }, { key: 'lots', name: 'stock.lots', isCode: true }], hue: 'teal', look: 'waits' },
+    OpenThreads: { n: 6, hue: 'orchid' },
     AgainstUsual: { groups: [{ key: 'a', name: LONG, lanes: [{ key: 'x', name: 'USD', items: [{ id: 1, day: '2026-12-29', found: '0', usual: '455.85' }, { id: 2, day: '2026-12-22', found: '28018.564', usual: '2423.567' }] }, { key: 'y', name: 'tax', items: [{ id: 3, day: '2026-12-01', found: null, usual: null }] }] }], until: '2026-12-30', dayName: (day) => day },
     Threads: { rows: [{ key: 'a', name: LONG, says: 'Counts', ends: [{ key: 'one', look: 'firm' }, { key: 'two', look: 'open' }] }, { key: 'b', name: 'b', says: 'Nobody', ends: [] }], ends: [{ key: 'one', name: LONG }, { key: 'two', name: 'two' }], label },
     Gates: { gates: [{ key: 'a', name: LONG, says: 'The smallest coin', open: null, asked: null }, { key: 'b', name: 'b', says: '1.500', open: 1, asked: 0.4 }], label },

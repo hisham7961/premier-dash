@@ -21,7 +21,7 @@ const props = defineProps({
     ...figureProps,
     /** `[{ key, name, note?, to? }]` */
     nodes: { type: Array, default: () => [] },
-    /** `[{ from, to, count?, name? }]` */
+    /** `[{ from, to, count?, weight?, isAside?, name? }]`: a `weight` makes a line thicker without writing it, and one that is `aside` was not meant. */
     links: { type: Array, default: () => [] },
     /** `[{ key, title, nodes: [{ key, … }] }]`, in the order they are read in, where the page knows them. */
     columns: { type: Array, default: null },
@@ -51,8 +51,9 @@ const stands = computed(() => {
     return Array.from({ length: Math.max(0, ...column.values()) + 1 }, (_, at) => ({ key: String(at), title: null, nodes: props.nodes.filter(({ key }) => column.get(key) === at) }));
 });
 const name = computed(() => new Map(props.nodes.map((node) => [node.key, node.name])));
-const most = computed(() => Math.max(0, ...props.links.map(({ count }) => known(count) ?? 0)));
-const thick = (link) => (known(link.count) === null || most.value === 0 ? 1.75 : 1.5 + 8.5 * (known(link.count) / most.value));
+const borne = ({ count, weight }) => count ?? weight;
+const most = computed(() => Math.max(0, ...props.links.map((link) => known(borne(link)) ?? 0)));
+const thick = (link) => (known(borne(link)) === null || most.value === 0 ? 1.75 : 1.5 + 8.5 * (known(borne(link)) / most.value));
 const onward = (node) => props.links.filter(({ from }) => from === node.key);
 
 function measure() {
@@ -104,7 +105,7 @@ function draw() {
         const end = bx - way * tip;
         const lane = over.includes(link) ? [over, 1] : under.includes(link) ? [under, -1] : null;
         const head = `M${bx} ${by}l${-way * (tip + 1)} ${-(3 + wide * 0.75)}v${2 * (3 + wide * 0.75)}z`;
-        const own = { key: `${link.from}>${link.to}`, from: link.from, to: link.to, wide, head, count: known(link.count) === null ? null : say.full(link.count) };
+        const own = { key: `${link.from}>${link.to}`, from: link.from, to: link.to, isAside: link.isAside === true, wide, head, count: known(link.count) === null ? null : say.full(link.count) };
         if (!lane) {
             const bend = Math.max(18, Math.abs(bx - ax) / 2);
 
@@ -144,7 +145,7 @@ watch(() => [stands.value, props.links], () => nextTick(measure), { deep: true }
   <ChartFrame v-bind="frameOf(props)" :bare="bare" :notes="notes" :table="bare ? null : table" :state="state === 'ready' && stands.every(({ nodes: some }) => some.length === 0) ? 'empty' : state">
     <div ref="root" class="net" :class="{ 'is-wide': isWide, 'is-near': near !== null }" role="group" :aria-label="label" :style="isWide ? { '--columns': stands.length, paddingBlock: `${lanes[0] * LANE}px ${lanes[1] * LANE}px`, paddingInline: lanes[1] > 0 ? `${22 + lanes[1] * 7}px` : null } : null">
       <svg v-if="lines.length > 0" class="net__lines" :width="size[0]" :height="size[1]" aria-hidden="true">
-        <g v-for="line in lines" :key="line.key" :class="{ 'is-on': isNear(line) }"><path class="net__line" :d="line.line" :stroke-width="line.wide" /><path class="net__head" :d="line.head" /></g>
+        <g v-for="line in lines" :key="line.key" :class="{ 'is-on': isNear(line), 'is-aside': line.isAside }"><path class="net__line" :d="line.line" :stroke-width="line.wide" /><path class="net__head" :d="line.head" /></g>
       </svg>
       <template v-for="line in lines" :key="`n${line.key}`"><b v-if="line.count" class="net__count" :class="{ 'is-on': isNear(line) }" :style="{ insetBlockStart: `${line.y}px`, '--x': `${line.x}px` }" aria-hidden="true">{{ line.count }}</b></template>
       <section v-for="column in stands" :key="column.key" class="net__column">
@@ -179,6 +180,8 @@ watch(() => [stands.value, props.links], () => nextTick(measure), { deep: true }
 .net__count.is-on { color: var(--text); font-weight: var(--weight-name); }
 .net.is-near .net__count:not(.is-on) { color: var(--text-3); }
 .net__head { fill: color-mix(in oklab, var(--b) 62%, var(--behind)); }
+.is-aside > .net__line { stroke: var(--amber-hue); stroke-linecap: butt; stroke-dasharray: 5 4; }
+.is-aside > .net__head { fill: var(--amber-hue); }
 .net g { transition: opacity var(--time-quick); }
 .net.is-near g:not(.is-on) { opacity: 0.25; }
 .is-on > .net__line { stroke: var(--b); }

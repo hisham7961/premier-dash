@@ -119,6 +119,40 @@ void main() {
     });
   }
 
+  testWidgets('amounts above nought are measured from nought', (tester) async {
+    await tester.pumpWidget(
+      _page(
+        AppTheme.light(),
+        const TrendChart(
+          points: [
+            {'bucket': '2026-12-01', 'value': '1000.000'},
+            {'bucket': '2026-12-02', 'value': '1100.000'},
+            {'bucket': '2026-12-03', 'value': '1050.000'},
+          ],
+          currency: 'KWD',
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    // The figure over the chosen one stands on a plate of its own, which is as high as a line of text.
+    final columns = [
+      for (final box in _columns(tester))
+        if (box.height > 24) box,
+    ]..sort((a, b) => a.left.compareTo(b.left));
+    expect(columns, hasLength(3));
+    final [first, second, third] = columns;
+    expect(second.height / first.height, moreOrLessEquals(1.1, epsilon: 0.001));
+    expect(third.height / first.height, moreOrLessEquals(1.05, epsilon: 0.001));
+
+    // And nought is on the drawing: columns that run out under it would keep their proportions.
+    final drawn = find.descendant(of: find.byType(Finger), matching: find.byType(CustomPaint));
+    expect(
+      columns.map((box) => box.bottom),
+      everyElement(lessThan(tester.getSize(drawn.first).height)),
+    );
+  });
+
   testWidgets('amounts below nought are measured from nought', (tester) async {
     await tester.pumpWidget(
       _page(

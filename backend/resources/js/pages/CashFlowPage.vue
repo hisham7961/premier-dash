@@ -239,8 +239,10 @@ const heaviest = computed(() => {
 });
 
 /* ── The periods one by one ── */
+/** What a scenario supposes moves its own balance alone, in periods that are still without it. */
+const isSupposedStill = ({ opening_with_assumptions: from, closing_with_assumptions: to }) => isAvailable(from) && isAvailable(to) && from.value === to.value;
 /** A period in which nothing moves says what the one before it said. One with a figure that is missing is never left out. */
-const isStill = (row) => [row.inflow, row.outflow].every((flow) => isAvailable(flow) && decimalSign(flow.value) === 0) && isAvailable(row.closing);
+const isStill = (row) => [row.inflow, row.outflow].every((flow) => isAvailable(flow) && decimalSign(flow.value) === 0) && isAvailable(row.closing) && (!supposed.value || isSupposedStill(row));
 const every = ref(false);
 const still = computed(() => buckets.value.filter(isStill).length);
 const listed = computed(() => (every.value ? buckets.value : buckets.value.filter((row) => !isStill(row))));

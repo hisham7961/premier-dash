@@ -19,6 +19,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { openPage } from '../testing/openPage.mjs';
 import en from '../i18n/en.js';
 import ar from '../i18n/ar.js';
 
@@ -197,6 +198,30 @@ for (const page of Object.keys(SUBJECTS)) {
 
         const drawn = [...source.matchAll(/<RecordFacts :facts="(\w+)"/g)].map(([, name]) => name);
         assert.ok(drawn.includes(lists[0]), `${page} never draws the facts its source stands among`);
+    });
+}
+
+/* The five records that are parts of their own say all of this only where their page draws them, with the record it read. */
+for (const [name, held] of Object.entries({ Order: 'order', Invoice: 'invoice', Payment: 'payment', PurchaseOrder: 'order', Delivery: 'shipment' })) {
+    test(`${name}DetailPage.vue draws the one part of its record`, () => {
+        const source = readFileSync(join(PAGES, `${name}DetailPage.vue`), 'utf8');
+
+        assert.match(source, new RegExp(`import ${name}Record from '../components/records/${name}Record\\.vue'`));
+        assert.match(source, new RegExp(`<${name}Record v-else :${held}="${held}" />`), `${name}DetailPage.vue shows nothing of the record it read`);
+    });
+}
+
+for (const [address, name] of Object.entries({ orders: 'order', invoices: 'invoice', payments: 'payment', 'purchase-orders': 'purchase-order', deliveries: 'delivery' })) {
+    test(`/${address}/:id opened shows the record and the company and account it came out of`, async () => {
+        const answer = JSON.parse(readFileSync(new URL(`../../../../tools/screens/fixtures/${name}.json`, import.meta.url), 'utf8'));
+        const { id, number, source } = answer.data;
+        const page = await openPage(`/${address}/${id}`, { answers: { [`/${address}/${id}`]: answer }, otherwise: () => new Response('{}', { status: 500 }) });
+        try {
+            const text = page.text();
+            for (const said of [`\n${number}\n`, `\nCompany\n${source.companies[0].name}\n`, `\nOdoo connection\n${source.connection.name}\n`]) assert.ok(text.includes(said), said.trim());
+        } finally {
+            page.close();
+        }
     });
 }
 

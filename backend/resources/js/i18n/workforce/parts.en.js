@@ -124,7 +124,7 @@ export default {
     rest: {
         choose: 'What is put to rest', chooseFirst: 'Choose it first.', reading: 'Working out what would stand still',
         would: 'What would stand still', goesOn: 'What goes on', cannot: 'What cannot be called back', warnings: 'Read before you go on', nothing: 'Nothing is under way in it now.',
-        running: { one: 'One piece of work runs now', other: '{n} pieces of work run now' }, waiting: { one: 'One waits', other: '{n} wait' },
+        running: { one: 'One piece of work runs now', other: '{n} pieces of work run now' }, waiting: { one: 'One piece of work waits', other: '{n} pieces of work wait' },
         employees: { one: 'One employee', other: '{n} employees' }, offices: { one: 'One office', other: '{n} offices' },
         inFlight: '{amount} is held for calls that were sent already.', confirm: 'I have read this', confirmMissing: 'Read each of these and confirm it.',
         pause: 'Pause', stop: 'Stop', title: { pause: 'Pause {name}?', stop: 'Stop {name}?' },

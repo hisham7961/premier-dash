@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../state/app_state.dart';
 import '../../kit/head.dart';
+import '../../kit/panes.dart' show pageRoom;
 import '../../widgets/own_page.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -24,6 +25,7 @@ class CenterFrame extends StatelessWidget {
     this.scope,
     this.floatingAction,
     this.foot,
+    this.hasSides = false,
   });
 
   final String title;
@@ -47,6 +49,9 @@ class CenterFrame extends StatelessWidget {
   /// What stays in reach under the page while it is read.
   final Widget? foot;
 
+  /// It stands in two columns where the window has room for them, and takes that room.
+  final bool hasSides;
+
   @override
   Widget build(BuildContext context) {
     // Asked here as well as by the navigation, because a page is also opened from an alert, a task or
@@ -62,6 +67,7 @@ class CenterFrame extends StatelessWidget {
       floatingActionButton: isOpen ? floatingAction : null,
       bottomNavigationBar: isOpen ? foot : null,
       body: SectionedPage(
+        padding: hasSides ? pageRoom(context, hasSides: true) : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

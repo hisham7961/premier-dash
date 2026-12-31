@@ -68,31 +68,26 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
 
   Future<void> _choose(BuildContext context, Map<G, List<P>> groups) async {
     final strings = Strings.of(context);
-    final chosen = await openSheet<P>(
+    final chosen = await openWays<P>(
       context,
       title: strings(center.title),
-      half: 0.75,
-      builder: (sheet) => WaysList(
-        [
-          for (final MapEntry(key: group, value: pages) in groups.entries)
-            (
-              strings(center.labelOf(group)),
-              [
-                for (final page in pages)
-                  (
-                    name: strings(page.label),
-                    sign: null,
-                    end: resting.contains(page.page) ? Text(strings('legal.atRest.off')) : null,
-                    hue: null,
-                    isHere: page == current,
-                    onTap: () => Navigator.of(sheet).pop(page),
-                  ),
-              ],
-            ),
-        ],
-        isFound: groups.values.fold(0, (n, pages) => n + pages.length) > 10,
-        about: purpose,
-      ),
+      purpose: purpose,
+      isFound: groups.values.fold(0, (n, pages) => n + pages.length) > 10,
+      groups: (sheet) => [
+        for (final MapEntry(key: group, value: pages) in groups.entries)
+          (
+            strings(center.labelOf(group)),
+            [
+              for (final page in pages)
+                Way(
+                  strings(page.label),
+                  end: resting.contains(page.page) ? Text(strings('legal.atRest.off')) : null,
+                  isHere: page == current,
+                  onTap: () => Navigator.of(sheet).pop(page),
+                ),
+            ],
+          ),
+      ],
     );
 
     if (chosen != null && context.mounted) _open(context, chosen);
