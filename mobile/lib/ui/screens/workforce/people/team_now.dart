@@ -148,7 +148,7 @@ class TeamNow extends StatelessWidget {
 
 /// Somebody as a portrait over their name, for many who stand beside each other and are told apart by their faces.
 class Portrait extends StatelessWidget {
-  const Portrait(this.one, {super.key, this.open, this.press, this.size = 44});
+  const Portrait(this.one, {super.key, this.open, this.press, this.size = 44, this.lines = 1});
 
   final Json one;
 
@@ -156,6 +156,9 @@ class Portrait extends StatelessWidget {
   final VoidCallback? Function(String? link)? open;
   final VoidCallback? press;
   final double size;
+
+  /// How many lines the name may take: colleagues have two names and more.
+  final int lines;
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +180,7 @@ class Portrait extends StatelessWidget {
               WhoFace(who, size: size, isMarked: false),
               Text(
                 isolated(who.name(strings)),
-                maxLines: 1,
+                maxLines: lines,
                 overflow: TextOverflow.ellipsis,
                 style: context.type.bodySmall,
               ),

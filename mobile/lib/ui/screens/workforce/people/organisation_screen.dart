@@ -1,5 +1,5 @@
-/// How an office is ordered: its departments under one another, who leads and manages each, and how many
-/// work there. A department opens on a screen of its own.
+/// How an office is ordered: who works for whom, the places nobody has, and its departments under one another, each with
+/// whoever leads it and those who work there. A department opens on a screen of its own.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -24,11 +24,11 @@ import '../parts/asking.dart';
 import '../parts/faced_row.dart';
 import '../parts/foot.dart';
 import '../parts/states.dart';
-import '../parts/who.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
 import 'departments.dart';
 import 'employees_screen.dart' show EmployeesList;
+import 'org_tree.dart';
 import 'people_screen.dart' show departmentChoices;
 import 'staff_words.dart';
 import 'team_now.dart' show ifMay, ifOpen, teamOf;
@@ -56,29 +56,51 @@ List<(int, Json)> asATree(List<Json> departments) {
   return tree;
 }
 
-class OrganisationScreen extends StatelessWidget {
+class OrganisationScreen extends StatefulWidget {
   const OrganisationScreen({super.key, required this.auth, required this.filters});
 
   final AuthController auth;
   final FiltersController filters;
 
   @override
+  State<OrganisationScreen> createState() => _OrganisationScreenState();
+}
+
+class _OrganisationScreenState extends State<OrganisationScreen> {
+  final _foot = FootActs();
+
+  @override
+  void dispose() {
+    _foot.dispose();
+    super.dispose();
+  }
+
+  VoidCallback? _open(OfficeSubject subject, String? link) =>
+      _wayOf(context, subject, link, auth: widget.auth, filters: widget.filters);
+
+  @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.organisation',
-    auth: auth,
-    filters: filters,
+    auth: widget.auth,
+    filters: widget.filters,
+    foot: FootBar(_foot),
+    hasSides: true,
     regions: (context, subject) => [
-      AsyncSection<Json>(
-        load: StaffRepository(subject.desk).departments,
-        rows: 6,
-        panel: true,
-        builder: (context, answer) => _departments(context, subject, answer),
+      AsyncSection<(Json, Json?)>(
+        load: () {
+          final staff = StaffRepository(subject.desk);
+
+          return (staff.departments(), ifMay(staff.organisation)).wait;
+        },
+        shape: const LeadShape(),
+        builder: (context, told) => _whole(context, subject, told.$1, told.$2 ?? const {}),
       ),
     ],
   );
 
-  Widget _departments(BuildContext context, OfficeSubject subject, Json answer) {
+  Widget _whole(BuildContext context, OfficeSubject subject, Json answer, Json office) {
     final strings = Strings.of(context);
+    final staff = StaffRepository(subject.desk);
     final all = rowsOf(answer['departments']);
     final open = asATree([
       for (final one in all)
@@ -88,59 +110,132 @@ class OrganisationScreen extends StatelessWidget {
       for (final one in all)
         if (one['closed_at'] != null) one,
     ];
+    final nodes = rowsOf(office['nodes']);
+    final teams = Teams(nodes);
+    final gaps = rowsOf(office['empty']);
+    final toldOf = {
+      for (final one in gaps)
+        if (one['what'] == 'nobody_leads') mapOf(one['department'])['id'],
+    };
+    final mayOpen = listOfActs(answer).contains('open');
+    final acts = [
+      if (mayOpen) ...[_openSome(strings, subject, answer), _add(strings, subject, answer)],
+    ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        RowsCard(
-          title: _t(strings, 'departments'),
-          note: _t(strings, 'note'),
-          empty: _t(strings, 'none'),
-          rows: [
-            for (final (depth, one) in open)
-              Padding(
-                // Deeper ones keep the last step, so that a name always has room.
-                padding: EdgeInsetsDirectional.only(start: 18.0 * depth.clamp(0, 3)),
-                child: _row(context, strings, subject, one),
+    Widget row(Json one, {int depth = 0}) => DepartmentRow(
+      one,
+      depth: depth,
+      isTold: toldOf.contains(one['id']),
+      team: [
+        for (final who in nodes)
+          if (who['department_id'] == one['id'] && who['id'] != 'd${mapOrNull(one['lead'])?['id']}')
+            who,
+      ],
+      onTap: _open(subject, '/workforce/organisation?department=${one['id']}'),
+    );
+    Widget tree(Cuts? grip) => WhoWorksForWhom(
+      teams,
+      open: (link) => _open(subject, link),
+      isFilled: gaps.isEmpty,
+      grip: grip,
+    );
+    Widget places(Cuts? grip) => PlacesToFill(
+      gaps,
+      grip: grip,
+      open: (gap) => _open(
+        subject,
+        mapOrNull(gap['who'])?['to'] as String? ??
+            switch (mapOrNull(gap['department'])?['id']) {
+              final int id => '/workforce/organisation?department=$id',
+              _ => null,
+            },
+      ),
+      fill: (gap) {
+        final one = all
+            .where((row) => row['id'] == mapOrNull(gap['department'])?['id'])
+            .firstOrNull;
+        // Whoever leads it works in it: where nobody does yet, its own page says what comes first.
+        if (gap['what'] != 'nobody_leads' ||
+            one == null ||
+            idOf(one['employees'] ?? 0) == 0 ||
+            !listOfActs(one).contains('change')) {
+          return null;
+        }
+
+        return DepartmentActs(staff, one, answer).fill(strings);
+      },
+    );
+    final departments = open.isEmpty
+        ? Tile(
+            child: Blank(
+              title: _t(strings, 'none'),
+              sign: Signs.layers,
+              act: acts.isEmpty ? null : ActBar(first: acts.first, others: acts.sublist(1)),
+            ),
+          )
+        : RowPanel(
+            title: _t(strings, 'departments'),
+            children: [for (final (depth, one) in open) row(one, depth: depth)],
+          );
+    final folds = [
+      if (closed.isNotEmpty)
+        Folded(
+          title: strings.plural('workforce.phone.people.organisation.closedMany', closed.length),
+          flush: true,
+          children: [
+            RowSides(
+              18,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [for (final one in closed) row(one)],
               ),
-          ],
-          foot: [
-            if (listOfActs(answer).contains('open'))
-              ActBar(
-                firm: false,
-                first: _openSome(strings, subject, answer),
-                others: [_add(strings, subject, answer)],
-              ),
+            ),
           ],
         ),
-        if (closed.isNotEmpty)
-          Folded(
-            title: strings.plural('workforce.phone.people.organisation.closedMany', closed.length),
-            flush: true,
-            children: [for (final one in closed) _row(context, strings, subject, one)],
-          ),
-      ],
+      if (idOf(mapOf(office['former'])['total'] ?? 0) > 0)
+        FormerOf(mapOf(office['former']), open: (link) => _open(subject, link)),
+    ];
+    final before = [
+      if (folds.isNotEmpty)
+        Tile(
+          padding: EdgeInsets.zero,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: folds),
+        ),
+    ];
+    final isWide = MediaQuery.sizeOf(context).width >= Sides.window;
+
+    return SaysItsActs(
+      _foot,
+      acts: open.isEmpty ? const [] : acts,
+      isQuiet: true,
+      child: isWide && !teams.isEmpty
+          ? Sides([
+              tree(null),
+              departments,
+              Aside(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [if (gaps.isNotEmpty) places(null), ...before],
+                ),
+              ),
+            ])
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                if (!teams.isEmpty && gaps.isNotEmpty)
+                  LedPair(above: tree, below: places)
+                else if (!teams.isEmpty)
+                  tree(null)
+                else if (gaps.isNotEmpty)
+                  places(null),
+                departments,
+                ...before,
+              ],
+            ),
     );
   }
-
-  Widget _row(BuildContext context, Strings strings, OfficeSubject subject, Json one) => RowTile(
-    title: namedIn(strings, one) ?? '',
-    quiet: one['closed_at'] != null,
-    lines: [
-      if (one['lead'] != null)
-        _t(strings, 'leadIs', {'name': Somebody.from(one['lead'])?.told(strings)}),
-      if (one['manager'] != null)
-        _t(strings, 'managerIs', {'name': namedIn(strings, one['manager'])}),
-      staffOf(strings, one),
-    ],
-    onTap: workforceLink(
-      context,
-      '/workforce/organisation?department=${one['id']}&office=${subject.desk.office}',
-      auth: auth,
-      filters: filters,
-    ),
-  );
 
   PageAct _openSome(Strings strings, OfficeSubject subject, Json answer) => askAct(
     _t(strings, 'open'),
@@ -182,6 +277,24 @@ class OrganisationScreen extends StatelessWidget {
   );
 }
 
+/// The way to [link] in the office that is looked at.
+VoidCallback? _wayOf(
+  BuildContext context,
+  OfficeSubject subject,
+  String? link, {
+  required AuthController auth,
+  required FiltersController filters,
+}) => link == null
+    ? null
+    : workforceLink(
+        context,
+        link.contains('office=')
+            ? link
+            : '$link${link.contains('?') ? '&' : '?'}office=${subject.desk.office}',
+        auth: auth,
+        filters: filters,
+      );
+
 class DepartmentScreen extends StatefulWidget {
   const DepartmentScreen({super.key, required this.auth, required this.filters, required this.id});
 
@@ -205,16 +318,8 @@ class _DepartmentScreenState extends State<DepartmentScreen> {
     super.dispose();
   }
 
-  VoidCallback? _open(OfficeSubject subject, String? link) => link == null
-      ? null
-      : workforceLink(
-          context,
-          link.contains('office=')
-              ? link
-              : '$link${link.contains('?') ? '&' : '?'}office=${subject.desk.office}',
-          auth: widget.auth,
-          filters: widget.filters,
-        );
+  VoidCallback? _open(OfficeSubject subject, String? link) =>
+      _wayOf(context, subject, link, auth: widget.auth, filters: widget.filters);
 
   @override
   Widget build(BuildContext context) => WorkforcePage(

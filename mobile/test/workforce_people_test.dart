@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/workforce/staff_repository.dart';
 import 'package:premier_dashboard/data/workforce/workforce_desk.dart';
 import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/models/compliance.dart' show rowsOf;
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/workforce/people/employees_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/people/org_tree.dart';
 import 'package:premier_dashboard/ui/screens/workforce/people/organisation_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/people/people_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/people/person_screen.dart';
@@ -34,6 +36,7 @@ const _office = '/workforce/offices/21';
 
 final _answers = <String, Object>{
   '$_office/departments': departmentsAnswer,
+  '$_office/organisation': organisationAnswer,
   '$_office/employees': employeesAnswer,
   // Nobody has a desk yet, so that no team leads the list.
   '$_office/now': const {
@@ -183,6 +186,9 @@ void main() {
           <String, Object>{
             '$_office/departments': {
               'data': {'may': <String>[], 'departments': <Object>[], 'could_open': <Object>[]},
+            },
+            '$_office/organisation': {
+              'data': {'nodes': <Object>[], 'empty': <Object>[]},
             },
           },
           'No department is open in this office yet.',
@@ -684,6 +690,63 @@ void main() {
       expect([for (final (_, one) in tree) one['id']], [3]);
     });
 
+    test('counts everybody under somebody once, and finds the way up from anyone', () {
+      final teams = Teams([
+        {'id': 'u1', 'under': null},
+        {'id': 'u2', 'under': null},
+        {'id': 'd1', 'under': 'u2'},
+        {'id': 'd2', 'under': 'd1'},
+        {'id': 'd3', 'under': 'gone'},
+        {'id': 'd4', 'under': 'd5'},
+        {'id': 'd5', 'under': 'd4'},
+      ]);
+      expect(teams.tops.map((one) => one['id']), ['u2', 'u1', 'd3']);
+      expect(teams.below('u2'), 2);
+      expect(teams.over('d2').map((one) => one['id']), ['u2', 'd1']);
+      expect(teams.below('d4'), 1);
+    });
+
+    testWidgets('goes into a team and back up, and says which place nobody has', (tester) async {
+      final screen = await open(tester, 'organisation');
+      expect(screen.says('Nobody leads Treasury'), isTrue);
+      expect(screen.says('2 under them'), isTrue);
+
+      await screen.tap('Layla');
+      expect(screen.says('1 under them'), isTrue);
+      await screen.tap('Huda');
+      expect(screen.says('2 under them'), isTrue);
+    });
+
+    testWidgets('names whoever leads a department nobody leads, and keeps the rest of it', (
+      tester,
+    ) async {
+      final wanted = {
+        'data': {
+          ...departmentsAnswer['data'] as Map<String, dynamic>,
+          'departments': [
+            {...rowsOf(mapOf(departmentsAnswer['data'])['departments']).first, 'lead': null},
+          ],
+        },
+      };
+      final screen = await open(
+        tester,
+        'department',
+        answers: {'$_office/departments': wanted, 'PUT $_office/departments/4': departmentsAnswer},
+      );
+      expect(screen.says('Nobody leads it'), isTrue);
+
+      // Those who could lead it stand over the rows of those who work in it.
+      await tester.tap(find.textContaining('Layla').first);
+      await screen.settle();
+      expect(screen.says('Who leads Finance'), isTrue);
+      await screen.tap('Fill');
+      final sent = screen.asked.singleWhere((one) => one.method == 'PUT').body as Map;
+      expect(sent['lead_deployment_id'], 12);
+      expect(sent['manager_user_id'], isNotNull);
+      expect(sent['name_en'], 'Finance');
+      expect(sent['lock_version'], 3);
+    });
+
     testWidgets('gets a department of its own under another', (tester) async {
       final screen = await open(
         tester,
@@ -691,7 +754,7 @@ void main() {
         answers: {'POST $_office/departments': departmentsAnswer},
       );
 
-      await screen.tap('Add a department of our own');
+      await screen.act('Add a department of our own');
       await screen.enter('Name of the department, in English', 'Stores');
       await screen.enter('Name of the department, in Arabic', 'المخازن');
       await screen.tap('Add a department of our own');

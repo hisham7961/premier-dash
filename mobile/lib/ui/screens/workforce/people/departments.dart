@@ -11,7 +11,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
-import '../../legal/act_sheet.dart' show FormAsk;
+import '../../legal/act_sheet.dart' show Acts, FormAsk, RefusalNote;
 import '../../legal/compliance_pieces.dart' show PageAct;
 import '../../legal/form_asks.dart' show bothAsks;
 import '../parts/amounts.dart' show levelTold;
@@ -251,7 +251,7 @@ class DepartmentLead extends StatelessWidget {
 
 /// Nobody leads it: those who could, by their faces. Whoever is pressed stands in the sheet already, and nothing is
 /// sent before it is.
-class LeadWanted extends StatelessWidget {
+class LeadWanted extends StatefulWidget {
   const LeadWanted(this.staff, {super.key, required this.name, this.grip});
 
   /// The employees of the department: whoever leads it works in it.
@@ -262,9 +262,18 @@ class LeadWanted extends StatelessWidget {
   final Cuts? grip;
 
   @override
-  Widget build(BuildContext page) => Tile(
+  State<LeadWanted> createState() => _LeadWantedState();
+}
+
+class _LeadWantedState extends State<LeadWanted> with Acts {
+  /// The sheet is opened from the page and not from the lime, whose ink it would take. Opening it asks the server, and
+  /// that can fail.
+  Future<void> _choose(Json who) => act(() async => widget.name(who).form!(context));
+
+  @override
+  Widget build(BuildContext context) => Tile(
     rank: Rank.signal,
-    grip: grip,
+    grip: widget.grip,
     child: Builder(
       builder: (context) {
         final strings = Strings.of(context);
@@ -274,7 +283,7 @@ class LeadWanted extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            if (grip case final cut?) BesideGrip(cut, child: title) else title,
+            if (widget.grip case final cut?) BesideGrip(cut, child: title) else title,
             Text(_t(strings, 'whoCould'), style: context.type.bodyMedium),
             LayoutBuilder(
               builder: (context, room) {
@@ -284,15 +293,16 @@ class LeadWanted extends StatelessWidget {
                 return Wrap(
                   runSpacing: Space.three,
                   children: [
-                    for (final who in staff)
+                    for (final who in widget.staff)
                       SizedBox(
                         width: room.maxWidth / across,
-                        child: Portrait(who, size: 60, press: () => name(who).form!(page)),
+                        child: Portrait(who, size: 60, press: busy ? null : () => _choose(who)),
                       ),
                   ],
                 );
               },
             ),
+            if (refusals.isNotEmpty) RefusalNote(refusals),
           ],
         );
       },
@@ -496,7 +506,12 @@ class FacesOf extends StatelessWidget {
           children: [
             for (final one in all.take(shown))
               if (Somebody.from(one) case final who?) WhoFace(who, size: _face, isMarked: false),
-            if (shown < all.length) Text('+${all.length - shown}', style: context.type.bodySmall),
+            if (shown < all.length)
+              Text(
+                '\u200e+${all.length - shown}',
+                textDirection: TextDirection.ltr,
+                style: context.type.bodySmall,
+              ),
           ],
         );
       },

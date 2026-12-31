@@ -46,6 +46,19 @@
       }
     }
   },
+  "phone:DepartmentScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Who leads this department, and what are its people at?",
+      "leads": "The portrait of whoever leads it with what they are at now; where nobody does, those who could on lime, one press from being named",
+      "why": "Three label and value rows, a list with search and filters over two people, and an empty panel for colleagues became one record: the lead large, the manager and the department over it a line each, everybody else in one panel by what they work on. What all rows say stands once under them; search and filters come back where more than eight work there. Departments under it are on the page, change and close behind the thumb."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:EmployeeScreen": {
     "rethought": {
       "by": "mw0",
@@ -211,6 +224,19 @@
       }
     }
   },
+  "phone:OrganisationScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Who works for whom here, and which place has nobody?",
+      "leads": "Whoever has the most people under them, large, with their team as faces hanging on a thread; the places nobody has grip into it on lime, each with Fill",
+      "why": "It was a list of ten departments with two grey lines each. The tree is read now as the web reads it: one team at a time, a face with a number goes into that team and the names over it lead back. What is missing is said once and filled where it is said. The departments became rows with their lead and their people as faces; closed ones and those who left are folded; opening and adding stand behind the thumb."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:ResultScreen": {
     "rethought": {
       "by": "mw0",
@@ -339,11 +365,44 @@
       }
     }
   },
+  "phonepart:ColleagueRow": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Stands in one panel with the AI employees of a department, told apart by the round face and the word Colleague; the department is left out on its own page."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:DayEdge": {
     "rethought": {
       "by": "mw0",
       "on": "2026-12-31",
       "why": "The number of the day over its weekday, large enough to run the eye down."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:DepartmentLead": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "New: name, how many work there, then the lead at 104 points with state and level; it replaces three rows of labels and gives way to the lime where nobody leads."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:DepartmentRow": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "A row of a department begins with the face of its lead or the empty place and ends in the small faces of its people; a department under another is set in, as before."
     },
     "seen": {
       "by": "mw0",
@@ -361,11 +420,33 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:EmployeeRow": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Face, name, what they do and are at now; on the page of a department the department is left out, and state and level are said only where they differ from the others."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:EmployeesList": {
     "rethought": {
       "by": "mw0",
       "on": "2026-12-31",
       "why": "Rows with a face, the title and the work in hand; the standing and the level nearly all share are said once under the last row, on the page of all and in a department alike."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:EmptyPlace": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "New: a place nobody has is drawn in the outline of the face that would stand there, square for an AI employee and round for a colleague, so that a gap is seen beside portraits."
     },
     "seen": {
       "by": "mw0",
@@ -383,6 +464,28 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:FacesOf": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "New: the people of a department in one line of small faces, cut with how many more where the line is full; silent, for the count stands in words over it."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FormerOf": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "New to the app: who worked here before, folded with their number on it; opened, each with the last day and the way to their page."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:HistoryPart": {
     "rethought": {
       "by": "mw0",
@@ -394,11 +497,44 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:LeadWanted": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "New: the choice of a lead by faces in place of a field behind Change; the pressed one stands in the sheet already and only the manager is asked beside it."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:OrderRow": {
     "rethought": {
       "by": "mw0",
       "on": "2026-12-31",
       "why": "Work begins with the face of whoever has it; its stage and reason are left out where the list says them for all."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PlacesToFill": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "New to the app: what nobody does is said once over all it is true of, four rows and the rest behind Show all; on lime only for whoever may fill one, plain ground for a reader."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:Portrait": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "The face over the name, now in two sizes, with a second line for names of two words, and with a press that can do something else than open the page."
     },
     "seen": {
       "by": "mw0",
@@ -443,6 +579,17 @@
       "by": "mw0",
       "on": "2026-12-31",
       "why": "A day is written once at the edge, and everything that comes on it stands beside it by its hour and face."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WhoWorksForWhom": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "New to the app: the tree of the web laid out for a hand, one team in sight, the way back up by name, long teams cut after two lines of faces, those beside the top folded."
     },
     "seen": {
       "by": "mw0",

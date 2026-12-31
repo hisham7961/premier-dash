@@ -47,8 +47,13 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - After a machine was started anew: `service postgresql start; service redis-server start`, or every answer is a 500.
 - To look: employees 5 (leads a department, all measures), 9 and 10 (review others), 14 (suspended, with a reason), 1 (a draft, an officer), `?part=terms|talk|learned|history`; its acts with `TAP='إجراءات|تعليق عمله'`.
 
-DepartmentScreen shows the new rows but was not thought anew.
+**OrganisationScreen and DepartmentScreen** stand (31 December), both in `people/organisation_screen.dart`.
 
-Thought out and not built:
-- OrganisationScreen: who leads which department as faces beside each other, the departments nobody leads (8 of 10 in the example, all with `may: change`) on lime with the act for each, one under another where one stands under another; the closed ones folded; opening and adding quiet at the foot.
-- DepartmentScreen is its record: the name, its lead and manager as faces on black (nobody: lime with the act), its employees by what they are at (`TeamNow` with the figures of that department), its colleagues.
+- OrganisationScreen reads `organisation` beside `departments`, as the web does. `people/org_tree.dart`: `Teams` (who is under whom), `WhoWorksForWhom` (one team at a time), `PlacesToFill`, `FormerOf`. Where the reader may not read it the departments stand alone.
+- `people/departments.dart`: `DepartmentActs` (`change`, `fill`), `DepartmentLead`, `LeadWanted`, `EmptyPlace` (a place nobody has, in the outline of its face), `DepartmentRow`, `FacesOf`. PersonScreen may take `DepartmentRow` for what somebody leads.
+- A press that opens a sheet from a piece of ink or lime goes through a State `with Acts` and gives the context of that State, so that the sheet has the clothes of the page and a failure is said on the piece.
+- `ifMay(ask)` (`team_now.dart`) is null only where the reader may not read; `ifOpen(ask)` is null for whatever went wrong.
+- `EmployeeRow` and `ColleagueRow` take `isOfDepartment`. `Portrait` takes `press`, `size`, `lines`.
+- A sign before a number (`+4`) wants a left-to-right mark before it in Arabic.
+- To look: departments 2 (led), 1 (nobody leads), 10 (under another), 5 (another under it), 24 (nobody works there) and 25 (closed), of which 24 and 25 were added by hand to `pd_mw0`; `AS=workforce_colleague` for a reader who may do nothing (it says REFUSED for an address of the frame and draws all the same); `TAP='سلطان'` goes into a team.
+- Not seen in a picture: the office without any department (a test holds its words), and more than eight in one department.
