@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 175 | 910 | 680 |
+| Ruled paper (`paper`) | 175 | 912 | 682 |
 | A flow in bands (`flow`) | 54 | 1592 | 1117 |
 | A heading that states the finding (`finding`) | 87 | 157 | 118 |
-| Any of the three | 316 | 1797 of 3842 | 1259 |
+| Any of the three | 316 | 1799 of 3843 | 1261 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1049 lines)
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (508 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (508 lines)
-- paper, `kit/rows.dart:167`: a line between one row and the next (346 lines)
+- paper, `kit/rows.dart:167`: a line between one row and the next (348 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -1155,7 +1155,7 @@ Built of the new parts, and not finished:
 
 And 18 that wait for their redesign.
 
-## Enterprise center (V7) (127 of 264 lines)
+## Enterprise center (V7) (129 of 265 lines)
 
 Built of the new parts, and not finished:
 
@@ -1224,6 +1224,8 @@ Built of the new parts, and not finished:
 - `phone:ImprovementScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:LeakScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:PriceRulesScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:CatalogueScreen`: paper ×1; first kit/rows.dart:167
+- `phone:ProviderScreen`: paper ×1; first kit/rows.dart:167
 - `phone:HangsOnScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:enterprise/keep/PlanScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:enterprise/keep/PlansScreen`: paper ×1, flow ×2; first kit/rows.dart:167
