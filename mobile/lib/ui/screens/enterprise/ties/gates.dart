@@ -60,8 +60,8 @@ class _Gates extends Painted {
         0,
         left + wide,
         ground,
-        topLeft: const Radius.circular(10),
-        topRight: const Radius.circular(10),
+        topLeft: const Radius.circular(Corner.small),
+        topRight: const Radius.circular(Corner.small),
       );
       RRect from(double share) =>
           RRect.fromLTRBR(left, ground - high(share), left + wide, ground, Radius.zero);
