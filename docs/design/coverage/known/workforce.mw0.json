@@ -52,6 +52,126 @@
       "what": "^(المكتب كله|The whole office|وضعها .+ في .+|Set by .+ on .+)$",
       "under": "(قواعد هذا المكتب|Rules of this office)",
       "why": "Whom a rule is for and who set it is the same in most rules and is said once at the foot of the amber piece; a rule that differs says it itself."
+    },
+    {
+      "page": "^(workforce/ops/TowerScreen|DayScreen|CountScreen|GiveWorkScreen|MineScreen|OrderScreen|EmployeeScreen|DepartmentScreen|OrganisationScreen)$",
+      "what": "^\"(مركز العمليات|إدارة القوى العاملة|Operations Center|Workforce Management)\" is \"(مركز العمليات|إدارة القوى العاملة|Operations Center|Workforce Management) ",
+      "why": "The button that opens the pages of the centre names the page one is on beside the centre; before, that name stood in a row of chips beside it."
+    },
+    {
+      "page": "^(workforce/ops/TowerScreen|DayScreen|CountScreen|GiveWorkScreen|MineScreen|OrderScreen)$",
+      "what": "^(\"(مدير المكتب التنفيذي|برج التحكم)\" (to /AskScreen|\\(button\\))|عملي|الرسائل|مظهري)$",
+      "why": "The row of chips over the page is the sheet of all pages now, which the button with the name of the centre opens: the chief of the office, the tower, my work, the messages and my standing stand there with a line each."
+    },
+    {
+      "page": "^(workforce/ops/TowerScreen|DayScreen|CountScreen|GiveWorkScreen|MineScreen|OrderScreen|OrganisationScreen)$",
+      "what": "^\"(عملي|My work|الهيكل التنظيمي|Organisation)\" is \"",
+      "why": "The page is opened from the sheet of all pages, where its name has the sentence beside it that says what it is for."
+    },
+    {
+      "page": "^(workforce/ops/TowerScreen|DayScreen|CountScreen|GiveWorkScreen|MineScreen|OrderScreen|DepartmentScreen|EmployeeScreen)$",
+      "what": "^\"المكتب شركة خط الأرز لتجارة المستلزمات الطبية ذ\\.م\\.م\" is \"شركة خط الأرز",
+      "why": "The office stands under the name of the page and opens the same choice of offices; the word for office is said to whoever hears it and not written before a company's name."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^(هذه أوائلها\\. وكل رقم يفتح كل ما عدّه\\.|The first of them\\. Each number opens all it counted\\.|عُدّت في # ، # \\. كل رقم يفتح القائمة التي عُدّ منها\\.|Counted # , # \\. Each number opens the list it was counted from\\.)$",
+      "why": "That a number opens its list is what a press on it does; when it was counted and by whose clock stands at the foot of the page."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^(بانتظار القرار|فشل|مخطط له|بانتظار الاعتماد|مفعّل|مقترح|متعثر|ينتظر المراجعة|Waits for a look|Failed|Blocked|Proposed|Planned|Active|Waits for a decision)$",
+      "why": "The state of each row was written beside the sentence that says why it needs somebody; the sentence stayed, for it says the state and its cause (a review refused it, a permission is missing, an employee proposed it)."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^(ميزانية: القسم: الاستراتيجية|زياد، الإصدار #|Ziad, version #)$",
+      "why": "Of what waits for this reader the first stands on the lime piece with its button; the others are behind the number under it, which opens all of them."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^\"(اعرف السبب وما يمكن فعله|اعرف أين وصل|اعرف ما يعيقه|اتخذ قراراً في المشروع|اطّلع على ما جرى في مواعيده|اقرأه وفعّله|See why, and what next|See where it stands|See what holds it|Decide on the project|See what came of its times|Read it and turn it on)\" \\(link\\)$",
+      "why": "Each row of what needs somebody is one press as a whole and leads to the same page as the link that stood under it."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^(\"(عرض الكل|Show all) \\(?\\d+\\)?\" \\(button\\)|\\d+ \"(عرض الكل|Show all)\"|\"(عرض أقل|Show fewer)\" \\(button\\))",
+      "why": "The list shows four and then all that is left; it is shorter than before because what waits for the reader stands on the lime piece, and once open it stays open."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^\"(مفتوح|في الانتظار|عاجل|Open|Queued|Urgent) \\d+ ",
+      "why": "The open work leads the page as one figure whose arrow opens all of it, each stage under it is a line with its number that opens its own list, and what is urgent stands under Work at the foot."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^\"(مشاريع تنتظر قراراً|موعد دوري مقترح|Projects waiting for a decision|Proposed schedule) \\d+\"",
+      "why": "Both numbers stand under the rows of what needs somebody and open their whole lists; they were missing there and are back since the evening of 31 December."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^\"(نهاية اليوم|Sales of the week|السيولة كل صباح أحد|مقارنة نماذج الذكاء الاصطناعي|توقع الطلب|Demand forecast|Comparison of AI models) \\d+ .*(\\(button\\)| is \")",
+      "why": "What comes next is drawn day by day: the day stands once at the edge, and its rows say the hour and who does it; that somebody is an AI employee is seen at the square face."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^\"(أُنجز اليوم|Finished today|ينتظر عملاً آخر|Waiting for other work|قيد المراجعة|In review|المشاريع مفتوح|Projects Open|المراجعات ينتظر|Reviews Waiting)( |\\b).*\" is \"",
+      "why": "The same press with fewer words: the number and its name; the sentence that explained the name stands on the list it opens."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^\\S+ \"[^\"]+ (موظف ذكاء اصطناعي منذ (أيام|ساعات|يوم|يوماً)|AI employee for (days|hours|a day))\" stands under another name",
+      "why": "In the rows of what needs somebody the cause stands before the name, and that it is an AI employee is seen at the square face and heard with it; the day and how long ago stand as before."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^\\S+ \"طارق السحابي (منذ (أيام|يوم)|for days)\"",
+      "why": "Of the requests that wait for this reader the first stands with who asked and since when; the others are behind the number under it."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^\\d+ \"(مشاريع تنتظر قراراً|موعد دوري مقترح|زياد الإصدار|Projects waiting for a decision|Proposed schedule|Ziad version)\" stands under another name",
+      "why": "The number of projects to decide and of proposed schedules stands under the rows of what needs somebody; the second request that waits is behind the number on the lime piece."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^(\\d+ \"(مفتوح|Open)\"|\\S+ \"(عُدّت في كل رقم يفتح|Counted Each number opens)[^\"]*\") stands under another name",
+      "why": "The open work is the figure that leads the page, under the name Open work now; the minute of the count stands at the foot of the page with the clock it is told by."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^\\S+ \"(توقع الطلب|نهاية اليوم|Sales of the week|السيولة كل صباح أحد|مقارنة نماذج الذكاء الاصطناعي|Demand forecast)\"$",
+      "why": "The times that come are drawn by day: a day stands once at the edge for all of its rows, and each row says its hour."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^\"(اقرأه واتخذ القرار|Read it and decide)\"$",
+      "why": "The button stands once, under the first request that waits for this reader; the number under it opens the others, each with its own page."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^GET /workforce/offices/\\d+/tower/(approvals|quality)\\.for_you\\?companies\\[\\]=\\d+&per_page=3( |$)",
+      "why": "Of what waits for this reader one is read out and no longer three of both kinds: the first is asked for alone, the numbers stand in the answer of the tower."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^(مشاريع قيد التخطيط أو مقترحة أو قيد التنفيذ أو متعثرة أو تنتظر قراراً\\.|نتائج تنتظر المراجعة\\.)$",
+      "why": "What a number counts is said at the head of the list it opens, one press away."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^(\"التكاليف\" to /CostScreen|\\S+( USD)? \"(بحسب أقدم المصادر قراءةً|موقوف مؤقتاً|محجوز لطلبات جارية|المجموع)\")$",
+      "why": "What the page rests on, the costs of the day and the way to them stand in the fold at the foot, whose line says the cost of today; the paused schedules stand in the fold of the schedules."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^GET /workforce/offices/\\d+/(playbooks|whom|costs|costs/by/department|tower/(work\\.(waiting|in_review)|projects\\.open))\\?companies\\[\\]=\\d+, by a press$",
+      "why": "A page the tower leads to asked this when it was opened; the way to it is there as before: the lines of the open work, the projects, the costs in the fold at the foot, and giving work in the sheet of all pages."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^(Yousef \\(AI employee\\)|\\S+ \"(Khalid|Layan) AI employee for (a day|days)\"|the link to /ScheduleScreen was called )",
+      "why": "A row says who and since when after the cause of it; that it is an AI employee is seen at the square face, and the whole row is the way to the page."
     }
   ],
   "renamed": [
