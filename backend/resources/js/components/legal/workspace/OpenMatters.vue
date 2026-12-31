@@ -119,7 +119,7 @@ const isTold = computed(() => props.coming || MATTERS.some(([intent]) => known[i
 </script>
 
 <template>
-  <ul class="matters" :class="{ 'matters--beside': beside, 'matters--bare': !isTold }" :style="{ '--across': matters.length }" :aria-busy="coming || undefined">
+  <ul class="matters" :class="{ 'matters--beside': beside, 'matters--bare': !isTold }" :style="{ '--across': matters.length }">
     <li v-for="one in matters" :key="one.intent" :class="`hue-${one.hue}`" class="matter">
       <h3 class="matter__asks">
         <button v-if="one.label && !closed && !beside" type="button" class="matter__ask" :disabled="busy" @click="emit('ask', one.intent)">{{ one.label }}</button>
@@ -149,7 +149,7 @@ const isTold = computed(() => props.coming || MATTERS.some(([intent]) => known[i
         <div v-if="!beside && one.strokes?.length" class="strokes" aria-hidden="true"><i v-for="(isCritical, i) in one.strokes" :key="i" :class="{ 'is-critical': isCritical }" /></div>
         <p v-if="one.note" class="matter__more">{{ one.note }}<template v-if="one.first">{{ ' ' }}<OpenableName :to="one.first.to" class="matter__link"><bdi>{{ one.first.name }}</bdi></OpenableName></template></p>
       </template>
-      <span v-else-if="coming" class="matter__coming" aria-hidden="true" />
+      <div v-else-if="coming" class="matter__coming"><span class="sr-only">{{ t('common.loading') }}</span></div>
     </li>
   </ul>
 </template>
@@ -158,12 +158,12 @@ const isTold = computed(() => props.coming || MATTERS.some(([intent]) => known[i
 .matters, .kinds, .names { margin: 0; padding: 0; list-style: none; }
 .matters { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .matter { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-3); min-width: 0; padding-block-start: var(--space-3); border-block-start: 3px solid var(--hue); }
-.matter__asks { margin: 0; min-height: var(--control-height, 40px); display: flex; align-items: center; color: var(--text); font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.matter__asks { margin: 0; min-height: 40px; display: flex; align-items: center; color: var(--text); font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .matter__ask { min-height: 40px; padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--hue); color: var(--on); font: inherit; text-align: start; cursor: pointer; transition: transform var(--time-quick) var(--spring); }
 .matter__ask:active { transform: scale(0.98); }
 .matter__ask:disabled { background: var(--fill-b); color: var(--text-2); cursor: progress; }
 .matter__figure { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; margin: 0; }
-.matter__figure > .matter__way { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: 1; font-variant-numeric: tabular-nums; }
+.matter__figure > .matter__way { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
 .matter__way { color: var(--text); text-decoration: none; }
 a.matter__way:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .matter__when { display: grid; gap: var(--space-1); color: var(--text); font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
@@ -190,8 +190,8 @@ a.matter__way:hover { text-decoration: underline; text-underline-offset: 6px; te
 
 .days { position: relative; block-size: 44px; margin-inline: var(--space-3); }
 .days::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 21px; block-size: 2px; background: var(--control); }
-.days i { position: absolute; inset-block-start: 11px; inline-size: 22px; block-size: 22px; margin-inline-start: -11px; }
-.days .dot--open { background: var(--piece); box-shadow: inset 0 0 0 2px var(--text-2); }
+.days i { position: absolute; inset-block-start: 11px; inline-size: 22px; block-size: 22px; translate: -50% 0; }
+.days .dot--open { background: var(--fill-b); box-shadow: inset 0 0 0 2px var(--text-2); }
 .days__now { position: absolute; inset-block: 0; inline-size: 2px; margin-inline-start: -1px; border-radius: var(--corner-pill); background: var(--lime-hue); }
 .days__ends { display: flex; justify-content: space-between; margin: 0; color: var(--text-3); font-size: var(--type-0); }
 

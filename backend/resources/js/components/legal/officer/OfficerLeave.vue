@@ -203,7 +203,7 @@ async function tell(act, words) {
 .gate__key .is-never { background: none; border-block-start: 2px dashed var(--text-3); block-size: 0; }
 .waits { display: grid; gap: var(--space-4); }
 .waits__n { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-2); line-height: var(--leading-head); }
-.waits__n .big { font-size: var(--type-6); line-height: 1; }
+.waits__n .big { font-size: var(--type-6); line-height: var(--leading-tight); }
 .last { display: grid; align-content: space-between; gap: var(--space-2); block-size: 100%; font-size: var(--type-1); line-height: var(--leading-body); }
 .last p, .last__none { margin: 0; }
 .last__when { font-size: var(--type-4); line-height: var(--leading-head); }
