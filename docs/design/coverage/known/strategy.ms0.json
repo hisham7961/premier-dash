@@ -285,6 +285,93 @@
       "page": "^strategy/rivals/CompareScreen$",
       "what": "\"اختيار العروض والمنافسين\"",
       "why": "The press that chooses who is compared also says how many stand in it now: who shows here."
+    },
+    {
+      "page": "^OpportunityScreen$",
+      "what": "^\"(الصورة العامة|على ماذا تقوم|العمل والنتيجة|السجل|The picture|What it rests on|Work and outcome|History)\" ",
+      "why": "The five tabs are the parts of one page now, one under the other with their names over them; an address with ?tab= opens its part directly under what leads."
+    },
+    {
+      "page": "^OpportunityScreen$",
+      "what": "(المعروف مما يُحتسب|of what counts is known)",
+      "why": "How much is known stands in one line with the priority, under the stage and again over the rose of its parts: Priority 88.2 of 100, 85% known."
+    },
+    {
+      "page": "^OpportunityScreen$",
+      "what": "^\"?(إجراءات|Actions)\"?( \\(button\\))?$",
+      "why": "The act that comes next stands by its own name on the piece that grips in, and the rest behind Actions beside it; an opportunity that has only one or two acts names them and needs no list."
+    },
+    {
+      "page": "^(OpportunityScreen|PipelineScreen|strategy/chances/(PapersScreen|PaperScreen))$",
+      "what": "^\"(الفرص والاستراتيجية|Opportunities and strategy|دراسات الجدوى|Feasibility papers)\" is ",
+      "why": "The button of the pages says the group together with the page the reader is in, and each page in its sheet carries the sentence of what it is for."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"(حسب المرحلة|قائمة|By stage|List)\" |^\"(ما تعلمناه|What was learned)\" is |تتقدم في كل مرحلة|The first of each stage stand on top|عرض المزيد",
+      "why": "The board and the list are one page: the stages stand on one thread, a press on one narrows the rows under it, which are in the order of their priority; what was learned is a fold under them."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "لا شيء في: |Nothing is at: ",
+      "why": "The line of the stages at which nothing is stands in the foot of the drawing; one that was given up is no stage of the way and is counted beside the refused where there is one."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"(إجراءات|الأسئلة التي طُرحت|Actions|What was asked)\" |^\\S+ \"(لا يوجد ما يكفي للإجابة|There is too little to answer)",
+      "why": "The last search of the center is one fold under the rows, with its day, its questions, what each lacked and the act that has it search again."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "(عوامل التصفية|\"Filters\")|^\"(كلمات فيها|Words in it)\" \\(text\\)|^\"(المرحلة|Stage): ",
+      "why": "Each filter is a pick of its own on the line over the rows and opens its answers in one press; the search is the first of them."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"(ما أتولاه|لا يتولاها أحد|الأعلى أولوية|الأقرب موعداً|الأحدث)\" \\(button\\)$",
+      "after": "المسؤول|الترتيب",
+      "why": "Whose they are and their order are two picks on the line over the rows, each with the same answers in a sheet of its own."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "(عرض الكل|عرض أقل|Show all|Show fewer)",
+      "why": "No stage keeps its first few with a Show all any more: the rows are one list that is narrowed by a press on the stage and goes on by itself."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"[^\"]+\" \\(button\\)$",
+      "after": "نطاق العرض.*الدولة",
+      "why": "The countries are the same field in the sheet of the round filter sign beside the pages; its sign no longer says that everything on record is shown."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"(نطاق العرض|Shown for) .*\" is ",
+      "why": "The choice of the country is the round filter sign in the row of the pages; what is chosen has a line of its own only once something is."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"(برج التحكم|عدة شركات|البحث|النتائج|الأسواق|المقارنات|الأهداف|الحالات|المعالجة|القرارات|دراسات الجدوى)\" to /",
+      "why": "The other pages of the center stand in the sheet of the pages under their groups, and the papers in the same group as the opportunities."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^GET /strategy/companies/1/(research|finds|markets|rival-comparisons|inbox|opportunities/papers)\\b",
+      "why": "These were asked for by other pages of the center that were opened out of the sheet of its pages; this page asks for its opportunities, its board and its lessons as before."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^GET /(strategy/companies/1/opportunities/\\d+|workforce/mine/who-works-on)\\?",
+      "why": "An opportunity is asked for when it is opened; the rows are one list now, so another one of them was pressed."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\\S+ \"(الأولوية من والمعروف|Priority of known|المعروف مما يُحتسب فقط|Only of what counts is known|مؤجلة إلى|قيد التنفيذ|استُفيد منها|بحث|أرقام|التالي حتى)",
+      "why": "A row has its priority at its end with how much is known under it; that half has to be known for a score is said once under the rows, and the count of a stage stands in its ball on the thread."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\".*(المعروف مما يُحتسب|الأولوية [\\d.]+ من|of what counts|Priority [\\d.]+ of).*\" is ",
+      "why": "The row says its name, its stage and kind, the next step and at its end the priority; the sentence about too little being known is said once under all rows."
     }
   ]
 }

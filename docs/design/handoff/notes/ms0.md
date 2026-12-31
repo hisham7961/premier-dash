@@ -152,6 +152,12 @@
 
 **Not looked at in a picture yet:** the drawings of the four methods with figures (`MarkField`, no such analysis in `pd_ms0`), a lesson (`LessonRows`), the notes of an outcome (`OutcomeFacts`), HealthScreen withheld.
 
+**Judged on 31 December, the last pages:** PipelineScreen, OpportunityScreen, PapersScreen, PaperScreen, `MarkField`, `LessonRows`, `OutcomeFacts` and the parts of the papers. The last three were drawn with `SHOT_GIVE=/analyses/4=…/tools/screens/fixtures/strategy/analyses-4.json,/decisions/4=…/decisions-4.json,/accountability=…/accountability.json`, given where `phone.sh ms0 PORT` starts it.
+
+- `byItsNumber` (`chances/paper_lead.dart`) keeps a number on the line of its word.
+- 52958530268: the reasons of PipelineScreen and OpportunityScreen are begun (17); what `still.mjs` names of them now is the row of the pages (Plans, Objectives and the others), the list of countries and rows with other words. PaperScreen and PapersScreen have none yet: all of it was found on the page, in its folds, or as a drawing.
+- Still without a judge: the shared parts and sheets `mine.mjs ms0` names; `Door` wants words.
+
 **Slow machine:** a file written while the app is first being built is not taken in: `touch` it and draw again. where `phone.sh` says that it did not come up, wait until `ask.json.done` stands before asking again; a second start while the first is still ending takes its `pid` away.
 
 **Still as before:** The sheet "Make something of it" (`followUpAct`) opens on one choice of two behind a field, which would be two rows.
