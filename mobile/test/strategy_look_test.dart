@@ -267,6 +267,7 @@ void main() {
       await screen.tap('Look for something');
       await screen.tap('What to look for');
       await screen.tap('Competitor');
+      await screen.tap('What can be added later');
       await screen.tap('Set other limits');
       await screen.enter('Searches', '3');
       await screen.tap('Show the words');
@@ -475,6 +476,13 @@ void main() {
           ),
         },
       );
+
+      await screen.tap('Words that were sent');
+      final kept = (centerAnswer('research-searches')['data'] as List).cast<Map<String, dynamic>>();
+      expect(screen.lines, contains('Not answered'), reason: 'it is said before anything is opened');
+      for (final at in const [0, 1]) {
+        await screen.tap('${kept[at]['words']}');
+      }
 
       expect(screen.lines, contains('Answered. 0 hits'));
       expect(screen.says('Paid: 0.005 USD'), isTrue);
