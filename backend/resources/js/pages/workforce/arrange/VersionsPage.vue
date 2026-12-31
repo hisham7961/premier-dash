@@ -220,7 +220,7 @@ const added = (one) => { const before = list.rows.value.find(({ number }) => num
 .now__said { display: grid; gap: var(--space-2); }
 .now__said small { font-size: var(--type-1); }
 .now__what { display: grid; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); border-block-start: 1px solid currentColor; }
-.now__way { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; padding: 0 var(--space-5); border-radius: var(--corner-pill); font-size: var(--type-1); text-decoration: none; color: var(--bone); background: var(--hq-on-day); }
+.now__way { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; padding: 0 var(--space-5); border-radius: var(--corner-pill); font-size: var(--type-1); text-decoration: none; color: var(--hq-day-a); background: var(--hq-on-day); }
 /* While two are compared, what is in force is one line over them. */
 .now--band { grid-template-columns: minmax(0, 1fr); }
 .now--band .now__side { flex-direction: row; align-items: center; gap: var(--space-5); padding-block: var(--space-4); }
@@ -250,7 +250,7 @@ button.lines__one:hover { background: var(--control-lit); }
 .compare__side button.lines__one[aria-pressed='true'], .compare__side button.lines__one[aria-pressed='true']:hover { background: var(--bone); }
 .lines--on .lines__one, .lines--on button.lines__one:hover { color: var(--hq-ink); background: var(--hq-plate); }
 .lines--on p.lines__one { padding: 0; color: inherit; background: none; }
-.lines--on .lines__one[aria-pressed='true'], .lines--on button.lines__one[aria-pressed='true']:hover { color: var(--bone); background: var(--hq-on-day); }
+.lines--on .lines__one[aria-pressed='true'], .lines--on button.lines__one[aria-pressed='true']:hover { color: var(--hq-day-a); background: var(--hq-on-day); }
 .lines--on .lines__one:focus-visible { outline-color: var(--hq-on-day); }
 .compare__plans { display: grid; align-content: start; justify-items: start; gap: var(--space-3); min-width: 0; }
 .compare__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-2); width: 100%; }
