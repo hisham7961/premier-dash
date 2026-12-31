@@ -18,6 +18,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Act;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/other_taxes_screen.dart';
 
@@ -117,6 +118,12 @@ Map<String, dynamic> _leftOut(int documents, Map<String, dynamic> amount) => {
   'reason_ar': 'دولتهم غير مسجَّلة، فلا يُعرف إن كانوا مقيمين.',
 };
 
+Future<void> _howWorkedOut(WidgetTester tester, String words) async {
+  await tester.ensureVisible(find.text(words));
+  await tester.tap(find.text(words));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   Future<LegalScreen> open(
     WidgetTester tester,
@@ -179,8 +186,13 @@ void main() {
   ) async {
     final page = await open(tester, _position());
 
-    // Payroll has a rate and nothing to apply it to: the law is still listed.
-    expect(page.lines, containsAllInOrder(['Payroll tax', 'Social security', '5%']));
+    // Payroll has a rate and nothing to apply it to: the rate stands at the end of its row, and the law opens under it.
+    expect(page.lines, containsAllInOrder(['Payroll tax', '5%']));
+    expect(page.lines, isNot(contains('Social security')));
+    await tester.ensureVisible(find.text('Payroll tax'));
+    await tester.tap(find.text('Payroll tax'));
+    await tester.pumpAndSettle();
+    expect(page.lines, containsAllInOrder(['Payroll tax', '5%', 'Social security']));
     expect(
       page.says('for: Customs duty, Corporate income tax and Digital services tax.'),
       isTrue,
@@ -207,9 +219,41 @@ void main() {
       }),
     );
 
-    expect(page.lines, containsAllInOrder(['Kuwait', '8,000.000 KWD', '1,200.000 KWD']));
-    expect(page.lines, containsAllInOrder(['Oman', '3,000.000 KWD', '450.000 KWD']));
+    expect(
+      page.lines,
+      containsAllInOrder(['Kuwait', '1,200.000 KWD', 'Charged on', '8,000.000 KWD']),
+    );
+    expect(page.lines, containsAllInOrder(['Oman', '450.000 KWD', 'Charged on', '3,000.000 KWD']));
     expect(page.says('1,650.000'), isFalse, reason: 'nobody owes the two together');
+  });
+
+  testWidgets('what waits for a word from this reader stands on the signal once, with its act', (
+    tester,
+  ) async {
+    final page = await open(
+      tester,
+      _position({
+        'digital_services': _tax({
+          'base': _unclassified,
+          'waiting_for': [
+            {
+              'key': 'unclassified_services',
+              'text': '17 documents sell a service nobody has classified.',
+              'text_ar': '17 مستنداً تبيع خدمة لم يصنّفها أحد.',
+            },
+          ],
+        }),
+      }),
+    );
+
+    expect(page.times('17 documents sell a service nobody has classified.'), 1);
+    expect(page.lines.where((line) => line == 'Digital services tax'), hasLength(1));
+    expect(
+      page.lines.indexOf('Say what these services are'),
+      lessThan(page.lines.indexOf('Taxes with no figure here')),
+    );
+    expect(tester.widget<Act>(find.byType(Act).first).onPressed, isNotNull);
+    expect(find.text('Withholding by document'), findsOneWidget);
   });
 
   group('The lead figure', () {
@@ -219,14 +263,11 @@ void main() {
       final page = await open(tester, _position());
 
       final lead = page.lines.indexOf('Withholding tax');
-      expect(page.lines.sublist(lead, lead + 4), [
-        'Withholding tax',
-        '100.000 KWD',
-        'Estimate',
-        'The approved rate applied to that base.',
-      ]);
+      expect(page.lines.sublist(lead, lead + 3), ['Withholding tax', '100.000 KWD', 'Estimate']);
       expect(page.lines, containsAllInOrder(['Charged on', '1,000.000 KWD', 'Estimate']));
-      // The sentence that stops the estimate being read as a determination.
+      // The sentences that stop the estimate being read as a determination, with how the figures are worked out.
+      await _howWorkedOut(tester, 'How these figures are worked out');
+      expect(page.times('The approved rate applied to that base.'), 1);
       expect(page.times('proxy for tax residence'), 1);
     });
 
@@ -371,6 +412,11 @@ void main() {
         locale: 'ar',
         brightness: Brightness.dark,
       );
+
+      await _howWorkedOut(tester, 'كيف تُحسب هذه الأرقام');
+      await tester.ensureVisible(find.text('ضريبة الرواتب'));
+      await tester.tap(find.text('ضريبة الرواتب'));
+      await tester.pumpAndSettle();
 
       for (final said in [
         'ضريبة الاستقطاع',
