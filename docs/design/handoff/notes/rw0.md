@@ -30,11 +30,19 @@ Judged on 1 January (Kuwait), every line of the piece that wanted a judge; what 
 - `legal/RequestSummary`: a list of six and more is read down two columns.
 - The answer of an exercise lies on its own piece across a thin line; `AdviceReasons` has no ground of its own.
 
+Mended after that judge (1 January, Kuwait):
+- `OfficeBar`: what is chosen takes a second line and its hint says all of it. The names on performance follow the language that was changed on the page, at 390 too, both ways: six names in the other language were the walk.
+- `costs`: while no limit is used the blue piece is What is left, of the whole office (`RoomLeft`, `isUntouched`); which limit is nearest is asked again as soon as one is used.
+- `cost/DivisionPart`: the band is cut by parts of a hundred (under a dollar it had shrunk to a few px); in a hand the part stands under the company and the amount beside it. No office of the invented world is a group: `GET costs` was altered in the browser to see it.
+- `gov/VersionChanges`: what changes and what it costs beside each other, amounts as they were set (`digitsAsSet`). Seen with level, permissions and a budget given by hand.
+- `WorkforceRegion plain` lays the gap between its pieces itself; no page gives one.
+- Seen and right as they stand: the windows change, ask_for_yes and older of a project (`/projects/5`), a lesson in an approval (`/approvals/399`), the two reasons for «مسح الكل» on people and performance.
+
 What is left:
-- RUN 53038079820 is read for settings, performance, performance.item and feedback: reasons in `known/workforce.rw0.json`. Open is «مسح الكل» on performance after the office was chosen (as on people); the names in the other language at 390 are read again in the next run. exercises are read in 53044843120.
+- RUN 53038079820 is read for settings, performance, performance.item and feedback: reasons in `known/workforce.rw0.json`. The names in the other language at 390 are read again in the next run. exercises are read in 53044843120.
 - RUN 53044843120 (1 January, Kuwait): rooms.versions, exercises, lesson, lessons, work, approvals, approvals.one, employee, academyEmployee, tower and costs.lines after the judge's mends; read it instead of 53035178047 for these.
 - RUN 53040511636 (31 December, night): costs, costs.lines, costs.budgets, skills as they stand after the days of the calls and the new window Change. Nobody has worked through its words; read it instead of 53038079820 for these pages.
 - RUN 53035178047 (31 December): workforce, office, lessons, lesson, approvals.one, work, work.item, employee, mine, tower, as they stand now. Nobody has worked through its words.
-- RUN 53032712794 is read: reasons in `known/workforce.rw0.json`, the fault on skills mended. Open are 82921 «القيمة» on results.item and «مسح الكل» on people after the office was chosen.
+- RUN 53032712794 is read: reasons in `known/workforce.rw0.json`, the fault on skills mended. Open are 82921 «القيمة» on results.item.
 - RUN 53029533045 (31 December, before all of the above but the first three points): rooms.versions, results.item, quality.item, work.item, work, employee, mine, performance, performance.item, approvals, settings, costs, costs.lines, feedback. Nobody has worked through its words; quality.item, results.item and approvals were changed since and are read in the run after it.
 - Not begun: what the frame takes at 390, and the pages named in the hand-in.

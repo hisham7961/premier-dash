@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37599,
-    "web_count": 34273,
+    "count": 37601,
+    "web_count": 34275,
     "handset_count": 23872,
     "keys": [
         "abc.bandCount",
@@ -33219,7 +33219,9 @@
         "workforce.cost.limits.overWord",
         "workforce.cost.limits.title",
         "workforce.cost.limits.today",
+        "workforce.cost.limits.untouched",
         "workforce.cost.limits.usedUp",
+        "workforce.cost.limits.whatIsLeft",
         "workforce.cost.lines.all",
         "workforce.cost.lines.amount",
         "workforce.cost.lines.anyState",
