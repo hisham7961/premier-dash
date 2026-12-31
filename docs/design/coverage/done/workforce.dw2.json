@@ -2,12 +2,14 @@
   "dialog:PublicKnowledgePage.act": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "Approve, refuse and withdraw name the text they are about and say in one sentence which offices may be told it afterwards"
+      "on": "2026-12-31",
+      "why": "Approve, refuse and withdraw name the text they are about and say in one sentence which offices may be told it afterwards",
+      "question": "Do I let every office use this text, or take it from them?",
+      "leads": "The question with the title of the text"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "dialog:acts.*Title": {
@@ -78,122 +80,144 @@
   "dialog:workforce.memory.act.addTitle": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "What should be remembered is the first field, whose it is follows, and other names and days are folded with what they hold"
+      "on": "2026-12-31",
+      "why": "What should be remembered is the first field, whose it is follows, and other names and days are folded with what they hold",
+      "question": "What should the office remember from now on?",
+      "leads": "An empty box for the words to be remembered"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.memory.act.approveTitle": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "Opened from the lime piece beside the words, it names the thing and asks only as what it is approved, until when and a note"
+      "on": "2026-12-31",
+      "why": "Opened from the lime piece beside the words, it names the thing and asks only as what it is approved, until when and a note",
+      "question": "As what, and until when, do I let everybody be told this?",
+      "leads": "The name of the thing in the question itself"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.memory.act.correctTitle": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "The words to be remembered are its first field now, then the subject, then kind and confidence; what is written already is named in the fold"
+      "on": "2026-12-31",
+      "why": "The words to be remembered are its first field now, then the subject, then kind and confidence; what is written already is named in the fold",
+      "question": "What should it say instead?",
+      "leads": "The remembered words, written in already and ready to be changed"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.memory.act.endTitle": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "Asks why it no longer holds, under the name of the thing, and says that its text stays among the former ones"
+      "on": "2026-12-31",
+      "why": "Asks why it no longer holds, under the name of the thing, and says that its text stays among the former ones",
+      "question": "Why does this no longer hold?",
+      "leads": "The question with the name of the thing over the one box for the reason"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.memory.act.forgetTitle": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "Names the thing whose text goes, how far the removal reaches and what alone remains, with the reason as its one field"
+      "on": "2026-12-31",
+      "why": "Names the thing whose text goes, how far the removal reaches and what alone remains, with the reason as its one field",
+      "question": "What goes for good if I remove this text, and why do I?",
+      "leads": "The question with the name of the thing whose text goes"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.memory.act.holdTitle": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "A legal hold is placed with its reason alone; beside the button stands that nobody can remove the text meanwhile"
+      "on": "2026-12-31",
+      "why": "A legal hold is placed with its reason alone; beside the button stands that nobody can remove the text meanwhile",
+      "question": "Why must this text be kept whatever its time says?",
+      "leads": "The name of the text under hold, then the reason"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.memory.act.refuseTitle": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "Opened beside Approve on the lime piece; one note, and what becomes of the text is said next to the red button"
+      "on": "2026-12-31",
+      "why": "Opened beside Approve on the lime piece; one note, and what becomes of the text is said next to the red button",
+      "question": "Do I really keep this from being told, and shall I say why?",
+      "leads": "The question with the thing's name, then one box for a note"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.memory.act.releaseTitle": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "Lifting the hold asks nothing and says beside the button what may be removed again from then on"
+      "on": "2026-12-31",
+      "why": "Lifting the hold asks nothing and says beside the button what may be removed again from then on",
+      "question": "May this text be removed again from now on?",
+      "leads": "The question alone, with what follows from a yes beside the red button"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.memory.common.formTitle": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "Title and text in both languages stand side by side, then the source with its two days in one row and its address under them"
+      "on": "2026-12-31",
+      "why": "Title and text in both languages stand side by side, then the source with its two days in one row and its address under them",
+      "question": "What should every office know, and where is it written?",
+      "leads": "The kind, then title and text in Arabic and English side by side"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.memory.preferences.changeTitle": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "Says which wish is changed under its title; what is wished comes before where it holds, and a pressed kind is chosen already"
+      "on": "2026-12-31",
+      "why": "Says which wish is changed under its title; what is wished comes before where it holds, and a pressed kind is chosen already",
+      "question": "How would I rather have it?",
+      "leads": "The subject of the wish, and under it its words ready to be changed"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.memory.preferences.removeTitle": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "Names the wish that is taken back, its subject and its words, which the window did not say before"
+      "on": "2026-12-31",
+      "why": "Names the wish that is taken back, its subject and its words, which the window did not say before",
+      "question": "Which wish do I take back, and what happens then?",
+      "leads": "The wish itself, its subject and its words"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.memory.terms.title": {
@@ -671,12 +695,14 @@
   "tabs:PublicKnowledgePage.state": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "The five states share one row with the search and the kind; the first shows what waits as outlines among what is in use"
+      "on": "2026-12-31",
+      "why": "The five states share one row with the search and the kind; the first shows what waits as outlines among what is in use",
+      "question": "Which of the common texts do I want to see: used, waiting, or gone?",
+      "leads": "The state that is chosen, in black, at the start of the row"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "tabs:SchedulesPage.tab": {
