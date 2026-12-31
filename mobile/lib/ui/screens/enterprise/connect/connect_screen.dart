@@ -1,16 +1,18 @@
-/// The way from a name to an account that is read, one step after the other. It can be left anywhere, and stands where
-/// it stood; at every step it is said what is done, what that proves and what it does not.
+/// The way from a name to an account that is read: what do I do now, and how far is it until it reads by itself?
+///
+/// The whole way is one cable on the black piece, and the step in hand grips into it with its one act. Under them stands
+/// what that step needs to know, then the steps that were done, each to be opened again, and folded those that come later.
+/// It can be left anywhere, and stands where it stood.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/enterprise/connect_repository.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -20,6 +22,7 @@ import '../enterprise_page.dart';
 import 'account_acts.dart';
 import 'connect_parts.dart';
 import 'reading_parts.dart';
+import 'way_there.dart';
 
 class ConnectScreen extends StatefulWidget {
   const ConnectScreen(this.id, {super.key, required this.auth, required this.filters});
@@ -36,13 +39,12 @@ class _ConnectScreenState extends State<ConnectScreen> {
   /// The page the account was tried with, until it is left.
   Json? _seen;
 
-  static const _look = {'now': Signal.info, 'waits': Signal.warning};
-
   @override
   Widget build(BuildContext context) => EnterprisePage(
     page: 'enterprise.connect',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
       final of = ConnectRepository(subject.desk);
 
@@ -50,6 +52,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
         AsyncSection<Json>(
           key: ValueKey('${subject.desk}${widget.id}'),
           rows: 10,
+          panel: true,
           load: () => of.account(widget.id),
           builder: (context, now) => _steps(
             context,
@@ -68,58 +71,246 @@ class _ConnectScreenState extends State<ConnectScreen> {
 
   Widget _steps(BuildContext context, AccountActs acts, List<Json> companies) {
     final strings = Strings.of(context);
-    final formats = formatsOf(context);
     final connector = acts.connector;
     final steps = rowsOf(acts.life['steps']);
-    String t(String key) => centerSay(strings, 'steps.$key');
-    String titleOf(Json one) =>
-        '${formats.count(steps.indexOf(one) + 1)}. ${told(strings, one['title'])}';
+    List<Json> those(String state) => [
+      for (final one in steps)
+        if (one['state'] == state) one,
+    ];
+    // Without its connector nothing can be done with it, and nothing is said of what would be.
+    final now = connector == null ? null : those('now').firstOrNull;
+    final waits = connector == null ? const <Json>[] : those('waits');
+    final hand = now ?? waits.firstOrNull;
+    Widget lead(Cuts? grip) => _lead(context, acts, steps, hand, grip);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        RowsCard(
-          title: isolated('${acts.account['name']}'),
-          note: connector == null ? null : namedOf(strings, connector),
-          head: [ProseText(t('leave'))],
+    return Sides.led([
+      if (now != null && Gripping.isFor(context))
+        Gripping(above: lead, below: (grip) => _now(context, now, acts, companies, grip))
+      else
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [lead(null), if (now != null) _now(context, now, acts, companies, null)],
         ),
-        if (connector != null)
-          for (final (isOpen, group) in _grouped(steps))
-            if (isOpen)
-              _step(context, titleOf(group.single), group.single, acts, connector, companies)
-            else
-              RowsCard(
-                title: t('${group.first['state']}'),
-                rows: [
-                  for (final one in group)
-                    RowTile(
-                      title: titleOf(one),
-                      quiet: one['state'] == 'later',
-                      lines: [told(strings, one['says'])],
-                      acts: [if (one['state'] == 'done') ?_again(strings, acts, connector, one)],
-                    ),
-                ],
+      // The page it was tried with stays to be looked at and confirmed after the step was done.
+      if (_seen case final seen?)
+        SeenPage(
+          mapOf(seen['page']),
+          key: ValueKey('seen${seen['change']}'),
+          answer: _isRight(strings, acts, seen),
+        ),
+      if (now?['key'] == 'right')
+        Tile(title: centerSay(strings, 'provider.asksTitle'), child: WhatItAsks(connector!)),
+      if (now?['key'] == 'whose')
+        if ([
+              for (final one in rowsOf(acts.account['sources']))
+                if (one['id'] != _nobodys(acts)?['id']) one,
+            ]
+            case final others when others.isNotEmpty || _nobodys(acts) == null)
+          SourcesFound(others, of: acts.of, companies: companies),
+      if (now?['key'] == 'chosen')
+        for (final source in acts.given) StreamsOf(source, of: acts.of, isOnTheWay: true),
+      for (final one in waits) _waits(context, one),
+      if (connector != null)
+        _way(context, acts, connector, done: those('done'), later: those('later')),
+    ]);
+  }
+
+  Widget _lead(BuildContext context, AccountActs acts, List<Json> steps, Json? hand, Cuts? grip) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final connector = acts.connector;
+    final open = hand == null ? _account() : null;
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      title: isolated('${acts.account['name']}'),
+      about: connector == null ? null : namedOf(strings, connector),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (connector == null)
+              ProseText(
+                centerSay(strings, 'phone.noConnector'),
+                style: FigureSize.head.words(context),
+              )
+            else if (steps.isNotEmpty) ...[
+              if (hand == null)
+                Text(centerSay(strings, 'steps.onDone'), style: FigureSize.head.words(context))
+              else
+                // Set large already: it grows a little, and stays one line.
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.2,
+                  child: Text(
+                    centerSay(strings, 'phone.stepOf', {
+                      'n': isolated(formats.count(steps.indexOf(hand) + 1)),
+                      'all': isolated(formats.count(steps.length)),
+                    }),
+                    style: FigureSize.high.words(context),
+                  ),
+                ),
+              WayThere(steps, hand: hand, grip: grip),
+            ],
+            if (open != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Act(
+                  centerSay(strings, 'steps.openAccount'),
+                  kind: ActKind.main,
+                  onPressed: open,
+                ),
               ),
-        // The page it was tried with stays to be looked at and confirmed after the step was done.
-        if (_seen != null) ..._tried(strings, acts, _seen!),
-      ],
+          ],
+        ),
+      ),
     );
   }
 
-  /// What was done and what comes later are lines one after the other; what is asked for now stands on its own.
-  static List<(bool, List<Json>)> _grouped(List<Json> steps) {
-    final groups = <(bool, List<Json>)>[];
-    for (final one in steps) {
-      final isOpen = one['state'] == 'now' || one['state'] == 'waits';
-      if (isOpen || groups.isEmpty || groups.last.$2.last['state'] != one['state']) {
-        groups.add((isOpen, [one]));
-      } else {
-        groups.last.$2.add(one);
-      }
-    }
+  /// The step in hand: what it does, and the one press that does it.
+  Widget _now(BuildContext context, Json one, AccountActs acts, List<Json> companies, Cuts? grip) {
+    final strings = Strings.of(context);
+    final connector = acts.connector!;
+    String t(String key, [Map<String, Object?>? args]) => centerSay(strings, 'steps.$key', args);
+    final reach = [
+      for (final secret in rowsOf(acts.account['secrets'])) ...listOf(secret['scopes']),
+    ];
+    final consents = acts.hasConsent && (_isWhole(acts.account) || !_isTyped(connector));
+    final whose = one['key'] == 'whose' ? _nobodys(acts) : null;
 
-    return groups;
+    final (String? says, PageAct? act, String? follows) = switch (one['key']) {
+      'described' => (null, acts.describe(t('save')), null),
+      'right' when consents => (
+        centerSay(strings, 'phone.consent', {'provider': namedOf(strings, connector)}),
+        null,
+        null,
+      ),
+      'right' => (null, acts.give(t('right')), t('rightOnce')),
+      'looked' => (null, acts.look(t('look')), t('looking')),
+      'whose' => (
+        reach.isNotEmpty
+            ? '${t('reach')}: ${isolated(reach.join(', '))}'
+            : mapOf(connector['connect'])['reach_can_be_told'] == true
+            ? null
+            : t('reachNot'),
+        null,
+        null,
+      ),
+      'tried' => (null, acts.test, null),
+      'on' => (null, acts.activate, null),
+      _ => (null, null, null),
+    };
+
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(told(strings, one['title']))),
+            ProseText(told(strings, one['says'])),
+            if (says != null) ProseText(says),
+            if (act != null)
+              ActBar(first: act)
+            else if (whose != null)
+              SourceEntry(whose, of: acts.of, companies: companies, isTheStep: true),
+            if (follows != null) ProseText(follows, style: context.type.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// A step that is in the hands of somebody else.
+  Widget _waits(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+    String t(String key) => centerSay(strings, 'steps.$key');
+    final servers = one['key'] == 'server'
+        ? enterpriseLink(
+            context,
+            '/enterprise/integrations/hosts',
+            auth: widget.auth,
+            filters: widget.filters,
+          )
+        : null;
+
+    return Tile(
+      title: told(strings, one['title']),
+      beside: NewsMark(t('waits'), news: News.watch, sign: Signs.clock),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          ProseText(
+            [told(strings, one['says']), if (one['key'] == 'server') t('serverWaits')].join(' '),
+          ),
+          if (servers != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink.on(t('servers'), onPressed: servers),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// What was done stands with what it proves and can be opened again; what comes later is one line that opens.
+  Widget _way(
+    BuildContext context,
+    AccountActs acts,
+    Json connector, {
+    required List<Json> done,
+    required List<Json> later,
+  }) {
+    final strings = Strings.of(context);
+    String t(String key) => centerSay(strings, 'steps.$key');
+
+    return RowPanel(
+      title: t('list'),
+      foot: ProseText(t('leave'), style: context.type.bodySmall),
+      children: [
+        for (final one in done)
+          EntryRow(
+            lead: SignMark(Signs.check),
+            name: told(strings, one['title']),
+            about: told(strings, one['says']),
+            figure: switch (_again(strings, acts, connector, one)) {
+              final again? => ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: Space.eight * 2),
+                child: TextButtonTheme(
+                  data: TextButtonThemeData(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsetsDirectional.only(start: Space.two),
+                      alignment: AlignmentDirectional.centerEnd,
+                    ),
+                  ),
+                  child: IntrinsicWidth(child: ActBar(others: [again], firm: false)),
+                ),
+              ),
+              _ => null,
+            },
+          ),
+        if (later.isNotEmpty)
+          FoldRow(
+            name: t('later'),
+            about: [for (final one in later) told(strings, one['title'])]
+                .join(strings.isArabic ? '، ' : ', '),
+            isAboutKept: false,
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.three,
+              children: [
+                for (final one in later)
+                  EntryRow(name: told(strings, one['title']), about: told(strings, one['says'])),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 
   /// One that was done can be opened again and corrected. Whose a source is and what is read of it are changed where
@@ -144,84 +335,21 @@ class _ConnectScreenState extends State<ConnectScreen> {
     filters: widget.filters,
   );
 
+  /// The first source that belongs to no company yet: the step is about it, and the others stand under it.
+  static Json? _nobodys(AccountActs acts) =>
+      rowsOf(acts.account['sources'])
+          .where((its) => its['company'] == null && listOf(its['may']).contains('give'))
+          .firstOrNull;
+
   static bool _isTyped(Json connector) => rowsOf(mapOf(connector['connect'])['secrets']).isNotEmpty;
-
-  Widget _step(
-    BuildContext context,
-    String title,
-    Json one,
-    AccountActs acts,
-    Json connector,
-    List<Json> companies,
-  ) {
-    final strings = Strings.of(context);
-    final state = '${one['state']}';
-    String t(String key, [Map<String, Object?>? args]) => centerSay(strings, 'steps.$key', args);
-    final reach = [
-      for (final secret in rowsOf(acts.account['secrets'])) ...listOf(secret['scopes']),
-    ];
-    final consents = acts.hasConsent && (_isWhole(acts.account) || !_isTyped(connector));
-
-    final (List<Widget> says, PageAct? act) = switch (one['key']) {
-      'described' => (const [], acts.describe(t('save'))),
-      'server' => (
-        [ProseText(t('serverWaits')), _link(t('servers'), '/enterprise/integrations/hosts')],
-        null,
-      ),
-      'right' => (
-        [
-          WhatItAsks(connector),
-          if (consents)
-            ProseText(
-              centerSay(strings, 'phone.consent', {'provider': namedOf(strings, connector)}),
-            ),
-        ],
-        consents ? null : acts.give(t('right')),
-      ),
-      'looked' => (const [], acts.look(t('look'))),
-      'whose' => (
-        [
-          if (reach.isNotEmpty)
-            ProseText('${t('reach')}: ${isolated(reach.join(', '))}')
-          else if (mapOf(connector['connect'])['reach_can_be_told'] != true)
-            ProseText(t('reachNot')),
-        ],
-        null,
-      ),
-      'tried' => (const [], acts.test),
-      'on' => (const [], acts.activate),
-      _ => (const [], null),
-    };
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        RowsCard(
-          title: title,
-          head: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: StateChip(t(state), _look[state] ?? Signal.none),
-            ),
-            ProseText(told(strings, one['says'])),
-            ...says,
-          ],
-          foot: [if (act != null) ActBar(first: act)],
-        ),
-        if (one['key'] == 'whose')
-          SourcesFound(rowsOf(acts.account['sources']), of: acts.of, companies: companies),
-        if (one['key'] == 'chosen')
-          for (final source in acts.given) StreamsOf(source, of: acts.of, isOnTheWay: true),
-      ],
-    );
-  }
 
   static bool _isWhole(Json account) =>
       rowsOf(account['secrets'])
           .every((one) => one['is_optional'] == true || one['is_there'] == true);
 
-  List<Widget> _tried(Strings strings, AccountActs acts, Json seen) {
+  /// The two answers to the page that came, where the rows stand, until one of them is given.
+  Widget? _isRight(Strings strings, AccountActs acts, Json seen) {
+    if (seen['is_confirmed'] == true || idOf(mapOf(seen['page'])['taken']) == 0) return null;
     PageAct confirm(String key, {required bool isTrial}) => sureAct(
       centerSay(strings, 'steps.$key'),
       about: seen['change'],
@@ -231,20 +359,10 @@ class _ConnectScreenState extends State<ConnectScreen> {
       },
       done: centerSay(strings, 'steps.provenDone'),
     );
-    final page = mapOf(seen['page']);
 
-    return [
-      SeenPage(page),
-      if (seen['is_confirmed'] != true && idOf(page['taken']) > 0)
-        ActBar(others: [confirm('rightPage', isTrial: false), confirm('trialPage', isTrial: true)]),
-    ];
+    return ActBar(
+      first: confirm('rightPage', isTrial: false),
+      others: [confirm('trialPage', isTrial: true)],
+    );
   }
-
-  Widget _link(String label, String to) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: TextButton(
-      onPressed: enterpriseLink(context, to, auth: widget.auth, filters: widget.filters),
-      child: Text(label),
-    ),
-  );
 }
