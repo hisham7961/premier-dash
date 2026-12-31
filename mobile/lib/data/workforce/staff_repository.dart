@@ -19,6 +19,9 @@ class StaffRepository {
   /// `{may, departments, could_open}`. A closed department is among them.
   Future<Map<String, dynamic>> departments() => _data(_desk.read('departments'));
 
+  /// `{nodes, departments, empty, may, former}`: who works for whom, and the places nobody has.
+  Future<Map<String, dynamic>> organisation() => _data(_desk.read('organisation'));
+
   /// Departments of the catalogue by their keys.
   Future<void> openDepartments(List<String> keys) => _desk.post('departments', {'keys': keys});
 

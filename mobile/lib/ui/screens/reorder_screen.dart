@@ -23,18 +23,13 @@ import '../../data/repositories.dart';
 import '../../l10n/strings.dart';
 import '../../models/planning.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/metric_hint.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
-import 'legal/paper_pieces.dart' show LinkText;
 import 'planning_decisions.dart';
-import '../kit/mark.dart';
 
 /// The risk bands, worst first: the order an owner reads them in.
 const _risks = ['all', 'out_of_stock', 'critical', 'at_risk', 'adequate', 'not_assessable'];
@@ -97,6 +92,7 @@ class _ReorderScreenState extends State<ReorderScreen> {
         reader: '${widget.auth.user?.id}',
         child: AsyncView<ReorderList>(
           key: _view,
+          skeleton: const PageShape(),
           also: () => (_risk, _only),
           load: () => widget.auth.planning.reorder(
             widget.filters.analyticsQuery,
@@ -152,265 +148,432 @@ class _Body extends StatelessWidget {
   final VoidCallback? onShowAll;
   final Future<void> Function() onChanged;
 
+  static const _urgent = {'out_of_stock', 'critical', 'at_risk'};
+
+  Widget _decision(ReorderRow row) => BuyingDecision(
+    row,
+    planning: planning,
+    mayDecide: list.canDecide,
+    takesTwo: list.needsSomebodyElse,
+    onChanged: onChanged,
+  );
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
+    // The first that runs out leads by its name; the server has them in that order.
+    final first = list.rows.where((row) => _urgent.contains(row.risk)).firstOrNull;
+    final rest = [
+      for (final row in list.rows)
+        if (row != first) row,
+    ];
 
-    return ListView(
-      padding: pageRoom(context),
-      children: [
-        Text(strings('reorder.watchListNote'), style: small),
-        const SizedBox(height: 12),
+    final most = [
+      for (final row in list.rows)
+        if (row.assessable) row.coverDays,
+    ].fold(0, (most, one) => one > most ? one : most);
 
-        if (onShowAll case final leave?) ...[
-          ProseText(strings('reorder.onlyThis'), style: theme.textTheme.bodyMedium),
-          LinkText(strings('reorder.showAll'), onTap: leave),
-        ] else
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final band in _risks)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: ChoiceChip(
-                      label: Text(
-                        band == 'all'
-                            ? strings('reorder.risk.all')
-                            : '${strings('reorder.risk.$band')} ${list.byRisk[band] ?? 0}',
-                      ),
-                      selected: band == risk,
-                      onSelected: (_) => onRisk(band),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+    Widget lead(Cuts? grip) =>
+        _Lead(list: list, risk: risk, onRisk: onRisk, onShowAll: onShowAll, grip: grip);
+    Widget next(Cuts? grip) => _First(
+      row: first!,
+      filters: filters,
+      mayDecide: list.canDecide && (first.actionable || first.waiting != null),
+      decision: _decision(first),
+      grip: grip,
+    );
 
-        const SizedBox(height: 14),
-        Wrap(
-          spacing: 16,
-          runSpacing: 6,
-          children: [
-            Text(strings('reorder.asked', {'n': list.productsAsked}), style: small),
-            Text(strings('reorder.found', {'n': list.recommendations}), style: small),
-            Text(strings('reorder.actionable', {'n': list.actionable}), style: small),
-            if (list.horizon > 0)
-              Text(strings.plural('reorder.horizon', list.horizon), style: small),
-          ],
+    return PageBody(
+      cautions: [
+        Caution(
+          title: strings('reorder.limitationsTitle'),
+          news: News.calm,
+          sign: Signs.info,
+          points: [strings('reorder.watchListNote'), strings('reorder.neverOrders')],
         ),
-
-        // A product nothing could be said about is counted here rather than dropped: a list
-        // that quietly omits the unmeasurable reads as a clean bill of health.
-        if (list.notAssessable > 0) ...[
-          const SizedBox(height: 10),
-          Text(
-            strings.plural('reorder.unassessed', list.notAssessable),
-            style: small?.copyWith(color: PremierColors.of(context).warning),
-          ),
-        ],
-
-        const SizedBox(height: 16),
-
-        if (list.rows.isEmpty)
-          StateBlock(
-            state: LoadState.empty,
-            title: strings('reorder.emptyTitle'),
-            body: strings('reorder.emptyBody'),
-          )
-        else
-          for (final row in list.rows)
-            Padding(
-              key: ValueKey((row.companyId, row.productId)),
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _Row(
-                row: row,
-                filters: filters,
-                decision: BuyingDecision(
-                  row,
-                  planning: planning,
-                  mayDecide: list.canDecide,
-                  takesTwo: list.needsSomebodyElse,
-                  onChanged: onChanged,
-                ),
+        // A product nothing could be said about is counted rather than dropped: a list that leaves out what cannot be
+        // measured reads as a clean bill of health.
+        if (list.notAssessable > 0)
+          Caution(title: strings.plural('reorder.unassessed', list.notAssessable)),
+      ],
+      pieces: [
+        Sides([
+          if (first != null && Gripping.isFor(context))
+            Gripping(above: lead, below: next)
+          else ...[
+            lead(null),
+            if (first != null) next(null),
+          ],
+          if (rest.isNotEmpty)
+            Aside(
+              RowPanel(
+                children: [
+                  for (final row in rest)
+                    _Row(
+                      key: ValueKey((row.companyId, row.productId)),
+                      row: row,
+                      filters: filters,
+                      isOpen: onShowAll != null,
+                      most: most,
+                      decision: _decision(row),
+                    ),
+                ],
               ),
             ),
+          Aside(
+            Tile(
+              padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.one),
+              child: FoldRow(
+                name: strings('stock.whatTheseMean'),
+                within: (context) {
+                  final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
 
-        const SizedBox(height: 16),
-        SectionCard(
-          title: strings('reorder.limitationsTitle'),
-          // What "on hand" on every card above is, and the two figures it is confused
-          // with. This card is where this screen's caveats already live, so the marker
-          // goes in its heading rather than under each of twenty cards.
-          metrics: const ['stock_quantity', 'reserved_quantity', 'available_quantity'],
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(strings('reorder.neverOrders'), style: small),
-              if (list.positionText(arabic) != null) ...[
-                const SizedBox(height: 8),
-                Text(list.positionText(arabic)!, style: small),
-              ],
-              if (list.budgetsText(arabic) != null) ...[
-                const SizedBox(height: 8),
-                Text(list.budgetsText(arabic)!, style: small),
-              ],
-            ],
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.two,
+                    children: [
+                      if (list.positionText(arabic) case final String said)
+                        Text(said, style: quiet),
+                      if (list.budgetsText(arabic) case final String said) Text(said, style: quiet),
+                      // The three quantities one could take for each other.
+                      const MetricHintGroup(
+                        metrics: ['stock_quantity', 'reserved_quantity', 'available_quantity'],
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
           ),
-        ),
+        ]),
       ],
     );
   }
 }
 
-class _Row extends StatelessWidget {
-  const _Row({required this.row, required this.filters, required this.decision});
+/// Enough on the shelf is the usual case and says so in words alone. The screen exists for the other three.
+News _newsOf(String risk) => switch (risk) {
+  'out_of_stock' || 'critical' => News.critical,
+  'at_risk' => News.watch,
+  _ => News.calm,
+};
 
-  final ReorderRow row;
-  final FiltersController filters;
+HueStep _hueOf(Spectrum hues, String risk) => switch (risk) {
+  'out_of_stock' || 'critical' => hues.coral,
+  'at_risk' => hues.amber,
+  'adequate' => hues.teal,
+  _ => hues.mute,
+};
 
-  /// What is decided about buying it. Empty where nothing is and nothing can be.
-  final Widget decision;
+/// A quantity has places after the point only where it has a part of one.
+String _quantity(String raw, String? unit) {
+  final said = raw.contains('.') ? raw.replaceFirst(RegExp(r'\.?0+$'), '') : raw;
+  return '\u2066$said${unit == null ? '' : ' $unit'}\u2069';
+}
 
-  /// Not a `const` map: a risk tone answers to the theme, so it is read per build.
-  /// Enough on the shelf is the usual case and says so in words alone. The screen exists for the other three.
-  static News _newsOf(String risk) => switch (risk) {
-    'out_of_stock' || 'critical' => News.critical,
-    'at_risk' => News.watch,
-    _ => News.calm,
-  };
+/// How many are worth an order now, out of what was looked at, and the bands that narrow the list.
+class _Lead extends StatelessWidget {
+  const _Lead({
+    required this.list,
+    required this.risk,
+    required this.onRisk,
+    required this.onShowAll,
+    required this.grip,
+  });
+
+  final ReorderList list;
+  final String risk;
+  final void Function(String) onRisk;
+  final VoidCallback? onShowAll;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final arabic = strings.isArabic;
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
-    final small = theme.textTheme.bodySmall?.copyWith(color: colors.subtle);
+    final counted = [
+      for (final band in _risks.skip(1))
+        if ((list.byRisk[band] ?? 0) > 0) (band, list.byRisk[band]!),
+    ];
+    final isEmpty = list.rows.isEmpty;
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Text(
-                  row.product,
-                  textDirection: directionOf(row.product),
-                  style: theme.textTheme.titleSmall,
-                ),
-              ),
-              const SizedBox(width: 10),
-              // The band in a word as well as a colour, so a printed export and a reader who
-              // cannot see colour get the same information.
-              NewsMark(strings('reorder.risk.${row.risk}'), news: _newsOf(row.risk)),
-            ],
-          ),
-          // Which business has to order. Every card is keyed by company AND product and none
-          // of them named the company, so two companies short of the same item produced two
-          // cards that looked identical — and a reader recording "ordered" on one of them
-          // could not tell which business they had just ordered for.
-          if (companyRowChip(filters, row.companyId) case final chip when chip.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Row(children: chip),
-            ),
-          const SizedBox(height: 10),
-
-          Wrap(
-            spacing: 18,
-            runSpacing: 8,
-            children: [
-              _Fact(
-                label: strings('reorder.onHand'),
-                value: switch (row.inventoryPosition ?? row.onHand) {
-                  null => '—',
-                  final there => '$there ${row.unit ?? ''}'.trim(),
-                },
-              ),
-              // Cover is in days, and a product nobody could measure demand for has none:
-              // a nought here would read as "out tomorrow", which is a different claim.
-              _Fact(
-                label: strings('reorder.coverDays'),
-                value: row.assessable ? '${row.coverDays}' : '—',
-              ),
-              if (row.suggestedQuantity != null && row.suggestedQuantity != '0.000')
-                _Fact(
-                  label: strings('reorder.suggested'),
-                  value: '${row.suggestedQuantity} ${row.unit ?? ''}'.trim(),
-                ),
-              if (row.estimatedCost != null)
-                _Fact(
-                  label: strings('reorder.estimatedCost'),
-                  value: '${row.estimatedCost} ${row.costCurrency ?? ''}'.trim(),
-                ),
-            ],
-          ),
-
-          if (row.depletionDate != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              '${strings('reorder.depletes')}: '
-              '${isolated(formats.date(row.depletionDate!))}',
-              style: small,
-            ),
-          ],
-
-          // Whether the cover above rests on a measured wait or on one somebody typed in.
-          if (row.leadTime?.basisText(arabic) != null) ...[
-            const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                UprightIcon(
-                  row.leadTime!.measured ? Signs.ruler : Signs.pencil,
-                  size: 15,
-                  color: colors.subtle,
-                ),
-                const SizedBox(width: 6),
-                Expanded(child: Text(row.leadTime!.basisText(arabic)!, style: small)),
+              if (isEmpty)
+                _LeadSentence(strings('reorder.emptyTitle'), about: strings('reorder.emptyBody'))
+              else ...[
+                Text(strings('reorder.worthOrdering'), style: context.type.titleSmall),
+                Text(formats.count(list.actionable), style: FigureSize.hero.style(context)),
               ],
-            ),
-          ],
-
-          decision,
-        ],
+              if (counted.isNotEmpty) ...[
+                const SizedBox(height: Space.three),
+                CountDots(
+                  [
+                    for (final (band, count) in counted)
+                      (strings('reorder.risk.$band'), count, (hues) => _hueOf(hues, band)),
+                  ],
+                  says: formats.facts([
+                    for (final (band, count) in counted) '${strings('reorder.risk.$band')} $count',
+                  ]),
+                  unsure: {
+                    for (final (at, (band, _)) in counted.indexed)
+                      if (band == 'not_assessable') at,
+                  },
+                ),
+              ],
+              const SizedBox(height: Space.three),
+              if (onShowAll case final leave?) ...[
+                Text(strings('reorder.onlyThis'), style: context.type.bodyMedium),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: WordLink(strings('reorder.showAll'), onPressed: leave),
+                ),
+              ] else if (counted.isNotEmpty || risk != 'all') ...[
+                Wrap(
+                  spacing: Space.one,
+                  runSpacing: Space.one,
+                  children: [
+                    for (final band in _risks)
+                      Choice(
+                        band == 'all'
+                            ? strings('reorder.risk.all')
+                            : '${strings('reorder.risk.$band')} ${list.byRisk[band] ?? 0}',
+                        isOn: band == risk,
+                        onChange: (_) => onRisk(band),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: Space.two),
+              ],
+              AboveGrip(
+                grip,
+                child: Wrap(
+                  spacing: Space.three,
+                  children: [
+                    Text(strings('reorder.asked', {'n': list.productsAsked}), style: quiet),
+                    Text(strings('reorder.found', {'n': list.recommendations}), style: quiet),
+                    if (list.horizon > 0)
+                      Text(strings.plural('reorder.horizon', list.horizon), style: quiet),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.value});
+/// What the page says where it has no figure to lead with.
+class _LeadSentence extends StatelessWidget {
+  const _LeadSentence(this.words, {required this.about});
 
-  final String label;
-  final String value;
+  final String words;
+  final String about;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.two,
+    children: [
+      Text(words, style: context.type.headlineSmall),
+      Text(about, style: context.type.bodyMedium?.copyWith(color: context.shades.text2)),
+    ],
+  );
+}
+
+/// The first that runs out: how much of it to order and by when it is gone, with the decision under the thumb.
+class _First extends StatelessWidget {
+  const _First({
+    required this.row,
+    required this.filters,
+    required this.mayDecide,
+    required this.decision,
+    required this.grip,
+  });
+
+  final ReorderRow row;
+  final FiltersController filters;
+  final bool mayDecide;
+  final Widget decision;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final suggested = switch (row.suggestedQuantity) {
+      null || '0.000' => null,
+      final some => some,
+    };
+
+    return Tile(
+      // Lime is for a step this reader can take; whoever only reads sees the goods.
+      rank: mayDecide ? Rank.signal : Rank.usual,
+      block: mayDecide ? null : (hues) => hues.amber,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(
+              grip,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: NewsMark(strings('reorder.risk.${row.risk}'), sign: Signs.warning),
+              ),
+            ),
+            const SizedBox(height: Space.two),
+            Text(
+              row.product,
+              textDirection: directionOf(row.product),
+              textAlign: readersEdge(context),
+              style: context.type.titleMedium,
+            ),
+            if (companyRowChip(filters, row.companyId) case final chip when chip.isNotEmpty)
+              Row(children: chip),
+            const SizedBox(height: Space.two),
+            if (suggested != null) ...[
+              Text(strings('reorder.suggested'), style: context.type.bodySmall),
+              Text(_quantity(suggested, row.unit), style: FigureSize.high.style(context)),
+            ],
+            if (row.depletionDate case final String day)
+              EntryRow(
+                name: strings('reorder.depletes'),
+                figureText: isolated(formats.dayInList(day)),
+              ),
+            // The answer stands in the first window, what it rests on under it.
+            decision,
+            _Facts(row: row),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What the suggestion rests on.
+class _Facts extends StatelessWidget {
+  const _Facts({required this.row, this.isWhole = false});
+
+  final ReorderRow row;
+
+  /// The quantity to order is said here too: nothing over it does.
+  final bool isWhole;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(label, style: theme.textTheme.labelSmall?.copyWith(color: colors.muted)),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontFeatures: const [FontFeature.tabularFigures()],
+        // Cover is in days, and what nobody could measure demand for has none: a nought would read as "out tomorrow".
+        if (!isWhole)
+          EntryRow(
+            name: strings('reorder.coverDays'),
+            figureText: row.assessable ? '${row.coverDays}' : '—',
           ),
-          textDirection: TextDirection.ltr,
+        if (isWhole)
+          if (row.suggestedQuantity case final String some when some != '0.000')
+            EntryRow(name: strings('reorder.suggested'), figureText: _quantity(some, row.unit)),
+        EntryRow(
+          name: strings('reorder.onHand'),
+          figureText: switch (row.inventoryPosition ?? row.onHand) {
+            null => '—',
+            final there => _quantity(there, row.unit),
+          },
         ),
+        if (row.estimatedCost case final cost?)
+          EntryRow(
+            name: strings('reorder.estimatedCost'),
+            figureText: '\u2066$cost ${row.costCurrency ?? ''}\u2069'.trim(),
+          ),
+        // Whether the days rest on a wait that was measured or on one somebody typed in.
+        if (row.leadTime?.basisText(strings.isArabic) case final String basis)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Space.one,
+            children: [
+              UprightIcon(
+                row.leadTime!.measured ? Signs.ruler : Signs.pencil,
+                size: 15,
+                color: context.shades.text2,
+              ),
+              Expanded(child: Text(basis, style: context.type.bodySmall)),
+            ],
+          ),
       ],
+    );
+  }
+}
+
+/// Another product: how many days it lasts, beside the one that lasts longest, and the rest of what is known under it.
+class _Row extends StatelessWidget {
+  const _Row({
+    super.key,
+    required this.row,
+    required this.filters,
+    required this.decision,
+    required this.isOpen,
+    required this.most,
+  });
+
+  final ReorderRow row;
+  final FiltersController filters;
+  final bool isOpen;
+
+  /// The longest cover in the list.
+  final int most;
+
+  /// What is decided about buying it. Empty where nothing is and nothing can be.
+  final Widget decision;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final news = _newsOf(row.risk);
+    final word = strings('reorder.risk.${row.risk}');
+
+    return FoldRow(
+      name: row.product,
+      state: news == News.calm ? null : NewsMark(word, news: news),
+      about: formats.facts([
+        if (news == News.calm) word,
+        if (row.depletionDate case final String day)
+          '${strings('reorder.depletes')} ${formats.dayInList(day)}',
+      ]),
+      figureText: row.assessable ? '${row.coverDays}' : '—',
+      under: strings('reorder.coverDays'),
+      isOpen: isOpen,
+      beneath: switch (row.assessable) {
+        true when most > 0 => InHue(
+          (hues) => _hueOf(hues, row.risk),
+          child: Bullet(value: row.coverDays.toDouble(), of: most.toDouble(), high: 8),
+        ),
+        _ => null,
+      },
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (companyRowChip(filters, row.companyId) case final chip when chip.isNotEmpty)
+            Row(children: chip),
+          _Facts(row: row, isWhole: true),
+          decision,
+        ],
+      ),
     );
   }
 }

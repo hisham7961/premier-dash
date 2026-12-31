@@ -77,8 +77,8 @@ class ScatterAxis {
 /// Those that belong together, told apart by their shape as well as by their colour.
 typedef ScatterGroup = ({String key, String label});
 
-/// Where many stand on two axes. The finger holds one: it is ringed, the others step back, and its row comes up directly
-/// under the field with both of its values. The shapes hold apart what the colours do, and whatever has no place in the
+/// Where many stand on two axes. The finger holds one or goes from one to the next: it is ringed and named, the others step
+/// back, and its row comes up directly under the field with both of its values. The shapes hold apart what the colours do, and whatever has no place in the
 /// field is an outline in the list.
 class ScatterField extends StatefulWidget {
   const ScatterField({
@@ -159,6 +159,7 @@ class _ScatterFieldState extends State<ScatterField> {
     final balls = [
       for (final one in drawn)
         (
+          name: isolated(one.name),
           across: share(shareOf(one.across)!, acrossEnds),
           up: share(shareOf(one.up)!, upEnds),
           shape: placeOf(one),
@@ -222,6 +223,12 @@ class _ScatterFieldState extends State<ScatterField> {
                 child: LayoutBuilder(
                   builder: (context, room) => GestureDetector(
                     onTapUp: (tap) => _hold(balls, tap.localPosition, Size(room.maxWidth, _high)),
+                    onHorizontalDragUpdate: (drag) => _hold(
+                      balls,
+                      drag.localPosition,
+                      Size(room.maxWidth, _high),
+                      isDrawnAlong: true,
+                    ),
                     child: CustomPaint(
                       size: Size.infinite,
                       painter: _Field(
@@ -262,19 +269,21 @@ class _ScatterFieldState extends State<ScatterField> {
     );
   }
 
-  void _hold(List<_Ball> balls, Offset at, Size size) {
+  /// A press holds the nearest or lets it go; a finger drawn along goes from one to the next and keeps the last.
+  void _hold(List<_Ball> balls, Offset at, Size size, {bool isDrawnAlong = false}) {
     int? nearest;
     var least = 32.0;
     for (final (index, one) in balls.indexed) {
       final far = (_Field.at(one, size) - at).distance;
       if (far < least) (nearest, least) = (index, far);
     }
+    if (isDrawnAlong && (nearest == null || nearest == _held)) return;
     Feel.choose();
     setState(() => _held = nearest == _held ? null : nearest);
   }
 }
 
-typedef _Ball = ({double across, double up, int shape, Color color});
+typedef _Ball = ({String name, double across, double up, int shape, Color color});
 
 /// The shape of a group, as it stands in the picture.
 class _Mark extends StatelessWidget {
@@ -335,10 +344,10 @@ class _Field extends Painted {
 
   static Offset at(_Ball one, Size size) => _at(one.across, one.up, size);
 
-  /// A mark at the very end stands whole inside the field.
+  /// A mark at the very end stands whole inside the field, and at the top there is room for the name of the one held.
   static Offset _at(double across, double up, Size size) => Offset(
     Space.five + across * (size.width - Space.five * 2),
-    size.height - Space.five - up * (size.height - Space.five * 2),
+    size.height - Space.five - up * (size.height - Space.five - Space.seven),
   );
 
   @override
@@ -382,6 +391,7 @@ class _Field extends Painted {
             ..color = shades.text,
         );
       _ball(canvas, one, size);
+      bubble(canvas, one.name, centre - const Offset(0, _radius + 6), widest: size.width);
     }
   }
 
@@ -932,7 +942,7 @@ class MarkField extends StatelessWidget {
   static const double high = 240;
   static const double _ball = 9;
 
-  /// A mark at the very end stands whole inside the field.
+  /// A mark at the very end stands whole inside the field, and at the top there is room for the name of the one held.
   static const double _edge = Space.five;
 
   static Offset _at(double across, double up, Size size) => Offset(
@@ -1504,6 +1514,69 @@ class _Lengths extends Painted {
         );
         at += wide;
       }
+    }
+  }
+}
+
+/// How far the result moves with one thing: from its lowest to its highest on the scale all of them share, with a stroke
+/// where the plan stands. It grows the way the page is read.
+class Swing extends StatelessWidget {
+  const Swing(this.amounts, {super.key, required this.scale, this.planned});
+
+  final List<double> amounts;
+
+  /// From the least to the most of all that stand under each other.
+  final (double, double) scale;
+  final double? planned;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: const Size(double.infinity, Space.five), painter: _Swing(this, context));
+}
+
+class _Swing extends Painted {
+  _Swing(this.of, super.context) : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final Swing of;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [...of.amounts, of.scale, of.planned, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Swing(:amounts, :scale, :planned) = of;
+    final (least, most) = scale;
+    double x(double value) {
+      final at = 2 + (most == least ? 0.5 : (value - least) / (most - least)) * (size.width - 4);
+
+      return isRight ? size.width - at : at;
+    }
+
+    const round = Radius.circular(Corner.mark);
+    RRect part(double from, double to, double inset) => RRect.fromLTRBR(
+      math.min(x(from), x(to)),
+      inset,
+      math.max(x(from), x(to)),
+      size.height - inset,
+      round,
+    );
+    final (low, high) = (amounts.reduce(math.min), amounts.reduce(math.max));
+    canvas.drawRRect(
+      RRect.fromLTRBR(0, size.height / 2 - 1, size.width, size.height / 2 + 1, round),
+      Paint()..color = hues.track,
+    );
+    final middle = (planned ?? low).clamp(low, high).toDouble();
+    if (middle > low) notYet(canvas, part(low, middle, 3), color: hues.coral.hue);
+    if (high > middle) notYet(canvas, part(middle, high, 3), color: hues.teal.hue);
+    if (planned case final at?) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(x(at), size.height / 2), width: 3, height: size.height),
+          round,
+        ),
+        Paint()..color = shades.text,
+      );
     }
   }
 }

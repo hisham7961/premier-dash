@@ -186,14 +186,15 @@ class _PlacesState extends State<_Places> {
                     );
                   },
                 ),
-              // The foot of the piece keeps half of its width where the list grips into it.
-              FractionallySizedBox(
-                widthFactor: grip == null ? 1 : 0.46,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  strings.plural('legal.place.sealMeans', _of),
-                  style: context.type.bodySmall?.copyWith(color: context.shades.text3),
-                ),
+              // What a seal says stands under seals, and nowhere without one.
+              AboveGrip(
+                grip,
+                child: held.isEmpty
+                    ? null
+                    : Text(
+                        strings.plural('legal.place.sealMeans', _of),
+                        style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                      ),
               ),
             ],
           ),

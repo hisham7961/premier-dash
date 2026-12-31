@@ -184,9 +184,19 @@ void main() {
       }
     }
 
+    /// Opens what lies folded under these words.
+    Future<void> unfold(WidgetTester tester, String words) async {
+      await tester.ensureVisible(find.text(words).first);
+      await tester.tap(find.text(words).first);
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+
     testWidgets('the error figures say what they are errors in', (tester) async {
       await start();
       await open(tester);
+      await unfold(tester, 'How this was made');
 
       expect(find.textContaining('error in the TOTAL over a held-out window'), findsWidgets);
     });
@@ -194,6 +204,7 @@ void main() {
     testWidgets('and the missing band says why it is missing', (tester) async {
       await start();
       await open(tester);
+      await unfold(tester, 'How this was made');
 
       // The server's sentence rather than the generic "no band" line, because here the two are
       // the same fact: the comparison was on a total, so a per-bucket ribbon would be a spread
@@ -204,6 +215,7 @@ void main() {
     testWidgets('both sentences read in Arabic on the Arabic screen', (tester) async {
       await start();
       await open(tester, locale: 'ar');
+      await unfold(tester, 'كيف جرى حساب هذا');
 
       expect(find.textContaining('الخطأ في الإجمالي'), findsWidgets);
       expect(find.textContaining('لا يُرسم نطاق'), findsOneWidget);

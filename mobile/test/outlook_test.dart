@@ -24,6 +24,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/forecast.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Digits;
 import 'package:premier_dashboard/ui/screens/outlook_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -268,18 +269,31 @@ void main() {
       }
     }
 
+    /// Opens what lies folded under these words.
+    Future<void> unfold(WidgetTester tester, String words) async {
+      await tester.ensureVisible(find.text(words).first);
+      await tester.tap(find.text(words).first);
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+
     testWidgets('shows the method, its error and what a projection is not', (tester) async {
       await start('analytics-forecast-weekly');
       await open(tester);
+      await unfold(tester, 'Methods considered');
 
       expect(find.text('Outlook'), findsOneWidget);
       expect(find.text('How this was made'), findsOneWidget);
-      // Twice, and both are wanted: the method that was used, and the chip offering it.
-      expect(find.text('Straight-line trend'), findsNWidgets(2));
+      // The method that was used, and the sheet that offers it.
+      expect(find.text('Straight-line trend'), findsOneWidget);
       expect(find.text('Straight-line trend (used)'), findsOneWidget);
       // The measured error, with its currency, rather than a bare number.
       expect(find.text('49,080.730 KWD'), findsWidgets);
       expect(find.textContaining('it is not a commitment', findRichText: true), findsOneWidget);
+
+      await unfold(tester, 'Chosen by backtest');
+      expect(find.text('Straight-line trend'), findsNWidgets(2));
     });
 
     testWidgets('names the marked bucket and says nothing about why', (tester) async {
@@ -288,7 +302,11 @@ void main() {
 
       expect(find.text('Unusual periods'), findsOneWidget);
       expect(find.textContaining('Lower than usual'), findsOneWidget);
-      expect(find.textContaining('Recorded 70,551.359 KWD'), findsOneWidget);
+      final recorded = tester
+          .widgetList<Digits>(find.byType(Digits))
+          .where((one) => '${one.value}' == '70551.359');
+      expect(recorded, hasLength(1));
+      expect(recorded.single.currency, 'KWD');
       expect(find.text('Nothing in this history stands out.'), findsNothing);
     });
 
@@ -309,12 +327,17 @@ void main() {
     testWidgets('Arabic reads the server\'s Arabic, not an English fallback', (tester) async {
       await start('analytics-forecast-weekly');
       await open(tester, locale: 'ar');
+      await unfold(tester, 'الطرق التي جرى النظر فيها');
 
       expect(find.text('نظرة مستقبلية'), findsOneWidget);
-      expect(find.text('الاتجاه الخطي'), findsNWidgets(2));
+      // The method that was used, and the sheet that offers it.
+      expect(find.text('الاتجاه الخطي'), findsOneWidget);
       expect(find.text('الاتجاه الخطي (المستخدمة)'), findsOneWidget);
       expect(find.text('كيف جرى حساب هذا'), findsOneWidget);
       expect(find.textContaining('أدنى من المعتاد'), findsOneWidget);
+
+      await unfold(tester, 'تُختار بالاختبار الرجعي');
+      expect(find.text('الاتجاه الخطي'), findsNWidgets(2));
     });
   });
 }
