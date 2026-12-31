@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 177 | 895 | 658 |
-| A flow in bands (`flow`) | 52 | 1574 | 1091 |
-| A heading that states the finding (`finding`) | 85 | 150 | 111 |
-| Any of the three | 314 | 1771 of 3822 | 1222 |
+| Ruled paper (`paper`) | 177 | 896 | 659 |
+| A flow in bands (`flow`) | 52 | 1574 | 1092 |
+| A heading that states the finding (`finding`) | 85 | 151 | 112 |
+| Any of the three | 314 | 1771 of 3822 | 1223 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1049 lines)
 - flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (490 lines)
 - flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (490 lines)
-- paper, `kit/rows.dart:167`: a line between one row and the next (319 lines)
+- paper, `kit/rows.dart:167`: a line between one row and the next (320 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -176,7 +176,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/rule_version_screen.dart:624`: "Cases it has to pass" (1 lines)
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
 - finding, `screens/legal/scenario_screen.dart:438`: "This scenario cannot be worked out as it stands" (1 lines)
-- finding, `screens/legal/searched_list.dart:602`: "{shown} of {total}" (5 lines)
+- finding, `screens/legal/searched_list.dart:602`: "{shown} of {total}" (6 lines)
 - finding, `screens/legal/sources_screen.dart:172`: "No source is on record yet" (1 lines)
 - finding, `screens/legal/thresholds_screen.dart:222`: "Limits this business is not held against" (1 lines)
 - finding, `screens/purchase_orders_screen.dart:878`: "Your role does not include supplier pricing." (2 lines)
@@ -661,6 +661,7 @@ Built of the new parts, and not finished:
 - `phone:legal/ExpansionScreen`: paper ×1; first kit/rows.dart:167
 - `phone:ExpansionStudyScreen`: paper ×2; first screens/legal/paper_pieces.dart:870
 - `phone:ExpansionSubjectScreen`: paper ×1; first kit/rows.dart:167
+- `phone:FilingsScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/searched_list.dart:602
 - `phone:FoundPagesScreen`: flow ×2; first kit/draw/drawing.dart:522
 - `phone:legal/GovernanceScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/governance_screen.dart:334
 - `phone:GuardrailDecisionScreen`: paper ×1, flow ×2; first kit/rows.dart:167
@@ -783,7 +784,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOn`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:WorkHeld`: flow ×2; first kit/draw/drawing.dart:522
 
-And 67 that wait for their redesign.
+And 66 that wait for their redesign.
 
 ## Strategy (236 of 400 lines)
 
