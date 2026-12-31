@@ -2,7 +2,7 @@
 
 Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, and says in `looked` how.
 
-607 surfaces. On 77 pages there was more to press than one visit presses.
+606 surfaces. On 77 pages there was more to press than one visit presses.
 
 ## No press led to it (240)
 
@@ -65,9 +65,8 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - Legal and compliance: `dialog:SettledEarlier.versions`, `dialog:useEntryActs.because`, `dialog:useEntryActs.carryOut`, `dialog:DataRoomPage.release`, `dialog:EngagementPage.answer`
 - Between the centers: `dialog:LessonRows.review`, `dialog:EveryCompany`, `dialog:useMarketForms.answerCheck`
 
-## It is on no screen that is known (27)
+## It is on no screen that is known (26)
 
-- Dashboard and analysis: `phonesheet:legal.atRest.off`
 - Enterprise center (V7): `phonesheet:view_file._asking`, `phonesheet:view_filters.ChoiceCell`
 - Legal and compliance: `phonesheet:add_duty.addDuty`, `phonesheet:legal.lifecycle.open.action`, `phonesheet:legal.succession.add`, `phonesheet:legal.record.companies.link`, `phonesheet:legal.record.companies.undo`, `phonesheet:make`, `phonesheet:legal.decision.proof.body`, `phonesheet:legal.decision.led.title`, `phonesheet:LetterPart.ActRow`, `phonesheet:file`, `phonesheet:legal.owners.transfer.body`
 - Strategy: `phonesheet:statement_form.t`, `phonesheet:watch_forms.ofList`, `phonesheet:asked_acts.keepTyped`, `phonesheet:asking.saidIn`, `phonesheet:strategy.parts.decision.reason@decide`, `phonesheet:several_companies.chooseSeveral`
