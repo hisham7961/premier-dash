@@ -1206,6 +1206,7 @@ class _FormSheetState extends State<FormSheet> with Acts {
       isOpen: isWrong,
       name: name,
       about: _waiting(waits),
+      isAboutKept: false,
       within: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.three,

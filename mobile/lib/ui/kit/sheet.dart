@@ -151,6 +151,7 @@ class ChoiceRow extends StatelessWidget {
     super.key,
     this.about,
     this.lead,
+    this.isOfSeveral = false,
     required this.isChosen,
     required this.onTap,
   });
@@ -158,6 +159,9 @@ class ChoiceRow extends StatelessWidget {
   final String name;
   final String? about;
   final Widget? lead;
+
+  /// Several of them can hold: each has a ring that fills, so that it is seen before the first press.
+  final bool isOfSeveral;
   final bool isChosen;
   final VoidCallback? onTap;
 
@@ -168,7 +172,8 @@ class ChoiceRow extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      selected: isChosen,
+      selected: isOfSeveral ? null : isChosen,
+      checked: isOfSeveral ? isChosen : null,
       child: Material(
         color: isChosen ? shades.bone : const Color(0x00000000),
         borderRadius: BorderRadius.circular(Corner.inner + 2),
@@ -183,6 +188,12 @@ class ChoiceRow extends StatelessWidget {
                 spacing: Space.three,
                 children: [
                   ?lead,
+                  if (isOfSeveral)
+                    Icon(
+                      isChosen ? Signs.checkCircle : Signs.circle,
+                      size: 20,
+                      color: isChosen ? shades.onBone : shades.text3,
+                    ),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -207,7 +218,7 @@ class ChoiceRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (isChosen) Icon(Signs.check, size: 20, color: shades.onBone),
+                  if (isChosen && !isOfSeveral) Icon(Signs.check, size: 20, color: shades.onBone),
                 ],
               ),
             ),
