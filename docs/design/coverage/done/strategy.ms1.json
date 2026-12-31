@@ -589,6 +589,28 @@
       "words": "All pairs hang from one line for our price, the farthest under ours in large figures; what nobody checked is paler and says it. The second part opens with the one pair that waits for a yes."
     }
   },
+  "phonepart:AheadLead": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "What may follow had no beginning. What is expected on the nearest day leads; where nothing is known well enough, how many there are of the most frequent kind and what that kind means, with a bead for each"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:AnswerDue": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The day an answer is looked at was the fourth grey line of a row. It is the largest word now, with how far away it is, the step the answer has reached, what was chosen and why"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:AssetLead": {
     "rethought": {
       "by": "ms1",
@@ -1430,6 +1452,17 @@
       "by": "judge-ms1",
       "on": "2026-12-31",
       "words": "A stone for each visit, piled on its day, low and grey where nothing was asked; empty days are a bare line, and the day under the finger is told in words. Seen with one day and with six."
+    }
+  },
+  "phonepart:WatchFirst": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "To make a thing somebody's task lay behind five closed rows alike. The first of them stands open on lime with what is missing for a forecast and the act, for a reader who may prepare"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
     }
   },
   "phonepart:WatchedLead": {
