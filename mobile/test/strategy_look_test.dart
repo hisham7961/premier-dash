@@ -1078,6 +1078,8 @@ void main() {
         },
       );
 
+      expect(screen.times(why), 1, reason: 'in place of its searches');
+      await screen.tap('How it is followed');
       expect(screen.times(why), 2, reason: 'as its words, and in place of its searches');
       expect(screen.lines, contains('Named and not read yet'));
       expect(screen.lines.where((line) => line.endsWith('are shown here.')), isEmpty);

@@ -4,7 +4,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../data/strategy/look_repository.dart';
 import '../../../../l10n/countries.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';

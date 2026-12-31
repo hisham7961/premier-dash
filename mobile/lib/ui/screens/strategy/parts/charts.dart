@@ -2788,3 +2788,146 @@ class _SeenLane extends Painted {
     );
   }
 }
+
+/// What an amount was from one visit to the next: a step on the day a visit found it changed, up to the last visit. From there to now it is
+/// hatched, for nobody has looked. A finger on it says the step that stood then. Time runs from the left.
+class SeenSteps extends StatefulWidget {
+  const SeenSteps(
+    this.steps, {
+    super.key,
+    required this.seen,
+    required this.now,
+    required this.says,
+  });
+
+  /// The day, the amount, how it is written, and how it is told under a finger.
+  final List<(DateTime, double, String, String)> steps;
+  final DateTime seen;
+  final DateTime now;
+  final String says;
+
+  @override
+  State<SeenSteps> createState() => _SeenStepsState();
+}
+
+class _SeenStepsState extends State<SeenSteps> {
+  int? _held;
+
+  void _hold(double at, double width) {
+    final from = widget.steps.first.$1;
+    final day = from.add(widget.now.difference(from) * (at / width).clamp(0.0, 1.0));
+    final held = widget.steps.lastIndexWhere((one) => !one.$1.isAfter(day));
+    if (math.max(0, held) != _held) setState(() => _held = math.max(0, held));
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: widget.says,
+    child: LayoutBuilder(
+      builder: (context, room) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (press) => _hold(press.localPosition.dx, room.maxWidth),
+        onHorizontalDragUpdate: (drag) => _hold(drag.localPosition.dx, room.maxWidth),
+        onHorizontalDragEnd: (_) => setState(() => _held = null),
+        child: CustomPaint(
+          size: Size(room.maxWidth, 132),
+          painter: _SeenSteps(widget, _held, context),
+        ),
+      ),
+    ),
+  );
+}
+
+class _SeenSteps extends Painted {
+  _SeenSteps(this.of, this.held, super.context);
+
+  final SeenSteps of;
+  final int? held;
+
+  @override
+  List<Object?> get drawn => [...of.steps, of.seen, of.now, held];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const edge = 9.0;
+    final from = of.steps.first.$1;
+    final all = math.max(1, of.now.difference(from).inMinutes);
+    double x(DateTime day) =>
+        edge + (day.difference(from).inMinutes / all).clamp(0.0, 1.0) * (size.width - edge * 2);
+    final amounts = [for (final one in of.steps) one.$2];
+    final (low, high) = (amounts.reduce(math.min), amounts.reduce(math.max));
+    final (top, foot) = (line + 20, size.height - 26);
+    double y(double amount) =>
+        high == low ? (top + foot) / 2 : foot - (amount - low) / (high - low) * (foot - top);
+
+    final seen = x(of.seen);
+    if (size.width - seen > edge + 4) {
+      notYet(
+        canvas,
+        RRect.fromLTRBR(
+          seen,
+          line + 6,
+          size.width,
+          size.height,
+          const Radius.circular(Corner.mark),
+        ),
+      );
+    }
+    final path = Path()..moveTo(x(from), y(of.steps.first.$2));
+    for (final (at, one) in of.steps.indexed) {
+      final end = at + 1 < of.steps.length ? x(of.steps[at + 1].$1) : seen;
+      path
+        ..lineTo(x(one.$1), y(one.$2))
+        ..lineTo(end, y(one.$2));
+    }
+    final under = Path.from(path)
+      ..lineTo(seen, size.height)
+      ..lineTo(x(from), size.height)
+      ..close();
+    canvas
+      ..drawPath(under, Paint()..color = own.hue.withValues(alpha: 0.18))
+      ..drawPath(
+        path,
+        Paint()
+          ..color = own.hue
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 5,
+      );
+    // What it is now stands over the drawing at the size of the page; here stand those before it, as far as they have room.
+    var free = double.negativeInfinity;
+    for (final (at, one) in of.steps.indexed) {
+      final place = Offset(x(one.$1), y(one.$2));
+      canvas.drawCircle(place, at == held ? 9 : 7, Paint()..color = own.lit);
+      if (held != null || at == of.steps.length - 1 || place.dx - 7 < free) continue;
+      free =
+          place.dx -
+          7 +
+          words(
+            canvas,
+            one.$3,
+            Offset(place.dx - 7, place.dy - line - 11),
+            align: TextAlign.left,
+            color: shades.text,
+            isStrong: true,
+          ) +
+          Space.two;
+    }
+    final last = Offset(seen, y(of.steps.last.$2));
+    canvas
+      ..drawCircle(last, 8, Paint()..color = shades.tile)
+      ..drawCircle(
+        last,
+        8,
+        Paint()
+          ..color = shades.text
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3,
+      );
+    if (held case final at?) {
+      final one = of.steps[at];
+      bubble(canvas, one.$4, Offset(x(one.$1), y(one.$2) - 9), widest: size.width);
+    }
+  }
+}
