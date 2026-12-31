@@ -94,7 +94,8 @@ class _Counted extends StatelessWidget {
 
     return MergeSemantics(
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
         spacing: Space.three,
         children: [
           Expanded(
@@ -105,7 +106,7 @@ class _Counted extends StatelessWidget {
           ),
           Text(
             formatsOf(context).count((finding['how_many'] as num?)?.toInt() ?? 0),
-            style: small?.copyWith(color: context.shades.text, fontWeight: FontWeight.w600),
+            style: context.type.labelMedium?.copyWith(color: context.shades.text),
           ),
         ],
       ),
