@@ -76,7 +76,7 @@ void main() {
         company: {'source': 'standalone', 'company_links': <Json>[]},
       );
 
-      expect(page.says('Not on Odoo'), isTrue);
+      expect(page.says('not on Odoo'), isTrue);
       expect(page.says('No confirmed Odoo company holds its books'), isTrue);
 
       await page.tap('Who the company is');

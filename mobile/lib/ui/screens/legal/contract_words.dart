@@ -11,7 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/contract_texts.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -19,7 +19,6 @@ import 'act_sheet.dart';
 import 'contract_acts.dart';
 import 'contract_pieces.dart';
 import 'paper_pieces.dart';
-import '../../kit/segments.dart';
 
 /// Every save is a version of its own. An older one is read here and never edited.
 class ContractWords extends StatefulWidget {
@@ -62,6 +61,15 @@ class _ContractWordsState extends State<ContractWords> {
     ?nameOf(Strings.of(context), version['how_label']),
   ].join('\n');
 
+  /// A version before this one: whose it is, and how it came about.
+  (String, String) _before(Json version) => (
+    versionLine(context, version),
+    together(Strings.of(context), [
+      nameOf(Strings.of(context), version['how_label']),
+      if (version['approved'] == true) Strings.of(context)('legal.contractText.approval.given'),
+    ]),
+  );
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -74,16 +82,19 @@ class _ContractWordsState extends State<ContractWords> {
     final versions = rowsOf(text['versions']);
     final model = mapOf(text['model']);
 
-    return Panel(
+    final change = older == null ? changing(context, open) : null;
+
+    return RowPanel(
       title: strings('legal.contractText.words'),
-      note: versions.isEmpty ? null : _saved(versions.first),
-      rows: [
+      about: versions.isEmpty ? null : _saved(versions.first),
+      foot: change == null ? null : ActRow([change]),
+      children: [
         if (hidden != null)
-          PanelRow(children: [ProseText(hidden, style: theme.textTheme.bodyMedium)])
+          ProseText(hidden, style: theme.textTheme.bodyMedium)
         else ...[
           if (languages.length > 1 || older != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              padding: const EdgeInsets.symmetric(vertical: Space.two),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: Space.two,
@@ -116,13 +127,9 @@ class _ContractWordsState extends State<ContractWords> {
             ..._clauses(text['clauses'], language, mayAct: open.mayWrite),
             if (inLanguage(strings, mapOf(model['why_not'])['en'], mapOf(model['why_not'])['ar'])
                 case final why? when open.mayWrite && model['can_be_asked'] != true)
-              PanelRow(
-                children: [
-                  ProseText(
-                    strings('legal.contractText.model.notNow', {'why': why}),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
+              ProseText(
+                strings('legal.contractText.model.notNow', {'why': why}),
+                style: theme.textTheme.bodySmall,
               ),
           ] else
             AsyncSection<Json>(
@@ -131,45 +138,28 @@ class _ContractWordsState extends State<ContractWords> {
               load: () => open.desk.papers.contractVersion(open.id, older),
               builder: (context, version) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (at, clause) in _clauses(
-                    version['clauses'],
-                    language,
-                    mayAct: false,
-                  ).indexed) ...[if (at > 0) const Divider(), clause],
-                ],
+                children: [..._clauses(version['clauses'], language, mayAct: false)],
               ),
             ),
         ],
         if (versions.length > 1)
-          FoldedPart(
-            title: strings('legal.letter.reply.older'),
-            children: [
+          FoldRow(
+            name: strings('legal.letter.reply.older'),
+            figureText: count(versions.length - 1),
+            within: within([
               for (final version in versions.skip(1))
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: FigureRow(
-                    start: ProseText(
-                      [
-                        _saved(version),
-                        if (version['approved'] == true)
-                          strings('legal.contractText.approval.given'),
-                      ].join('\n'),
-                      style: theme.textTheme.bodyMedium,
+                if (version['version'] == older || version['erased_at'] != null || hidden != null)
+                  EntryRow(name: _before(version).$1, about: _before(version).$2)
+                else
+                  EntryRow(
+                    name: _before(version).$1,
+                    about: _before(version).$2,
+                    beneath: WordLink(
+                      strings('legal.letter.reply.loadOlder'),
+                      onPressed: () => setState(() => _older = (version['version'] as num).toInt()),
                     ),
-                    end:
-                        version['version'] == older ||
-                            version['erased_at'] != null ||
-                            hidden != null
-                        ? const SizedBox.shrink()
-                        : LinkText(
-                            strings('legal.letter.reply.loadOlder'),
-                            onTap: () =>
-                                setState(() => _older = (version['version'] as num).toInt()),
-                          ),
                   ),
-                ),
-            ],
+            ]),
           ),
       ],
     );
@@ -242,10 +232,12 @@ class _Clause extends StatelessWidget {
     final waits = byModel || isUnwritten(clause);
     final rule = mapOrNull(clause['rests_on']);
 
-    return PanelRow(
+    final read = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      // The mark beside a heading is as high as a thumb wants it, and is room enough over the words.
+      spacing: mayAsk && !waits ? 0 : Space.two,
       children: [
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: Semantics(
@@ -299,19 +291,20 @@ class _Clause extends StatelessWidget {
         if (byModel)
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: StatusChip(nameOf(strings, clause['by_label']) ?? '', tone: colors.warning),
+            child: NewsMark(nameOf(strings, clause['by_label']) ?? '', news: News.watch),
           ),
         if (_history(context) case final how?) ProseText(how, style: theme.textTheme.bodySmall),
         if (rule != null) ...[
-          Text(_w(strings, 'clause.restsOn'), style: theme.textTheme.bodySmall),
-          LinkText(
-            [
-              _w(strings, 'versionOf', {
-                'title': named(titleOf(strings, rule)),
-                'n': rule['version'],
-              }),
-              if (rule['in_force'] != true) '(${_w(strings, 'clause.noLongerInForce')})',
-            ].join(' '),
+          EntryRow(
+            name: _w(strings, 'versionOf', {
+              'title': named(titleOf(strings, rule)),
+              'n': rule['version'],
+            }),
+            about: _w(strings, 'clause.restsOn'),
+            state: rule['in_force'] == true
+                ? null
+                : NewsMark(_w(strings, 'clause.noLongerInForce'), news: News.watch),
+            goesOn: open.opens(context, rule['to']) != null,
             onTap: open.opens(context, rule['to']),
           ),
         ],
@@ -330,6 +323,12 @@ class _Clause extends StatelessWidget {
               ),
           ]),
       ],
+    );
+
+    // One that waits for somebody stands on a ground of its own among those that are read.
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.two),
+      child: waits && mayAct ? Tile(rank: Rank.quiet, child: read) : read,
     );
   }
 }

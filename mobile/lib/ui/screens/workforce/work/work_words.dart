@@ -242,6 +242,7 @@ class ResultRow extends StatelessWidget {
     super.key,
     required this.tap,
     this.isOwn = false,
+    this.isTheirs = false,
     this.isOfItsDay = false,
     this.usualState,
   });
@@ -252,6 +253,9 @@ class ResultRow extends StatelessWidget {
 
   /// On the page of its work, where the title and who made it stand already.
   final bool isOwn;
+
+  /// On the page of whoever made it, so that neither their face nor their name stands in every row.
+  final bool isTheirs;
 
   /// Under the day it was made on, so that its hour is enough.
   final bool isOfItsDay;
@@ -265,7 +269,7 @@ class ResultRow extends StatelessWidget {
     final isClosed = result['is_closed_to_you'] == true;
     final number = workSay(strings, 'results.number', {'n': result['number']});
     final says = mapOf(result['first_line']);
-    final who = isOwn ? null : Somebody.from(result['who']);
+    final who = isOwn || isTheirs ? null : Somebody.from(result['who']);
     final at = result['at'];
 
     return RowSides(
@@ -277,7 +281,11 @@ class ResultRow extends StatelessWidget {
             ? number
             : isolated('${result['title'] ?? number}'),
         who: who,
-        sign: isClosed ? Signs.lock : Signs.paper,
+        sign: isClosed
+            ? Signs.lock
+            : isTheirs
+            ? null
+            : Signs.paper,
         onTap: isClosed ? null : tap(result['to'] as String?),
         isQuiet: isClosed,
         states: [

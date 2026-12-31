@@ -3,22 +3,26 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/money.dart';
 import '../../../../data/strategy/sources_repository.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/own_page.dart' show ClosedSection;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
+import '../know/brands_drawn.dart' show leading;
+import '../parts/charts.dart';
 import '../parts/listing.dart';
+import '../parts/reads_under.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart' show AddressLine;
+import '../parts/words.dart' show PartsBelow;
 import '../strategy_links.dart';
 import '../strategy_page.dart';
 
@@ -33,11 +37,7 @@ String _count(BuildContext context, Object? number) => switch (shareOf(number)) 
   null => Strings.of(context)('strategy.parts.notKnown'),
 };
 
-Signal _signalOfSite(Object? standing) => switch (standing) {
-  'open' => Signal.positive,
-  'paused' => Signal.warning,
-  _ => Signal.none,
-};
+String? _orNone(String words) => words.isEmpty ? null : words;
 
 List<(String, String, String?)> choicesSaid(Strings strings, Object? all) => [
   for (final one in rowsOf(all)) ('${one['code']}', saidOf(strings, one) ?? '', null),
@@ -98,34 +98,21 @@ class _SourcesScreenState extends State<SourcesScreen> {
         AsyncSection<Json>(
           load: repository.sources,
           rows: 8,
-          panel: true,
-          builder: (context, now) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: [
-              _Reading(now, repository: repository),
-              RowsCard(
-                title: _t(context, 'ways.title'),
-                note: _t(context, 'ways.subtitle'),
-                rows: [
-                  for (final way in rowsOf(now['adapters']))
-                    _Way(
-                      way,
-                      services: rowsOf(now['services']),
-                      repository: repository,
-                      mayManage: now['may_manage'] == true,
-                    ),
-                ],
-              ),
-              _Lists(now, repository: repository),
-            ],
-          ),
+          shape: const LeadShape(),
+          builder: (context, now) => _Sources(now, repository: repository),
         ),
         ClosedSection(auth: widget.auth, page: 'strategy.sources', part: 'sites'),
         if (widget.auth.user?.closedPart('strategy.sources', 'sites') == null)
           if (widget.auth.user?.can('strategy.manage_research') == true)
             _sites(context, repository),
-        SectionCard(title: _t(context, 'never.title'), child: ProseText(_t(context, 'never.body'))),
+        RowPanel(
+          children: [
+            FoldRow(
+              name: _t(context, 'never.title'),
+              within: (context) => ProseText(_t(context, 'never.body')),
+            ),
+          ],
+        ),
       ];
     },
   );
@@ -162,43 +149,8 @@ class _SourcesScreenState extends State<SourcesScreen> {
           ],
           none: (_, {required isNarrowed}) =>
               _t(context, isNarrowed ? 'sites.noneSo' : 'sites.none'),
-          row: (one) {
-            final (went, wrong) = (one['last_success_at'], one['last_error_at']);
-            final isTroubled = wrong is String && (went is! String || wrong.compareTo(went) > 0);
-
-            return RowTile(
-              title: isolated('${one['host']}'),
-              chips: [
-                StateChip(
-                  saidOf(strings, one['standing']) ?? '',
-                  _signalOfSite(mapOf(one['standing'])['code']),
-                ),
-              ],
-              lines: [
-                together(strings, [
-                  if (mapOf(one['kind'])['code'] != 'unknown') ?saidOf(strings, one['kind']),
-                  if (one['publisher'] case final String name) isolated(name),
-                ]),
-                if (one['pages'] == 0)
-                  _t(context, 'sites.notRead')
-                else
-                  _t(context, 'sites.readLast', {
-                    'pages': strings.plural(
-                      'strategy.fetch.sites.pages',
-                      (one['pages'] as num?)?.toInt() ?? 0,
-                    ),
-                    'date': _at(context, went) ?? _t(context, 'neverYet'),
-                  }),
-                if (isTroubled) saidOf(strings, one['last_error']),
-              ],
-              onTap: centerTap(
-                context,
-                '/strategy/sources/sites/${one['id']}',
-                auth: widget.auth,
-                filters: widget.filters,
-              ),
-            );
-          },
+          together: (rows, _) => RowPanel(children: [for (final one in rows) _site(context, one)]),
+          row: (one) => _site(context, one),
         ),
         if (_named['reasons'] case final reasons?)
           ActBar(
@@ -239,62 +191,373 @@ class _SourcesScreenState extends State<SourcesScreen> {
       ],
     );
   }
+
+  Widget _site(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+    final (went, wrong) = (one['last_success_at'], one['last_error_at']);
+    final isTroubled = wrong is String && (went is! String || wrong.compareTo(went) > 0);
+
+    final standing = mapOf(one['standing'])['code'];
+    final isRead = standing == 'open';
+    final hasPages = one['pages'] != 0;
+
+    return EntryRow(
+      name: isolated('${one['host']}'),
+      lead: Door.small(
+        !isRead
+            ? Visit.held
+            : isTroubled
+            ? Visit.shut
+            : hasPages
+            ? Visit.open
+            : Visit.never,
+      ),
+      // That a site is read is the usual case: only another one is said.
+      state: isRead
+          ? null
+          : NewsMark(
+              saidOf(strings, one['standing']) ?? '',
+              news: standing == 'paused' ? News.watch : News.calm,
+            ),
+      about: hasPages
+          ? _t(context, 'sites.readLast', {
+              'pages': strings.plural(
+                'strategy.fetch.sites.pages',
+                (one['pages'] as num?)?.toInt() ?? 0,
+              ),
+              'date': _at(context, went) ?? _t(context, 'neverYet'),
+            })
+          : _t(context, 'sites.notRead'),
+      beneath: switch ([
+        if (isTroubled) ?saidOf(strings, one['last_error']),
+        ?_orNone(
+          together(strings, [
+            if (mapOf(one['kind'])['code'] != 'unknown') saidOf(strings, one['kind']),
+            if (one['publisher'] case final String name) isolated(name),
+          ]),
+        ),
+      ]) {
+        [] => null,
+        // Under the name, beside the door.
+        final lines => Padding(
+          padding: const EdgeInsetsDirectional.only(start: 18 + Space.three),
+          child: PartsBelow(spacing: 0, [
+            for (final line in lines) ProseText(line, style: context.type.bodySmall),
+          ]),
+        ),
+      },
+      goesOn: true,
+      onTap: centerTap(
+        context,
+        '/strategy/sources/sites/${one['id']}',
+        auth: widget.auth,
+        filters: widget.filters,
+      ),
+    );
+  }
 }
 
-/// Whether anything is read at all, how much was, and the one press that holds it.
-class _Reading extends StatelessWidget {
-  const _Reading(this.now, {required this.repository});
+/// How the web is read, as it stands now: the ways and what came in by them, what holds one of them up, and each way
+/// and each list with what can be done to it.
+class _Sources extends StatefulWidget {
+  const _Sources(this.now, {required this.repository});
 
   final Json now;
   final WebSourcesRepository repository;
 
   @override
-  Widget build(BuildContext context) {
-    final (isAllowed, isPaused) = (now['is_allowed_here'] == true, now['is_paused'] == true);
-    final isRead = isAllowed && !isPaused;
+  State<_Sources> createState() => _SourcesState();
+}
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
+class _SourcesState extends State<_Sources> with ReadsUnder {
+  Json get now => widget.now;
+
+  bool get mayManage => now['may_manage'] == true;
+  bool get isAllowed => now['is_allowed_here'] == true;
+  bool get isPaused => now['is_paused'] == true;
+
+  Road _roadOf(Json way) => switch (way['state']) {
+    'not_ready' => Road.broken,
+    'off' => Road.off,
+    _ => !isAllowed || isPaused || way['is_held'] == true ? Road.held : Road.ready,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final all = rowsOf(now['adapters']);
+    // In the order they are asked: what costs money comes after what does not.
+    final ways = [
+      for (final isPaid in const [false, true])
+        for (final way in all)
+          if ((way['is_paid'] == true) == isPaid) way,
+    ];
+    final broken = [
+      for (final way in ways)
+        if (_roadOf(way) == Road.broken) way,
+    ];
+    final asks = !isAllowed || isPaused || broken.isNotEmpty;
+
+    return PartsBelow([
+      leading(
+        context,
+        (grip) => _WaysLead(
+          ways,
+          roads: [for (final way in ways) _roadOf(way)],
+          counts: mapOf(now['counts']),
+          chosen: part,
+          onChoose: choose,
+          onRead: read,
+          grip: grip,
+        ),
+        (grip) => asks ? _wants(broken, grip) : _reading(context, grip),
+      ),
+      if (asks) _reading(context, null),
+      RowPanel(
+        title: _t(context, 'ways.each'),
+        about: _t(context, 'ways.subtitle'),
         children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StateChip(
-              _t(context, isRead ? 'isRead' : 'isHeld'),
-              isRead ? Signal.positive : Signal.warning,
+          for (final way in ways)
+            KeyedSubtree(
+              key: keyOf('${way['key']}'),
+              child: _Way(
+                way,
+                key: ValueKey((way['key'], open == way['key'])),
+                services: rowsOf(now['services']),
+                repository: widget.repository,
+                mayManage: mayManage,
+                isOpen: open == way['key'],
+              ),
+            ),
+        ],
+      ),
+      _Lists(now, repository: widget.repository),
+    ]);
+  }
+
+  /// What keeps the web from being read: all of it before one way. On the signal only where this reader can do
+  /// something about it here.
+  Widget _wants(List<Json> broken, Cuts? grip) {
+    final isHeld = !isAllowed || isPaused;
+    final first = broken.firstOrNull;
+    final act = !mayManage || !isAllowed
+        ? null
+        : isPaused
+        ? PageAct(_t(context, 'resume'), (_) async {
+            await widget.repository.pause(isPaused: false);
+
+            return null;
+          })
+        : first?['key'] == 'browser' && first?['is_on'] == true
+        ? _looksAgain(context, widget.repository)
+        : null;
+
+    return Tile(
+      rank: act == null ? Rank.usual : Rank.signal,
+      block: act == null ? (hues) => hues.coral : null,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.two, [
+          BesideGrip(
+            grip,
+            child: Text(
+              _t(context, isHeld ? 'isHeld' : 'ways.states.not_ready'),
+              style: context.type.titleSmall,
             ),
           ),
-          ProseText(
-            _t(
-              context,
-              isRead
-                  ? 'isReadNote'
-                  : isAllowed
-                  ? 'isHeldNote'
-                  : 'notAllowedNote',
+          if (isHeld)
+            _large(context, _t(context, isAllowed ? 'isHeldNote' : 'notAllowedNote'))
+          else if (first != null) ...[
+            _large(context, _t(context, 'ways.${first['key']}.name')),
+            if (saidOf(Strings.of(context), first['reason']) case final why?) ProseText(why),
+          ],
+          if (act != null) ActBar(first: act),
+          for (final way in isHeld ? broken : broken.skip(1))
+            EntryRow(
+              name: _t(context, 'ways.${way['key']}.name'),
+              about: saidOf(Strings.of(context), way['reason']),
+              goesOn: true,
+              onTap: () => read('${way['key']}'),
             ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final key in const ['hosts', 'pages', 'visits_in_a_day', 'resting', 'closed'])
-                FactRow(
-                  _t(context, 'counts.$key'),
-                  value: _count(context, mapOf(now['counts'])[key]),
-                ),
-            ],
-          ),
-          if (now['may_manage'] == true && isAllowed)
+        ]),
+      ),
+    );
+  }
+
+  static Widget _large(BuildContext context, String words) => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: 1.25,
+    child: ProseText(words, style: context.type.titleLarge),
+  );
+
+  /// What was asked of the sites lately, and the one press that holds all of it.
+  Widget _reading(BuildContext context, Cuts? grip) {
+    final isRead = isAllowed && !isPaused;
+    final counts = mapOf(now['counts']);
+
+    return Tile(
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.three, [
+          if (isRead)
+            BesideGrip(grip, child: Text(_t(context, 'isRead'), style: context.type.titleSmall)),
+          if (isRead) ProseText(_t(context, 'isReadNote'), style: context.type.bodySmall),
+          _Counted([
+            for (final key in const ['visits_in_a_day', 'resting', 'closed'])
+              (Decimal.tryParse(counts[key]), _t(context, 'counts.$key')),
+          ]),
+          if (isRead && mayManage)
             ActBar(
-              firm: isPaused,
-              first: PageAct(_t(context, isPaused ? 'resume' : 'pause'), (_) async {
-                await repository.pause(isPaused: !isPaused);
+              firm: false,
+              first: PageAct(_t(context, 'pause'), (_) async {
+                await widget.repository.pause(isPaused: true);
 
                 return null;
               }),
             ),
+        ]),
+      ),
+    );
+  }
+}
+
+PageAct _looksAgain(BuildContext context, WebSourcesRepository repository) =>
+    PageAct(_t(context, 'ways.look'), (context) async {
+      final done = _t(context, 'ways.lookedAt');
+      await repository.lookAtTheBrowser();
+
+      return done;
+    });
+
+/// Counts beside each other, each over what it counts. Large letters set two in a line.
+class _Counted extends StatelessWidget {
+  const _Counted(this.counts);
+
+  final List<(Decimal?, String)> counts;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final across = MediaQuery.textScalerOf(context).scale(1) > 1.2 ? 2 : counts.length;
+      final wide = (box.maxWidth - Space.three * (across - 1)) / across;
+
+      return Wrap(
+        spacing: Space.three,
+        runSpacing: Space.three,
+        children: [
+          for (final (count, name) in counts)
+            SizedBox(
+              width: wide,
+              child: PartsBelow(spacing: 0, [
+                if (count == null)
+                  Text(
+                    Strings.of(context)('strategy.parts.notKnown'),
+                    style: context.type.titleSmall,
+                  )
+                else
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Digits(count, style: FigureSize.head.style(context)),
+                  ),
+                Text(name, style: context.type.bodySmall),
+              ]),
+            ),
         ],
+      );
+    },
+  );
+}
+
+/// The ways to the web, drawn, and under the stream they run together into what was read by them.
+class _WaysLead extends StatelessWidget {
+  const _WaysLead(
+    this.ways, {
+    required this.roads,
+    required this.counts,
+    required this.chosen,
+    required this.onChoose,
+    required this.onRead,
+    this.grip,
+  });
+
+  final List<Json> ways;
+  final List<Road> roads;
+  final Json counts;
+  final String? chosen;
+  final ValueChanged<String> onChoose;
+  final ValueChanged<String> onRead;
+  final Cuts? grip;
+
+  String _stands(BuildContext context, int index) => _t(
+    context,
+    'ways.states.${switch (roads[index]) {
+      Road.ready => 'ready',
+      Road.broken => 'not_ready',
+      Road.off => 'off',
+      Road.held => 'held',
+    }}',
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final named = ways.indexWhere((way) => way['key'] == chosen);
+    final at = named < 0 ? 0 : named;
+    final figures = _Counted([
+      for (final key in const ['pages', 'hosts'])
+        (Decimal.tryParse(counts[key]), _t(context, 'counts.$key')),
+    ]);
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      title: _t(context, 'ways.title'),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.two, [
+          if (ways.isNotEmpty) ...[
+            _chosen(context, strings, at),
+            WebWays(
+              roads,
+              free: ways.where((way) => way['is_paid'] != true).length,
+              names: (_t(context, 'costsNothing'), _t(context, 'costs')),
+              says: [
+                for (final (index, way) in ways.indexed)
+                  '${_t(context, 'ways.${way['key']}.name')}: ${_stands(context, index)}',
+              ].join(strings.isArabic ? '، ' : ', '),
+              chosen: at,
+              onChoose: (index) => onChoose('${ways[index]['key']}'),
+            ),
+          ],
+          if (grip == null) figures else AboveGrip(grip, child: figures),
+        ]),
+      ),
+    );
+  }
+
+  Widget _chosen(BuildContext context, Strings strings, int at) {
+    final way = ways[at];
+    final name = _t(context, 'ways.${way['key']}.name');
+
+    return Semantics(
+      button: true,
+      label: strings('strategy.phone.fetch.readWay', {'way': name}),
+      child: InkWell(
+        onTap: () => onRead('${way['key']}'),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            spacing: Space.two,
+            children: [
+              Expanded(
+                child: PartsBelow(spacing: 0, [
+                  Text(name, style: context.type.titleMedium),
+                  Text(_stands(context, at), style: context.type.bodySmall),
+                ]),
+              ),
+              Icon(Signs.down, size: 18, color: context.shades.text3),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -302,12 +565,20 @@ class _Reading extends StatelessWidget {
 
 /// One way to the web: what it does, how it stands, and what it costs.
 class _Way extends StatelessWidget {
-  const _Way(this.way, {required this.services, required this.repository, required this.mayManage});
+  const _Way(
+    this.way, {
+    super.key,
+    required this.services,
+    required this.repository,
+    required this.mayManage,
+    required this.isOpen,
+  });
 
   final Json way;
   final List<Json> services;
   final WebSourcesRepository repository;
   final bool mayManage;
+  final bool isOpen;
 
   String _price(BuildContext context) => way['is_paid'] != true
       ? _t(context, 'ways.free')
@@ -353,13 +624,7 @@ class _Way extends StatelessWidget {
 
           return done;
         }),
-      if (key == 'browser' && isOn)
-        PageAct(_t(context, 'ways.look'), (context) async {
-          final done = _t(context, 'ways.lookedAt');
-          await repository.lookAtTheBrowser();
-
-          return done;
-        }),
+      if (key == 'browser' && isOn) _looksAgain(context, repository),
       if (hasKey)
         PageAct(_t(context, 'ways.forgetKey'), (context) async {
           final done = _t(context, 'ways.keyForgotten');
@@ -400,37 +665,38 @@ class _Way extends StatelessWidget {
         ('ways.readOlder', _count(context, way['read_by_an_older_version'])),
     ];
 
-    return RowTile(
-      title: _t(context, 'ways.$key.name'),
-      chips: [
-        StateChip(
-          _t(context, 'ways.states.${isHeld ? 'held' : state}'),
-          isHeld || state == 'not_ready'
-              ? Signal.warning
-              : state == 'ready'
-              ? Signal.positive
-              : Signal.none,
-        ),
-      ],
-      lines: [
-        _t(context, 'ways.$key.does'),
-        if (state == 'not_ready') saidOf(strings, way['reason']),
-      ],
-      children: [
+    return FoldRow(
+      name: _t(context, 'ways.$key.name'),
+      isOpen: isOpen,
+      // That a way is ready is the usual case.
+      state: isHeld
+          ? NewsMark(_t(context, 'ways.states.held'), news: News.watch)
+          : state == 'not_ready'
+          ? NewsMark(_t(context, 'ways.states.not_ready'), news: News.critical)
+          : null,
+      about: _orNone(
+        together(strings, [
+          if (state == 'off') _t(context, 'ways.states.off'),
+          // What nearly all of them cost is said once, over the ways that are drawn.
+          if (way['is_paid'] == true)
+            state == 'off' ? amidLine(_t(context, 'costs')) : _t(context, 'costs'),
+        ]),
+      ),
+      within: (context) => PartsBelow(spacing: Space.three, [
+        ProseText(_t(context, 'ways.$key.does')),
+        if (state == 'not_ready')
+          if (saidOf(strings, way['reason']) case final why?) ProseText(why),
+        Pairs([
+          for (final (label, value) in facts)
+            if (value != null) (_t(context, label), value),
+        ]),
+        if (terms case final String address)
+          PartsBelow(spacing: 0, [
+            Text(_t(context, 'ways.terms'), style: context.type.bodySmall),
+            AddressLine(address),
+          ]),
         if (acts.isNotEmpty) ActBar(firm: false, first: acts.first, others: acts.sublist(1)),
-        Folded(
-          title: _t(context, 'ways.more'),
-          bare: true,
-          children: [
-            for (final (label, value) in facts)
-              if (value != null) FactRow(_t(context, label), value: value),
-            if (terms case final String address) ...[
-              Text(_t(context, 'ways.terms'), style: Theme.of(context).textTheme.bodySmall),
-              AddressLine(address),
-            ],
-          ],
-        ),
-      ],
+      ]),
     );
   }
 }
@@ -447,73 +713,69 @@ class _Lists extends StatelessWidget {
     final strings = Strings.of(context);
     final mayManage = now['may_manage'] == true;
     final known = rowsOf(now['known_lists']);
-    List<String?> about(Json list) => [
-      _t(context, 'lists.kinds.${list['kind']}'),
+    Widget? found(Json list) => list['finds'] == 'official'
+        ? Text(_t(context, 'lists.found.official'), style: context.type.bodySmall)
+        : null;
+    String about(Json list) => together(strings, [
+      if (list['is_on'] == false) _t(context, 'lists.off'),
+      list['is_on'] == false
+          ? amidLine(_t(context, 'lists.kinds.${list['kind']}'))
+          : _t(context, 'lists.kinds.${list['kind']}'),
       // An open search has a place for the words in its address. Whose it is says more than that.
       isolated(
         list['kind'] == 'open_search'
             ? Uri.parse('${list['address']}'.split('?').first).host
             : '${list['address']}',
       ),
-      if (list['finds'] == 'official') _t(context, 'lists.found.official'),
       if (_at(context, list['read_at']) case final date?)
         _t(context, 'lists.readAt', {'date': date}),
       saidOf(strings, list['reason']),
-    ];
+    ]);
+    final lists = rowsOf(now['lists']);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        RowsCard(
-          title: _t(context, 'lists.title'),
-          note: _t(context, 'lists.subtitle'),
-          empty: _t(context, 'lists.none'),
-          rows: [
-            for (final list in rowsOf(now['lists']))
-              RowTile(
-                title: isolated('${list['name']}'),
-                chips: [
-                  StateChip(
-                    _t(context, list['is_on'] == true ? 'lists.on' : 'lists.off'),
-                    list['is_on'] == true ? Signal.positive : Signal.none,
-                  ),
-                ],
-                lines: about(list),
-                children: [if (mayManage) _acts(context, list)],
-              ),
-          ],
-          foot: [
+    return PartsBelow([
+      RowPanel(
+        title: _t(context, 'lists.title'),
+        about: _t(context, lists.isEmpty ? 'lists.none' : 'lists.subtitle'),
+        foot: mayManage
+            ? ProseText(_t(context, 'phone.onTheWeb'), style: context.type.bodySmall)
+            : null,
+        children: [
+          for (final list in lists)
             if (mayManage)
-              ProseText(
-                _t(context, 'phone.onTheWeb'),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              FoldRow(
+                name: isolated('${list['name']}'),
+                about: about(list),
+                beneath: found(list),
+                within: (context) => _acts(context, list),
+              )
+            else
+              EntryRow(name: isolated('${list['name']}'), about: about(list), beneath: found(list)),
+        ],
+      ),
+      if (mayManage && known.isNotEmpty)
+        RowPanel(
+          title: _t(context, 'lists.known'),
+          children: [
+            for (final list in known)
+              PartsBelow(spacing: Space.two, [
+                EntryRow(
+                  name: isolated('${list['name']}'),
+                  about: about(list),
+                  beneath: found(list),
+                ),
+                ActBar(
+                  firm: false,
+                  first: PageAct(_t(context, 'lists.take'), (_) async {
+                    await repository.takeList(list);
+
+                    return null;
+                  }),
+                ),
+              ]),
           ],
         ),
-        if (mayManage && known.isNotEmpty)
-          RowsCard(
-            title: _t(context, 'lists.known'),
-            rows: [
-              for (final list in known)
-                RowTile(
-                  title: isolated('${list['name']}'),
-                  lines: about(list),
-                  children: [
-                    ActBar(
-                      firm: false,
-                      first: PageAct(_t(context, 'lists.take'), (_) async {
-                        await repository.takeList(list);
-
-                        return null;
-                      }),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-      ],
-    );
+    ]);
   }
 
   Widget _acts(BuildContext context, Json list) {

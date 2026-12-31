@@ -7,9 +7,9 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -37,7 +37,6 @@ class DataRoomScreen extends StatelessWidget {
       words: () async => const {},
       open: (id) => DataRoomScreen(desk: desk, id: id),
       notFound: (title: strings('legal.room.notFound'), body: strings('legal.room.notFoundBody')),
-      next: (context, room, _) => _Room(desk, room).next(context),
       regions: (context, room, _) => _Room(desk, room).regions(context),
     );
   }
@@ -90,23 +89,13 @@ class _Room {
     String t(String key, [Json? args]) => strings('legal.room.$key', args);
 
     return [
-      RecordHead(
-        title: '${room['name'] ?? ''}',
-        lines: [
-          t('for', {'recipient': named(room['recipient'])}),
-          isolated('${room['purpose'] ?? ''}'),
-        ],
-      ),
-      _standing(context),
-      // Above what is shared, so that it was read before a paper is put in or a link is made.
+      HeldTogether(above: (grip) => _lead(context, grip), below: (grip) => _below(context, grip)),
+      // Above what is shared, so that it is met before a paper is put in or a link is made.
       if (_live)
-        NoteBox(
-          tone: Urgency.warning,
-          title: t('limits'),
-          lines: [?saidIn(strings, _meta['limits'])],
-        ),
+        if (saidIn(strings, _meta['limits']) case final limits?)
+          StateLine([Caution(title: t('limits'), body: limits)]),
       _papers(context),
-      _links(context),
+      if (!_linksGrip(context)) _links(context),
       FoldedParts([
         (
           title: t('proof.title'),
@@ -124,13 +113,171 @@ class _Room {
           ],
         ),
       ]),
-      if (_live)
-        Panel(
-          title: t('end.title'),
-          note: t('end.note'),
-          foot: ActRow([RecordAct.asking(t('end.title'), () => endRoomSheet(strings, desk, room))]),
-        ),
+      _about(context),
     ];
+  }
+
+  int get _standing => [
+    for (final link in rowsOf(room['links']))
+      if (link['state'] == 'standing') link,
+  ].length;
+
+  /// The next step stands on lime unless somebody has a way in already: a further link is then only possible.
+  RecordAct? _step(BuildContext context) =>
+      _waiting != null || (_standing > 0 && notReleased(room).isEmpty) ? null : next(context);
+
+  bool _linksGrip(BuildContext context) => _waiting == null && _step(context) == null;
+
+  /// Its days and who may come in, or how it stands where nobody can.
+  Widget _lead(BuildContext context, Cuts? grip) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final formats = formatsOf(context);
+        String t(String key, [Json? args]) => strings('legal.room.$key', args);
+        String day(Object? on) => isolated(formats.date('${on ?? ''}'));
+        final from = DateTime.tryParse('${room['from']}');
+        final until = DateTime.tryParse('${room['until']}');
+        final now = DateTime.tryParse('${_meta['today'] ?? ''}');
+        final left = room['state'] != 'open' || now == null || until == null
+            ? null
+            : until.difference(now).inDays;
+        final small = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+        final why = switch (room['state']) {
+          'ended' => t('endedBy', {
+            'who': room['ended_by'] == null
+                ? strings('legal.frame.byItself')
+                : named(room['ended_by']),
+            'at': isolated(formats.dateTime('${room['ended_at'] ?? ''}')),
+          }),
+          'over' => t('lead.over', {'date': day(room['until'])}),
+          'not_begun' => t('lead.notBegun', {'date': day(room['from'])}),
+          'open' when _standing == 0 => t('lead.noLink', {'date': day(room['until'])}),
+          'open' => strings.plural('legal.room.lead.open', _standing, {'date': day(room['until'])}),
+          // Said where somebody can do something about it.
+          _ => null,
+        };
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                Semantics(
+                  header: true,
+                  child: NameText('${room['name'] ?? ''}', style: context.type.titleLarge),
+                ),
+                ProseText(t('for', {'recipient': named(room['recipient'])}), style: small),
+                // Its days say how long it is open, and this that it is.
+                if (left != null && left >= 0)
+                  NewsMark(nameOf(strings, room['state_label']) ?? '', news: News.good),
+              ],
+            ),
+            Text(
+              left == null || left < 0
+                  ? nameOf(strings, room['state_label']) ?? ''
+                  : left == 0
+                  ? t('closesInZero')
+                  : strings.plural('legal.room.closesIn', left),
+              style: context.type.headlineLarge?.copyWith(height: 1.4),
+            ),
+            if (from != null && until != null && until.isAfter(from))
+              InHue(
+                (hues) => hues.sky,
+                child: LifeLine(
+                  from: from,
+                  to: until,
+                  on: now == null || now.isBefore(from) || now.isAfter(until) ? null : now,
+                  starts: formats.date('${room['from']}'),
+                  ends: formats.date('${room['until']}'),
+                ),
+              ),
+            if (why != null) ProseText(why, style: context.type.bodyMedium),
+            if (room['ended_reason'] case final reason?) QuoteText('$reason'),
+            AboveGrip(grip, child: ProseText(isolated('${room['purpose'] ?? ''}'), style: small)),
+          ],
+        );
+      },
+    ),
+  );
+
+  /// Who has to agree, what comes next, or who came in.
+  Widget _below(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    String t(String key, [Json? args]) => strings('legal.room.$key', args);
+    final waiting = _waiting;
+    final step = _step(context);
+    if (waiting == null && step == null) return _links(context, grip);
+
+    Json asked() => {
+      'who': waiting?['asked_by'] == null
+          ? strings('legal.frame.byItself')
+          : named(waiting?['asked_by']),
+      'at': isolated(formats.dateTime('${waiting?['asked_at'] ?? ''}')),
+      'date': isolated(formats.date('${waiting?['until'] ?? ''}')),
+    };
+    final isEmpty = rowsOf(room['documents']).isEmpty;
+
+    return HeldPart(
+      grip: grip,
+      // Whoever may decide can answer it now. For anybody else it waits for another person.
+      rank: step != null || waiting?['may_decide'] == true ? Rank.signal : Rank.usual,
+      title: waiting != null && !_released
+          ? strings('legal.adviser.waitsForApproval')
+          : strings(
+              'legal.room.${waiting == null && _released && !isEmpty && notReleased(room).isEmpty ? 'links' : 'papers'}',
+            ),
+      children: [
+        Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              if (waiting != null) ...[
+                if (!_released)
+                  ProseText(t('lead.waiting', asked()), style: context.type.bodyLarge),
+                for (final more in _alsoAsked(waiting))
+                  ProseText(t(more, asked()), style: context.type.bodyLarge),
+              ] else
+                ProseText(
+                  isEmpty
+                      ? t('lead.empty')
+                      : !_released
+                      ? t('lead.ready')
+                      : notReleased(room).isNotEmpty
+                      ? t('paper.someWait')
+                      : t('link.none'),
+                  style: context.type.bodyLarge,
+                ),
+              if (waiting?['approval_id'] case final request?)
+                ActRow([
+                  RecordAct(strings('legal.shared.openApprovals'), () async {
+                    await openPage<void>(
+                      context,
+                      ApprovalsScreen(
+                        auth: desk.auth,
+                        filters: desk.filters,
+                        request: idOf(request),
+                      ),
+                    );
+
+                    return true;
+                  }),
+                ])
+              else if (step != null)
+                ActRow([step]),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   /// What was released stays open while more is asked for: more papers, a later day, or both.
@@ -144,87 +291,43 @@ class _Room {
     ];
   }
 
-  /// Where it stands in one sentence, and what can be changed about that.
-  Widget _standing(BuildContext context) {
+  /// Its days as they were set and who made it, with what can be changed about them.
+  Widget _about(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    String t(String key, [Json? args]) => strings('legal.room.$key', args);
-    String day(Object? on) => isolated(formats.date('${on ?? ''}'));
-    Json whoAndAt(Object? who, Object? at) => {
-      'who': who == null ? strings('legal.frame.byItself') : named(who),
-      'at': isolated(formats.dateTime('${at ?? ''}')),
-    };
-    final waiting = _waiting;
-    final open = [
-      for (final link in rowsOf(room['links']))
-        if (link['state'] == 'standing') link,
-    ].length;
+    String t(String key) => strings('legal.room.$key');
+    String day(Object? on) => formats.date('${on ?? ''}');
 
-    final why = switch (room['state']) {
-      'ended' => t('endedBy', whoAndAt(room['ended_by'], room['ended_at'])),
-      'over' => t('lead.over', {'date': day(room['until'])}),
-      'not_begun' => t('lead.notBegun', {'date': day(room['from'])}),
-      'open' when open == 0 => t('lead.noLink', {'date': day(room['until'])}),
-      'open' => strings.plural('legal.room.lead.open', open, {'date': day(room['until'])}),
-      _ when waiting != null => t(
-        'lead.waiting',
-        whoAndAt(waiting['asked_by'], waiting['asked_at']),
-      ),
-      _ => t(rowsOf(room['documents']).isEmpty ? 'lead.empty' : 'lead.ready'),
-    };
-
-    return Panel(
+    return RowPanel(
       title: t('one'),
-      rows: [
-        PanelRow(
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: roomState(strings, room, waits: waiting != null),
-            ),
-            ProseText(why),
-            for (final asked in _alsoAsked(waiting))
-              ProseText(
-                t(asked, {
-                  ...whoAndAt(waiting?['asked_by'], waiting?['asked_at']),
-                  'date': day(waiting?['until']),
-                }),
-              ),
-            if (room['ended_reason'] case final reason?) QuoteText('$reason'),
-          ],
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Fact(t('from'), day(room['from'])),
-              Fact(t('until'), day(room['until']), note: clockOf(strings, room)),
-              Fact(t('madeBy'), byAndAt(context, room['made_by'], room['made_at'])),
-            ],
-          ),
-        ),
-      ],
       foot: !_live
           ? null
           : ActRow([
-              if (waiting?['approval_id'] case final request?)
-                RecordAct(strings('legal.shared.openApprovals'), () async {
-                  await openPage<void>(
-                    context,
-                    ApprovalsScreen(auth: desk.auth, filters: desk.filters, request: idOf(request)),
-                  );
-
-                  return true;
-                })
-              else if (!_released)
+              if (!_released && _waiting?['approval_id'] == null)
                 RecordAct.asking(t('change'), () => roomSheet(context, desk, _meta, room: room))
-              else
+              else if (_released && _waiting?['approval_id'] == null)
                 RecordAct.asking(
                   t('extend.title'),
                   () => releaseSheet(context, desk, room, longer: true),
                 ),
+              RecordAct.asking(
+                t('end.title'),
+                () => endRoomSheet(strings, desk, room),
+                quiet: true,
+              ),
             ]),
+      children: [
+        Pairs([
+          (t('from'), day(room['from'])),
+          (t('until'), [day(room['until']), clockOf(strings, room)].join('\n')),
+          (t('madeBy'), byAndAt(context, room['made_by'], room['made_at'])),
+        ]),
+        if (_live)
+          ProseText(
+            t('end.note'),
+            style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+          ),
+      ],
     );
   }
 
@@ -232,29 +335,23 @@ class _Room {
     final strings = Strings.of(context);
     String t(String key, [Json? args]) => strings('legal.room.paper.$key', args);
     final papers = rowsOf(room['documents']);
-    final more = _released && notReleased(room).isNotEmpty;
+    // Said on lime where releasing them is the next step.
+    final more = _released && _waiting != null && notReleased(room).isNotEmpty;
 
     return FirstFew(
       count: papers.length,
       most: 6,
-      builder: (context, shown, rest) => Panel(
+      builder: (context, shown, rest) => RowPanel(
         title: strings('legal.room.papers'),
-        note: papers.isEmpty
+        about: papers.isEmpty
             ? t('none')
             : more
             ? t('someWait')
             : null,
-        rows: [
-          for (final paper in papers.take(shown)) _paper(context, paper),
-          if (rest.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rest),
-            ),
-        ],
         foot: !_live || papers.isEmpty
             ? null
             : ActRow([RecordAct.asking(t('putIn'), () => putInSheet(context, desk, room))]),
+        children: [for (final paper in papers.take(shown)) _paper(context, paper), ...rest],
       ),
     );
   }
@@ -270,34 +367,24 @@ class _Room {
     String count(Object? one) => isolated(formats.count((one as num?)?.toInt() ?? 0));
     final title = titleOf(strings, paper);
 
-    return PanelRow(
-      children: [
-        ProseText(
-          isolated(title ?? strings('legal.document.nameWithheld')),
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: title == null ? theme.textTheme.bodySmall?.color : null,
-          ),
-        ),
-        if (_live && paper['released'] != true)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StateChip(t('notReleased'), Signal.warning),
-          ),
-        ProseText(
-          t('use', {
-            'use': nameOf(strings, paper['allows_label']) ?? '',
-            'version': version(paper['version']),
-          }),
-        ),
+    return FoldRow(
+      name: isolated(title ?? strings('legal.document.nameWithheld')),
+      state: _live && paper['released'] != true
+          ? NewsMark(t('notReleased'), news: News.watch)
+          : null,
+      about: [
+        t('use', {
+          'use': nameOf(strings, paper['allows_label']) ?? '',
+          'version': version(paper['version']),
+        }),
         if (paper['allows'] == 'download')
-          ProseText(
-            t('copies', {'taken': count(paper['downloads']), 'of': count(paper['download_limit'])}),
-          ),
-        if (paper['is_redacted_copy'] == true) ProseText(t('redacted')),
+          t('copies', {'taken': count(paper['downloads']), 'of': count(paper['download_limit'])}),
+        if (paper['is_redacted_copy'] == true) t('redacted'),
         if (mapOrNull(paper['newer']) case final newer?)
-          ProseText(t('newer', {'version': version(newer['version'])})),
-        for (final one in rowsOf(paper['in_the_way']))
-          if (saidIn(strings, one) case final why?) SaidText((text: why, tone: Urgency.danger)),
+          t('newer', {'version': version(newer['version'])}),
+      ].join('\n'),
+      beneath: _inTheWay(strings, paper),
+      within: within([
         ProseText(
           t('addedBy', {'who': byAndAt(context, paper['added_by'], paper['added_at'])}),
           style: theme.textTheme.bodySmall,
@@ -318,11 +405,23 @@ class _Room {
               quiet: true,
             ),
         ]),
-      ],
+      ]),
     );
   }
 
-  Widget _links(BuildContext context) {
+  /// What keeps a paper or a link back, in sight while its row is closed.
+  Widget? _inTheWay(Strings strings, Json one) {
+    final why = [for (final each in rowsOf(one['in_the_way'])) ?saidIn(strings, each)];
+
+    return why.isEmpty
+        ? null
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [for (final said in why) SaidText((text: said, tone: Urgency.danger))],
+          );
+  }
+
+  Widget _links(BuildContext context, [Cuts? grip]) {
     final strings = Strings.of(context);
     String t(String key, [Json? args]) => strings('legal.room.link.$key', args);
     final links = rowsOf(room['links']);
@@ -330,21 +429,20 @@ class _Room {
     return FirstFew(
       count: links.length,
       most: 5,
-      builder: (context, shown, rest) => Panel(
+      builder: (context, shown, rest) => HeldPart(
+        grip: grip,
         title: strings('legal.room.links'),
-        note: links.isEmpty ? t(_released || !_live ? 'none' : 'notYet') : null,
-        rows: [
+        about: links.isEmpty ? t(_released || !_live ? 'none' : 'notYet') : null,
+        children: [
           for (final link in links.take(shown)) _link(context, link),
-          if (rest.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rest),
-            ),
+          ...rest,
+          // Where it is the next step it stands on lime.
+          if (_live &&
+              _released &&
+              _waiting == null &&
+              (_standing > 0 || notReleased(room).isNotEmpty))
+            ActRow([RecordAct(t('make'), () => makeRoomLink(context, desk, room))]),
         ],
-        // While papers wait to be agreed to, that is what the foot of the page is for.
-        foot: _live && _released && _waiting == null && notReleased(room).isNotEmpty
-            ? ActRow([RecordAct(t('make'), () => makeRoomLink(context, desk, room))])
-            : null,
       ),
     );
   }
@@ -362,28 +460,26 @@ class _Room {
       'at': at(link['${what}_at']),
     };
 
-    return PanelRow(
-      children: [
-        ProseText(isolated('${link['holder'] ?? ''}'), style: theme.textTheme.titleMedium),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: stateOf(strings, link, linkSignals),
-        ),
-        ProseText(
-          link['state'] == 'revoked'
-              ? t('revoked', whoAndAt('revoked'))
-              : t('untilAt', {'at': at(link['expires_at'])}),
-        ),
-        ProseText(
-          link['first_opened_at'] == null
-              ? t(link['state'] == 'standing' ? 'notOpened' : 'neverOpened')
-              : t('opened', {
-                  'first': at(link['first_opened_at']),
-                  'last': at(link['last_opened_at']),
-                }),
-        ),
-        for (final one in rowsOf(link['in_the_way']))
-          if (saidIn(strings, one) case final why?) SaidText((text: why, tone: Urgency.danger)),
+    return FoldRow(
+      name: isolated('${link['holder'] ?? ''}'),
+      state: NewsMark(
+        nameOf(strings, link['state_label']) ?? '',
+        news: link['state'] == 'standing' ? News.good : News.calm,
+        isQuiet: link['state'] != 'standing',
+      ),
+      about: [
+        link['state'] == 'revoked'
+            ? t('revoked', whoAndAt('revoked'))
+            : t('untilAt', {'at': at(link['expires_at'])}),
+        link['first_opened_at'] == null
+            ? t(link['state'] == 'standing' ? 'notOpened' : 'neverOpened')
+            : t('opened', {
+                'first': at(link['first_opened_at']),
+                'last': at(link['last_opened_at']),
+              }),
+      ].join('\n'),
+      beneath: _inTheWay(strings, link),
+      within: within([
         ProseText(t('issued', whoAndAt('issued')), style: theme.textTheme.bodySmall),
         if (link['state'] == 'standing')
           ActRow([
@@ -393,7 +489,7 @@ class _Room {
               quiet: true,
             ),
           ]),
-      ],
+      ]),
     );
   }
 

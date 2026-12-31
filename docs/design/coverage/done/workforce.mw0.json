@@ -46,6 +46,57 @@
       }
     }
   },
+  "phone:EmployeeScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Who is this, what is it at, and can I rely on it?",
+      "leads": "Its portrait on black with how it stands, what is in its hands and what is stuck, and the first four measures of its work as discs",
+      "why": "The parts stand first and stay still; each opens on a black piece of its own instead of the same head over all five. The three it works with grip in on orchid, whoever does two of these named once. Nine rows of its place became three facts at the foot; whom it manages and reviews are portraits; open work is told apart from what it reviews."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:act": "The acts from the likeliest to the last, message and look first, retiring at the end",
+      "phonesheet:title@employee_screen": "Four choices of where it stands and with whom; first and last day are folded under what can be added later",
+      "phonepart:HoldsOf": "The tests it holds and the skills it uses, under the measures of its work",
+      "phonepart:TestedPart": {
+        "words": "Stands under the black piece of memory and performance; an empty heading of what the office added is gone",
+        "looked": "mw0 pressed Memory and performance on employee 5"
+      },
+      "phonepart:WorksWith": {
+        "words": "Manager, reviewer and whoever answers for it as faces on orchid, joined where they are one person",
+        "looked": "mw0 opened employees 1, 5, 10 and 14; nobody named was seen on 1"
+      },
+      "phonepart:LevelLead": {
+        "words": "The level large, its four steps under one another, those it has reached as whole discs",
+        "looked": "mw0 pressed Skills and limits on employee 5"
+      },
+      "phonepart:HeldLead": {
+        "words": "Every measure as a line with its discs, the reason all share said once, what is not known yet folded with its reasons",
+        "looked": "mw0 pressed Memory and performance on employee 5"
+      },
+      "phonepart:OfficerPart": {
+        "words": "Its own centre tells its mandate and runs; stands under the pair because only officers have it",
+        "looked": "mw0 opened employee 1, an officer of the law"
+      },
+      "phonepart:LearnedPart": {
+        "words": "What it remembers from this office, last on its part, after how good it was and what it was tested on",
+        "looked": "mw0 pressed Memory and performance on employee 5"
+      },
+      "phonepart:SkillsPiece": {
+        "words": "The skills on teal with their number, each the way to its page; ready is said once for all ten",
+        "looked": "mw0 pressed Skills and limits on employee 5"
+      },
+      "phonepart:Portraits": {
+        "words": "Whom it manages or reviews as faces beside each other, thirteen in the room of three rows",
+        "looked": "mw0 opened employee 10, who reviews thirteen"
+      },
+      "phonepart:ResultsOfSomebody": "Its latest results without its own face and name in each row; how most of them stand is said once under them"
+    }
+  },
   "phone:EmployeesScreen": {
     "rethought": {
       "by": "mw0",
@@ -326,6 +377,17 @@
       "by": "mw0",
       "on": "2026-12-31",
       "why": "The one row of the centre: whose it is stands as a face at its beginning, the name, how it differs, and nothing the list has said already."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:HistoryPart": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "What happened stands under the day it happened on, with the hour alone in each line; the page of an employee puts how it stands today over it on black"
     },
     "seen": {
       "by": "mw0",

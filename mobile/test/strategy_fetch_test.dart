@@ -310,7 +310,7 @@ void main() {
       expect(screen.lines, contains('rival.example.test'));
       expect(screen.lines, contains('1 page, last read: 1 Jun 2026, 11:00'));
 
-      await tester.tap(find.text('Coverage, price and last answers').at(4));
+      await screen.tap('Search service');
       await screen.settle();
       expect(screen.lines, contains('0.005 USD for each search'));
       expect(screen.lines, contains('3 of 50 searches today'));
