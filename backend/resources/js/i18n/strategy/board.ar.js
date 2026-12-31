@@ -42,10 +42,10 @@ export default {
     list: {
         along: 'ما لم يُحسم بحسب موعده', openIt: 'فتح السؤال',
         heading: 'الأسئلة', subtitle: 'الأخطر والأقرب موعداً أولاً.', title: 'السؤال', severity: 'درجة الخطورة', state: 'الحالة', holder: 'من يتولاه', by: 'يُحسم قبل', whose: 'لمن',
-        live: 'ما لم ينتهِ', everything: 'الكل مع ما انتهى', mine: 'ما أتولاه', nobody: 'لا أحد', noDay: 'دون موعد', until: 'مؤجل حتى {day}', again: 'تغيّر ما يستند إليه', none: 'لا يوجد سؤال مفتوح.',
+        live: 'ما لم ينتهِ', everything: 'الكل مع ما انتهى', mine: 'ما أتولاه', nobody: 'لا أحد', noDay: 'دون موعد', untaken: 'لا يتولاها أحد', until: 'مؤجل حتى {day}', again: 'تغيّر ما يستند إليه', none: 'لا يوجد سؤال مفتوح.',
     },
     requests: {
-        along: 'مدة انتظار كل طلب', yoursFirst: 'بانتظار ردك', othersFirst: 'بانتظار شخص آخر', openIt: 'فتح الطلب',
+        along: 'مدة انتظار كل طلب', yoursFirst: 'بانتظار ردك', othersFirst: 'بانتظار شخص آخر', allYours: 'كل ما ينتظر ردك', allWaiting: 'كل ما ينتظر رداً', openIt: 'فتح الطلب',
         title: 'طلبات الاعتماد', subtitle: 'الميزانيات والخطط والحراس والمعالجات والقرارات التي تحتاج إلى موافقة في المركز.', state: 'الحالة', operation: 'لأي أمر', what: 'الطلب', by: 'طلبه', on: 'تاريخ الطلب', yours: 'الدور على',
         states: { pending: 'ينتظر', approved: 'معتمد', rejected: 'مرفوض', withdrawn: 'مسحوب', superseded: 'لم يعد سارياً' },
         withheld: 'غير متاح لك', itself: 'المركز', waitsForYou: 'أنت', waitsForOthers: 'شخص آخر', none: 'لا يوجد أي طلب مسجل.',

@@ -1348,6 +1348,27 @@ void main() {
     },
   );
 
+  testWidgets('a party is looked for by its name, and where nobody has it that is said', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      _theMakers,
+      {
+        '/legal/product-parties': (Asked request) =>
+            _makers([if (!request.query.containsKey('search')) _maker()]),
+      },
+      permissions: const ['legal.view', 'legal.view_sensitive_parties'],
+    );
+
+    await page.tap('Search');
+    await page.enter('Search by name', 'Somebody else');
+    await page.tap('Search');
+    final asked = page.asked.lastWhere((one) => one.path == '/legal/product-parties');
+    expect(asked.query['search'], 'Somebody else');
+    expect(page.lines, contains('Nobody matches.'));
+  });
+
   testWidgets('a site with nothing in force asks for its certificate, of whoever may record one', (
     tester,
   ) async {
@@ -1558,6 +1579,30 @@ void main() {
     for (final act in ['Add a task', 'Draft a text', 'Move the case on', 'Ask for approval']) {
       expect(closed.says(act), isFalse, reason: act);
     }
+  });
+
+  testWidgets('work on a report of harm is sent to the report, to one who can open it', (
+    tester,
+  ) async {
+    final page = await _open(tester, _theReport, {
+      '/legal/product-adverse-events/1': _report({'company_id': 1}),
+      '/legal/tasks/people': (Asked request) {
+        expect((request.query['kind'], request.query['company']), ('report_action', '1'));
+
+        return {
+          'data': [
+            {'id': 8, 'name': 'Third Person'},
+          ],
+        };
+      },
+      'POST /legal/product-adverse-events/1/tasks': _report(),
+    });
+    await page.tap('Add a task');
+    await page.enter('Task', 'Call the clinic');
+    await page.tap('Responsible');
+    await page.tap('Third Person');
+    await page.tap('Save');
+    expect(_sent(page), {'title': 'Call the clinic', 'responsible_user_id': 8});
   });
 
   testWidgets('the register opens on what is still open, and shows the rest when asked', (

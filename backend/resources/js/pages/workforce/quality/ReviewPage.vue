@@ -2,7 +2,8 @@
 /*
  * One review: the result as it speaks for itself, and gripping into it the verdict, to be given or given, so that what is read and
  * what is said of it are in one window. What a verdict needs stands with the result until it is given: its checks and what is not known.
- * Afterwards the checks are the first of what is told of the review. The parts of the result follow, one at a time.
+ * Afterwards, or where none is needed any more, the checks are the first of what is told of the review, unless what is not known fills
+ * that side already: then they stay with the result. The parts of the result follow, one at a time.
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
@@ -47,6 +48,8 @@ const isPlain = computed(() => leading.value === null && drawnOf(result.value, l
 const untold = computed(() => untoldIn(result.value, figures.value.unknown, locale.value, t('workforce.work.result.asOf')));
 /** A reason or two stand beside the result; more of them take the width under it, in columns. */
 const isLongUntold = computed(() => untold.value.length > 2);
+const isUntoldBeside = computed(() => untold.value.length > 0 && !isLongUntold.value);
+const isCheckedThere = computed(() => review.value.state.code === 'waiting' || untold.value.length === 2);
 
 const dialog = useDialog(() => asked.load());
 const read = useWhatWasRead(() => review.value?.lock_version, () => asked.load());
@@ -65,19 +68,19 @@ const setAside = () => dialog.ask(read.asked({
   <WorkforcePage :title="review?.order.title ?? t('workforce.quality.pages.review')" :subtitle="review ? saidIn(review.kind, locale) : null">
     <RecordState :resource="asked" :title="word('notThere')" :body="word('notThereBody')">
       <div v-if="review" class="parts">
-        <Gripping form="step" stacked :beside-first="Boolean(review.verdict)" :rows="[224, 200]" :class="review.verdict ? 'given' : 'asked'">
+        <Gripping form="step" stacked :beside-first="Boolean(review.verdict)" :rows="[224, 200]" :class="{ given: review.verdict, roomy: !isUntoldBeside }">
           <template #lead="{ grips }">
             <Tile rank="lead" :wide="12" :title="isolateFigures(word('result', { n: formatNumber(review.result.number, { locale }) }))" :grips="grips">
               <ResultOpens :result="result" :leading="leading" :lines="linesOf(result, figures.known)" :drawn="drawnOf(result, leading)" />
-              <ChecksPart v-if="!review.verdict" :review="review" :named="isPlain" @set-aside="setAside" />
+              <ChecksPart v-if="isCheckedThere" :review="review" :named="isPlain" @set-aside="setAside" />
             </Tile>
           </template>
           <template #beside="{ grips }"><VerdictPart :review="review" :grips="grips" @given="asked.load()" /></template>
-          <Tile v-if="untold.length > 0 && !isLongUntold" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
+          <Tile v-if="isUntoldBeside" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
           <Tile :title="word('about')">
-            <!-- Once the verdict is given its checks are part of how it came about, and the result keeps its own piece. -->
-            <ChecksPart v-if="review.verdict" :review="review" @set-aside="setAside" />
-            <ReviewSaid rest :review="review" :class="{ after: review.verdict }" />
+            <!-- Once nothing waits its checks are part of how it came about, where there is room for them. -->
+            <ChecksPart v-if="!isCheckedThere" :review="review" @set-aside="setAside" />
+            <ReviewSaid rest :review="review" :class="{ after: !isCheckedThere }" />
             <FoldedPart v-if="review.before.length > 0" :label="isolateFigures(tn('workforce.quality.review.before', review.before.length))"><ReviewList :reviews="review.before" /></FoldedPart>
           </Tile>
         </Gripping>
@@ -98,5 +101,5 @@ const setAside = () => dialog.ask(read.asked({
 /* A verdict that was given is as high as what it says, and what is told of the review takes the rest. */
 .parts > .is-gripping { grid-template-rows: auto 1fr; }
 /* What is said of a result is written beside it, in as much room as the result leaves. */
-.parts > .asked.is-gripping :deep(textarea) { min-block-size: 208px; }
+.parts > .roomy.is-gripping :deep(textarea) { min-block-size: 208px; }
 </style>

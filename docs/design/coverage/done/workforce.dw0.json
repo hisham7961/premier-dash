@@ -233,35 +233,31 @@
       "on": "2026-12-31",
       "question": "What waits for my word, from which center, and what do I decide first?",
       "leads": "How many wait for this reader on ink, a dot for each by the center it comes from; the oldest of them grips in on lime with Decide",
-      "why": "57 of 62 waiting requests lay in a fold between the head and a list that began with the newest of everything. The one list under the head opens on them now, narrowed by center, and one press turns it into every request with its state, so each stands once."
+      "why": "57 of 62 waiting requests lay in a fold between the head and a list that began with the newest of everything. The one list under the head opens on them now, narrowed by center, and one press turns it into every request. That the days are those of the oldest is written once over them, so a center keeps one line in a hand."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "web:workforce.approvals.one": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What exactly am I asked to allow, and what does it rest on?",
+      "leads": "What is asked, line by line, with the answer beside it",
+      "why": "A first version changes nothing, so that it is the first and what it costs moved into What it rests on; who may decide, the request and what happened share one row, and the whole request fits one window at 1440."
     },
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
     },
-    "judged": {
-      "by": "judge-rw0",
-      "on": "2026-12-31",
-      "words": "62 wait, 41 of them for the legal center as a dot each, the oldest on lime with Decide; the list goes on with the other 57, and All requests turns it into 200 with their states, named so."
-    }
-  },
-  "web:workforce.approvals.one": {
-    "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "What exactly do I say yes to",
-      "leads": "What is asked, line by line, with the answer beside it on lime",
-      "why": "The acts stand beside what is asked and say what a yes brings about; the limits stand under them and no longer below the page"
-    },
-    "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Looked at again with 401: what exactly is asked and for whom on ink, what a yes brings about on lime right over Approve and Refuse, the limits under it; no name is said twice."
-    }
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by the words of what is asked and not by a figure; the first figure is that of the lesson under them"
+      }
+    ]
   },
   "web:workforce.ask": {
     "rethought": {
@@ -545,18 +541,13 @@
     "rethought": {
       "by": "rw0",
       "on": "2026-12-31",
-      "question": "What is asked of me in all my offices, and what do I take first?",
-      "leads": "How much waits for the reader in each kind, large, with the faces of whoever waits; the first of it stands beside it on lime with its reason and its act.",
-      "why": "Four rows of nought stood around the one that counts. The kinds in which nothing waits are named together in one line at the foot, each still to be pressed, and where a single kind waits its figure and its faces take the piece."
+      "question": "What do others wait for from me, and what comes first?",
+      "leads": "The kinds of what is asked, each with its count and its faces",
+      "why": "What the first matter needs to know is written large on the lime on a desk, over its acts, as high as the four kinds beside it; kinds with nothing share one line at the foot."
     },
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
-    },
-    "judged": {
-      "by": "judge-rw0",
-      "on": "2026-12-31",
-      "words": "Eleven results wait for a look, with the eleven faces, and the four kinds with nothing are one quiet line; the first stands on lime with its three acts. A colleague with two tasks gets the same page in blue with Accept."
     }
   },
   "web:workforce.office": {
@@ -740,9 +731,9 @@
     "rethought": {
       "by": "rw0",
       "on": "2026-12-31",
-      "question": "May this result count, and if somebody has said so already: what did they say and why?",
-      "leads": "The result on ink with its first figure and one drawing of its rows; the verdict grips into it, on lime with its form while it is this reader's, else as the largest word",
-      "why": "A long result stood 5,970 px tall in a review, every part and table under the other: its parts share one piece and are read one at a time, a table of them too. While a verdict is awaited the checks stand with the result; once given they join what is told of the review. One or two reasons for what is not known stand beside the result, more of them in columns under it."
+      "question": "May this result count, and what was checked?",
+      "leads": "The result with its figure and drawing, the verdict gripping beside it",
+      "why": "The checks stand with the result while a verdict is awaited and with what is told of the review afterwards; only two unknown things beside the result keep them under it, so neither column stands half empty."
     },
     "seen": {
       "by": "rw0",
@@ -759,11 +750,6 @@
         "words": "The checks that may be set aside, ticked, then the reason; it names the piece of work under its title and says that nothing leaves the platform by it",
         "looked": "Set checks aside, Arabic, dark, 1440, on review 12 with the answer altered in the browser: no review of the invented world has a check that fails"
       }
-    },
-    "judged": {
-      "by": "judge-rw0",
-      "on": "2026-12-31",
-      "words": "Review 18 is led by Accepted on teal beside 5,521,605 KWD and its six customers; review 46 has the verdict on lime with choice and note next to the result and its checks. What contradicts another result stands in a table of its own."
     }
   },
   "web:workforce.results": {
@@ -813,20 +799,15 @@
   },
   "web:workforce.tower": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
+      "by": "rw0",
+      "on": "2026-12-31",
       "question": "Is anything wrong in the office, and what is being worked on right now?",
       "leads": "The open work on its way through the office, a disc a piece of work at the station where it stands, with the faces of whoever has it there; what waits for the reader grips into it on lime.",
-      "why": "Before, eleven tiles gave eleven counts of equal weight. Now one drawing says where the work stands and who has it, what is wrong is one coral block, and the next times stand along their days."
+      "why": "Eleven tiles gave eleven counts of equal weight. One drawing says where the work stands and who has it, what is wrong is one coral block, and the next times stand along their days. In a hand the discs stand under the name and the faces at the end of the same line, so the way is a third shorter and nothing moves when the faces come."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "39 open over eight stations, a disc a piece, with the faces that hold them; the release before had three columns of words. Coral says what is wrong, lime what I decide. As a colleague with nothing waiting the coral takes the lime's place."
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "web:workforce.tower.count": {

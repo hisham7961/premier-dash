@@ -64,6 +64,48 @@
 - **Expect in a proof:** the lines of a period (other versions, what it is measured against) open under "What each version says of each period"; "Change" and "Throw away" stand behind "Actions" on lime; the amount of a budget stands in its lane and no longer in the row under it; "Approved" is the usual state and is said once; currency and warnings of a version are folded with what they are set to; the later months of "Keep this outlook" are folded.
 - Not looked at: an answer that fails, the first day of a house, a reader without acts.
 
-**Next:** `SupplyRulesScreen`, `CostRulesScreen`, `tech/PlansScreen`, `tech/PlanScreen`, then part 8.
+**Stands (part 8 of 9, begun):** `SupplyRulesScreen` (each bill on its thread to its measure, what waits or the count furthest from the books on lime, the weights as columns on teal) and `CostRulesScreen` (each cost on its thread to its project, shared ones forking after what divides them, the labels of nobody among them).
 
-RUN 53036923918 (asked 31 December): the seven pages before and the two of the procedures. Not read yet.
+- `enterprise/threads.dart` (`Threads`, `ThreadEnd`, `Thread`): whole where a rule holds, thin where nobody spoke (not pressed), broken where it waits; `goesOn` forks. A pressed thread is read in the same piece, with its ending.
+- Supply: the lead and the list of counts share one answer (`counts`); where it fails the lead stands and the list asks again.
+- States by hand: `FILL=waits|look|all node docs/design/handoff/looks/su.mjs ANSWER.json DIR [en]` (ANSWER of `supply-rules`) and `node …/cr.mjs ANSWER.json DIR` (ANSWER of `cost-rules`); both print what `SHOT_GIVE` takes. The invented world has no supply rule and one cost rule that waits. Answers are at `/api/v1/enterprise/companies/1/…`.
+- **Expect in a proof:** "Holds" is the usual state and has no word; a rule for every consignment, its reason, who and "End it" open where its thread is pressed; "Until then a bill is shared out as it says itself…" is the threads to "As the bill says itself" with the hatched usual weights and "No limit is said of"; "Shares for one consignment" stands under "Rules about supply", "Say what a store holds" under the stores, "Weigh the score" on teal; a store row opens to "Change" (its sheet, filled in); the subtitle stands in the sheet of all pages.
+- Not looked at: an answer that fails, a reader without acts, the sheets of the cost rules.
+
+**Stands (part 9 of 10):** `tech/PlansScreen` (every project on one ground, filled as high as its plan is shown to be done, those without a plan as plots that are pressed to write the first one; what waits on lime) and `tech/PlanScreen` (how far it is over its items as houses, `tech/skyline.dart`: `Street`, `Skyline`, `HouseFront`, `FloorKey`; what nobody has said was seen at work on lime).
+
+- `farAs` and `sharesOf` of `tech_parts.dart` write and draw a share of a hundred without the empty places of the server ("0 to 60%"). `inHeaps` and `stateChip` are gone, `standingOf` says the heap of a plan.
+- States by hand: `node docs/design/handoff/looks/tp.mjs PLANS.json PLAN.json DIR` (the answers of `project-plans` and `project-plans/1`): plan 1 has every kind of step, 5 is not told, 6 done with who saw it, 7 nothing named; 2 waits in the invented world.
+- **Expect in a proof:** "Holds" is the usual state and has no word in the list; why, who and the days of a plan open under its row, "Open the plan" is there and the house of the project; "Done when: … Weight …" is the line under an item and the first line of what opens; the steps of one kind stand together ("Shown: Committed, Merged"); the subtitle stands in the sheet of all pages; "End it" stands in "About the plan".
+- Not looked at: the sheet of "End it".
+
+**Stands (part 10, begun):** `terms/AgreementsScreen` (`stair_of_ends.dart`: a strip for each promise up to its last day; what waits on lime), `terms/AgreementScreen` (`promise_drawn.dart`: the promise as its kind has it, as `lib/enterprise/promises.js`; its days grip in), `ties/CasesScreen` (`cases_over_days.dart`: each case of the main currency by its age, missing up, unexpected down; the first case on lime).
+
+- `gistOf` of `term_words.dart` is the web's: the figure of a promise and the few words that belong to it.
+- In a `FittedBox`, words at the size of a lead want `letterSpacing: 0`, or the last word of an Arabic line falls into a second one.
+- `CaseTile(usual:)` leaves out the reason that is said once over all of them; `WayScreen` uses the tile without it.
+- To look at: agreements 6 (steps), 10 (grows by the week), 1 (days, less for an early payment), 11 (waits), 7 (dropped); cases as they are.
+- **Expect in a proof:** "Verified" is the usual state and has no word in the list; the contract and the first day stand once under the list; "Drafts" is the lime piece, or a list where there are more; "Make a draft" is the press on the sentence; on one term the last day, the first day and the notice stand under "Until when", "Written by" and "How it was read" are folded in "About this term"; the first case is the lime piece and no row; of a case with one side only the side that is not there is said.
+- Not looked at: an answer that fails, the first day of a house, a reader without acts (tests hold it), a draft with something open, the sheets of the term.
+
+**Stands (part 11, begun):** `ties/CaseScreen` (`ties/case_parts.dart`: `BothSides`, `CaseDecision`, `AskedTie`, `KeptBack`, `CaseSteps`) and `ties/MoneyScreen` (`ties/money_way.dart`: `WayToBank`, the stages of one currency on one scale with the money running between them; the search grips in on lime, and stands first where a link brought a number).
+
+- `money_parts.dart` holds for all three pages: `placeAndDay`, `otherOf`, `isSameRecord`, `evidenceOf`, `rateSaid`. `FirstRows` (`case_parts.dart`): four of many, all one press on. `TieTile` no longer says "Tied".
+- States of a case by hand: `node docs/design/handoff/looks/cs.mjs CASE12.json CASE5.json DIR` (the answers of `cases/12` and `cases/5`): 21 nobody expected it, 91 waits for this reader, 92 for whoever asked, 93 accepted, 94 settled, 95 came back with a part explained. Real: 12 is asked, 5 kept back with fifty ties, 27 on its way, 37 a whole day.
+- **Expect in a proof:** "What it is about" is the head of the black piece and its round button; "What rests on it" and the days are its foot; "Said by" of an accepted case reads "Accepted by"; "Open" is the usual state and has no word; the steps lie under "What happened", their sums again only where they moved; the record that is asked is on lime and in no list; on `MoneyScreen` the sentence of the page stands in the sheet of all pages, "All", "Tied" and "Cannot be tied" of a kind are its stage ("of …", "… of … tied") and the amber piece, dirhams one press on "AED".
+- Not looked at: an answer that fails, the first day of a house (`MoneyScreen` has words for it), cases 92, 94 and 37, a reader without acts (tests hold it).
+
+**Proof asked, not read:** 53056315059, the eight screens from `SupplyRulesScreen` to `MoneyScreen`.
+
+**Stands (part 12, the last pages):** `ties/WayScreen` (`ties/way_parts.dart`: `WayStations`, `WayDisagrees`, `SaleWords`) and `treasury/AccountsScreen` (`AccountsFree` leads, the first unexplained movement on lime, `_Restriction` over all accounts, `AccountCard` is a row in the books).
+
+- `SideTile` and `FirstRows` stand in a `RowPanel` and have no room of their own at the sides; `CaseTile` has it for the register and drops it with `isInPanel`. `TieTile(isOnTheWay:, usual:)` says how two records are tied. A day in `placeAndDay` is not parted at the end of a line.
+- A head that grips in has no room for a round button beside a long name: the name of the record leads on instead (`WayDisagrees`).
+- `treasury_phone.dart` holds the count of the movements, which showed its key before.
+- To look at: `/enterprise/money/order/source%3A1/ord-2424?entity=1`, `/enterprise/money/payout/source%3A3/po-pay-5?entity=1` (origin is source 3), `TAP='key:way.refund'` opens the sheet of a station; `/enterprise/treasury/accounts?entity=1`.
+- **Expect in a proof:** "What it is about" is the head of the black piece; "On the way" is the thread, a kind of more than three records opens on a sheet; the state of what reaches the company is the last station; words of a sale with the same amount and state stand in one line; of a case with one side only the side that is not there is said; on the accounts "Booked" without a sum is the same as what is free, since when, paper and who of a restriction and "End it" open under its row, "Restrict an amount" and the journal under the row of the account, "Say what it was" under the row of the movement; "Not explained" is the usual state.
+- Not looked at: an answer that fails, the first day of a house, a reader without acts (tests hold it), a sale that is only expected at the bank, an account below nought, the sheets of the acts.
+
+**The two proofs of 31 December, read** (53046743894 and 53036923918; both began before the walk of c3bc64a62, so of what they call lost only the saves count): no fault in either. `ThemesScreen` sends all creatives of a text and has its reason. To be seen again in the next walk: `POST …/improvements` of `BeginImprovementScreen` and `POST …/procedures` of `WriteProcedureScreen`, which that walk did not reach behind the sheets of their parts; `enterprise_assure_test` and `enterprise_keep_test` send both. Ruled lines between rows (`clothes.md`): ExperimentsScreen, ProcessesScreen, BudgetsOfCompanyScreen, CostRulesScreen, BeginImprovementScreen, PriceRulesScreen, keep/PlanScreen.
+
+KEPT: SupplyRulesScreen, enterprise/tech/PlansScreen, enterprise/tech/PlanScreen.

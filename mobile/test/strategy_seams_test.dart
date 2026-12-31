@@ -696,6 +696,7 @@ void main() {
   group('where a partner is judged', () {
     testWidgets('the papers of the company are read, and brought on the web', (tester) async {
       final screen = await _open(tester, 'strategy.partner', const {'party': '2'}, _partner());
+      await screen.tap('Papers');
       final paper = (centerAnswer('papers')['data'] as List).first as Map;
       expect(screen.lines, contains('${paper['title']}'));
       expect(screen.says('a paper is brought there'), isTrue);
@@ -746,6 +747,7 @@ void main() {
         const {'site': '1', 'finding': '2'},
         {
           '$_at/presence/findings/2': _with('presence-findings-one', {'answered_before': _before}),
+          '$_at/presence/evidence': centerAnswer('presence-evidence'),
         },
       ),
       'advice': (
@@ -836,6 +838,7 @@ void main() {
           '$_at/markets/3/offers': centerAnswer('markets-one-offers'),
         },
       );
+      await screen.tap('Years that were measured');
       final years = screen.lines.where(RegExp(r'^20\d\d$').hasMatch).join(' ');
       expect(years, contains('2025 2024 2023 2022 2021'));
     });

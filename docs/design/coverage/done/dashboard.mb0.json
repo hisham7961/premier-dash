@@ -120,6 +120,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "One sheet large, five smaller, twelve smaller still in two rows, white with blacked-out bars on the black piece in both grounds, begun from the reader's side and the fold turned for Arabic."
     }
   },
   "phonepart:PaperSlip": {
@@ -167,7 +172,7 @@
     "judged": {
       "by": "judge-mb0",
       "on": "2026-12-31",
-      "words": "The company under Risks and penalties and under Documents, with its small sign; a press on the name of the page opens the entities as well, for the line alone was half a finger high, and at 1.5 it breaks in two even lines"
+      "words": "Cedarline Holding under Risks and penalties at 390 and on a tablet in Arabic and English; pressing the name of the page opened the entities, the one in view on black, each with where its figures come from, and the sheet lay over the whole window."
     }
   },
   "phonepart:WaysList": {

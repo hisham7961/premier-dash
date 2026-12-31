@@ -212,6 +212,31 @@
       "page": "^SupplierDetailScreen$",
       "what": "^the link to /PurchaseOrderDetailScreen was called \"P0100071 28 ديسمبر 2026 .*\" and is \"P0100071 .*28 ديسمبر.*وصل جزئياً",
       "why": "The same order of the supplier, with the same day and amount, and it says as well that a part of it has come."
+    },
+    {
+      "page": "^PurchaseOrdersScreen$",
+      "what": "^GET /purchase-orders\\?companies\\[\\]=1&direction=desc&page=1&per_page=25&range=last_30_days&search=Written by the tour to be compared&sort=date, by a press$",
+      "why": "The number, the supplier or the reference is looked for from the pick Search in whichever of the two lists is open; the walk had opened what has not arrived and sent the words there. In the list of the period they go out with its days and its order as before."
+    },
+    {
+      "page": "^SuppliersScreen$",
+      "what": "^GET /suppliers\\?companies\\[\\]=1&direction=desc&page=1&per_page=25&range=last_30_days&search=Written by the tour to be compared&sort=committed&tax_basis=excluding_tax, by a press$",
+      "why": "A supplier is looked for from the pick Search with this very question, the same days, tax and order in it; the walk of this release sent it too, from the sheet that all registers share."
+    },
+    {
+      "page": "^(DeliveriesScreen|PurchaseOrdersScreen|SuppliersScreen)$",
+      "what": "^الشركات المعروضة: Cedarline Medical Supplies$|^\"الشركات المعروضة: Cedarline Medical Supplies\" is \"الشركات المعروضة\" now$|^1 \"الشركات المعروضة Cedarline Medical Supplies\"( stands under another name: \".+\")?$",
+      "why": "On a tablet whose figures are shown stands on the rail by the name of the company under its mark. It is heard as companies shown with the whole name as its value and opens the same choice; the button in the head that counted the companies does not stand there a second time."
+    },
+    {
+      "page": "^PurchaseOrderDetailScreen$",
+      "what": "^/PurchaseOrderDetailScreen$",
+      "why": "On a tablet the order opens beside the list it was pressed in. P0100129 was opened there by hand in both languages: its vessels, what is not here yet, its five lines and its totals, with a way to put it away."
+    },
+    {
+      "page": "^SupplierDetailScreen$",
+      "what": "^/SupplierDetailScreen$",
+      "why": "On a tablet the supplier opens beside the suppliers. AlNahda Labs was opened there by hand: what is owed and still to come, the nine open orders with the number, the ages, and what arrived without a bill."
     }
   ]
 }

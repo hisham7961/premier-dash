@@ -333,8 +333,10 @@ class _Lead extends StatelessWidget {
                     ProseText(strings.plural('workforce.cost.lead.billedLate', n), style: quiet),
                 ],
               ),
-            // Beside the piece that grips into the foot these words keep to their side.
-            if (used.isNotEmpty) AboveGrip(grip, child: Text(used, style: quiet)),
+            // Beside the piece that grips into the foot these words keep to their side; where nothing was used the foot
+            // keeps its room all the same, or that piece would lie over the first words of a month.
+            if (used.isNotEmpty || grip != null)
+              AboveGrip(grip, child: used.isEmpty ? null : Text(used, style: quiet)),
           ],
         );
       },

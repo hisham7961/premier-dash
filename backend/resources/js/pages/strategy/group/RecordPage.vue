@@ -9,6 +9,7 @@ import CollaborationRecord from '../../../components/strategy/group/Collaboratio
 import ComparisonRecord from '../../../components/strategy/group/ComparisonRecord.vue';
 import DecisionBar from '../../../components/strategy/DecisionBar.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordStanding from '../../../components/strategy/group/RecordStanding.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RecordVersions from '../../../components/strategy/group/RecordVersions.vue';
@@ -69,6 +70,7 @@ const PARTS = { selection: SelectionRecord, comparison: ComparisonRecord, scenar
 
 <template>
   <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[300, 150]" @retry="again" /></template>
     <StrategyPage v-if="one" :title="one.name">
       <template #actions>
         <UiButton v-if="!isChoice" @click="show">{{ word('show') }}</UiButton>

@@ -661,7 +661,7 @@ class _TargetSheetState extends State<_TargetSheet> {
                   maxLength: 500,
                   minLines: 2,
                   maxLines: 5,
-                  decoration: const InputDecoration(counterText: ''),
+                  buildCounter: roomLeft,
                 ),
               ),
             ],

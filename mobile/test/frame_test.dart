@@ -236,6 +236,75 @@ void main() {
       await tester.binding.setSurfaceSize(null);
     });
 
+    testWidgets('both are heard, and what a page opens silences that page alone', (tester) async {
+      final heard = tester.ensureSemantics();
+      await tester.binding.setSurfaceSize(const Size(1000, 800));
+      await tester.pumpWidget(inTheme(Panes(child: page('list', opens: 'record'))));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('from list'));
+      await tester.pumpAndSettle();
+      expect(find.semantics.byLabel('from list'), findsOne);
+      expect(find.semantics.byLabel('from record'), findsOne);
+
+      await tester.tap(find.text('from record'));
+      await tester.pumpAndSettle();
+      expect(find.semantics.byLabel('from list'), findsOne);
+      expect(find.semantics.byLabel('from record'), findsNothing);
+      expect(find.semantics.byLabel('from record+'), findsOne);
+      await tester.binding.setSurfaceSize(null);
+      heard.dispose();
+    });
+
+    testWidgets('a sheet lies over both, and what it opens stands beside the list', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1000, 800));
+      await tester.pumpWidget(
+        inTheme(
+          Row(
+            children: [
+              const SizedBox(width: 100, child: Text('rail')),
+              Expanded(
+                child: Panes(
+                  child: Scaffold(
+                    body: Builder(
+                      builder: (list) => TextButton(
+                        onPressed: () => openSheet<void>(
+                          list,
+                          title: 'choices',
+                          fits: true,
+                          builder: (sheet) => TextButton(
+                            onPressed: () {
+                              Navigator.of(sheet).pop();
+                              openPage<void>(sheet, page('record'));
+                            },
+                            child: const Text('on'),
+                          ),
+                        ),
+                        child: const Text('ask'),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('rail').hitTestable(), findsOneWidget);
+      await tester.tap(find.text('ask'));
+      await tester.pumpAndSettle();
+      expect(find.text('choices'), findsOneWidget);
+      expect(find.text('rail').hitTestable(), findsNothing);
+      expect(find.text('ask').hitTestable(), findsNothing);
+
+      await tester.tap(find.text('on'));
+      await tester.pumpAndSettle();
+      expect(find.text('choices'), findsNothing);
+      expect(find.text('rail').hitTestable(), findsOneWidget);
+      expect(tester.getSize(find.widgetWithText(Scaffold, 'record')).width, 450);
+      await tester.binding.setSurfaceSize(null);
+    });
+
     testWidgets('a phone has one page', (tester) async {
       await tester.pumpWidget(inTheme(page('list', opens: 'record')));
       await tester.pump();

@@ -156,6 +156,14 @@ class _Watched extends StatelessWidget {
     final strings = Strings.of(context);
     final sums = summedUp(rows);
     final rhythms = _byRhythm(rows);
+    // Where every rhythm comes round on one day, that day is said once and not on each line.
+    final next = {for (final each in rhythms.values) _next(each)};
+    final sharedNext = rhythms.length > 1 && next.length == 1 ? next.single : null;
+    final nextOn = sharedNext == null
+        ? null
+        : strings('legal.monitoring.nextOn', {
+            'date': isolated(formatsOf(context).dayInList(sharedNext)),
+          });
     HueStep Function(Spectrum) hueOf(Json row) => switch (mapOrNull(row['last'])) {
       null => (hues) => hues.mute,
       final look when isUnfinished(look) => (hues) => hues.coral,
@@ -176,7 +184,10 @@ class _Watched extends StatelessWidget {
             if (sums.never == rows.length) ...[
               LeadWord(strings('legal.applies.columns.unknown')),
               ProseText(
-                strings('legal.monitoring.ofAll', {'n': formatsOf(context).count(rows.length)}),
+                together(strings, [
+                  strings('legal.monitoring.ofAll', {'n': formatsOf(context).count(rows.length)}),
+                  ?nextOn,
+                ]),
                 style: context.type.bodySmall,
               ),
             ] else
@@ -195,6 +206,7 @@ class _Watched extends StatelessWidget {
                           }),
                           if (_sharedDay(context) case final day?)
                             strings('legal.monitoring.lastOn', {'date': isolated(day)}),
+                          ?nextOn,
                         ]),
                         style: context.type.bodySmall,
                       ),
@@ -208,7 +220,7 @@ class _Watched extends StatelessWidget {
                 for (final each in rhythms.values)
                   _Rhythm(
                     saidOf(strings, each.first['cadence']) ?? '',
-                    next: _next(each),
+                    next: sharedNext == null ? _next(each) : null,
                     subjects: [
                       for (final row in each)
                         (saidOf(strings, row['subject']) ?? '', hueOf(row), row['last'] == null),
@@ -216,29 +228,25 @@ class _Watched extends StatelessWidget {
                   ),
               ],
             ),
-            FractionallySizedBox(
-              widthFactor: grip == null ? 1 : 0.46,
-              alignment: AlignmentDirectional.centerStart,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: grip == null ? 0 : Space.seven),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: Space.one,
-                  children: [
-                    for (final words in [
-                      if (sums.unfinished > 0)
-                        strings.plural('legal.monitoring.unfinished', sums.unfinished),
-                      if (sums.blind > 0) strings.plural('legal.monitoring.blind', sums.blind),
-                      if (sums.never > 0) strings.plural('legal.monitoring.never', sums.never),
-                      strings(
-                        meta['paid_research'] == true
-                            ? 'legal.monitoring.researchOn'
-                            : 'legal.monitoring.researchOff',
-                      ),
-                    ])
-                      ProseText(words, style: context.type.bodySmall),
-                  ],
-                ),
+            AboveGrip(
+              grip,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
+                children: [
+                  for (final words in [
+                    if (sums.unfinished > 0)
+                      strings.plural('legal.monitoring.unfinished', sums.unfinished),
+                    if (sums.blind > 0) strings.plural('legal.monitoring.blind', sums.blind),
+                    if (sums.never > 0) strings.plural('legal.monitoring.never', sums.never),
+                    strings(
+                      meta['paid_research'] == true
+                          ? 'legal.monitoring.researchOn'
+                          : 'legal.monitoring.researchOff',
+                    ),
+                  ])
+                    ProseText(words, style: context.type.bodySmall),
+                ],
               ),
             ),
           ],
@@ -267,6 +275,9 @@ class _Watched extends StatelessWidget {
   Widget _list(BuildContext context, String title, List<Json> rows, Cuts? grip) {
     final findings = [for (final row in rows) ...rowsOf(mapOf(row['last'])['findings'])];
     final isNewSaid = findings.length > 1 && findings.every(isWhollyNew);
+    // How often stands once over those it holds for, unless every other row would have a heading.
+    final rhythms = _byRhythm(rows).values;
+    final isGrouped = rows.length > rhythms.length + 1;
 
     return Tile(
       grip: grip,
@@ -283,7 +294,23 @@ class _Watched extends StatelessWidget {
                   style: context.type.bodySmall,
                 ),
               ),
-            for (final row in rows) _subject(context, row, isNewSaid: isNewSaid),
+            if (isGrouped)
+              for (final (at, each) in rhythms.indexed) ...[
+                Padding(
+                  padding: EdgeInsets.only(top: at == 0 ? Space.two : Space.five),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      saidOf(Strings.of(context), each.first['cadence']) ?? '',
+                      style: context.type.labelLarge?.copyWith(color: context.shades.text3),
+                    ),
+                  ),
+                ),
+                for (final row in each)
+                  _subject(context, row, isUnderRhythm: true, isNewSaid: isNewSaid),
+              ]
+            else
+              for (final row in rows) _subject(context, row, isNewSaid: isNewSaid),
           ],
         ),
       ),
@@ -370,10 +397,10 @@ class _Watched extends StatelessWidget {
 
     return EntryRow(
       name: saidOf(strings, row['subject']) ?? '',
-      about: isUnderRhythm
+      about: isUnderRhythm && (day == null || _sharedDay(context) != null)
           ? null
           : together(strings, [
-              saidOf(strings, row['cadence']),
+              if (!isUnderRhythm) saidOf(strings, row['cadence']),
               // When it comes round next stands with its rhythm, and a day they all share over them.
               if (day != null && _sharedDay(context) == null)
                 strings('legal.monitoring.lastOn', {

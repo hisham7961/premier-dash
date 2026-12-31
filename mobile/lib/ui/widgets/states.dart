@@ -627,15 +627,7 @@ class StaleNotice extends StatelessWidget {
           ),
         ],
         inFull: true,
-        act: onRetry == null
-            ? null
-            : TextButton(
-                onPressed: onRetry,
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsetsDirectional.symmetric(horizontal: 10),
-                ),
-                child: Text(strings('app.retry')),
-              ),
+        act: onRetry == null ? null : Again(strings('app.retry'), onPressed: onRetry),
       ),
     );
   }
@@ -738,18 +730,28 @@ class PanelSkeleton extends StatelessWidget {
   }
 }
 
-/// What stands in a button while the server works on what it asked for: it confirms the press, where
-/// a page that is waiting shows the shape of what will come.
+/// What stands beside a line while the server works on what was pressed in it: it confirms the press, where a page that
+/// is waiting shows the shape of what will come. A button turns by itself (`Act(isUnderWay:)`). It has the ink of its
+/// ground, is told to whoever hears the page, and stands still for whoever asks for less movement.
 class PressedMark extends StatelessWidget {
   const PressedMark({super.key, this.size = 18});
 
   final double size;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: size,
-    height: size,
-    child: const CircularProgressIndicator.adaptive(strokeWidth: 2),
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    label: Strings.of(context)('app.loading'),
+    child: ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: size,
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          color: context.shades.text,
+          value: MediaQuery.disableAnimationsOf(context) ? 0.7 : null,
+        ),
+      ),
+    ),
   );
 }
 

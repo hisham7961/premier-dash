@@ -10,8 +10,8 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../kit/kit.dart';
 import '../../widgets/figure_text.dart';
-import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
+import 'area_pieces.dart' show SmallWords;
 
 /// A figure with as many decimals as it needs and no more: the column it is kept in pads it.
 String unpadded(Object? figure) {
@@ -126,13 +126,22 @@ class ContestedRules extends StatelessWidget {
         isolated('${rule['rule_key']}'),
     ];
 
-    return Notice(
-      tone: PremierColors.of(context).warning,
-      icon: Signs.warning,
-      title: strings('legal.tax.contested', {
-        'rules': Formats(strings.locale.languageCode).list(names),
-      }),
-      body: strings('legal.tax.contestedBody'),
+    return Tile(
+      block: (hues) => hues.amber,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            Headline(
+              strings('legal.tax.contested', {
+                'rules': Formats(strings.locale.languageCode).list(names),
+              }),
+            ),
+            SmallWords([strings('legal.tax.contestedBody')]),
+          ],
+        ),
+      ),
     );
   }
 }

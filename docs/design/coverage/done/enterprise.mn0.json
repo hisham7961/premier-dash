@@ -1,4 +1,23 @@
 {
+  "phone:AlertScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "What is this matter, how long has it stood, and who has it?",
+      "leads": "The matter in its own words over what it is worth, or over the days it has stood where nobody can say so; with a day it is due, that day on a line against today. Who has it grips into it on lime with what may be done",
+      "why": "Nine rows of label and value became one black piece and one of lime: taking, putting off, bringing back and closing stand in sight under the name they change and no longer behind a word for acts; where it cannot be taken here the way to where it is kept is the act. Whoever saw it says only what the head does not say, with the moment at the end of the line, so that the same sentence stands once and not three times. Why it stands where it does and the score it comes from are one piece, with the way to the weights at its foot"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The matter is told in a sentence and the figure of its days stands under that sentence: without the words nobody knows what the days are of"
+      }
+    ]
+  },
   "phone:AreaScreen": {
     "rethought": {
       "by": "mn0",
@@ -6,6 +25,19 @@
       "question": "What does this area of the companies say now, and does it want anything of me?",
       "leads": "the one figure or the count that answers the view, drawn beside what is counted in the same measure, with what waits gripping into it on lime",
       "why": "The state of the data, a paragraph and a list of equal figures stood before the answer. Now the figure leads on black, the first matter that waits is told whole on lime with its way, two figures stand in the colour of their matter, the rest are rows and what is not known is one fold; the areas and the companies stand only with the view about them; on a tablet the lead and what waits are one column and the parts the other."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:ConflictScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "Two records say different things of one order: which of them is right?",
+      "leads": "The two amounts face to face with their lengths from the middle outward, every other difference on a torn thread",
+      "why": "Four panels of label and value became two records beside each other; who says it and when heads its own side; the three answers stand on lime with what follows from each, and the one pressed is chosen already in the sheet that asks why"
     },
     "seen": {
       "by": "mn0",
@@ -35,6 +67,281 @@
       "question": "Is the centre on, and for whom?",
       "leads": "On or off in the largest letters, since when and by whom, with its switch; for how many companies grips into it in teal",
       "why": "The companies it works for stand first and no more between those that are off, the two lists of ways to other settings are one, each way says what is set there, and the sentence over the first piece went to the sheet of the pages."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:KeptScenarioScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "What did this scenario come to, and may I still rely on it?",
+      "leads": "The figure that decides, what came of it once its days are over and the middle case before that, on one lane from the careful to the hopeful case with a bead where what came lies",
+      "why": "Thirteen tables of three figures became one lane on the black piece and one panel of lines on its scale; what moves the result most is drawn around the middle case; the row of five buttons went under the thumb, and asking the board or opening its decision onto the answer; what it is for and when what came will be counted grip into the lead"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:KeptScenarioScreen._board": {
+        "words": "Says what the board is shown and who may open it, with the one act; reached from the answer itself",
+        "looked": "read in its source, not opened in the pictures: the act stands on the answer"
+      },
+      "phonesheet:KeptScenarioScreen._forget": {
+        "words": "Names the scenario under its title before it is deleted",
+        "looked": "read in its source, not opened in the pictures: the round button with the bin under the thumb"
+      }
+    }
+  },
+  "phone:MatchScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "Are these two records the same, and what moves if I say yes?",
+      "leads": "The two records face to face under circles that lie over each other as far as it is sure, and a thread between what both say, torn where they differ",
+      "why": "Five white pieces of names and values under each other made the reader compare by scrolling. Both sides stand in one piece, what differs comes first on the threads and what they share is written once on the thread; what a yes moves is the figure on lime, over the three answers. The ways on lie under it in one piece."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:FaceToFace": "Both records beside each other with their circles between them; under large letters each takes the whole line"
+    }
+  },
+  "phone:MatchesScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "Which records may be one, and which answer is worth most?",
+      "leads": "How many questions wait, a lane for each kind with two circles for every question, as large as the money on it and as close as it is sure",
+      "why": "A row of filters, a button and nineteen paragraphs came before any answer. The questions are drawn, a press on a lane leaves one kind, the first question is answered on lime under the drawing, and what is asked for the same reason says that reason once over the list. Those that are ticked take the lime with one answer to all of them."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:MatchRow": "One question in the list: a name both share is written once, the money at the end, and only what speaks against it or differs from the rest beneath"
+    }
+  },
+  "phone:QuestionScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "What would be left if I changed this price, this budget or these days?",
+      "leads": "Before a try the first thing the question is about, its value now and the box for another; or its accounts, suppliers and what each spends as bars. After it the figure that decides, between its cases",
+      "why": "Fifteen boxes one under another with a paragraph under each became rows with the box at the end of the line; where the values come from is one line at the foot; what nobody has to say is folded and named; accounts and suppliers open one by one; the answer takes the place of the question at the head, and what was tried stays under it to be changed again; Try it stays under the thumb"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:QuestionScreen._keep": "Asks for a name, what it is for and whether others may see it; opened by Keep it on the answer, which goes as soon as a value is changed",
+      "phonesheet:QuestionScreen._addPart": "One field for the name of an account or supplier the facts do not know, in place of a field that stood open on the page",
+      "phonepart:LeverRows": {
+        "words": "The levers of the whole or of one part, those seldom needed behind one line that names them",
+        "looked": "seen on every question that was drawn"
+      },
+      "phonepart:LeverRow": {
+        "words": "Name over its value now, the box at the end; under them where letters are large",
+        "looked": "seen at 390 and at 360 with large letters"
+      },
+      "phonepart:TriedBox": {
+        "words": "The unit stands in the empty box and after the digits once there are some; a minus only where a value may fall",
+        "looked": "seen on the lead and in the rows"
+      }
+    }
+  },
+  "phone:ThingScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "Which records are counted as this one, and does each of them belong?",
+      "leads": "The name with the number of its records, and every record on a strand that runs into it",
+      "why": "Each record was a block of rows with a grey word for how sure it is. How sure all of them are is said once under the name, a record opens what it says of itself, a tick beside it takes it out in the same piece. A question that is still open is answered on lime right under it, the decisions follow with the way back under each."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Strand": "The line from a record into the thing it is part of, broken where that is not certain"
+    }
+  },
+  "phone:ViewPage": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "What does this one view of the area answer, and which of its rows wants me?",
+      "leads": "the figure or the count the view is about, with its days or its like drawn on the same black piece; seen: supply.suppliers (whole by the promised day), treasury.ahead (cash and its weeks), excellence.process (cases), commerce.catalogue (complete), marketing.seasons (the next season by name), treasury.committed (the largest bound amount)",
+      "why": "Every row of a register took five lines, each with its own press for more and a label for every cell. Now a row is its name, what differs and its figure, opens in place, and what most rows agree on is said once over them; the course moved onto the lead, noughts are one line, the steps of a process and the ways between them became one road, and the reasons for what is missing are one line that opens."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ViewOpening": {
+        "words": "the figure, its course or its like on one scale, and what waits gripping in; a first row is headed by its state, day or figure",
+        "looked": "mn0 drew commerce.catalogue, treasury.ahead and marketing.seasons in the running app"
+      },
+      "phonepart:OtherFigures": {
+        "words": "two figures in the colour of their matter, the rest as rows, bare noughts joined in one line, what is not known in one fold",
+        "looked": "mn0 drew excellence.improvements and commerce.customers in the running app"
+      },
+      "phonepart:CoverageLine": "one line under the lead: how whole the data are, on how many sources and until when; it opens on the sources"
+    }
+  },
+  "phone:WeightsScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "What counts how much in the scores of the tower, and does anybody want to change it?",
+      "leads": "The health of a company by its kind: five bands under each other out of the same seven areas, each area in one colour and in one place through all of them, its weight written in it; a touch on an area holds it in every band",
+      "why": "Ten white pieces with forty rows of a name and a digit became one drawing and one register. The kinds of company lie under each other because they differ only in how the same areas are weighed; what decides which matter comes first stands open as bars, the sides of the business say their weights in one line and open. Version and the least that has to be known are said once where all agree. Other weights that wait for approval stand before the drawing on lime with the way to the request, and the drawing grips into them"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a drawing of proportions: no single figure answers what counts how much"
+      }
+    ]
+  },
+  "phone:enterprise/tower/RequestScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "What am I asked to agree to, what would it change, and who asks?",
+      "leads": "What would change by its own name, with the figures and days it turns on beside each other on black; why it is asked and by whom grip into it on lime with the way to read it in full and decide",
+      "why": "The request was one white row under two sentences of caution, with every line of what was signed in the same size. The name leads now, or what is asked where the server only gives a number; that nothing has changed yet stands beside the act it is about. Whom it is for and its version lie at the end, since the company stands over the page. To somebody who may not decide the piece is plain and says why. One that has its answer still shows what it was about and says which answer, by whom and when, with the way to what still waits"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The answer of this page is a name and what would change about it, and most requests of the center carry no amount"
+      }
+    ]
+  },
+  "phone:enterprise/trust/QuestionsScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "Did a source start telling something else than usual, and what do I look at first?",
+      "leads": "How many changes wait, over a lane for each thing along the same days: grey up to the usual, amber over it, hatched where something is missing",
+      "why": "The list of sentences became lanes against a dashed usual, read under the finger; the first contradiction or change is answered on lime; the rest lies folded under its source, the figures that rest on it named once; an empty list of contradictions became one line of the lead"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CaseLane": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "One line of an answer from nought: whole as far as every case goes, hatched from the careful to the hopeful one, a stroke at the middle and a bead where what came lies"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:QuestionInHand": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "The first question of the list and the open question of a thing are one piece: which two, from where, the money, what speaks for and against, yes and no, and the way to both sides"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:SidesMark": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "Two circles take the place of the coloured word for how sure it is; they share more the surer it is, and the word stands beside them once"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ToldBlocks": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "Only the lists an answer rests on and scenarios laid beside each other are still drawn by the blocks of the views; cases, warnings, what moves the result and what is to be known have pieces of their own"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:enterprise/links/Compared": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "Two lists of values became one: torn threads first, then the values both share, then what only one side tells"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:enterprise/links/PartTile": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "A record folds what it says of itself, since when and by which rule it belongs; one without a name of its own is known by the system it stands in"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:enterprise/links/Reasons": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "A reason says what both sides say only where that does not stand beside it on a thread already; for and against differ in sign and colour"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:enterprise/views/SourceRow": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "A source with its age and what it lacks stands behind the one line of the sources and no longer before the answer; the row itself is as it was."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:enterprise/views/StateMark": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "A state on the lime takes the ink of the piece and keeps its shape, since a colour of its own would not be read there."
     },
     "seen": {
       "by": "mn0",

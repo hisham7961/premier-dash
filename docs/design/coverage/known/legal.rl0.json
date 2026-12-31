@@ -643,6 +643,11 @@
       "page": "^legal\\.documents$",
       "what": "^GET /legal/entities/\\d+/documents\\?awaiting_review=1&companies\\[\\]=1&state=retired, by a press$",
       "why": "The choice of the state waits behind More filters. Out of use was chosen there on 31 December with the papers to check in view, in both releases: the same address was asked, with the same three choices."
+    },
+    {
+      "page": "^legal\\.documents$",
+      "what": "^the column \"الانتهاء\" of the table |^\"Ends\" is no column of the table ",
+      "why": "Reports, letters and drafts have no end. Where none of the papers in view has one, no column of dashes stands for it; as soon as one of them has an end, the column stands with its day and how far off it is."
     }
   ],
   "renamed": [

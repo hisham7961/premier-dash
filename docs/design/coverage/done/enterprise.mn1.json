@@ -1,4 +1,24 @@
 {
+  "phone:AccountsScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What can I use at each bank today, and what did the bank move that nobody explained?",
+      "leads": "What is free in every account, each over its length of what is booked, with the held part hatched",
+      "why": "Three tall cards with a statement each became one black piece; the first unexplained movement grips in on lime with its answer, what is held back stands over all accounts, and journals and acts open under each account."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:AccountCard": "It was the whole card of an account; now it is its row in the books, which opens to the sentence on both sums and to what may be done",
+      "phonepart:AccountsFree": {
+        "words": "Every account on one black piece with its length: free in azure, held back hatched in amber, below nought coral; an estimate is hatched too",
+        "looked": "it stands when the page opens"
+      }
+    }
+  },
   "phone:BeginImprovementScreen": {
     "rethought": {
       "by": "mn1",
@@ -37,6 +57,25 @@
         "why": "The answer is the drawing of the lanes: the amounts are of several currencies and no sum of them is a figure"
       }
     ]
+  },
+  "phone:CostRulesScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Whose is each cost, how are the shared ones divided, and what belongs to nobody?",
+      "leads": "Every rule that holds on its thread to its project; a shared cost goes on in three ends; what waits grips in on lime",
+      "why": "The cards by state became one drawing of where costs go; the labels of nobody stand among them, a pressed thread opens its reason, days, shares as bars and the ending, and rules that are over are folded."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Threads": {
+        "words": "Costs run to projects, shared ones fork after their measure",
+        "looked": "mn1 pressed Costs of Storage in English and light"
+      }
+    }
   },
   "phone:ExperimentScreen": {
     "rethought": {
@@ -120,6 +159,24 @@
     "seen": {
       "by": "mn1",
       "on": "2026-12-31"
+    }
+  },
+  "phone:MoneyScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "How far does the money hang together from the shop to the bank, and where did this number go?",
+      "leads": "2,591 of 2,999 records tied, and under it the money running through its stages to the bank, whole where tied and hatched where not yet",
+      "why": "A list of counts for each kind became one stream on one scale, a currency at a time; following a number stands on lime in its foot, and first where somebody came with a number; what cannot be tied has a piece of its own with its reason"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WayToBank": "the stages one under another with the money running between them",
+      "phonepart:BesideTheWay": "refunds, parcels and returns, with a length only where something is not tied",
+      "phonepart:CannotBeTied": "the amount nothing can be tied to, on amber, with why"
     }
   },
   "phone:PriceRulesScreen": {
@@ -211,6 +268,25 @@
       }
     }
   },
+  "phone:SupplyRulesScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "By what is each bill of the way divided, what is a supplier measured by, what does a store hold, and does any of it want me?",
+      "leads": "Each kind of bill on its thread to its measure; what waits, or else the count furthest from the books, grips in on lime",
+      "why": "Three lists of rules by state became what holds today: a pressed thread reads who said it and why, the four weights are columns on teal, a store has its days on one scale, a count faces the books in two bars, and rules that are over are folded."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Threads": {
+        "words": "Bills run to measures; one that is pressed stays and the others step back",
+        "looked": "mn1 pressed Freight in Arabic and dark"
+      }
+    }
+  },
   "phone:ThemesScreen": {
     "rethought": {
       "by": "mn1",
@@ -222,6 +298,37 @@
     "seen": {
       "by": "mn1",
       "on": "2026-12-31"
+    }
+  },
+  "phone:WayScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Where did the money of this sale, payment or payout go, and has it reached the bank?",
+      "leads": "What reaches the company, or the amount of the record, over its stations on one thread",
+      "why": "Four lists that said the same records became one thread with a bead for each; the question or the difference grips into its foot, equal words of a sale stand together, and by what all are tied is said once."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:pages.way": {
+        "words": "All records of one kind, each leading to its own way, instead of 76 rows on the page",
+        "looked": "by hand: pressed the station of the four refunds of po-pay-5"
+      },
+      "phonepart:WayStations": {
+        "words": "Drawn in place of the list On the way: a ring where one came from, dots for many, a broken thread to what is asked",
+        "looked": "by hand on order 2424 and payout po-pay-5"
+      },
+      "phonepart:WayDisagrees": {
+        "words": "The difference of the case is the large figure on coral, and its record leads to the case",
+        "looked": "by hand on order 2424, where it grips in, and po-pay-5, where it follows the question"
+      },
+      "phonepart:SaleWords": {
+        "words": "Lengths on one measure in place of twelve rows; the words that agree share one figure, unknown ones are one line",
+        "looked": "by hand on order 2424"
+      }
     }
   },
   "phone:WriteProcedureScreen": {
@@ -334,6 +441,152 @@
       }
     }
   },
+  "phone:enterprise/tech/PlanScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What of this plan stands, what does nobody know, and what can I say of it now?",
+      "leads": "how far the plan is, from what is shown to what may be, over its items as houses as wide as they weigh and as high as the steps they need",
+      "why": "Five sentences under each of five items became one drawing with the steps as floors; the finger reads a house under it. The item nobody has said was seen at work grips in on lime with its act; the items open one by one for what shows them and who saw them, and why the plan exists, by whom and its end stand last."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Skyline": {
+        "words": "The items of one plan by weight and by step, the chosen one read under the drawing while the others step back.",
+        "looked": "drawn by phone.sh for plans 1, 2, 5, 6 and 7 of looks/tp.mjs and pressed at PAY-2"
+      }
+    }
+  },
+  "phone:enterprise/tech/PlansScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "How far is each of our projects of what was agreed, and which has nothing to be measured by?",
+      "leads": "every project on one ground, filled as high as its plan is shown to be done, plots beside them for those without a plan",
+      "why": "Three lists by state became one street of projects; a project without a plan was not on the page at all and is now a plot that is pressed to write its first one. The plan that waits stands on lime with the way to the approvals; who wrote a plan and why opens under its row, and the ended ones are folded with their count."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Street": {
+        "words": "The projects side by side: grey bars for what nobody tells, an outline for what waits, a broken plot with a plus where no plan was written; each is a press.",
+        "looked": "drawn by phone.sh with the server of the tree and with looks/tp.mjs, plot pressed in enterprise_tech_test"
+      }
+    }
+  },
+  "phone:enterprise/terms/AgreementScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What does this promise come to, until when, and does anybody still have to act?",
+      "leads": "The figure of the promise with its own drawing: steps, days, a growing credit or a share",
+      "why": "The head of label and state became the promise as a drawing of its kind; its days with today on them, or the second look it waits for, grip in; passage and numbers are one piece; older periods and who wrote it are folded"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:enterprise/terms/AgreementsScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Which promise of our contracts is gone next, and what does each say?",
+      "leads": "The day the first promises end, over a stair of the last days of all that hold",
+      "why": "The list by state became a stair of last days that is pressed for its names; the draft that waits grips in on lime; suppliers and selling stand apart, each promise by its figure; contract and first day are said once; what is over folds"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:StairOfEnds": {
+        "words": "a strip for each promise up to its last day, amber for suppliers and violet for selling",
+        "looked": "seen as the lead of the page in both languages, with large letters and on a tablet"
+      }
+    }
+  },
+  "phone:enterprise/ties/CaseScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "How much is missing here, on which side, and what do I do about it?",
+      "leads": "The difference, over what was expected and what was seen running outward from one middle, with the missing length hatched",
+      "why": "Seven panels of label and value became one black piece with both sides drawn; the record that is only asked, the request of a second person or what would close it grips in and is answered there; what was kept back hangs step by step from what was taken in; the steps are folded"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:BothSides": "expected and seen from the middle outward, seen with one side missing, both there and nothing expected",
+      "phonepart:AskedTie": "two names on a broken thread with what speaks for them",
+      "phonepart:KeptBack": "bars that hang where the one before ended, seen on case 5",
+      "phonepart:FirstRows": "four of many, all of them one press on",
+      "phonepart:CaseSteps": {
+        "words": "what happened on a line of time, the sums again only where they moved",
+        "looked": "the test of the page opens it by its name"
+      },
+      "phonepart:CaseDecision": "lime where this reader decides, aqua on its way, teal once closed"
+    }
+  },
+  "phone:enterprise/ties/CasesScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Where is money missing, and which case do I open first?",
+      "leads": "What is open in the currency most cases are in, each case a column by age, missing up and unexpected down",
+      "why": "Two loose sums over a list became one amount drawn by its cases; the first case is opened on lime and not listed again; the reason most share is said once; a row says only the side that is not there"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:CasesOverDays": {
+        "words": "a column for each case, the oldest first; a finger on it names the case, its amount and its age",
+        "looked": "seen as the lead of the page in both languages, with large letters and on a tablet"
+      }
+    }
+  },
+  "phonepart:AskedTie": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "The two records that may be one hang on a broken thread with what speaks for it under them; the way of a record asks with the same piece as the case does"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CaseTile": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "Its line of five things became lines of their own; the amount said twice and the reason most cases share are left to the figure and the lead"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FirstRows": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "A record can have fifty ties: the first four stand and one press shows the rest, so that what comes after them is in reach"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:NextOfTrial": {
     "rethought": {
       "by": "mn1",
@@ -372,6 +625,28 @@
       "by": "mn1",
       "on": "2026-12-31",
       "why": "Lengths on one line, whole, hatched or an outline with marks across, so that money said, read and confirmed and hours a plan takes are told apart by one drawing in the whole centre."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:Threads": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "New: names at the edge of reading, each on a thread to what it belongs to; whole where a rule holds, thin where nobody spoke, broken where it waits, so that a list of rules is seen in one look."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:TieTile": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "Says only the other record and what is news: that it is tied is why the row is there; what speaks for it, the rate and who said it open under it with the way of that record"
     },
     "seen": {
       "by": "mn1",

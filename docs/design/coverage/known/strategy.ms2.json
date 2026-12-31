@@ -1,0 +1,70 @@
+{
+  "reasons": [
+    {
+      "page": "strategy/markets/ExpansionScreen$",
+      "what": "^2026-12-04",
+      "why": "The day a paper was changed stands on its row with its version, without the year that everybody knows (dayInList)."
+    },
+    {
+      "page": "strategy/markets/ExpansionScreen$",
+      "what": "المعروف لا يكفي بعد لترتيب أي سوق",
+      "why": "The market most is known of leads the lime piece with its share and the least a score needs; how the order is made opens at the foot of the black piece."
+    },
+    {
+      "page": "strategy/markets/ExpansionScreen$",
+      "what": "^افتراض$",
+      "why": "That a number is assumed stands in the line under its measure, after the name of the market."
+    },
+    {
+      "page": "^GapsScreen$",
+      "what": "(عوامل التصفية|Filters)",
+      "why": "Market, state, kind and offer stand as pills of their own name in the line over the list, beside the search, and no sheet of filters is opened for them."
+    },
+    {
+      "page": "^GapsScreen$",
+      "what": "\"(تطبيق|Apply)\"",
+      "after": "^(عوامل التصفية|Filters)$",
+      "why": "Each pill applies what is chosen at once, so the sheet of filters with its button to apply is no more."
+    },
+    {
+      "page": "^GapsScreen$",
+      "what": "(المطلوب: |What is asked for: )",
+      "why": "The row of a gap still leads to its page; what is asked for and what speaks against it is said once under the name of the kind where all gaps of it say the same, and on the row where it differs."
+    },
+    {
+      "page": "^GapsScreen$",
+      "what": "^\\d+ .(المطلوب|What is asked for)",
+      "why": "What all gaps of a kind say of what is asked for stands once under the name of the kind and not on each of its rows."
+    },
+    {
+      "page": "^GapsScreen$",
+      "what": "^[\\d-]+ .(آخر ملاحظة|Last seen)",
+      "why": "The day a gap was last seen stands once under the name of the kind where all gaps of it were seen on the same day."
+    },
+    {
+      "page": "^GapsScreen$",
+      "what": "^GET .*/market-gaps\\?.*words=Written by the tour",
+      "why": "The search is a pill over the list that opens its field in a sheet, and asks the same address with the words typed there."
+    },
+    {
+      "page": "^EntryScreen$",
+      "what": "^ما يمنع المضي فيها",
+      "why": "What holds the paper back is the step that grips into the lead, under the name of what has to be settled first."
+    },
+    {
+      "page": "^EntryScreen$",
+      "what": "(النقد شهراً بشهر|النقد المتراكم بحسب الخطة|الأدنى في )",
+      "why": "The cash month by month is the drawing of the lead: its lowest amount and month stand over it as the figure of the page, and what is left at the end at its foot."
+    },
+    {
+      "page": "^EntryScreen$",
+      "what": "^مؤكد$",
+      "why": "How sure an amount of the plan is stands on the line under the name of its lane, after what the money is for."
+    },
+    {
+      "page": "^EntryScreen$",
+      "what": "^(ما يتطلبه الدخول|كل نقطة محسومة|قائم$)",
+      "why": "The open points of the paper stand in the step with the act that gives them out; a heading for what it takes is there where points are settled or not wanted, and nothing is said twice."
+    }
+  ]
+}

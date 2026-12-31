@@ -30,10 +30,52 @@ Judged on 1 January (Kuwait), every line of the piece that wanted a judge; what 
 - `legal/RequestSummary`: a list of six and more is read down two columns.
 - The answer of an exercise lies on its own piece across a thin line; `AdviceReasons` has no ground of its own.
 
+Mended after that judge (1 January, Kuwait):
+- `OfficeBar`: what is chosen takes a second line and its hint says all of it. The names on performance follow the language that was changed on the page, at 390 too, both ways: six names in the other language were the walk.
+- `costs`: while no limit is used the blue piece is What is left, of the whole office (`RoomLeft`, `isUntouched`); which limit is nearest is asked again as soon as one is used.
+- `cost/DivisionPart`: the band is cut by parts of a hundred (under a dollar it had shrunk to a few px); in a hand the part stands under the company and the amount beside it. No office of the invented world is a group: `GET costs` was altered in the browser to see it.
+- `gov/VersionChanges`: what changes and what it costs beside each other, amounts as they were set (`digitsAsSet`). Seen with level, permissions and a budget given by hand.
+- `WorkforceRegion plain` lays the gap between its pieces itself; no page gives one.
+- Seen and right as they stand: the windows change, ask_for_yes and older of a project (`/projects/5`), a lesson in an approval (`/approvals/399`), the two reasons for «مسح الكل» on people and performance.
+
+Mended on 1 January, later (RUN 53048914356 holds all of it):
+- `costs.lines`: a call is one line where there is room, all amounts under each other at the end and Enter the bill before them; no second column. `costs.budgets`: an opened budget has its two acts beside its terms, so the lime piece beside it grows by some 75 and not by 140 px. Seen as `workforce_manager` (reads, may do nothing: amber and graphite, no act), and failed.
+- `layout/Register` (shared, every centre): when the list failed and says so in the whole window, the head no longer keeps the shape of a count that is coming.
+- `performance.item`: while nothing could be counted all of it is one black piece; the blue block with a large 0 is gone. With one measure and more it stands as before.
+- `work.item`: how it was given stands under what was asked while nothing came of the work, unless a question stands there. Words of the source that were printed over the steps (`=== 0" :empty=`) are gone.
+- `employee`: Works with lays its three people beside each other where it is as wide as the page. `mine`: in a hand a kind is 85 px high (it was 160), its figure beside name and faces.
+- Seen and right as they stand: feedback (empty, failed, as a reader, its window of the answer), exercises (empty, failed, as a reader), settings as a reader.
+- `results.item`, 82921: two lines of one amount, with and without depreciation; the first leads now. Its reason is written.
+- `known/workforce.{dw0,dw2,dp0}`: gone through by a sieve for patterns that take too much, not held against the pages. Too wide: in dw0 the reason of `workforce.work` that takes every link to `/workforce`, `/legal`, `/strategy` after the search was used, and those of `workforce.office` that list single names and short words.
+
+Mended on 1 January, last (KEPT: quality.item, results.item, and in the app workforce/cost/BudgetsScreen):
+- `quality.item`: the checks stand with the result while a verdict is awaited, and also afterwards where what is not known already fills the side (`isUntoldBeside`); of one no longer needed they stand with what is told of it. The box of the note is high only where nothing else stands beside. No figures at all is said in What it rests on (`ResultRest`).
+- App, Change of a budget: the new amount first, under the title whose it is and what it allows now; whose it is and what happens near the end are told on the line of what may wait (`usual`, new in `askAct` and `askedIn`). `changeTitle` of the costs is gone from both dictionaries.
+- `/workforce` on its first day as somebody who may not take in an employee: seen in four corners, stands as it is (the answer of `auth/me` was altered in the browser).
+- The tests of `dw0`, `dw2` and `dp0` were held against the release before with `checks.py 954a9be3a HEAD`: words and orders, nothing let through; two are tighter now (memory: in use; skills: one box, of what lies open).
+- The wide reason of `workforce.work` in `known/workforce.dw0.json` explained nothing any more and is gone.
+
+Mended on 1 January, the four that were left (tower, approvals, approvals.one, academyEmployee; KEPT or in the run named at the hand-in):
+- `ops/WorkWay` in a hand: discs under the name, faces at the end of the line; a station of more than three keeps the height of two rows of faces from the start, because the faces are asked for besides (moves 0.005, was 0.067).
+- `gov/WaitingByCenter`: The oldest since stands once over the days; a reader who hears the page hears it with each.
+- `approvals.one`: a first version stands with its cost in the grid under the pair; for a lesson `EvidencePart` takes the facts of the request (`told`) and `LessonTold within` is a plain piece, so one piece alone is black. `legal/RequestSummary` (shared): six and more are read down two columns in a hand too.
+- `academyEmployee`: No skill yet is as large as an answer.
+- `exercises`: where no exercise waits for a yes, the first set of what has to be known that does lies on the lime (`leads` of `OwnCurriculum`). The invented world has none: the two answers were altered in the browser.
+- RUN 53047259851 is read: reasons in `known/workforce.rw0.json`, all its pages whole. Its two faults, both once and both of `frame/PagesRow` at `/workforce/work` in English on a desk (Projects pale, My appearance cut), were looked for in both grounds and are not there: a moment of the walk.
+- Every piece on `--hq-day` was looked over: those that write on it take `--hq-on-day`, which is dark in both grounds.
+- Not mended, of the frame: a long name of a record pushes the bar at 390 once it is known (`/workforce/approvals/399`, 0.057).
+
+Done in the night to 1 January (UTC), after the list of the closing:
+- `approvals.one`: a first version says that it is the first, and its cost, in What it rests on (`VersionChanges within`); the three short pieces share one row unless more than two names may decide (`is-even`).
+- `quality.item`: the checks stay with the result while a verdict is awaited or where two things unknown stand beside it; with one they go with what is told of the review (18).
+- `mine`: on a desk what has to be known is written at 21. `exercises`, `lesson`: figures take 30 or 46 by the width of their piece, no size between.
+- `legal/LegalTrail` (shared): whose it is wants 6rem and no longer 7 before it takes a second line; /academy/employees/14 at 390 is a row shorter.
+- By hand, with every save held back in the browser: change, transfer, pause and end of a task, the division and its window (`GET costs` altered, three companies), settings failed, an employee who passed and one who did not. All stand.
+- Every run up to 53048914356 is read: `still.mjs workforce '^workforce'` names nothing.
+- A nought of the cost is said in words (Nothing was paid for it); the walk saves a window once for all records, so a save that is missing on one record is looked for on the next before anything is mended.
+
 What is left:
-- RUN 53038079820 (31 December): settings, performance, performance.item, feedback, exercises, costs.lines, costs.budgets, as they stand now. Nobody has worked through its words.
-- RUN 53040511636 (31 December, night): costs, costs.lines, costs.budgets, skills as they stand after the days of the calls and the new window Change. Nobody has worked through its words; read it instead of 53038079820 for these pages.
-- RUN 53035178047 (31 December): workforce, office, lessons, lesson, approvals.one, work, work.item, employee, mine, tower, as they stand now. Nobody has worked through its words.
-- RUN 53032712794 is read: reasons in `known/workforce.rw0.json`, the fault on skills mended. Open are 82921 «القيمة» on results.item and «مسح الكل» on people after the office was chosen.
-- RUN 53029533045 (31 December, before all of the above but the first three points): rooms.versions, results.item, quality.item, work.item, work, employee, mine, performance, performance.item, approvals, settings, costs, costs.lines, feedback. Nobody has worked through its words; quality.item, results.item and approvals were changed since and are read in the run after it.
-- Not begun: what the frame takes at 390, and the pages named in the hand-in.
+- RUN 53052833508: tower, approvals, approvals.one, academyEmployee, quality.item, results.item, office, and in the app cost/BudgetsScreen. RUN 53053372339: exercises. Their words are not read.
+- App, `cost/BudgetsScreen`: not seen at 360 with large letters nor on a tablet; `budgets_screen.dart` line 362 in the first days of a month.
+- `part:workforce/gov/VersionChanges` with a changed level, permission and budget: only with an altered answer; the invented world has no such request.
+- What the frame takes at 390 belongs to rh0.

@@ -93,7 +93,9 @@ test('what waits is ticked once it was opened, and put on together in the versio
     assert.doesNotMatch(page.text(), /Financial analysis/, 'what is on does not wait');
     for (const name of ['Draft of a decision', 'Draft of a plan']) {
         await read(page, name);
-        await page.fire(page.all('input').find((one) => one.props.type === 'checkbox'), 'change', { target: { checked: true } });
+        const boxes = page.all('input').filter((one) => one.props.type === 'checkbox');
+        assert.equal(boxes.length, 1, 'only the one that lies open can be ticked');
+        await page.fire(boxes[0], 'change', { target: { checked: true } });
     }
     await page.click('Put on');
     await page.fill('What you looked at', 'Both read');

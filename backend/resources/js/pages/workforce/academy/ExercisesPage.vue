@@ -36,6 +36,8 @@ const mayAdd = computed(() => exercises.meta.value?.may?.teach === true && !isFi
 /** In a hand what waits is read before the row of what could be added, which then stands at the end of the list. */
 const narrow = useNarrow();
 const leads = computed(() => exercises.rows.value.find(({ may }) => may.approve)?.id ?? null);
+/** Where no exercise waits for a yes, the first set that does. */
+const leadsSet = computed(() => (leads.value ? null : curricula.rows.value.find(({ may }) => may.approve)?.id ?? null));
 
 const onExercise = (act, one) => (act === 'change' ? begin(act, one, () => change(one)) : act === 'replace' ? begin(act, one, () => replace(one)) : settle('exercises', act, one));
 const onCurriculum = (act, one) => (act === 'change' ? curriculum(one) : act === 'replace' ? curriculum(one, true) : settle('curricula', act, one));
@@ -43,7 +45,7 @@ const onCurriculum = (act, one) => (act === 'change' ? curriculum(one) : act ===
 
 <template>
   <WorkforcePage :title="t('workforce.academy.pages.academy')" :subtitle="word('subtitle')">
-    <template v-if="mayAdd && !(narrow && leads)" #actions><UiButton :variant="leads ? 'secondary' : 'primary'" :loading="dialog.opening.value === 'exercise'" @click="add">{{ word('add') }}</UiButton></template>
+    <template v-if="mayAdd && !(narrow && leads)" #actions><UiButton :variant="leads || leadsSet ? 'secondary' : 'primary'" :loading="dialog.opening.value === 'exercise'" @click="add">{{ word('add') }}</UiButton></template>
     <AcademyTabs />
     <RefusalNote :reasons="refusals" />
     <NothingYet v-if="isFirst" shape="paper" :text="word('none')">
@@ -58,7 +60,7 @@ const onCurriculum = (act, one) => (act === 'change' ? curriculum(one) : act ===
       </WorkforceRegion>
       <WorkforceRegion :title="word('curricula')" :subtitle="word('curriculaNote')" :resource="curricula.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('curriculaNone')">
         <template v-if="curricula.meta.value?.may?.teach" #actions><UiButton :loading="dialog.opening.value === 'curriculum'" @click="curriculum()">{{ word('addCurriculum') }}</UiButton></template>
-        <ul class="books"><OwnCurriculum v-for="one in curricula.rows.value" :key="one.id" :one="one" @act="(act) => onCurriculum(act, one)" /></ul>
+        <ul class="books"><OwnCurriculum v-for="one in curricula.rows.value" :key="one.id" :one="one" :leads="one.id === leadsSet" @act="(act) => onCurriculum(act, one)" /></ul>
         <TablePager v-if="curricula.meta.value?.last_page > 1" :meta="curricula.meta.value" :per-page-options="[25, 50]" @page="(page) => curricula.set({ page })" @per-page="(size) => curricula.set({ per_page: size })" />
       </WorkforceRegion>
     </div>
@@ -71,7 +73,7 @@ const onCurriculum = (act, one) => (act === 'change' ? curriculum(one) : act ===
 .sets { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-5) var(--space-4); }
 .rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); margin: 0; padding: 0; list-style: none; }
 .books { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
-.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-3); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .foot p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 @media (min-width: 1100px) { .sets { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); } }
 </style>

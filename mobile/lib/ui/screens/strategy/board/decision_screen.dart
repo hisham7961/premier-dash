@@ -161,7 +161,7 @@ class _DecisionScreenState extends State<DecisionScreen> {
           within: (context) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (tasks.isNotEmpty) ProseText(word('tasksNote'), style: context.type.bodySmall),
+              ProseText(word('tasksNote'), style: context.type.bodySmall),
               for (final task in tasks) GivenWork(task, words: words),
               if (prepares && !isOver)
                 WordLink.on(give.label, onPressed: () => give.form!(context)),

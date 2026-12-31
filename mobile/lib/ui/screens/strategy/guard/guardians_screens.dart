@@ -172,17 +172,23 @@ class _Standing extends StatelessWidget {
               ),
             if (putOffOf(context, now['put_off']) case final words?)
               ProseText(words, style: context.type.bodySmall),
-            ProseText(
-              [
-                '${say(context, 'guardians.lastLook')}: ${isolated(moment(context, now['last_look_at']) ?? say(context, 'guardians.never'))}',
-                '${say(context, 'guardians.dataAsOf')}: ${isolated(moment(context, now['data_as_of']) ?? notKnown(context))}',
-              ].join('\n'),
-              style: context.type.bodySmall,
-            ),
+            // Where nobody looked yet the sentence above has said it.
+            if (!_isFirstDay || open > 0)
+              ProseText(
+                [
+                  '${say(context, 'guardians.lastLook')}: ${isolated(moment(context, now['last_look_at']) ?? say(context, 'guardians.never'))}',
+                  '${say(context, 'guardians.dataAsOf')}: ${isolated(moment(context, now['data_as_of']) ?? notKnown(context))}',
+                ].join('\n'),
+                style: context.type.bodySmall,
+              ),
             AboveGrip(
               grip,
               child: switch (desk.tap(context, '/strategy/incidents')) {
-                final open? => WordLink.on(say(context, 'pages.incidents'), onPressed: open),
+                // Without a head that grips in it still begins at the edge of the text.
+                final open? => Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: WordLink.on(say(context, 'pages.incidents'), onPressed: open),
+                ),
                 null => null,
               },
             ),
@@ -245,12 +251,18 @@ class _Standing extends StatelessWidget {
                 name: isolated(sentence(context, one['title']) ?? ''),
                 lead: PointLight(hueOfGravity(one['severity'], context.hues)),
                 about: [
-                  gravity(context, '${one['severity']}'),
-                  ?sentence(context, one['because_said']),
+                  switch (sentence(context, one['because_said'])) {
+                    final why? => '${gravity(context, '${one['severity']}')}. $why',
+                    null => gravity(context, '${one['severity']}'),
+                  },
+                  // Many are counted here and named on the page of the incident they may follow from.
                   if (rowsOf(one['with']) case final some when some.isNotEmpty)
-                    _with(context, [
-                      for (final other in some) isolated(sentence(context, other['title']) ?? ''),
-                    ]),
+                    some.length > 3
+                        ? sayMany(context, 'guardians.withIt', some.length)
+                        : _with(context, [
+                            for (final other in some)
+                              isolated(sentence(context, other['title']) ?? ''),
+                          ]),
                 ].join('\n'),
                 goesOn: true,
                 onTap: desk.tap(context, '/strategy/incidents/${one['id']}'),
@@ -298,6 +310,18 @@ class _Standing extends StatelessWidget {
           _isAsTheRest(context, one) &&
           putOffOf(context, one['put_off']) == null,
     );
+    // When most of them look again is said once over the list, and in a row only where it differs.
+    final looks = <String, int>{};
+    for (final one in all) {
+      if (nextLook(context, one) case final next?) looks[next] = (looks[next] ?? 0) + 1;
+    }
+    final most = looks.entries.fold<MapEntry<String, int>?>(
+      null,
+      (most, one) => one.value > (most?.value ?? 2) ? one : most,
+    );
+    final next = most?.key;
+    final head = [?about, if (next != null) '${say(context, 'guardians.next')}: $next'];
+    Widget row(Json one) => _guardian(context, one, usual: next);
     Widget ofOneKind(String says, List<Json> such) => FoldRow(
       name: say(context, says),
       about: together(Strings.of(context), [
@@ -307,7 +331,7 @@ class _Standing extends StatelessWidget {
       isAboutKept: false,
       within: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [for (final one in such) _guardian(context, one)],
+        children: [for (final one in such) row(one)],
       ),
     );
 
@@ -318,10 +342,13 @@ class _Standing extends StatelessWidget {
         children: [
           BesideGrip(
             grip,
-            child: Semantics(header: true, child: Headline(name, about: about)),
+            child: Semantics(
+              header: true,
+              child: Headline(name, about: head.isEmpty ? null : head.join('\n')),
+            ),
           ),
           for (final one in all)
-            if (!idle.contains(one) && !calm.contains(one)) _guardian(context, one),
+            if (!idle.contains(one) && !calm.contains(one)) row(one),
           if (calm.isNotEmpty)
             ofOneKind(_isWithheld ? 'guardians.nothingYouSee' : 'guardians.nothing', calm),
           if (idle.isNotEmpty) ofOneKind('guardians.off', idle),
@@ -329,6 +356,8 @@ class _Standing extends StatelessWidget {
       ),
     );
   }
+
+  bool get _isFirstDay => now['last_look_at'] == null;
 
   /// It looked when the page says the last look was, and to its end.
   bool _isAsTheRest(BuildContext context, Json one) {
@@ -341,11 +370,13 @@ class _Standing extends StatelessWidget {
   }
 
   /// One guardian: a light for each thing it found, and what differs from the look the page opens with.
-  Widget _guardian(BuildContext context, Json one) {
+  Widget _guardian(BuildContext context, Json one, {String? usual}) {
     final ran = mapOrNull(one['last_run']);
     final isOn = one['is_on'] == true;
     final looked = moment(context, one['looked_at']);
     final found = openOf(one['open']);
+    // On the first day the page has said over the rows that nobody looked.
+    final isTold = _isFirstDay && looked == null && ran == null;
 
     return EntryRow(
       name: sentence(context, one['name']) ?? '',
@@ -356,8 +387,9 @@ class _Standing extends StatelessWidget {
           ? NewsMark(say(context, 'guardians.lateOne'), news: News.watch)
           : null,
       about: [
-        ?sentence(context, one['objective']),
-        if (found.isEmpty)
+        // What it is there for heads its own page; beside what it found, the finds tell more.
+        if (found.isEmpty) ?sentence(context, one['objective']),
+        if (found.isEmpty && !isTold)
           say(
             context,
             looked == null
@@ -367,9 +399,10 @@ class _Standing extends StatelessWidget {
                 : 'guardians.nothing',
           ),
         ?putOffOf(context, one['put_off']),
-        if (!_isAsTheRest(context, one))
+        if (!isTold && !_isAsTheRest(context, one))
           '${say(context, 'guardians.last')}: ${together(Strings.of(context), [isolated(looked ?? say(context, 'guardians.never')), if (ran != null && ran['state'] != 'done') ?sentence(context, ran['state_said'])])}',
-        if (nextLook(context, one) case final next?) '${say(context, 'guardians.next')}: $next',
+        if (nextLook(context, one) case final next? when next != usual)
+          '${say(context, 'guardians.next')}: $next',
       ].join('\n'),
       beneath: found.isEmpty
           ? null
@@ -392,10 +425,14 @@ class PartTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => RowTile(
-    title: isolated(sentence(context, part['title']) ?? ''),
-    chips: [SeverityChip('${part['severity']}')],
-    lines: [sentence(context, part['said']), sentence(context, part['guardian_name'])],
+  Widget build(BuildContext context) => EntryRow(
+    name: isolated(sentence(context, part['title']) ?? ''),
+    lead: PointLight(hueOfGravity(part['severity'], context.hues)),
+    about: [
+      '${gravity(context, '${part['severity']}')}. ${sentence(context, part['guardian_name']) ?? ''}',
+      ?sentence(context, part['said']),
+    ].join('\n'),
+    goesOn: onTap != null,
     onTap: onTap,
   );
 }
@@ -573,20 +610,26 @@ class _Guardian extends StatelessWidget {
                         : sentence(context, last['state_said']) ?? notKnown(context)
                   : sayMany(context, 'guardian.countedOf', foundIn(last)),
             ),
-            if (course.length > 1)
+            // Looks whose finds this reader may not see are no course.
+            if (course.where((one) => one.value != null).length > 1)
               InHue(
                 (hues) => hues.amber,
                 child: Course(course, says: _t(context, 'looksSoFar'), isDated: true),
               ),
-            AboveGrip(
-              grip,
-              child: ProseText(
-                [
-                  '${_t(context, 'looked')}: ${spanOf(context, look?['days']) ?? notKnown(context)}',
-                  '${_t(context, 'dataAsOf')}: ${isolated(moment(context, look?['data_as_of']) ?? notKnown(context))}',
-                ].join('\n'),
+            // One that never looked has no days to name, and the word above says so.
+            if (last != null || look != null)
+              ProseText(
+                '${_t(context, 'looked')}: ${spanOf(context, look?['days']) ?? notKnown(context)}',
                 style: context.type.bodySmall,
               ),
+            AboveGrip(
+              grip,
+              child: last == null && look == null
+                  ? null
+                  : ProseText(
+                      '${_t(context, 'dataAsOf')}: ${isolated(moment(context, look?['data_as_of']) ?? notKnown(context))}',
+                      style: context.type.bodySmall,
+                    ),
             ),
           ],
         ),
@@ -652,7 +695,54 @@ class _Guardian extends StatelessWidget {
     );
   }
 
-  /// What the last look came to for each question and why, and from which point on something is told.
+  /// What came of its remedies, a dot each. What none of them came to is said to whoever hears the page.
+  Widget _came(BuildContext context, Json remedies) {
+    const hues = <String, HueStep Function(Spectrum)>{
+      'reached': _teal,
+      'partly': _sky,
+      'missed': _amber,
+      'worse': _coral,
+      'unknown': _mute,
+    };
+    int of(String how) => (shareOf(remedies[how]) ?? 0).toInt();
+    final said = [
+      for (final how in hues.keys)
+        if (of(how) > 0) (how, _t(context, 'cameAs.$how'), of(how)),
+    ];
+
+    return EntryRow(
+      name: _t(context, 'came'),
+      figureText: countOf(context, said.fold<int>(0, (sum, one) => sum + one.$3)),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          CountDots(
+            [for (final (how, name, count) in said) (name, count, hues[how]!)],
+            unsure: {
+              for (final (at, one) in said.indexed)
+                if (one.$1 == 'unknown') at,
+            },
+            says: _t(context, 'cameOf', {
+              for (final how in hues.keys) how: countOf(context, of(how)),
+            }),
+          ),
+          DrawingKey([
+            for (final (how, name, count) in said)
+              ('$name ${isolated(countOf(context, count))}', hues[how]!(context.hues).hue),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  static HueStep _teal(Spectrum hues) => hues.teal;
+  static HueStep _sky(Spectrum hues) => hues.sky;
+  static HueStep _amber(Spectrum hues) => hues.amber;
+  static HueStep _coral(Spectrum hues) => hues.coral;
+  static HueStep _mute(Spectrum hues) => hues.mute;
+
+  /// What it learned: which of its incidents were in place, and what came of the remedies.
   Widget _learned(BuildContext context) {
     final learned = mapOf(one['learned']);
     final remedies = mapOf(learned['remedies']);
@@ -683,32 +773,24 @@ class _Guardian extends StatelessWidget {
               null => null,
             },
           ),
-          Pairs([
-            for (final key in const ['falseAlarms', 'known', 'notWorthIt'])
-              (
-                _t(context, key),
-                countOf(
-                  context,
-                  learned[const {
-                        'falseAlarms': 'false_alarms',
-                        'known': 'known',
-                        'notWorthIt': 'not_worth_it',
-                      }[key]] ??
-                      0,
-                ),
-              ),
-          ]),
+          // Only what was said of one: what nobody said of any follows from how many were judged.
+          if ([
+                for (final (word, key) in const [
+                  ('falseAlarms', 'false_alarms'),
+                  ('known', 'known'),
+                  ('notWorthIt', 'not_worth_it'),
+                ])
+                  if ((shareOf(learned[key]) ?? 0) > 0)
+                    (_t(context, word), countOf(context, learned[key])),
+              ]
+              case final said when said.isNotEmpty)
+            Pairs(said),
         ] else
           EntryRow(name: _t(context, 'judged'), about: _t(context, 'judgedNone')),
-        EntryRow(
-          name: _t(context, 'came'),
-          about: hasCome
-              ? _t(context, 'cameOf', {
-                  for (final how in const ['reached', 'partly', 'missed', 'worse', 'unknown'])
-                    how: countOf(context, remedies[how] ?? 0),
-                })
-              : _t(context, 'cameNone'),
-        ),
+        if (hasCome)
+          _came(context, remedies)
+        else
+          EntryRow(name: _t(context, 'came'), about: _t(context, 'cameNone')),
         if (told != null)
           EntryRow(
             name: _t(context, 'forecasts'),

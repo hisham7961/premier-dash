@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/models/papers.dart' show Json;
+import 'package:premier_dashboard/ui/kit/kit.dart' show LifeLine;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/pack_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart' show Desk;
@@ -132,10 +133,11 @@ Future<LegalScreen> _open(
   List<Json> versions, {
   String locale = 'en',
   List<String> permissions = const ['legal.view'],
+  Map<String, Object> more = const {},
 }) => openLegalScreen(
   tester,
   LegalModule.rules,
-  answers: _answers(versions),
+  answers: {..._answers(versions), ...more},
   locale: locale,
   permissions: permissions,
   page: (auth, filters) => PackScreen(
@@ -192,5 +194,132 @@ void main() {
     expect(page.says('لا شيء مسجَّل'), isTrue);
     expect(page.times('نسخة جديدة'), 1);
     expect(page.asked.any((one) => one.path == '/legal/packs/7/merge-reviews'), isFalse);
+  });
+
+  testWidgets('a new version is sent with its days and what it is about', (tester) async {
+    final page = await _open(
+      tester,
+      const [],
+      permissions: ['legal.view', _write],
+      more: {
+        'POST /legal/packs/7/versions': (
+          201,
+          {
+            'data': {'id': 9},
+          },
+        ),
+      },
+    );
+
+    await page.tap('New version');
+    // Sent empty it names what it needs, and nothing leaves.
+    await page.tap('New version');
+    expect(page.asked.any((one) => one.method == 'POST'), isFalse);
+
+    await page.enter('Name of the version', '2027.1');
+    for (final day in ['Applies from', 'Applies until']) {
+      await page.tap(day);
+      await page.tap('Take this day');
+    }
+    await page.tap('What can be added later');
+    await page.tap('Published on');
+    await page.tap('Take this day');
+    await page.enter('What it is about, in English', 'The rates of the new year.');
+    await page.enter('What it is about, in Arabic', 'نسب السنة الجديدة.');
+    await page.tap('New version');
+
+    expect(
+      page.asked.lastWhere((one) => one.method == 'POST').body,
+      allOf(
+        containsPair('version_label', '2027.1'),
+        containsPair('effective_from', isNotNull),
+        containsPair('effective_to', isNotNull),
+        containsPair('published_on', isNotNull),
+        containsPair('summary', 'The rates of the new year.'),
+        containsPair('summary_ar', 'نسب السنة الجديدة.'),
+      ),
+    );
+  });
+
+  testWidgets('a version after the one that is open is sent to follow it, with its own days', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      [_live],
+      permissions: ['legal.view', _write],
+      more: {
+        'POST /legal/packs/7/versions/1/next': (
+          201,
+          {
+            'data': {'id': 9},
+          },
+        ),
+      },
+    );
+
+    await page.tap('New version');
+    await page.enter('Name of the version', '21');
+    await page.tap('Applies from');
+    await page.tap('Take this day');
+    await page.tap('New version');
+
+    final sent = page.asked.lastWhere((one) => one.method == 'POST');
+    expect(sent.path, '/legal/packs/7/versions/1/next');
+    expect(
+      sent.body,
+      allOf(containsPair('version_label', '21'), containsPair('effective_from', isNotNull)),
+    );
+  });
+
+  testWidgets('only a version that came into force, or is still to, has its day on the line', (
+    tester,
+  ) async {
+    // Its day has passed while it was being written: it never began.
+    await _open(tester, [_version(2, '21', next: _next)]);
+    expect(find.byType(LifeLine), findsNothing);
+
+    await _open(tester, [_version(2, '21', next: _next), _live]);
+    expect(tester.widget<LifeLine>(find.byType(LifeLine)).happened, [DateTime(2020)]);
+
+    await _open(tester, [_coming, _live]);
+    expect(tester.widget<LifeLine>(find.byType(LifeLine)).awaited, [DateTime(2090)]);
+  });
+
+  testWidgets('a version that comes to no amount says why, and that it is no nought', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      [_coming, _live],
+      permissions: ['legal.view', 'reports.view_combined'],
+      more: {
+        '/legal/packs/7/versions/2/impact': {
+          'data': {
+            'looked_at': 1,
+            'moved': [
+              {
+                'entity': {'id': 1, 'name': 'Example Trading'},
+                'duties': const <Json>[],
+                'figure': {
+                  'period': {'from': '2026-01-01', 'to': '2026-12-31'},
+                  'total': unavailable(
+                    'nothing_to_compare',
+                    'No amount is worked out here. That is not a cost of nought.',
+                  ),
+                  'taxes': const <Json>[],
+                  'rules': const <Json>[],
+                  'without_an_amount': const <Json>[],
+                },
+              },
+            ],
+          },
+        },
+      },
+    );
+
+    await page.tap('Work it out');
+    expect(page.says('Example Trading'), isTrue);
+    expect(page.says('That is not a cost of nought.'), isTrue);
   });
 }

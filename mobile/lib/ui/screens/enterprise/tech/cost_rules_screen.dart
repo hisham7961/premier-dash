@@ -9,14 +9,17 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show rowsAsk;
 import '../../strategy/parts/asked_acts.dart';
+import '../builder/builder_parts.dart' show approvalsLink;
 import '../enterprise_page.dart';
+import '../stretches.dart';
+import '../threads.dart';
 import 'tech_parts.dart';
 
 class CostRulesScreen extends StatelessWidget {
@@ -30,33 +33,23 @@ class CostRulesScreen extends StatelessWidget {
     page: 'enterprise.cost_rules',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
-      final strings = Strings.of(context);
       final its = TechnologyRepository(subject.desk);
+      final company = subject.companies.single['id'];
 
       return [
-        ProseText(techWord(strings, 'costsSubtitle')),
         AsyncSection<Json>(
           key: ValueKey('${subject.desk}'),
           rows: 5,
+          panel: true,
           load: its.costRules,
-          builder: (context, told) {
-            final rules = rowsOf(told['data']);
-            final meta = mapOf(told['meta']);
-            final acts = meta['may_propose'] == true ? _Acts(strings, its, meta) : null;
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                if (acts != null && rowsOf(meta['projects']).isNotEmpty)
-                  ActBar(first: acts.label(), others: [acts.driver()]),
-                if (rules.isEmpty)
-                  ProseText('${techWord(strings, 'noCosts')} ${techWord(strings, 'noCostsMeans')}'),
-                ...inHeaps(strings, rules, (one) => _rule(context, one, acts)),
-              ],
-            );
-          },
+          builder: (context, told) => _Whose(
+            rowsOf(told['data']),
+            mapOf(told['meta']),
+            its: its,
+            approvals: approvalsLink(context, company, auth: auth, filters: filters),
+          ),
         ),
       ];
     },
@@ -66,38 +59,279 @@ class CostRulesScreen extends StatelessWidget {
     saidTitle(strings, {'title': rule['about']}),
     if (rule['project'] != null) '${mapOf(rule['project'])['name']}',
   ].join(' · ');
+}
 
-  static Widget _rule(BuildContext context, Json rule, _Acts? acts) {
+/// Where each cost goes: every rule that holds on its thread to its project, or to what shared costs are divided by, with
+/// the labels that belong to nobody among them. What waits for a second person grips in.
+class _Whose extends StatefulWidget {
+  const _Whose(this.rules, this.meta, {required this.its, required this.approvals});
+
+  final List<Json> rules;
+  final Json meta;
+  final TechnologyRepository its;
+  final VoidCallback? approvals;
+
+  @override
+  State<_Whose> createState() => _WhoseState();
+}
+
+class _WhoseState extends State<_Whose> {
+  /// How many labels of nobody stand by their names.
+  static const _named = 4;
+
+  /// The rule that is read.
+  String? _rule;
+
+  @override
+  Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => techWord(strings, key, args);
-    String day(String key) => dayIn(context, rule[key]);
-
-    return RowTile(
-      title: _called(strings, rule),
-      chips: [stateChip(strings, rule)],
-      lines: [
-        if (rule['divided_by'] != null)
-          [
-            '${t('dividedBy')}: ${saidTitle(strings, rule['divided_by'])}',
-            if (rule['measure'] != null) '${rule['measure']}',
-          ].join(' · '),
-        if (rowsOf(rule['shares']) case final shares when shares.isNotEmpty)
-          [
-            for (final one in shares)
-              t('sharedAs', {'name': '${one['name']}', 'weight': isolated('${one['weight']}')}),
-          ].join(' · '),
-        if (rule['grows'] != null) saidTitle(strings, rule['grows']),
-        '${rule['why']}',
+    final acts = widget.meta['may_propose'] == true
+        ? _Acts(strings, widget.its, widget.meta)
+        : null;
+    final mayBegin = acts != null && rowsOf(widget.meta['projects']).isNotEmpty;
+    final bar = mayBegin ? ActBar(first: acts.label(), others: [acts.driver()], firm: false) : null;
+    final [waits, holds, over] = [
+      for (final group in const ['proposed', 'holds', 'over'])
         [
-          t('sinceDay', {'day': day('from_day')}),
-          if (rule['until_day'] != null) t('untilDay', {'day': day('until_day')}),
-        ].join(' · '),
-        ...signedBy(context, rule),
-      ],
-      quiet: !const {'holds', 'proposed'}.contains(stateOf(rule)),
-      children: [
-        if (acts != null && stateOf(rule) == 'holds') ActBar(others: [acts.end(rule)], firm: false),
-      ],
+          for (final one in widget.rules)
+            if ((const {'proposed', 'holds'}.contains(stateOf(one)) ? stateOf(one) : 'over') ==
+                group)
+              one,
+        ],
+    ];
+
+    if (widget.rules.isEmpty) {
+      return LeadWords(
+        t('noCosts'),
+        name: t('costRules'),
+        below: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [ProseText(t('noCostsMeans')), ?bar],
+        ),
+      );
+    }
+
+    Widget lead(Cuts? grip) => _lead(context, holds, acts, bar, grip);
+
+    return Sides.led([
+      if (waits.isEmpty)
+        lead(null)
+      else if (Gripping.isFor(context))
+        Gripping(above: lead, below: (grip) => _waiting(context, waits, grip))
+      else
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [lead(null), _waiting(context, waits, null)],
+        ),
+      if (waits.length > 1)
+        RowPanel(
+          title: saidTitle(strings, waits.first['state']),
+          children: [
+            for (final one in waits.take(waits.length - 1))
+              FoldRow(
+                name: CostRulesScreen._called(strings, one),
+                within: (context) => _all(context, one),
+              ),
+          ],
+        ),
+      if (over.isNotEmpty)
+        Tile(
+          child: FoldRow(
+            name: t('endedOnes'),
+            figureText: '${over.length}',
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final one in over)
+                  FoldRow(
+                    name: CostRulesScreen._called(strings, one),
+                    within: (context) => _all(context, one),
+                  ),
+              ],
+            ),
+          ),
+        ),
+    ]);
+  }
+
+  static final _hues = <HueStep Function(Spectrum)>[
+    (hues) => hues.azure,
+    (hues) => hues.violet,
+    (hues) => hues.teal,
+    (hues) => hues.orchid,
+    (hues) => hues.amber,
+    (hues) => hues.sky,
+  ];
+
+  Widget _lead(BuildContext context, List<Json> holds, _Acts? acts, Widget? bar, Cuts? grip) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => techWord(strings, key, args);
+    final nobodys = rowsOf(widget.meta['labels']);
+    final read = holds.where((one) => '${one['id']}' == _rule).firstOrNull;
+    // Several projects may have one name, so they are told apart by their number.
+    final ends = <Object, List<Json>>{};
+    // Whose a cost is comes before what is divided among all.
+    for (final one in [
+      for (final isShared in const [false, true])
+        for (final one in holds)
+          if ((one['project'] == null) == isShared) one,
+    ]) {
+      final key = one['project'] == null
+          ? '${mapOf(one['divided_by'])['value']} ${one['measure']}'
+          : mapOf(one['project'])['id'] as Object;
+      (ends[key] ??= []).add(one);
+    }
+    Thread thread(Json one) => Thread(
+      '${one['id']}',
+      saidTitle(strings, {'title': one['about']}),
+      about: one['grows'] == null ? null : saidTitle(strings, one['grows']),
+      says: one['grows'] == null ? null : saidTitle(strings, one['grows']),
+    );
+
+    return Tile(
+      title: t('goesTo'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (holds.isEmpty) ProseText(t('noCostsMeans'), style: context.type.bodyMedium),
+            Threads(
+              [
+                for (final (at, its) in ends.values.indexed)
+                  if (its.first case final one)
+                    ThreadEnd(
+                      one['project'] == null
+                          ? saidTitle(strings, one['divided_by'])
+                          : '${mapOf(one['project'])['name']}',
+                      _hues[at % _hues.length],
+                      [for (final one in its) thread(one)],
+                      about: one['project'] == null
+                          ? [t('dividedBy'), ?one['measure']].join(' · ')
+                          : null,
+                      goesOn: one['project'] == null,
+                    ),
+                if (nobodys.isNotEmpty)
+                  ThreadEnd(
+                    t('nobodys'),
+                    (hues) => hues.mute,
+                    [
+                      for (final one in nobodys.take(_named))
+                        Thread(
+                          'nobody ${one['value']}',
+                          saidTitle(strings, one),
+                          look: ThreadLook.usual,
+                        ),
+                    ],
+                    about: [
+                      t('lastDays'),
+                      if (nobodys.length > _named)
+                        t('andMore', {'n': isolated('${nobodys.length - _named}')}),
+                    ].join(strings.isArabic ? '، ' : ', '),
+                  ),
+              ],
+              chosen: _rule,
+              onChoose: (rule) => setState(() => _rule = _rule == rule ? null : rule),
+            ),
+            if (read != null) ...[
+              Text(CostRulesScreen._called(strings, read), style: context.type.titleMedium),
+              _all(context, read),
+              if (acts != null) ActBar(others: [acts.end(read)], firm: false),
+            ],
+            AboveGrip(grip, child: bar),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The one that was proposed first, with what a second person has to know of it.
+  Widget _waiting(BuildContext context, List<Json> waits, Cuts? grip) {
+    final strings = Strings.of(context);
+    final first = waits.last;
+    final way = widget.approvals;
+
+    return Tile(
+      rank: way == null ? Rank.usual : Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(saidTitle(strings, first['state']))),
+            Text(CostRulesScreen._called(strings, first), style: FigureSize.head.words(context)),
+            _all(context, first),
+            if (way != null)
+              Act(strings('legal.shared.openApprovals'), kind: ActKind.main, onPressed: way),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// All that a rule says besides what it is about.
+  static Widget _all(BuildContext context, Json rule) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => techWord(strings, key, args);
+    final shares = rowsOf(rule['shares']);
+    final weights = [for (final one in shares) double.tryParse('${one['weight']}') ?? 0];
+    final all = weights.fold(0.0, (sum, one) => sum + one);
+
+    return Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (rule['divided_by'] != null)
+            Text(
+              [
+                '${t('dividedBy')}: ${saidTitle(strings, rule['divided_by'])}',
+                if (rule['measure'] != null) isolated('${rule['measure']}'),
+              ].join(' · '),
+              style: context.type.titleSmall,
+            ),
+          for (final (at, one) in shares.indexed)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                Text(
+                  t('sharedAs', {'name': '${one['name']}', 'weight': isolated('${one['weight']}')}),
+                  style: context.type.bodyMedium,
+                ),
+                if (all > 0)
+                  Stretches([
+                    (
+                      from: 0,
+                      to: weights[at] / all,
+                      look: StretchLook.whole,
+                      hue: (hues) => hues.azure,
+                    ),
+                  ], high: 8),
+              ],
+            ),
+          if (rule['grows'] != null)
+            Text(saidTitle(strings, rule['grows']), style: context.type.titleSmall),
+          ProseText(isolated('${rule['why']}'), style: context.type.bodyMedium),
+          Text(
+            [
+              [
+                t('sinceDay', {'day': dayIn(context, rule['from_day'])}),
+                if (rule['until_day'] != null)
+                  t('untilDay', {'day': dayIn(context, rule['until_day'])}),
+              ].join(' · '),
+              ...signedBy(context, rule),
+            ].join('\n'),
+            style: context.type.bodySmall,
+          ),
+        ],
+      ),
     );
   }
 }

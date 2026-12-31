@@ -144,7 +144,7 @@ class FoundSource extends StatelessWidget {
                   Text(w('effective'), style: context.type.bodyMedium),
                   Text(
                     on is String
-                        ? isolated(formatsOf(context).date(on))
+                        ? formatsOf(context).date(on)
                         : w(doubt == null ? 'notSaid' : 'notSettled'),
                     style: FigureSize.high.words(context),
                   ),

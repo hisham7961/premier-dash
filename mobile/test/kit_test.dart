@@ -16,7 +16,7 @@ import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show FewRows;
 import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart' show ActRow, RecordAct;
-import 'package:premier_dashboard/ui/widgets/primitives.dart' show isolated;
+import 'package:premier_dashboard/ui/widgets/primitives.dart' show ScreenTitle, isolated;
 
 import 'fonts.dart';
 
@@ -124,6 +124,8 @@ void main() {
       for (final size in [FigureSize.high, FigureSize.lead, FigureSize.hero]) {
         expect(high(size, words: true), greaterThanOrEqualTo(1.3));
         expect(high(size, words: false), lessThan(1.3));
+        // Set closer, the sign that keeps a figure in its order would push the line past its edge.
+        expect(size.words(tester.element(find.byType(SizedBox).first)).letterSpacing, 0);
       }
       await tester.show(host(const SizedBox(), locale: 'en'));
       expect(high(FigureSize.lead, words: true), high(FigureSize.lead, words: false));
@@ -296,6 +298,47 @@ void main() {
     await show(isUnderHead: false);
     expect(find.byType(Divider), findsNothing);
     handle.dispose();
+  });
+
+  testWidgets('days that all have passed are called the last due, until a finger names one', (
+    tester,
+  ) async {
+    Widget days({required bool leads}) => host(
+      locale: 'en',
+      SizedBox(
+        width: 340,
+        child: DueDays(
+          const [
+            DueDay('Harbor Labs', -12, says: '12 days late'),
+            DueDay('Delta Supplies', -805, says: '805 days late'),
+          ],
+          says: 'Still to come',
+          today: 'Today',
+          starts: (days) => '$days',
+          ends: (days) => '$days',
+          leads: leads,
+        ),
+      ),
+    );
+
+    await tester.show(days(leads: false));
+    expect(find.text('Last due: 12 days late'), findsOneWidget);
+
+    await tester.tapAt(tester.getRect(find.byType(Finger)).bottomLeft + const Offset(5, -12));
+    await tester.pump();
+    expect(find.text('805 days late'), findsOneWidget);
+    expect(find.textContaining('Last due'), findsNothing);
+
+    await tester.show(days(leads: true));
+    expect(find.textContaining('Last due'), findsNothing);
+  });
+
+  testWidgets('a name in the head keeps its full stop at its end', (tester) async {
+    await tester.show(host(const ScreenTitle('Harbor Trading Co.')));
+
+    final name = tester.widget<Text>(find.text('Harbor Trading Co.'));
+    expect(name.textDirection, TextDirection.ltr);
+    expect(name.textAlign, TextAlign.right);
   });
 
   testWidgets('a label keeps its way where the name after it runs the other', (tester) async {
@@ -548,6 +591,28 @@ void main() {
     expect(find.text('Companies'), findsNothing);
   });
 
+  testWidgets('a field that has an end says how much room is left once little of it is', (
+    tester,
+  ) async {
+    for (final (locale, left) in const [
+      ('en', '19 characters remaining'),
+      ('ar', '19 حرفًا متبقيًا'),
+    ]) {
+      await tester.show(
+        host(
+          const NamedField('Name', child: TextField(maxLength: 120, buildCounter: roomLeft)),
+          locale: locale,
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'a' * 95);
+      await tester.pump();
+      expect(find.byType(Text), findsOneWidget, reason: 'its name alone, while there is room');
+      await tester.enterText(find.byType(TextField), 'a' * 101);
+      await tester.pump();
+      expect(find.text(left), findsOneWidget);
+    }
+  });
+
   testWidgets(
     'the name over a box is heard at the box, and what is wrong with it as soon as it is known',
     (tester) async {
@@ -614,6 +679,23 @@ void main() {
       expect(tester.getSize(find.byType(Wrap)).width, tester.getSize(find.text('Begin')).width);
     },
   );
+
+  testWidgets('a step without a day of its own is its words alone, and says that it is to come', (
+    tester,
+  ) async {
+    await tester.show(
+      host(
+        const TimeLine([
+          Happening('3 October 2026', 'Opened'),
+          Happening('', 'Answered'),
+          Happening('', 'Decided', isNotYet: true),
+        ]),
+      ),
+    );
+
+    final said = [for (final one in tester.widgetList<Text>(find.byType(Text))) one.data];
+    expect(said, ['3 October 2026', 'Opened', 'Answered', 'لم يحدث بعد', 'Decided']);
+  });
 
   testWidgets('a quiet act beside the cut corner is words that begin where the text begins', (
     tester,

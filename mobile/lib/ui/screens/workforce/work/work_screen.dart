@@ -135,6 +135,7 @@ class _WorkScreenState extends State<WorkScreen> {
     final mine = yours.where((one) => one['what'] == 'yours').firstOrNull;
     final first = WaitsForYou.firstOf(yours);
     final others = WaitsForYou.othersOf(yours);
+    final asked = WaitsForYou.manyAsked(yours);
     final rest = [
       for (final row in rowsOf(shown['rows']))
         // What stands on lime is not said again under it.
@@ -194,7 +195,22 @@ class _WorkScreenState extends State<WorkScreen> {
                       : null,
                 ),
               if (others.isNotEmpty)
-                Aside(WorkLines(others, tap: tap, title: workPhone(strings, 'board.alsoYours'))),
+                Aside(
+                  WorkLines(
+                    others,
+                    tap: tap,
+                    title: workPhone(strings, 'board.alsoYours'),
+                    // The board brings the first of each kind. The page of what waits for the reader has them all.
+                    foot: switch (tap('/workforce/my-work')) {
+                      final all? when asked > others.length + 1 => Act(
+                        strings.plural('workforce.work.yours.all', asked),
+                        isWide: true,
+                        onPressed: all,
+                      ),
+                      _ => null,
+                    },
+                  ),
+                ),
               if (mine != null)
                 Aside(
                   WorkLines(
