@@ -15,9 +15,9 @@
       "phonepart:Carry": "Two bands of one length, the upper by count and the lower by amount, joined so that the eye sees a few grow into most; each class keeps its hue in both."
     },
     "judged": {
-      "by": "judge-ma0",
-      "on": "2026-12-30",
-      "words": "The headline says that 17 of 47 carry 80.8% and the two bands show it: how many above, what they bring below. The first class is ranked under it with a running share, the others wait behind a row."
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Twelve of 56 bring 80.2%: how many they are and what they bring as two rows of blocks that flow into each other, then the ranking by class with its running total; a failure says so in words with the press to ask again."
     }
   },
   "phone:DashboardScreen": {
@@ -2400,6 +2400,12 @@
       "why": "Changing a target opens the same form in steps with its answers laid in, from the sheet of the row."
     }
   },
+  "phonesheet:center_nav._choose": {
+    "joined": {
+      "into": "phonepart:AreaSwitch",
+      "why": "The pages of a centre still open from below in their groups with the current one marked; the pill of the area asks for them now and the sheet and its rows are those of the kit, so it is no sheet of its own any more."
+    }
+  },
   "phonesheet:kit.day.title": {
     "rethought": {
       "by": "ma0",
@@ -2458,12 +2464,6 @@
       "by": "judge-ma0",
       "on": "2026-12-30",
       "words": "In the legal centre and the strategy one the page on show is named on a wide pill with its group before it, the search is a round mark at its end, and nothing runs out at the edge."
-    }
-  },
-  "phonesheet:center_nav._choose": {
-    "joined": {
-      "into": "phonepart:AreaSwitch",
-      "why": "The pages of a centre still open from below in their groups with the current one marked; the pill of the area asks for them now and the sheet and its rows are those of the kit, so it is no sheet of its own any more."
     }
   }
 }

@@ -87,7 +87,7 @@ export default {
     load: { open: 'عمل مفتوح', late: 'متأخر', in_review: 'قيد المراجعة', stuck: 'متعثر' },
     mine: {
         subtitle: 'ما أُسند إليك في مكاتبك وما ينتظر كلمتك. مهام القانون والاستراتيجية في صفحة العمل.', none: 'لا شيء ينتظرك.', group: { asks_you: 'لا أحد يسألك عن شيء.', to_review: 'لا شيء للمراجعة.', yours: 'لا عمل بين يديك.', declined: 'لم يُعتذر عن أي عمل.', stands_still: 'لا شيء متوقف.' },
-        asked: 'مطلوب منك', first: 'ابدأ بهذا', then: 'ثم', accepted: 'قُبل {when}', office: 'المكتب', more: 'عرض الكل ({n})', of: '{n} من {of}', open: 'فتح',
+        nothingIn: 'لا شيء في:', asked: 'مطلوب منك', first: 'ابدأ بهذا', then: 'ثم', accepted: 'قُبل {when}', office: 'المكتب', more: 'عرض الكل ({n})', of: '{n} من {of}', open: 'فتح',
     },
     act: {
         accept: 'قبول', decline: 'اعتذار', ask_back: 'سؤال', answer: 'جواب', attach: 'إضافة إثبات', done_outside: 'تم خارج المنصة', finish: 'إنهاء', reassign: 'إسناد إلى غيره', close: 'إغلاق', more: 'خطوات أخرى',

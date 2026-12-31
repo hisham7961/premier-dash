@@ -256,23 +256,32 @@ class _Legend extends StatelessWidget {
         children: [
           Text(officeSay(strings, 'legend.title'), style: context.type.titleLarge),
           const SizedBox(height: 8),
-          for (final one in OfficeStanding.values)
+          // A sign that stands for two states is shown once, with both beside it.
+          for (final sign in {for (final one in OfficeStanding.values) one.sign})
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 7),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 12,
                 children: [
-                  SignMark(one.sign, size: 22),
+                  SignMark(sign, size: 22),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Space.two,
                       children: [
-                        Text(
-                          officeSay(strings, 'standings.${one.name}'),
-                          style: context.type.titleSmall,
-                        ),
-                        QuietWords(officeSay(strings, 'legend.${one.name}')),
+                        for (final one in OfficeStanding.values)
+                          if (one.sign == sign)
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  officeSay(strings, 'standings.${one.name}'),
+                                  style: context.type.titleSmall,
+                                ),
+                                QuietWords(officeSay(strings, 'legend.${one.name}')),
+                              ],
+                            ),
                       ],
                     ),
                   ),

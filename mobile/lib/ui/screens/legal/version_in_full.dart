@@ -379,8 +379,9 @@ class _Changes extends StatelessWidget {
     final strings = Strings.of(context);
     final moved = [
       for (final row in changes)
-        if (mapOf(row['change'])['code'] != 'same') row,
+        if (_codeOf(row) != 'same') row,
     ];
+    final codes = {for (final row in moved) _codeOf(row)};
     final same = changes.length - moved.length;
     final alike = _alike(moved);
 
@@ -408,7 +409,23 @@ class _Changes extends StatelessWidget {
           : null,
       children: [
         if (moved.isEmpty) Blank(room: Room.row, title: strings('legal.law.saysTheSame')),
-        for (final row in moved) _row(context, strings, row, alike),
+        // What several rules share is said once over them.
+        for (final (at, code) in codes.indexed)
+          ...() {
+            final rows = [
+              for (final row in moved)
+                if (_codeOf(row) == code) row,
+            ];
+
+            return [
+              if (rows.length > 1)
+                Padding(
+                  padding: EdgeInsets.only(top: at == 0 ? Space.two : Space.five),
+                  child: _said(strings, rows.first),
+                ),
+              for (final row in rows) _row(context, strings, row, alike, saysHow: rows.length == 1),
+            ];
+          }(),
       ],
     );
   }
@@ -430,7 +447,21 @@ class _Changes extends StatelessWidget {
 
   static bool _isSame(Json one, Json other) => jsonEncode(one) == jsonEncode(other);
 
-  Widget _row(BuildContext context, Strings strings, Json row, List<Json> alike) {
+  static Object? _codeOf(Json row) => mapOf(row['change'])['code'];
+
+  static Widget _said(Strings strings, Json row) => NewsMark(
+    saidOf(strings, row['change']) ?? '',
+    news: _codeOf(row) == 'removed' ? News.watch : News.calm,
+    isQuiet: true,
+  );
+
+  Widget _row(
+    BuildContext context,
+    Strings strings,
+    Json row,
+    List<Json> alike, {
+    required bool saysHow,
+  }) {
     final open = intoRule(context, desk, row['version_id'] ?? row['was_version_id']);
     final own = [
       for (final line in rowsOf(row['differs']))

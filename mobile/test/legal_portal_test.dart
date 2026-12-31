@@ -10,7 +10,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart' show ChosenFile;
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
-import 'package:premier_dashboard/ui/screens/legal/portal_pieces.dart' show leftUntil;
+import 'package:premier_dashboard/ui/screens/legal/portal_pieces.dart'
+    show LeftUntil, WishRow, leftUntil;
 import 'package:premier_dashboard/ui/screens/legal/portal_screen.dart';
 
 import 'layout_fit.dart';
@@ -128,6 +129,35 @@ void main() {
     expect(page.says('The bank asks for the renewed licence'), isTrue);
     expect(page.says('To draft the reply.'), isTrue);
     expect(page.says('Reem Example on'), isFalse, reason: 'who gave it is for the business');
+  });
+
+  testWidgets('a report handed over as a file is taken from its row, where a copy may be', (
+    tester,
+  ) async {
+    Json report(int id, {required bool copies}) => {
+      ...given(),
+      'id': id,
+      'kind': 'report',
+      'kind_label': named('A report', 'تقرير'),
+      'subject_id': 40 + id,
+      'copies': copies,
+      'to': null,
+    };
+    final page = await _start(
+      tester,
+      answers: {
+        _portal: start(
+          more: {
+            'assigned': [report(1, copies: true), report(2, copies: false)],
+          },
+        ),
+        '$_portal/reports/41/file': const <String, dynamic>{},
+      },
+    );
+
+    expect(page.times(en('legal.portal.papers.take')), 1);
+    await page.tap(en('legal.portal.papers.take'));
+    expect(page.asked.map((one) => one.path), contains('$_portal/reports/41/file'));
   });
 
   testWidgets('a page about the whole entity is offered where it was given by its name', (
@@ -754,6 +784,35 @@ void main() {
         containsPair('title', 'The customs papers of July'),
       ),
     );
+  });
+
+  testWidgets('how far the day is stands under what was asked, however long its name is', (
+    tester,
+  ) async {
+    const long = 'The signed count of everything that lay in both stores at the end of the month';
+    // The first of them leads the page, so the rows begin with the second.
+    final asked = [
+      request({'id': 20, 'title': 'It leads'}),
+      request(),
+      request({'id': 22, 'title': long}),
+    ];
+    await _start(
+      tester,
+      page: '/legal/portal/requests',
+      answers: {
+        _portal: start(requests: asked),
+        '$_portal/requests': {'data': asked, 'meta': <String, Object?>{}},
+      },
+    );
+
+    for (final title in const ['The customs papers of July', long]) {
+      final name = find.textContaining(title).last;
+      final row = find.ancestor(of: name, matching: find.byType(WishRow));
+      final days = find.descendant(of: row, matching: find.byType(LeftUntil));
+
+      expect(tester.getTopLeft(days).dy, greaterThan(tester.getBottomLeft(name).dy));
+      expect(tester.getTopLeft(days).dx, tester.getTopLeft(name).dx);
+    }
   });
 
   testWidgets('what was answered is closed by whoever asked for it', (tester) async {

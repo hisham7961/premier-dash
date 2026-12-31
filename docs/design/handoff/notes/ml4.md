@@ -147,3 +147,23 @@ The proof 53004202477 had not answered.
 - ExpansionScreen: whole in `still.mjs` with two reasons; both neighbours were seen in the sheet of all pages.
 - PortalPartScreen has 33 lines open in `still.mjs`, mostly days that are headings of the log now; no reasons are written.
 - `phone.sh` draws nothing while a test does not compile: the app waits for it.
+
+**Mended (31 December, 20:50 UTC).**
+- EngagementScreen: its log stands day by day with what was repeated said once (`LogByDay(adviser:, isTheirs: false)`, `LogPart(together:)`); on this page as on the portal orchid is the adviser and sky the business, in the notes too.
+- PackScreen: what several rules of a new version share (no longer in the pack) is said once over them (`_Changes` in `version_in_full.dart`). Seen on `/legal/rules/packs/9`.
+- PortalScreen: a report handed over as a file is taken from its row where its terms leave a copy (`PortalRepository.reportFile`, the address the web reads for it); a test holds both cases.
+- ExpansionStudyScreen: what the comparison leaves open no longer lies on the bare ground, it stands under the fold of the rules (`FoldedParts(foot:)`). A study is at `/legal/expansion/3` or `/2?entity=1`; `/legal/expansion/studies/1` opens the list.
+- Large letters at 360 were seen on ten pages after the changes: nothing is cut or laid over.
+- `legal_cross_border_test.dart` failed over 9720ee74c, one minute before 565503617: `PagedRows` fills a window so tall that nothing scrolls, so the second page is asked there. The page keeps this, a tablet would never come to the rows otherwise.
+- Without words: CostBudget and StatusWord (their page was not reached here). The hues of a given report hang on the English names of the states, for the server sends no code.
+- Next: read the proof of all 23 pages (`told.sh RUN`, `still.mjs legal '^(…)$' --phone --words`), then one with `WINDOWS=all`.
+
+**Mended (31 December, 21:15 UTC, the nine pages that were left).**
+- PortalPartScreen and PortalScreen: how far the day of a request is stands under its title in every row and begins where the name begins (`_UnderName`, `HueMark.usual`); before, it stood beside a short title and under a long one. A test holds it.
+- ProductMarketsScreen: where a country without a file has the act under its own name, the one for any market says `Open another market file` (`legal.products.one.openAnother`, both dictionaries); a test holds both cases. On a tablet it is as wide as its neighbours (`hasSides`).
+- AdviserScreen on a tablet: with something missing, the engagements and licences stand beside the two leading pieces; the account alone over a hole is gone. Seen: 17, 19, 20, 21.
+- CostBudget (`/legal/controls/legal_cost_forecast?entity=1`): what the sum still to be paid rests on runs under its row. Seen without a budget only.
+- Looked at and left as they stood: ProductMakersScreen (its open row, phone and tablet), CrossingScreen (phone in both languages, tablet; `Correct the description`), ExpansionSubjectScreen (Formation cost, Risks, Taxes, Dissolution, Foreign ownership with `Correct this`, and the tablet), ReviewScreen (phone, tablet, its answer window), `Describe a kind` with `What can be added later` opened (Supplier in, Customer in, The customer is a business are there), `Record a standing`.
+- StatusWord was still not seen: no case of the invented world begins a duty, not even after `QUEUE_CONNECTION=sync php artisan premier:evaluate-obligations --entity=1`. It wants an answer by hand (`SHOT_GIVE`) and then its words.
+- From 21:00 UTC it is 2027 in Kuwait: pages that open on the quarter (CrossBorderScreen, ComplianceScreen) are empty in a world made before. Choose Q4 2026 or make the world anew before judging them.
+- The proof 53035987034 was still queued at 21:15: `told.sh`, then `still.mjs legal '^(…)$' --phone --words`.

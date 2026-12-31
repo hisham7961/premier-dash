@@ -15,4 +15,8 @@ one price-many $P/price-rules p-many /price-rules
 one kp:tried $P/continuity/plans/4 k-tried /plans/4
 one kp:failed $P/continuity/plans/5 k-failed /plans/5
 one kp:draft $P/continuity/plans/2 k-draft /plans/2
+# the procedures: on their numbers here, and on the numbers of nobody (80 on), where the state is another
+for its in 1:flow 2:due 4:flowdraft 5:kept 6:rule 8:paper 9:long 10:withheld 11:none 12:then 13:waits 14:read; do
+  one pc:${its#*:} $P/procedures/1 pc-${its#*:} /procedures/${its%%:*}
+done
 echo "${all#,}"

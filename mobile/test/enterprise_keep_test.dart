@@ -398,13 +398,31 @@ void main() {
     );
     await screen.tap('Begin writing');
     await screen.enter('Title', 'Take back an order');
-    await screen.enter('Text', 'Pay back within 3 days.');
     await screen.enter('Why this version is written', 'It was asked for');
-    await screen.send('Save the draft');
+    await screen.send('Save');
+    expect(screen.says('Take back an order'), isTrue, reason: 'it reads as it was typed');
+    await screen.tap('How it is done');
+    await screen.enter('Text', 'Pay back within 3 days.');
+    await screen.send('Save');
+    expect(screen.says('Pay back within 3 days.'), isTrue);
+    expect(screen.says('Save the draft'), isFalse, reason: 'nobody answers for it');
     expect(
       screen.asked.where((one) => one.method == 'POST'),
       isEmpty,
       reason: 'nobody answers for it',
     );
+    await screen.tap('Who keeps it, who reads it');
+    await screen.tap('Who answers for it');
+    await screen.tap('Invented Owner');
+    await screen.send('Save');
+    await screen.tap('Save the draft');
+    final sent = screen.asked.singleWhere((one) => one.method == 'POST').body! as Map;
+    expect(sent['kind'], 'procedure');
+    expect(sent['title'], 'Take back an order');
+    expect(sent['text'], 'Pay back within 3 days.');
+    expect(sent['because'], 'It was asked for');
+    expect('${sent['owner_id']}', '1');
+    expect(sent['needs'], isEmpty);
+    expect(screen.says('In force: version 2'), isTrue, reason: 'what was kept is open');
   });
 }
