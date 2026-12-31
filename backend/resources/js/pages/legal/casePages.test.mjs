@@ -68,7 +68,7 @@ const sent = (page) => page.asked.filter(({ method }) => method !== 'GET').at(-1
 test('the file leads with the case to answer first, and a case with no deadline is not one with nothing due', async () => {
     const text = await read('/legal/cases', answers());
 
-    assert.match(text, /Next deadline\nJan 0?3, 2027\n[^\n]+\nAppeal against the refusal\nAppeal: Lodged\nExample Court/);
+    assert.match(text, /Next deadline\nJan 0?3\nIn 12 days\nAppeal against the refusal\nAppeal: Lodged\nExample Court/);
     assert.match(text, /Open, no deadline recorded\n1/);
     assert.match(text, /Rent increase ?Dispute ?Brought against us ?Between the parties\nDraft\nNobody yet\nNo deadline recorded/);
 });

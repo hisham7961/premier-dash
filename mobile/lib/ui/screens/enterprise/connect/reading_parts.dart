@@ -30,7 +30,16 @@ class StreamsOf extends StatelessWidget {
     this.isAlone = false,
     this.companies,
     this.isOfOne = false,
+    this.now,
+    this.grip,
   });
+
+  /// What the server told of its kinds, where the page has read it and says over them until when all of it is complete and
+  /// why it is not read. The kinds then stand in the piece of the page, with no ground of their own.
+  final Json? now;
+
+  /// What grips into that piece.
+  final Cuts? grip;
 
   /// The page has named the one company all of its sources belong to.
   final bool isOfOne;
@@ -48,13 +57,15 @@ class StreamsOf extends StatelessWidget {
   final List<Json>? companies;
 
   @override
-  Widget build(BuildContext context) => AsyncSection<Json>(
-    key: ValueKey('streams${source['id']}'),
-    called: isolated('${source['name']}'),
-    rows: 4,
-    load: () => of.streams(source['id']),
-    builder: _told,
-  );
+  Widget build(BuildContext context) => now != null
+      ? _told(context, now!)
+      : AsyncSection<Json>(
+          key: ValueKey('streams${source['id']}'),
+          called: isolated('${source['name']}'),
+          rows: 4,
+          load: () => of.streams(source['id']),
+          builder: _told,
+        );
 
   Widget _told(BuildContext context, Json now) {
     final strings = Strings.of(context);
@@ -72,10 +83,14 @@ class StreamsOf extends StatelessWidget {
       return read.length > 1 && said.length == 1 ? said.single : null;
     }
 
+    // Of one kind alone the page over it has said the moment already.
+    final isSaid = this.now != null && read.length == 1;
     final shared = (
       why: alike((one) => _why(strings, one, stands)),
       rhythm: alike((one) => _rhythm(strings, one)),
-      upTo: alike((one) => _upTo(strings, formats, one)),
+      upTo: isSaid
+          ? _upTo(strings, formats, read.single)
+          : alike((one) => _upTo(strings, formats, one)),
       state:
           read.length > 1 &&
               {for (final one in all) codeOf(mapOf(one['coverage'])['state'])}.length == 1
@@ -106,6 +121,38 @@ class StreamsOf extends StatelessWidget {
       if (shared.rhythm != null) t('allRead', {'every': shared.rhythm}),
       ?shared.why,
     ];
+
+    if (this.now != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (shared.state != null && shared.state != 'whole')
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: coverageMark(strings, mapOf(read.first['coverage'])['state']),
+            ),
+          if (shared.why case final why?) ProseText(why, style: context.type.bodySmall),
+          if (all.isNotEmpty)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final one in all) _stream(context, one, stands, over, shared)],
+            ),
+          if (over != null) _ends(context, over, read),
+          AboveGrip(
+            grip,
+            child: Text(
+              all.isEmpty
+                  ? centerSay(strings, 'phone.nothingAsked')
+                  : shared.rhythm == null
+                  ? ''
+                  : t('allRead', {'every': shared.rhythm}),
+              style: context.type.bodySmall,
+            ),
+          ),
+        ],
+      );
+    }
 
     return RowPanel(
       title: isAlone ? centerSay(strings, 'account.parts.reading') : isolated('${source['name']}'),
@@ -411,7 +458,10 @@ class StreamsOf extends StatelessWidget {
 /// The readings of an account or of one source, the latest first: what was read and how, what came, and why one did not
 /// end. With [whose] the last of them leads.
 class RunsOf extends StatelessWidget {
-  const RunsOf(this.about, {super.key, required this.of, this.whose});
+  const RunsOf(this.about, {super.key, required this.of, this.whose, this.isPart = false});
+
+  /// The switch of the page over them has their name.
+  final bool isPart;
 
   /// `{account}` or `{source}`, by its number.
   final Map<String, String> about;
@@ -427,7 +477,7 @@ class RunsOf extends StatelessWidget {
 
     return CenterList(
       // The page has its name already.
-      title: whose == null ? centerSay(strings, 'account.parts.runs') : '',
+      title: whose == null && !isPart ? centerSay(strings, 'account.parts.runs') : '',
       filters: [
         FormAsk.choice('state', t('state'), [
           for (final state in const ['queued', 'running', 'whole', 'partial', 'stopped', 'failed'])
@@ -436,13 +486,13 @@ class RunsOf extends StatelessWidget {
       ],
       ask: (narrowed, page) => of.runs({...about, ...narrowed}, page),
       none: (_, {required isNarrowed}) => t(isNarrowed ? 'noneFits' : 'none'),
-      leads: whose == null
+      leads: whose == null && !isPart
           ? null
           : (context, rows, its) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Space.two,
               children: [
-                if (rows.isNotEmpty) _LastReadings(rows, whose: whose!),
+                if (rows.isNotEmpty && whose != null) _LastReadings(rows, whose: whose!),
                 its.line(above: 0),
                 if (rows.isNotEmpty)
                   RowPanel(children: [for (final run in rows) _run(context, run)]),
@@ -584,7 +634,16 @@ class _LastReadings extends StatelessWidget {
 
 /// The rows that came and were not taken in: why, in words, and what can be done about each.
 class RefusedOf extends StatelessWidget {
-  const RefusedOf(this.about, {super.key, required this.of, this.isAlone = false});
+  const RefusedOf(
+    this.about, {
+    super.key,
+    required this.of,
+    this.isAlone = false,
+    this.isPart = false,
+  });
+
+  /// The switch of the page over them has their name. What they are is still said with them.
+  final bool isPart;
 
   /// The page is of them alone and has their name.
   final bool isAlone;
@@ -598,7 +657,7 @@ class RefusedOf extends StatelessWidget {
     String t(String key, [Map<String, Object?>? args]) => centerSay(strings, 'refused.$key', args);
 
     return CenterList(
-      title: isAlone ? '' : centerSay(strings, 'account.parts.refused'),
+      title: isAlone || isPart ? '' : centerSay(strings, 'account.parts.refused'),
       filters: [
         FormAsk.choice('state', t('state'), [
           for (final state in const ['open', 'played', 'given_up'])
@@ -608,6 +667,17 @@ class RefusedOf extends StatelessWidget {
       notes: (answer) => [if (!isAlone && rowsOf(answer['data']).isNotEmpty) t('subtitle')],
       ask: (narrowed, page) => of.refused({...about, ...narrowed}, page),
       none: (_, {required isNarrowed}) => t(isNarrowed ? 'noneFits' : 'none'),
+      leads: !isPart
+          ? null
+          : (context, rows, its) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                its.line(above: 0),
+                if (rows.isNotEmpty)
+                  RowPanel(children: [for (final row in rows) _row(context, row)]),
+              ],
+            ),
       row: (row) => _row(context, row),
     );
   }

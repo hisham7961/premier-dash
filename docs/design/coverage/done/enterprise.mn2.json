@@ -60,6 +60,121 @@
       "phonepart:WayThere": "The numbers before the titles and the words Done, Now, Waits and Later over groups became one cable: plugged, lit, with a clock, in outline; a finger reads each step, and at rest it tells where the way ends."
     }
   },
+  "phone:EventScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What is this one, how did we come to know of it, and what came of it?",
+      "leads": "The amount it is about, and under it its way drawn in time from where it happened to a thread for everybody who heard",
+      "why": "Three boxes of labels became one black piece: the amount leads, when and how it came are stops on one drawn way, and who heard grips into it in the hue of how it ended, on lime with the act in the first window where this reader has to help"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:EventWay": {
+        "words": "The two rows of a box named How it came became a drawing from left to right, whose threads are whole where something came of it and broken where not",
+        "looked": "mn2, on events 13, 14, 28 and 30 of company 1, two of them with answers given for a message, a failure and a stop"
+      },
+      "phonepart:HeardBy": {
+        "words": "Whoever heard is named with the state and the failures beside the name and what came of it under it; the state is said once where all agree",
+        "looked": "mn2, on event 14 of company 1 as it is and with one set aside and one under way"
+      }
+    }
+  },
+  "phone:EventsScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What happened at the connected sources, and does any of it wait for me?",
+      "leads": "How many events there are, each a dot over its day in the hue of how grave it is, open while nothing came of it",
+      "why": "The two boxes of health, the button to what follows and the boxed list became one black drawing of the days with how all of it is worked off gripping into it; the events stand under their day, and what most of them say is said once at the foot"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:EventDays": {
+        "words": "A drawing of dots took the place of a list one had to count; the finger reads a day with its sources, and one press keeps the list to that day",
+        "looked": "mn2, on the events of company 1 and 5 with phone.sh draw; the link of its day pressed by key:events.day and in enterprise_hub_test"
+      },
+      "phonepart:EventRow": {
+        "words": "The box to tick became a ring in the hue of how grave the event is, the money stands at the end, and the usual gravity and outcome are left to the foot of the list",
+        "looked": "mn2, on the events of company 1, two rings filled by key:pick.32 and key:pick.28"
+      },
+      "phonepart:HubHealth": {
+        "words": "Two chips in two boxes became one piece: teal while all is worked off, lime with the way to those set aside where this reader can play them again, amber or coral for anybody else",
+        "looked": "mn2, fine with the answer of the server, set aside with an answer given by hand, behind and nothing yet in the tests"
+      }
+    }
+  },
+  "phone:FollowsScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What does each kind of event set off in this company, and did anybody change it?",
+      "leads": "Twenty kinds over four lines of beads, a line for each effect, so that what sets off much, little or nothing is a shape",
+      "why": "A list of twenty rows of five lines became one drawing read by the finger, whose choice it is grips into it, and the kinds that set off the same stand together under what they set off; a kind opens its form from its row, and going back to the usual stands with those that were changed"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:KindsSetOff": {
+        "words": "New: every kind keeps its place on all lines, the gravest first where the reader begins, and the finger names the kind and how grave it usually is",
+        "looked": "mn2, on what follows for company 1 and, with two kinds changed in the given answer, for company 5"
+      }
+    }
+  },
+  "phone:HoldersScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Who can see or do what in the center for this company, and who holds what is sensitive?",
+      "leads": "How many hold a right beside the owners, and each of them as one line of all twenty-six rights, filled where it is theirs and amber where it is sensitive",
+      "why": "The same six names stood under each of twenty-six rights: the people lead now and open on their rights by name; in the list the usual holders are said once, a right says only by whom it differs, and its meaning opens under it. Owners grip in on their own block; the sensitive ones are one press away"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:enterprise.center.holders.shownN": "The rights of one person, what may be seen and done apart, and those that are not theirs after them",
+      "phonepart:RightMark": {
+        "words": "One right as a mark: whole, amber where sensitive, a ring where it is not held",
+        "looked": "drawn in the lines of the people and in the sheet of one"
+      }
+    }
+  },
+  "phone:HostsScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Which servers of our own may be asked, and which still wait for a second person?",
+      "leads": "How many of the named servers may be asked, over each server drawn as its way to the one gate and through it",
+      "why": "The rows of names, states and dates became ways through a gate: open goes through, waiting is held, turned away ends there. The first one this reader can decide grips in on lime with its purpose, who named it, how long it waits and the answer; the others hold the same under their row. The rule of the second person moved from the head to the place where a server is named."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:KeepingScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "How long is what came from the providers kept, which kinds end sooner, and how is one person taken out of all of it?",
+      "leads": "Without an end, or how many kinds end, over one line for each of the thirty-two kinds by what they are about: it runs to the edge, and is cut in amber where somebody chose its days; forgetting a person grips in on lime",
+      "why": "Thirty-two rows said without an end and as usual, each with a menu for one act: that is said once now, the kinds stand folded by what they are about and a group opens by itself where an end holds. A row is pressed to change its days, and what is deleted then is said beside the button; what stays in any case is at the foot"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  },
   "phone:ProviderScreen": {
     "rethought": {
       "by": "mn2",
@@ -90,6 +205,32 @@
     },
     "with": {
       "phoneform:connect_parts": "The key, its last day and the settings are asked as before; what to give and what never stands over the box, that it is kept encrypted beside the button."
+    }
+  },
+  "phone:StopsScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What is not being read now, who stopped it, and how do I stop or start it?",
+      "leads": "Every account as a mark, read, not read or not known, with how many are read; the stop that holds grips in on lime with its reason, its age and the way to let it go on, or the brake itself where nothing is stopped",
+      "why": "The button that asked four things first became the choices themselves, from one account to every company, each opening its question already answered; the until date waits folded as until somebody lets it go on. The accounts are listed with those that stand still first, and what was stopped before is a line of days, each stop as long as it lasted"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:enterprise/connect/SourceScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Until when is what this source tells complete, and when is it read next?",
+      "leads": "The moment up to which every kind that is read is complete, over the days of each kind on one line of time",
+      "why": "The four facts that stood first are folded under the source itself with their values said. The kinds moved into the black piece under the moment they are all complete up to; the next reading, or what stands in its way, grips in on teal or amber, and a source that comes by file leads to the files. Readings and what was not taken in share one switch with its count, where two long lists lay on the bare ground."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
     }
   },
   "phonepart:SocketMark": {

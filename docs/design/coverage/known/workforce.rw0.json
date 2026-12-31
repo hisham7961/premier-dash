@@ -94,6 +94,75 @@
       "what": "^\"(مسح الكل|Clear all)\" cannot be pressed now",
       "after": "^(المكتب كله|The whole office)$",
       "why": "The window opens from the pill The whole office, which says that no department and no role is chosen, so there is nothing to clear and the act rests; it is pressed again as soon as one is chosen in the window, tried on both pages."
+    },
+    {
+      "page": "^workforce\\.costs\\.budgets$",
+      "what": "^0\\.055 \"(من|This month)|^0\\.025 USD \"USD في الشهر",
+      "why": "The amount of the budgets of finance (0.055) and of products (0.025) was written at the bar and again on a card under it; it stands at the bar, as 0.000 of 0.055, and once more in the terms the name of the budget opens"
+    },
+    {
+      "page": "^workforce\\.costs\\.lines$",
+      "what": "^لم يُدفع مقابل شيء في هذا الشهر\\.$",
+      "after": "^نوع المبلغ",
+      "why": "Once a kind of amount is chosen, an empty list says that nothing of this choice was paid for; that nothing at all was paid for in the month is said where no kind is chosen"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^82921 \"(القيمة|Value)\"",
+      "why": "Operating expenses, with and without depreciation, come to the same amount in this result and stood both in the table of its figures; the first is the figure that leads the result now, the second keeps its line under its own name, read on result 28 in both releases"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^\"(رنا|وفاء)\" to /workforce/employees/(19|25)\\?|^\"عرض المراجعة\" to /workforce/quality/reviews/25\\?|^\"كيف يشتري هؤلاء العملاء\" to /workforce/work/11\\?|^GET /workforce/offices/1/figures/d(19|25)\\?|^29 \"عرض الكل\"",
+      "why": "Pressed by hand on the ground floor: Rana and Wafaa each open in the panel beside the plan, Rana with her review 25, her finished work 11 and Show all (29), and both ask the server for their figures; the tour pressed others in this one window"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^مديرة المالية$",
+      "why": "The title of Huda stands under her name in the list of the management view, read there by hand; the plan names who sits in a room and how they stand"
+    },
+    {
+      "page": "^workforce\\.approvals\\.one$",
+      "under": "^(ما كلّفه|What it cost)$",
+      "what": "منذ البداية|Since the beginning",
+      "why": "The label of a nought: where a work has cost nothing yet, that is said in words, Nothing was paid for it yet, and the label with its figure stands there from the first amount"
+    },
+    {
+      "page": "^workforce\\.approvals\\.one$",
+      "under": "^منذ البداية$",
+      "what": "0 \"منذ البداية\" stands under another name",
+      "why": "The nought of a work that has cost nothing is the sentence Nothing was paid for it yet under What it cost"
+    },
+    {
+      "page": "^workforce\\.tower$",
+      "what": "POST /workforce/offices/\\d+/views.*Written by the tour to be compared",
+      "why": "The view is kept under the page it was made on, which is the control tower; the walk of the release before wrote the answer it lays beside it on another page of the center"
+    },
+    {
+      "page": "^workforce\\.people$",
+      "what": "table \"Colleagues\" had 4 rows and has 3",
+      "why": "Each colleague stands under whoever they work for: the general manager heads the branch and the three who work for him are its rows, all four with their name, place and role"
+    },
+    {
+      "page": "^workforce\\.work$",
+      "what": "^\"(مسح الكل|Clear all)\" cannot be pressed now",
+      "after": "^(المكتب كله|The whole office)$",
+      "why": "The window opens with no department and no role chosen, so there is nothing to clear and the act rests; tried on the list of the work: with a department chosen it can be pressed, and rests again after it"
+    },
+    {
+      "page": "^workforce\\.work$",
+      "what": "\"(خيارات أخرى|More filters)\"",
+      "why": "In a hand one button, Filters, lays out all four together on the black piece, how it stands, who has it, where it comes from and the order; there is no second button for two of them"
+    },
+    {
+      "page": "^workforce\\.work$",
+      "what": "^POST /workforce/offices/\\d+/orders\\?companies\\[\\]=1 sends .*\"method\":\"area_brief\".*\"key\":\"web-",
+      "why": "The same work with the same day, result and way of doing it goes to the same address; only the key that keeps one press from being counted twice is made anew each time"
+    },
+    {
+      "page": "^workforce\\.exercises$",
+      "what": "^(act: )?\"(التالي|Next)\"",
+      "why": "The way to a next page of the list stood there at rest over one page of two exercises; it stands under the list as soon as there is a second page, from 26 exercises on"
     }
   ],
   "faults": [
@@ -102,6 +171,12 @@
       "kind": "language",
       "what": "Practice (Olive|Laurel) Soap",
       "why": "The registered names of two products of the practice company the server invents for the exercise; it writes them in one language alone, and no page may turn a name into another"
+    },
+    {
+      "page": "^workforce\\.academyEmployee$",
+      "kind": "language",
+      "what": "Practice soap for harbour hotels",
+      "why": "The title of a paper the server invents for the practice company, written in English alone; no page may turn a title into another"
     }
   ]
 }

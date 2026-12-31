@@ -187,3 +187,9 @@ The proof 53004202477 had not answered.
 - `Record a standing` is sent by the walk since 53038621505; the name of the body in Arabic lies in the fold and is held by the test. Two saves the walk does not send, for it does not choose a day in the kit's calendar or opens another subject: a new version (now held by a test with every field) and the correction of foreign ownership (held by its test).
 - Looked at and whole: CrossingScreen (from `Show Q4 2026`, both languages), PortalScreen, ProductMakersScreen with its search, EngagementScreen that is over with both folds open.
 - Next: the proof with `WINDOWS=all`. English, large letters and the tablet have not been read since the new walk; most lines there will be the English of an Arabic reason that stands already.
+
+**Judged once more (31 December, 23:00 UTC).**
+- All 23 pages were looked at again in both languages, on a phone and most on a tablet, with every reason written since the last judge. All stand.
+- Mended: CrossBorderScreen and legal/ProductsScreen have the width of their neighbours on a tablet (`hasSides`), the documents beside what leads; on a recall and a report the duties and the letters stand beside the work; "nothing" begins a line of what a version changes as a word (`atStart`); a place that says nothing lies on the line of its name in the study.
+- `both.sh` compared PortalRoomScreen, ProductRecallScreen and ProductReportScreen for the first time: 11 reasons. Its one save not sent, a task on a report, is held by a test and its form was opened by hand. `POST /analytics/query` of CrossBorderScreen is asked by the home page behind the walk and not by this page.
+- Next: read the run with `WINDOWS=all`.

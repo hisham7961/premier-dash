@@ -3041,3 +3041,258 @@ class _Seen extends Painted {
     }
   }
 }
+
+/// What a score counts, unrolled: a field for each part, as wide as the part weighs, and in it how the thing stands of a
+/// hundred. A part nothing is known of is hatched whole. A part keeps its place and its hue in every row, and in the rose
+/// that is read behind it.
+class PartFields extends StatelessWidget {
+  const PartFields(this.parts, {super.key, this.high = 30});
+
+  final List<({double weight, double? value})> parts;
+  final double high;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: Size(double.infinity, high), painter: _PartFields(this, context)),
+  );
+}
+
+class _PartFields extends Painted {
+  _PartFields(this.of, super.context) : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final PartFields of;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [
+    for (final one in of.parts) ...[one.weight, one.value],
+    isRight,
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const apart = 3.0;
+    final all = of.parts.fold(0.0, (sum, one) => sum + one.weight);
+    if (all <= 0) return;
+    final room = size.width - apart * (of.parts.length - 1);
+    const round = Radius.circular(Corner.mark);
+    var from = 0.0;
+    for (final (index, one) in of.parts.indexed) {
+      final wide = one.weight / all * room;
+      final left = isRight ? size.width - from - wide : from;
+      final field = RRect.fromLTRBR(left, 0, left + wide, size.height, round);
+      if (one.value case final value?) {
+        canvas.drawRRect(field, Paint()..color = hues.track);
+        final tall = math.max(4, size.height * (value / 100).clamp(0, 1));
+        final full = RRect.fromLTRBR(left, size.height - tall, left + wide, size.height, round);
+        canvas.drawRRect(
+          full,
+          Paint()..shader = hueOfPart(index, hues).run().createShader(full.outerRect),
+        );
+      } else {
+        hatch(canvas, field, color: hues.hatch.withValues(alpha: 0.5), step: 6);
+      }
+      from += wide + apart;
+    }
+  }
+}
+
+/// One place over the days, from the left: from the day it was first seen to the last an outline while it is open and whole
+/// where somebody said yes or no to it, and hatched from there to today, for nobody saw it since. It is looked for once a day,
+/// so that a day more is none.
+class PlaceOverDays extends StatelessWidget {
+  const PlaceOverDays({
+    super.key,
+    required this.from,
+    required this.to,
+    required this.today,
+    required this.hue,
+    required this.isOpen,
+    required this.says,
+  });
+
+  final DateTime from;
+  final DateTime to;
+  final DateTime today;
+  final HueStep hue;
+  final bool isOpen;
+
+  /// Whether it was seen up to now.
+  static bool isSeen(DateTime to, DateTime today) => today.difference(to).inDays <= 1;
+
+  /// For whoever hears the page.
+  final String says;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: says,
+    image: true,
+    child: CustomPaint(
+      size: const Size(double.infinity, Space.eight),
+      painter: _PlaceOverDays(this, context),
+    ),
+  );
+}
+
+class _PlaceOverDays extends Painted {
+  _PlaceOverDays(this.of, super.context);
+
+  final PlaceOverDays of;
+
+  @override
+  List<Object?> get drawn => [of.from, of.to, of.today, of.hue, of.isOpen];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final seen = math.max(0, of.to.difference(of.from).inDays) + 1;
+    final since = PlaceOverDays.isSeen(of.to, of.today) ? 0 : of.today.difference(of.to).inDays;
+    final round = Radius.circular(size.height / 2);
+    // A single day keeps the round mark a gap has everywhere.
+    final wide = since == 0
+        ? size.width
+        : (size.width * seen / (seen + since)).clamp(size.height, size.width - Space.four);
+    final place = RRect.fromLTRBR(0, 0, wide, size.height, round);
+    if (since > 0) {
+      notYet(
+        canvas,
+        RRect.fromLTRBR(wide + Space.one, 0, size.width, size.height, round),
+        color: hues.mute.hue,
+      );
+    }
+    canvas.drawRRect(
+      of.isOpen ? place.deflate(2) : place,
+      of.isOpen
+          ? (Paint()
+              ..color = of.hue.hue
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 4)
+          : (Paint()..shader = of.hue.run().createShader(place.outerRect)),
+    );
+  }
+}
+
+/// The money of a plan from nought: hatched down to the least there will be, with a stroke at what is left in the end.
+/// [reach] is what all that stand under each other share. It grows the way the page is read.
+class CashDip extends StatelessWidget {
+  const CashDip({super.key, required this.lowest, required this.net, required this.reach});
+
+  final double lowest;
+  final double net;
+  final (double, double) reach;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      size: const Size(double.infinity, Space.five),
+      painter: _CashDip(this, context),
+    ),
+  );
+}
+
+class _CashDip extends Painted {
+  _CashDip(this.of, super.context) : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final CashDip of;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [of.lowest, of.net, of.reach, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (low, high) = of.reach;
+    if (high <= low) return;
+    const round = Radius.circular(Corner.mark);
+    double x(double value) {
+      final at = 2 + (value - low) / (high - low) * (size.width - 4);
+
+      return isRight ? size.width - at : at;
+    }
+
+    RRect part(double from, double to, double inset) => RRect.fromLTRBR(
+      math.min(x(from), x(to)),
+      inset,
+      math.max(x(from), x(to)),
+      size.height - inset,
+      round,
+    );
+    canvas.drawRRect(
+      RRect.fromLTRBR(0, size.height / 2 - 1, size.width, size.height / 2 + 1, round),
+      Paint()..color = hues.track,
+    );
+    if (of.lowest < 0) notYet(canvas, part(of.lowest, 0, 5), color: hues.coral.hue);
+    if (of.net > 0) notYet(canvas, part(0, of.net, 5), color: hues.teal.hue);
+    void stroke(double at, Color color, double inset) => canvas.drawRRect(
+      RRect.fromLTRBR(x(at) - 1.5, inset, x(at) + 1.5, size.height - inset, round),
+      Paint()..color = color,
+    );
+    stroke(0, shades.text3, 3);
+    stroke(of.net, shades.text, 0);
+  }
+}
+
+/// A column for each month, from left to right in both languages: violet for what comes in, coral for what goes out,
+/// hatched where nobody has more than an assumption.
+class MonthLane extends StatelessWidget {
+  const MonthLane(
+    this.amounts, {
+    super.key,
+    required this.months,
+    required this.most,
+    required this.isIn,
+    required this.isAssumed,
+  });
+
+  /// By the number of their month. Nought is the start itself.
+  final Map<int, double> amounts;
+  final int months;
+
+  /// The largest amount of all lanes that are held against each other.
+  final double most;
+  final bool isIn;
+  final bool isAssumed;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      size: const Size(double.infinity, Space.six),
+      painter: _MonthLane(this, context),
+    ),
+  );
+}
+
+class _MonthLane extends Painted {
+  _MonthLane(this.of, super.context);
+
+  final MonthLane of;
+
+  @override
+  List<Object?> get drawn => [of.amounts.toString(), of.months, of.most, of.isIn, of.isAssumed];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final wide = size.width / (of.months + 1);
+    final gap = math.min(2.0, wide / 4);
+    canvas.drawRect(
+      Rect.fromLTRB(0, size.height - 1, size.width, size.height),
+      Paint()..color = hues.track,
+    );
+    if (of.most <= 0) return;
+    final hue = of.isIn ? hues.violet.hue : hues.coral.hue;
+    for (final MapEntry(key: month, value: amount) in of.amounts.entries) {
+      if (amount == 0 || month > of.months) continue;
+      final high = math.max(3.0, amount.abs() / of.most * size.height);
+      final column = RRect.fromLTRBAndCorners(
+        month * wide,
+        size.height - high,
+        (month + 1) * wide - gap,
+        size.height,
+        topLeft: const Radius.circular(2),
+        topRight: const Radius.circular(2),
+      );
+      of.isAssumed
+          ? notYet(canvas, column, color: hue)
+          : canvas.drawRRect(column, Paint()..color = hue);
+    }
+  }
+}

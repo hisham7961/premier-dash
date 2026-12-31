@@ -4,7 +4,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../l10n/countries.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
@@ -12,14 +11,9 @@ import '../../../../state/app_state.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
-import '../../legal/paper_pieces.dart' show QuoteText;
 import '../parts/asking.dart';
-import '../parts/former.dart';
-import '../parts/law_link.dart';
 import '../parts/listing.dart';
-import '../parts/record.dart';
 import '../parts/said.dart';
-import '../parts/statement.dart';
 import '../strategy_page.dart';
 import 'presence_words.dart';
 
@@ -211,210 +205,6 @@ class _MentionsState extends State<_Mentions> {
         presenceSays(context, 'seenOnce', {'day': dayOf(context, one['last_seen_on'])}),
       ],
       onTap: _reader.tap(context, '/strategy/reputation?mention=${one['id']}'),
-    );
-  }
-}
-
-/// One page of somebody else that names us: what was seen, how strong that is, and what a person can do next.
-/// Whose right it is stands with the compliance center.
-class MentionScreen extends StatelessWidget {
-  const MentionScreen({super.key, required this.auth, required this.filters, required this.id});
-
-  final AuthController auth;
-  final FiltersController filters;
-  final int id;
-
-  @override
-  Widget build(BuildContext context) => StrategyPage(
-    page: 'strategy.reputation',
-    auth: auth,
-    filters: filters,
-    regions: (context, subject) {
-      final reader = PresenceReader(auth: auth, filters: filters, subject: subject);
-
-      return [
-        RecordSection(
-          load: () => reader.repository.mention(id),
-          builder: (context, answer) {
-            final one = mapOf(answer['data']);
-
-            return PartsBelow([
-              _head(context, one),
-              _signs(context, reader, one),
-              if (one['asks_the_law'] == true || one['law_link'] != null)
-                LawQuestion(
-                  link: one['law_link'] as String?,
-                  reader: reader,
-                  keep: reader.mayJudge
-                      ? (link) => reader.repository.keepLaw('mentions', id, link)
-                      : null,
-                ),
-              _about(context, reader, one, mapOf(answer['meta'])['called']),
-            ]);
-          },
-        ),
-      ];
-    },
-  );
-
-  Widget _head(BuildContext context, Json one) {
-    final state = mapOf(one['state'])['value'];
-
-    return SectionCard(
-      title: isolated('${one['title'] ?? one['host']}'),
-      subtitle: codedOf(Strings.of(context), one['kind']),
-      child: PartsBelow(spacing: 8, [
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            codedChip(context, one['nature'], signalOfNature),
-            if (one['issue'] != null) codedChip(context, one['strength'], signalOfStrength),
-            if (state != 'open') codedChip(context, one['state'], signalOfState),
-          ],
-        ),
-        if (webAddress(one['address']) case final address?) AddressLine(address),
-        DecidedNote(one),
-        if (one['because'] case final String why) QuoteText(why),
-        FormerAnswers(one['answered_before']),
-      ]),
-    );
-  }
-
-  Widget _signs(BuildContext context, PresenceReader reader, Json one) {
-    final strings = Strings.of(context);
-    String t(String key) => presenceSays(context, 'mentions.$key');
-    final issue = codedOf(strings, one['issue']);
-
-    return SectionCard(
-      title: issue ?? t('signs'),
-      child: PartsBelow(spacing: 10, [
-        if (sentencesOf(strings, one['signs']).isEmpty)
-          ProseText(t('noSigns'))
-        else
-          SaidLines(one['signs'], title: issue == null ? null : t('signs')),
-        SaidLines(one['next_step'], title: t('next')),
-        if (reader.mayJudge) _acts(context, reader, one),
-      ]),
-    );
-  }
-
-  Widget _acts(BuildContext context, PresenceReader reader, Json one) {
-    final strings = Strings.of(context);
-    String t(String key) => presenceSays(context, 'mentions.$key');
-    final isOpen = mapOf(one['state'])['value'] == 'open';
-    final isShop = mapOf(one['kind'])['value'] == 'shop' && one['party'] == null;
-    PageAct decide(
-      String state,
-      String label,
-      String title,
-      List<FormAsk> asks,
-      String done, {
-      String? body,
-    }) => actAsking(
-      t(label),
-      title: t(title),
-      about: isolated('${one['title'] ?? one['host']}'),
-      body: body,
-      done: t(done),
-      asks: (_) => asks,
-      send: (said) async {
-        await reader.repository.decideMention(id, state, because: said['because'] as String?);
-
-        return null;
-      },
-    );
-
-    return ActBar(
-      first: isOpen
-          ? decide('looked_at', 'done', 'doneTitle', [
-              FormAsk.words('because', t('note'), lines: 3),
-            ], 'isDone')
-          : PageAct(t('openAgain'), (_) async {
-              final done = t('isOpen');
-              await reader.repository.decideMention(id, 'open');
-
-              return done;
-            }),
-      others: [
-        if (isShop)
-          actAsking(
-            t('toParty'),
-            body: t('toPartyBody'),
-            done: t('isParty'),
-            asks: (_) => [FormAsk.words('name', t('partyName'), required: true)],
-            send: (said) async {
-              await reader.repository.suggestCompany(id, '${said['name']}');
-
-              return null;
-            },
-          ),
-        if (isOpen)
-          decide(
-            'set_aside',
-            'setAside',
-            'setAsideTitle',
-            [reasonAsked(strings)],
-            'wasSetAside',
-            body: t('setAsideBody'),
-          ),
-      ],
-    );
-  }
-
-  Widget _about(BuildContext context, PresenceReader reader, Json one, Object? called) {
-    final strings = Strings.of(context);
-    String t(String key, [Map<String, Object?>? args]) =>
-        presenceSays(context, 'mentions.$key', args);
-    final price = mapOf(one['price']);
-    final party = mapOrNull(one['party']);
-
-    return SectionCard(
-      title: t('about'),
-      child: PartsBelow(spacing: 8, [
-        Facts([
-          (t('names'), namesOf(context, calledOf(strings, one['names'], called))),
-          (
-            t('concerns'),
-            namesOf(context, [
-              for (final theme in rowsOf(one['concerns'])) ?codedOf(strings, theme),
-            ]),
-          ),
-          (t('rating'), ratingOf(context, one['rating'])),
-          (t('asked'), figureOf(strings, price['amount'], price['currency'])),
-          (presenceSays(context, 'findings.country'), countryName(strings, one['country'])),
-          (presenceSays(context, 'advice.language'), languageName(strings, one['language'])),
-          (
-            t('published'),
-            dayOf(context, one['published_on']) ?? strings('strategy.parts.notKnown'),
-          ),
-          (presenceSays(context, 'first'), dayOf(context, one['first_seen_on'])),
-          (presenceSays(context, 'last'), dayOf(context, one['last_seen_on'])),
-          (
-            t('foundBy'),
-            switch ((one['found_by'], one['added_by'])) {
-              ('search', _) => t('bySearch'),
-              ('research', _) => t('byResearch'),
-              (_, final String name) => t('byPersonOf', {'name': isolated(name)}),
-              _ => t('byPerson'),
-            },
-          ),
-          (
-            t('party'),
-            party == null
-                ? null
-                : isolated(inLanguage(strings, party['name'], party['name_ar']) ?? ''),
-          ),
-        ]),
-        LinkLine(
-          t('evidence'),
-          () => showEvidence(
-            context,
-            what: isolated('${one['title'] ?? one['host']}'),
-            load: () => reader.repository.evidence('mention', id),
-          ),
-        ),
-      ]),
     );
   }
 }

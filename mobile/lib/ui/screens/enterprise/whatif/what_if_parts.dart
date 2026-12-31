@@ -4,18 +4,18 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
-import '../../../../core/money.dart';
 import '../../../../data/enterprise/what_if_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/enterprise_view.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' show Json, inLanguage, rowsOf;
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
-import '../../legal/act_sheet.dart' show WordsField;
+import '../views/figures.dart';
 import '../views/view_block.dart';
 import '../views/view_scope.dart';
+import 'cases_drawn.dart';
 
 String whatIfSay(Strings strings, String key, [Map<String, Object?>? args]) =>
     strings('enterprise.whatif.$key', args);
@@ -28,15 +28,16 @@ String saidIn(Strings strings, Object? said) {
 }
 
 /// When a kept one is for, and whose it is.
-String aboutKept(Strings strings, Json one) {
-  final formats = Formats(strings.locale.languageCode);
-  final days = formats.range('${one['starts_on']}', '${one['ends_on']}');
-  final whose = one['is_mine'] == true
-      ? whatIfSay(strings, 'mine')
-      : whatIfSay(strings, 'of', {'name': isolated('${one['author'] ?? ''}')});
+String aboutKept(Strings strings, Json one) =>
+    '${saidIn(strings, one['question'])} ${daysOfKept(strings, one) ?? ''}. ${whoseKept(strings, one)}.';
 
-  return '${saidIn(strings, one['question'])} ${days ?? ''}. $whose.';
-}
+/// The days an answer is for.
+String? daysOfKept(Strings strings, Json one) =>
+    Formats(strings.locale.languageCode).range('${one['starts_on']}', '${one['ends_on']}');
+
+String whoseKept(Strings strings, Json one) => one['is_mine'] == true
+    ? whatIfSay(strings, 'mine')
+    : whatIfSay(strings, 'of', {'name': isolated('${one['author'] ?? ''}')});
 
 /// The parts of an answer, each drawn as on every page of the center.
 class ToldBlocks extends StatelessWidget {
@@ -59,122 +60,103 @@ class ToldBlocks extends StatelessWidget {
   );
 }
 
-/// The levers of one part: what each is now and where that comes from, and a field for what is tried.
-class LeverFields extends StatelessWidget {
-  const LeverFields({
-    super.key,
-    this.title,
-    required this.levers,
-    required this.now,
-    required this.values,
-    required this.currency,
-    required this.onChanged,
-    this.onDrop,
-  });
+/// A list of an answer whose figures leave out that they are estimates: the figure that decides carries the mark for all.
+Json _withoutMarks(Json block) => {
+  ...block,
+  if (block['kind'] == 'table')
+    'rows': [
+      for (final row in rowsOf(block['rows']))
+        {
+          ...row,
+          'cells': {
+            for (final MapEntry(:key, :value) in mapOf(row['cells']).entries)
+              key: value is Map && value['state'] == 'estimated'
+                  ? {...value, 'state': 'ok', 'basis': null, 'basis_ar': null}
+                  : value,
+          },
+        },
+    ],
+};
 
-  /// Null for the levers of the whole.
-  final String? title;
-  final List<Json> levers;
-  final Json now;
-  final Map<String, String> values;
-  final String currency;
-  final VoidCallback onChanged;
+/// All of an answer but its lead and what speaks against it: its other lines, what moves it most, what it rests on, and
+/// what is to be known of it.
+List<Widget> restOfAnswer(
+  BuildContext context,
+  Json answer, {
+  required AuthController auth,
+  required FiltersController filters,
+}) {
+  final strings = Strings.of(context);
+  final blocks = rowsOf(answer['blocks']);
+  final came = rowsOf(answer['came']).where((one) => one['kind'] == 'table').firstOrNull;
+  final cases = CasesOf.of(blocks, [?came]);
+  bool isOwn(Json one) =>
+      const {'against', 'to_know'}.contains(one['key']) || (one['key'] == 'cases' && cases != null);
+  final toKnow = blocks.where((one) => one['key'] == 'to_know').firstOrNull;
 
-  /// Null for a part that the facts know.
-  final VoidCallback? onDrop;
+  return [
+    if (cases != null)
+      LinesOfCases(cases, says: came == null ? null : saidIn(strings, came['says'])),
+    for (final one in blocks)
+      if (!isOwn(one))
+        one['key'] == 'moves' && one['kind'] == 'table'
+            ? WhatMoves(one, cases?.first.middle)
+            : ToldBlocks([_withoutMarks(one)], auth: auth, filters: filters),
+    Tile(
+      title: toKnow == null ? null : saidIn(strings, toKnow['title']),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          for (final one in rowsOf(toKnow?['sentences'])) ProseText(saidIn(strings, one['said'])),
+          // True of every figure of the answer, so it is said here and not beside each.
+          if (cases?.first.middle case final figure? when figure.isEstimate)
+            if ((strings.isArabic ? figure.basisAr : null) ?? figure.basis case final basis?)
+              ProseText(basis),
+          ProseText(saidIn(strings, answer['method'])),
+        ],
+      ),
+    ),
+  ];
+}
 
-  String _unit(Strings strings, Json lever) => switch ('${lever['unit']}') {
-    'money' => currency,
-    'number' => '',
-    final unit => whatIfSay(strings, 'units.$unit'),
-  };
+/// What speaks against an answer, where something does: the piece that stands with it.
+Json? againstIt(Json answer) =>
+    rowsOf(answer['blocks']).where((one) => one['key'] == 'against').firstOrNull;
 
-  String _figure(Strings strings, Json lever, Object? value) {
-    final number = Decimal.tryParse('$value');
-    final formats = Formats(strings.locale.languageCode);
-    final places = number == null ? 0 : (number.scale > 3 ? 3 : number.scale);
+class AgainstIt extends StatelessWidget {
+  const AgainstIt(this.block, {super.key, this.grip});
 
-    return isolated('${formats.decimal(number, places: places)} ${_unit(strings, lever)}'.trim());
-  }
-
-  (String, String?) _stands(Strings strings, Json lever) {
-    final its = mapOf(now['${lever['key']}']);
-    if (its['state'] == 'withheld') return (whatIfSay(strings, 'withheld'), null);
-    if (its['value'] != null) {
-      final formats = Formats(strings.locale.languageCode);
-      final about = [
-        if (its['state'] == 'estimated') whatIfSay(strings, 'estimated'),
-        if (its['to'] != null)
-          whatIfSay(strings, 'asOf', {'day': isolated(formats.date('${its['to']}'))}),
-        if (saidIn(strings, its['why']) case final why when why.isNotEmpty) why,
-      ];
-
-      return (_figure(strings, lever, its['value']), about.isEmpty ? null : about.join('. '));
-    }
-    if (lever['usual'] != null) {
-      return (_figure(strings, lever, lever['usual']), whatIfSay(strings, 'assumed'));
-    }
-    final why = saidIn(strings, its['why']);
-
-    return (whatIfSay(strings, 'notKnown'), why.isEmpty ? null : why);
-  }
+  final Json block;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall?.copyWith(color: PremierColors.of(context).muted);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (title case final name?)
-          Row(
-            children: [
-              Expanded(child: ProseText(name, style: theme.textTheme.titleSmall)),
-              if (onDrop != null)
-                TextButton(onPressed: onDrop, child: Text(whatIfSay(strings, 'removePart'))),
-            ],
-          ),
-        for (final lever in levers)
-          Builder(
-            builder: (context) {
-              final (value, about) = _stands(strings, lever);
-              final name = saidIn(strings, lever['title']);
-              final unit = _unit(strings, lever);
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 4,
+    return Tile(
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(saidIn(strings, block['title']))),
+            for (final one in rowsOf(block['sentences']))
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.three,
                 children: [
-                  WordsField(
-                    key: ValueKey('$title ${lever['key']}'),
-                    label: unit.isEmpty ? name : '$name (${isolated(unit)})',
-                    value: values['${lever['key']}'] ?? '',
-                    number: true,
-                    onChanged: (typed) {
-                      values['${lever['key']}'] = typed;
-                      onChanged();
-                    },
-                  ),
-                  ProseText('${whatIfSay(strings, 'now')}: $value', style: small),
-                  if (about != null) ProseText(about, style: small),
+                  ToneMark(one['tone'] as String? ?? 'watch'),
+                  Expanded(child: ProseText(saidIn(strings, one['said']))),
                 ],
-              );
-            },
-          ),
-      ],
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
-
-/// The key and the name of the parts a question is asked with.
-List<Json> leversOf(Json question, {bool ofAPart = false}) =>
-    rowsOf(question[ofAPart ? 'levers_of_a_part' : 'levers']);
-
-/// The facts of the whole by the key of their lever.
-Json nowOf(Json question) => {for (final one in leversOf(question)) '${one['key']}': one['now']};
 
 /// Whether something was typed that has not been worked out yet.
 bool isAnother(Json? worked, TriedForm form) =>

@@ -78,6 +78,8 @@ const Map<String, String> costEn = {
   'workforce.cost.limits.ofAll': 'of {limit}',
   'workforce.cost.limits.hatched': 'Hatched is an estimate',
   'workforce.cost.limits.nearest': 'Nearest its end',
+  'workforce.cost.limits.whatIsLeft': 'What is left',
+  'workforce.cost.limits.untouched': 'Nothing of it is used yet.',
   'workforce.cost.limits.leftUntil': 'left until {day}',
   'workforce.cost.limits.change': 'Look at the budget',
   'workforce.cost.limits.others':
@@ -211,7 +213,8 @@ const Map<String, String> costEn = {
   'workforce.cost.budgets.nowAct': 'Set',
   'workforce.cost.budgets.set': 'The budget is in force.',
   'workforce.cost.budgets.change': 'Change',
-  'workforce.cost.budgets.changeTitle': 'A new budget for: {name}',
+  'workforce.cost.budgets.changeThis': 'Change this budget',
+  'workforce.cost.budgets.nowIs': 'Now {amount}',
   'workforce.cost.budgets.changeBody':
       'It takes the place of the one in force. What was spent goes on counting.',
   'workforce.cost.budgets.states.waiting': 'Waits for approval',
@@ -299,6 +302,10 @@ const Map<String, String> costEn = {
   'workforce.cost.lines.subtitle':
       'Every call to a model or a paid source, once, the latest first.',
   'workforce.cost.lines.none': 'Nothing was paid for in this month.',
+  'workforce.cost.lines.noneSuch': 'No call of this kind was paid for in this month.',
+  'workforce.cost.lines.show': 'Show {month}',
+  'workforce.cost.lines.willStand':
+      'Every call to a model or a paid source will stand here on its day.',
   'workforce.cost.lines.state': 'Kind of amount',
   'workforce.cost.lines.anyState': 'All of them',
   'workforce.cost.lines.states.charged': 'Charged',
@@ -468,6 +475,8 @@ const Map<String, String> costAr = {
   'workforce.cost.limits.ofAll': 'من {limit}',
   'workforce.cost.limits.hatched': 'المخطَّط تقديري',
   'workforce.cost.limits.nearest': 'الأقرب إلى نفاده',
+  'workforce.cost.limits.whatIsLeft': 'ما بقي',
+  'workforce.cost.limits.untouched': 'لم يُستخدم منه شيء بعد.',
   'workforce.cost.limits.leftUntil': 'باقية حتى {day}',
   'workforce.cost.limits.change': 'النظر في الميزانية',
   'workforce.cost.limits.others':
@@ -613,7 +622,8 @@ const Map<String, String> costAr = {
   'workforce.cost.budgets.nowAct': 'اعتماد الميزانية',
   'workforce.cost.budgets.set': 'الميزانية سارية.',
   'workforce.cost.budgets.change': 'تغيير',
-  'workforce.cost.budgets.changeTitle': 'ميزانية جديدة: {name}',
+  'workforce.cost.budgets.changeThis': 'تغيير هذه الميزانية',
+  'workforce.cost.budgets.nowIs': 'الآن {amount}',
   'workforce.cost.budgets.changeBody': 'تحل محل الميزانية السارية. وما أُنفق يبقى محسوباً.',
   'workforce.cost.budgets.states.waiting': 'تنتظر الاعتماد',
   'workforce.cost.budgets.states.in_force': 'سارية',
@@ -699,6 +709,9 @@ const Map<String, String> costAr = {
   'workforce.cost.lines.hatched': 'العمود المخطَّط مبلغ لم تصل فاتورته بعد.',
   'workforce.cost.lines.subtitle': 'كل طلب إلى نموذج أو مصدر مدفوع مرة واحدة، والأحدث أولاً.',
   'workforce.cost.lines.none': 'لم يُدفع مقابل شيء في هذا الشهر.',
+  'workforce.cost.lines.noneSuch': 'لم يُدفع مقابل طلب من هذا النوع في هذا الشهر.',
+  'workforce.cost.lines.show': 'عرض {month}',
+  'workforce.cost.lines.willStand': 'سيظهر هنا كل طلب إلى نموذج أو مصدر مدفوع في يومه.',
   'workforce.cost.lines.state': 'نوع المبلغ',
   'workforce.cost.lines.anyState': 'كلها',
   'workforce.cost.lines.states.charged': 'محاسَب عليه',

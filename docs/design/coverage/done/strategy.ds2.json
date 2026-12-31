@@ -1555,20 +1555,15 @@
   },
   "web:strategy.analysis": {
     "rethought": {
-      "by": "ds2",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "Where do we stand on this question, and what is suggested that I have to answer?",
       "leads": "The points on one stem or the drawing of its figures on black, and beside it on lime one suggestion in full with the others as a count.",
-      "why": "The five suggestions written out are one and a press; six sentences that nothing is on record became one with what each place wants folded, so stem and lime end together."
+      "why": "The five suggestions written out are one and a press; six sentences that nothing is on record became one with what each place wants folded, so stem and lime end together. What each place wants has a piece of its own under a lower lime, no longer folded in it."
     },
     "seen": {
-      "by": "ds2",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-ds2",
-      "on": "2026-12-30",
-      "words": "The matrix without shares says in one sentence why it is not drawn, what a product takes stands on lime at the act, and beneath it our own sales with their fall as a badge and their part as a bar. Pressed: changing a point, leaving one out, ending; each sends what it sent before. A reader without the law is told so once for three countries."
+      "by": "rs0",
+      "on": "2026-12-31"
     }
   },
   "web:strategy.capitalOption": {
@@ -1841,22 +1836,17 @@
   },
   "web:strategy.opportunity": {
     "rethought": {
-      "by": "ds2",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "Is this chance worth my hour, how far is it, and what does it ask of me now?",
       "leads": "The way of twelve stages over the priority as a rose of its parts; before anybody judged it, the sign that was found, in its own words. On lime beside it the next step, or the sum that waits for a yes.",
-      "why": "The page was a list of facts, a row of presses and twelve equal rows. The stage, the priority and what is missing for it became one drawing; what waits is answered on lime with the money first; value and cost stand on one scale; the sides are read by their judgement, and those nobody spoke of are named once as presses. Each other view opens with its own piece: for against against, the newest paper's money, agreed against measured, the thread of steps."
+      "why": "The page was a list of facts, a row of presses and twelve equal rows. The stage, the priority and what is missing for it became one drawing, large, whose parts take the height that a request beside it needs; what waits is answered on lime with the money first; value and cost stand on one scale; the sides are read by their judgement, and those nobody spoke of are named once as presses. Each other view opens with its own piece, and on the newest paper whether it was approved stands beside what came of it, for that says who has the next step."
     },
     "seen": {
-      "by": "ds2",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {},
-    "judged": {
-      "by": "judge-ds2",
-      "on": "2026-12-30",
-      "words": "The rose of 88.2 shows its two unknown sides hatched, the stage nine of twelve over it, the next step on lime and value against cost beside it. One only found leads with its sign in large words, one that waits with the sum and approve or reject."
-    },
     "exceptions": [
       {
         "what": "old clothes",
@@ -1866,24 +1856,19 @@
   },
   "web:strategy.paper": {
     "rethought": {
-      "by": "ds2",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "What does this paper want me to decide, and would it hold if things go worse than planned?",
       "leads": "The outcome in large words over the money needed within its budget, and each condition between the worse and the better case with a line at what was asked",
-      "why": "The outcome became a drawing, the state with the person and the last day moved to a piece of its own with the one act, the summary stands under it, one way that was worked out is no longer a grid of empty cells, the rest stands two and two, the versions are folded and the files went into the row of acts."
+      "why": "The outcome became a drawing, the state with the person and the last day moved to a piece of its own with the one act, the summary stands under it, one way that was worked out is no longer a grid of empty cells, the rest stands two and two, the versions are folded and the files went into the row of acts. A summary of a line or two is written as large as it matters under the state."
     },
     "seen": {
-      "by": "ds2",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:PaperMoney.way.key": "Which way the money is told for, only where two or more were worked out; it changes the drawing right under it",
       "steps:PaperWork": "The steps of a paper lie on the days they take, one under the other on one scale, with who sees to each"
-    },
-    "judged": {
-      "by": "judge-ds2",
-      "on": "2026-12-30",
-      "words": "It says first that what was asked for is met, then draws 9,000 within the budget of 12,000 and today's value between the cases with the least that was asked. The answer is on lime; the amount of each line is now read in a hand without opening it."
     },
     "exceptions": [
       {
@@ -1993,24 +1978,25 @@
   },
   "web:strategy.portfolioCompare": {
     "rethought": {
-      "by": "ds2",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "Which company earns its money, and which eats it?",
       "leads": "The profit of each company large, over a bar of its revenue in which the profit is the part that was left",
-      "why": "Two currencies are never added or laid on one scale, but how much of every hundred was left can be read across them; what each holds over what it owes stands beside it on its own scale."
+      "why": "Two currencies are never added or laid on one scale, but how much of every hundred was left can be read across them; what each holds over what it owes stands beside it on its own scale. The one reason stands beside the names of the companies and no longer under them."
     },
     "seen": {
-      "by": "ds2",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "filter:ComparePage@ComparePage": "The days and the way a company earns stand in the row of the sister pages, since they narrow what leads."
     },
-    "judged": {
-      "by": "judge-ds2",
-      "on": "2026-12-30",
-      "words": "Profit as the violet part of each company's revenue, 78 of every 100 in both, though one counts in dinars and the other in dirhams; what is in hand over what is owed grips it and shows at once that the second owes more than its cash. No table of figures opens the page any more."
-    }
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "While the chosen days are not over what leads is the reason why no company has a figure; with days that are over the profit stands first."
+      }
+    ]
   },
   "web:strategy.portfolioRecord": {
     "rethought": {
@@ -2071,26 +2057,21 @@
   },
   "web:strategy.site": {
     "rethought": {
-      "by": "ds2",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "Is this site read, how did it go last, and does it want something of me?",
       "leads": "Whether it is read, as one word, over a strip of its last visits, tall where they were read and low where nothing was asked",
-      "why": "Fifteen facts on bare ground became the two rules that are its own with seven usual ones folded; equal visits are gathered with how often and when last; the three acts stand with what the site lacks on lime"
+      "why": "Fifteen facts on bare ground became the two rules that are its own with seven usual ones folded; equal visits are gathered with how often and when last; the three acts stand with what the site lacks on lime. Few rules stand beside the visits, so the page ends in the first window. A site nobody visited yet shows the open places of its visits, and while it is coming the page has its pieces already."
     },
     "seen": {
-      "by": "ds2",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "Its answer is the word read or paused, which stands large; the count of visits comes after it"
       }
-    ],
-    "judged": {
-      "by": "judge-ds2",
-      "on": "2026-12-30",
-      "words": "The one word 'read' stands largest, for that is the question; ten visits as a strip tell which were not asked, which failed and which brought pages. Its two rules of its own are named and the seven that hold everywhere wait in a fold."
-    }
+    ]
   }
 }

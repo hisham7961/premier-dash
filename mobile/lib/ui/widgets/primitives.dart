@@ -101,6 +101,13 @@ class ScreenTitle extends StatelessWidget {
 
       final words = text.split(' ');
       final folds = words.length > 1 && room.maxWidth < wide(words) * 0.75;
+      // A name of the business keeps its own order, and still begins where the page begins.
+      Widget line(int most) => Text(
+        text,
+        maxLines: most,
+        textDirection: directionOf(text),
+        textAlign: readersEdge(context),
+      );
 
       return ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: kToolbarHeight - 6),
@@ -116,11 +123,11 @@ class ScreenTitle extends StatelessWidget {
                           math.max(wide(words.take(at)), wide(words.skip(at))),
                       ].reduce(math.min).ceilToDouble() +
                       1,
-                  child: Text(text, maxLines: 2),
+                  child: line(2),
                 )
               // Room of its own: laid out without any, a line that runs both ways is measured a hair
               // too narrow, and loses its last figures to an ellipsis.
-              : SizedBox(width: wide(words).ceilToDouble() + 1, child: Text(text, maxLines: 1)),
+              : SizedBox(width: wide(words).ceilToDouble() + 1, child: line(1)),
         ),
       );
     },

@@ -4,7 +4,6 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/links/match_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/links/matches_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/links/thing_screen.dart';
@@ -238,9 +237,7 @@ void main() {
     for (final words in ['السجلات التي تنتمي إليه', 'ع Certain', 'القرارات']) {
       expect(screen.says(words), isTrue, reason: words);
     }
-    // What may be done about a decision stands behind the mark at the end of its row.
-    await tester.tap(find.byIcon(Signs.moreDown));
-    await screen.settle();
+    // What may be done about a decision stands under it, in sight.
     expect(screen.says('تراجع'), isTrue);
   });
 }

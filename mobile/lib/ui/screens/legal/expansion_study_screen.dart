@@ -684,7 +684,11 @@ class _Subject extends StatelessWidget {
     final small = theme.textTheme.bodySmall;
 
     return tax == null
-        ? Text(strings('legal.expansion.saysNothing'), style: small)
+        // On the line of the place it belongs to: its letters are as small as the name's.
+        ? Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Text(strings('legal.expansion.saysNothing'), style: small),
+          )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

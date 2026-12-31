@@ -23,6 +23,7 @@ import 'package:premier_dashboard/models/reader_pages.dart';
 import 'package:premier_dashboard/models/records.dart' show SessionUser;
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/head.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/widgets/own_page.dart';
 import 'package:premier_dashboard/ui/widgets/reading.dart';
@@ -394,7 +395,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         builder: (context, child) => ReadingScope(auth: auth, filters: filters, child: child!),
-        home: OwnPage(auth: auth, page: 'finance', child: _Page(auth)),
+        home: OwnPage(auth: auth, page: 'finance', called: 'nav.finance', child: _Page(auth)),
       ),
     );
     await settle(tester);
@@ -417,6 +418,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('finance.view'), findsNothing);
+    // Which page it was stays over what is said of it.
+    expect(find.widgetWithText(HeadBar, 'Finance'), findsOneWidget);
     expect(server.asked.last, 'GET /auth/pages/finance');
   });
 

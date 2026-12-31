@@ -13,12 +13,46 @@
 - Three numbers or more lead (`numbersLead`), the one two sources disagree on first, then the size of the market (`firstMeasure`); with fewer, what has to hold leads and the numbers grip into it. `MarketNext` is the step: follow, know better, or take up again; lime only where this reader has a step and the market was not set aside.
 - The years of the first number are asked for with the record (`years` in the answer of `load`), so that nothing moves; where that answer fails its own place asks again.
 - What lies in the foot of a lead beside the grip goes through `AboveGrip(grip, child: …)` (`foot:` of `ToHold` and `NumbersRead`); a sentence outside it is cut.
-- `EntryRow` of `entry_parts.dart` brings no room at its sides any more; a `CenterList` gives it `Space.four`. Its seven quiet lines are of before and go with ExpansionScreen: the money at its lowest and in the end as one drawing, the market left out on the page of the market.
 
-**Next, one page at a time:** ExpansionScreen, EntryScreen, GapsScreen, GapScreen. `/strategy/markets/3` is Oman (most is known), `/1` has one number, `/4` is only suggested, `/22` was set aside. Years are seen with `SHOT_GIVE=markets/3/series=tools/screens/fixtures/strategy/markets-one-series.json` (whole path).
+**Stands as well:** ExpansionScreen (`markets/expansion_screens.dart`, drawn in `markets/expansion_drawn.dart`).
+
+**Settled for the comparison and the papers**
+- `PartFields` (`parts/charts.dart`): what a score counts, unrolled; a part keeps its place and its hue (`hueOfPart`) in every row and in the rose of `ScoreCard`. `CashDip`: the money of a plan from nought to its lowest, a stroke at what is left.
+- `EntryRows` (`entry_parts.dart`) holds papers under each other in one piece, on one scale for each currency (`reachOf`), and says once in its foot what all of them lack; the page of a market has it too (`isWithin`).
+- `FrontOne` is lime where the reader may write a number down (`mayJudge`) and leads to the market; the act itself stays there.
+- `knownOf` says of a suggestion that no gap was found as well (asked by the lead); the test holds it for Qatar again.
+
+**Stands as well:** EntryScreen (`expansion_screens.dart`, drawn in `entry_drawn.dart`) and GapsScreen (`gaps_screens.dart`, drawn in `gaps_drawn.dart`).
+
+**Settled for a paper and for the gaps**
+- A paper leads with its lowest cash (`EntryLead`); `EntryStep` is lime only where this reader can make it ready or give out an open point. `EntryHolds` lays the sentences "Not settled yet" beside the open points of the plan by their order, only where there is one for each; else the points keep their act under "What it takes".
+- `PlanLanes`: the lines of a plan on one scale for each currency. `ProjectCash(isWithin:)`, `ProjectFigures(title:, about:)`, `Balance(atRest:)` and `ForecastChart(atRest:)` are new.
+- A gap has one mark everywhere: amber ring suggested, full teal confirmed, petrol set aside (`GapLanes`). `GapsOfKind` says once what all gaps of a kind share. `FirstGap` leads to the page of the gap and judges nothing there.
+
+**Stands as well:** GapScreen (`gaps_screens.dart`, drawn in `gaps_drawn.dart`).
+
+**Settled for one gap**
+- `GapLead` holds the name, both sides at one size (`GapSide`) and `PlaceOverDays` (`parts/charts.dart`): the mark of the gap (`markOfGap`) stretched over the days it was seen, hatched to today where nobody has seen it for more than a day. `GapWord` is the answer, lime only while the gap waits and this reader may judge.
+- What a gap rests on stands in "About this gap" where nothing is kept, so that no sentence lies on the bare ground.
+
+**Next:** PartnersScreen and PartnerScreen (`partners_screens.dart`), then the presence.
+
+`/strategy/gaps?gap=43` waits with everything known, `/67` is confirmed, `/69` was set aside with a reason, `/1` was seen until yesterday and has nothing kept.
+
+`/strategy/markets/3` is Oman (most is known), `/1` has one number, `/4` is only suggested, `/22` was set aside. Years are seen with `SHOT_GIVE=markets/3/series=tools/screens/fixtures/strategy/markets-one-series.json` (whole path).
 
 **For the reasons of MarketScreen** (no walk was read yet): "Number to show" gave way to pressing a number; "There is no number to show yet" is not said where no years came; "Write something down" stands on the piece of the next step, or under the numbers while a market waits for its answer; the facts of an offer and "Look into the warehouse" open under its row; "Why it is on the list" and the facts of the market are in "About this market"; "Markets within it" is a fold; what is open for several offers stands once under them.
 
 **How to look:** `xserve.sh ms2 PORT`, `phone.sh ms2 PORT`. The first day: `XDB=pd_second` with `SHOT_TOKENS=/tmp/premier-v4/tmp/design/tokens-first.json` at the start of `phone.sh` (in `pd_first` the page does not open). Words: `lib/l10n/strategy/markets.dart` is kept by hand; the keys of the web are taken from `resources/js/i18n/strategy/markets.{en,ar}.js`, those of the phone alone begin with `phone.`.
 
 **For the reasons of MarketsScreen** (no walk was read yet): the headings "No region on record" and "Segments and online markets" gave way to the standing of the market, and the region stands under its name; "Country" is said only on the suggestion that leads; "Entries: n, Gaps: n" became "n entries, n gaps", and a nought of gaps is not said; the sentence under the name of the page is in the sheet of all pages (`purposes.dart`).
+
+**For the reasons of ExpansionScreen**: `both.sh` was walked on 31 December and nothing was lost; three reasons are in `known/strategy.ms2.json`. The sentence under the name of the page is in the sheet of all pages; "Too little known" and "Known: 0%" of a market nothing is known of gave way to the line "Nothing that counts is known yet of:", which opens; "All markets" stands at the foot; the note on the order is behind "How the order is made"; the cards of the numbers became rows by measure, and "Not known" of a cell became "Not known: …" under its measure.
+
+**For the reasons of EntryScreen** (no walk was read yet): the heading "Money month by month" with "Cash that has come together, as planned" and its sentence gave way to the lead (lowest cash and month, left at the end); open points and "Give out as a task" stand in the step, folded past four; "What it takes" joins points that stand alike for the same reason; activity, offers, note and the versions are in "About this paper", the versions folded. `/strategy/expansion/1` has a law not known in full, `/2` ten open points, `/3` was set aside, `?version=1` is an earlier one.
+
+**For the reasons of GapsScreen**: the sentence under the name is in the lead; "n results" became "n gaps"; what is asked for and what speaks against it stand once under the kind where all gaps of it say the same.
+
+**For the reasons of GapScreen**: "Decided by" and "Reason" gave way to the name with its day and the quoted reason under the state of the gap; "Found through" stands in the foot of the lead; the days have no year in the lead and are whole under "Seen".
+
+**The walks of `both.sh` on 31 December, 23:20** (the reasons are in `known/strategy.ms2.json`; `what` there is the line without "gone word:"): GapScreen lost nothing; GapsScreen and EntryScreen have their reasons. MarketScreen was walked on two different markets, so its list says nothing yet (Bahrain holds its number and its paper, seen on `/strategy/markets/1`). MarketsScreen has its list still to be worked through: the numbers of what is known and of gaps under new words, "Country", the headings of the regions, and the fields of the filters, all of which stand behind the sign before the pills.

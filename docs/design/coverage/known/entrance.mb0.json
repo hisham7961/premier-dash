@@ -50,6 +50,32 @@
       "what": "^(405 \"HTTP\"|HTTP #)",
       "after": "^(حفظ|Save)$",
       "why": "A save that is refused without words of the server says that the request was not completed and may work when it is tried again. The number of the protocol told the reader nothing."
+    },
+    {
+      "page": "^SettingsScreen$",
+      "what": "^\"العربية\" \\(radio\\)$",
+      "why": "Arabic is the language that holds, and the one of two that holds is said as chosen and is no press. English beside it is the one that can be pressed; once it is, Arabic becomes the press."
+    },
+    {
+      "page": "^SettingsScreen$",
+      "what": "^\"المظهر السمة حسب الجهاز اللغة\" is \"حسب الجهاز\" now$",
+      "why": "The theme was one press named by its whole card. Its three choices lie open under the word theme now, and as the phone does is the first of them."
+    },
+    {
+      "page": "^SettingsScreen$",
+      "what": "^\"(داكن|المظهر السمة فاتح اللغة)\" \\(button\\)$",
+      "after": "^المظهر السمة حسب الجهاز اللغة",
+      "why": "Dark and light stood in a menu behind the card of the appearance. They are two of the three choices that lie open under the word theme, each one press; the one that holds is said as chosen."
+    },
+    {
+      "page": "^SettingsScreen$",
+      "what": "^1 \"التطبيق والخادم\" stands under another name: \"التطبيق والخادم\"$|^\"عن التطبيق لوحة خاصة بالمالك\\. ",
+      "why": "The row about the app says word for word what it said: the server, the release, what app and server speak, the zone and the privacy page. It stands in a piece after the safety of the account, whose heading the walk takes down with it."
+    },
+    {
+      "page": "^(SettingsScreen|SecondFactorScreen)$",
+      "what": "^POST /analytics/query$|^GET /(customers/payment-behaviour|analytics/metrics|analytics/dimensions)\\?companies\\[\\]=1",
+      "why": "Asked by the sales and the money, which the release before built behind this page. They ask when the reader comes to them, and nothing here is made of their answers."
     }
   ],
   "renamed": [

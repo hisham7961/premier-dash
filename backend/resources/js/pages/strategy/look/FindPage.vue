@@ -12,6 +12,7 @@ import FoundClaims from '../../../components/strategy/look/FoundClaims.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import ScoreRose from '../../../components/strategy/ScoreRose.vue';
@@ -109,6 +110,7 @@ const same = computed(() => one.value.may_be_the_same.map((other) => ({ key: oth
 
 <template>
   <RecordState page :resource="find" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[190, 176]" words @retry="again" /></template>
     <StrategyPage v-if="one" :title="name" :subtitle="said(one.kind, locale)">
       <Gripping form="step" :rows="[190, 176]" :wide="hasSides ? 7 : 8">
         <template #lead="{ grips }">

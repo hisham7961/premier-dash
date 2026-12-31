@@ -79,6 +79,43 @@
 - Meant: the board and the presses under it are one drawing with its key; a state a whole kind shares is said under its name; the reason of the first missing record stands on lime and not again in its row; more than three forms that apply are one line that opens. Lime only for whoever has `tax.prepare_calculations`.
 - Not seen in the running app, only in tests: a reader, a day of the past.
 
+**Stands:** TaxPositionScreen (`/legal/tax-position?entity=1`; the quarter with figures by `TAP='Q1 2027|Q4 2026'` in English, `TAP='الربع 1 2027|الربع 4 2026'` in Arabic, one language to a draw; `entity=6` a company without books): `tax_position_kinds.dart` holds the kinds of sale under their rate, `tax_position_pieces.dart` what is missing (`MissingData(grip:)`), the sales and the taxes of other countries, the reports.
+- Where the books recorded no tax the estimate of the rules leads, as on the web; the net on record is then the first row of what the books recorded. Nothing is added up here: a rate says how many kinds lie under it and not what they come to.
+- Meant: the period is said by the frame; what all kinds under a rate share is said once; more than three kinds under one rate are folded, what was not settled never is; reports that cannot be shown lie under one line with their reason once, and still open; each group of sales taxed abroad opens under its country.
+- `ContestedRules` is a piece on amber now, for all four pages it is on.
+- Not seen in the running app, only in tests: a rate that changed, contested rules, the figures in the reader's own currency, a relief, a credit, an adviser from outside.
+
+**Stands:** AmountPartsScreen (it has no address: `/legal` with `TAP='Legal costs spent|What it is made of'`, or `Potential penalty exposure` for ranges): the whole is one bar, each part a step of it. `Bullet(from:)` takes in `value` where the bar ends and not how long it is.
+- Meant: a step is drawn only where every part has a figure in the money of the whole; ranges and what is unknown are written alone.
+- Not seen in the running app, only in tests: papers withheld, lines of the books, more parts than are listed, no part at all.
+
+**Stands:** TaxAlternativesScreen (`/legal/tax-position/alternatives?entity=1`, `entity=2` with none named, `4` without books). One that takes something off, one that would and one under a treaty are an answer by hand: `SHOT_GIVE="/entities/3/tax-alternatives=/tmp/premier-v4/tmp/shots/ml1/alt.json"` where the app starts.
+- Meant: the review nobody has done is said once in the piece that grips in (sky where the record holds everything, lime where a paper is missing and this reader has `tax.prepare_calculations`); that nothing here is guaranteed stands in "How these figures are worked out"; the period is said by the frame.
+- A test of a page over books gives the entity `own_books`, or it finds them closed.
+
+**Stands:** TaxSettingsScreen (`/legal/tax` as the invented world has it: nobody stated anything; the second company has three taxes without a line). A company that is registered, with taxes on their lines and one without, is an answer by hand: `SHOT_GIVE="/tax/settings=/tmp/premier-v4/tmp/shots/ml1/set.json"` where the app starts; the forms by `TAP='Edit'` and `TAP='Decide: Reverse charge'`, another company by `TAP='Cedarline Medical Supplies|Cedarline Laboratories'`.
+- An act at one more place: the first tax with no line is decided on the lime piece with the same sheet as in its row. Where a change waits for this reader the piece is not lime.
+- Meant: a row opens the decision itself and says "Decide" only while it is open; the company is named by the pick alone; what the change waits for is said beside the button of both forms.
+- Not seen in the running app, only in tests: a change that waits (`WaitingChanges` stands in its old clothes and is shared with four pages), a reader. Not seen at all: earlier registrations, companies that are withheld.
+
+**Stands:** AccountRolesScreen (it has no address: `/legal/settings` with `TAP='حدِّد غرض كل حساب'`, in English `TAP='Say what each account is for'`; the role nobody has by `|Loan given`, one that is given by `|Dividends`): the board of the roles leads, whole with the number of its account, an outline where none has it; the chart grips in under its parts.
+- An act at one more place: a role is given from its field on the board as well, with the same address and body; the sheet says what the role means, whose right its entries take, and the role an account would lose. `chooseOne(about:)` says what a choice rests on.
+- Not seen in the running app: a role several accounts have (`chooseHolder`; no test either), a refusal, an account chart over 40, the company chosen anew, books kept here alone.
+
+**Stands:** PricingFilesScreen (`/legal/cross-border/transfer-pricing?entity=1`: the running quarter has none, the one before has a draft by `TAP='Q1 2027|Q4 2026'`, in Arabic `TAP='الربع 1 2027|الربع 4 2026'`) and PricingFileScreen (`/legal/cross-border/transfer-pricing/1?entity=1`): `pricing_pieces.dart` holds `PriceInRange`, the range a study found with a post at the result (`Reach(isFound:, tellsLikely:)` of the kit draws it whole and not hatched).
+- Meant: the first draft stands on lime and not again in the list; the file is approved on its own page; its lime needs a rule that asks for the file, a step of this reader and nobody else waited for; the days of the file stand under its name; the result and the conclusion are said by the lead and named in the argument only where nobody stated them.
+- Not seen in the running app, only in tests: a file with a rule and an approval (so its lime piece was never looked at), one that has drifted, names withheld. Not seen at all: several files, several versions, totals in several currencies, a reader. The two sheets (`PricingActs`) stand as they were and were only looked at: the ten fields of "Change the argument" want folding.
+
+**Stands:** DealingsScreen (`/legal/cross-border/by-country?entity=1`, figures by `TAP='Q1 2027|Q4 2026'` in English; the running quarter is empty; `entity=3` keeps its own books): `across_border.dart` holds `AcrossBorder` and the small parts of the rows, `legal_dealings_test.dart` opens the page.
+- Meant: a country opens on its records, on whom was sold to and on its states; "Every country" is the piece of businesses and individuals itself; the period is said by the frame.
+- Not seen in the running app: a span on the lead, states (the test has them), several companies (`ScopeLine`), a reader.
+
+**Next:** DealingRecordsScreen (same file) is in its old clothes; it only opens on the way that was pressed (`first`). The web leads with the count and puts the records under their day.
+
 **Asked:** proof 53044830803 over FilingsScreen, FilingScreen, FilingAdjustmentsScreen, FilingReportsScreen, TaxLedgerScreen, TaxRegisterScreen, TaxWorkingsScreen, TaxWorkingScreen; nobody has read it.
 
-**Next:** the pages of the last part (TaxPositionScreen, TaxAlternativesScreen, TaxSettingsScreen, AccountRolesScreen, AmountPartsScreen, PricingFilesScreen, PricingFileScreen, DealingsScreen, DealingRecordsScreen). `BookChoice`, `NoBooks`, `ContestedRules` and `RulesBehind` still want their words. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first.
+**Asked:** proof 53054109701 over TaxReconciliationScreen, TaxMattersScreen, TaxPositionScreen, AmountPartsScreen, TaxAlternativesScreen, TaxSettingsScreen, AccountRolesScreen, PricingFilesScreen, PricingFileScreen; nobody has read it.
+
+**To look at quickly:** `bash /tmp/premier-v4/tmp/shots/ml1/look.sh OUT.jpg HEIGHT ADDRESS CORNERS TAP …` draws and lays on one sheet; `ask.mjs PATH` asks the server.
+
+**Next:** DealingRecordsScreen, then the 95 open lines of proof 53044830803. `BookChoice`, `NoBooks` and `RulesBehind` still want their words. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.
