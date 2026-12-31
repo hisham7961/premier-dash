@@ -14,7 +14,7 @@
     "judged": {
       "by": "judge-mb0",
       "on": "2026-12-31",
-      "words": "Beside the row of cards of before: the count of the period over its days on black, 144 orders of any day still to invoice on lime with the one that waits longest, then a row per order with the customer first. Arabic and English, both grounds, 360 with 1.5 and the tablet in two columns; waiting, wrong, refused and offline drawn. A day without an order keeps what waits to be invoiced and says its emptiness once."
+      "words": "Twenty-one orders on the days they came, 144 that wait to be invoiced with the one that waits longest by name and amount, and a list where only what differs has a word: part sent, not sent, to invoice."
     }
   },
   "phone:SalesScreen": {
@@ -29,11 +29,6 @@
       "by": "mb0",
       "on": "2026-12-31"
     },
-    "with": {},
-    "judged": {
-      "by": "judge-mb0",
-      "on": "2026-12-31",
-      "words": "What was confirmed leads with its days as columns and today on its own flag, the open quotations wait on lime with one dot for each, and the count of orders lies on violet as dots beside the average. Grouping and ranking are two picks, the direction and the length one sheet."
-    }
+    "with": {}
   }
 }
