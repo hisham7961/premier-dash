@@ -129,3 +129,25 @@ class _Marks extends Painted {
     }
   }
 }
+
+/// The round mark of a step with its number or its sign: whole on [ground], and a [ring] where there is none yet.
+class StepMark extends StatelessWidget {
+  const StepMark({super.key, required this.ground, required this.ring, required this.child});
+
+  final Color? ground;
+  final Color ring;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 30,
+    height: 30,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: ground,
+      shape: BoxShape.circle,
+      border: ground == null ? Border.all(color: ring, width: 1.5) : null,
+    ),
+    child: child,
+  );
+}

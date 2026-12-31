@@ -64,19 +64,25 @@ class _Strip extends CustomPainter {
         ..scale(-1, 1);
     }
 
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, round.y)
-        ..arcToPoint(Offset(round.x, 0), radius: round)
-        ..lineTo(size.width - fold, 0)
-        ..lineTo(size.width, fold)
-        ..lineTo(size.width, size.height - round.y)
-        ..arcToPoint(Offset(size.width - round.x, size.height), radius: round)
-        ..lineTo(round.x, size.height)
-        ..arcToPoint(Offset(0, size.height - round.y), radius: round)
-        ..close(),
-      Paint()..color = Shades.light.tile,
-    );
+    final sheet = Path()
+      ..moveTo(0, round.y)
+      ..arcToPoint(Offset(round.x, 0), radius: round)
+      ..lineTo(size.width - fold, 0)
+      ..lineTo(size.width, fold)
+      ..lineTo(size.width, size.height - round.y)
+      ..arcToPoint(Offset(size.width - round.x, size.height), radius: round)
+      ..lineTo(round.x, size.height)
+      ..arcToPoint(Offset(0, size.height - round.y), radius: round)
+      ..close();
+    canvas
+      ..drawPath(sheet, Paint()..color = Shades.light.tile)
+      // On a white piece the sheet has only this edge to be seen by.
+      ..drawPath(
+        sheet,
+        Paint()
+          ..color = Shades.light.edge.withValues(alpha: 0.3)
+          ..style = PaintingStyle.stroke,
+      );
     canvas.drawPath(
       Path()
         ..moveTo(size.width - fold, 0)

@@ -460,20 +460,9 @@ class _Mark extends StatelessWidget {
         child: SizedBox(
           height: 48,
           child: Center(
-            child: Container(
-              width: 30,
-              height: 30,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: ground,
-                shape: BoxShape.circle,
-                border: ground != null
-                    ? null
-                    : Border.all(
-                        color: state == 'later' ? hues.amber.hue : shades.text3,
-                        width: 1.5,
-                      ),
-              ),
+            child: StepMark(
+              ground: ground,
+              ring: state == 'later' ? hues.amber.hue : shades.text3,
               child: state == 'done' && !isOpen
                   ? Icon(Signs.check, size: 16, color: ink)
                   : Text(

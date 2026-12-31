@@ -227,7 +227,7 @@ class PaperLead extends PaperPart {
 
     return [
       if (draft != null)
-        _Told(
+        LeadsOn(
           strings('legal.contractText.onItsPaper'),
           leads: strings('legal.contractText.openDraft'),
           onOpen: legalLink(
@@ -238,7 +238,7 @@ class PaperLead extends PaperPart {
           ),
         ),
       if (paper['state'] == 'superseded' && newest != null)
-        _Told(
+        LeadsOn(
           null,
           leads: w('openVersion', {'n': newest['version']}),
           onOpen: desk.intoPaper(context, newest['id']),
@@ -254,7 +254,7 @@ class PaperLead extends PaperPart {
         told['legal_case_id'] != null &&
         desk.auth.opensRecord('legal.case', idOf(told['legal_case_id']));
 
-    return _Told(
+    return LeadsOn(
       w('privileged.title'),
       about: w('privileged.by', {
         'who': named(told['by']),
@@ -278,7 +278,7 @@ class PaperLead extends PaperPart {
         if (nameOf(strings, kind) case final name? when name.isNotEmpty) amidLine(name),
     ]);
 
-    return _Told(
+    return LeadsOn(
       r('title'),
       about: [
         '${strings.plural('legal.redaction.places', (source['places'] as num?)?.toInt() ?? 0)}: $kinds',
@@ -340,28 +340,4 @@ class PaperLead extends PaperPart {
         Caution(title: w('file.instructions'), body: '$warning', isGrave: true),
     ];
   }
-}
-
-/// Something to be known of the paper that leads to another record.
-class _Told extends StatelessWidget {
-  const _Told(this.what, {this.about, this.leads, this.onOpen});
-
-  final String? what;
-  final String? about;
-  final String? leads;
-
-  /// Null for whoever may not go there. The words then stand for themselves.
-  final VoidCallback? onOpen;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (what case final words?) ProseText(words, style: context.type.titleSmall),
-      if (about case final words?)
-        ProseText(words, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
-      if (leads case final words? when onOpen != null)
-        EntryRow(name: words, goesOn: true, onTap: onOpen),
-    ],
-  );
 }
