@@ -548,6 +548,28 @@ void main() {
     expect(find.text('Companies'), findsNothing);
   });
 
+  testWidgets('a field that has an end says how much room is left once little of it is', (
+    tester,
+  ) async {
+    for (final (locale, left) in const [
+      ('en', '19 characters remaining'),
+      ('ar', '19 حرفًا متبقيًا'),
+    ]) {
+      await tester.show(
+        host(
+          const NamedField('Name', child: TextField(maxLength: 120, buildCounter: roomLeft)),
+          locale: locale,
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'a' * 95);
+      await tester.pump();
+      expect(find.byType(Text), findsOneWidget, reason: 'its name alone, while there is room');
+      await tester.enterText(find.byType(TextField), 'a' * 101);
+      await tester.pump();
+      expect(find.text(left), findsOneWidget);
+    }
+  });
+
   testWidgets(
     'the name over a box is heard at the box, and what is wrong with it as soon as it is known',
     (tester) async {

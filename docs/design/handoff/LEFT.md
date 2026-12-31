@@ -34,7 +34,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - Five short names in `Stations` stand as a tall column at 390. Facts beside each other with nothing but a gap between them go through `inOneLine`.
 - The first day of every page (`set/first-day.sh`, `set/first-day.mjs`; the rule is in `SYSTEM.md`, "All there is on a page"): the shared state and the pages of the workforce are settled (`dp0`). A page that is still one line at the top of an empty window is mended with its centre: `isFirst` of its list leaves out head, count, filters and noughts, the page says in its slot what fills it, with the first act.
 - The first day of a centre that is switched on (`dp0`, 31 December, in Arabic at 1440): what is nought is said once, in one piece, and not as a row of small tiles with one line of nothing each. Named: `/strategy` (the strength of the position stands alone on half a row), `/legal` (two flat tiles, a sentence of noughts and a bar that says nothing is due before the records and amounts), `/enterprise/excellence` (nothing leads, and half the window is bare: the two things noticed lead, with the act that begins an improvement). Not looked at in light, in English and at 390.
-- A tile that holds one sentence and one press beside a tall lead has something drawn, or is as high as what it holds.
+- A tile that holds one sentence and one press beside a tall lead has something drawn, or is as high as what it holds. Named again by the last judge of `rs0`: `NeedsYou` or a lime `Tile` with one sentence is stretched to the height of the lead on `strategy.{channels,brandScore,rival}`.
 - A form whose fields stand in rows (one risk, one matter, one rule) keeps the fields of a row together at 390: seen apart in the window that changes the rules of quality.
 - A name that is a link in a row of a phone is 16 to 21 px high where the row itself is no press: the row is one, or the name has 24 px and room above and below.
 - A row that says the same state in every line (the list of `/strategy/opportunities`): what most share is said once under the list (`useUsual`).
@@ -57,7 +57,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - A tile that says "waiting" in place of the next step keeps the step, its day and whose it is: looked at wherever a page changes its lime piece by the state of a record.
 - What a page of the app is for is said by the frame (`mobile/lib/ui/screens/center/purposes.dart`): under its name in the sheet of all pages, and with the button that opens it for whoever hears the page. A page that begins with that sentence itself says it twice.
 - A folded part whose heading draws an icon of its own stands with two: `summary` in `app.css` brings the chevron.
-- On a phone what can be done on a page stands at the end of the row of what it is asked for, where that row holds one choice at most and both have room (`composables/useRoomInRow.js`, `#row-acts`): seen on seven pages, and every other page with an act is looked at once at 390.
+- On a phone what can be done on a page stands at the end of the row of what it is asked for, where that row holds one choice at most and both have room (`composables/useRoomInRow.js`, `#row-acts`): seen on seven pages, and every other page with an act is looked at once at 390. The last judge of `rs0` (31 December, 21:16) saw it in a row of its own on `strategy.{brands,assets,knowledge,reputation,warRoom,briefings,workspace,rivals}`: a long name of the company fills the row of choices, so the act never finds room. The name of the company shortens there before the act gives way. `rh0`.
 - An empty register keeps the act that fills it, and what the page offers besides (`set/empty.mjs` names what is missing). Mended by it: the first experiment, the empty tables to fill in, the first official source, what each category of accounts means.
 - A page that is closed to its reader says the reasons the server lists (`whyClosed` in `lib/refusals.js` and in the app's `ApiException`).
 - A drawing whose marks open by a press is one stop of the tab key, and the arrow keys go from mark to mark, each called by its words: `marks/Arches` and `marks/Reflection` show how (a listbox and its options). At 390 a mark that opens is 24 px at least, or only those with something to open stand there (`ReviewDays`). Every other drawing with marks that open is looked at once.
@@ -84,6 +84,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - Shared drawings without a word of their builder: AnalysisChart, Columns, HeatScale, SmallMultiples, Spark, Stacks and its windows, FinishWork, marks/Legend, marks/Ring, RowNotes, audit/RecordLink, `dialog:legal.closing.people.takeBack`.
 
 - The base for the comparison is run 52864642539 (31 December, head `1ba594851`, all twelve centres of this piece): customers, sales, stock, supply, treasury, entrance, assistant and forecasts are whole but for what `lines.mjs` names. Of the faults it names, the three of `/statistics`, `/admin/files` and `/admin/ai` are settled since. Open: on `/assistant` two boxes bear one id (`v-20`, once, for the owner in English at a desk, after a press), and on `/` "Last 30 days, by invoices" stood at 3.1 to 1 once at 390 in the dark.
+- At 390 the frame of the workforce takes three to five rows before a page begins (its first piece at 186 to 318 pixels; on my work at 124).
 
 ## The law (`rl0`)
 
@@ -117,6 +118,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - `dw0` (at work): some 120 lines of `results.item`, 32 of `work.item`, 60 of `work`, 70 of `employee` and ten of `mine` in the comparison want a look and a reason; the windows of promote, move, transfer and retire in the other corners.
 - `/workforce/costs/budgets` and `/workforce/costs/load` at 390 in the dark: axe named the contrast once, while the page came; held against the last run.
 - `dw0`, by its last judge: lines of `results.item` and `quality.item` without a reason (328 in run 52777013936), `performance` 29 and `performance.item` 11 (run 52798162312), three lines of `projects.item` nobody judged (the window that changes the plan on `/3`, asking for approval on `/5`, an older version); all of these pages were asked for again in 53029533045; the maker's words for the window that changes a budget; `DivisionPart` was mended on 1 January and wants a judge, with the dialogs `change`, `ask_for_yes`, `older` of a project (seen, nothing to mend).
+- Text on the blue of the office (`--hq-day`) taken from `--bone` is dark on dark in the light ground; `--hq-day-a` holds on both. Mended on the versions of a room; the other pieces on `--hq-on-day` have not been looked over (the judge of `rw0`, 31 December).
+- `WorkforceRegion` lays no gap between several pieces in it: a page with a pair and something under it gives the gap itself.
 
 ## The connected companies (`rn0`)
 
@@ -187,7 +190,22 @@ Every section but the first is one piece of the last round; its designer reads t
 - About sixty shared parts of the law's centre have no words and no judge (`FactRow`, `Folded`, `SearchField`, `PagedList`, `QuoteText`, `StandingChip` …), and fifty-nine of `widgets/` and the kit were counted to `mb0` and belong here.
 - The pages of `ms1` before the first day of a house show filters and four counts of nought over a small sentence without the next act (`CenterList`, `strategy/parts/listing.dart`): `ms2` begins with it.
 - `clothes.md` counts the hairlines beside the years of the calendar.
-- The app's calendar turns its year at 21:00 UTC of 31 December (UTC+3): days of 2026 carry their year in rows from then on. `only=mobile` with `clock` asks the tests by another day.
+- The app's calendar turns its year at 21:00 UTC of 31 December (UTC+3): days of 2026 carry their year in rows from then on. `only=mobile` with `clock` asks the tests by another day. `only=backend-tests` with `clock` moves what PHP takes for now, and neither the day of the database nor that of the files: by 1 January four tests fail for that alone (`StockValuationTest` a per-company cost, `SubscriptionHistoryTest` lifetime, `StoredFilesAreSealedTest` what a stopped worker left, `GovernanceSpineTest` a board that decided tomorrow; all others passed in 53031354995). On that very day, by the clock of all three, they pass.
+- Named by the judges of the other machines on 31 December, evening, for every page of the app:
+  - `FootButton` (Show all, Show fewer; some 25 files) has no padding at its side any more and begins at the edge of the text above it; looked at in the office alone. The law, the strategy and the companies want one look.
+  - "Show all" reads «عرض الكل» in one place and «اعرض الكل» in others: one word for the whole app.
+  - `Basis` (`kit/page/known.dart`), folded, reads "Estimate: Actual", which contradicts itself: it says which figure is an estimate and why.
+  - `FactsLine` sets facts beside each other with a space alone; the rule is the comma of the language.
+  - `LoadedSheet` (`duty_pieces.dart`) and `ReadySheet` (`choosing.dart`) do one thing, waiting for an answer before a form: one of them stays.
+  - A lead and a second piece that cannot grip (large letters) are given to `PageBody` as one `Column`, or a caution slips between them.
+  - A head that grips into another piece is some 130 points wide: a name of several words beside a number breaks inside a word there and goes under the head (`ChosenCard(isInHead:)`).
+  - A line of chips shows the chosen one where it lies outside by `InSight` (`kit/segments.dart`). A fourth pick in a `ScopeLine` lies out of sight at 390: a choice belongs beside the figure it changes.
+  - A pick for the order of a list calls its unset answer "Show all" unless the page gives a hint (`enterprise/ties/cases_screen.dart`); the place for all is `unnarrowed()` in `strategy/parts/narrowing.dart`.
+  - `LegalPage` lays "What this page needs from outside" and "Its figures come from the books of …" on the bare ground at the foot of CrossBorderScreen, AdvisersScreen, the data rooms and the cost forecast; they belong in a piece.
+  - A `Divider` still stands between rows in `center_parts`, `audit_pieces`, `pricing_file_screen`, `tax_held_back`, `market_pieces`, `legal_basis`, `answer_offer`.
+  - Look on every page for an earlier value or a planned day that is dropped once there is a newer one: the two true losses of `ms1` were of that kind (mended).
+- 94 lines of old shared parts of the law's screens stand open in the register since `ml0` closed: `rp0` says of each what replaced it.
+- Two drawings of one grid take their order from one list: the grid of a risk was mirrored against the grid of all risks (mended by `ml0`); `hangs_on_screen.dart:589` keeps a list of its own, not looked at.
 
 ## Register
 
@@ -208,3 +226,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - The parts no page uses (`FormAndEffect`, `FormSteps`, `RangeInput`): a page that wants them takes them, or they go with their pictures in the gallery.
 - Words no page says any more (`who`, `engagedFor`, `untilDay`, `howItEnded` of the advisers, and what else `unused` names) leave the dictionaries.
 - The paper of the registers of compliance (`ComplianceReportController`, dataset `registers`) is 1010 points wide where A4 lying has 842, and says so at its head: its ten columns hold short words that differ from row to row (`dp0`).
+- The turn of the year: in the app a day of a list leaves its year out within 60 days of today, and within 300 in the same year (`Formats.goesWithoutYear`, held by `day_in_list_test`). The lists of the web have not been looked at since the year turned and want the same look.
+- The pages before one is in (Login, TwoFactor, WayBack and the rest) are compared by no part at GitHub, which walks as the owner: they are held by a walk as a guest on a machine alone, and want one more at the end.
+- `TAP` of `phone.sh` presses the last thing that holds the words, a sentence too: in Arabic it is to prefer a button, or the finding is of the sentence.
+- When a second part of the same name is joined, the register's key of the first gets its folder in front, and its words and its judge count as missing without a word about it (`ForAndAgainst`): the joining is to name such lines.
