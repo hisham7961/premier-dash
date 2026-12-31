@@ -1,0 +1,13 @@
+{
+  "phonepart:Stays": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Each report or presence is a lane from the day it began up to today, hatched where it was only stated: how long it has lasted is seen before a day is read. Seen over the open reports."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  }
+}

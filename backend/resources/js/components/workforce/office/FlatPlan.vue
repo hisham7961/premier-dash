@@ -146,7 +146,7 @@ const plateAt = (room) => { const at = laid.value.get(room.id); return at ? { le
           </template>
         </div>
       </section>
-      <p v-if="people.length === 0" class="flat__none">{{ t('workforce.office.plan.nobody') }}</p>
+      <p v-if="people.length === 0 && picture.figures.length > 0" class="flat__none">{{ t('workforce.office.plan.nobody') }}</p>
     </div>
   </div>
 </template>

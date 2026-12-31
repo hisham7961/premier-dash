@@ -34,6 +34,11 @@
     },
     "with": {
       "phonepart:KindShape": "A shape of its own for each of the seven methods, the same as on the web, so that a row is known before its name is read."
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "The filter button and the long list of what each kind answers became seven shapes in one dark field: two are drawn whole, five hollow, and the one that is touched says its name, its question and how many are in use. The rows carry the same shapes, so Oman is seen to be empty before a word is read. Who began one stands on its own page. In the house where nothing is written, all seven are hollow and the page says that an analysis is begun on the web."
     }
   },
   "phone:AnalysisScreen": {
@@ -414,6 +419,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Request 331 beside the release before: the question at reading size, what the board said, who answers for it and until when, then Approve and Refuse on lime right under the thumb with Take it back below them; refusing opens a sheet that names the request and asks for the word. Request 315 is led by Approved at the size of a figure on teal, with who, when and until when. It holds at 360 with large letters, and on a tablet what happened to it stands beside it."
     }
   },
   "phone:strategy/chances/PaperScreen": {
@@ -1000,6 +1010,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Six known costs one under another in the law of Kuwait: the name, the amount with its currency small and the hatched mark of an estimate, then on what it rests; a span is written from 600.000 to 950.000 KWD with the reason that no middle is given, and each stands clear of the next."
     }
   },
   "phonepart:CenterList": {
@@ -1363,6 +1378,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Opened for Kuwait in plan 1: partly known in its row with an amber light, then what is said, 42 things to be met first, 6 known costs and 22 places it is written down, each a fold with its count; under the law of Oman in paper 3 it says only that the law is kept as it was when the version was written, and until which day."
     }
   },
   "phonepart:LessonRows": {
@@ -1918,6 +1938,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Opened in paper 3 under What would change it most: the selling price fills the whole width, what is paid at the start is a stub, so the order is read without a figure; minus 32.1 % at the end of the row says where nothing is left, and that heading stands once over the column. Side and hatching carry the meaning beside the colour."
     }
   },
   "phonepart:RecordSection": {
@@ -2041,6 +2066,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Seen as the lead of find 1: nine petals round an empty middle, two of them hatched for what nobody knows, 100 of 100 beside it with 87 % known and medium trust in words, so a full score is not taken for a certain one; what it is made of waits in one fold with its number."
     }
   },
   "phonepart:SessionLead": {
@@ -2340,6 +2370,11 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Opened in the house where the centre is on and empty: plans, papers, opportunities and the war room each say in one dark piece what is missing, what would fill it and the one act on lime (draft from a question, open the opportunities, write one down, ask a question), over three rows in outline that fade; no picks over an empty list."
     }
   },
   "phonepart:strategy/parts/SeverityChip": {

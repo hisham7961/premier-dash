@@ -5,9 +5,11 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
+import '../../../../data/last_answers.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../widgets/office_time.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../parts/moments.dart';
@@ -232,3 +234,24 @@ String? heldBy(Strings strings, Json one) => switch (mapOrNull(one['paused'])) {
   },
   null => saidIn(strings, one['state_why'] ?? one['waits']),
 };
+
+/// Those whose last time was missed and that are to come again.
+bool isMissed(Json one) => standsAs(one) == 'on' && mapOf(one['last'])['came_to'] == 'missed';
+
+/// What of these has come and was not begun, and what comes nearest. A minute or two is left to the clock of the server.
+({List<Json> due, Json? next}) comingOf(List<Json> schedules, {DateTime? now}) {
+  final until = (now ?? LastAnswers.now()).subtract(const Duration(minutes: 2));
+  DateTime? at(Json one) =>
+      '${one['next_there'] ?? ''}'.length < 16 ? null : DateTime.tryParse('${one['next_at']}');
+  final all = [
+    for (final one in schedules)
+      if (at(one) != null) one,
+  ]..sort((one, other) => at(one)!.compareTo(at(other)!));
+  bool isDue(Json one) => at(one)!.isBefore(until);
+
+  return (due: [...all.where(isDue)], next: all.where((one) => !isDue(one)).firstOrNull);
+}
+
+/// The day it is where the office is.
+String todayThere(BuildContext context) =>
+    isoDayOf(OfficeTime.of(context).there(LastAnswers.now()));
