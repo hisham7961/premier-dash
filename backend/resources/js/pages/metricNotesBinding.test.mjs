@@ -77,6 +77,16 @@ for (const { page, card, series, measures } of CHART_CARDS) {
     });
 }
 
+test('the dashboard draws that series under its heading, the same in its table, and explains it after the drawing', () => {
+    const source = read('DashboardPage.vue');
+    assert.match(source, /const course = computed\(\(\) => \(payload\.value\?\.trend\?\.points \?\? \[\]\)\.map\(/);
+
+    const drawing = /<ChartFrame v-if="course\.length"[^>]*:label="t\('dashboard\.trend'\)"[^>]*:table="courseTable"[^>]*>\s*<Posts :items="course"[^>]*:label="t\('dashboard\.trend'\)"/.exec(source);
+    assert.ok(drawing, 'the page no longer draws the course it shapes');
+    assert.match(source, /const courseTable = computed\([\s\S]*?rows: course\.value\.map\(/);
+    assert.match(source.slice(drawing.index), /<MetricNotes[^>]*?:metrics="\['confirmed_orders'/s);
+});
+
 test('the dashboard trend card is not headed as revenue', () => {
     /*
      * The heading is the other half of the same sentence. "Revenue over the period" over a
