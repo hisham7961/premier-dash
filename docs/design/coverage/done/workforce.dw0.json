@@ -407,27 +407,22 @@
   },
   "web:workforce.employee": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "Who is this, how do they stand now, and can their work be relied on?",
-      "leads": "The portrait at its full height with how they stand as the sentence of the page; what they have to show, week by week with the share accepted, grips into it, and the three people around them stand on orchid.",
-      "why": "Before, a head of small print, a strip of numbers and a column of cards stood in the order of the record. Now the person comes first, then the proof of the work, then who answers for it, and every act stands with them instead of in a menu at the edge."
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Who is this employee, how do they stand, and what have they to show?",
+      "leads": "The portrait at the height of the piece with how they stand as the large word over it; what they have to show stands beside it as soon as something was counted, and the three people around them on orchid.",
+      "why": "The face stood small in the corner of a tall black piece and the state in the size of a name, so with nothing counted yet the lead was empty in its middle. Both are large now, and the sign of an employee of the machine keeps its size, at 390 too, where it would hide the face."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "The portrait and how they stand lead the page; the first number is that of their record, right under it."
       }
-    ],
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Looked at again with Khalid: portrait and four counts on ink, his measures as beads, whom he works with on orchid. One who has no work has it said in one line and no pair of empty pieces."
-    }
+    ]
   },
   "web:workforce.employees": {
     "rethought": {
