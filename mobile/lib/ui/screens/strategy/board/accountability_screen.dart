@@ -100,13 +100,15 @@ class AccountabilityScreen extends StatelessWidget {
         ),
       Aside(_HeldTrue(rowsOf(all['accounts']), desk: desk)),
       Aside(_marks(context, words, rowsOf(all['marks']), calibrations, desk)),
-      Aside(
-        RowPanel(
-          title: word('lessons'),
-          about: lessons.isEmpty ? words('work.noLessons') : word('lessonsNote'),
-          children: [if (lessons.isNotEmpty) LessonRows(lessons, desk: desk, leads: true)],
+      // One that waits for a word stands above: then it is not said that none is written down.
+      if (lessons.isNotEmpty || !asks.any((ask) => ask.$2))
+        Aside(
+          RowPanel(
+            title: word('lessons'),
+            about: lessons.isEmpty ? words('work.noLessons') : word('lessonsNote'),
+            children: [if (lessons.isNotEmpty) LessonRows(lessons, desk: desk, leads: true)],
+          ),
         ),
-      ),
     ]);
   }
 

@@ -172,6 +172,17 @@ Widget? _passage(Strings strings, Json record) => switch (record) {
   },
 };
 
+/// The day an entry begins and the day it ends, where both are known and a line can be drawn between them.
+({String key, DateTime from, DateTime to})? _termOf(Json record) {
+  final key = record['starts_on'] != null ? 'starts_on' : 'effective_on';
+  final (from, to) = (
+    DateTime.tryParse('${record[key]}'),
+    DateTime.tryParse('${record['ends_on']}'),
+  );
+
+  return from != null && to != null && to.isAfter(from) ? (key: key, from: from, to: to) : null;
+}
+
 /// Where the entry stands, what is wrong with it, and what may be done.
 class _Stands extends StatelessWidget {
   const _Stands(this.desk, this.record, this.kind);
@@ -234,8 +245,7 @@ class _Stands extends StatelessWidget {
   Widget _lead(BuildContext context, Cuts? grip, Widget? bar) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final ends = DateTime.tryParse('${record['ends_on']}');
-    final from = DateTime.tryParse('${record['starts_on'] ?? record['effective_on']}');
+    final term = _termOf(record);
     final wrong = wrongWith(strings, kind, record);
     final statuses = rowsOf(kind['statuses']);
     final known = [
@@ -264,18 +274,18 @@ class _Stands extends StatelessWidget {
               about: [said(strings, record, 'kind_label'), desk.entityName(strings)],
             ),
             LeadWord(said(strings, record, 'standing_label')),
-            if (from != null && ends != null && ends.isAfter(from))
+            if (term != null)
               InHue(
                 (hues) => record['standing'] == 'ended' ? hues.mute : hues.teal,
                 child: LifeLine(
-                  from: from,
-                  to: ends,
-                  starts: formats.date('${record['starts_on'] ?? record['effective_on']}'),
+                  from: term.from,
+                  to: term.to,
+                  starts: formats.date('${record[term.key]}'),
                   ends: formats.date('${record['ends_on']}'),
                   awaited: [
                     for (final key in const ['due_on', 'review_on'])
                       if (DateTime.tryParse('${record[key]}') case final day?
-                          when day.isAfter(from) && day.isBefore(ends))
+                          when day.isAfter(term.from) && day.isBefore(term.to))
                         day,
                   ],
                   on: record['standing'] == 'ended' ? null : DateTime.now(),
@@ -558,10 +568,13 @@ class _Says extends StatelessWidget {
       'moment': isolated(formats.dateTime('$moment')),
     });
 
-    // The day it begins and the days it waits for are drawn over it, and so is its number.
+    // What is drawn over it stands there: the line from its first day to its last, and the days it waits for, which are
+    // none once it is over. Every other day is told here, and its number is over it too.
+    final term = _termOf(record);
     final shown = {
-      for (final key in const ['starts_on', 'effective_on', 'ends_on', 'due_on', 'review_on'])
-        if (record[key] != null) key,
+      if (term != null) ...[term.key, 'ends_on'],
+      if (record['standing'] != 'ended')
+        for (final day in datesOf(strings, record, kind)) day.key,
     };
     final fields = [
       for (final field in rowsOf(kind['fields']))

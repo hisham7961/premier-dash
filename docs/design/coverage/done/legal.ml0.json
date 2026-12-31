@@ -97,6 +97,45 @@
       "phonepart:DuePosts": "A post for each stretch of time from left to right, pressed to see that part alone"
     }
   },
+  "phone:ExecutiveReviewScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What does this review conclude, what is open, and what could it not find out?",
+      "leads": "The conclusion over bars of what was found open, the most of it first",
+      "why": "Two bullet lists of twenty-two sentences became bars on black and the reasons gripping in on amber, three of them and the rest a press away; the seven steps are numbered rows whose findings are beads, and open on findings, work and what they rest on; the facts moved to the foot, beside on a tablet."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:StepsOnWay": {
+        "words": "A review under way showed only a sentence; one band now says how many of its steps are through and where it stands.",
+        "looked": "the test of a review under way opens it, ml0"
+      },
+      "phonepart:ReviewSteps": {
+        "words": "Each step stood open with its sentences, chips and links under each other; now a row has its number, who took it and a bead for each finding, and opens in its place.",
+        "looked": "opened with the page itself, ml0"
+      }
+    }
+  },
+  "phone:ExecutiveReviewsScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What did the last review of this company conclude, and do I want another?",
+      "leads": "The conclusion of the last review in large words on black, a coral bead for each thing it found open and an amber ring for each it could not find out",
+      "why": "The list of five-line rows gave way to the last review itself; asking for the next one left the floating button and grips into it on lime with what a review does; the reviews before it follow with their conclusion, and stand beside on a tablet. Without any review the lime piece stands alone."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:Reviews._ask": "Opened from the lime piece, no longer from a floating button: the period first and free to stay empty, then how far ahead with its usual 90 days, then the words of the specialists at No with what they cost."
+    }
+  },
   "phone:InboxScreen": {
     "rethought": {
       "by": "ml0",

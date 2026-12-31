@@ -193,6 +193,16 @@ Future<LegalScreen> _answered(WidgetTester tester, Json reading) async {
   return page;
 }
 
+/// Opens a step of a review, and in it what it rests on.
+Future<void> _openStep(WidgetTester tester, String name) async {
+  for (final what in [find.text(name), find.byType(ExpansionTile).first]) {
+    await tester.ensureVisible(what);
+    await tester.pumpAndSettle();
+    await tester.tap(what);
+    await tester.pumpAndSettle();
+  }
+}
+
 void main() {
   testWidgets(
     'a step says who took it, where each figure was read, which was worked out and what waits',
@@ -238,16 +248,16 @@ void main() {
         }),
       );
 
+      await _openStep(tester, 'Tax');
       page.inOrder(['What it rests on: ', '3 figures', '1 of them not available', '1 rule']);
-      await tester.ensureVisible(find.byType(ExpansionTile).first);
-      await tester.tap(find.byType(ExpansionTile).first);
-      await tester.pumpAndSettle();
       page.inOrder([
-        'What the review concludes',
+        'Review of ',
         'There is something to do',
-        'Step 1: Tax',
-        'Done',
+        'Step by step',
+        '1',
+        'Tax',
         'AI Tax Advisor',
+        'Done',
         'From: Tax position, version 4',
       ]);
       page.inOrder(['Tax posted, net', '1,250.500 KWD', 'From: Books in Odoo, version 3']);
@@ -264,11 +274,11 @@ void main() {
       page.inOrder([
         'Work and requests',
         'File the yearly return',
+        'Waiting',
         'Request for approval',
         'By 31 Dec 2026',
         'Under: Example return (2026-1)',
         'Opened by this review',
-        'Waiting',
       ]);
       // A mark made from the rules, which says nothing to anybody.
       expect(page.says('rules:9f2c'), isFalse);
@@ -304,8 +314,8 @@ void main() {
 
       page.inOrder([
         'The conclusion rests on a step that cannot be shown to you.',
-        'Step 1: Tax',
-        'Step 2: Cash',
+        'Tax',
+        'Cash',
         'AI CFO',
         'This covers something you no longer have access to',
       ]);
@@ -326,13 +336,7 @@ void main() {
       }),
     );
 
-    page.inOrder([
-      'It is under way',
-      'Step 1: Tax',
-      'Step 2: Risk',
-      'Not reached yet',
-      'AI Risk Analyst',
-    ]);
+    page.inOrder(['It is under way', 'Tax', 'Risk', 'Not reached yet', 'AI Risk Analyst']);
   });
 
   for (final brightness in Brightness.values) {
@@ -356,11 +360,9 @@ void main() {
         brightness: brightness,
       );
 
-      // What a step rests on opens with a press.
-      await tester.ensureVisible(find.byType(ExpansionTile).first);
-      await tester.tap(find.byType(ExpansionTile).first);
-      await tester.pumpAndSettle();
-      page.inOrder(['خلاصة المراجعة', 'الخطوة 1:', 'تقدير']);
+      // A step opens with a press, and what it rests on with another.
+      await _openStep(tester, 'Tax بالعربية');
+      page.inOrder(['مراجعة', 'خطوة بخطوة', 'Tax بالعربية', 'تقدير']);
       expect(page.driftingFigures(), isEmpty);
       expect(clippedIn(tester, find.byType(ExecutiveReviewScreen)), isEmpty);
     });

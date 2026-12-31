@@ -31,7 +31,7 @@ import '../strategy_page.dart';
 import '../../workforce/parts/behind_it.dart' show BehindIt;
 import 'chance_desk.dart';
 import 'chance_lead.dart';
-import 'paper_lead.dart' show inOneLine, lightsOf, quietly;
+import 'paper_lead.dart' show byItsNumber, inOneLine, lightsOf, quietly;
 import 'papers_lead.dart' show PaperRow;
 
 class OpportunityScreen extends StatefulWidget {
@@ -189,7 +189,10 @@ class _Chance extends StatelessWidget {
             BesideGrip(
               grip,
               child: Text(
-                isStopped ? desk.label(one['stage']) ?? desk.notKnown : t('nextStep'),
+                // How it ended is read above it. Only where nothing is written down to do is it the name of this too.
+                isStopped && step == null
+                    ? desk.label(one['stage']) ?? desk.notKnown
+                    : t('nextStep'),
                 style: context.type.titleMedium,
               ),
             ),
@@ -490,7 +493,9 @@ class _Chance extends StatelessWidget {
         'paper',
         paper == null
             ? null
-            : t('paperOf', {'name': named(asked['title']), 'n': desk.count(paper['version'])}),
+            : byItsNumber(
+                t('paperOf', {'name': named(asked['title']), 'n': desk.count(paper['version'])}),
+              ),
       ),
       ('person', person == null ? null : named(person['name'])),
       ('until', asked['due_on'] == null ? null : desk.day(asked['due_on'])),
