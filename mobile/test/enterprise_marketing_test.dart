@@ -99,7 +99,8 @@ void main() {
 
     for (final words in [
       'Chance decided who was left out',
-      '1.00 of a hundred people',
+      '+1.00',
+      'of a hundred people',
       '0.30 and 1.70',
       'One country',
       'Bring before the board',
