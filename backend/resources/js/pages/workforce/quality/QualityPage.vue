@@ -59,7 +59,9 @@ const facts = computed(() => {
 
     return kinds.length > 1 ? kinds.map(([key, name, kind]) => ({ key, label: word(name), kind: 'count', metric: counted(now.value.waiting[key]), to: reviews(`state=waiting&kind=${kind}`), tone: key === 'third_look' ? 'warning' : null })) : [];
 });
-const lately = computed(() => isolateFigures(word('inDays', { n: now.value.days })));
+/** What goes on after the name of a piece is no sentence of its own. */
+const goesOn = (said) => isolateFigures(amidLine(said).replace(/\.$/, ''));
+const lately = computed(() => goesOn(word('inDays', { n: now.value.days })));
 /** Nothing waits, was judged, checked or found: no result has come yet. */
 const isBare = computed(() => now.value.waiting.all + now.value.given.all + now.value.checks.length + now.value.needs_a_look.length + issues.value.length === 0);
 const checks = computed(() => now.value.checks.map((one) => ({ ...one, id: one.key })));
@@ -100,7 +102,7 @@ const issues = computed(() => now.value.issues);
         </LeadArea>
 
         <TileGrid>
-          <Tile :title="word('checks')" :wide="needs.length > 0 || !waits ? 7 : 12" :period="checks.length > 0 ? isolateFigures(tn('workforce.quality.overview.results', now.results, { days: now.days })) : null">
+          <Tile :title="word('checks')" :wide="needs.length > 0 || !waits ? 7 : 12" :period="checks.length > 0 ? goesOn(tn('workforce.quality.overview.results', now.results, { days: now.days })) : null">
             <p v-if="checks.length === 0" class="note">{{ word('noChecks') }}</p>
             <template v-else>
               <div class="tests"><DotCount :count="holding.length" :of="checks.length" hue="teal" large /><p v-if="failing.length === 0" class="held">{{ word('noneFailed') }}</p></div>
