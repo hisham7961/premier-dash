@@ -172,38 +172,40 @@ class _BrandsScreenState extends State<BrandsScreen> {
     auth: widget.auth,
     filters: widget.filters,
     parts: (context, desk) => [
-      if (_tab == 'offers')
-        // The products are listed, and what they are carried under leads: the brands are asked for as well.
-        AsyncSection<Json>(
-          shape: const LeadShape(),
-          load: () => desk.repository.list('brands', const {'state': _alive}, 1),
-          builder: (context, answer) => ValueListenableBuilder(
+      Sides.led([
+        if (_tab == 'offers')
+          // The products are listed, and what they are carried under leads: the brands are asked for as well.
+          AsyncSection<Json>(
+            shape: const LeadShape(),
+            load: () => desk.repository.list('brands', const {'state': _alive}, 1),
+            builder: (context, answer) => ValueListenableBuilder(
+              valueListenable: _rows,
+              builder: (context, rows, _) =>
+                  _lead(context, desk, rowsOf(answer['data']), rows ?? const []),
+            ),
+          )
+        else
+          ValueListenableBuilder(
             valueListenable: _rows,
-            builder: (context, rows, _) =>
-                _lead(context, desk, rowsOf(answer['data']), rows ?? const []),
+            builder: (context, rows, _) => rows == null
+                ? const LeadShape()
+                : _lead(context, desk, rows.where(_isCarriedOn).toList(), rows),
           ),
-        )
-      else
-        ValueListenableBuilder(
-          valueListenable: _rows,
-          builder: (context, rows, _) => rows == null
-              ? const LeadShape()
-              : _lead(context, desk, rows.where(_isCarriedOn).toList(), rows),
+        Segments<String>(
+          isWide: true,
+          choices: [
+            for (final tab in const ['brands', 'offers'])
+              (tab, desk.strings('strategy.know.brands.tabs.$tab')),
+          ],
+          chosen: _tab,
+          onChoose: (tab) => setState(() {
+            _tab = tab;
+            _rows.value = null;
+          }),
         ),
-      Segments<String>(
-        isWide: true,
-        choices: [
-          for (final tab in const ['brands', 'offers'])
-            (tab, desk.strings('strategy.know.brands.tabs.$tab')),
-        ],
-        chosen: _tab,
-        onChoose: (tab) => setState(() {
-          _tab = tab;
-          _rows.value = null;
-        }),
-      ),
-      if (_tab == 'offers') _offers(context, desk) else _brands(context, desk),
-      if (desk.words.mayWrite) const EnteredOnTheWeb(),
+        if (_tab == 'offers') _offers(context, desk) else _brands(context, desk),
+        if (desk.words.mayWrite) const EnteredOnTheWeb(),
+      ]),
     ],
   );
 
@@ -363,11 +365,7 @@ class _RecordPage extends StatelessWidget {
     parts: (context, desk) => [
       RecordSection(
         load: () => desk.repository.one(register, id),
-        builder: (context, one) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.two,
-          children: parts(context, desk, one),
-        ),
+        builder: (context, one) => Sides.led(parts(context, desk, one)),
       ),
     ],
   );
@@ -680,36 +678,39 @@ class _AssetsScreenState extends State<AssetsScreen> {
       List<(String, String, String?)> options(String list) => words.optionsOf(list);
 
       return [
-        ValueListenableBuilder(
-          valueListenable: _listed,
-          builder: (context, answer, _) =>
-              answer == null ? const LeadShape() : _lead(context, desk, answer),
-        ),
-        _Register(
-          desk: desk,
-          register: 'assets',
-          said: 'assets',
-          title: t('title'),
-          start: widget.at,
-          onFirst: (answer) => mounted ? _listed.value = answer : null,
-          filters: [
-            FormAsk.choice('kind', t('kind'), options('asset_kinds')),
-            FormAsk.choice('role', t('role'), options('asset_roles')),
-            FormAsk.choice('language', t('language'), [
-              for (final MapEntry(:key, :value) in languagesOf(strings).entries) (key, value, null),
-            ]),
-            FormAsk.choice('audience', t('audience'), options('audiences')),
-            // Unasked they stand by what they are.
-            FormAsk.choice('by', t('by'), hint: t('kind'), [
-              for (final by in _groups) (by, t('groups.$by'), null),
-            ]),
-          ],
-          together: (rows, filters, drawn) =>
-              _grouped(context, words, rows, filters['by'] ?? _family, drawn),
-          row: (one) => _row(context, desk, one),
-        ),
-        ListNote(t('noPassword')),
-        if (words.mayWriteAssets) const EnteredOnTheWeb(),
+        Sides.led([
+          ValueListenableBuilder(
+            valueListenable: _listed,
+            builder: (context, answer, _) =>
+                answer == null ? const LeadShape() : _lead(context, desk, answer),
+          ),
+          _Register(
+            desk: desk,
+            register: 'assets',
+            said: 'assets',
+            title: t('title'),
+            start: widget.at,
+            onFirst: (answer) => mounted ? _listed.value = answer : null,
+            filters: [
+              FormAsk.choice('kind', t('kind'), options('asset_kinds')),
+              FormAsk.choice('role', t('role'), options('asset_roles')),
+              FormAsk.choice('language', t('language'), [
+                for (final MapEntry(:key, :value) in languagesOf(strings).entries)
+                  (key, value, null),
+              ]),
+              FormAsk.choice('audience', t('audience'), options('audiences')),
+              // Unasked they stand by what they are.
+              FormAsk.choice('by', t('by'), hint: t('kind'), [
+                for (final by in _groups) (by, t('groups.$by'), null),
+              ]),
+            ],
+            together: (rows, filters, drawn) =>
+                _grouped(context, words, rows, filters['by'] ?? _family, drawn),
+            row: (one) => _row(context, desk, one),
+          ),
+          ListNote(t('noPassword')),
+          if (words.mayWriteAssets) const EnteredOnTheWeb(),
+        ]),
       ];
     },
   );

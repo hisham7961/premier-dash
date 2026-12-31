@@ -75,6 +75,7 @@ class _RivalChangesScreenState extends State<RivalChangesScreen> {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.rivalsChanges',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
@@ -117,6 +118,7 @@ class ChangeList extends StatefulWidget {
 class _ChangeListState extends State<ChangeList> {
   /// The newest of them while nothing narrows the list: what is drawn over it.
   final _whole = ValueNotifier<List<Json>>(const []);
+  final _list = GlobalKey();
 
   RivalReader get reader => widget.reader;
 
@@ -138,16 +140,16 @@ class _ChangeListState extends State<ChangeList> {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'changes.$key', args);
 
-    return PartsBelow(spacing: 8, [
-      // On the page of one competitor what changed last leads already.
-      if (widget.rival == null)
-        ValueListenableBuilder(
-          valueListenable: _whole,
-          builder: (context, whole, _) => whole.any((one) => shareOf(one['percent']) != null)
-              ? ChangesInTime(whole, reader: reader)
-              : const SizedBox.shrink(),
-        ),
-      CenterList(
+    // On the page of one competitor what changed last leads already.
+    return ValueListenableBuilder(
+      valueListenable: _whole,
+      builder: (context, whole, list) => Sides.led([
+        if (widget.rival == null && whole.any((one) => shareOf(one['percent']) != null))
+          ChangesInTime(whole, reader: reader),
+        // The list keeps its place in the tree, and what was asked of it, whether anything stands over it or not.
+        KeyedSubtree(key: _list, child: list!),
+      ]),
+      child: CenterList(
         // Beside its lead the list has no second name.
         title: widget.rival == null ? '' : t('title'),
         start: widget.start,
@@ -205,7 +207,7 @@ class _ChangeListState extends State<ChangeList> {
           );
         },
       ),
-    ]);
+    );
   }
 }
 
@@ -257,23 +259,27 @@ class OutlookList extends StatelessWidget {
               if (one != first) one,
           ];
 
-          return PartsBelow(spacing: Space.two, [
-            if (rival == null)
-              if (first == null)
-                lead(null)
-              else
-                LedPair(
-                  isBeside: true,
-                  above: lead,
-                  below: (grip) => WatchFirst(
-                    first,
-                    act: _Watch(first, reader: reader, isLed: true),
-                    grip: grip,
-                  ),
-                ),
+          final list = PartsBelow(spacing: Space.two, [
             about.line(above: first == null ? 0 : 1),
             for (final (kind, some) in byKind(rest))
               _kind(context, kind, some, isTold: rival == null && kind == AheadLead.toldOf(rows)),
+          ]);
+          if (rival != null) return list;
+
+          return Sides.led([
+            if (first == null)
+              lead(null)
+            else
+              LedPair(
+                isBeside: true,
+                above: lead,
+                below: (grip) => WatchFirst(
+                  first,
+                  act: _Watch(first, reader: reader, isLed: true),
+                  grip: grip,
+                ),
+              ),
+            list,
           ]);
         },
       ),
@@ -436,12 +442,13 @@ class _AnswerList extends StatelessWidget {
             if (one != due) one,
         ];
 
-        return PartsBelow(spacing: Space.two, [
-          if (due != null) AnswerDue(due, reader: reader),
+        final list = PartsBelow(spacing: Space.two, [
           about.line(above: due == null ? 0 : 1),
           if (rest.isNotEmpty)
             RowPanel(title: t('listTitle'), children: [for (final one in rest) _row(context, one)]),
         ]);
+
+        return due == null ? list : Sides.led([AnswerDue(due, reader: reader), list]);
       },
     );
   }
@@ -505,6 +512,7 @@ class EffectScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.rivalsChanges',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) => [
@@ -548,7 +556,7 @@ class _EffectState extends State<_Effect> {
           _About(mapOf(one['about']), reader: widget.reader, of: widget.of, grip: grip);
       Widget apart([Cuts? grip]) => _NowBesideOurs(one, now: now!, grip: grip);
 
-      return PartsBelow([
+      return Sides.led([
         if (now == null || shareOf(now['percent']) == null)
           lead()
         else if (Gripping.isFor(context))
@@ -1156,6 +1164,7 @@ class RivalAnswerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.rivalsChanges',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -1164,7 +1173,7 @@ class RivalAnswerScreen extends StatelessWidget {
       return [
         RecordSection(
           load: () => reader.repository.answer(id),
-          builder: (context, one) => PartsBelow(_parts(context, reader, one)),
+          builder: (context, one) => Sides.led(_parts(context, reader, one)),
         ),
       ];
     },

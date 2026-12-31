@@ -40,6 +40,7 @@ class _RivalsScreenState extends State<RivalsScreen> {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.rivals',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) => [
@@ -103,7 +104,7 @@ class _DirectoryState extends State<_Directory> {
     final changes = _reader.tap(context, '/strategy/changes');
     final profile = _reader.tap(context, '/strategy/knowledge');
 
-    return PartsBelow([
+    return Sides.led([
       AsyncSection<Json>(
         rows: 4,
         panel: true,

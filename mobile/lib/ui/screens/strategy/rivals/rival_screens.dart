@@ -83,6 +83,7 @@ class _RivalScreenState extends State<RivalScreen> {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.rival',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
@@ -93,7 +94,7 @@ class _RivalScreenState extends State<RivalScreen> {
           shape: const LeadShape(),
           load: () => reader.repository.rival(widget.id),
           // What moved last and how their prices lie beside ours. The record stands without either.
-          builder: (context, rival) => PartsBelow([
+          builder: (context, rival) => Sides.led([
             AskedBeside(
               record: rival,
               load: () => reader.repository.changes(const {'per_page': '3'}, 1, rival: widget.id),
@@ -1010,6 +1011,7 @@ class RivalItemScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.rival',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -1031,13 +1033,13 @@ class RivalItemScreen extends StatelessWidget {
               for (final match in rowsOf(one['matches']))
                 if (mapOf(match['state'])['value'] != 'refused') '${match['offer_key']}',
             ];
-            if (offers.isEmpty) return PartsBelow(_parts(context, reader, one, null));
+            if (offers.isEmpty) return Sides.led(_parts(context, reader, one, null));
 
             // How far apart they are is worked out for the offers it is laid beside.
             return AskedBeside(
               record: one,
               load: () => reader.repository.beside(offers: offers, rivals: ['$rival']),
-              builder: (context, prices) => PartsBelow(_parts(context, reader, one, prices)),
+              builder: (context, prices) => Sides.led(_parts(context, reader, one, prices)),
             );
           },
         ),

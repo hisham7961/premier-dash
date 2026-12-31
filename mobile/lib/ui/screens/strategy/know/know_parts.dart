@@ -59,12 +59,14 @@ class KnowPage extends StatelessWidget {
     required this.filters,
     required this.parts,
     this.title,
+    this.hasSides = true,
   });
 
   final String page;
   final AuthController auth;
   final FiltersController filters;
   final String? title;
+  final bool hasSides;
   final List<Widget> Function(BuildContext context, KnowDesk desk) parts;
 
   @override
@@ -73,6 +75,7 @@ class KnowPage extends StatelessWidget {
     auth: auth,
     filters: filters,
     title: title,
+    hasSides: hasSides,
     regions: (context, subject) {
       final repository = KnowRepository(subject.desk);
 
