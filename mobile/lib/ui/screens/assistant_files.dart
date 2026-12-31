@@ -71,6 +71,7 @@ class AttachmentBar extends StatelessWidget {
                   ),
                 ),
                 IconButton(
+                  key: const Key('assistant.files'),
                   tooltip: strings('assistant.filesManage'),
                   icon: const Icon(Signs.more, size: 20),
                   onPressed: onManage,

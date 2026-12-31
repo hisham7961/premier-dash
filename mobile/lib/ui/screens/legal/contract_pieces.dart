@@ -143,6 +143,11 @@ class ContractRow extends StatelessWidget {
     final title = titleOf(strings, text);
     final inUse = text['version_in_use'] as num?;
     final are = _isOf(context, text);
+    final of = _onTwoLines(
+      strings,
+      are,
+      (at) => !agreed.contains(are[at]) && !(onItsEntry && at < 2),
+    );
 
     final state = nameOf(strings, text['state_label']) ?? '';
     // What waits, came back or was agreed is news. That one is still being written is what most of them are.
@@ -164,8 +169,13 @@ class ContractRow extends StatelessWidget {
           together(strings, open),
         if (inUse != null && inUse != text['version'])
           strings('legal.contractText.says.stillUsed', {'n': formatsOf(context).count(inUse)}),
-        ..._onTwoLines(strings, are, (at) => !agreed.contains(are[at]) && !(onItsEntry && at < 2)),
-        versionLine(context, text),
+        // One word that is left of what it is stands before who wrote it, and takes no line of its own.
+        if (of.length == 1 && !of.single.contains('\n'))
+          together(strings, [of.single, amidLine(versionLine(context, text))])
+        else ...[
+          ...of,
+          versionLine(context, text),
+        ],
       ].join('\n'),
       goesOn: true,
       onTap: onTap,

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/formats.dart';
+import 'package:premier_dashboard/models/papers.dart' show asTyped;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
 import 'legal_screen.dart';
@@ -308,7 +310,10 @@ void main() {
       expect(screen.lines, contains('No browser is set up on this server.'));
       expect(screen.lines, contains('31'));
       expect(screen.lines, contains('rival.example.test'));
-      expect(screen.lines, contains('1 page, last read: 1 Jun 2026, 11:00'));
+      // A row says its day without the year while that year runs, and with it afterwards.
+      final read = asTyped(const Formats('en').momentInList('2026-06-01T08:00:00Z'));
+      expect(read, anyOf('1 Jun, 11:00', '1 Jun 2026, 11:00'));
+      expect(screen.lines, contains('1 page, last read: $read'));
 
       await screen.tap('Search service');
       await screen.settle();

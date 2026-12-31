@@ -1068,8 +1068,14 @@ class EffectFigures extends StatelessWidget {
             ),
         ]),
       if (_isTried(cases, kinds)) ...[
-        Text(t('cases'), style: theme.titleSmall),
-        ProseText('${t('case.title')}. ${t('figures.${kinds.first.$1}')}', style: theme.bodySmall),
+        Padding(
+          padding: const EdgeInsets.only(top: Space.two),
+          child: Text(t('cases'), style: theme.titleSmall),
+        ),
+        ProseText(
+          '${t('case.title')}: ${amidLine(t('figures.${kinds.first.$1}'))}',
+          style: theme.bodySmall,
+        ),
         Builder(
           builder: (context) => InHue(
             (hues) => hues.violet,

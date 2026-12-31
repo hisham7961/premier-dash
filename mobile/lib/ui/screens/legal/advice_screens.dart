@@ -449,8 +449,7 @@ class RequestScreen extends StatelessWidget {
     final about = mapOrNull(request['about']);
 
     return [
-      if (request['detail'] case final detail?)
-        NameText('$detail', style: context.type.titleMedium),
+      if (request['detail'] case final detail?) NameText('$detail', style: context.type.bodyMedium),
       if (about != null)
         ProseText(
           strings('legal.adviser.about', {
