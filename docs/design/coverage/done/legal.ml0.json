@@ -360,6 +360,77 @@
       }
     }
   },
+  "phone:legal/CaseScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "By when must this case be answered, or how did it end, and what do we do next?",
+      "leads": "While it runs, how far off its last day is, over the stages it has come through; once decided, the words of the decision",
+      "why": "The step that follows left the bar at the foot and grips into the day on lime; the whole matter is one line of time, whole as far as it is decided and broken where it is open, and the numbers of the case moved out of the black piece into one of their own"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:CaseCorrection": {
+        "words": "Moves a day or puts right what is wrong; it stands beside the facts it changes. Its fields wear the shared form of the law",
+        "looked": "Opened by ml0 on the appeal that is lodged, in English and dark"
+      },
+      "phonepart:CasePapers": {
+        "words": "Each paper with why it is privileged and who said so, lifted on its own row; what the mark means is said once beneath",
+        "looked": "Seen by ml0 with the advice of counsel on the claim, and with none on the appeal; its sheet was opened"
+      },
+      "phonepart:CaseFine": "Unchanged since the risk; it follows the decision it was set in, before the course of the matter",
+      "phonepart:CaseStep": {
+        "words": "Lime only where this reader may take the step, and not on a decision that has been contested already: there the act stands with the matter",
+        "looked": "Its sheet was opened by ml0 on the appeal; a reader sees no lime"
+      },
+      "phonepart:WholeMatter": {
+        "words": "Violation, penalty, objection and appeal along one line, each a way to its own page but the one on screen",
+        "looked": "Seen by ml0 from its first and its last step, and as a case that stands alone"
+      }
+    }
+  },
+  "phone:legal/CasesScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Which hearing or answer comes next, and what have we already let pass?",
+      "leads": "How far off the next last day is, in large words on black, over one line of the last days of every open case",
+      "why": "The day, the four counts and the rows were three pieces that each said the same case. The line of days now holds all of them, what is late is a piece of coral of its own gripping into it and leaves the register, and a row draws how far its case has come"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:filters.title@cases_screen": {
+        "words": "What is asked for most stands first, the side and the forum are folded",
+        "looked": "Opened by ml0 with the round button at the head of the case file, in Arabic light and dark and in English"
+      },
+      "phonepart:NextDayOfCases": {
+        "words": "A finger on a bead puts the case of that day in the place of the next one; no case, or none with a day, is said in the same place",
+        "looked": "Seen by ml0 with three cases, over every company, and on a company with none"
+      },
+      "phonepart:LateCases": {
+        "words": "The first two whose day has passed, with how long ago; the rest behind one press that narrows the register",
+        "looked": "Seen by ml0 on the claim that was to be answered on 28 December"
+      },
+      "phonepart:StageOfCase": {
+        "words": "The stages a case can have as seven stretches, whole up to where it stands, with its word at the front",
+        "looked": "Seen by ml0 on a draft and on an appeal that is lodged"
+      },
+      "phonepart:CaseFileRow": {
+        "words": "Name, what it is and against whom, where it is heard and who has it, its day at the end and its stage drawn beneath",
+        "looked": "Seen by ml0 on coral and in the register, at 390, 360 with large letters and 1024"
+      },
+      "phonepart:CaseRows": {
+        "words": "Those that stand on coral are not said again; that nobody has a case is one sentence under all of them",
+        "looked": "Seen by ml0 for one company and for every one"
+      }
+    }
+  },
   "phone:legal/OfficerScreen": {
     "rethought": {
       "by": "ml0",

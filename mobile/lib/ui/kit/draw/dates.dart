@@ -31,6 +31,7 @@ class DueDays extends StatefulWidget {
     required this.ends,
     this.least = 30,
     this.leads = true,
+    this.tells,
   });
 
   final List<DueDay> each;
@@ -48,6 +49,9 @@ class DueDays extends StatefulWidget {
 
   /// Whether the day that is named is what the piece leads with. Under another answer it is one quiet line.
   final bool leads;
+
+  /// What is said of the day that is named, where a page has more to say of it than its name and how far off it is.
+  final Widget Function(BuildContext context, List<DueDay> named)? tells;
 
   @override
   State<DueDays> createState() => _DueDaysState();
@@ -98,30 +102,32 @@ class _DueDaysState extends State<DueDays> {
             children: [
               Semantics(
                 liveRegion: _chosen != null,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      // As the first word of the piece, it begins as a sentence does.
-                      '${named.first.says.characters.first.toUpperCase()}'
-                      '${named.first.says.characters.skip(1)}',
-                      style: widget.leads ? FigureSize.high.style(context) : type.titleSmall,
+                child:
+                    widget.tells?.call(context, named) ??
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          // As the first word of the piece, it begins as a sentence does.
+                          '${named.first.says.characters.first.toUpperCase()}'
+                          '${named.first.says.characters.skip(1)}',
+                          style: widget.leads ? FigureSize.high.style(context) : type.titleSmall,
+                        ),
+                        Text(
+                          [
+                            for (final one in named)
+                              // Days that are drawn at one place each say their own where they differ.
+                              one.days == named.first.days
+                                  ? one.name
+                                  : '${one.name}${isRight ? '،' : ','} ${one.says}',
+                          ].join('\n'),
+                          // Two that share a place, and one of them over two lines, are read to their end.
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: widget.leads ? type.bodyMedium : type.bodySmall,
+                        ),
+                      ],
                     ),
-                    Text(
-                      [
-                        for (final one in named)
-                          // Days that are drawn at one place each say their own where they differ.
-                          one.days == named.first.days
-                              ? one.name
-                              : '${one.name}${isRight ? '،' : ','} ${one.says}',
-                      ].join('\n'),
-                      // Two that share a place, and one of them over two lines, are read to their end.
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: widget.leads ? type.bodyMedium : type.bodySmall,
-                    ),
-                  ],
-                ),
               ),
               Finger(
                 count: count,
