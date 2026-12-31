@@ -1953,15 +1953,9 @@ class _LeadingFigure extends StatelessWidget {
                 isLarge: true,
               ),
             ),
-            AboveGrip(
-              grip,
-              child: said.moved == null
-                  ? null
-                  : Padding(
-                      padding: const EdgeInsets.only(top: Space.two),
-                      child: _Moved(said),
-                    ),
-            ),
+            // The commas of a long figure reach below its line, so the piece beneath keeps off it.
+            const SizedBox(height: Space.two),
+            AboveGrip(grip, child: said.moved == null ? null : _Moved(said)),
           ],
         ),
       ),
