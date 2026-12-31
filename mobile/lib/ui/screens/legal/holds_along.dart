@@ -134,11 +134,7 @@ class HoldsAlong extends StatelessWidget {
               ],
             ),
           ),
-        if (each.last.beneath case final acts?)
-          Padding(
-            padding: const EdgeInsets.only(top: Space.two),
-            child: acts,
-          ),
+        ?each.last.beneath,
       ],
     );
   }

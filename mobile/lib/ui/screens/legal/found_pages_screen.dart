@@ -174,6 +174,11 @@ class _FoundState extends State<_Found> {
   @override
   Widget build(BuildContext context) {
     final rows = _rows;
+    final note = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.three),
+      child: SmallWords([_w('note')]),
+    );
+
     return Sides([
       ...gripped(
         context,
@@ -184,12 +189,10 @@ class _FoundState extends State<_Found> {
             ? (grip) => _turn(context, grip)
             : (grip) => _others(context, grip),
       ),
-      if (_waits && _hasOthers) Aside(_others(context, null)),
+      if (_waits && _total > 1 && rows.isNotEmpty) Aside(_others(context, null)),
+      Aside(note),
     ]);
   }
-
-  /// Whether there are rows beneath what leads. What a found page may be used for stands at their foot, or with what leads.
-  bool get _hasOthers => _rows.isNotEmpty && (!_waits || _total > 1);
 
   /// How many there are, and the day each of their texts says it takes effect. Where none names a day, one dot for each.
   Widget _lead(BuildContext context, Cuts? grip) {
@@ -274,7 +277,6 @@ class _FoundState extends State<_Found> {
                   ),
                 ], says: _w('states.${widget.state}')),
             ],
-            if (!_hasOthers) SmallWords([_w('note')]),
             AboveGrip(grip, child: _subject(context)),
           ],
         ),
@@ -433,7 +435,6 @@ class _FoundState extends State<_Found> {
                 ],
               ),
             ),
-            SmallWords([_w('note')]),
           ],
         ),
       ),

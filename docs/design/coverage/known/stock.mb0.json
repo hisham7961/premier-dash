@@ -99,17 +99,6 @@
     },
     {
       "page": "^StockScreen$",
-      "what": "^\\d+ \"(التشغيلات|المتاح للاستخدام|WH\\d [^\"]+)\"",
-      "after": "^folded$",
-      "why": "The places and shelves of an item stand under it as before, each with what lies there, what is reserved and its batches. The walk opened every item at once before and reads the same shelves once now."
-    },
-    {
-      "page": "^StockScreen$",
-      "what": "^\\d+ \"(المتاح للاستخدام|WH\\d (Quality Control|Stock|Returns))\"$",
-      "why": "The shelf stands under its warehouse in the item that is opened, with the same number, and is laid out once. It was counted a second time with the item folded and unfolded."
-    },
-    {
-      "page": "^StockScreen$",
       "what": "^مواقع التخزين الداخلية فقط",
       "why": "What the page counts, internal places alone, and that a warehouse not named has no balance on record, stands behind What is counted at the foot of the shelves, in the server's own sentence."
     },
@@ -121,11 +110,6 @@
     },
     {
       "page": "^StockScreen$",
-      "what": "^GET /inventory/balances\\?companies\\[\\]=1&direction=desc&in_stock_only=[01]&page=1&per_page=25&sort=quantity(&warehouse_id=\\d+)?, by a press$",
-      "why": "A press on a shelf narrows the balances to that warehouse, and the choice On hand only lets in what is at nought: the same questions to the same address. The walk pressed that choice over the items and not over the balances."
-    },
-    {
-      "page": "^StockScreen$",
       "what": "^\"(منتج أو رمز أو دفعة)?\" \\(text\\)$",
       "why": "The search is one pick on the line over the rows, and its field stands in the sheet behind it under the same name: product, code or batch."
     },
@@ -134,11 +118,6 @@
       "what": "^\"[\\d,.]+ (Units|Kilograms|Dozens|Hours|Box of \\d+) الموجود فعلياً .+ موجود .*\" (\\(button\\)$|is \"الموجود فعلياً\" now$)",
       "after": "^folded$",
       "why": "The open head of an item was one press with all its figures read out in its name. They are figures of the open row now, each under its own name, and the press that folds it again is the row of the item itself."
-    },
-    {
-      "page": "^StockScreen$",
-      "what": "^\\d+ \"(الموجود فعلياً|المحجوز|المحجوز والمتاح للاستخدام|المواضع|Units|Hours|WH\\d|موجود في من أصل مستودعات مسجَّلة[^\"]*)\"$",
-      "why": "The number of an item stands at the end of its row and once more in the row when it is opened. Folded and open it was laid out three times before, with its unit, in its own press and over its places, so the count is lower and no number is gone."
     },
     {
       "page": "^StockScreen$",

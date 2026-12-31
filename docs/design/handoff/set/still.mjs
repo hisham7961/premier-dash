@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // still.mjs CENTER [PAGES] [--phone] : what no reason of the tree it is run in explains, over the pages fetched for a centre (told.sh), so that no proof is asked again only to try a reason.
-// PAGES is a pattern for the names ("^strategy\.(brands|research)$"). Without it all of them, and the frame around them. TREE names another tree. AWAY another folder of answers (both.sh).
+// PAGES is a pattern for the names ("^strategy\.(brands|research)$"). Without it all of them, and the frame around them. TREE names another tree.
 import { closeSync, openSync, readFileSync, readSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-const TREE = process.env.TREE ?? process.cwd(), A = process.env.AWAY ?? '/tmp/premier-v4/tmp/design/away';
+const TREE = process.env.TREE ?? process.cwd(), A = '/tmp/premier-v4/tmp/design/away';
 const { comparedAll, knownIn } = await import(join(TREE, 'tools/screens/compare.mjs'));
 const phone = process.argv.includes('--phone') ? '-phone' : '';
 const [center, pattern = '.'] = process.argv.slice(2).filter((one) => !one.startsWith('--')), wanted = new RegExp(pattern);

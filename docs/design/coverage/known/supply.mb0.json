@@ -57,18 +57,8 @@
     },
     {
       "page": "^PurchaseOrdersScreen$",
-      "what": "^the link to /PurchaseOrderDetailScreen was called \"P\\d+ ",
-      "why": "An order opens from its row as before. The first one on the page now is the order that is late for longest, which is the one to ask about first, and the walk opens that one."
-    },
-    {
-      "page": "^PurchaseOrdersScreen$",
       "what": "^\\S+ KWD \"مفوتر\" stands under another name",
       "why": "The amount of an order stands at the end of its row under the name of its supplier. Billed, the word it was read after, is the usual course and is not said any more."
-    },
-    {
-      "page": "^(PurchaseOrdersScreen|SuppliersScreen)$",
-      "what": "^30 \"آخر يوماً\"$|^1 \"الشركات المعروضة Cedarline Medical Supplies\"$",
-      "why": "The period and the company stand on their own presses in the head, and on a tablet the company at the foot of the bar at the side. The figures were read a second time from the signs of those presses."
     },
     {
       "page": "^SuppliersScreen$",
@@ -136,17 +126,6 @@
       "why": "What is owed is laid out by age, and an age in which nothing is owed has no part of the bar and no line. The others say their days and their sum as before."
     },
     {
-      "page": "^SupplierDetailScreen$",
-      "what": "^GET /suppliers\\?.+&sort=committed",
-      "why": "The list of the suppliers asks this again when the walk turns it to those who are owed and back, before it opens one of them. The page of a supplier asks for its supplier alone."
-    },
-    {
-      "page": "^SupplierDetailScreen$",
-      "what": "^\"\" \\(long text\\)$",
-      "after": "^filled in$",
-      "why": "The field for a question in the sheet over the supplier is there and was written into and sent by this walk too, with the same question to the same address. Before, the tour took it down a second time without its name."
-    },
-    {
       "page": "^DeliveriesScreen$",
       "what": "^\\d{4}-\\d\\d-\\d\\d \"[^\"]*\"( is \\S+ now)?$",
       "why": "The day a movement was done or is due stands in the quiet line of its row, as day and month where it is of this year. One that is late says by how many days instead, which is counted from the day it was due."
@@ -166,11 +145,6 @@
       "what": "^\\d+ \"متأخر (يوماً|أيام)\" is \\d+ now$|^\"(OUT|INC|INT)\\d+/\\d+ .+ متأخر .+\" \\(button\\)$",
       "after": "^المتأخرة فقط$",
       "why": "The late ones alone begin with the one that is late for longest, since that is the one to ask about; before they began with the newest of them. The list is the same and goes on as it is read."
-    },
-    {
-      "page": "^DeliveriesScreen$",
-      "what": "^the link to /RecordDetailScreen was called \"(OUT|INC|INT)|^GET /deliveries/\\d+\\?companies\\[\\]=1, by a press$",
-      "why": "A movement opens from its row as before. The first one on the page now is the one that is late for longest, on the lime, and the walk opens that one."
     },
     {
       "page": "^DeliveriesScreen$",

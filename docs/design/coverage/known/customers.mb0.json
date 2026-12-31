@@ -12,11 +12,6 @@
     },
     {
       "page": "^CustomersScreen$",
-      "what": "^0 KWD \"طلب\"$",
-      "why": "A customer without an order in the period says no orders, and the revenue beside it stands as nought as before; the nought is not counted a second time as a number of orders."
-    },
-    {
-      "page": "^CustomersScreen$",
       "what": "^# نتيجة$|^\\d+ \"نتيجة\" stands under another name",
       "why": "How many there are is the figure of the list on the black piece, under the name of the view that is chosen, and is not said again over the rows as a number of results."
     },
@@ -39,21 +34,6 @@
       "page": "^CustomersScreen$",
       "what": "^\"كل العملاء\" is \"العملاء: كل العملاء\" now$|^\"(النشطون في الفترة|لديهم أوامر)\" is \".+\" now$",
       "why": "The seven views are one pick that says which one is read, and a sheet behind it with each view and what it holds. They were a row of seven buttons to be pushed sideways."
-    },
-    {
-      "page": "^CustomersScreen$",
-      "what": "^\"(النشطون في الفترة|لديهم أوامر|لديهم فواتير|رصيد مستحق|غير النشطين|الموردون|القائمة)\" \\(button\\)$",
-      "why": "On a tablet as on a phone the views are chosen in the sheet behind the pick that names the one being read, and the way from the list to the segments is the press at the foot of the black piece. On the phone the same walk opened all seven."
-    },
-    {
-      "page": "^CustomersScreen$",
-      "what": "^GET /customers\\?.+&view=(active|with_orders), by a press$",
-      "why": "Both views are asked for from the sheet of the views, once each, as the walk found. Before, the walk asked for them a second time after it had typed into the search, since their buttons stood beside the field."
-    },
-    {
-      "page": "^CustomersScreen$",
-      "what": "^GET /customers/payment-behaviour\\?|^POST /analytics/query$|^GET /analytics/(metrics|dimensions)\\?",
-      "why": "The customers never asked these: they are the late payers of the page of the money and the ranking of the page of the sales, which lay under this page in the walk of the release before and were still being answered."
     },
     {
       "page": "^CustomersScreen$",
@@ -100,17 +80,6 @@
     },
     {
       "page": "^CustomerDetailScreen$",
-      "what": "^532\\.935 KWD \"Zenith Electrolyte Mix Adult\" stands under another name",
-      "after": "^folded$",
-      "why": "The same product stands in the list of products with the same worth. The tour names a figure after the words nearest to it, and the ages of what is owed, which are drawn above the papers now, carry the same amount."
-    },
-    {
-      "page": "^CustomerDetailScreen$",
-      "what": "^30 \"Medora Collagen Sachet Sachets\"$",
-      "why": "Thirty is a part of the name of this product, 30 Sachets, which stands in the list of products as before. It is counted once now, since the list is laid out once and not once folded and once open."
-    },
-    {
-      "page": "^CustomerDetailScreen$",
       "what": "^\"(المنتجات|Products) (كل منتج ورد في فواتير هذا العميل|Every product on this customer's invoices)\\.\" is \"(المنتجات|Products)\" now$",
       "why": "The products are one of the four kinds of papers of a customer, chosen by name beside orders, invoices and payments. The sentence about them stands at the head of their list once they are chosen."
     },
@@ -119,22 +88,6 @@
       "what": "^\"كل الفواتير المسجّلة\" is \"الفواتير\" now$|^\"Every invoice on file\" \\(button\\)$",
       "after": "^folded$",
       "why": "Every invoice on file is what the products are read over when they open, and says so as the choice that stands. The other one, the chosen period, is the one that can be pressed."
-    },
-    {
-      "page": "^CustomerDetailScreen$",
-      "what": "^المنتجات الواردة في فواتير هذا العميل المرحّلة ضمن المدة المختارة\\.$|^لا يوجد بعدُ بند فاتورة لهذا العميل يسمّي منتجاً\\.$|^GET /customers/1:1028/products\\?basis=period&",
-      "why": "The products of the chosen period are one press on from the products, as before, and that press stands on the page. The walk had reached the end of its steps before it, since the products lie behind their name now and are not asked for until then."
-    },
-    {
-      "page": "^CustomerDetailScreen$",
-      "what": "^\"\" \\(long text\\)$",
-      "after": "^filled in$",
-      "why": "The field for a question in the sheet over the customer is there and was written into and sent by this walk too, with the same question to the same address. Before, the tour took it down a second time without its name."
-    },
-    {
-      "page": "^FinanceScreen$",
-      "what": "^30 \"(آخر يوماً|Last days)\"",
-      "why": "The period stands on its own press in the head of the page, called the last 30 days. At large letters and for a reader of the money alone it was read a second time as a figure of the page."
     }
   ]
 }
