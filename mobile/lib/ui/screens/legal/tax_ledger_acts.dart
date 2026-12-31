@@ -92,8 +92,10 @@ class SettlementActs {
     return _said(said);
   }
 
-  RecordAct pay([Json? row]) => RecordAct.asking(
+  /// [isMain] where it is the one act its piece is there for.
+  RecordAct pay([Json? row, bool isMain = false]) => RecordAct.asking(
     _said('pay.record'),
+    primary: isMain,
     () => _which(
       row,
       (which) => AskSheet(

@@ -75,6 +75,7 @@ class PlacesBoard extends StatelessWidget {
                     '${wordsOf(strings, place, 'name') ?? ''}: ${answerIn(strings, cellOf(subject, place))}',
                 ].join(strings.isArabic ? '، ' : ', '),
                 excludeSemantics: true,
+                onTap: () => onOpen(subject),
                 child: InkWell(
                   onTap: () => onOpen(subject),
                   borderRadius: BorderRadius.circular(Corner.small),

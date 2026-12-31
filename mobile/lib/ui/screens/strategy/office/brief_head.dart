@@ -288,6 +288,7 @@ class _Weight extends StatelessWidget {
       selected: isChosen,
       label: '$name: $count',
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: isChosen ? shades.bone : shades.up,
         borderRadius: BorderRadius.circular(Corner.inner),

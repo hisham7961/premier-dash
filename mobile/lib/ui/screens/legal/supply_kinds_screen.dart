@@ -16,6 +16,7 @@ import '../../widgets/primitives.dart' show isolated;
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'area_pieces.dart' show LeadCount, LeadPress, PartLead, SmallWords, gripped;
+import 'compliance_pieces.dart' show LeadWord;
 import 'dated_records.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -67,7 +68,13 @@ class SupplyKindsScreen extends StatelessWidget {
               waiting = first?['product_id'];
 
               return total == 0
-                  ? const []
+                  ? [
+                      PartLead(
+                        title: said('lead'),
+                        answer: LeadWord(said('noProducts')),
+                        foot: said('note'),
+                      ),
+                    ]
                   : gripped(
                       context,
                       above: (grip) =>
@@ -89,6 +96,7 @@ class SupplyKindsScreen extends StatelessWidget {
               ('only', _) => said('unclassified'),
               _ => null,
             },
+            hasRows: (meta) => ((meta['total'] as num?) ?? 0) > 0,
             title: said('title'),
             none: (_) => said('none'),
             row: (row, _) => kindOf(row),

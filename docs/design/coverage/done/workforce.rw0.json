@@ -1,4 +1,17 @@
 {
+  "dialog:workforce.cost.budgets.changeThis": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The new amount is the first box, over it whose budget it is and what is left of the month. Whose it is had been asked first though it is already answered; it waits with the rest and is named there",
+      "question": "How much may this part of the office spend from now on, and why?",
+      "leads": "The new amount for a month, under what it allows now and what is left of it"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
   "part:marks/DotLine": {
     "rethought": {
       "by": "rw0",
@@ -21,11 +34,46 @@
       "on": "2026-12-31"
     }
   },
+  "part:workforce/cost/DaysOfCalls": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "A date with its year stood in every row. The day is a figure as on a calendar beside its calls, under them in a hand, and is lit while the drawing points at it"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/office/FirstDesk": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Nobody works here yet: how does the first one get a desk?",
+      "leads": "Nobody works here yet, on lime, with Take in an AI employee",
+      "why": "A bar of counts, all of them nought, stood here. The house stands empty with its rooms now, and in the corner where the needs will come later one piece says what the rooms wait for, with the act that fills the first desk; in a hand it stands over the house"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
   "part:workforce/people/ColleagueBranch": {
     "rethought": {
       "by": "rw0",
       "on": "2026-12-31",
       "why": "One person and whoever works for them: the line leaves the larger face at half its height, runs over the team and comes down on each; the manager's name is spoken as the name of the list, so that nobody hears less than is seen."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/quality/FellShort": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "Only the measures that are not whole, each a broad bar with its count, beside the employee; whoever has nothing short is a face, so that seven bars answer what a table of two hundred cells was read for."
     },
     "seen": {
       "by": "rw0",

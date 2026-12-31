@@ -60,6 +60,9 @@ class Book {
   /// What it was before is told of a company, and not of one of its books.
   Metric before(String key) => Metric.from(name == null ? _figureOf(of, key)['before'] : null);
 
+  /// Whether a figure says something: what it is, or where that is not known yet, what it was.
+  bool tells(String key) => metric(key).isAvailable || before(key).isAvailable;
+
   Json change(String key) => name == null ? mapOf(_figureOf(of, key)['change']) : const {};
 
   Metric get margin => Metric.from(name == null ? of['net_margin'] : null);
@@ -143,7 +146,7 @@ class HowTheyDid extends StatelessWidget {
         shown.firstOrNull;
     final holds = [
       for (final one in books)
-        if (_held.any((key) => one.metric(key).isAvailable)) one,
+        if (_held.any(one.tells)) one,
     ];
     final picks = [
       days,
@@ -437,8 +440,8 @@ class _Read extends StatelessWidget {
         if (row['state'] != 'told')
           ProseText(sentenceOf(strings, row['said']) ?? notKnown(context))
         else ...[
-          // Where nothing of it is known, why that is so says it all.
-          if (_figures.any((key) => book.metric(key).isAvailable))
+          // Where nothing of it is known, now or before, why that is so says it all.
+          if (_figures.any(book.tells))
             for (final (key, size) in const [
               ('net_profit', FigureSize.high),
               ('ledger_revenue', FigureSize.head),
@@ -448,7 +451,10 @@ class _Read extends StatelessWidget {
                 spacing: 2,
                 children: [
                   _Quiet(told(context, 'compare.figures.$key')),
-                  Figure(book.metric(key), size: size),
+                  if (book.metric(key).isAvailable)
+                    Figure(book.metric(key), size: size)
+                  else
+                    MetricText(book.metric(key), strong: true),
                   _Was(book, key, isMovedSaid: key == 'net_profit'),
                 ],
               ),
@@ -521,14 +527,16 @@ class _InHand extends StatelessWidget {
       name: called(book.company),
       about: book.name == null ? null : isolated(book.name!),
       isOpen: isOpen,
-      beneath: ExcludeSemantics(
-        child: Lengths([
-          [
-            for (final key in const ['cash', 'receivables']) (length(key), hue[key]!),
-          ],
-          [(length('payables'), hues.coral)],
-        ]),
-      ),
+      beneath: _held.any((key) => book.metric(key).isAvailable)
+          ? ExcludeSemantics(
+              child: Lengths([
+                [
+                  for (final key in const ['cash', 'receivables']) (length(key), hue[key]!),
+                ],
+                [(length('payables'), hues.coral)],
+              ]),
+            )
+          : null,
       within: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
