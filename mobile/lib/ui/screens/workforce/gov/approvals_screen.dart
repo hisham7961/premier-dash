@@ -10,14 +10,16 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart' show RowSides, Signs;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
-import '../../legal/compliance_pieces.dart' show RowTile, RowsCard;
+import '../../legal/compliance_pieces.dart' show RowsCard;
 import '../../legal/legal_links.dart' show legalLink;
 import '../../strategy/parts/listing.dart' show CenterList;
 import '../../strategy/parts/words.dart' show countOf;
 import '../parts/asking.dart' show QuietLine;
+import '../parts/faced_row.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/who.dart';
@@ -48,16 +50,19 @@ class OfficeApprovalsScreen extends StatelessWidget {
       final strings = Strings.of(context);
       final gov = GovRepository(office.desk);
       String t(String key, [Map<String, Object?>? args]) => govSay(strings, 'approvals.$key', args);
-      Widget row(Json one) => RequestRow(
-        one,
-        onOpen: one['answered_here'] == true
-            ? workforceLink(
-                context,
-                '/workforce/approvals/${one['id']}?office=${office.desk.office}',
-                auth: auth,
-                filters: filters,
-              )
-            : legalLink(context, one['to'] as String?, auth: auth, filters: filters),
+      Widget row(Json one) => RowSides(
+        18,
+        child: RequestRow(
+          one,
+          onOpen: one['answered_here'] == true
+              ? workforceLink(
+                  context,
+                  '/workforce/approvals/${one['id']}?office=${office.desk.office}',
+                  auth: auth,
+                  filters: filters,
+                )
+              : legalLink(context, one['to'] as String?, auth: auth, filters: filters),
+        ),
       );
 
       return [
@@ -116,23 +121,39 @@ class OfficeApprovalsScreen extends StatelessWidget {
 
 /// One request in a list: what it is, what kind, who asked, until when, and why the reader does not decide it.
 class RequestRow extends StatelessWidget {
-  const RequestRow(this.request, {super.key, required this.onOpen});
+  const RequestRow(
+    this.request, {
+    super.key,
+    required this.onOpen,
+    this.usualStatus,
+    this.usualAsker,
+  });
 
   final Json request;
   final VoidCallback? onOpen;
 
+  /// How nearly all requests of this list stand. The list says it once.
+  final Object? usualStatus;
+
+  /// The id of whoever asked for nearly all of them.
+  final Object? usualAsker;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final by = Somebody.from(request['asked_by']);
+    final isUsual = usualAsker != null && mapOf(request['asked_by'])['id'] == usualAsker;
     String part(String key, Object? when) =>
         strings('workforce.parts.approval.$key', {'when': momentOf(context, when)});
     final waits = request['status'] == 'pending';
 
-    return RowTile(
-      title: isolated(requestCalled(strings, request)),
+    return FacedRow(
+      name: isolated(requestCalled(strings, request)),
+      who: isUsual ? null : by,
+      sign: Signs.checked,
       onTap: onOpen,
-      chips: [
-        StateMark(StateOf.approval, request['status']),
+      states: [
+        if (request['status'] != usualStatus) StateMark(StateOf.approval, request['status']),
         if (request['answered_here'] != true)
           Text(
             govSay(strings, 'approvals.of.${request['of']}'),
@@ -142,7 +163,7 @@ class RequestRow extends StatelessWidget {
       lines: [
         if (request['title'] != null) nameIn(strings, request['operation']),
         together(strings, [
-          nameOrNobody(strings, request['asked_by']),
+          if (!isUsual) by == null ? strings('workforce.parts.nobody') : isolated(by.name(strings)),
           if (request['asked_at'] case final at?) part('asked', at),
         ]),
         if (waits)
