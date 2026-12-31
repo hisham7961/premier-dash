@@ -16,3 +16,9 @@ Settled for the pages that follow:
 - The drawings of the operations are in `ops/ops_drawings.dart`, the beads of the steps in `work/order_way.dart`.
 
 To look: `drawn.sh mw0 OUT.jpg '/workforce/tower,/workforce/tower/work.in_review,/workforce/day,/workforce/my-work,/workforce/work/74' ar-light-390`. Giving work: `/workforce/work?to=d12` (somebody), `?to=d14` (not at work), `?task=9` (work of another centre), `?to=d5` with `TAP='workforce.work.give.kind|What would happen'` (a kind that needs something).
+
+The tower over all offices: `mine/tower` leaves out what is queued, waits for other work or is under way. Those stand as a last group of their own in the quiet hue, so that the discs of an office are as many as the number beside them.
+
+`a press on somebody goes to their floor and to them` of `workforce_office_test.dart` passes the strict way (`flutter test --no-pub` through loud.sh, 31 December) and fails only in the app that is up (`phone.sh mw0 tests`), whose window is wider. The test and the code stay as they are.
+
+A word is taken out of `l10n` only after a look for its key in the whole app: `give.step` and `give.back` serve setting a schedule and calling a meeting too.

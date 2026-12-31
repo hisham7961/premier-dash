@@ -3,6 +3,9 @@ library;
 
 const Map<String, String> workPhoneEn = {
   // Giving work is one page, and says over its button what follows.
+  // The forms that go question by question count them here.
+  'workforce.phone.work.give.step': 'Question {n} of {of}',
+  'workforce.phone.work.give.back': 'Back',
   'workforce.phone.work.give.find': 'Find somebody by name or title',
   'workforce.phone.work.give.needs': 'What this kind of work needs',
   'workforce.phone.work.give.when': 'By when, and how pressing',
@@ -34,6 +37,9 @@ const Map<String, String> workPhoneEn = {
 
 const Map<String, String> workPhoneAr = {
   // Giving work is one page, and says over its button what follows.
+  // The forms that go question by question count them here.
+  'workforce.phone.work.give.step': 'السؤال {n} من {of}',
+  'workforce.phone.work.give.back': 'رجوع',
   'workforce.phone.work.give.find': 'ابحث بالاسم أو المسمى',
   'workforce.phone.work.give.needs': 'ما يحتاج إليه هذا النوع من العمل',
   'workforce.phone.work.give.when': 'الموعد ومدى الاستعجال',
