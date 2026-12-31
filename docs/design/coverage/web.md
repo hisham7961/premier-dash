@@ -910,7 +910,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··· | `web:workforce.academyEmployee` | T5 Record | `/workforce/academy/employees/:deployment` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.trial` | T8 Workbench | `/workforce/academy/trials/:trial` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r·wkj | `web:workforce.material` | T5 Record | `/workforce/academy/materials/:material` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:workforce.quality.item` | T5 Record | `/workforce/quality/reviews/:review` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.quality.item` | T5 Record | `/workforce/quality/reviews/:review` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.studio.new` | T8 Workbench | `/workforce/studio/new` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.studio.templates` | T8 Workbench | `/workforce/studio/templates` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.skillReviews` | T3 Register | `/workforce/skills/review` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -945,7 +945,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.organisation` | T13 Structure | `/workforce/organisation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.employees` | T3 Register | `/workforce/employees` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.people` | T3 Register | `/workforce/people` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:workforce.mine` | T4 Work queue | `/workforce/my-work` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:workforce.mine` | T4 Work queue | `/workforce/my-work` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.studio` | T8 Workbench | `/workforce/studio` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.skills` | T3 Register | `/workforce/skills` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:workforce.work` | T4 Work queue | `/workforce/work` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
