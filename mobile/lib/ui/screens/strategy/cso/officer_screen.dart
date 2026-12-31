@@ -46,6 +46,7 @@ class _OfficerScreenState extends State<OfficerScreen> {
     page: 'strategy.officer',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
       final desk = OfficerDesk(auth: widget.auth, filters: widget.filters, subject: subject);
       final at = _start.of(subject);

@@ -211,38 +211,28 @@
   },
   "web:workforce": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "Where in this center does my day begin?",
-      "leads": "The first page that is this reader's, the headquarters for whoever may see it, reached without a page between; whoever may see none of it reads who can open it.",
-      "why": "An address of its own that leads on is no page to look at: a page of cards leading to other pages would say again what the row of pages says. Its one sight of its own is the refusal, in one sentence with who can change it."
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What do I do first in this center, and where does my day begin?",
+      "leads": "The headquarters, for whoever may see it: on its first day its own rooms stand lit and empty, with the first step on lime in the corner where later whoever needs somebody stands.",
+      "why": "The outline of rooms drawn under a sentence is gone: the server sends the real house from the first day, so the house itself is shown, without a row of noughts, and at 390 the step stands over it. The address still leads on by itself; its own sight is the refusal."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "It leads straight on to the reader's first page. Without the right to the centre it is one gate across a current that stops, the right that is missing by name, and a request to copy; 1440 and 390 looked at."
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "web:workforce.approvals": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "How much waits for my word, and what is first",
-      "leads": "All that waits, a dot for each, by the center it comes from",
-      "why": "The number and its centers became a drawing, the first request grips in on lime, and two lists became one as wide as the page"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What waits for my word, from which center, and what do I decide first?",
+      "leads": "How many wait for this reader on ink, a dot for each by the center it comes from; the oldest of them grips in on lime with Decide",
+      "why": "57 of 62 waiting requests lay in a fold between the head and a list that began with the newest of everything. The one list under the head opens on them now, narrowed by center, and one press turns it into every request with its state, so each stands once."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-31",
-      "words": "62 wait: the figure, a row of dots for each center with its oldest, the first on lime with its act, four after it, and the other 57 in a fold at the head of the page. Nobody has to look for their own requests among two hundred. With nothing waiting it is one line."
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "web:workforce.approvals.one": {
@@ -417,27 +407,22 @@
   },
   "web:workforce.employee": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "Who is this, how do they stand now, and can their work be relied on?",
-      "leads": "The portrait at its full height with how they stand as the sentence of the page; what they have to show, week by week with the share accepted, grips into it, and the three people around them stand on orchid.",
-      "why": "Before, a head of small print, a strip of numbers and a column of cards stood in the order of the record. Now the person comes first, then the proof of the work, then who answers for it, and every act stands with them instead of in a menu at the edge."
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Who is this employee, how do they stand, and what have they to show?",
+      "leads": "The portrait at the height of the piece with how they stand as the large word over it; what they have to show stands beside it as soon as something was counted, and the three people around them on orchid.",
+      "why": "The face stood small in the corner of a tall black piece and the state in the size of a name, so with nothing counted yet the lead was empty in its middle. Both are large now, and the sign of an employee of the machine keeps its size, at 390 too, where it would hide the face."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "The portrait and how they stand lead the page; the first number is that of their record, right under it."
       }
-    ],
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Looked at again with Khalid: portrait and four counts on ink, his measures as beads, whom he works with on orchid. One who has no work has it said in one line and no pair of empty pieces."
-    }
+    ]
   },
   "web:workforce.employees": {
     "rethought": {
@@ -543,45 +528,35 @@
   },
   "web:workforce.mine": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "What do I do first?",
-      "leads": "What is asked of the reader, a row for each kind with how much there is and the faces of whoever waits; the first of it stands beside it on lime with its reason and its act.",
-      "why": "Before, five tabs hid what was under four of them, and every row had the same weight and the same sentence. Now all kinds are seen at once, the first piece is done without opening anything, and what the others have in common is said once."
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What is asked of me in all my offices, and what do I take first?",
+      "leads": "How much waits for the reader in each kind, large, with the faces of whoever waits; the first of it stands beside it on lime with its reason and its act.",
+      "why": "Four rows of nought stood around the one that counts. The kinds in which nothing waits are named together in one line at the foot, each still to be pressed, and where a single kind waits its figure and its faces take the piece."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Five things asked of me, four of them 0 and quiet, the 9 to review lit with the faces. The first stands on lime with its three acts; each row under it shows one, the rest behind a press, which was opened."
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "web:workforce.office": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
+      "by": "rw0",
+      "on": "2026-12-31",
       "question": "Who is at which desk, how do they stand, and does anybody need me?",
-      "leads": "The house itself as wide as the page, with whoever needs somebody on lime in its corner; in the management view everybody stood up by how they stand, a pile of faces for each standing, with the same lime beside it.",
-      "why": "The house, its rooms and the portraits stay as the owner knows them. The management view was a strip of numbers over a table; now the piles show at once where everybody stands and narrow the list when pressed. How many work now is said once and no longer on five plates."
+      "leads": "The house itself as wide as the page, with whoever needs somebody on lime in its corner; on the first day the empty rooms and the first step in that same corner.",
+      "why": "The house, its rooms and the portraits stay as the owner knows them. The first day no longer hides the house behind a sentence: FirstDesk stands where the needs stand later, the bar of counts and the words over an empty floor wait until somebody works there."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "The signs of how somebody stands have the colours they have in the model of the house, where the engine paints them: a sign is recognised from the one to the other. The house leads and not a figure."
       }
-    ],
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Looked at again: the plan keeps its design; a press on the plate of the executive office opens it with its two people, a person opens with history and work, the plate of the meeting room says that nobody meets there now. Eight states with their counts stand once under the plan."
-    }
+    ]
   },
   "web:workforce.organisation": {
     "rethought": {
@@ -603,20 +578,15 @@
   },
   "web:workforce.people": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "Which of my colleagues is here today, and who carries what?",
-      "leads": "The colleagues as a wall of large faces, each with how they stand today and the work they carry; how they stand together is told beside it.",
-      "why": "Before, a table with seven columns, of which three were empty for most rows. A person is recognised by the face and the name, so the wall is the page, and what had been a heading is a word with the person it holds of."
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Who of us is in this office, what is each one's part, and who works for whom?",
+      "leads": "Their number, and whoever leads the office with a line that comes down on everybody who works for them",
+      "why": "Four equal faces each said the name of the same manager; the line says it now and the name is written only where nobody of the office stands over somebody. In a hand the line runs down beside the team. Whoever has left stands without lines, with the last day."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Four colleagues side by side with letters large, their part and their manager. As none has said how they stand it is one line under them, no second list of the same names. Behind the press: nobody has left yet."
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "web:workforce.performance": {
@@ -736,27 +706,28 @@
   },
   "web:workforce.quality.item": {
     "rethought": {
-      "by": "dw2",
+      "by": "rw0",
       "on": "2026-12-31",
       "question": "May this result count, and if somebody has said so already: what did they say and why?",
-      "leads": "The result as it speaks for itself, its first figure large on ink with its checks as dots at its foot",
-      "why": "The verdict stood under 4,900 px of result; it grips into the result now, on lime with its form where it is this reader's, else as the largest word in the hue of what was said, with what was found. The table of figures became figures in their parts, the notices fold behind their count, and what is not known stands once by its reason."
+      "leads": "The result on ink with its first figure and one drawing of its rows; the verdict grips into it, on lime with its form while it is this reader's, else as the largest word",
+      "why": "A long result stood 5,970 px tall in a review, every part and table under the other: its parts share one piece and are read one at a time, a table of them too. While a verdict is awaited the checks stand with the result; once given they join what is told of the review. One or two reasons for what is not known stand beside the result, more of them in columns under it."
     },
     "seen": {
-      "by": "dw2",
+      "by": "rw0",
       "on": "2026-12-31"
-    },
-    "judged": {
-      "by": "judge-dw2",
-      "on": "2026-12-31",
-      "words": "On review 9 the form of the verdict takes the lime beside a result that says in one line how the models do, with six dots for its checks and the one remark in words; the five kinds of work stand open at 390. On a review that was given Accepted is the largest word, on teal, beside the figure it was said about, and on a phone it comes before its result"
     },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "On a phone a review that was given is led by its verdict, a word, and the figure of the result comes under it"
       }
-    ]
+    ],
+    "with": {
+      "dialog:workforce.quality.review.asideTitle": {
+        "words": "The checks that may be set aside, ticked, then the reason; it names the piece of work under its title and says that nothing leaves the platform by it",
+        "looked": "Set checks aside, Arabic, dark, 1440, on review 12 with the answer altered in the browser: no review of the invented world has a check that fails"
+      }
+    }
   },
   "web:workforce.results": {
     "rethought": {
@@ -841,47 +812,37 @@
   },
   "web:workforce.work": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "Where does all the work of this office stand, and which of it waits for my word?",
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "How far is the work of this office, what is held up, and what waits for me?",
       "leads": "Four lanes on ink, now, held up, next and done, each with its figure and a disc for every piece of work; what waits for the reader grips into them on lime with the act beside each name.",
-      "why": "Before, a wide lime band held one count, the same matters stood again in folded boxes under it and four equal columns followed. Now the counts are one drawing, all that is asked stands once where it can be decided, and what is held up is read first; how most of a part stand is said once under it. The choice of board or list went up into the row of the pages."
+      "why": "In the lists under it the reason stood as a sentence under a state that said the same in a word, eleven times. Only a reason that adds something is written now, so that the missing permission and the unknown kind of work are what the eye finds in what is held up."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:WorkPage.shown": "Board or list is a choice of the whole page and stands at the end of the row of its pages, beside giving work."
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Four lanes of discs, 18, 11, 42 and 25, answer where it stands before a word is read. Two to decide and two to review are on lime with their acts, what is given to me on orchid. The giving window opens in the shape of its fields."
     }
   },
   "web:workforce.work.item": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "How far is this piece of work, and what has come of it?",
-      "leads": "The state in one large word with the face of whoever has it and the steps as a string of beads; beside it what was asked over what came of it last, or on lime the question it waits on with its answer.",
-      "why": "Before, state, results, steps and terms were boxes of one weight and the purpose was a row of twelve facts. Now what was asked and what came stand in one piece, the question is answered in it, and earlier results follow only where there are any."
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Where does this piece of work stand, what does it wait for, and can I move it on?",
+      "leads": "The state in one large word with the face of whoever has it; beside it what was asked over what came of it last, or on lime the question it waits on with its answer.",
+      "why": "The parts it waits for stood twice, as parts and as what it waits for: they stand once under a name that says both. That nobody began, or that a run did no step, is a line in the lead and no empty panel, and where nothing hangs on the work what happened takes the wide column."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "The page is led by the state of the work in a word; the first figure is in the result beside it."
       }
-    ],
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Looked at again with order 74: In review large over the string of its six steps, the purpose and the first line of the result beside it on sky with the way to the review; the reason is said once."
-    }
+    ]
   }
 }

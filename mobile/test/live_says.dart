@@ -12,7 +12,7 @@ part of 'live_tour.dart';
 /// less: it holds what the first held, with other figures.
 /// The number ends a page and not the time, which a busy machine takes more of: two releases are gone through equally far.
 /// `TOUR_MOST` and `TOUR_MINUTES` give a page more of both, for whoever looks for one press on a machine of their own.
-final _mostTold = int.parse(_env['TOUR_MOST'] ?? '160');
+final _mostTold = int.parse(_env['TOUR_MOST'] ?? '240');
 const _mostToldAgain = 8;
 final _longestTold = Duration(minutes: int.parse(_env['TOUR_MINUTES'] ?? '12'));
 const _mostForPages = 40;
@@ -20,13 +20,20 @@ const _longestForPages = Duration(minutes: 2);
 
 /// How many choices of a menu, and how many ways to send a form, are gone through to their end. A sheet with more
 /// choices of one kind than the second is a menu as well: the fourth says of the page what the third said.
-const _choicesTold = 3;
+/// `TOUR_CHOICES` has more of them gone through, where two releases lay the same choices in another order.
+final _choicesTold = int.parse(_env['TOUR_CHOICES'] ?? '3');
 const _fewChoices = 7;
 
 /// What shows the rest of a list where it stands, and how many folded parts of a page that is longer than what is
 /// looked at are opened at once.
 final _showsAll = RegExp('^(عرض|اعرض) (الكل|كل |.*كلها)|^Show (all|every)|^See all');
 const _atOnce = 12;
+
+/// A form may ask one thing after another: what leads on stands there again, over other words, and so does what was
+/// pressed where the app asks whether it is meant. So many steps of one form are gone, and on a page itself only by a
+/// press that is called so.
+const _stepsTold = 8;
+final _leadsOn = RegExp(r'^(متابعة|التالي|Continue|Next)$');
 
 /// One step on the way to what is told: the line of code it is at, and what it says.
 /// What was pressed: the lines of code it stands in, its words, and which of those lines it is.
@@ -48,8 +55,8 @@ class _Form {
 }
 
 /// What a press made of the layer it stands on, yet to be gone through: the presses that lead there, how they are named,
-/// how many they are, what was free there that had not been tried, whether something there is still folded, and whether
-/// the last of them has sent something.
+/// how many they are, what was free there that had not been tried, whether something there is still folded, whether the
+/// last of them has sent something, and what is to be pressed there once more, by the lines of code it stands in.
 typedef _State = ({
   List<_Step> steps,
   List<String> path,
@@ -57,6 +64,7 @@ typedef _State = ({
   List<_Place> free,
   bool isShut,
   bool hasSent,
+  Set<String> again,
 });
 
 class _Teller {
@@ -336,18 +344,32 @@ class _Teller {
   }) async {
     final form = _Form();
     final tried = <String>{};
+    final said = <String>{};
     final states = <_State>[
-      (steps: steps, path: path, far: far, free: const [], isShut: false, hasSent: false),
+      (
+        steps: steps,
+        path: path,
+        far: far,
+        free: const [],
+        isShut: false,
+        hasSent: false,
+        again: const {},
+      ),
       ...folds,
     ];
     final deepest = _isAfterPages ? 1 : _deepest;
-    var (choices, own) = (0, 0);
+    var (choices, own, gone) = (0, 0, 0);
     final chosen = <String, int>{};
     await _whole();
 
     for (var at = 0; at < states.length; at++) {
       final state = states[at];
       if (at > 0) {
+        for (final one in state.free.where((one) => state.again.contains(one.way))) {
+          tried
+            ..remove('${one.line} ${one.words}')
+            ..remove(one.way);
+        }
         final untried = state.free.where((one) => !_isTried(one, tried));
         if (_isOver) {
           _left += untried.length;
@@ -359,7 +381,8 @@ class _Teller {
         if (untried.isEmpty && !state.isShut) continue;
         if (!await _return(stop, state.steps, depth)) continue;
       }
-      final seen = tour._words();
+      final (seen, under) = (tour._words(), _saidUnder());
+      said.addAll(seen);
       final (many, fields) = (form.askers.length, _fields().length);
       if (at == 0) own = fields;
       form.hasFields |= fields > 0;
@@ -421,7 +444,22 @@ class _Teller {
             final words = tour._words();
             isMoved = !setEquals(words, seen);
             final free = _free().toList();
-            if (_client.wrote.isEmpty) {
+            final isNext =
+                !_isAfterPages &&
+                !isFold &&
+                _client.wrote.isEmpty &&
+                gone < _stepsTold &&
+                (depth > 1 || _leadsOn.hasMatch(place.words)) &&
+                !said.containsAll(words) &&
+                seen.where((one) => !words.contains(one)).length * 3 > seen.length;
+            final again = {
+              if (isNext)
+                for (final one in free)
+                  if (one.words == place.words || _bare(one.way) == _bare(place.way)) one.way,
+            };
+            if (again.isNotEmpty) gone++;
+            // Of a form in steps the first is filled in and led to its end: that goes through all of them.
+            if (_client.wrote.isEmpty && (again.isEmpty || at == 0)) {
               // An empty form that is sent says what is missing, and offers nothing it did not offer before.
               final rank = words.containsAll(seen) && free.length <= places.length ? 0 : 1;
               form.senders.add((
@@ -434,20 +472,29 @@ class _Teller {
             }
             if (isMoved) {
               if (!_isAfterPages) await _sight(now);
-              final untried = free.where((one) => !_isTried(one, tried)).toList();
+              final untried = free
+                  .where((one) => !_isTried(one, tried) || again.contains(one.way))
+                  .toList();
               final isShut = !_isAfterPages && _hasFolded();
-              if (untried.isNotEmpty && state.far < deepest || isShut) {
+              if (untried.isNotEmpty && (state.far < deepest || again.isNotEmpty) || isShut) {
                 states.add((
                   steps: way,
                   path: now,
-                  far: isFold ? state.far : state.far + 1,
+                  far: isFold || again.isNotEmpty ? state.far : state.far + 1,
                   free: untried,
                   isShut: isShut,
                   hasSent: _client.wrote.isNotEmpty,
+                  again: again,
                 ));
               }
             } else if (_client.asked.isNotEmpty && !_isAfterPages) {
               _sights.add({'path': now, 'asks': _asks()});
+            }
+            if (_client.wrote.isEmpty && !_isAfterPages && _isOtherUnder(under)) {
+              chosen.update(kind, (many) => many + 1, ifAbsent: () => 1);
+              await tour._back(depth - 1);
+              await _sight([...now, 'under it'], asks: const []);
+              isMoved = true;
             }
           }
         }
@@ -463,7 +510,10 @@ class _Teller {
 
       if (at == 0) continue;
       final isNear = state.steps.length == steps.length + 1;
-      if (isNear && !state.hasSent && (form.askers.length > many || fields > own)) {
+      if (isNear &&
+          !state.hasSent &&
+          state.again.isEmpty &&
+          (form.askers.length > many || fields > own)) {
         form.holders.add(state.steps.last);
       }
       if (!isLost && !_isAfterPages && _hasFolded()) {
@@ -543,20 +593,118 @@ class _Teller {
       _client
         ..asked.clear()
         ..wrote.clear();
+      final (seen, isFold) = (tour._words(), _shut().any((one) => one.words == step.words));
       if (!await _again(step)) continue;
       final (sends, now) = ([...way, step], [...named, 'filled in', step.words]);
       if (_open.length > depth) {
         await _opened(stop, sends, now, _deepest);
       } else if (!_isElsewhere(stop, sends, now, _layerPage(depth))) {
         await _sight(now, pictures: true);
+        if (_open.length == depth && !isFold) await _toTheEnd(stop, step, sends, now, depth, seen);
       }
     }
+  }
+
+  /// A form that asks one thing after another is answered to its end. What stands where [step] stood leads on, and at
+  /// last sends it; where it stays and says that something is missing, the first choice there is made. [asked] is what the
+  /// form said first: what comes back to it leads nowhere.
+  Future<void> _toTheEnd(
+    _Stop stop,
+    _Step step,
+    List<_Step> steps,
+    List<String> path,
+    int depth,
+    Set<String> asked,
+  ) async {
+    var now = path;
+    var isChosen = false;
+    final told = [asked];
+    for (var gone = 1; gone < _stepsTold && _client.wrote.isEmpty && !_isOver; gone++) {
+      await _fill();
+      final seen = tour._words();
+      final next = _free().where((one) => _bare(one.way) == _bare(step.way)).lastOrNull;
+      if (next == null) return;
+      _presses++;
+      now = [...now, next.words];
+      _trace('on ${now.join(' > ')}');
+      _client
+        ..asked.clear()
+        ..wrote.clear();
+      await tester.tapAt(next.at);
+      await tour._settle();
+      if (_open.length > depth) return _opened(stop, steps, now, _deepest);
+      if (_isElsewhere(stop, steps, now, _open.length == depth ? _layerPage(depth) : _page)) return;
+      await _whole();
+      final words = tour._words();
+      if (_client.wrote.isEmpty && words.containsAll(seen)) {
+        // It says what is missing, or nothing at all.
+        if (isChosen || !await _chooses(next)) return;
+        isChosen = true;
+        continue;
+      }
+      isChosen = false;
+      if (_client.wrote.isEmpty && told.any((one) => setEquals(one, words))) return;
+      told.add(words);
+      await _sight(now, pictures: true);
+      if (_open.length < depth) return;
+    }
+  }
+
+  /// Makes the first choice that stands open, or in what the first press there opens. [next] leads on from it.
+  Future<bool> _chooses(_Place next) async {
+    final depth = _open.length;
+    for (final (node: _, :data, element: _, :box) in tour._used()) {
+      final flags = data.flagsCollection;
+      if (data.hasAction(SemanticsAction.tap) &&
+          (flags.isChecked == ui.CheckedState.isFalse || flags.isSelected == ui.Tristate.isFalse)) {
+        await tester.tapAt(box.center);
+        await tour._settle();
+        await _whole();
+
+        return true;
+      }
+    }
+    for (final place in _free().where((one) => one.way != next.way).take(_choicesTold).toList()) {
+      await tester.tapAt(place.at);
+      await tour._settle();
+      if (_open.length < depth) return false;
+      if (_open.length == depth) continue;
+      await _whole();
+      if (_free().firstOrNull case final choice?) await tester.tapAt(choice.at);
+      await tour._settle();
+      if (_open.length > depth) await tour._back(depth);
+      await _whole();
+
+      return true;
+    }
+
+    return false;
   }
 
   /// The order in which places are pressed: from the top down, and on a list that something is chosen from by their
   /// names, so that of two lists with the same choices the same is chosen, however they stand.
   List<_Place> _inTurn(List<_Place> places) =>
       _open.last is PageRoute<dynamic> || _fields().isNotEmpty ? places : _byName(places);
+
+  /// What the page under a sheet says. A choice can be made on a sheet that stays open, and shows under it alone.
+  Set<String> _saidUnder() => switch (_open) {
+    [..., final ModalRoute<dynamic> page, final sheet] when sheet is! PageRoute<dynamic> => {
+      for (final element in collectAllElementsFrom(
+        page.subtreeContext! as Element,
+        skipOffstage: true,
+      ))
+        if (element.widget case final RichText text) text.text.toPlainText(),
+    },
+    _ => const {},
+  };
+
+  /// Whether something that stood [under] a sheet stands there no longer. What only came was built as the window grew.
+  bool _isOtherUnder(Set<String> under) {
+    if (under.isEmpty) return false;
+    final now = _saidUnder();
+
+    return under.any((one) => !now.contains(one));
+  }
 
   static List<_Place> _byName(List<_Place> places) {
     String bare(_Place one) => one.words.replaceAll(RegExp('[\u2066-\u2069\u200e\u200f]'), '');
@@ -566,7 +714,7 @@ class _Teller {
   /// What a choice makes of the page under it is that page's own, however often the list it is made on was told: whom it
   /// is read for, since when, which part of it. [steps] open the list, and [seen] is what the page said before.
   Future<void> _choose(_Stop stop, List<_Step> steps, List<String> path, Set<String> seen) async {
-    final depth = _open.length;
+    final (depth, under) = (_open.length, _saidUnder());
     final words = MaterialLocalizations.of(tour._navigator.context);
     final tried = <String>{words.closeButtonLabel, words.cancelButtonLabel};
     for (var made = 0; made < _choicesTold - 1 && !_isOver;) {
@@ -582,8 +730,12 @@ class _Teller {
         ..wrote.clear();
       await tester.tapAt(place.at);
       await tour._settle();
-      // A form that stays open makes nothing of the page yet, and is told once for all.
-      if (tour._auth.stage != stage || _open.length >= depth) return;
+      if (tour._auth.stage != stage || _open.length > depth) return;
+      if (_open.length == depth) {
+        // A form that stays open and changes nothing under it makes nothing of the page yet, and is told once for all.
+        if (!_isOtherUnder(under)) return;
+        await tour._back(depth - 1);
+      }
       if (_isElsewhere(
         stop,
         [...steps, (way: place.way, words: place.words, nth: -1)],
@@ -742,6 +894,7 @@ class _Teller {
               free: brought,
               isShut: false,
               hasSent: false,
+              again: const {},
             ));
           }
         }

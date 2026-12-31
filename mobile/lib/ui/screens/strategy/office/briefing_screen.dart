@@ -46,6 +46,7 @@ class _BriefingScreenState extends State<BriefingScreen> {
     page: 'strategy.briefing',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
       final desk = OfficeDesk(auth: widget.auth, filters: widget.filters, subject: subject);
       final strings = Strings.of(context);

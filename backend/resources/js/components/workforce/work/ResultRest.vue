@@ -1,13 +1,14 @@
 <script setup>
 /*
- * What a result holds after what leads it: what differs or is advised, the notices behind their count, and each of its parts with its
- * figures, tables and sources; at the end what it rests on. On its own page, in a review, and where another one is read beside it.
+ * What a result holds after what leads it: what differs or is advised, the notices behind their count, and its parts with their
+ * figures, tables and sources, one at a time where there are several; at the end what it rests on. On its own page, in a review, and where another one is read beside it.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import ResultAnswer from './ResultAnswer.vue';
 import ResultBasis from './ResultBasis.vue';
 import ResultPart from './ResultPart.vue';
+import SegmentedTabs from '../../SegmentedTabs.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
 import { isolateFigures } from '../../figureText.js';
 import { saidIn } from '../../../lib/bilingual.js';
@@ -40,6 +41,10 @@ const parts = computed(() => {
 /** A part without a table is a few figures: such parts stand beside each other, right under what leads. */
 const small = computed(() => parts.value.filter(({ tables }) => tables.length === 0));
 const large = computed(() => parts.value.filter(({ tables }) => tables.length > 0));
+/** Several parts with tables are read one at a time, in one piece that names them all. */
+const chosen = ref(null);
+const shown = computed(() => large.value.find(({ key }) => key === chosen.value) ?? large.value[0] ?? null);
+const choices = computed(() => large.value.map(({ key, title }) => ({ value: key, label: isolateFigures(title) })));
 const rest = computed(() => ({ ...props.result, sources: props.result.sources.filter(({ part }) => !parts.value.some(({ key }) => key === part)) }));
 const hasRest = computed(() => ['sources', 'opened', 'coverage', 'assumptions'].some((key) => (rest.value[key]?.length ?? 0) > 0) || props.result.sources.length === 0);
 </script>
@@ -51,7 +56,9 @@ const hasRest = computed(() => ['sources', 'opened', 'coverage', 'assumptions'].
       <ResultAnswer v-if="says" :result="open" :level="2" />
     </div>
     <FoldedPart v-if="notices.findings.length > 0" :label="`${word('findings')} (${notices.findings.length})`" :says="isolateFigures(saidIn(notices.findings[0].words, locale))"><ResultAnswer bare :result="notices" /></FoldedPart>
-    <ResultPart v-for="{ key, ...one } in large" :key="key" v-bind="one" :reasons="result.unknown" />
+    <ResultPart v-if="shown" :title="choices.length > 1 ? word('parts') : shown.title" :figures="shown.figures" :tables="shown.tables" :sources="shown.sources" :reasons="result.unknown">
+      <template v-if="choices.length > 1" #choice><SegmentedTabs :model-value="shown.key" :options="choices" :aria-label="word('parts')" @update:model-value="chosen = $event" /></template>
+    </ResultPart>
     <p v-if="result.figures.length === 0 && result.tables.length === 0" class="rest__none">{{ word('noFigures') }}</p>
     <div class="rest__end" :class="{ 'rest__end--two': $slots.beside }">
       <slot name="beside" />

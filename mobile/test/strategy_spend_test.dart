@@ -195,6 +195,20 @@ void main() {
     expect(screen.says('No budget was approved.'), isTrue);
   });
 
+  testWidgets('says what failed over the fold, and nothing where nothing did', (tester) async {
+    final failed = await _open(
+      tester,
+      answers: {'$_company/budget': _budget((now) => mapOf(now['told'])['failures'] = 2)},
+    );
+    expect(failed.says('Failures: 2'), isTrue);
+
+    final none = await _open(
+      tester,
+      answers: {'$_company/budget': _budget((now) => mapOf(now['told'])['failures'] = 0)},
+    );
+    expect(none.says('Failures: 0'), isFalse);
+  });
+
   testWidgets('says by which method the others are expected where one is too young', (
     tester,
   ) async {

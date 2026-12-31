@@ -216,7 +216,7 @@ class FirstToDecide extends StatelessWidget {
         final small = context.type.bodySmall;
         final center = Headline(_t(strings, 'of.${one['of']}'));
         String part(String key, Object? when) =>
-            strings('workforce.parts.approval.$key', {'when': momentOf(context, when)});
+            strings('workforce.parts.approval.$key', {'when': momentInRow(context, when)});
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

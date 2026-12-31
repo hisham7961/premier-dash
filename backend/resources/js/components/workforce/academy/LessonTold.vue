@@ -24,13 +24,12 @@ const day = (value) => formatDate(value, locale.value);
     <!-- It leads in black where something was measured or came of it; that nothing was written down is a plain line. -->
     <Piece class="told__came" :hue="lesson.measure || lesson.came_of_it ? 'ink' : null">
       <h2>{{ word('figures') }}</h2>
-      <p v-if="lesson.measure" class="told__measure" dir="auto">{{ lesson.measure }}</p>
       <WhatCame v-if="lesson.measure" :lesson="lesson" /><p v-else class="told__none">{{ word('noFigures') }}</p>
       <p v-if="lesson.observed_on" class="told__none">{{ isolateFigures(word('observedOn', { day: day(lesson.observed_on) })) }}</p>
       <p v-if="lesson.measured_by_the_board" class="told__none">{{ word('board') }}</p>
       <template v-if="lesson.came_of_it"><h3>{{ word('cameOfIt') }}</h3><p dir="auto">{{ lesson.came_of_it }}</p></template>
     </Piece>
-    <Story>
+    <Story across>
       <StoryPart :title="word('advised')" hue="sky">
         <p dir="auto">{{ lesson.recommended }}</p>
         <h3>{{ word('assumed') }}</h3>
@@ -48,7 +47,6 @@ const day = (value) => formatDate(value, locale.value);
 .told__came { display: grid; gap: var(--space-3); padding: var(--space-5); }
 .told h2 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .told p { margin: 0; max-width: 68ch; font-size: var(--type-2); line-height: var(--leading-read); text-align: -webkit-match-parent; text-align: match-parent; white-space: pre-line; overflow-wrap: anywhere; }
-.told .told__measure { font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .told h3 { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .told ul { margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-2); line-height: var(--leading-read); }
 .told .told__none { font-size: var(--type-1); color: var(--text-3); }

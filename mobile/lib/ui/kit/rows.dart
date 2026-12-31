@@ -461,9 +461,25 @@ class _RenderNameAndFigure extends RenderBox
       return figure;
     }
 
-    return name <= room * 2 && firstChild!.getMinIntrinsicWidth(double.infinity) <= room
-        ? figure
-        : null;
+    // Two lines at the most, counted and not guessed from the width: three long words of one and a half times the room
+    // take three.
+    final words = _wordsOf(firstChild!);
+    final isTwoLines =
+        name <= room ||
+        words.getMaxIntrinsicHeight(room) <= words.getMaxIntrinsicHeight(double.infinity) * 2 + 1;
+    return isTwoLines && firstChild!.getMinIntrinsicWidth(double.infinity) <= room ? figure : null;
+  }
+
+  /// The name itself, where something is said under it.
+  static RenderBox _wordsOf(RenderBox child) {
+    RenderBox? found;
+    void look(RenderObject one) {
+      if (found != null) return;
+      one is RenderParagraph ? found = one : one.visitChildren(look);
+    }
+
+    look(child);
+    return found ?? child;
   }
 
   @override
