@@ -247,7 +247,7 @@ void main() {
       expect(screen.lines, contains('The others may follow from it.'));
       expect(screen.says('May belong to it: '), isTrue);
       expect(screen.lines, contains('Seen by you in part'));
-      expect(screen.lines, contains('Money that was due did not come.'));
+      expect(screen.lines, contains('High. Treasury guardian\nMoney that was due did not come.'));
       expect(screen.lines, contains('Guardians of what is connected'));
     });
 
