@@ -297,8 +297,9 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
               _lead(strings, opens: !isWide),
               if (_cautions(strings) case final said when said.isNotEmpty) StateLine(said),
             ];
-            if (!isWide)
+            if (!isWide) {
               return _Paper(head: head, room: room, scroll: _scroll, sheets: _drawn(strings));
+            }
 
             return Padding(
               padding: EdgeInsets.only(left: room.left, right: room.right),
