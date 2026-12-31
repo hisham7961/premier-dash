@@ -22,7 +22,8 @@ import '../parts/asking.dart' show QuietLine;
 import '../parts/who.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
-import 'performance_screen.dart' show DaysMenu, loadSaid;
+import 'measured_work.dart' show loadSaid;
+import 'performance_screen.dart' show DaysPick;
 import 'quality_words.dart';
 import 'review_parts.dart';
 
@@ -64,7 +65,7 @@ class _PerformanceOfScreenState extends State<PerformanceOfScreen> {
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, office) => [
-      DaysMenu(_asked['days'], onChanged: (days) => _set({'days': days})),
+      DaysPick(_asked['days'], onChanged: (days) => _set({'days': days})),
       RecordSection(
         key: ValueKey('$_asked'),
         missing: qualitySay(Strings.of(context), 'employee.notThere'),

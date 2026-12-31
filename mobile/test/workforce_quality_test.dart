@@ -167,10 +167,14 @@ void main() {
       );
       final names = [for (final one in staff) '${mapOf(one['who'])['name']}'];
 
-      expect([
-        for (final line in screen.lines)
-          if (names.contains(line)) line,
-      ], names);
+      // First those whose work fell short, then everybody: both as the server gave them.
+      final from = screen.lines.indexOf('What was counted');
+      final short = [...screen.lines.take(from).where(names.contains)];
+      expect(short, [...names.where(short.contains)]);
+      expect(screen.lines.skip(from).where(names.contains), names);
+      for (final name in names) {
+        await screen.tap(name);
+      }
       expect(
         screen.lines.any(
           (line) =>

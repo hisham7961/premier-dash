@@ -75,6 +75,41 @@
       "on": "2026-12-31"
     }
   },
+  "phone:PerformanceScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "Whose work fell short of what is asked of their role, and in what?",
+      "leads": "Everybody whose measures did not come out whole, each with only what fell short as a bar and its counts",
+      "why": "One card of eight figures for each of twenty-four employees became three pieces: what fell short on black, the open tasks as marks over the faces they lie with on sky, and one list by department where a strip of cells draws every measure and a press opens what each came to. The days are a pick instead of a box."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:MeasureCells": {
+        "words": "A cell for each measure of a role: whole, as far as it came, or hatched where nothing can be said yet",
+        "looked": "mw2 looked at all twenty-four rows and opened that of Omar beneath its cells"
+      },
+      "phonepart:MeasureKey": {
+        "words": "What the three kinds of cell mean, said once over all departments",
+        "looked": "mw2 saw it in Arabic and English, on both grounds"
+      },
+      "phonepart:MeasureBar": {
+        "words": "A measure that fell short: name and counts over a bar, amber where little of it would be good",
+        "looked": "mw2 saw ten of them on the black piece"
+      },
+      "phonepart:MeasureLine": {
+        "words": "Name and counts on one line in an open row; amber figures where it fell short",
+        "looked": "mw2 pressed the row of Omar"
+      },
+      "phonepart:OnTheirTables": {
+        "words": "Tasks lying over the face of whoever has them, late ones full, stuck ones half, those in review hatched; a press says them in words",
+        "looked": "mw2 pressed the face of Khalid"
+      }
+    }
+  },
   "phone:PlanVersionScreen": {
     "rethought": {
       "by": "mw2",
@@ -341,6 +376,18 @@
       "by": "mw2",
       "on": "2026-12-31"
     }
+  },
+  "phonepart:DaysPick": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The box over the whole width became one pick in the line of the scope; it opens the four lengths in a sheet, and it is gone where nobody works yet, for there are no days to choose."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {}
   },
   "phonepart:DollarText": {
     "rethought": {
