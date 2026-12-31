@@ -140,13 +140,7 @@ class WayOn extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional.centerStart,
-    child: Transform.translate(
-      offset: Offset(
-        Directionality.of(context) == TextDirection.rtl ? Space.three : -Space.three,
-        0,
-      ),
-      child: WordLink.on(words, onPressed: open),
-    ),
+    child: WordLink.on(words, onPressed: open),
   );
 }
 

@@ -11,10 +11,12 @@ import '../../../l10n/strings.dart';
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'adviser_acts.dart';
 import 'adviser_pieces.dart';
+import 'asked_pieces.dart' show AnswerInSight;
 import 'choosing.dart';
 import 'form_asks.dart' show today;
 import 'paper_pieces.dart';
@@ -59,14 +61,20 @@ Widget verdictSheet(BuildContext page, Desk desk, Json review) {
     body: isolated(subjectName(strings, review['subject'])),
     action: t('send'),
     asks: (answers) => [
-      FormAsk.choice(
+      FormAsk.own(
         'verdict',
         t('verdicts'),
-        [
-          for (final one in ['reviewed', 'queried', if (!signed) 'accepted'])
-            (one, t('verdict.$one'), t('means.$one')),
-        ],
-        hint: signed ? t('signedApart') : null,
+        (value, onChanged, error) => AnswerInSight(
+          label: t('verdicts'),
+          choices: [
+            for (final one in ['reviewed', 'queried', if (!signed) 'accepted'])
+              (one, t('verdict.$one'), t('means.$one')),
+          ],
+          value: value,
+          onChanged: onChanged,
+          hint: signed ? t('signedApart') : null,
+          error: error,
+        ),
         required: true,
       ),
       FormAsk.words(
@@ -101,13 +109,18 @@ Widget signSheet(BuildContext page, Desk desk, Json review) {
     body: '${t('means.signed')} ${t('signNote')}',
     action: t('signIt'),
     head: [
-      NoteBox(
+      Tile(
         title: isolated(subjectName(strings, review['subject'])),
-        lines: [
-          subjectLine(page, review['subject']),
-          if (licence != null)
-            strings('legal.adviser.signedAs', {'as': licenceLine(page, licence)}),
-        ],
+        about: subjectLine(page, review['subject']),
+        rank: Rank.lead,
+        child: Builder(
+          builder: (context) => licence == null
+              ? const SizedBox.shrink()
+              : ProseText(
+                  strings('legal.adviser.signedAs', {'as': licenceLine(page, licence)}),
+                  style: context.type.titleSmall,
+                ),
+        ),
       ),
     ],
     asks: (_) => [FormAsk.words('remarks', t('remarks'), hint: t('remarksHint'), lines: 4)],

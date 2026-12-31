@@ -31,7 +31,7 @@ A window has one lime block, one to three others, and the rest quiet. A page has
 | `PageFrame` | a whole page: head, cautions, pieces, acts under the thumb | `PageFrame(title: 'Bill 114', pieces: [...], doings: [...])` |
 | `PageBody` | the same under a head of its own, inside `AsyncView` or not. What is to be known stands directly under the piece that leads, and before any other | `PageBody(cautions: ..., pieces: [...])` |
 | `Section` | a piece with a name; from three on their names stay in sight and lead there | `Section('Cash', cashTile)` |
-| `Sides`, `Aside` | two columns from 780 wide, one after the other on a phone; where they stand deeper in a page, `PageBody(hasSides: true)` | `Sides([lead, Aside(waiting), rows])` |
+| `Sides`, `Aside` | two columns from 780 wide, one after the other on a phone; where they stand deeper in a page, `PageBody(hasSides: true)` | `Sides([lead, Aside(waiting), rows])`; `Sides.led([lead, …rest])` where all but the first stand beside |
 | `Bento`, `Span` | small pieces beside each other, equally high | `Bento([Span(Wide.pair, child: a), Span(Wide.pair, child: b)])` |
 | `PagedList(lead:, find:, note:, order:)` | a list of records that opens on what the server says of all of them; the first rows grip into it, and what orders and narrows them stands in the one line between | `PagedList(lead: ..., find: ..., order: ...)` |
 | `PagedList(leadWaits: true)` | the lead tells of itself and of no row: it stands while the rows come, where there are none and where they could not be read, built with no rows for as long. A choice of what the rows are may then stand on it | `StockScreen` |

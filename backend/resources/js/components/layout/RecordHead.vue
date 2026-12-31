@@ -146,6 +146,8 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .rec__label { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
 .rec__value { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); white-space: nowrap; }
 .rec__value :deep(.fig__after), .rec__value :deep(.fig__code) { font-size: max(0.5em, var(--type-0)); }
+/* A state that is said in a word: the marks over Arabic letters stand clear of the label. */
+html[dir='rtl'] .rec__label + .rec__value:not(:has(.fig)) { margin-block-start: var(--space-2); }
 .rec__says { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); max-inline-size: 60ch; margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .rec__moved { font-size: var(--type-0); }
 .rec__told { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; }

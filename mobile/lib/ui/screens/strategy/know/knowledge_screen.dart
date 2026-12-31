@@ -100,7 +100,7 @@ class _KnownState extends State<_Known> with ReadsUnder {
               (key, count, way),
         ];
 
-        return PartsBelow(spacing: Space.two, [
+        return Sides.led([
           leading(
             context,
             (grip) => KnownLead(
@@ -181,88 +181,83 @@ class ProfileVersions extends StatelessWidget {
     String t(String key, [Map<String, Object?>? args]) =>
         strings('strategy.know.versions.$key', args);
 
-    return Column(
-      key: const ValueKey('versions'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        AsyncSection<Json>(
-          load: desk.repository.draft,
-          rows: 4,
-          panel: true,
-          shape: const LeadShape(),
-          builder: (context, draft) {
-            final count = rowsOf(draft['changes']).length;
+    return Sides.led(key: const ValueKey('versions'), [
+      AsyncSection<Json>(
+        load: desk.repository.draft,
+        rows: 4,
+        panel: true,
+        shape: const LeadShape(),
+        builder: (context, draft) {
+          final count = rowsOf(draft['changes']).length;
 
-            return leading(
+          return leading(
+            context,
+            (grip) => Tile(
+              rank: Rank.lead,
+              grip: grip,
+              title: t('next'),
+              child: Builder(
+                builder: (context) => PartsBelow([
+                  DifferenceRows(
+                    words: desk.words,
+                    changes: rowsOf(draft['changes']),
+                    hidden: draft['hidden'],
+                  ),
+                  if ((shareOf(draft['hidden']) ?? 0) > 0 && desk.words.mayWrite)
+                    ProseText(t('somebodyElse')),
+                  AboveGrip(grip, child: ProseText(t('nextNote'), style: context.type.bodySmall)),
+                ]),
+              ),
+            ),
+            draft['may_make'] != true
+                ? null
+                : (grip) => Tile(
+                    rank: Rank.signal,
+                    grip: grip,
+                    child: Builder(
+                      builder: (context) => PartsBelow([
+                        BesideGrip(
+                          grip,
+                          child: Text(
+                            strings('strategy.know.standing.waiting'),
+                            style: context.type.titleSmall,
+                          ),
+                        ),
+                        ProseText(
+                          strings.plural('strategy.know.standing.waits.version', count),
+                          style: context.type.titleLarge,
+                        ),
+                        ActBar(
+                          first: PageAct.asking(t('make'), (context) => _make(context, draft)),
+                        ),
+                      ]),
+                    ),
+                  ),
+          );
+        },
+      ),
+      CenterList(
+        title: t('all'),
+        ask: (_, page) => desk.repository.versions(page),
+        none: (_, {required isNarrowed}) => t('none'),
+        row: (one) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.four),
+          child: EntryRow(
+            name: t('number', {'n': formats.count(shareOf(one['version']))}),
+            // What was written about it tells one version from another, so it stands in the row.
+            about: [
+              ?desk.words.byAndAt(one['made_by'], one['made_at']),
+              if (one['note'] case final String note) isolated(note),
+            ].join('\n'),
+            goesOn: true,
+            onTap: () => desk.open(
               context,
-              (grip) => Tile(
-                rank: Rank.lead,
-                grip: grip,
-                title: t('next'),
-                child: Builder(
-                  builder: (context) => PartsBelow([
-                    DifferenceRows(
-                      words: desk.words,
-                      changes: rowsOf(draft['changes']),
-                      hidden: draft['hidden'],
-                    ),
-                    if ((shareOf(draft['hidden']) ?? 0) > 0 && desk.words.mayWrite)
-                      ProseText(t('somebodyElse')),
-                    AboveGrip(grip, child: ProseText(t('nextNote'), style: context.type.bodySmall)),
-                  ]),
-                ),
-              ),
-              draft['may_make'] != true
-                  ? null
-                  : (grip) => Tile(
-                      rank: Rank.signal,
-                      grip: grip,
-                      child: Builder(
-                        builder: (context) => PartsBelow([
-                          BesideGrip(
-                            grip,
-                            child: Text(
-                              strings('strategy.know.standing.waiting'),
-                              style: context.type.titleSmall,
-                            ),
-                          ),
-                          ProseText(
-                            strings.plural('strategy.know.standing.waits.version', count),
-                            style: context.type.titleLarge,
-                          ),
-                          ActBar(
-                            first: PageAct.asking(t('make'), (context) => _make(context, draft)),
-                          ),
-                        ]),
-                      ),
-                    ),
-            );
-          },
-        ),
-        CenterList(
-          title: t('all'),
-          ask: (_, page) => desk.repository.versions(page),
-          none: (_, {required isNarrowed}) => t('none'),
-          row: (one) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.four),
-            child: EntryRow(
-              name: t('number', {'n': formats.count(shareOf(one['version']))}),
-              // What was written about it tells one version from another, so it stands in the row.
-              about: [
-                ?desk.words.byAndAt(one['made_by'], one['made_at']),
-                if (one['note'] case final String note) isolated(note),
-              ].join('\n'),
-              goesOn: true,
-              onTap: () => desk.open(
-                context,
-                VersionScreen(auth: desk.auth, filters: desk.filters, number: idOf(one['version'])),
-              ),
+              VersionScreen(auth: desk.auth, filters: desk.filters, number: idOf(one['version'])),
             ),
           ),
         ),
-      ],
-    );
+      ),
+    ]);
   }
 }
 
@@ -303,7 +298,7 @@ class _VersionScreenState extends State<VersionScreen> with ReadsUnder {
             widget.number,
             against: _against == null ? null : int.parse(_against!),
           ),
-          builder: (context, one) => PartsBelow(spacing: Space.two, [
+          builder: (context, one) => Sides.led([
             Tile(
               rank: Rank.lead,
               title: desk.strings('strategy.know.versions.all'),

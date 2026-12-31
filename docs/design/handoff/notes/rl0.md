@@ -68,3 +68,12 @@
 **Handed over:** RUN 52946812614, twelve specifications, its words not yet read: workspace, officer, reviews, legalHistory, cases; approvals, calendar, inbox, inbox.everybody; otherTaxes, taxReconciliation, taxPosition, supply-kinds; filing.forms, .form, .taxonomies, .taxonomy, .layout; audit, audit.year, audit.comparison, closing.people (their center in the register is `closing`); entity; decision, entity-day, entities, entity-access, entity-file; expansion, expansionStudy, product-recall, product-report, presence, pricing-file; records and requirements of controls and technology; their modules; change, rule.write, guardrail-policy, guardrail-policy-write, sources, scenario; data-room, agreement, letter, document, documents.
 
 **Left:** `LEFT.md`; the answer of the proof asked for last. What `mine.mjs` calls "a look" on approvals, calendar, cases, inbox, everybody, history, reviews and workspace goes with it.
+
+**Closed once more (31 December, evening), after a look at what the other centres took from here:**
+- `product`: one country without a file has its name above and its act at the foot of the lime. `portal.papers`: one paper of the adviser's own lies across its piece (`PaperSheets`), and the lead is as low as its sheets.
+- `data-room`: what was added is let out by a button that says so, not by "Open the room". The windows of a room and of an agreement were seen in Arabic, 390 and 1440.
+- `layout/RecordHead`: a state said in an Arabic word stands clear of its label (`engagement`, `data-room`). `ScopePill` stands first in the bar on every page. `UiSelect`: a Latin name in an Arabic list keeps its last full stop (`endsItsWay`).
+- `enterprise.agreement`: the lead is as high as what it says; what is taken off for early payment is said once, by the key of the days. `PageHeader`: in a hand one menu alone stands beside the way back.
+- `DashboardWidget`: a part of another page that nobody named is called as on its own page; six of them were all "Part of a page".
+- Seen and left as they are: `officer`, `agreement`, `pricing-file`, the first page, the templates, making and removing a board, the companies of an Odoo account, `StreamList`, `strategy.find`.
+- A picture of a whole page (`snap.mjs … |full`) can show a head without its cut corner or dots without their second row: it is taken while the window grows. The same page in a window as tall as it is whole.

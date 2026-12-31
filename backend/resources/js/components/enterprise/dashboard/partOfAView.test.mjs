@@ -43,6 +43,19 @@ test('it is the block of the page, asked for the companies and the days of the d
     assert.ok(links.some((href) => href.includes('entity=7') && href.includes(`view=${VIEW.data.view.key}`)), links.join(' '));
 });
 
+test('a part that nobody gave a name is called as on its own page', async () => {
+    const heads = async (panel) => {
+        const page = await open(panel);
+        const said = page.all('h2').map((one) => plain(one.text()).trim());
+        page.close();
+
+        return said;
+    };
+    assert.ok(!(await heads({})).includes('Part of a page') && (await heads({})).includes('Ours'));
+    const [called, onItsPage] = await heads({ title: null });
+    assert.equal(called, onItsPage);
+});
+
 test('a company of which the dashboard has only some of the books is left out and named', async () => {
     const center = enterpriseCenter();
     center.data.companies[1].books = [1, 2];
