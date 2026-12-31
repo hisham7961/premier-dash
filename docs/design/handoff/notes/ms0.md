@@ -306,3 +306,25 @@
 - RequestScreen: an answered request is led by its answer on its hue (`/strategy/decisions/requests/315`, `321`, `324`; `331` waits). A code of the machine ("strategy_decision:2:1") is not said any more.
 - `RequestLine` (all centres): words written in the other language run the way they read.
 - CenterSwitch, both centres: on a tablet the companies stand beside the lead. `Formats.rangeInList`: two days without the year that runs; never join two `dayInList`, in Arabic the days change places.
+- BriefScreen was walked at last (its number changes with the world: two briefs, `/strategy/briefings/71?entity=2` and `73?entity=1`): nothing is lost; what it asks less for is the pages of the group. In `proof.sh` InitiativesScreen is called without its folder, HealthScreen with it.
+- 53029318206 proves all sixteen as they stand now, RequestScreen with them.
+
+**The walks after 19:45, and the tablet once more** (31 December, 20:00 to 20:40)
+
+- `both.sh` walked SessionScreen, OpportunityScreen, OfficerScreen, PipelineScreen, WarRoomScreen, DecisionsScreen and PapersScreen with the walk that presses everything: nothing is lost, no save is gone, every line has its reason. `AWAY` is read by `still.mjs` now.
+- Put back: what each voice of a session is given (foot of Voices), that leaving things as they are is always an option (over the options of a question), what the work of a decision is and by what its outcome is measured.
+- Options on one scale lie on lines of one length only where every row has a figure: `EntryRow` with a sign and a figure sets what is `beneath` in from both sides, without a figure it has the whole width. So an option without points says "Not known" in that place.
+- `hasSides: true` stands on every page of this piece that lays its parts in `Sides`: at 1024 a record is as wide as the list it was opened from.
+- Lines of `clothes.md` of the app, "a line between one row and the next", stand in 30 of 40 proofs of the app: it is the rule under the head of a `RowPanel`, of the kit.
+- BriefingScreen, BriefingsScreen, AccountabilityScreen, AnalysesScreen, AnalysisScreen, PlansScreen and OnboardingScreen were walked as well (20:14): nothing lost, reasons written. The "line between rows" of `clothes.md`: in the mandate of the adviser it was ruled paper and is gone; two lines are the calendar of the system; the four of the tower were not found.
+- `ScopePick` says a value that begins with its own name once ("As of: today").
+- Still open for the next hand: the walk of PlanScreen, DecisionScreen, OfficeScreen, BudgetScreen (`/tmp/claude-0/both-c.log`, begun before the last changes) and the lines of 53029318206.
+
+**The four pages that were left, and the way to press** (31 December, 20:25 to 20:45)
+
+- OfficeScreen, BudgetScreen, BriefScreen and DecisionScreen were laid beside the release before; no save is lost, every line has its reason. The words of a decision that 53029318206 names as gone (always an option, what the work is) were put back after it began.
+- BudgetScreen had lost that something failed this month, over the fold "Copies, tries and failures": it says "Failures: 2" again where there are any, a test holds it. `Measure.brief` (kit) writes no more places at a mark than its measure has: 0.0150, not 0.015000.
+- DecisionScreen: who turned it down and why stands before what can be done about it.
+- `TAP` takes the words alone (no `text:`), a name of a country is set apart by isolates: press the line under it. `'/strategy/plans/1?entity=1' TAP='معروف جزئياً|التكاليف المعروفة|المرتبط بها' HEIGHT=4200` opens the law, its known costs and what is linked; `/strategy` with `TAP='7|غير'` the tower over seven days with what is not known.
+- PlanScreen: of its 120 lines in 53029318206 those of the phone that were looked for stand on the page behind the folds of the law and of what is linked; the rest wait for the walk that goes through forms in steps.
+- English of the server, PHP: "1 things keep customers out." (`strategy_presence.php`, critical) has no word for one.

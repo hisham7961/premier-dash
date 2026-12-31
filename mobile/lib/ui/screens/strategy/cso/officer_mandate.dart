@@ -416,9 +416,7 @@ class OfficerLists extends StatelessWidget {
       title: '${t(key)} (${countOf(context, all.length)})',
       said: said,
       rows: true,
-      children: [
-        for (final row in rows) ...[const Divider(), row],
-      ],
+      children: rows,
     );
 
     return RowsCard(

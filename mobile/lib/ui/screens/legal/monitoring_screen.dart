@@ -405,34 +405,52 @@ class _Rhythm extends StatelessWidget {
   final String? next;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Row(
-      spacing: Space.three,
-      children: [
-        Expanded(flex: 3, child: Text(name, style: context.type.bodySmall)),
-        Expanded(
-          flex: 5,
-          child: CountDots(
-            [for (final (name, hue, _) in subjects) (name, 1, hue)],
-            unsure: {
-              for (final (at, (_, _, isOpen)) in subjects.indexed)
-                if (isOpen) at,
-            },
-            says: formatsOf(context).list([for (final (name, _, _) in subjects) name]),
-          ),
-        ),
-        if (next case final day?)
-          Expanded(
-            flex: 4,
-            child: Text(
-              isolated(formatsOf(context).dayInList(day)),
-              textAlign: TextAlign.end,
-              style: context.type.labelMedium,
+  Widget build(BuildContext context) {
+    final dots = CountDots(
+      [for (final (name, hue, _) in subjects) (name, 1, hue)],
+      unsure: {
+        for (final (at, (_, _, isOpen)) in subjects.indexed)
+          if (isOpen) at,
+      },
+      says: formatsOf(context).list([for (final (name, _, _) in subjects) name]),
+    );
+    final often = Text(name, style: context.type.bodySmall);
+    final day = switch (next) {
+      final day? => Text(
+        isolated(formatsOf(context).dayInList(day)),
+        textAlign: TextAlign.end,
+        style: context.type.labelMedium,
+      ),
+      null => null,
+    };
+
+    return MergeSemantics(
+      // In large letters three beside each other would break the day over two lines: its dots go under it.
+      child: MediaQuery.textScalerOf(context).scale(10) > 12
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                Row(
+                  spacing: Space.three,
+                  children: [
+                    Expanded(child: often),
+                    ?day,
+                  ],
+                ),
+                dots,
+              ],
+            )
+          : Row(
+              spacing: Space.three,
+              children: [
+                Expanded(flex: 3, child: often),
+                Expanded(flex: 5, child: dots),
+                if (day != null) Expanded(flex: 4, child: day),
+              ],
             ),
-          ),
-      ],
-    ),
-  );
+    );
+  }
 }
 
 String _passName(Strings strings, String pass) => switch (pass) {

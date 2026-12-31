@@ -160,6 +160,16 @@ class HoldsAlong extends StatelessWidget {
               color: one.how == Holding.over ? context.shades.text2 : null,
             ),
     );
+    // A lane that leads to its record says so where its name stands.
+    Widget leadingOn(Widget child) => one.onOpen == null
+        ? child
+        : Row(
+            spacing: Space.two,
+            children: [
+              Expanded(child: child),
+              Icon(Signs.onward, size: 18, color: context.shades.text3),
+            ],
+          );
 
     final said = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -174,22 +184,24 @@ class HoldsAlong extends StatelessWidget {
               ProseText(leads!, style: context.type.bodyMedium),
             ],
           ),
-          name,
+          leadingOn(name),
         ] else if (one.says != null)
-          NameAndFigure(
-            least: 120,
-            way: Directionality.of(context),
-            children: [
-              name,
-              Text(
-                one.says!,
-                textAlign: TextAlign.end,
-                style: context.type.labelLarge?.copyWith(color: context.shades.text2),
-              ),
-            ],
+          leadingOn(
+            NameAndFigure(
+              least: 120,
+              way: Directionality.of(context),
+              children: [
+                name,
+                Text(
+                  one.says!,
+                  textAlign: TextAlign.end,
+                  style: context.type.labelLarge?.copyWith(color: context.shades.text2),
+                ),
+              ],
+            ),
           )
         else
-          name,
+          leadingOn(name),
         if (one.about case final about? when about.isNotEmpty) ProseText(about, style: small),
         if (one.note case final note? when note.isNotEmpty) NameText(note, style: small),
         const SizedBox(height: Space.one),

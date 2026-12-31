@@ -376,31 +376,53 @@ class LogByDay extends StatelessWidget {
   final List<Json> rows;
   final String? me;
 
+  /// What was done several times in a row on one day, with nothing between: one step and each of its hours.
+  List<List<Json>> _runs() {
+    Object said(Json row) =>
+        (Hold.day(row['at']), row['action'], row['area'], row['why'], row['by']);
+    final runs = <List<Json>>[];
+    for (final row in rows) {
+      if (runs.isNotEmpty && said(runs.last.first) == said(row)) {
+        runs.last.add(row);
+      } else {
+        runs.add([row]);
+      }
+    }
+
+    return runs;
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
+    final runs = _runs();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (at, row) in rows.indexed) ...[
-          if (at == 0 || Hold.day(rows[at - 1]['at']) != Hold.day(row['at']))
+        for (final (at, run) in runs.indexed) ...[
+          if (at == 0 || Hold.day(runs[at - 1].first['at']) != Hold.day(run.first['at']))
             Padding(
               padding: const EdgeInsets.only(top: Space.three),
-              child: Text(formats.dayInList('${row['at'] ?? ''}'), style: context.type.titleSmall),
+              child: Text(
+                formats.dayInList('${run.first['at'] ?? ''}'),
+                style: context.type.titleSmall,
+              ),
             ),
           EntryRow(
-            lead: HueMark((hues) => row['by'] == me ? hues.orchid : hues.sky, size: 9),
+            lead: HueMark((hues) => run.first['by'] == me ? hues.orchid : hues.sky, size: 9),
             name: strings.or(
-              'admin.audit.actions.${row['action']}',
+              'admin.audit.actions.${run.first['action']}',
               strings('legal.adviser.log.other'),
             ),
             about: together(strings, [
-              nameOf(strings, row['area_label']),
-              if (row['why'] case final why?) strings.or('legal.adviser.log.why.$why', ''),
-              if (row['by'] != me) named(row['by'] ?? strings('legal.frame.byItself')),
-              isolated(formats.time('${row['at'] ?? ''}')),
+              nameOf(strings, run.first['area_label']),
+              if (run.first['why'] case final why?) strings.or('legal.adviser.log.why.$why', ''),
+              if (run.first['by'] != me) named(run.first['by'] ?? strings('legal.frame.byItself')),
+              if (run.length > 1) strings.plural('legal.scenario.runs.times', run.length),
+              for (final hour in {for (final row in run) formats.time('${row['at'] ?? ''}')})
+                isolated(hour),
             ]),
           ),
         ],

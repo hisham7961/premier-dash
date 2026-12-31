@@ -422,11 +422,16 @@ class RecordHead extends StatelessWidget {
 class RecordAct {
   /// [work] answers with the record as it then stands, with true where it has to be read again, or
   /// with null where nothing on the page changed.
-  const RecordAct(this.label, this.work, {this.primary = false, this.quiet = false}) : sheet = null;
+  const RecordAct(this.label, this.work, {this.primary = false, this.quiet = false, this.short})
+    : sheet = null;
   const RecordAct.asking(this.label, this.sheet, {this.primary = false, this.quiet = false})
-    : work = null;
+    : work = null,
+      short = null;
 
   final String label;
+
+  /// What stands on its button where the piece around it says the rest. Whoever hears the page hears [label].
+  final String? short;
   final Future<Object?> Function()? work;
   final Widget Function()? sheet;
 
@@ -516,7 +521,11 @@ class _ActRowState extends State<ActRow> with Acts {
       final size = Size(wide ? double.infinity : 0, wide ? 48 : 44);
       const padding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
       final isAtEdge = one.quiet && !one.primary && AboveGrip.isAround(context);
-      final said = Text(one.label, textAlign: isAtEdge ? TextAlign.start : TextAlign.center);
+      final said = Text(
+        one.short ?? one.label,
+        semanticsLabel: one.short == null ? null : one.label,
+        textAlign: isAtEdge ? TextAlign.start : TextAlign.center,
+      );
       final words = busy && _pressed == one.label ? TurningWords(said) : said;
       final press = busy ? null : () => _do(one);
 
@@ -858,7 +867,7 @@ class FoldedParts extends StatelessWidget {
     child: Column(
       children: [
         for (final (index, part) in parts.indexed) ...[
-          if (index > 0) const RowLine(),
+          if (index > 0) const SizedBox(height: Space.one),
           // Not a storage key: whatever scrolls inside would read "open" as how far it had
           // scrolled, and fail.
           FoldedPart(

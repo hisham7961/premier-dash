@@ -423,7 +423,15 @@ class RequestScreen extends StatelessWidget {
               : null,
           under: [
             // Who has to answer it. Whoever asked is told of the answer, and not of the work.
-            if (mapOrNull(request['work']) case final work?) WorkOn([work], auth: desk.auth),
+            // The reason and the day it was asked with stand above, and are said here only where the work has others.
+            if (mapOrNull(request['work']) case final work?)
+              WorkOn([
+                {
+                  ...work,
+                  if (work['detail'] == request['detail']) 'detail': null,
+                  if (work['target_on'] == request['needed_on']) 'target_on': null,
+                },
+              ], auth: desk.auth),
           ],
         );
       },

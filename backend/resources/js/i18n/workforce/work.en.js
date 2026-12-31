@@ -36,7 +36,7 @@ export default {
     },
     order: {
         notThere: 'This work is not here', notThereBody: 'It belongs to another office, or it is not open to you.', closed: 'This work is about a record that is not open to you. How it stands is shown, and what it says is not.',
-        stands: 'Where it stands', steps: 'What was done and what comes', stepsNone: 'No employee has begun yet.', stepsHand: 'A person does this work, so no steps are recorded.', results: 'Results', noResults: 'Nothing came of it yet.',
+        stands: 'Where it stands', steps: 'What was done and what comes', noStep: 'No step was done yet.', stepsNone: 'No employee has begun yet.', stepsHand: 'A person does this work, so no steps are recorded.', results: 'Results', noResults: 'Nothing came of it yet.',
         around: 'Work it belongs with', aim: 'What was asked', stated: 'How it was given', said: 'Asked, answered and handed on', trail: 'What happened', before: { one: 'One earlier attempt', other: '{n} earlier attempts' },
         stoodHere: { one: '{n} earlier aim', other: '{n} earlier aims' }, elsewhere: 'Open it in its own center', again: 'Looked again {when}',
     },
@@ -64,7 +64,7 @@ export default {
         aim: 'Aim {n}', method: 'Version {n} of the employee', takenUp: { one: 'Taken up again once', other: 'Taken up again {n} times' }, kinds: { recall: 'What is remembered', gather: 'What others found', skill: 'Skill', words: 'Words of a model', result: 'Result', check: 'Checks' },
     },
     runs: { number: 'Attempt', began: 'Began', ended: 'How it ended', steps: 'Steps', aim: 'Aim', cost: 'Cost', never: 'It did not begin', of: '{done} of {known}', costUnknown: 'Not known' },
-    around: { parent: 'Part of', children: 'Its parts', needs: 'It waits for', holds_up: 'Waits for this work', none: 'It stands alone.' },
+    around: { awaited: 'Its parts, which it waits for', parent: 'Part of', children: 'Its parts', needs: 'It waits for', holds_up: 'Waits for this work', none: 'It stands alone.' },
     aim: {
         purpose: 'What and what for', detail: 'More about it', result: 'What is expected', question: 'Question', instructions: 'Instructions', period: 'Figures of', kind: 'How it came about', asked_by: 'Asked by', on_behalf_of: 'For', responsible: 'Answers for it', reviewer: 'Looks at the result',
         due: 'Until', dueZone: '{day}, {clock}', given: 'Given', department: 'Department', priority: 'Priority', risk: 'How sensitive it is', expected_outcome: 'What should come of it', look_on: 'Looked at again', plan: 'Aim', planOf: 'Number {n}', why: 'Changed because', number: 'Aim {n}, {when}', from: 'from {from} to {to}', since: 'from {from}', upTo: 'to {to}',
@@ -77,7 +77,7 @@ export default {
     form: { answer: 'Answer', report: 'Report', table: 'Table', draft: 'Draft', list: 'List', decision_paper: 'Paper for a decision' },
     result: {
         notThere: 'This result is not here', notThereBody: 'It belongs to another office, or it rests on something you do not have access to.', counts: 'Does it count', held: 'Held {n} of {of} checks', before: 'Before', largest: 'the {n} largest of {of}', answer: 'In short', draft: 'This is a draft. It counts once it has passed.', former: 'It was made for an earlier aim of the work.', asked: 'Asked for', stands: 'How it stands',
-        disagree: 'Two answers differ', findings: 'What stands out', figures: 'Figures', noFigures: 'This result holds no figures.', advice: 'What is advised', adviceSays: 'Worked out by the skill, and yours to decide.', words: 'In the words of a model', wordsBy: 'Written by {model}, {when}. The figures of the result are the ones that count.',
+        disagree: 'Two answers differ', findings: 'What stands out', figures: 'Figures', tables: 'Its tables', noFigures: 'This result holds no figures.', advice: 'What is advised', adviceSays: 'Worked out by the skill, and yours to decide.', words: 'In the words of a model', wordsBy: 'Written by {model}, {when}. The figures of the result are the ones that count.',
         basis: 'What it rests on', sources: 'Sources', noSources: 'No source is named.', coverage: 'How much was read', coverageOf: '{covered} of {of} {what}', what: { days: 'days', checks: 'checks', readings: 'readings', other: 'parts' }, unknown: 'What is not known', assumptions: 'Taken for given',
         parts: 'Its parts', figure: 'Figure', value: 'Value', asOf: 'As of', source: 'Source', estimated: 'Estimated', unknownValue: 'Not known', review: 'Open the review', toWork: 'Open the work', severity: { urgent: 'Urgent', notable: 'Worth a look', informational: 'For information', other: 'Noted' }, yes: 'Yes', no: 'No', open: 'Open', opened: 'What it opened in the other centers', openedClosed: 'It is closed to you.', sourceKind: { report: 'Report', report_export: 'Kept report', legal_source_search: 'Legal sources', strategy_decision: 'Decision', strategy_opportunity: 'Opportunity', strategy_plan: 'Plan', strategy_channel: 'Channel', strategy_research_run: 'Research', other: 'Record' },
         file: { title: 'Take it as a file', format: 'Format', what: 'What', whole: 'The whole result', make: 'Make the file', saved: 'The file was saved.', formats: { pdf: 'PDF', xlsx: 'Excel', csv: 'CSV' }, body: 'Your rights are asked again when it is made and when it is fetched.' },
