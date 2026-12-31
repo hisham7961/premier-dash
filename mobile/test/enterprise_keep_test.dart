@@ -187,6 +187,10 @@ void main() {
         'POST $_at/continuity/decide': {'data': <String, Object>{}},
       },
     );
+    // What is known of a thing opens under its row.
+    for (final one in ['Invented Pay', 'Invented shop']) {
+      await screen.tap(one);
+    }
     for (final words in [
       'Invented Pay',
       'Nothing could take over.',

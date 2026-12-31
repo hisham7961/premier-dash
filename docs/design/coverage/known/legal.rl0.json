@@ -529,7 +529,7 @@
     },
     {
       "page": "^legal\\.monitoring$",
-      "what": "^0 \"مواضيع وُجد فيها شيء\"|^(مواضيع وُجد فيها شيء|Subjects where something was found)$|^(16|#) (موضوعاً لم تُفحص بعد|subjects have not been looked at yet)$",
+      "what": "^0 \"(مواضيع وُجد فيها شيء|Subjects where something was found)\"|^(مواضيع وُجد فيها شيء|Subjects where something was found)$|^(16|#) \"?(موضوعاً لم تُفحص بعد|subjects have not been looked at yet)(\" stands|$)",
       "why": "Where nothing was looked at yet the page leads with how many wait for their first look and on which day; nought found over what nobody read would sound as if all were well. The count of what was found leads once there was a look."
     },
     {

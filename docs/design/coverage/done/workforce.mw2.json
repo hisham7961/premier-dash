@@ -1,4 +1,23 @@
 {
+  "phone:CostLinesScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "What was paid for this month, on which day, and which call has no bill yet?",
+      "leads": "The calls of the month on their days, each as high as what it came to, with the one nobody billed on lime gripping into them",
+      "why": "Eight lines a call became two: for what and by whom, with the amount; tokens, receipt, expected amount, the bill and the way to the work open under the row. Provider and kind of research are said once at the foot. Month and kind of amount were two boxes over the list and are two picks in one line; the days became a drawing whose press narrows the rows"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:CallsOfMonth": {
+        "words": "Each call a block on its day, full, hatched or an outline by its kind; a press on a day narrows the rows to it",
+        "looked": "drawn on the page at 390, 360 with large letters and 820 by mw2"
+      }
+    }
+  },
   "phone:CostScreen": {
     "rethought": {
       "by": "mw2",
@@ -19,11 +38,52 @@
       "phonepart:WaitingForMoney": "How many tasks wait for money with a disc for each, the first three by name, and the step to a budget on lime for whoever may ask"
     }
   },
+  "phone:LoadScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "How much is open, what is late, and who can take more?",
+      "leads": "The number of open tasks over a disc for each under its stage, with what is late on coral by name gripping into it",
+      "why": "The table of stages at the foot became the drawing of the lead, fullest stage first; the counts beside the figure went where they belong: what is late on coral with its tasks, what waits for a budget on amber only where there is any, what waits to begin in one line. The twenty cards of employees became faces under how many tasks more each takes; a press on a face tells its table and skills with the way to its page"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:workforce/cost/BudgetsScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "Which budget wants my yes, and how much is left of those in force?",
+      "leads": "The amount that waits, hatched on the month of the whole office, on lime with Approve under it",
+      "why": "The two lists of long cards became a pair: what waits is measured against what the office may spend, and those in force stand on one black piece as bars under one line of today, the one nearest its end first; terms and acts open under the bar of a budget, and asking for one stands at its foot"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:BudgetRow": "The words of one budget as they are read before the answer: amount, share of the month of the office, reason, whom it pays; also over the button in the window of approval",
+      "phonepart:PlannedBar": "Hatched, for nobody allowed it yet: how much of the month of the whole office the asked amount would take"
+    }
+  },
   "phonepart:DollarText": {
     "rethought": {
       "by": "mw2",
       "on": "2026-12-31",
       "why": "An amount in dollars takes the size of the piece it stands in, on the band, in the rows and in the outlook; what has no price is said in words"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:EstimatedKey": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The sentence on what is hatched became one part, said once under all bars of a piece instead of beside each limit"
     },
     "seen": {
       "by": "mw2",
