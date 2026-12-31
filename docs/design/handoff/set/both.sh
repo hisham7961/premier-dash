@@ -29,6 +29,8 @@ walk() { # OUT TREE ONLY [LIKE]
 }
 cd "$T"
 only=$(ways $H/before-phone/says)
+# What is opened from another page is reached by walking that one anew, though it is kept.
+[ -z "$only" ] || node -e 'const { readdirSync, readFileSync, rmSync } = require("fs"), { join } = require("path"), [, d, pattern] = process.argv; for (const f of readdirSync(d)) { if (!f.endsWith(".json")) continue; const { stop, name, address } = JSON.parse(readFileSync(join(d, f), "utf8")); if ([stop, name, address].some((one) => new RegExp(pattern).test(one ?? ""))) rmSync(join(d, f)); }' $H/before-phone/says "$only"
 [ -z "$only" ] || { echo "the release before, which is kept:"; walk $H/before-phone $S/wt/before "$only"; }
 only=$(ways); [ -n "$only" ] || { echo "set/ways-phone.json knows no page of that name in the release before"; exit 1; }
 node -e 'const { readdirSync, readFileSync, rmSync } = require("fs"), { join } = require("path"), [, d, pattern] = process.argv; for (const f of readdirSync(d)) if (f.endsWith(".json") && new RegExp(pattern).test(JSON.parse(readFileSync(join(d, f), "utf8")).name ?? "")) rmSync(join(d, f));' "$H/$key/after-design-phone/$center/says" "$pages"

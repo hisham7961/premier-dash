@@ -189,6 +189,19 @@ Every section but the first is one piece of the last round; its designer reads t
 - The pages of `ms1` before the first day of a house show filters and four counts of nought over a small sentence without the next act (`CenterList`, `strategy/parts/listing.dart`): `ms2` begins with it.
 - `clothes.md` counts the hairlines beside the years of the calendar.
 - The app's calendar turns its year at 21:00 UTC of 31 December (UTC+3): days of 2026 carry their year in rows from then on. `only=mobile` with `clock` asks the tests by another day. `only=backend-tests` with `clock` moves what PHP takes for now, and neither the day of the database nor that of the files: by 1 January four tests fail for that alone (`StockValuationTest` a per-company cost, `SubscriptionHistoryTest` lifetime, `StoredFilesAreSealedTest` what a stopped worker left, `GovernanceSpineTest` a board that decided tomorrow; all others passed in 53031354995). On that very day, by the clock of all three, they pass.
+- Named by the judges of the other machines on 31 December, evening, for every page of the app:
+  - `FootButton` (Show all, Show fewer; some 25 files) has no padding at its side any more and begins at the edge of the text above it; looked at in the office alone. The law, the strategy and the companies want one look.
+  - "Show all" reads «عرض الكل» in one place and «اعرض الكل» in others: one word for the whole app.
+  - `Basis` (`kit/page/known.dart`), folded, reads "Estimate: Actual", which contradicts itself: it says which figure is an estimate and why.
+  - `FactsLine` sets facts beside each other with a space alone; the rule is the comma of the language.
+  - `LoadedSheet` (`duty_pieces.dart`) and `ReadySheet` (`choosing.dart`) do one thing, waiting for an answer before a form: one of them stays.
+  - A lead and a second piece that cannot grip (large letters) are given to `PageBody` as one `Column`, or a caution slips between them.
+  - A head that grips into another piece is some 130 points wide: a name of several words beside a number breaks inside a word there and goes under the head (`ChosenCard(isInHead:)`).
+  - A line of chips shows the chosen one where it lies outside by `InSight` (`kit/segments.dart`). A fourth pick in a `ScopeLine` lies out of sight at 390: a choice belongs beside the figure it changes.
+  - A pick for the order of a list calls its unset answer "Show all" unless the page gives a hint (`enterprise/ties/cases_screen.dart`); the place for all is `unnarrowed()` in `strategy/parts/narrowing.dart`.
+  - `LegalPage` lays "What this page needs from outside" and "Its figures come from the books of …" on the bare ground at the foot of CrossBorderScreen, AdvisersScreen, the data rooms and the cost forecast; they belong in a piece.
+  - A `Divider` still stands between rows in `center_parts`, `audit_pieces`, `pricing_file_screen`, `tax_held_back`, `market_pieces`, `legal_basis`, `answer_offer`.
+  - Look on every page for an earlier value or a planned day that is dropped once there is a newer one: the two true losses of `ms1` were of that kind (mended).
 
 ## Register
 
@@ -209,3 +222,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - The parts no page uses (`FormAndEffect`, `FormSteps`, `RangeInput`): a page that wants them takes them, or they go with their pictures in the gallery.
 - Words no page says any more (`who`, `engagedFor`, `untilDay`, `howItEnded` of the advisers, and what else `unused` names) leave the dictionaries.
 - The paper of the registers of compliance (`ComplianceReportController`, dataset `registers`) is 1010 points wide where A4 lying has 842, and says so at its head: its ten columns hold short words that differ from row to row (`dp0`).
+- The turn of the year: in the app a day of a list leaves its year out within 60 days of today, and within 300 in the same year (`Formats.goesWithoutYear`, held by `day_in_list_test`). The lists of the web have not been looked at since the year turned and want the same look.
+- The pages before one is in (Login, TwoFactor, WayBack and the rest) are compared by no part at GitHub, which walks as the owner: they are held by a walk as a guest on a machine alone, and want one more at the end.
+- `TAP` of `phone.sh` presses the last thing that holds the words, a sentence too: in Arabic it is to prefer a button, or the finding is of the sentence.
+- When a second part of the same name is joined, the register's key of the first gets its folder in front, and its words and its judge count as missing without a word about it (`ForAndAgainst`): the joining is to name such lines.
