@@ -108,11 +108,18 @@
     }
   },
   "dialog:workforce.cost.division.change": {
-    "judged": {
-      "by": "judge-dw2",
+    "rethought": {
+      "by": "dw2",
       "on": "2026-12-31",
-      "words": "Way, day and reason, and beside the button what happens to money spent before that day. The dialog keeps to the width its fields need."
-    }
+      "why": "The division of today stood nowhere in the window; it is named under the title now, over how, from which day and why. A part for each company comes only where it is divided by parts, and what it does not touch is said beside Divide. Opened by Change the division over an answer for two companies, at 1440 and 390.",
+      "question": "How is what this office costs shared among its companies from now on?",
+      "leads": "The division of today with its first day, then how it is divided"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "with": {}
   },
   "dialog:workforce.memory.act.addTitle": {
     "rethought": {
@@ -420,17 +427,25 @@
     }
   },
   "part:workforce/cost/DivisionPart": {
-    "judged": {
-      "by": "judge-dw2",
+    "rethought": {
+      "by": "dw2",
       "on": "2026-12-31",
-      "words": "Two companies and the undivided rest with a total under a line; the way it is divided and since when stands above. A plain table, which three rows deserve."
+      "why": "A table under a sentence became one band cut among the companies, hatched what nobody carries, under the rule of today; the table beside it repeats the hues, so a share is found by eye"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
     }
   },
   "part:workforce/cost/WaitingForMoney": {
-    "judged": {
-      "by": "judge-dw2",
+    "rethought": {
+      "by": "dw2",
       "on": "2026-12-31",
-      "words": "Two tasks without room in a budget were put in: the number on lime, the reason once, who waits since when, and the budget is one press away."
+      "why": "Six lines that each said the same reason became a number with a dot for each task, the reason once, the first by name with who does it, and the step to a budget; on graphite for whoever may not ask"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
     }
   },
   "part:workforce/gov/GrantRow": {
@@ -754,10 +769,14 @@
     }
   },
   "part:workforce/ops/ComingLine": {
-    "judged": {
-      "by": "judge-dw2",
+    "rethought": {
+      "by": "dw2",
       "on": "2026-12-31",
-      "words": "The hour first, then the face, the name and the kind of work, on one line that breaks cleanly under the name at 390."
+      "why": "Rows of times under the tower became one line of the days ahead: the hour is the figure, under it what comes and who does it; at 390 they stand under each other by day"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
     }
   },
   "part:workforce/ops/ComingPart": {
@@ -1292,14 +1311,14 @@
   "web:workforce.health": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "question": "Does the work go through, and where does it stand still?",
       "leads": "The way of the work in five stations, from the clock of the server to what ended, each with its number, broken where it stands still; beside it how many things need a look, on coral, or Everything runs on teal",
       "why": "Lists of names and numbers became a way: whoever looks sees at which station it stands still before reading a word. Open work is a dot each with the late in coral, the skills are bars with the refused hatched, what is nought is said in one line, and the rules are folded."
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:HealthPage.whose*": {
@@ -1315,45 +1334,63 @@
       "by": "judge-dw2",
       "on": "2026-12-31",
       "words": "Before, lists of numbers to be read one by one. Now the way of the work is the page: where it goes, where it stands still, and what needs a look at its side. Looked at with one fault, with none and with three."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The way of the work leads, or in a hand the word that everything runs; the numbers stand at its five stations."
+      }
+    ]
   },
   "web:workforce.memory": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "question": "What do my employees remember, who is told of it, and what waits for my word?",
       "leads": "Three arches round the number in use: company, departments, employees, a bead for each thing on the day it was seen",
       "why": "The five cards of layers became one drawing with its three presses; what waits came out of a tab onto lime with its words and Approve; the rows stand under whose they are"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
     "with": {},
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
       "words": "Before, five equal cells over a list with the two that wait behind a tab. Now three arches round an 8, what waits longest answered on lime, and the rows under whose they are; the parts for looking up, preview, log and terms were each opened"
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads are the three arches; the number in use stands in the middle under them, where the drawing closes."
+      }
+    ]
   },
   "web:workforce.memoryItem": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "question": "May I rely on this one thing, whose word is it, and who acted on it already?",
       "leads": "The remembered sentence itself at the size of a lead, over a band of the days it held, a bead on the day it was told",
       "why": "The list of versions became bands on one line of time under the words; source, who said it and who decided became one thread; what stands in the way (waits, out of date, corrected) is a piece of its colour with the acts that answer it; three panels that each said nothing are one line"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
     "with": {},
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
       "words": "Before, five headings that mostly said there was nothing. Now the sentence itself at 46 px over the days it held, and beside it the one matter that decides whether to rely on it; seen waiting, corrected, out of date, removed, told three times and with a record"
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by the sentence that is remembered; its days and hours are facts under it, and there is no figure to lift."
+      }
+    ]
   },
   "web:workforce.models": {
     "rethought": {
@@ -1459,14 +1496,14 @@
   "web:workforce.schedules": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "question": "What comes by itself today, and did it come?",
       "leads": "The hours of the day with the face of each who works at them, and in the largest type the hour that is due or comes next; beside it what was missed, else what waits to be turned on, else what comes next",
       "why": "The list of equal rows became a line of the day: hours, faces and marks say at a glance what comes when and what did not. The reason shared by the missed is said once on coral, what waits for a hand is on lime with its button, and the rows stand under how often they come. The rhythm that would fit is folded once the office has one."
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:SchedulesPage.tab": {
@@ -1530,7 +1567,13 @@
       "by": "judge-dw2",
       "on": "2026-12-31",
       "words": "The day is drawn where a list of grey rows was, the next hour leads, and what waits for a yes is the one lime piece. The rows under it are half as long and speak only where they differ."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The next hour is the figure and stands in the first piece; over it in a hand is the row of the three ways of this page and what the list is narrowed to."
+      }
+    ]
   },
   "web:workforce.schedules.item": {
     "rethought": {
