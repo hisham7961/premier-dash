@@ -69,7 +69,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | empty, refused |
 | rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 175 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 175 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:SheetFoot.Act` | sheet | kit/sheet.dart, on 175 pages, not reached: no press led to it |  |
+| rs··· | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 175 pages, not reached: no press led to it |  |
 | ····· | `phonesheet:legal.atRest.off` | sheet | screens/center/center_nav.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:targets.company` | sheet | screens/targets_screen.dart, on 2 pages |  |
@@ -228,7 +228,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:FileSheet.build` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:FileSheet.ActSheet` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 
-## Legal and compliance (208 lines, 193 surfaces within them)
+## Legal and compliance (207 lines, 193 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -498,7 +498,6 @@ Counts of everything are in `web.md`.
 | r···j | `phone:WriteRuleScreen` | screen | screens/legal/write_rule_screen.dart | empty, sending, refused |
 | | `phonesheet:legal.law.addCondition`*, `phonesheet:legal.law.addLook`, `phonesheet:legal.law.caseOf` | sheet | in it | |
 | | `phonepart:ConditionEditor`*, `phonepart:RuleSoFar`* | part | in it | |
-| ····· | `phonesheet:legal.letter.write.leave` | question | screens/legal/act_sheet.dart, on 2 pages |  |
 | ····· | `phonesheet:UnderWay.build` | sheet | screens/legal/act_sheet.dart, on 2 pages |  |
 | ····· | `phonesheet:DayField._choose` | picker | screens/legal/act_sheet.dart, on 2 pages |  |
 | ····· | `phonesheet:add_duty.addDuty` | sheet | screens/legal/add_duty.dart, not reached: it is on no screen that is known |  |
