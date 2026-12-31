@@ -236,6 +236,7 @@ class SecretField extends StatelessWidget {
 PageAct sureAct(
   String label, {
   String? title,
+  String? record,
   String? body,
   bool danger = false,
   Object? about,
@@ -244,6 +245,7 @@ PageAct sureAct(
 }) => askAct(
   label,
   title: title ?? label,
+  record: record,
   body: body,
   danger: danger,
   about: about,

@@ -80,6 +80,19 @@
       }
     }
   },
+  "phone:HostsScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Which servers of our own may be asked, and which still wait for a second person?",
+      "leads": "How many of the named servers may be asked, over each server drawn as its way to the one gate and through it",
+      "why": "The rows of names, states and dates became ways through a gate: open goes through, waiting is held, turned away ends there. The first one this reader can decide grips in on lime with its purpose, who named it, how long it waits and the answer; the others hold the same under their row. The rule of the second person moved from the head to the place where a server is named."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  },
   "phone:KeepingScreen": {
     "rethought": {
       "by": "mn2",
