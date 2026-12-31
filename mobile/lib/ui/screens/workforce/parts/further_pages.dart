@@ -5,7 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
 import '../../../../state/app_state.dart';
-import '../../legal/compliance_pieces.dart' show RowTile;
+import '../../../kit/kit.dart' hide openPage;
+import '../../../widgets/primitives.dart';
 import '../workforce_links.dart';
 import '../workforce_modules.dart';
 import '../workforce_page.dart';
@@ -18,7 +19,11 @@ class FurtherPages extends StatelessWidget {
     required this.auth,
     required this.filters,
     this.asking = const {},
+    this.foot,
   });
+
+  /// One quiet line of the page under them.
+  final String? foot;
 
   /// Their ids, in the order the web has them in.
   final List<String> pages;
@@ -44,22 +49,14 @@ class FurtherPages extends StatelessWidget {
                 filters: filters,
               )
               case final open?)
-            RowTile(title: Strings.of(context)(module.label), onTap: open),
+            EntryRow(name: Strings.of(context)(module.label), goesOn: true, onTap: open),
     ];
 
     return links.isEmpty
         ? const SizedBox.shrink()
-        : Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (index, link) in links.indexed) ...[
-                  if (index > 0) const Divider(),
-                  link,
-                ],
-              ],
-            ),
+        : RowPanel(
+            foot: foot == null ? null : ProseText(foot!, style: context.type.bodySmall),
+            children: links,
           );
   }
 }
