@@ -131,6 +131,25 @@
       }
     }
   },
+  "phone:DataRoomsScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which rooms can somebody outside come into today, until when, and what waits to be opened?",
+      "leads": "The days left until the first open room closes, large on black, over its span from the first day to the last",
+      "why": "Four rooms stood as equal rows of five lines and the open one was the third; now the open rooms lead by their days, those that wait for approval grip in, on lime for whoever may agree alone, and the rest are listed without them"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:DataRoomsScreen._make": {
+        "words": "the sheet that makes a room is asked from the button under the thumb and keeps its few questions",
+        "looked": "held by legal_advisers_test, which opens it from the list and sends it"
+      }
+    }
+  },
   "phone:DocumentScreen": {
     "rethought": {
       "by": "ml3",
@@ -371,6 +390,38 @@
       "question": "What in this letter is still missing, and how will it read?",
       "leads": "How many places are still to be written, with a mark for each statement, whole where its source holds and coral where it has none; the first missing words are asked for on lime with their fields ready.",
       "why": "The page was a pile of identical boxes, two fields and a list each, in which the one empty place had to be found. The empty place now comes to the writer, and the letter under it is read as it will be sent, in either language, one paragraph opening where it is pressed. Moving and removing are buttons in sight and no longer a menu, and a paragraph taken out can come back."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:legal/AgreementScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "What did this agreement come to in the period, and does its file hold?",
+      "leads": "The amount of the period large on black, and for a loan how much of it is still owed as a bar of what was lent",
+      "why": "The state of the file led and the amount came after nine rows; now the amount leads, what the file lacks grips in on lime with the proof to attach, the terms are pairs, how it was worked out is in sight, taking an entry out lies under its row, and the tax withheld is drawn step by step on the scale of the payment"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ReliefHere": {
+        "words": "what the own country gives back stays under the steps of the tax withheld, as it answers for them",
+        "looked": "held by legal_cross_border_test with a payment that was received"
+      }
+    }
+  },
+  "phone:legal/AgreementsScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which agreements between our companies and related parties lack something, and what?",
+      "leads": "How many lack something, on black, with a bar for each thing lacking by how many agreements lack it",
+      "why": "The count stood alone over rows of five lines each; now what is lacking is drawn once for all, the agreement that lacks most grips in on lime with the act that attaches a proof, and the others are rows without it"
     },
     "seen": {
       "by": "ml3",

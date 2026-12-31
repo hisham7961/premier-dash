@@ -1516,25 +1516,24 @@ void main() {
     tester,
   ) async {
     final page = await _open(tester, _agreementPage, {_agreement: _of(_loan())});
-    await page.tap('How it was worked out');
 
-    _inOrder(page, [
-      'What stands behind it',
-      'Something is missing',
-      'There is no signed agreement on file.',
-      '100,000.000 KWD',
-      '4.5%',
-      'Actual days over 365',
-    ]);
     _inOrder(page, [
       'What it came to',
       'Interest for the period',
       '1,134.247',
       'Still owed at the end',
       '100,000.000',
+      'What stands behind it',
+      'Something is missing',
+      'There is no signed agreement on file.',
+      'What was agreed',
+      '100,000.000 KWD',
+      '4.5%',
+      'Actual days over 365',
+      'How it was worked out',
       'Simple interest at 4.5% a year.',
-      '1,134.247',
       '92 days',
+      '1,134.247',
     ]);
     _inOrder(page, [
       'What proves it',
@@ -1663,12 +1662,12 @@ void main() {
       'The treaty rate applies',
       'Before tax',
       '1,000.000',
-      '150.000',
       '15% of the amount before tax',
+      '150.000',
       '100.000',
       'Tax withheld',
-      '50.000',
       '5% of the amount before tax',
+      '50.000',
       'Left to pay',
       '950.000',
       'Example treaty, version 2020, article 12',
@@ -1832,6 +1831,8 @@ void main() {
     await page.tap('Repaid');
     await page.enter('Amount (KWD)', '20000');
     await page.tap('Save');
+    // What can be done to an entry lies under it.
+    await page.tap('Drawn');
     await page.tap('Take out');
     expect(_written(page), hasLength(1));
     await page.tap('Take out');
