@@ -11,6 +11,7 @@ import '../../../widgets/office_time.dart';
 import '../../../widgets/primitives.dart' show isolated;
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../ops/ops_words.dart' show isoDayOf, opsSay;
+import '../parts/amounts.dart' show CountedDisc;
 
 /// The day of the office a result was made on, `2026-12-28`.
 String? dayOfResult(BuildContext context, Json result) =>
@@ -56,7 +57,6 @@ class ResultDays extends StatelessWidget {
   /// What the marks say keeps out of the corner the next piece grips into.
   final Cuts? grip;
 
-  static const double _disc = 11;
   static const double _gap = 3;
 
   /// No column is higher than this; where a day has more, its discs stand beside each other.
@@ -178,15 +178,7 @@ class ResultDays extends StatelessWidget {
       _Counts.refused => context.hues.coral,
     };
 
-    return Container(
-      width: _disc,
-      height: _disc,
-      decoration: BoxDecoration(
-        color: kind == _Counts.draft ? null : hue.hue,
-        border: kind == _Counts.draft ? Border.all(color: hue.hue, width: 2) : null,
-        shape: BoxShape.circle,
-      ),
-    );
+    return CountedDisc(hue.hue, isWhole: kind != _Counts.draft);
   }
 }
 

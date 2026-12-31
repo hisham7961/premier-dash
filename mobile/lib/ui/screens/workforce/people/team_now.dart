@@ -10,6 +10,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide together;
 import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
+import '../parts/amounts.dart' show CountedDisc;
 import '../parts/states.dart';
 import '../parts/who.dart';
 import '../quality/quality_words.dart' show countsSaid;
@@ -226,15 +227,7 @@ class FellShort extends StatelessWidget {
                     spacing: 3,
                     children: [
                       for (var n = 0; n < all; n++)
-                        Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: n < held ? context.shades.text : null,
-                            border: Border.all(color: context.shades.text, width: 1.5),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
+                        CountedDisc(context.shades.text, isWhole: n < held, size: 10),
                     ],
                   ),
                 ),
