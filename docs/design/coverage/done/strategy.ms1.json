@@ -951,7 +951,7 @@
       "words": "A ball for each find on one line from does not fit to fits altogether, piled where several have the same score. The line turns in Arabic and its ends are in words."
     }
   },
-  "phonepart:ForAndAgainst": {
+  "phonepart:strategy/look/ForAndAgainst": {
     "rethought": {
       "by": "ms1",
       "on": "2026-12-31",
