@@ -228,7 +228,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:FileSheet.build` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:FileSheet.ActSheet` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 
-## Legal and compliance (207 lines, 195 surfaces within them)
+## Legal and compliance (207 lines, 196 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -297,12 +297,12 @@ Counts of everything are in `web.md`.
 | | `phonepart:ScreeningPanel`*, `phonepart:ControlsPanel`, `phonepart:LawChanged`, `phonepart:RegisterCard`, `phonepart:RegistersOfEvery`*, `phonepart:CostPanel`*, `phonepart:WorkflowsPanel`*, `phonepart:DecidedLikenesses`* | part | in it | |
 | ····· | `phone:QuestionSheet` | sheet | screens/legal/compliance_form.dart, not reached: its screen was not opened | loading, error, forbidden, offline, old, empty, sending, refused |
 | ····· | `phone:_PickSheet` | sheet | screens/legal/compliance_form.dart, not reached: its screen was not opened | empty |
-| ····· | `phone:ComplianceRecordPage` | screen | screens/legal/compliance_pieces.dart | empty, refused |
+| r···· | `phone:ComplianceRecordPage` | screen | screens/legal/compliance_pieces.dart | empty, refused |
 | | `phonesheet:compliance_pieces.ask` | sheet | in it | |
 | | `phonetabs:ComplianceRecordPage.build` | tabs | in it | |
-| ····· | `phone:ComplianceEntryScreen` | screen | screens/legal/compliance_record_screen.dart | empty, waiting |
-| | `phonepart:NoticesCard`, `phonepart:ReadInItsPaper`, `phonepart:ItsDraft`, `phonepart:ReadRow` | part | in it | |
-| ····· | `phone:ComplianceRequirementScreen` | screen | screens/legal/compliance_requirement_screen.dart | empty |
+| r···· | `phone:ComplianceEntryScreen` | screen | screens/legal/compliance_record_screen.dart | empty, waiting |
+| | `phonepart:NoticesCard`, `phonepart:ReadInItsPaper`, `phonepart:EntryDates`, `phonepart:ItsDraft`, `phonepart:ReadRow` | part | in it | |
+| r···· | `phone:ComplianceRequirementScreen` | screen | screens/legal/compliance_requirement_screen.dart | empty |
 | r···· | `phone:ComplianceRunScreen` | screen | screens/legal/compliance_run_screen.dart, not reached: no address and no press led to it | empty, waiting |
 | r···j | `phone:ComplianceScreen` | screen | screens/legal/compliance_screen.dart | empty |
 | ····· | `phone:ContractTextScreen` | screen | screens/legal/contract_text_screen.dart | empty, refused, waiting |
@@ -371,7 +371,7 @@ Counts of everything are in `web.md`.
 | | `phonesheet:form_asks.Function`, `phonesheet:PickField.PressField@form_asks`, `phonesheet:legal.form.add` | sheet | in it | |
 | | `phonepart:AmountField`, `phonepart:RowsField` | part | in it | |
 | ····· | `phone:FoundPagesScreen` | screen | screens/legal/found_pages_screen.dart | empty, waiting |
-| ····· | `phone:legal/GovernanceScreen` | screen | screens/legal/governance_screen.dart | empty, refused, waiting |
+| r···· | `phone:legal/GovernanceScreen` | screen | screens/legal/governance_screen.dart | empty, refused, waiting |
 | | `phonepart:TwoLanes`* | part | in it | |
 | r···j | `phone:GuardrailDecisionScreen` | screen | screens/legal/guardrail_decision_screen.dart | empty, waiting |
 | rs··j | `phone:AnswerSheet` | sheet | screens/legal/guardrail_pieces.dart, not reached: its screen was not opened | empty, sending, refused |
