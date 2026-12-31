@@ -65,12 +65,13 @@ class _Room extends StatelessWidget {
     String t(String key) => strings('legal.portal.room.$key');
 
     return Tile(
-      title: t('closes'),
+      title: t('closing'),
       rank: Rank.lead,
       grip: grip,
       child: Builder(
         builder: (context) {
           final left = leftUntil(strings, room['closes_at']);
+          final until = isolated(formatsOf(context).dateTime('${room['closes_at'] ?? ''}'));
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -82,7 +83,7 @@ class _Room extends StatelessWidget {
                 children: [
                   if (left != null) LeadWord(left.text, late: left.isLate),
                   Text(
-                    isolated(formatsOf(context).dateTime('${room['closes_at'] ?? ''}')),
+                    '${t('closes')}: $until',
                     style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
                   ),
                 ],
@@ -133,8 +134,10 @@ class _Room extends StatelessWidget {
                 for (final line in [meta['limits'], meta['recorded']])
                   if (saidIn(strings, line) case final said?)
                     ProseText(said, style: context.type.bodyMedium),
-                if (isWeb) ProseText(t('inABrowser'), style: context.type.titleSmall),
-                if (papers.isEmpty) ProseText(t('empty'), style: context.type.titleSmall),
+                const SizedBox(height: Space.one),
+                Headline(strings('legal.portal.tabs.papers')),
+                if (isWeb) ProseText(t('allInABrowser'), style: context.type.bodyMedium),
+                if (papers.isEmpty) ProseText(t('empty'), style: context.type.bodyMedium),
                 if (papers.isNotEmpty) const SizedBox(height: FiledPaper.lap),
               ],
             ),
@@ -143,7 +146,6 @@ class _Room extends StatelessWidget {
         if (papers.isNotEmpty)
           Semantics(
             container: true,
-            label: strings('legal.portal.tabs.papers'),
             explicitChildNodes: true,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: Space.two),
@@ -184,7 +186,8 @@ class _Room extends StatelessWidget {
             t('version', {'n': isolated('${paper['version']}')}),
             if (paper['issued_on'] case final day?)
               amidLine(t('dated', {'date': isolated(formatsOf(context).date('$day'))})),
-            if (nameOf(strings, paper['allows_label']) case final may?) amidLine(may),
+            if (nameOf(strings, paper['allows_label']) case final may?)
+              amidLine(t('may', {'what': amidLine(may)})),
           ]),
           style: quiet,
         ),

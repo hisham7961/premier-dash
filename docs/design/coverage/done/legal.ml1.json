@@ -1,4 +1,17 @@
 {
+  "phone:OtherTaxesScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "What do the taxes that are not the sales tax come to this period, and what do the others lack?",
+      "leads": "The tax that gets furthest, over a line of what it is charged on with the part that is taken out of it",
+      "why": "The share taken is drawn instead of told in two sentences; what waits for the reader left its row and grips into the lead on lime with its act; the rate stands large on the sky block; the taxes with no figure are one row each with their rates at the end, and the rule, the days and the pack open under them; the sales tax and the way to what is owed are one piece; what the figures rest on is folded once. The page went from three screens of text to one and a half."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:TaxRegistrationsScreen": {
     "rethought": {
       "by": "ml1",
@@ -65,11 +78,46 @@
       }
     }
   },
+  "phone:TaxWithholdingScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "What do I hold back from suppliers abroad, from whom, and may one of them claim less?",
+      "leads": "The tax to hold back, with each supplier it is held back from as a body as large as its part",
+      "why": "Whom it is held back from was read down a list and is drawn under the figure now; the first supplier whose treaty nobody has asked about grips into it on lime with the question; the strip of three figures joined the lead; a document is a row by its supplier with what is held back at its end, and the amount, the rate and the reason open under it; the field that chose the documents became the round press at the head of one register, whose foot holds the documents at home and the way to what is owed."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CreditsHeld": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "Two panels became one: what was applied, what is left and what was not used, then each credit with its state and its reasons, and the limits; the way to the register stands at its foot."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:EarlierRegistration": {
     "rethought": {
       "by": "ml1",
       "on": "2026-12-31",
       "why": "A number the tax settings held before is a row of two or three quiet lines, and the rows lie in a fold that says how many there are, since they are read once in a long while"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:RatesInForce": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "The rate leads the line at the size of a figure with the rule beside it, over it where letters are large; a rule nobody could answer for carries a mark, one that applies says it quietly."
     },
     "seen": {
       "by": "ml1",

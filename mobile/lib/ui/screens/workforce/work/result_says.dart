@@ -127,20 +127,20 @@ class DrawnColumn {
   }
 }
 
-/// Each reason once, with the names it holds for and the day they would hold for, where it is one. A reason no figure
+/// Each reason once, with the names it holds for and the days they would hold for. A reason no figure
 /// has is said of the part it is about.
-List<({String why, List<String> names, String? day})> untoldIn(
+List<({String why, List<String> names, List<String> days})> untoldIn(
   Strings strings,
   Json result,
   List<Json> unknown,
 ) {
   String? words(Object? why) => inLanguage(strings, mapOf(why)['text'], mapOf(why)['text_ar']);
-  final (names, days) = (<String, Set<String>>{}, <String, Set<String?>>{});
+  final (names, days) = (<String, Set<String>>{}, <String, Set<String>>{});
   for (final one in unknown) {
     final why = words(one['said']);
     if (why == null) continue;
     (names[why] ??= {}).add(saidIn(strings, one['label']) ?? '');
-    (days[why] ??= {}).add(one['as_of'] as String?);
+    (days[why] ??= {}).addAll([?(one['as_of'] as String?)]);
   }
   final ofFigures = names.keys.toSet();
   for (final one in rowsOf(result['unknown'])) {
@@ -152,7 +152,7 @@ List<({String why, List<String> names, String? day})> untoldIn(
 
   return [
     for (final MapEntry(key: why, value: held) in names.entries)
-      (why: why, names: held.toList(), day: days[why]?.length == 1 ? days[why]!.first : null),
+      (why: why, names: held.toList(), days: [...?days[why]]..sort()),
   ];
 }
 

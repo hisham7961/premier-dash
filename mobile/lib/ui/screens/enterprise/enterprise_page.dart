@@ -54,6 +54,7 @@ class EnterprisePage extends StatefulWidget {
     this.floatingAction,
     this.foot,
     this.asks,
+    this.hasSides = false,
   });
 
   /// Its id. Whom it is about and what it takes stand in its row (`pages/<piece>.dart`).
@@ -74,6 +75,9 @@ class EnterprisePage extends StatefulWidget {
   /// What stands beneath the company in place of the usual choice of days, on a page that has more to choose
   /// and keeps it in one sheet.
   final List<ChoiceCell> Function(BuildContext context)? asks;
+
+  /// Its regions stand in two columns (`Sides`) where the window has room for them.
+  final bool hasSides;
 
   @override
   State<EnterprisePage> createState() => _EnterprisePageState();
@@ -150,6 +154,7 @@ class _EnterprisePageState extends State<EnterprisePage> {
     actions: widget.actions,
     floatingAction: widget.floatingAction,
     foot: widget.foot,
+    hasSides: widget.hasSides,
     body: (context) => _module.about == About.center
         ? _parts(
             context,
@@ -160,6 +165,7 @@ class _EnterprisePageState extends State<EnterprisePage> {
             load: _center,
             rows: 4,
             panel: true,
+            isFrame: true,
             builder: _within,
           ),
   );
