@@ -1280,9 +1280,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
                           _Beginning(
                             questions: examplesOf(strings),
                             onAsk: (matter) {
-                              _question.text = examplesOf(
-                                strings,
-                              ).firstWhere((one) => one.intent == matter).words;
+                              _question.text = examplesOf(strings)
+                                  .firstWhere((one) => one.intent == matter)
+                                  .words;
                               _box.requestFocus();
                             },
                           ),
@@ -1432,7 +1432,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 child: ListenableBuilder(
                   listenable: Listenable.merge([_box, _question]),
                   builder: (context, _) {
-                    final writes = _box.hasFocus || _question.text.isNotEmpty || _messages.isEmpty;
+                    final writes =
+                        _box.hasFocus ||
+                        _question.text.isNotEmpty ||
+                        (_messages.isEmpty && !_loading);
                     final tools = <Widget>[
                       // Only where the server accepts files at all. A paperclip that leads to a
                       // refusal is worse than no paperclip.
@@ -1523,7 +1526,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                       hintText:
                                           widget.about?.placeholder ??
                                           strings(
-                                            _messages.isEmpty
+                                            _messages.isEmpty && !_loading
                                                 ? 'assistant.placeholder'
                                                 : 'assistant.askOn',
                                           ),
@@ -1754,9 +1757,11 @@ class AnswerTurn extends StatelessWidget {
                 message.content,
                 // A question the server wrote out for a press of one word is five lines at the size of a heading, and
                 // its answer begins under the first window: what is long is read as text.
-                style: (message.content.length > 90 ? context.type.titleSmall : context.type.titleLarge)?.copyWith(
-                  color: message.pending ? context.shades.text2 : null,
-                ),
+                style:
+                    (message.content.length > 90
+                            ? context.type.titleSmall
+                            : context.type.titleLarge)
+                        ?.copyWith(color: message.pending ? context.shades.text2 : null),
                 textAlign: isRight ? TextAlign.right : TextAlign.left,
                 textDirection: directionOf(message.content),
               ),
