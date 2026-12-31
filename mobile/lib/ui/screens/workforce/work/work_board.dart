@@ -148,7 +148,6 @@ class WorkColumns extends StatelessWidget {
                   name,
                   style: context.type.bodySmall?.copyWith(
                     color: isChosen ? context.shades.text : context.shades.text2,
-                    fontWeight: isChosen ? FontWeight.w600 : null,
                   ),
                 ),
                 const SizedBox(height: Space.two),
