@@ -54,6 +54,8 @@ P
     stop; rm -f "$ask.done"; cd $S/wt/$1/mobile || exit 1; echo '{"SHOT_PAGES":"start:signedOut","SHOT_DIR":"'$own'/pictures"}' > "$ask"; python3 $S/tools/phonemain.py "$1"
     export SHOT_ASK=$ask SHOT_BASE=http://127.0.0.1:$2 SHOT_TOKENS=${SHOT_TOKENS:-$S/tmp/design/tokens.json}
     [ -n "${FORGET:-}" ] && rm -rf build/*.dill build/flutter_assets
+    # Each coming up leaves what it was built into, 150 MB, and none of it is asked for again: the disk of a machine is full after some fifty.
+    ls -dt .dart_tool/flutter_build/*/ 2>/dev/null | tail -n +3 | xargs -r rm -rf
     # While an app comes up it has two compilers, three gigabytes in all: one after another.
     exec 7> $S/tmp/machine/start.lock; flock -w 400 7 || { echo "other apps have been coming up for six minutes; ask again"; exit 75; }
     # Asked for twice (a first call that was cut off waits here too), the one that came up meanwhile goes.
