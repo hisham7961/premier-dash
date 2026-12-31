@@ -638,7 +638,9 @@
     "rethought": {
       "by": "ms1",
       "on": "2026-12-31",
-      "why": "The version is asked for from the lime piece that names how many changes go into it; the sheet says that it is never changed again, and asks for a note alone"
+      "why": "The version is asked for from the lime piece that names how many changes go into it; the sheet says that it is never changed again, and asks for a note alone",
+      "question": "Shall what was confirmed since hold from now on?",
+      "leads": "The question itself, with what cannot be undone said under it"
     },
     "seen": {
       "by": "ms1",
