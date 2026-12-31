@@ -15,6 +15,7 @@ import '../../../models/papers.dart';
 import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart' show gripped;
 import 'guardrail_gate.dart';
 import 'guardrail_pieces.dart';
 import 'guardrail_policy_form.dart';
@@ -74,21 +75,21 @@ class GuardrailPolicyScreen extends StatelessWidget {
     final mayWrite = mapOf(policy['may'])['may_write'] == true;
     // Only one proposal can wait, and only what is in force can be gone back from or ended.
     final settled = mayWrite && now != null && proposed == null;
+    // What holds and waits for nobody says whom and what it stops before how it came to hold.
+    final isSettled = live && proposed == null && policy['state'] == 'in_force';
 
     return [
       if (mapOrNull(policy['cannot_run_because']) case final why?)
         NoteBox(tone: Urgency.warning, title: t('cannotRun'), lines: [labelOf(strings, why, '')]),
       Sides([
-        if (Gripping.isFor(context))
-          Gripping(
-            above: (grip) => _lead(context, strings, policy, words, now ?? latest, grip),
-            below: (grip) => _Standing(desk, words, policy, latest: latest, grip: grip),
-          )
-        else ...[
-          _lead(context, strings, policy, words, now ?? latest, null),
-          _Standing(desk, words, policy, latest: latest),
-        ],
-        Aside(PolicyAbout(words, mapOf(policy['about']))),
+        ...gripped(
+          context,
+          above: (grip) => _lead(context, strings, policy, words, now ?? latest, grip),
+          below: (grip) => isSettled
+              ? PolicyAbout(words, mapOf(policy['about']), grip: grip)
+              : _Standing(desk, words, policy, latest: latest, grip: grip),
+        ),
+        if (!isSettled) Aside(PolicyAbout(words, mapOf(policy['about']))),
         _Words(
           words,
           now: now ?? (proposed == null ? latest : null),
@@ -100,6 +101,7 @@ class GuardrailPolicyScreen extends StatelessWidget {
                 )
               : null,
         ),
+        if (isSettled) Aside(_Standing(desk, words, policy, latest: latest, isFolded: true)),
         if (latest['ends_policy'] != true && policy['cannot_run_because'] == null)
           Aside(
             TryPolicy(
@@ -229,7 +231,17 @@ String? _typed(Object? words) => switch ('${words ?? ''}'.trim()) {
 /// The three acts that bring words into force: written, agreed to, put in force. Nothing changes until the last of
 /// them, and the one that is next stands under them, on the signal where this reader may do it.
 class _Standing extends StatelessWidget {
-  const _Standing(this.desk, this.words, this.policy, {required this.latest, this.grip});
+  const _Standing(
+    this.desk,
+    this.words,
+    this.policy, {
+    required this.latest,
+    this.grip,
+    this.isFolded = false,
+  });
+
+  /// Nothing is to be done about it: a line that says since when it holds, and opens on who wrote it and agreed.
+  final bool isFolded;
 
   final GuardrailDesk desk;
   final GuardrailWords words;
@@ -243,8 +255,20 @@ class _Standing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final approval = mapOf(latest['approval']);
-    final live = latest['state'] == 'live';
+    if (isFolded) {
+      return Tile(
+        padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.one),
+        child: FoldRow(
+          name: strings('legal.guardrail.state'),
+          about: together(strings, [
+            strings('legal.guardrail.steps.inForce.done'),
+            if (latest['in_force_from'] case final from?) formatsOf(context).date('$from'),
+          ]),
+          isAboutKept: false,
+          within: (context) => _way(context, strings),
+        ),
+      );
+    }
     final acts = _acts(context, strings);
     final isMine = acts.any((act) => act.primary);
 
@@ -257,40 +281,42 @@ class _Standing extends StatelessWidget {
           spacing: Space.three,
           children: [
             BesideGrip(grip, child: Headline(strings('legal.guardrail.state'))),
-            TimeLine([
-              for (final (key, said, by, at) in [
-                ('written', 'done', latest['proposed_by'], latest['proposed_at']),
-                (
-                  'agreed',
-                  approval['status'] == 'approved' || live
-                      ? 'done'
-                      : approval['status'] == 'rejected'
-                      ? 'refused'
-                      : 'waits',
-                  approval['decided_by'],
-                  approval['decided_at'],
-                ),
-                (
-                  'inForce',
-                  live ? 'done' : 'waits',
-                  latest['put_in_force_by'],
-                  latest['in_force_from'],
-                ),
-              ])
-                Happening(
-                  at == null || said == 'waits' ? '' : formatsOf(context).dateTime('$at'),
-                  strings('legal.guardrail.steps.$key.$said'),
-                  about: said == 'waits' ? null : named(nameOf(strings, by)).ifAny,
-                  isNotYet: said == 'waits',
-                  saysSo: true,
-                ),
-            ]),
+            _way(context, strings),
             for (final said in _said(strings)) ProseText(said, style: context.type.bodyMedium),
             if (acts.isNotEmpty) ActRow(acts),
           ],
         ),
       ),
     );
+  }
+
+  Widget _way(BuildContext context, Strings strings) {
+    final approval = mapOf(latest['approval']);
+    final live = latest['state'] == 'live';
+
+    return TimeLine([
+      for (final (key, said, by, at) in [
+        ('written', 'done', latest['proposed_by'], latest['proposed_at']),
+        (
+          'agreed',
+          approval['status'] == 'approved' || live
+              ? 'done'
+              : approval['status'] == 'rejected'
+              ? 'refused'
+              : 'waits',
+          approval['decided_by'],
+          approval['decided_at'],
+        ),
+        ('inForce', live ? 'done' : 'waits', latest['put_in_force_by'], latest['in_force_from']),
+      ])
+        Happening(
+          at == null || said == 'waits' ? '' : formatsOf(context).dateTime('$at'),
+          strings('legal.guardrail.steps.$key.$said'),
+          about: said == 'waits' ? null : named(nameOf(strings, by)).ifAny,
+          isNotYet: said == 'waits',
+          saysSo: true,
+        ),
+    ]);
   }
 
   Json? get _request => mapOrNull(policy['request']);
