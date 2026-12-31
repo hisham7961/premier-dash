@@ -56,7 +56,7 @@ const compared = computed(() => (wereRead.data.value?.data ?? [])
 const howMany = computed(() => (wereRead.data.value?.meta?.total > compared.value.length ? word('latestOf', { n: compared.value.length, all: wereRead.data.value.meta.total }) : null));
 /** What runs is told by the list itself, which names it first. Narrowed to another state the list no longer knows, and what it said stays. */
 const running = ref(null);
-watch(() => list.resource.data.value, (now) => { unread.load(); wereRead.load(); if (now && ['', undefined, 'running'].includes(filters.state)) running.value = rows.value.find(({ state }) => state === 'running') ?? null; }, { immediate: true });
+watch(() => list.resource.data.value, (now) => { unread.load(); wereRead.load(); if (now && ['', undefined, 'running'].includes(filters.value.state)) running.value = rows.value.find(({ state }) => state === 'running') ?? null; }, { immediate: true });
 const isComing = computed(() => unread.data.value === null && !unread.error.value || wereRead.data.value === null && !wereRead.error.value);
 const way = (one) => ({ path: `/enterprise/marketing/experiments/${one.id}`, query: entityOf(route) });
 /** The one that wants somebody first: what is over and unread, or else what runs. */
@@ -64,7 +64,7 @@ const open = computed(() => waits.value ?? running.value);
 const isBoth = computed(() => waits.value !== null && running.value !== null);
 
 /* "All of them" is not a state of an experiment: it is the lens that clears the narrowing, and it is named apart. */
-const on = computed(() => (STATES.includes(filters.state) ? filters.state : 'all'));
+const on = computed(() => (STATES.includes(filters.value.state) ? filters.value.state : 'all'));
 const lenses = computed(() => [
     { key: 'all', label: word('lenses.all'), held: null },
     // The whole path, not `word`: a key a list puts together is read from the top by `i18n.test.mjs`, which cannot see

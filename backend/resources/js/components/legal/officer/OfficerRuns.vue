@@ -1,5 +1,5 @@
 <script setup>
-/* Every time it worked for this entity, the latest first, with what each run left behind. Shown once it has. */
+/* Every time it worked for this entity, the latest first, with what each run left behind. The only one there was is told over the page already. */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import ListNotes from '../ListNotes.vue';
@@ -20,6 +20,9 @@ const { t, locale } = useI18n();
 const list = useLegalList(api.runs, []);
 const { rows, meta, resource } = list;
 
+/** More than the last run, or no answer that says so. */
+const isMore = computed(() => (meta.value ? meta.value.total !== 1 : resource.state.value !== 'loading' && resource.state.value !== 'idle'));
+
 const columns = computed(() => [
     { key: 'started_at', label: t('legal.officer.runs.when'), nowrap: true, primary: true },
     { key: 'state', label: t('legal.officer.runs.state') },
@@ -33,7 +36,7 @@ defineExpose({ load: () => resource.load() });
 </script>
 
 <template>
-  <PageSection :title="t('legal.officer.runs.title')">
+  <PageSection v-if="isMore" :title="t('legal.officer.runs.title')">
     <ResourceState :resource="resource" :rows="4">
       <DataTable :columns="columns" :rows="rows" :row-to="(row) => row.to">
         <template #cell-started_at="{ row }">

@@ -48,15 +48,16 @@ export default {
     },
     levels: {
         title: 'Autonomy', note: 'Each level adds to the ones before it. The third and fourth level are given by somebody who governs the office. No level opens more data.',
-        asked: 'Does when asked', itself: 'Begins by itself, where its terms name it', who: 'Works at this level', nobody: 'Nobody', onlyAsked: 'Never begun without being asked: {acts}.',
+        asked: 'Does when asked', itself: 'Begins by itself, where its terms name it', who: 'Works at this level', nobody: 'Nobody', onlyAsked: 'Never begun without being asked: {acts}.', inPart: 'in part',
         never: 'What no AI employee ever does', neverNote: 'At no level, with no permission, no approval and no instruction. A person does it, outside this center.',
     },
     policy: {
-        nobody: 'nobody named', department: 'Department: {name}', everywhere: 'The whole office', data: 'Data: {data}', brand: 'Brand: {name}', aBrand: 'A brand that is not open to you', activity: 'Activity: {name}', setBy: 'Set by {name} on {day}', endedBy: 'Ended by {name} on {day}', end: 'End',
+        nobody: 'nobody named', department: 'Department: {name}', everywhere: 'The whole office', data: 'Data: {data}', brand: 'Brand: {name}', aBrand: 'A brand that is not open to you', activity: 'Activity: {name}', setBy: 'Set by {name} on {day}', endedBy: 'Ended by {name} on {day}', end: 'End', more: { one: 'One more rule', other: '{n} more rules' },
     },
     grant: {
         platform: 'the platform', acts: 'Only for: {acts}', anyAct: 'For everything its level allows', fields: 'Only this data: {fields}', until: 'Until {when}', wasUntil: 'It was to hold until {when}', askedBy: 'Asked by {name}, {when}', askedItself: 'Asked by the employee itself, for {name}, {when}',
         givenBy: 'Given by {name}, {when}', endedBy: 'Ended by {name}, {when}', toWork: 'Open the task', toApproval: 'Open the request', withdraw: 'Withdraw', takeBack: 'Take back',
+        details: 'Why, and who asked', more: { one: 'One more', other: '{n} more' }, left: { one: 'One day left', other: '{n} days left' }, lastDay: 'Ends today',
     },
     acts: {
         because: 'Reason', kept: 'It is kept with it, for whoever looks it up later.',

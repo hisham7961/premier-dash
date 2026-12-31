@@ -1,4 +1,17 @@
 {
+  "dialog:PublicKnowledgePage.act": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Approve, refuse and withdraw name the text they are about and say in one sentence which offices may be told it afterwards",
+      "question": "Do I let every office use this text, or take it from them?",
+      "leads": "The question with the title of the text"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
   "dialog:acts.*Title": {
     "rethought": {
       "by": "dw2",
@@ -67,34 +80,144 @@
   "dialog:workforce.memory.act.addTitle": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "The one act at the end of the row of pages: what it is and its words come first, whose it is next, the days last"
+      "on": "2026-12-31",
+      "why": "What should be remembered is the first field, whose it is follows, and other names and days are folded with what they hold",
+      "question": "What should the office remember from now on?",
+      "leads": "An empty box for the words to be remembered"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.memory.act.approveTitle": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "Opens from the lime piece where the whole words stand, and from each row that waits, so that nobody opens a page to approve"
+      "on": "2026-12-31",
+      "why": "Opened from the lime piece beside the words, it names the thing and asks only as what it is approved, until when and a note",
+      "question": "As what, and until when, do I let everybody be told this?",
+      "leads": "The name of the thing in the question itself"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:workforce.memory.act.correctTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "The words to be remembered are its first field now, then the subject, then kind and confidence; what is written already is named in the fold",
+      "question": "What should it say instead?",
+      "leads": "The remembered words, written in already and ready to be changed"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:workforce.memory.act.endTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Asks why it no longer holds, under the name of the thing, and says that its text stays among the former ones",
+      "question": "Why does this no longer hold?",
+      "leads": "The question with the name of the thing over the one box for the reason"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:workforce.memory.act.forgetTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Names the thing whose text goes, how far the removal reaches and what alone remains, with the reason as its one field",
+      "question": "What goes for good if I remove this text, and why do I?",
+      "leads": "The question with the name of the thing whose text goes"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:workforce.memory.act.holdTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "A legal hold is placed with its reason alone; beside the button stands that nobody can remove the text meanwhile",
+      "question": "Why must this text be kept whatever its time says?",
+      "leads": "The name of the text under hold, then the reason"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.memory.act.refuseTitle": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "Stands quietly beside Approve on the lime piece and names what is refused in its title, with room for a note"
+      "on": "2026-12-31",
+      "why": "Opened beside Approve on the lime piece; one note, and what becomes of the text is said next to the red button",
+      "question": "Do I really keep this from being told, and shall I say why?",
+      "leads": "The question with the thing's name, then one box for a note"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:workforce.memory.act.releaseTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Lifting the hold asks nothing and says beside the button what may be removed again from then on",
+      "question": "May this text be removed again from now on?",
+      "leads": "The question alone, with what follows from a yes beside the red button"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:workforce.memory.common.formTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Title and text in both languages stand side by side, then the source with its two days in one row and its address under them",
+      "question": "What should every office know, and where is it written?",
+      "leads": "The kind, then title and text in Arabic and English side by side"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:workforce.memory.preferences.changeTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Says which wish is changed under its title; what is wished comes before where it holds, and a pressed kind is chosen already",
+      "question": "How would I rather have it?",
+      "leads": "The subject of the wish, and under it its words ready to be changed"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:workforce.memory.preferences.removeTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Names the wish that is taken back, its subject and its words, which the window did not say before",
+      "question": "Which wish do I take back, and what happens then?",
+      "leads": "The wish itself, its subject and its words"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.memory.terms.title": {
@@ -158,6 +281,105 @@
       "on": "2026-12-30"
     }
   },
+  "part:workforce/gov/GrantRow": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "What was lent leads under the name, and its days are a band that runs out from left to right with the days left as its words; a request is only an outline. Reason, acts, data and who asked or gave open under it."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/gov/LentNow": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "What is lent lies on orchid under the rules, what waits for an answer first, two in sight; with nothing lent it is one low piece with the act that asks."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/gov/LevelsPart": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Four lists became one flight: an act lies on the step it is begun by itself from, the pale tread before it is where it is only done when asked, and faces stand on the highest step their level reaches. In a hand it is walked down, a tread further in for each level."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/gov/NeverDone": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "What no employee ever does was a grey box of small words and is a piece of its own on graphite: six names a row under the pair, or two beside the flight where nothing narrows it."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/gov/PolicyRow": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "The act is the name, with the mark that also stands on its step; what the rule asks and for which part of the office is one line under it, the reason follows, and End stands at the end of the row."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/gov/RulesHere": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "The rules lie on amber beside the flight, three in sight and the others behind a line; that they hold in the whole office and whose word they are is said once where all of them share it."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/memory/CommonRead": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "One text for all offices read whole beside the shelf: lime where this reader may approve it, amber where its last day is over"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/memory/CommonShelf": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Books that lie flat with their names on their backs, a shelf for each kind; outlined while they wait, hatched on the edge once over"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/memory/ItemStanding": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "The words set as large as their length allows on the black piece; notes keep only what ended, removed or holds the text"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
   "part:workforce/memory/KnowledgeRow": {
     "rethought": {
       "by": "dw2",
@@ -169,11 +391,44 @@
       "on": "2026-12-30"
     }
   },
+  "part:workforce/memory/KnownOfIt": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "The facts no drawing tells, who may read it and on whose authority, in a small grid; what never happened is one sentence"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
   "part:workforce/memory/KnownRow": {
     "rethought": {
       "by": "dw2",
       "on": "2026-12-30",
       "why": "The answer is larger than its name, its source and day are one line, and two that contradict stand side by side"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/memory/LifeOfIt": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "A band for each version over the same days, quiet for the former, hatched for what waits or is still to come, with beads for the telling"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/memory/MayItBeRelied": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "One piece for the matter that weighs most, waiting, replaced, out of date or read like an order, with its answer in reach"
     },
     "seen": {
       "by": "dw2",
@@ -196,6 +451,50 @@
       "by": "dw2",
       "on": "2026-12-30",
       "why": "Reach is nested, so it is drawn as arches one within the other, with time from left to right along each of them"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/memory/WhoWasTold": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "The count of tellings large on orchid, the last employees and for whom beside it, its corner leading to the whole log"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/memory/WhoseWord": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Record, work, decision, speaker and approver as stations on one thread from the source to the yes, an open ring where it is missing"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/memory/WishesKept": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Threads run out of the reader to each wish; over the full width place and day stand beside the sentence, on a phone under it"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/memory/WishesOpen": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Kinds of wishes still unsaid, each with an example and a dashed ring, pressed to begin; under the wishes once there are many"
     },
     "seen": {
       "by": "dw2",
@@ -459,6 +758,19 @@
       "on": "2026-12-30"
     }
   },
+  "tabs:PublicKnowledgePage.state": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "The five states share one row with the search and the kind; the first shows what waits as outlines among what is in use",
+      "question": "Which of the common texts do I want to see: used, waiting, or gone?",
+      "leads": "The state that is chosen, in black, at the start of the row"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
   "tabs:SchedulesPage.tab": {
     "rethought": {
       "by": "dw2",
@@ -471,6 +783,47 @@
       "by": "dw2",
       "on": "2026-12-30"
     }
+  },
+  "web:workforce.governance": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "question": "What may the employees of this office do, what do they begin by themselves, and what narrows it?",
+      "leads": "The flight of steps: each act once, by its name, on the step it is begun by itself from, with the faces of those who work at a level standing on it.",
+      "why": "Four lists of the same acts became one drawing in which an act stands once. The acts a rule narrows are black on their step and lead to the rule beside them; what is lent for a time runs down on a band of its days; what nobody ever does stands whole on graphite and moves up beside the flight where there are no rules or nothing is lent. Rules that ended and what was lent before are folded."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "dialog:workforce.gov.acts.policyTitle": {
+        "words": "What it is about, what holds and the reason stand first; department, brand, activity and data wait behind one line, for left empty they mean the whole office.",
+        "looked": "web-designer (dw2): by Add a rule on the amber piece, dark, 1440"
+      },
+      "dialog:workforce.gov.acts.endTitle": {
+        "words": "It names the act in its question, and under it what the rule asked and why it was set.",
+        "looked": "web-designer (dw2): by End at the first rule, 390 and 1440"
+      },
+      "dialog:workforce.gov.acts.grantTitle": {
+        "words": "Who, which permissions, what for, how many days and why, in the order they are thought of; one task, some acts or some data alone are folded.",
+        "looked": "web-designer (dw2): by Ask for permissions on the orchid piece, light, 1440"
+      },
+      "dialog:workforce.gov.acts.withdrawTitle": {
+        "words": "It names the employee and the permissions that were asked for, and that nobody decides it any more.",
+        "looked": "web-designer (dw2): by Withdraw at a request of the reader's own, put in by an invented answer, 390"
+      },
+      "dialog:workforce.gov.acts.takeBackTitle": {
+        "words": "The permissions that are taken stand under the name of the employee, and beside the button that work which needs them stops.",
+        "looked": "web-designer (dw2): by Take back at what is lent to Omar, dark, 1440"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a drawing of names and holds no figure: the flight of steps opens the first window, and the only numbers are the levels and the days a loan still has."
+      }
+    ]
   },
   "web:workforce.health": {
     "rethought": {
@@ -509,6 +862,20 @@
     },
     "with": {}
   },
+  "web:workforce.memoryItem": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "May I rely on this one thing, whose word is it, and who acted on it already?",
+      "leads": "The remembered sentence itself at the size of a lead, over a band of the days it held, a bead on the day it was told",
+      "why": "The list of versions became bands on one line of time under the words; source, who said it and who decided became one thread; what stands in the way (waits, out of date, corrected) is a piece of its colour with the acts that answer it; three panels that each said nothing are one line"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
   "web:workforce.models": {
     "rethought": {
       "by": "dw2",
@@ -534,6 +901,40 @@
       "by": "dw2",
       "on": "2026-12-30"
     }
+  },
+  "web:workforce.preferences": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "What did I ask of everybody who works for me, and what have I not said yet?",
+      "leads": "The reader's own sign with a thread to each wish, the wish as its sentence and the place it holds in beside it",
+      "why": "Boxes sorted by office became threads sorted by what the wish is about, so that the word for one office stands under the general one it goes before; the kinds nothing was said of are presses on orchid that begin the form with that kind chosen"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "web:workforce.publicKnowledge": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "What may every office be told, is it still in date, and does something wait for my yes?",
+      "leads": "Books on the shelf of their kind, those that wait as outlines, and the first one to answer open on lime beside them",
+      "why": "The long list of texts became a shelf with one text read beside it; what waits was behind a tab and now lies on the same shelves, so the page no longer opens on nothing while two proposals wait"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    },
+    "with": {},
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "On a phone the proposal that waits is read before the shelf and its counts: the page is led by a text and its yes, not by a figure"
+      }
+    ]
   },
   "web:workforce.quality.reviews": {
     "rethought": {

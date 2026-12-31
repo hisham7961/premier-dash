@@ -17,6 +17,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'company_behind.dart';
 import 'company_forms.dart';
+import 'company_owners.dart';
 import 'company_pieces.dart';
 import 'company_signers.dart';
 import 'company_words.dart';

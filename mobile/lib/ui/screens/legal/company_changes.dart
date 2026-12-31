@@ -8,6 +8,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/choice_menu.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -83,12 +84,17 @@ class _ChangesPanelState extends State<ChangesPanel> {
       builder: (context, answer) {
         final parts = rowsOf(mapOf(answer['meta'])['subjects']);
 
-        return Panel(
-          title: strings('legal.changes.title'),
-          note: strings('legal.changes.body'),
-          rows: [
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            ProseText(
+              strings('legal.changes.body'),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+            ),
             if (parts.length > 1)
-              PanelRow(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ChoiceMenu<String>(
                     label: strings('legal.changes.part'),

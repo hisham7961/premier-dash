@@ -942,6 +942,15 @@ void _inOrder(LegalScreen page, List<String> words) {
   }
 }
 
+/// Opens the line of one company. It stands above the place where the work begins, which names a company too.
+Future<void> _unfold(LegalScreen page, String company) async {
+  final line = find.textContaining(company).first;
+  await page.tester.ensureVisible(line);
+  await page.tester.pump();
+  await page.tester.tap(line);
+  await page.settle();
+}
+
 void main() {
   // ─── What crossed a border ───
 
@@ -2104,9 +2113,14 @@ void main() {
     );
 
     expect(page.asked.firstWhere((one) => one.path == _sideBySide).query['entities'], 'all');
-    expect(page.says('What the page rests on.'), isTrue);
-    expect(page.times('First Trading Company W.L.L.'), 1);
+    // The one with something late is named again where the work begins, and nowhere else.
+    expect(page.times('First Trading Company W.L.L.'), 2);
     expect(page.times('Second Trading FZ-LLC'), 1);
+    expect(page.says('One planned entity is not here. It owes nobody anything yet.'), isTrue);
+    await page.tap('How to read this page');
+    expect(page.says('What the page rests on.'), isTrue);
+    await _unfold(page, 'First Trading Company W.L.L.');
+    await _unfold(page, 'Second Trading FZ-LLC');
     for (final said in const [
       'Kuwait, KWD',
       'United Arab Emirates, AED',
@@ -2121,6 +2135,8 @@ void main() {
       expect(page.says(said), isTrue, reason: '$said is not in:\n${page.lines.join('\n')}');
     }
     // A label that calls a figure an estimate is not followed by a mark that says it again.
+    expect(page.times('Estimated sales tax'), 1);
+    await page.tap('Why some figures are missing');
     expect(page.times('Estimated sales tax'), 2);
     expect(page.lines.contains('Estimate'), isFalse);
     // Neither what the two come to, nor a word for it.
@@ -2142,7 +2158,7 @@ void main() {
     // One that only one of them lacks names it. One they all lack names none of them.
     expect(page.times('No company’s books are linked to it.'), 1);
     expect(page.times('Second Trading FZ-LLC'), 2);
-    expect(page.times('First Trading Company W.L.L.'), 1);
+    expect(page.times('First Trading Company W.L.L.'), 2);
   });
 
   testWidgets('what the reader may not see is said without being asked', (tester) async {
@@ -2202,9 +2218,11 @@ void main() {
     expect(page.says('First Trading Company W.L.L.'), isTrue);
 
     // The company of the second one is not selected, so its page would show another entity.
+    await _unfold(page, 'Second Trading FZ-LLC');
     await page.tap('Net sales tax on record');
     expect(page.asked.map((one) => one.path), isNot(contains(endsWith('/tax-position'))));
 
+    await _unfold(page, 'First Trading Company W.L.L.');
     final ours = find.text('Net sales tax on record').first;
     await tester.ensureVisible(ours);
     await tester.tap(ours);

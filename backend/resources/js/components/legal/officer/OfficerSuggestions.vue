@@ -1,12 +1,14 @@
 <script setup>
 /*
  * What the officer put forward for a person to decide on. Taking one up puts work on the task list or
- * a risk on the register, as the person who takes it up says, and declining it says why.
+ * a risk on the register, as the person who takes it up says, and declining it says why. What several of them have in common, what is to be
+ * done, the finding their names begin with, the day and the run, is said once over them, and a row is the name of what it is about.
  */
 import { computed, ref, watch } from 'vue';
 import ActForm from '../ActForm.vue';
 import FilterBar from '../FilterBar.vue';
 import FirstFew from '../../FirstFew.vue';
+import OpenableName from '../../OpenableName.vue';
 import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -48,6 +50,15 @@ const together = (shown) => shown.reduce((sets, row) => {
 
     return sets;
 }, []);
+/** The words every name of a set begins with, up to their colon. A set of one keeps its name whole. */
+const headOf = (set) => {
+    const [, head] = set.length > 1 ? /^([^:]+): /u.exec(titleOf(set[0])) ?? [] : [];
+
+    return head && set.every((row) => titleOf(row).startsWith(`${head}: `)) ? head : null;
+};
+const restOf = (row, set) => (headOf(set) ? titleOf(row).slice(headOf(set).length + 2) : titleOf(row));
+/** The run all of a set came from, or null. */
+const runOf = (set) => (set.every(({ run }) => run.id === set[0].run.id) ? set[0].run : null);
 const found = (row) => t('legal.officer.suggestions.kindAndDay', { kind: said(row.kind, locale.value), date: formatDate(row.found_at, locale.value) });
 const decided = (row) => (row.decided_by === null ? null : t('legal.officer.suggestions.decided', {
     state: said(row.state, locale.value), name: asWritten(row.decided_by.name), date: formatDate(row.decided_at, locale.value),
@@ -77,7 +88,7 @@ function settled() {
 </script>
 
 <template>
-  <PageSection :title="t('legal.officer.suggestions.title')" framed>
+  <PageSection id="officer-suggestions" :title="t('legal.officer.suggestions.title')" framed>
     <template #actions>
       <FilterBar>
         <UiField :label="t('legal.officer.suggestions.show')" for-id="suggestions-view">
@@ -91,15 +102,15 @@ function settled() {
       <p v-if="rows.length === 0" class="quiet">{{ t(view === 'proposed' ? 'legal.officer.suggestions.none' : 'legal.officer.suggestions.noneOfThese') }}</p>
       <FirstFew v-else v-slot="{ rows: shown }" :rows="rows" :most="8" :named="rows.findIndex(({ id }) => named === `suggestion:${id}`)" inset>
         <div v-for="set in together(shown)" :key="set[0].id" class="put__set">
-          <p class="put__act">{{ isolateFigures(actOf(set[0])) }} <span class="put__quiet">{{ isolateFigures(found(set[0])) }}</span> <span v-if="view === 'proposed' && !set[0].may_decide" class="put__quiet">{{ t('legal.officer.suggestions.notYours') }}</span></p>
+          <div class="put__over">
+            <h3 v-if="headOf(set)" class="put__head">{{ headOf(set) }}</h3>
+            <p class="put__act">{{ isolateFigures(actOf(set[0])) }} <span class="put__quiet">{{ isolateFigures(found(set[0])) }}</span> <router-link v-if="runOf(set)" :to="runOf(set).to">{{ t('legal.officer.last.open') }}</router-link> <span v-if="view === 'proposed' && !set[0].may_decide" class="put__quiet">{{ t('legal.officer.suggestions.notYours') }}</span></p>
+          </div>
           <ul class="put">
             <li v-for="row in set" :id="`suggestion:${row.id}`" :key="row.id" :class="{ 'put__named': named === `suggestion:${row.id}` }">
               <div class="put__what">
-                <p class="put__title">{{ isolateFigures(titleOf(row)) }}</p>
-                <p class="put__quiet">
-                  <router-link v-if="row.about" :to="row.about">{{ t('legal.officer.suggestions.about') }}</router-link>
-                  <router-link :to="row.run.to">{{ t('legal.officer.last.open') }}</router-link>
-                </p>
+                <p class="put__title"><OpenableName :to="row.about" :title="t('legal.officer.suggestions.about')">{{ isolateFigures(restOf(row, set)) }}</OpenableName></p>
+                <p v-if="!runOf(set)" class="put__quiet"><router-link :to="row.run.to">{{ t('legal.officer.last.open') }}</router-link></p>
                 <p v-if="decided(row)" class="put__quiet">
                   {{ isolateFigures(decided(row)) }}
                   <router-link v-if="row.became" :to="row.became.to">{{ t(row.kind.code === 'risk' ? 'legal.officer.suggestions.openRisk' : 'legal.officer.suggestions.openTask') }}</router-link>
@@ -152,19 +163,24 @@ function settled() {
 .gone { color: var(--text); }
 .subject { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 .put__set:last-child { padding-block-end: var(--space-2); }
-.put__act { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); max-width: 60rem; margin: 0; padding: var(--space-4) var(--space-5) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.put__over { display: grid; gap: var(--space-1); padding: var(--space-5) var(--space-5) var(--space-2); }
+.put__head { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.put__act a { color: var(--text-2); }
+.put__act { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); max-width: 60rem; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .put__act .put__quiet { color: var(--text-3); }
 .put { margin: 0; padding: var(--space-2) 0; list-style: none; }
-.put li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-5); scroll-margin-block: var(--space-8); }
+.put li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); min-height: 48px; padding: var(--space-2) var(--space-5); scroll-margin-block: var(--space-8); }
 .put .put__named { background: var(--up); box-shadow: inset 3px 0 0 var(--bone); }
 [dir='rtl'] .put .put__named { box-shadow: inset -3px 0 0 var(--bone); }
 .put__what { flex: 1 1 20rem; min-width: 0; overflow-wrap: anywhere; }
 .put__what p { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .put__what .put__title { font-size: var(--type-2); color: var(--text); }
+.put__title a { color: inherit; text-decoration: none; }
+.put__title a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .put__what .put__quiet { color: var(--text-3); }
 .put__what .put__quiet { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
 .put__quiet a { color: var(--text-2); }
 .put__what .put__note { margin-block-start: var(--space-2); padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--edge); }
 .put__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-@media (max-width: 640px) { .put__act, .put li, .quiet, .gone { padding-inline: var(--space-4); } }
+@media (max-width: 640px) { .put__over, .put li, .quiet, .gone { padding-inline: var(--space-4); } }
 </style>

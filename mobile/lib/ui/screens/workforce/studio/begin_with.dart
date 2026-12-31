@@ -63,71 +63,67 @@ class _BeginWithState extends State<BeginWith> {
       onTap: () => widget.onChosen({key: idOf(one['id'])}),
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        AskHead(
-          word('whomToBegin'),
-          at: 0,
-          of: 3,
-          where: word('of', {'n': 1}),
-          made: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.one,
-            children: [
-              for (final way in _ways)
-                _Way(
-                  word('ways.$way'),
-                  word('why.$way'),
-                  isChosen: way == _way,
-                  onTap: () => setState(() => _way = way),
-                ),
-            ],
-          ),
+    return Sides([
+      AskHead(
+        word('whomToBegin'),
+        at: 0,
+        of: 3,
+        where: word('of', {'n': 1}),
+        made: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: [
+            for (final way in _ways)
+              _Way(
+                word('ways.$way'),
+                word('why.$way'),
+                isChosen: way == _way,
+                onTap: () => setState(() => _way = way),
+              ),
+          ],
         ),
-        switch (_way) {
-          'role' => AsyncSection<List<Json>>(
-            key: const ValueKey('role'),
-            load: widget.studio.roles,
-            rows: 8,
-            panel: true,
-            builder: (context, roles) => _Roles(roles, onChosen: _role),
+      ),
+      Aside(switch (_way) {
+        'role' => AsyncSection<List<Json>>(
+          key: const ValueKey('role'),
+          load: widget.studio.roles,
+          rows: 8,
+          panel: true,
+          builder: (context, roles) => _Roles(roles, onChosen: _role),
+        ),
+        'template' => listOf(
+          widget.studio.templates,
+          (one) => EntryRow(
+            name: ownWords(strings, one, 'title') ?? '',
+            about: ownWords(strings, one, 'about') ?? ownWords(strings, one['role']),
+            goesOn: true,
+            onTap: () => widget.onChosen({'template_id': idOf(one['id'])}),
           ),
-          'template' => listOf(
-            widget.studio.templates,
-            (one) => EntryRow(
-              name: ownWords(strings, one, 'title') ?? '',
-              about: ownWords(strings, one, 'about') ?? ownWords(strings, one['role']),
-              goesOn: true,
-              onTap: () => widget.onChosen({'template_id': idOf(one['id'])}),
-            ),
-            none: 'noTemplates',
-          ),
-          'copy' => listOf(
-            // An assistant belongs to one person, and is no pattern for another.
-            () async => [
-              for (final one in await widget.studio.employees())
-                if (one['kind'] != 'personal') one,
-            ],
-            (one) => who(one, 'copy_of_deployment_id'),
-            none: 'nobodyYet',
-          ),
-          'shared' => listOf(
-            widget.studio.pool,
-            (one) => who(one, 'shared_employee_id'),
-            none: 'nobodyShared',
-          ),
-          _ => Act(
-            word('beginBlank'),
-            kind: ActKind.bone,
-            isWide: true,
-            onPressed: () => widget.onChosen(const {}),
-          ),
-        },
-        Quiet(word('subtitle')),
-      ],
-    );
+          none: 'noTemplates',
+        ),
+        'copy' => listOf(
+          // An assistant belongs to one person, and is no pattern for another.
+          () async => [
+            for (final one in await widget.studio.employees())
+              if (one['kind'] != 'personal') one,
+          ],
+          (one) => who(one, 'copy_of_deployment_id'),
+          none: 'nobodyYet',
+        ),
+        'shared' => listOf(
+          widget.studio.pool,
+          (one) => who(one, 'shared_employee_id'),
+          none: 'nobodyShared',
+        ),
+        _ => Act(
+          word('beginBlank'),
+          kind: ActKind.bone,
+          isWide: true,
+          onPressed: () => widget.onChosen(const {}),
+        ),
+      }),
+      Quiet(word('subtitle')),
+    ]);
   }
 
   /// A role made for one person asks whose assistant it is to be.

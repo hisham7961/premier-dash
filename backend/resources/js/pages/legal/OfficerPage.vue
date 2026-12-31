@@ -1,8 +1,8 @@
 <script setup>
 /*
- * The legal officer for one entity: whether it works by itself and on whose authority, what it put
- * forward, what each run did, and the one list of what it may do alone. Where it was never let work
- * there is nothing it did, so its state and that list are the page.
+ * The legal officer for one entity: whether it works by itself and on whose authority, how much of what it could do passes without a
+ * person, and how many of its suggestions wait for one. Then the suggestions, its runs once there was more than one, and the list of what
+ * it may do alone, folded. Where it was never let work there is nothing it did, so its state and that list are the page.
  *
  * `?suggestion=` marks one of the suggestions, which is where a run and a notice lead.
  */
@@ -17,12 +17,14 @@ import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import WhoWorksOn from '../../components/workforce/shared/WhoWorksOn.vue';
 import { legalOfficer as api } from '../../api/endpoints.js';
+import { asWritten } from '../../lib/bilingual.js';
 import { said } from '../../lib/legalDuty.js';
 import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, locale } = useI18n();
-const { entityId } = useLegalEntity();
+const { entity, entityId } = useLegalEntity();
+const name = computed(() => entity.value && asWritten(entity.value.display_name || entity.value.name));
 
 const officer = useEntityResource((entity, signal) => api.standing(entity, signal));
 const standing = computed(() => officer.data.value?.data ?? null);
@@ -38,13 +40,13 @@ function changed() {
 
 <template>
   <LegalPage :title="t('legal.officer.title')" :subtitle="t('legal.officer.subtitle')" entity>
-    <WhoWorksOn kind="officer" which="legal" :entity="entityId" />
     <ResourceState :resource="officer">
       <template #coming="{ state, closed, again }"><PageComing style="--coming-lead: 260px" :state="state" :told="closed" form="plain" :rows="[232, 236]" @retry="again" /></template>
-      <OfficerLeave :entity="entityId" :standing="standing" :meta="meta" @changed="changed" />
+      <OfficerLeave :entity="entityId" :name="name" :standing="standing" :meta="meta" @changed="changed" />
       <OfficerSuggestions v-if="standing.leave !== null" :key="entityId" :entity="entityId" @decided="officer.load()" />
       <OfficerRuns v-if="standing.last_run !== null" ref="runs" />
-      <OfficerMayDo :operations="meta.operations" :allowed="allowed" />
+      <OfficerMayDo :operations="meta.operations" :allowed="allowed" :opens="standing.leave === null" />
+      <WhoWorksOn kind="officer" which="legal" :entity="entityId" />
       <ListNotes :notes="[said(meta.note, locale)]" />
     </ResourceState>
   </LegalPage>

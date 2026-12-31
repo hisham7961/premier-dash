@@ -885,7 +885,7 @@ class _FirstFewState extends State<FirstFew> {
               ? strings('legal.compliance.showFewer')
               : strings('legal.compliance.showAll', {'n': formatsOf(context).count(widget.count)}),
           () => setState(() => _all = !_all),
-          after: _all ? Signs.up : Signs.down,
+          isOpen: _all,
         ),
     ]);
   }
@@ -896,10 +896,13 @@ class _FirstFewState extends State<FirstFew> {
 /// Whoever uses it puts first what decides: what is late, refused or unknown is never what is folded
 /// away without a word.
 class FewRows extends StatelessWidget {
-  const FewRows(this.rows, {super.key, required this.most});
+  const FewRows(this.rows, {super.key, required this.most, this.isUnderHead = true});
 
   final List<Widget> rows;
   final int most;
+
+  /// Whether something stands over them that the one line closes off.
+  final bool isUnderHead;
 
   @override
   Widget build(BuildContext context) => FirstFew(
@@ -910,13 +913,12 @@ class FewRows extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (at, row) in rows.take(shown).indexed) ...[
-          at == 0 ? const RowLine() : const SizedBox(height: Space.one),
+          if (at > 0) const SizedBox(height: Space.one) else if (isUnderHead) const RowLine(),
           row,
         ],
-        if (more.isNotEmpty) ...[
-          const RowLine(),
-          Padding(padding: const EdgeInsets.fromLTRB(10, 2, 10, 6), child: more.single),
-        ],
+        // The way to the others stands clear of the last row, and not behind a second line.
+        if (more.isNotEmpty)
+          Padding(padding: const EdgeInsets.fromLTRB(10, Space.one, 10, 6), child: more.single),
       ],
     ),
   );
@@ -952,34 +954,50 @@ List<Widget> restOf(
 
 /// Something to do with the list above it: more of it, or less.
 class FootButton extends StatelessWidget {
-  const FootButton(this.words, this.onTap, {super.key, this.after});
+  const FootButton(this.words, this.onTap, {super.key, this.after, this.isOpen});
 
   final String words;
 
   /// Null while it is being done.
   final VoidCallback? onTap;
 
-  /// Behind the words: onward where they open a page, down where they open the rest of a list.
+  /// Behind the words, where they lead on.
   final IconData? after;
 
+  /// Where it opens the rest of a list: whether that is open, in its mark and to whoever hears it.
+  final bool? isOpen;
+
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: TextButton(
+  Widget build(BuildContext context) {
+    final mark = switch (isOpen) {
+      true => Signs.up,
+      false => Signs.down,
+      null => after,
+    };
+    final button = TextButton(
       onPressed: onTap,
       style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
-      child: after == null
+      child: mark == null
           ? Text(words)
           : Row(
               mainAxisSize: MainAxisSize.min,
               spacing: Space.one,
               children: [
                 Flexible(child: Text(words)),
-                Icon(after, size: 16),
+                Icon(mark, size: 16),
               ],
             ),
-    ),
-  );
+    );
+
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: isOpen == null
+          ? button
+          : MergeSemantics(
+              child: Semantics(expanded: isOpen, child: button),
+            ),
+    );
+  }
 }
 
 // ─── Dates ───
