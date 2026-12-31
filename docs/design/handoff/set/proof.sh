@@ -46,8 +46,8 @@ side=$(mktemp -d); trap 'rm -rf "$side"' EXIT
 (python3 tools/v5/matrix.py --all 2>&1 | grep -v 'nothing wrong' > "$side/2") &
 (python3 tools/release/tests_gone.py | tail -n +2 | grep -v 'None is gone' > "$side/3") &
 (cd backend && DB_DATABASE=pd_$key timeout 120 vendor/bin/phpunit --no-progress --colors=never tests/Architecture/WordsOfCodesTest.php 2>&1 | grep -E '=> .(web|mobile|phone|handset)|^[0-9]+\)|these would be printed|no client prints' > "$side/4") &
-# The guards of the whole web, as far as they name a file this piece has written.
-mine=$(git log --first-parent --no-merges --since='2026-12-28 23:30' --format= --name-only | grep -E 'backend/resources/js/.*\.(vue|js|css)$' | sort -u | sed 's#.*/##' | sort -u)
+# The guards of the whole web, as far as they name a file this piece has written since it joined the last time. What it joined before was asked then.
+mine=$(git diff --name-only claude/premier-design-system...HEAD | grep -E 'backend/resources/js/.*\.(vue|js|css)$' | sort -u | sed 's#.*/##' | sort -u)
 now=$(git rev-parse HEAD:backend/resources HEAD:design HEAD:backend/lang | tr '\n' ' ')
 if [ -n "$mine" ] && [ "$now" != "$(cat $S/tmp/guards-$key.ok 2>/dev/null)" ]; then
   (cd backend && node --test $(cat $S/tmp/guards.txt) 2>&1; node $T/names.mjs $mine 2>&1) | grep -E '^not ok|^    ([-+ ]|[a-z]+\/)' | grep -vE 'actual - expected|^    [-+ ] *[]{}[]' > $S/tmp/guards-$key.txt
@@ -57,8 +57,8 @@ if [ -n "$mine" ] && [ "$now" != "$(cat $S/tmp/guards-$key.ok 2>/dev/null)" ]; t
 $g
 (all of it: $S/tmp/guards-$key.txt. Sizes: \`node design/rewrite.mjs PATH\` turns numbers into tokens in the files you name and never in others; look at the picture afterwards, for a mark laid by half its size must stay there. What is measured on a drawing gets a line with its reason in EXCEPTIONS of design/rewrite.mjs, naming your folder; then put the new count into \"said\" of design/literals.json.)"
 fi
-# The guards of the app, where this piece has written in it (a minute).
-theirs=$(git log --first-parent --no-merges --since='2026-12-28 23:30' --format= --name-only | grep -E '^mobile/.*\.dart$' | sort -u)
+# The guards of the app, where this piece has written in it since then (a minute).
+theirs=$(git diff --name-only claude/premier-design-system...HEAD | grep -E '^mobile/.*\.dart$' | sort -u)
 now=$(git ls-tree HEAD $theirs | md5sum | cut -c1-32); theirs=$(echo "$theirs" | sed 's#.*/##' | sort -u)
 # Asked again when a file of its own has changed; the rest is asked on GitHub at every push.
 if [ -n "$theirs" ] && [ "$now" != "$(cat $S/tmp/guards-phone-$key.ok 2>/dev/null)" ]; then
