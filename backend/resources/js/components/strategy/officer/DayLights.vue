@@ -41,7 +41,7 @@ const open = computed(() => days.value.find(({ id }) => id === props.chosen) ?? 
       <li v-for="one in days" :key="one.id">
         <router-link class="lights__day" :to="at(one.id)" :aria-current="one.id === open.id ? 'true' : null" :aria-label="calledBy([one.short, one.month].filter(Boolean).join(' '), one.says)" :title="one.says">
           <span class="lights__pile" aria-hidden="true"><i v-for="(hue, place) in one.lights" :key="place" :class="`is-${hue}`" /></span>
-          <b class="num">{{ one.short }}</b><small>{{ one.month ?? '\u00a0' }}</small>
+          <b class="num">{{ one.short }}</b>{{ ' ' }}<small>{{ one.month ?? '\u00a0' }}</small>
         </router-link>
       </li>
     </ol>
