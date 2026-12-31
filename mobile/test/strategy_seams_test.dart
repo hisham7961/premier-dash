@@ -696,6 +696,7 @@ void main() {
   group('where a partner is judged', () {
     testWidgets('the papers of the company are read, and brought on the web', (tester) async {
       final screen = await _open(tester, 'strategy.partner', const {'party': '2'}, _partner());
+      await screen.tap('Papers');
       final paper = (centerAnswer('papers')['data'] as List).first as Map;
       expect(screen.lines, contains('${paper['title']}'));
       expect(screen.says('a paper is brought there'), isTrue);
