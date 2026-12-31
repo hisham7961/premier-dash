@@ -1,4 +1,17 @@
 {
+  "phone:BrandScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What are we to this brand, where, and what proves it?",
+      "leads": "Our role in large words with each country it holds for, filled where a document proves it and an outline where none does",
+      "why": "Seven cards of labels became the role on black, the role by country that opens under itself, what is sold with five in sight and the rest in a fold, and facts, evidence and history folded with their counts. On a tablet the products stand beside the roles."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:EffectScreen": {
     "rethought": {
       "by": "ms1",
@@ -12,6 +25,19 @@
       "on": "2026-12-31"
     },
     "with": {}
+  },
+  "phone:OfferScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What do we ask for this product, and what were we really paid?",
+      "leads": "The name with the price we ask and, under a rule, what was paid on average over which days",
+      "why": "Two cards of prices and the head are one black piece, where the two amounts stand apart and one under the other. A product that was only found is asked for on lime, gripping into it, with why it was found; the brand is one row and everything asked once a year lies in three folds."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
   },
   "phone:RivalAnswerScreen": {
     "rethought": {
@@ -142,6 +168,19 @@
         "words": "Eighteen months that were and those to come on forty points of height, left to right in Arabic as well",
         "looked": "ms1 saw it under the shut company in both languages"
       }
+    }
+  },
+  "phone:strategy/know/BrandsScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What do we sell under each brand, what are we to it, and what waits for our yes?",
+      "leads": "How many products we carry under how many brands, each a dot in the hue of our role and a ring where no document proves it",
+      "why": "The two lists had nothing before them. The dots now lead both parts; the roles without a document grip into them on amber, and among the products the first that was found is asked on lime with both answers. What is so of every brand is said once and left the rows, which are a name, our role and the count."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
     }
   },
   "phone:strategy/rivals/CompareScreen": {

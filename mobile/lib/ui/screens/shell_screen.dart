@@ -681,28 +681,30 @@ class _ShellScreenState extends State<ShellScreen> {
       says: strings('nav.mapFind'),
       finds: _found,
       groups: (sheet) => [
-        (
-          '',
-          [
-            for (final (name, _, sign) in tabs)
-              Way(
-                strings(name),
-                sign: sign,
-                isPlace: true,
-                isHere: name == open,
-                tint: switch (name) {
-                  'nav.sales' => (hues) => hues.orchid,
-                  'nav.finance' => (hues) => hues.azure,
-                  'nav.inventory' => (hues) => hues.amber,
-                  _ => (hues) => hues.violet,
-                },
-                onTap: () {
-                  Navigator.of(sheet).pop();
-                  _toTab(name);
-                },
-              ),
-          ],
-        ),
+        // A bar with one place has it under the thumb already: the map names what stands beside it.
+        if (tabs.length > 1)
+          (
+            '',
+            [
+              for (final (name, _, sign) in tabs)
+                Way(
+                  strings(name),
+                  sign: sign,
+                  isPlace: true,
+                  isHere: name == open,
+                  tint: switch (name) {
+                    'nav.sales' => (hues) => hues.orchid,
+                    'nav.finance' => (hues) => hues.azure,
+                    'nav.inventory' => (hues) => hues.amber,
+                    _ => (hues) => hues.violet,
+                  },
+                  onTap: () {
+                    Navigator.of(sheet).pop();
+                    _toTab(name);
+                  },
+                ),
+            ],
+          ),
         for (final (heading, entries) in _menu())
           (
             strings(heading),

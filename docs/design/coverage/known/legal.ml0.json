@@ -1,0 +1,154 @@
+{
+  "reasons": [
+    {
+      "page": "^CalendarScreen$",
+      "what": "^(# سجلاً بلا موعد بعد|# records have no date yet)$|^\\d+ \"(سجلاً بلا موعد بعد|records have no date yet)\" stands under another name",
+      "why": "The records without a date are one row called so, with their number standing at its end, where a sentence repeated the number and the name."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^(مُراجَع|Checked)$",
+      "why": "A date that was checked is the usual one and has no word: only one that nobody checked, or that is not certain, says so."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^\"\\S+ 20\\d\\d (\\d+ )?(موعد|موعدان|موعداً|مواعيد|موعد واحد|dates?)\"",
+      "why": "A month says its name and, at the end of its row, the bare number of its dates; the months that passed open under the one figure of what passed."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \".*\" stands under another name|^\\d+ \"(المواعيد|Dates|ما فات موعده|What has passed) .*\" stands under another name",
+      "why": "The day is the head of what falls on it: it stands over the entries of its own day, in the four weeks and in its month, and no longer under the whole panel with its notes."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^\".*(التزام|مهمة|قيد في سجل|منتج|حدث|مستند|عقد|رسالة|a duty|Duty|Task|task|register|Product|product).*\" is \"",
+      "why": "How far off a day is stands once at the head of that day, for all that falls on it; a row says what it is, whose and where, then what the day is for it and what the date rests on."
+    },
+    {
+      "page": "^StatusScreen$",
+      "what": "^\"(مواضيع بلا قاعدة معتمدة|Subjects with no approved rule) .*\\(button\\)$",
+      "why": "The subjects without a rule are one of three rows that open: the row names the places and their number, and the sentence that this does not mean nothing is owed is read when it opens."
+    },
+    {
+      "page": "^StatusScreen$",
+      "what": "^\\d+ \"(مخالف|قيد المراجعة|معرّض للمخالفة|Non-compliant|Under review|At risk)\" stands under another name",
+      "why": "The counts of the standings are presses on the black piece, under the share they make up, in place of a strip of five beneath it."
+    },
+    {
+      "page": "^StatusScreen$",
+      "what": "^[\\d.]+% \"(ما لم يسجّله أحد|What nobody has recorded)\" stands under another name",
+      "why": "The share of each company stands in the row of that company, under the head over all the companies, and no longer below the panel of what is missing."
+    },
+    {
+      "page": "^(StatusScreen|CalendarScreen)$",
+      "what": "^\"(نظرة عامة|حالة الالتزام|التقويم والموافقات|التقويم|Overview|Compliance status|Calendar and approvals|Calendar)\" is \"",
+      "why": "The group and the page in it are one press now, which opens the list of every page of the centre."
+    },
+    {
+      "page": "^(StatusScreen|CalendarScreen)$",
+      "what": "^\"(عوامل التصفية|Filters)\" is \"",
+      "why": "The filters are the round button of the line over the rows and are called so to whoever hears it."
+    },
+    {
+      "page": "^StatusScreen$",
+      "what": "^\".*(الاستحقاق \\d|Due \\d|مخالف|معرّض للمخالفة|غير معروف|بلا موعد|Non-compliant|At risk|Not known|No date|\\(مثال\\)|\\(example\\)).*\" is \".*(بعد \\d|منذ \\d|غداً|اليوم|بلا موعد|\\(مثال\\)|\\(example\\)|in \\d|ago)",
+      "why": "A row says how far its day is at its end with the date under it, so the word Due before the date is gone, and its standing comes first in the line under the name."
+    },
+    {
+      "page": "^StatusScreen$",
+      "what": "^\".*(مخالفات مؤكدة|Confirmed breaches) \\d+ .*\" is \"",
+      "why": "A company is a row with its name and the one count read over all of them; its other counts, its share and the way to its own list open under it."
+    },
+    {
+      "page": "^StatusScreen$",
+      "what": "^\".*(لا أحد يستطيع الجزم بعد|Nobody can say yet)\"",
+      "why": "The companies with nothing recorded are one line of names under Nothing recorded, and each leads to its own list when that line is opened."
+    },
+    {
+      "page": "^StatusScreen$",
+      "what": "^\\d+(\\.\\d+)?%? \"(غير معروف|مخالفات مؤكدة|تقدير|Not known|Confirmed breaches|Estimate)\"",
+      "why": "The counts of one company were read on its closed row; they stand in the row once it is opened, and a count of nought is not said."
+    },
+    {
+      "page": "^StatusScreen$",
+      "what": "^(الفترة|Period)$",
+      "why": "The periods of the house stand in three groups with a name each (up to today, periods that ended, last days), so the one word over them all is gone."
+    },
+    {
+      "page": "^StatusScreen$",
+      "what": "^\"(غير شامل الضريبة|Excluding tax)\" is \"",
+      "why": "Both ways of reading the tax stand side by side in one switch, the chosen one filled, where a single row named the chosen one alone."
+    },
+    {
+      "page": "^StatusScreen$",
+      "what": "^\"\\d+ \\S+ 20\\d\\d – \\d+ \\S+ 20\\d\\d\" is \"(فترة مخصّصة|Custom period)",
+      "why": "The chosen days stand in the row that chooses them, called a period of one's own, with the days behind its name."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^\"[^\"]*(خطر|قضية|ضابط داخلي|مطالبة|Register entry|Risk|Document|Letter|Requirement|Case|Term of a contract|Workflow step|Ask the supplier)[^\"]*\" is \"",
+      "why": "How far off a day is stands once at the head of that day, for all that falls on it; a row says what it is, whose and where, then what the day is for it and what the date rests on."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^\"[^\"]*(تنقضي الموافقة|approval lapses)[^\"]*\" is \"(موافقة|Approval)\" now",
+      "why": "An approval that lapses stands under its day in the opened month; what was read in its place is the kind Approval in the sheet of the filters."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^\"(السجل|Register) [^\"]+\" is \"",
+      "why": "The kinds of record are choices in the sheet of the filters under the one word Register, so the word is not read again with each of them."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^(عرض الكل|Show all)( \\( # \\))?$|^(عرض أقل|Show fewer)$|^\"(عرض الكل \\(\\d+\\)|Show all \\d+|عرض أقل|Show fewer)\" \\(button\\)$",
+      "why": "A month opens on every day it holds, so it has no second press for the rest; the list of the chosen day keeps that press where it is long."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(المواعيد|ما فات موعده|Dates|What has passed) [^\"]+\"$",
+      "why": "The months are closed on their number and were not all pressed in the time a page is given; ml0 opened January 2027 and the December that passed and saw every day in them under its own head."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^\\d+ \"(موعداً|dates)\"$|^\\d+ \"(موعداً من إلى|dates from to)\" is ",
+      "why": "How many dates the weeks hold stands in one sentence with the first and the last day, on the piece that leads."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^\"(أعمالي|الموافقات|My work|Approvals)\" to /(InboxScreen|ApprovalsScreen)$",
+      "why": "The pages of the centre are in the list the row of pages opens, by their groups, with My work and Approvals among them."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^20\\d\\d \"(لم يسجّل أحد العطل الرسمية|سجّل عطل|Nobody recorded the official holidays|Record the holidays of)\"$",
+      "why": "The years without holidays stand in the folded line about the working days, each with the press that records them, and are read once that line is open."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^\"(إظهار ما سُوّي أيضاً|Show what is settled as well)",
+      "why": "What is settled is asked for in the sheet of the filters and, once asked for, is named on the page with its way out, both as before; how often it was read depends on whether it was pressed."
+    },
+    {
+      "page": "^StatusScreen$",
+      "what": "^\"(الموافقات|المتابعة|المستشارون|غرف البيانات|المساعد القانوني)\" to /",
+      "why": "The list the row of pages opens holds every page of the centre by its groups; the tour pressed the row under its old name and read the first of the groups."
+    },
+    {
+      "page": "^(StatusScreen|CalendarScreen)$",
+      "what": "^(gone: )?GET /(dashboard|sales|finance|inventory|ai/status|ai/capabilities|legal/(obligations/matrix|obligations/\\d+|approvals|monitoring/subjects|advisors|entities/\\d+/(engagements|data-rooms|memory)))\\?",
+      "why": "Another page asked for it, opened by a press of the tour from the list of pages or the places of the house; which of them are pressed in the time given changes with the order they stand in."
+    },
+    {
+      "page": "^StatusScreen$",
+      "what": "^\\d+ \"Non compliant\" stands under another name",
+      "why": "The counts of the standings are presses on the black piece, under the share they make up, in place of a strip of five beneath it."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^\"?(أعمالي|الموافقات|المتابعة|My work|Approvals|Monitoring)\"?( \\(button\\))?$|^(gone: )?GET /(legal/(inbox|standing-tasks)|workforce/mine/work-behind)\\?",
+      "why": "The pages of the centre are in the list the row of pages opens, by their groups; the ones beside the calendar stood in a second row before, and the tour pressed them there."
+    }
+  ]
+}

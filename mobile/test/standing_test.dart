@@ -20,7 +20,6 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:premier_dashboard/ui/kit/kit.dart' show ScopePick, Signs;
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
 import 'package:premier_dashboard/core/env.dart';
@@ -474,23 +473,24 @@ void main() {
       await start();
       await open(tester, CustomersScreen(auth: auth, filters: filters));
 
-      // The list is what the screen opens on; the segmentation is the second view, chosen from the
-      // register's own line and no longer from a bar of tabs above it.
+      // The list is what the screen opens on; the segmentation is its other side, and the way there stands at the
+      // foot of the black piece.
       expect(find.text('Champions'), findsNothing);
 
       await _toSegments(tester);
 
       expect(find.text('Champions'), findsOneWidget);
       expect(find.text('Lost'), findsOneWidget);
-      expect(find.textContaining('Choose a segment'), findsOneWidget);
+      // One of them is open from the start, and it is not the best: whoever may be lost comes first.
+      expect(find.textContaining('Customers in '), findsOneWidget);
+      expect(find.text('Customers in Champions'), findsNothing);
 
       await tester.tap(find.text('Champions'));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }
 
-      expect(find.textContaining('Champions', findRichText: true), findsWidgets);
-      expect(find.textContaining('Choose a segment'), findsNothing);
+      expect(find.text('Customers in Champions'), findsOneWidget);
     });
 
     testWidgets('the segmentation keeps its own window, whatever the page filter says', (
@@ -512,12 +512,9 @@ void main() {
   });
 }
 
-/// Chooses the segmentation on the register's line: the pick that says which view is shown, then the
-/// view itself in the sheet it opens.
+/// Turns the page to the segmentation, by the words at the foot of the black piece.
 Future<void> _toSegments(WidgetTester tester) async {
-  await tester.tap(find.byWidgetPredicate((one) => one is ScopePick && one.sign == Signs.layers));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('Segments').last);
+  await tester.tap(find.text('Segments'));
   for (var i = 0; i < 12; i++) {
     await tester.pump(const Duration(milliseconds: 120));
   }
