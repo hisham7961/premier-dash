@@ -175,7 +175,8 @@ class Blank extends StatelessWidget {
             Expanded(
               child: Text(body == null ? title : '$title. $body', style: context.type.bodyMedium),
             ),
-            ?act,
+            // As wide as its words: a row of acts would otherwise take all the room there is, and there is no end to it.
+            if (act != null) IntrinsicWidth(child: act),
           ],
         ),
       );
