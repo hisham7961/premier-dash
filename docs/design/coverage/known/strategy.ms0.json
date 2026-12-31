@@ -1895,6 +1895,36 @@
       "page": "^strategy/board/DecisionScreen$",
       "what": "^GET /strategy/companies/1/board-sessions\\?companies\\[\\]=1&page=1, by a press$",
       "why": "The war room asked this when it was pressed in the row of pages; it is a line of the sheet of all pages now."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^\"يُتوقع نفاد النقد بحلول[^\"]*\" to /IncidentScreen$",
+      "why": "A matter opens to what can be done with it, and Open, the lime press in the opened row, leads to its incident."
+    },
+    {
+      "page": "^strategy/cso/(WorkspaceScreen|OfficerScreen)$",
+      "what": "^(\"(مساحة العمل الاستراتيجية|مستشار الاستراتيجية|المصادر والبحث|ميزانية البحث واستخدامه|الإعدادات والصلاحيات|Strategic workspace|Sources and research)\" \\(button\\)|مساحة العمل الاستراتيجية|مستشار الاستراتيجية|المصادر والبحث|ميزانية البحث واستخدامه|الإعدادات والصلاحيات|Strategy adviser|Sources and research|Research budget and use|Settings and permissions)$",
+      "why": "The row of the pages of AI and administration: the workspace, the adviser, sources and research, the budget and the settings are lines of the sheet of all pages behind the name of the group, one press away."
+    },
+    {
+      "page": "^strategy/cso/WorkspaceScreen$",
+      "what": "^(أسئلة عن استراتيجية شركة واحدة، تُجاب من سجلاتها مع مصادرها\\.|Questions about the strategy of one company, answered from its records with their sources\\.|أسئلة للبداية|Questions to begin with|ما سألته سابقاً عن هذه الشركة|Earlier about this company)$",
+      "why": "The page is its question now: the field to ask in leads, Begin here hands over the first question and Or ask one of these heads the others as tiles; under them one line says that nothing was asked of this company yet, or the conversations stand there."
+    },
+    {
+      "page": "^strategy/cso/WorkspaceScreen$",
+      "what": "^\"(اسأل عن استراتيجية هذه الشركة|Ask about the strategy of this company|ما وضع الشركة، وما الذي يحتاج إلى اهتمام أولاً؟|How does the company stand, and what needs attention first\\?)\" \\(button\\)$|^POST /ai/conversations/ask sends ",
+      "why": "Ask about the strategy of this company is the field at the top with Ask beside it, and the first of the ready questions has the teal piece with an Ask of its own; the walk sent another of the eight questions, in the same body."
+    },
+    {
+      "page": "^strategy/cso/OfficerScreen$",
+      "what": "^(نظر ولم يجد جديداً|Looked, nothing new)$|^\\d+ \"(ما بدأه الدقائق|جزئياً تم لا جديد)\"|^20\\d\\d-1[01]-\\d\\d \"تم\"$|^عرض المزيد$",
+      "why": "Each day of its work is a column that says under it how much was done, asked, left and without anything new, and opens on what was begun with its minutes; the days before the ten drawn are the line beneath them that opens further back."
+    },
+    {
+      "page": "^strategy/cso/OfficerScreen$",
+      "what": "^GET /strategy/companies/1/officer/runs\\?companies\\[\\]=1&page=2&per_page=10, by a press$",
+      "why": "The next ten days are asked for by the line under the columns that opens the days before them; the walk pressed a day in its place."
     }
   ]
 }
