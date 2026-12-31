@@ -5,12 +5,12 @@
  * with the runtime CI already installs. The module reads `window` when it loads, for the
  * timezone, so the stub below stands in for the browser.
  */
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 
 globalThis.window = {};
 
-const { sumDecimalStrings, formatNumber, quantityDecimals, progressWidth, formatChoice, formatDateRange, formatList, formatBucket } = await import('./format.js');
+const { sumDecimalStrings, formatNumber, quantityDecimals, progressWidth, formatChoice, formatDateRange, formatList, formatBucket, formatDay } = await import('./format.js');
 
 test('money is added in minor units, not in binary floats', () => {
     assert.equal(sumDecimalStrings(['0.1', '0.2'], 3), '0.300');
@@ -171,6 +171,23 @@ const westward = await (async () => {
 
 test('a date-only value keeps its calendar day whatever zone the reader is in', () => {
     assert.equal(westward.formatDate('2026-06-12', 'en'), 'Jun 12, 2026');
+});
+
+test('a day beside others leaves its year out where nobody misses it, on both sides of the turn of the year', () => {
+    const on = (now, day, locale = 'en') => {
+        mock.timers.enable({ apis: ['Date'], now: new Date(now) });
+        try { return formatDay(day, locale); } finally { mock.timers.reset(); }
+    };
+    // Kuwait is in the new year three hours before Greenwich is.
+    assert.equal(on('2026-12-31T21:30:00Z', '2026-12-13'), 'Dec 13');
+    assert.equal(on('2026-12-31T21:30:00Z', '2026-12-13', 'ar'), '13 ديسمبر');
+    assert.equal(on('2026-12-31T21:30:00Z', '2027-02-14'), 'Feb 14');
+    assert.equal(on('2026-12-20T09:00:00Z', '2027-01-08'), 'Jan 8');
+    assert.equal(on('2027-03-15T09:00:00Z', '2026-12-13'), 'Dec 13, 2026');
+    assert.equal(on('2026-12-20T09:00:00Z', '2026-01-08'), 'Jan 8, 2026');
+    assert.equal(on('2026-12-20T09:00:00Z', '2026-03-08'), 'Mar 8');
+    assert.equal(on('2026-12-20T09:00:00Z', '2026-12-13T22:30:00+03:00'), 'Dec 13');
+    assert.equal(formatDay(null), '—');
 });
 
 test('and an instant is still shown in the business zone', () => {
