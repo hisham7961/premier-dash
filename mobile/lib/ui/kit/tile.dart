@@ -542,6 +542,10 @@ class AboveGrip extends StatelessWidget {
   final Cuts? grip;
   final Widget? child;
 
+  /// Whether this stands beside the corner that is taken out: a quiet act there has half the line, and is words at the edge of the text.
+  static bool isAround(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Narrowed>() != null;
+
   @override
   Widget build(BuildContext context) => switch (grip?.bottomEnd) {
     null => child ?? const SizedBox.shrink(),
@@ -549,9 +553,19 @@ class AboveGrip extends StatelessWidget {
       constraints: BoxConstraints(minHeight: notch.height - Tile.room.bottom),
       alignment: AlignmentDirectional.topStart,
       padding: EdgeInsetsDirectional.only(end: notch.width - Tile.room.right + Space.one),
-      child: child,
+      child: switch (child) {
+        null => null,
+        final words => _Narrowed(child: words),
+      },
     ),
   };
+}
+
+class _Narrowed extends InheritedWidget {
+  const _Narrowed({required super.child});
+
+  @override
+  bool updateShouldNotify(_Narrowed old) => false;
 }
 
 /// Two columns of one width: the first two pieces head them, and each one after goes where there is most room above it.
