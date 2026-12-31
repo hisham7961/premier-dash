@@ -3,7 +3,6 @@
 import { computed } from 'vue';
 import ForWhom from './ForWhom.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
-import Piece from '../../layout/Piece.vue';
 import StateMark from '../shared/StateMark.vue';
 import UiButton from '../../UiButton.vue';
 import { formatList } from '../../../lib/format.js';
@@ -21,7 +20,7 @@ const says = computed(() => [['holds', props.one.holds_days], ['papersClosed', p
 </script>
 
 <template>
-  <Piece as="li" class="known">
+  <li class="known">
     <div class="known__head"><h3 dir="auto">{{ one.title[locale] }}</h3><StateMark :told="markOf('state', one.state)" /></div>
     <ul v-if="one.knows.length > 0" class="known__points"><li v-for="(point, at) in one.knows" :key="at" dir="auto">{{ isolateFigures(point[locale] || point.en || point.ar) }}</li></ul>
     <p v-if="one.materials.length > 0" class="known__line"><span>{{ word('papers') }}</span><OpenableLink v-for="paper in one.materials" :key="paper.id" :to="`/workforce/academy/materials/${paper.id}`"><bdi>{{ paper.title }}</bdi></OpenableLink></p>
@@ -29,11 +28,14 @@ const says = computed(() => [['holds', props.one.holds_days], ['papersClosed', p
     <p v-if="one.comes_first.length > 0" class="known__line"><span>{{ word('first') }}</span>{{ formatList(one.comes_first.map(({ title }) => title[locale]), locale) }}</p>
     <ForWhom :one="one" :says="says" />
     <div v-if="acts.length > 0" class="known__acts"><UiButton v-for="act in acts" :key="act" size="sm" :variant="act === 'approve' ? 'primary' : act === 'end' ? 'danger-quiet' : 'secondary'" @click="$emit('act', act)">{{ word(`act.${act}`) }}</UiButton></div>
-  </Piece>
+  </li>
 </template>
 
 <style scoped>
-.known { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-5); }
+.known { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-4); }
+.known:first-child { padding-block-start: 0; }
+.known:last-child { padding-block-end: 0; }
+.known + .known { border-block-start: 1px solid var(--line); }
 .known__head { display: grid; justify-items: start; gap: var(--space-1); }
 .known h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .known__points { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }

@@ -64,8 +64,10 @@ const inIt = ({ companies }) => formatList(companies.map((one) => asWritten(inLo
 .doors--planned { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--space-3) var(--space-7); }
 .doors--planned > .doors__one { grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-rows: auto; align-items: center; }
 @media (max-width: 640px) {
-    .doors:not(.doors--planned, .doors--one) > .doors__one { grid-template-columns: 76px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; gap: var(--space-2) var(--space-4); }
-    .doors:not(.doors--planned, .doors--one) .doors__door { grid-row: 1 / 3; }
+    /* In a hand the corridor keeps its doors beside each other, two and two, so that the state of the center is in the same window. */
+    .doors:not(.doors--planned, .doors--one) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); }
+    .doors:not(.doors--planned, .doors--one) > .doors__one { gap: var(--space-2); }
+    .doors:not(.doors--planned, .doors--one) .doors__door { max-inline-size: 104px; }
     .doors--one:not(.doors--planned) .doors__name { font-size: var(--type-4); }
     .doors--one:not(.doors--planned) > .doors__one { grid-template-columns: 104px minmax(0, 1fr); column-gap: var(--space-4); align-items: center; }
 }

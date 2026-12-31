@@ -4,7 +4,7 @@
  */
 import { formatPercent } from '../money.js';
 import { formatNumber } from '../format.js';
-import { saidIn } from '../bilingual.js';
+import { comma, inLocale, saidIn } from '../bilingual.js';
 
 const [good, waits, bad, busy, quiet] = ['positive', 'warning', 'danger', 'info', 'neutral'];
 
@@ -49,6 +49,18 @@ export function measured(one, t, locale) {
 export const countsOf = ({ numerator, denominator }, t, locale) => (numerator === null || !(denominator > 0)
     ? null
     : t('workforce.quality.of', { n: formatNumber(numerator, { locale }), all: formatNumber(denominator, { locale }) }));
+
+/** One measure of one employee as it is drawn: as full as its share, whether it came out as hoped, its goal and what it rests on. */
+export function asCell(one, t, locale) {
+    const { numerator: n, denominator: all, more_is_better: more } = one;
+    const drawn = one.share !== null ? Number(one.share) : (n / all) * 100;
+
+    return {
+        key: one.key, name: inLocale(one, 'name', locale), said: measured(one, t, locale), full: Math.max(0, Math.min(100, drawn)), isAsHoped: more ? drawn >= 100 : drawn === 0, isUnwanted: !more, isShort: one.reaches === false,
+        mark: one.state.code === 'verified' ? null : markOf('measure', one.state),
+        below: [one.share === null ? null : countsOf(one, t, locale), one.target === null ? null : t(`workforce.quality.measures.${more ? 'goalUp' : 'goalDown'}`, { goal: `${Number(one.target)}%` })].filter(Boolean).join(comma(locale)),
+    };
+}
 
 /** Below how many results no share is given, where that is so for one of these measures. It is said once above them all. */
 export const tooFewFor = (measures) => measures.find(({ share, denominator, least_sample: least }) => share === null && denominator > 0 && least > 0)?.least_sample ?? null;
