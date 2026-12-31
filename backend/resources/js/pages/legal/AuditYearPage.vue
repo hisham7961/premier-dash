@@ -56,11 +56,11 @@ const looked = computed(() => [subtitle.value, run.value.finished_at ? isolateFi
       />
       <template v-else>
         <RunProgress v-if="run.state === 'open'" :run="run" />
-        <Gripping form="step" :wide="8" :reach="120" :rows="worst.length > 0 ? [170, 170] : [300]">
+        <Gripping form="step" :wide="8" :reach="120" :rows="worst.length > 0 ? [170, 170] : [250]">
           <template #lead="{ grips }">
             <Tile rank="lead" :wide="worst.length > 0 ? 8 : 12" :grips="worst.length > 0 ? grips : {}" :title="t('legal.audit.col.found')">
               <p class="lead big">{{ formatNumber(outcomes.found.length, { locale }) }}</p>
-              <ChecksSkyline class="push" :checks="stretch.checks" :of="(check) => check.affected" :to="checkPage" />
+              <ChecksSkyline class="push" :low="worst.length === 0" :checks="stretch.checks" :of="(check) => check.affected" :to="checkPage" />
             </Tile>
           </template>
           <template v-if="worst.length > 0" #beside="{ grips }">
