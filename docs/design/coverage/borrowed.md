@@ -5,7 +5,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 190 | 999 | 680 |
-| A flow in bands (`flow`) | 49 | 1550 | 1034 |
+| A flow in bands (`flow`) | 49 | 1551 | 1035 |
 | A heading that states the finding (`finding`) | 85 | 139 | 100 |
 | Any of the three | 324 | 1826 of 3790 | 1189 |
 
@@ -14,9 +14,9 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 A place in a shared part goes from every surface at once.
 
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (470 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (470 lines)
-- paper, `kit/rows.dart:158`: a line between one row and the next (270 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (471 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (471 lines)
+- paper, `kit/rows.dart:158`: a line between one row and the next (271 lines)
 - paper, `screens/legal/searched_list.dart:762`: a line over each row (252 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
@@ -92,8 +92,8 @@ A place in a shared part goes from every surface at once.
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (470 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (470 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (471 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (471 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -1057,7 +1057,7 @@ Built of the new parts, and not finished:
 - `phone:workforce/academy/PaperScreen`: paper ×1, flow ×2; first screens/legal/searched_list.dart:762
 - `phone:workforce/academy/PapersScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:TrialScreen`: paper ×2, flow ×2; first kit/rows.dart:158
-- `phone:OfficeApprovalsScreen`: paper ×1; first screens/legal/searched_list.dart:762
+- `phone:OfficeApprovalsScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:workforce/office/VersionsScreen`: paper ×2; first kit/rows.dart:158
 - `phone:CountScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:DayScreen`: paper ×2, flow ×2; first screens/legal/searched_list.dart:762
