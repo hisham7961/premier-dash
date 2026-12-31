@@ -4,19 +4,18 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../kit/kit.dart' hide Choice, FormStep;
-import '../academy/academy_words.dart' show Quiet;
-import '../parts/few_rows.dart';
-import '../parts/questions.dart' show AskHead;
-
 import '../../../../data/workforce/studio_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/kit.dart' hide Choice, FormStep;
 import '../../../widgets/choice_menu.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
+import '../academy/academy_words.dart' show Quiet;
+import '../parts/few_rows.dart';
+import '../parts/questions.dart' show AskHead;
 import '../parts/who.dart';
 import '../skills/skill_words.dart' show saysAll;
 import 'step_asks.dart';

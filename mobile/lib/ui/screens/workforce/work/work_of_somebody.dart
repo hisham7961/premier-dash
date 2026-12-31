@@ -8,6 +8,7 @@ import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart' show RowSides;
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart';
 import '../memory/memory_words.dart' show anywhere;
@@ -56,7 +57,8 @@ class WorkOfSomebody extends StatelessWidget {
           empty: t('workNone'),
           action: orders.isNotEmpty && all != null ? (t('workAll'), all) : null,
           rows: [
-            for (final order in orders) OrderRow(lineOf(strings, order), isOwn: true, tap: tap),
+            for (final order in orders)
+              RowSides(18, child: OrderRow(lineOf(strings, order), isOwn: true, tap: tap)),
           ],
         );
       },

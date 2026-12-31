@@ -131,6 +131,25 @@
       }
     }
   },
+  "phone:DocumentScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "How long does this paper still hold, and what in it waits for me to check?",
+      "leads": "The days left as the figure of the black piece, over a line of time from the day it came in to the day it ends; and gripping into it on lime the first thing nobody has checked yet, with the very words of the paper it was read from.",
+      "why": "The paper was a stack of cards, each with label and value, and what had to be checked was spread among them. One thing at a time is asked now, on lime, with a strip of the paper itself above the answers and a mark for each that still waits; confirming brings the next. A paper that is out of use, replaced or unsigned says so first. What was read stands as rows that open to the place it was read at, what nobody recorded is named once, and versions, copies, keeping, file and history fold to one line each."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:HeldTogether": {
+        "words": "Two pieces that belong together grip where the letters leave room and stand one under the other in large type or on a narrow phone, so no page decides that for itself.",
+        "looked": "ml3, on the document at 390, 1024 and at 360 with letters half as large again, both languages and grounds"
+      }
+    }
+  },
   "phone:DocumentsScreen": {
     "rethought": {
       "by": "ml3",
@@ -237,6 +256,25 @@
       }
     }
   },
+  "phone:LetterScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "How long do I have to answer this letter, and what do I do about it next?",
+      "leads": "The days left as the figure of the black piece, over a line of time from the day the letter arrived to the day it has to be answered by; of a letter of ours where it stands, as four stretches from written to received. On lime the one thing to do next grips into it.",
+      "why": "The next step was a button at the foot without a word on what it does, and the day stood among eight cards of one weight. The day that nobody confirmed is asked for on lime with the strip of the letter it was read from; everywhere else the lime is the next step and what comes of it. How the day was counted is one line that opens. What the letter asks for stands as strips of its own paper, what has to go with the answer has a mark each and the first that is missing stands open, and what happened and the details fold away."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:LetterReply": {
+        "words": "Our words read as a letter, one language at a time, with a mark for each statement that rests on something, rests on nothing or is still to be written; the source of a statement is a line that opens to the words it quotes.",
+        "looked": "ml3, on a draft with a gap and an unsupported statement at 390, both languages and grounds"
+      }
+    }
+  },
   "phone:MonthScreen": {
     "rethought": {
       "by": "ml3",
@@ -264,6 +302,23 @@
     },
     "with": {
       "phonetabs:OnboardingStepsScreen.Scaffold": "The foot of the page holds what can be said of the open part: finished with it, later with its reason, on to the next, or the whole company entered."
+    }
+  },
+  "phone:RecordPage": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Is the record I opened here, and what can I do about it now?",
+      "leads": "The record itself, in the shape it comes in: while it is on the way the black piece, what grips into it and the rows stand there empty, and the one act that is left at the foot lies over a page that runs on behind it.",
+      "why": "The page came as five grey rows whatever was coming, and the act at its foot stood on a bar that cut the page off. The shape is that of a record now, the page fades out under the act and its last line still comes to rest above it, the act turns while it is being done, and a record that is not here is told apart from one that is closed to this reader by its sign and its words."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:ActRow.setState": "An act that asks first opens its sheet, and one that does not turns in its own place until the answer is here; what was refused is said under it.",
+      "phonetabs:RecordPage.build": "The act at the foot is as wide as the page over it, on a tablet as well, and is there only where the record has one."
     }
   },
   "phone:RelatedPartiesScreen": {

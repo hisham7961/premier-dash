@@ -291,6 +291,25 @@ void main() {
         reason: 'page two of the old window is not page two of the new one',
       );
     });
+
+    testWidgets('the orders of the days are asked with the days', (tester) async {
+      await open(tester, OrdersScreen(auth: auth, filters: filters));
+      await moveTheWindow(tester);
+
+      final asked = client.matching('/orders').last.queryParameters;
+      expect(asked['range'], 'last_90_days');
+      expect(asked.containsKey('invoice_status'), isFalse);
+    });
+
+    testWidgets('what waits to be invoiced is of any day, the oldest first', (tester) async {
+      await open(tester, OrdersScreen(auth: auth, filters: filters, lens: OrderLens.toInvoice));
+
+      final asked = client.matching('/orders').last.queryParameters;
+      expect(asked['invoice_status'], 'to invoice');
+      expect(asked['direction'], 'asc');
+      expect(asked.containsKey('range'), isFalse);
+      expect(find.text('No order waits to be invoiced.'), findsOneWidget);
+    });
   });
 
   group('a paged list whose next page failed', () {
