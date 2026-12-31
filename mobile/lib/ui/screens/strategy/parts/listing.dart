@@ -26,6 +26,7 @@ import '../../../kit/signs.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/searched_list.dart';
+import 'narrowing.dart';
 
 export '../../legal/searched_list.dart' show Opening;
 
@@ -35,7 +36,7 @@ String? wordsOfLink(Map<String, String> start) => switch (start['q'] ?? start['w
   final words => words,
 };
 
-/// How many picks stand on the line before the rest go behind the last of them. Three and the search fit
+/// How many picks stand on the line; where there are more, all of them stand behind its sign as well. Three and the search fit
 /// across the narrowest handset still sold while the line scrolls; past that the first record is a swipe
 /// away from a reader who narrows nothing.
 const int _picksOnTheLine = 3;
@@ -147,7 +148,7 @@ class _CenterListState extends State<CenterList> {
     );
   }
 
-  /// What narrows it that is not on the line, all in one sheet, as every other form of the app asks.
+  /// What narrows it, all in one sheet with the answers in sight.
   Future<void> _more(List<FormAsk> asks) async {
     final strings = Strings.of(context);
     final answers = await showSheet<Json>(
@@ -160,7 +161,7 @@ class _CenterListState extends State<CenterList> {
             if (asks.any((ask) => ask.name == name)) name: value,
         },
         send: (answers) async => answers,
-        asks: (_) => asks,
+        asks: (_) => askedInSight(strings, asks),
       ),
     );
     if (answers != null && mounted) {
@@ -183,7 +184,7 @@ class _CenterListState extends State<CenterList> {
       fits: ask.choices.length < 8,
       builder: (sheet) => Choices<String>(
         choices: [
-          ('', strings('legal.view.everything'), null),
+          ('', unnarrowed(strings, ask), null),
           for (final (value, name, about) in ask.choices) (value, name, about),
         ],
         chosen: _filters[ask.name] ?? '',
@@ -195,15 +196,17 @@ class _CenterListState extends State<CenterList> {
     );
   }
 
-  /// Whom and what the register is shown for: the search, then the filters, then the rest behind the last
-  /// of them. What is set carries the press that takes it back, and says what it is set to.
+  /// Whom and what the register is shown for: the search, then the sign that opens all its questions where
+  /// they are more than the line holds, then the filters. The sign stands before them and not after, where
+  /// it lay beyond the edge of a phone and nobody knew that there was more to ask. What is set carries the
+  /// press that takes it back, and says what it is set to.
   List<Widget> _picks(BuildContext context) {
     final strings = Strings.of(context);
     final asks = widget.filters;
 
     // What the register is actually narrowed by stands on the line by its own name, however many there
     // are: a reader who cannot see which field holds "Gulf region" cannot see what they are looking at.
-    // The rest of the fields fill the line up to three and then go behind the last pick.
+    // The rest of the fields fill the line up to three; all of them are behind the sign.
     final set = [
       for (final ask in asks)
         if (_filters[ask.name] != null) ask,
@@ -214,10 +217,6 @@ class _CenterListState extends State<CenterList> {
     ];
     final room = (_picksOnTheLine - set.length).clamp(0, _picksOnTheLine);
     final onTheLine = [...set, ...free.take(free.length > room + 1 ? room : free.length)];
-    final rest = [
-      for (final ask in free)
-        if (!onTheLine.contains(ask)) ask,
-    ];
 
     return [
       if (widget.search case final says?)
@@ -225,6 +224,14 @@ class _CenterListState extends State<CenterList> {
           term: _filters['q'] ?? '',
           says: says,
           onFind: (words) => _narrow({..._filters, 'q': words}),
+        ),
+      if (asks.length > onTheLine.length)
+        ScopePick(
+          label: strings('filters.title'),
+          value: strings('list.narrow'),
+          sign: Signs.tune,
+          isBare: true,
+          onTap: () => _more(asks),
         ),
       for (final ask in onTheLine)
         ScopePick(
@@ -238,14 +245,6 @@ class _CenterListState extends State<CenterList> {
           },
           onClear: _filters[ask.name] == null ? null : () => _narrow({..._filters, ask.name: ''}),
           onTap: () => _choose(ask),
-        ),
-      // Only fields nobody has set stand behind this, so it says what it opens and not what is chosen.
-      if (rest.isNotEmpty)
-        ScopePick(
-          label: strings('filters.title'),
-          value: strings('list.narrow'),
-          sign: Signs.tune,
-          onTap: () => _more(rest),
         ),
     ];
   }

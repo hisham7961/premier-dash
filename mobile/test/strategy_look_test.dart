@@ -1128,6 +1128,7 @@ void main() {
 
       await screen.tap('Actions');
       await screen.tap('Change');
+      await screen.tap('What can be added later');
       await screen.enter('Hours between two visits', '24');
       await screen.tap('Save');
       expect(screen.lastBody, {

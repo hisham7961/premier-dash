@@ -29,3 +29,12 @@ Also meant: the company and the period are no longer in a row of their own; the 
 Kept in `pd_ml0`: two decisions about the tax ledger of company 1 that ml0 made up to see `RegisterAtRest` (the database does not let a decision be deleted); the register itself is on again.
 For whoever has the server: the Arabic for evidence that stands says that it proves the duty was met, also on evidence that shows it was not (duty 12).
 **Proof 52972015023** (31 December): DutyScreen, and StatusScreen and TaxPositionScreen under the changed frame; not read yet.
+**Proof 52976332630** (31 December): CalendarScreen as it was mended; not read yet.
+
+## Inbox, everybody's work, approvals, outside (phone)
+
+- `work_rows.dart` holds what they share: `WorkTurn` (one matter at a time on the signal), `WorkRow`, `DuePosts`, `WaitedBand`, `StagesOnWay`.
+- `LegalPage(pick:)` puts a choice of the whole page beside the row of pages.
+- Not seen: the inbox and everybody's work at 1024 after the last change and in large letters, a first day, a reader; the sheet of filters of everybody's work; attempts made from outside.
+- WorkspaceScreen is as it was. Thought for it: the question leads in black with its field, the questions on offer stand on the signal; where the assistant is off it says so in one line and shows no field that takes nothing.
+- The proofs 52972015023, 52976332630 and 52963962109 are unread.

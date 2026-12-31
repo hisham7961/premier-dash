@@ -286,6 +286,8 @@ class WatchForms {
     words('item.change'),
     title: words('item.change'),
     body: words('item.changeNote'),
+    // Left empty they follow the list, as nearly all do.
+    mayWait: const {'threshold', 'asked_hours'},
     action: words.strings('app.save'),
     done: words('item.saved'),
     held: {

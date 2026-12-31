@@ -749,11 +749,26 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:CostParts": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "In the sheet of a company the figure leads on black. One tax that moves is drawn right under it, what is paid now over what it would come to, the second hatched because it has not happened; several taxes stand below on one scale. An amount nobody knows has its reason and no bar. Each rule says what becomes of its words and what it applies to, and the changes without an amount stand last with why. Before it was strips of three figures, one like the other."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:Course": {
-    "judged": {
-      "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "The findings of ten looks as columns at the foot of the black piece, a gap where a look found nothing and lime for the last one alone; the count above them is that of the last look."
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "Every day has its place on the line: a column for an amount, a point for nought, and nothing where it is not known, so that a quiet day and a missing one are told apart; the last is on the signal even when it is nought. In a look it stands right under what the last one found, with its first and last day at its ends, where it used to lie at the foot of the piece without a day."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
     }
   },
   "phonepart:DifferenceLines": {
@@ -944,6 +959,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:ListedMark": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A party somebody confirmed to be on a sanctions list has a block of coral of its own wherever its name stands: on the black piece of a contract, under a person behind the business, under an owner in the file of the company. It says whose name, as whom the list has it, who confirmed that and when, and leads to the risk or to the comparison. It was a small red word over grey print."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:LookInFull": {
     "rethought": {
       "by": "ml2",
@@ -1044,6 +1070,17 @@
       "by": "judge-ml2",
       "on": "2026-12-30",
       "words": "The one sky block of a policy: whose operations across the whole line, the operation and the severity beside each other; with a rule instead it takes a line of its own. Nothing in it repeats the gate above."
+    }
+  },
+  "phonepart:ProductsToSeeTo": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The first product stands by its name on amber, with its place among the sales and the markets that still ask for a paper, those that stand the same way on one line; it opens from the corner. The others grip in under the period of the sales, each over a bar of its share, on one scale with the products that have no market file, so that both lists can be weighed against each other. A rule that several share is named once under them. It was five rows of small print twice over."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
     }
   },
   "phonepart:RecordName": {
@@ -1192,6 +1229,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:WorkOn": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "Each piece of work still to do is told by who has it and how far off its day is, over one lane from the day it was asked to the day it is wanted by, with today on it; past that day the lane runs on in coral. What stops it and handing it on stand under it. What was done is one line that opens. It was a list of grey sentences in which a day that had passed looked like any other."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:legal/ChangeRow": {
     "rethought": {
       "by": "ml2",
@@ -1213,6 +1261,17 @@
       "by": "ml2",
       "on": "2026-12-31",
       "why": "Each part of a company answers in the shape of its own question: who it is by its name, the owners as one band, what ends first on a line of days, and of any other part a dot a record."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:strategy/guard/ChangeRow": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "How far a figure moved stands first and large, and the two it moved between stand under it over bars on one scale, the later one in violet and the other in grey, so that a rise and a fall are seen before a digit is read. One that is not known has its reason and no bar. It was a third grey line under two others. The days that nearly every clue is of are said once over all of them."
     },
     "seen": {
       "by": "ml2",

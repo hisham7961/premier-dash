@@ -14,11 +14,12 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../../kit/kit.dart';
+import '../parts/charts.dart';
 import '../parts/listing.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
-import '../parts/statement.dart';
 import '../parts/words.dart';
+import 'assets_drawn.dart';
 import 'brands_drawn.dart';
 import 'know_parts.dart';
 import 'know_words.dart';
@@ -41,8 +42,9 @@ class _Register extends StatelessWidget {
     this.onFirst,
   });
 
-  /// Told what the first page holds, for what leads the page speaks of it as well.
-  final void Function(List<Json> rows)? onFirst;
+  /// Told what the first page holds, for what leads the page is drawn of the same rows. Told of nothing where the
+  /// list could not be read, which says so itself.
+  final void Function(Json answer)? onFirst;
   final KnowDesk desk;
   final String register;
   final String title;
@@ -75,13 +77,18 @@ class _Register extends StatelessWidget {
         start: {'state': _alive, ...start},
         opening: Opening('state', value: _alive, said: t(_alive)),
         ask: (filters, page) async {
-          final answer = await desk.repository.list(register, {
-            ...filters,
-            'state': filters['state'] ?? 'all',
-          }, page);
-          if (page == 1) onFirst?.call(rowsOf(answer['data']));
+          try {
+            final answer = await desk.repository.list(register, {
+              ...filters,
+              'state': filters['state'] ?? 'all',
+            }, page);
+            if (page == 1) onFirst?.call(answer);
 
-          return answer;
+            return answer;
+          } on Exception {
+            if (page == 1) onFirst?.call(const {});
+            rethrow;
+          }
         },
         filters: [
           FormAsk.choice('state', t('state'), [
@@ -107,9 +114,6 @@ class _Register extends StatelessWidget {
   }
 }
 
-StateChip _stateOf(KnowWords words, Json one) =>
-    StateChip(words.nameOf('states', one['state']) ?? '', signalOfRow(one['state']));
-
 /// Whether it may be named outside, by whom it was said, who decided and why.
 List<(String, String?)> _decided(KnowWords words, Json one) {
   String t(String key) => words.strings('strategy.know.fact.$key');
@@ -123,15 +127,6 @@ List<(String, String?)> _decided(KnowWords words, Json one) {
     (words.strings('strategy.know.form.note'), one['note'] as String?),
   ];
 }
-
-/// What it rests on, and what became of it.
-List<Widget> _foot(KnowWords words, Json one) => [
-  SectionCard(
-    title: words.strings('strategy.parts.evidence.open'),
-    child: EvidenceList(mapOrNull(one['evidence'])),
-  ),
-  ChangeHistory(one['history'], words: words),
-];
 
 class BrandsScreen extends StatefulWidget {
   const BrandsScreen({super.key, required this.auth, required this.filters, this.at = const {}});
@@ -151,8 +146,8 @@ class _BrandsScreenState extends State<BrandsScreen> {
   Map<String, String> _startOf(String tab) =>
       tab == (widget.at['tab'] ?? 'brands') ? widget.at : const {};
 
-  /// The rows of the part in view, for the first that waits for a yes stands beside what leads.
-  final _rows = ValueNotifier<List<Json>>(const []);
+  /// The rows of the part in view, of which what leads is drawn. Null until they are here.
+  final _rows = ValueNotifier<List<Json>?>(null);
 
   @override
   void dispose() {
@@ -162,7 +157,11 @@ class _BrandsScreenState extends State<BrandsScreen> {
 
   bool _isEveryBare = false;
 
-  void _told(List<Json> rows) {
+  /// What was refused or put away is nothing we carry.
+  static bool _isCarriedOn(Json one) => one['state'] == 'confirmed' || one['state'] == 'proposed';
+
+  void _told(Json answer) {
+    final rows = rowsOf(answer['data']);
     _isEveryBare = _tab == 'brands' && rows.length > 1 && rows.every(isUnproven);
     if (mounted) _rows.value = rows;
   }
@@ -173,16 +172,24 @@ class _BrandsScreenState extends State<BrandsScreen> {
     auth: widget.auth,
     filters: widget.filters,
     parts: (context, desk) => [
-      AsyncSection<Json>(
-        rows: 4,
-        panel: true,
-        shape: const LeadShape(),
-        load: () => desk.repository.list('brands', const {'state': _alive}, 1),
-        builder: (context, answer) => ValueListenableBuilder(
+      if (_tab == 'offers')
+        // The products are listed, and what they are carried under leads: the brands are asked for as well.
+        AsyncSection<Json>(
+          shape: const LeadShape(),
+          load: () => desk.repository.list('brands', const {'state': _alive}, 1),
+          builder: (context, answer) => ValueListenableBuilder(
+            valueListenable: _rows,
+            builder: (context, rows, _) =>
+                _lead(context, desk, rowsOf(answer['data']), rows ?? const []),
+          ),
+        )
+      else
+        ValueListenableBuilder(
           valueListenable: _rows,
-          builder: (context, rows, _) => _lead(context, desk, rowsOf(answer['data']), rows),
+          builder: (context, rows, _) => rows == null
+              ? const LeadShape()
+              : _lead(context, desk, rows.where(_isCarriedOn).toList(), rows),
         ),
-      ),
       Segments<String>(
         isWide: true,
         choices: [
@@ -192,7 +199,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
         chosen: _tab,
         onChoose: (tab) => setState(() {
           _tab = tab;
-          _rows.value = const [];
+          _rows.value = null;
         }),
       ),
       if (_tab == 'offers') _offers(context, desk) else _brands(context, desk),
@@ -561,7 +568,8 @@ class BrandScreen extends StatelessWidget {
             ? News.good
             : News.watch,
       ),
-      isOpen: isAlone,
+      // What nothing proves is read at once, with what was said of it.
+      isOpen: isAlone || (!isProven && !isOver),
       within: (context) => PartsBelow(spacing: Space.one, [
         for (final line in lines) ProseText(line, style: context.type.bodySmall),
         if (role['note'] case final String note) QuoteText(note),
@@ -638,34 +646,53 @@ class OfferScreen extends StatelessWidget {
   );
 }
 
-class AssetsScreen extends StatelessWidget {
+/// Where the company is found: a door for each place, and with them what nobody can open or what waits for a yes.
+class AssetsScreen extends StatefulWidget {
   const AssetsScreen({super.key, required this.auth, required this.filters, this.at = const {}});
 
   final AuthController auth;
   final FiltersController filters;
   final Map<String, String> at;
 
+  @override
+  State<AssetsScreen> createState() => _AssetsScreenState();
+}
+
+class _AssetsScreenState extends State<AssetsScreen> {
+  /// The list as it stands, of which the doors are drawn. Null until it is here.
+  final _listed = ValueNotifier<Json?>(null);
+
+  @override
+  void dispose() {
+    _listed.dispose();
+    super.dispose();
+  }
+
   static const _groups = ['brand', 'activity', 'role', 'country', 'language', 'audience'];
 
   @override
   Widget build(BuildContext context) => KnowPage(
     page: 'strategy.assets',
-    auth: auth,
-    filters: filters,
+    auth: widget.auth,
+    filters: widget.filters,
     parts: (context, desk) {
       final (strings, words) = (desk.strings, desk.words);
-      String t(String key, [Map<String, Object?>? args]) =>
-          strings('strategy.know.assets.$key', args);
+      String t(String key) => strings('strategy.know.assets.$key');
       List<(String, String, String?)> options(String list) => words.optionsOf(list);
 
       return [
-        ProseText(t('noPassword'), style: Theme.of(context).textTheme.bodySmall),
+        ValueListenableBuilder(
+          valueListenable: _listed,
+          builder: (context, answer, _) =>
+              answer == null ? const LeadShape() : _lead(context, desk, answer),
+        ),
         _Register(
           desk: desk,
           register: 'assets',
           said: 'assets',
           title: t('title'),
-          start: at,
+          start: widget.at,
+          onFirst: (answer) => mounted ? _listed.value = answer : null,
           filters: [
             FormAsk.choice('kind', t('kind'), options('asset_kinds')),
             FormAsk.choice('role', t('role'), options('asset_roles')),
@@ -675,49 +702,100 @@ class AssetsScreen extends StatelessWidget {
             FormAsk.choice('audience', t('audience'), options('audiences')),
             FormAsk.choice('by', t('by'), [for (final by in _groups) (by, t('groups.$by'), null)]),
           ],
-          together: (rows, filters, drawn) => switch (filters['by']) {
-            final by? => _grouped(context, words, rows, by, drawn),
-            null => null,
-          },
+          together: (rows, filters, drawn) =>
+              _grouped(context, words, rows, filters['by'] ?? _family, drawn),
           row: (one) => _row(context, desk, one),
         ),
+        ListNote(t('noPassword')),
         if (words.mayWriteAssets) const EnteredOnTheWeb(),
       ];
     },
   );
 
-  RowTile _row(BuildContext context, KnowDesk desk, Json one) {
-    final (strings, words) = (desk.strings, desk.words);
-    final isWord = isAWord(one['kind']);
+  static const _family = 'family';
 
-    return RowTile(
-      title: isolated(words.nameOfAsset(one)),
-      chips: [_stateOf(words, one)],
-      lines: [
-        words.together([
-          words.nameOf('asset_kinds', one['kind']),
-          if (one['address'] != null) words.named(one),
-          words.named(one['brand']),
-          countryName(strings, one['country']),
-          languageName(strings, one['language']),
-        ]),
-        words.whose(one),
-        if (!isWord)
-          one['looked_at'] is String
-              ? words.together([
-                  words.nameOf('look_states', one['look_state']),
-                  formatsOf(context).date('${one['looked_at']}'),
-                ])
-              : strings('strategy.know.assets.neverLooked'),
-      ],
-      onTap: () => desk.open(
-        context,
-        AssetScreen(auth: desk.auth, filters: desk.filters, id: idOf(one['id'])),
+  static void _open(BuildContext context, KnowDesk desk, Json one) =>
+      desk.open(context, AssetScreen(auth: desk.auth, filters: desk.filters, id: idOf(one['id'])));
+
+  /// The doors, and gripping into them what waits for this reader: a place that was only found, else those
+  /// nobody can open.
+  Widget _lead(BuildContext context, KnowDesk desk, Json answer) {
+    final words = desk.words;
+    final rows = rowsOf(answer['data']);
+    final places = [
+      for (final family in const ['places', 'accounts'])
+        for (final one in rows)
+          if (familyOf(one) == family) one,
+    ];
+    final waiting = [
+      if (words.mayDecide('assets'))
+        for (final one in rows)
+          if (one['state'] == 'proposed') one,
+    ];
+    final shut = [
+      for (final one in places)
+        if (one['state'] == 'confirmed' && lookOf(one) == Visit.shut) one,
+    ];
+    Widget asked(Cuts? grip) => FirstAsked(
+      desk: desk,
+      register: 'assets',
+      asks: phoneSays(desk.strings, 'waitsAssets'),
+      name: words.nameOfAsset,
+      about: (one) => _whatItIs(desk, one),
+      waiting: waiting,
+      grip: grip,
+    );
+    Widget lost(Cuts? grip) =>
+        ShutPlaces(shut, desk: desk, onOpen: (one) => _open(context, desk, one), grip: grip);
+    final next = waiting.isNotEmpty
+        ? asked
+        : shut.isNotEmpty
+        ? lost
+        : null;
+    if (places.isEmpty) return next?.call(null) ?? const SizedBox.shrink();
+
+    return leading(
+      context,
+      (grip) => DoorsLead(
+        places,
+        words: words,
+        isWhole: (shareOf(mapOf(answer['meta'])['last_page']) ?? 1) <= 1,
+        onOpen: (one) => _open(context, desk, one),
+        grip: grip,
       ),
+      next,
     );
   }
 
-  /// Side by side by one of what they have in common, those of which it is not said last.
+  static String _whatItIs(KnowDesk desk, Json one) => desk.words.together([
+    desk.words.nameOf('asset_kinds', one['kind']),
+    if (one['address'] != null) desk.words.named(one),
+    desk.words.named(one['brand']),
+    countryName(desk.strings, one['country']),
+    languageName(desk.strings, one['language']),
+  ]);
+
+  Widget _row(BuildContext context, KnowDesk desk, Json one) {
+    final words = desk.words;
+    final look = lookOf(one);
+
+    return EntryRow(
+      name: isolated(words.nameOfAsset(one)),
+      lead: look == null ? null : Door.small(look),
+      state: stateMark(words, one),
+      about: [
+        _whatItIs(desk, one),
+        // What the company says is its own is the usual case, and a row speaks only where it is another.
+        if (one['role'] == 'reseller' || one['is_supported'] == true) ?words.whose(one),
+        ?lookedAt(context, words, one),
+      ].join('\n'),
+      goesOn: true,
+      onTap: () => _open(context, desk, one),
+    );
+  }
+
+  /// Side by side by one of what they have in common, those of which it is not said last. Unasked they stand
+  /// by their nature.
   static Widget _grouped(
     BuildContext context,
     KnowWords words,
@@ -726,15 +804,25 @@ class AssetsScreen extends StatelessWidget {
     Widget Function(Json row) drawn,
   ) {
     final strings = words.strings;
-    final groups = <Object?, List<Json>>{};
+    final groups = <Object?, List<Json>>{
+      if (by == _family)
+        for (final family in const ['places', 'accounts', 'names'])
+          if (rows.any((row) => familyOf(row) == family)) family: [],
+    };
     for (final row in rows) {
-      groups.putIfAbsent(row[by == 'brand' ? 'brand_id' : by], () => []).add(row);
+      final key = switch (by) {
+        _family => familyOf(row),
+        'brand' => row['brand_id'],
+        _ => row[by],
+      };
+      groups.putIfAbsent(key, () => []).add(row);
     }
     String t(String key, [Map<String, Object?>? args]) =>
         strings('strategy.know.assets.$key', args);
     String? nameOf(Object? key) => key == null
         ? t('groupless', {'by': t('groups.$by')})
         : switch (by) {
+            _family => t('families.$key'),
             'brand' => words.named(groups[key]!.first['brand']),
             'country' => countryName(strings, key),
             'language' => languageName(strings, key),
@@ -742,30 +830,22 @@ class AssetsScreen extends StatelessWidget {
             'role' => words.nameOf('asset_roles', key),
             _ => words.nameOf('audiences', key),
           };
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final key in [...groups.keys.nonNulls, if (groups.containsKey(null)) null]) ...[
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Semantics(
-              header: true,
-              child: ProseText(
-                nameOf(key) ?? isolated('$key'),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-          ),
-          for (final row in groups[key]!) drawn(row),
-        ],
-      ],
+    final isAnyOurs = rows.any(
+      (row) => words.whose(row) == t('ownWord') && row['role'] != 'reseller',
     );
+
+    return PartsBelow([
+      for (final key in [...groups.keys.nonNulls, if (groups.containsKey(null)) null])
+        RowPanel(
+          title: nameOf(key) ?? isolated('$key'),
+          children: [for (final row in groups[key]!) drawn(row)],
+        ),
+      if (isAnyOurs) ListNote(phoneSays(strings, 'usualOurs', {'whose': t('ownWord')})),
+    ]);
   }
 }
 
-/// One address or name: whose it is and by whose word, where it belongs, and how it is read.
+/// One address or name: whether anybody can open it, whose it is and by whose word, and how it is read.
 class AssetScreen extends StatelessWidget {
   const AssetScreen({super.key, required this.auth, required this.filters, required this.id});
 
@@ -782,69 +862,52 @@ class AssetScreen extends StatelessWidget {
     id: id,
     parts: (context, desk, one) {
       final (strings, words) = (desk.strings, desk.words);
-      final formats = formatsOf(context);
-      final isWord = isAWord(one['kind']);
-      String t(String key, [Map<String, Object?>? args]) =>
-          strings('strategy.know.assets.$key', args);
+      final look = lookOf(one);
+      String t(String key) => strings('strategy.know.assets.$key');
+      final may = words.mayDecide('assets');
+      final isAsked = may && one['state'] == 'proposed';
+      final isShut = may && one['state'] == 'confirmed' && look == Visit.shut;
+      Widget whose(Cuts? grip) => WhoseItIs(one, words: words, grip: grip);
 
       return [
-        RecordHead(
-          name: words.nameOfAsset(one),
-          about: words.nameOf('asset_kinds', one['kind']),
-          chips: [
-            _stateOf(words, one),
-            if (!isWord)
-              if (words.nameOf('asset_roles', one['role']) case final role?)
-                StateChip(role, signalOfRow(null)),
-          ],
-          why: one['why'],
-          children: [
-            if (one['address'] case final String address) AddressLine(address),
-            registerActs(
-              desk,
-              'assets',
-              one,
-              more: [
-                if (one['state'] == 'confirmed' && !isWord)
-                  PageAct(t('lookNow'), (_) async {
-                    await desk.repository.lookAt(id);
-
-                    return t('lookStarted');
-                  }),
-              ],
-            ),
-          ],
+        leading(
+          context,
+          (grip) => AssetLead(one, desk: desk, isAsked: isShut, grip: grip),
+          isAsked
+              ? (grip) => FirstAsked(
+                  desk: desk,
+                  register: 'assets',
+                  asks: phoneSays(strings, 'waitsAssets'),
+                  waiting: [one],
+                  grip: grip,
+                )
+              : isShut
+              ? (grip) => LookAgain(one, desk: desk, grip: grip)
+              : look != null
+              ? whose
+              : null,
         ),
-        if (!isWord)
-          SectionCard(
-            title: t('whose'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: [
-                ProseText(
-                  t(
-                    one['role'] == 'reseller'
-                        ? 'whoseReseller'
-                        : one['is_supported'] == true
-                        ? 'whoseSupported'
-                        : 'whoseWord',
-                  ),
-                ),
-                for (final by in rowsOf(one['supported_by']))
-                  if (sentenceOf(strings, by) case final said?)
-                    ProseText(
-                      by['on'] is String
-                          ? t('seenOn', {'said': said, 'day': formats.date('${by['on']}')})
-                          : said,
-                    ),
-              ],
-            ),
-          ),
-        FactsCard(
+        if (look != null && (isAsked || isShut)) whose(null),
+        RestOfRecord(
+          one,
+          words: words,
           title: t('belongs'),
           facts: [
-            if (one['address'] != null) (t('called'), words.named(one)),
+            if (look != null) ...[
+              (t('every'), words.nameOf('how_often', one['looked_every'])),
+              (
+                t('last'),
+                one['looked_at'] is String
+                    ? formatsOf(context).dateTime('${one['looked_at']}')
+                    : t('neverLooked'),
+              ),
+            ],
+            if (one['address'] case final String address) ...[
+              // The lead of a place that is visited says its address itself.
+              if (look == null) (t('address'), isolated(address)),
+              (t('called'), words.named(one)),
+            ],
+            (t('groups.role'), words.nameOf('asset_roles', one['role'])),
             (t('groups.brand'), words.named(one['brand'])),
             (t('groups.activity'), words.nameOf('activities', one['activity'])),
             (t('groups.country'), countryName(strings, one['country'])),
@@ -853,22 +916,6 @@ class AssetScreen extends StatelessWidget {
             ..._decided(words, one),
           ],
         ),
-        if (!isWord)
-          FactsCard(
-            title: t('look'),
-            note: t('noPassword'),
-            facts: [
-              (t('every'), words.nameOf('how_often', one['looked_every'])),
-              (
-                t('last'),
-                one['looked_at'] is String
-                    ? formats.dateTime('${one['looked_at']}')
-                    : t('neverLooked'),
-              ),
-              (t('went'), words.nameOf('look_states', one['look_state'])),
-            ],
-          ),
-        ..._foot(words, one),
         if (words.mayWriteAssets) const EnteredOnTheWeb(),
       ];
     },

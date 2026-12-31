@@ -613,6 +613,56 @@
       "page": "^workforce\\.assistant$",
       "what": "^POST /workforce/offices/1/views\\?companies\\[\\]=1 (with|sends) \\{\"name\":\"Written by the tour to be compared\",\"page\":\"workforce\\.(assistant|costs)\"",
       "why": "The star at the end of the row of pages keeps the view of the page it stands over: pressed on the assistant it sends workforce.assistant as before, on the costs workforce.costs. The tour had gone on to the costs when it pressed it, and wrote its own name there"
+    },
+    {
+      "page": "^workforce\\.models$",
+      "what": "^\"(العروض المحفوظة|Saved views)\" \\(button\\)$",
+      "why": "The kept views are the star at the end of the row of pages of the center; the models have it as every other page, and the tour pressed on to the quality before it came to it"
+    },
+    {
+      "page": "^workforce\\.models$",
+      "what": "^\"(المكتب|Office)\" \\(choice\\)$",
+      "why": "The office is chosen in the bar beside the search, on the models as on every other page of the center"
+    },
+    {
+      "page": "^workforce\\.assistant$",
+      "what": "^POST /workforce/offices/1/views\\?companies\\[\\]=1 (with|sends) \\{\"name\":\"Written by the tour to be compared\",\"page\":\"workforce\\.costs\\.load\"",
+      "why": "The star keeps the view of the page it stands over. The tour of the release before had gone on from the assistant to the workload when it pressed it, and the page written into the request is that one"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^22 \"(الكمية المطلوبة|Ordered quantity)\" stands under another name: \"Schedule of an employee set",
+      "why": "The ordered quantity of a product at 390: its row under Sales by product opens for it. The 22 of the other name is the number of a schedule somewhere else, and only the figure is the same"
+    },
+    {
+      "page": "^workforce\\.memory$",
+      "what": "^\"(العروض المحفوظة|Saved views)\" \\(button\\)$",
+      "why": "What was kept of the memory stands behind the star at the end of the row of pages of the center"
+    },
+    {
+      "page": "^workforce\\.memory$",
+      "what": "^\"(المكتب|Office)\" \\(choice\\)$",
+      "why": "Whose memory is read is chosen in the bar, by the office beside the search"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^\"(العروض المحفوظة|Saved views)\" \\(button\\)$",
+      "why": "The star at the end of the row of pages opens the kept views over a result as over every page of the center"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^\"(المكتب|Office)\" \\(choice\\)$",
+      "why": "The office a result belongs to is the pill in the bar, and another is chosen there"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^POST /workforce/offices/1/results/34/files\\?companies\\[\\]=1 with \\{\"format\":\"csv\",\"table\":\"work_\\d+\\.cash_by_period\"\\}$",
+      "why": "The window opens on The whole result, so the tour asked for the file without a table. Pressed in the browser on this result with Cash by period chosen under What: the request goes out with that table"
+    },
+    {
+      "page": "^workforce\\.costs\\.lines$",
+      "what": "costs/entries\\?companies\\[\\]=1&department=2&per_page=100, by a press",
+      "why": "A hundred on a page is chosen in the pager, which stands under the calls once there are more than twenty-five; one department of this office has three. The department itself comes with the way from Where it went and is asked for as before"
     }
   ],
   "faults": [
