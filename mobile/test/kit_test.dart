@@ -1,6 +1,8 @@
 /// What the parts of `lib/ui/kit` hold, whatever page they stand on.
 library;
 
+import 'dart:ui' show Tristate;
+
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +14,8 @@ import 'package:premier_dashboard/core/money.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart';
+import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show FewRows;
+import 'package:premier_dashboard/ui/widgets/primitives.dart' show isolated;
 
 import 'fonts.dart';
 
@@ -178,6 +182,47 @@ void main() {
     // The two short facts still share a line.
     expect(topOf('114'), topOf('3 March'));
     expect(topOf('114'), greaterThan(topOf(span)));
+  });
+
+  testWidgets('a few rows have one line at most, and say whether the others are open', (
+    tester,
+  ) async {
+    Future<void> show({bool isUnderHead = true}) => tester.show(
+      host(
+        FewRows(
+          [for (var at = 1; at < 7; at++) EntryRow(name: 'Row $at')],
+          most: 3,
+          isUnderHead: isUnderHead,
+        ),
+        locale: 'en',
+      ),
+    );
+    final handle = tester.ensureSemantics();
+    await show();
+    expect(find.byType(Divider), findsOneWidget);
+    Tristate open() =>
+        tester.getSemantics(find.byType(TextButton)).getSemanticsData().flagsCollection.isExpanded;
+    expect(open(), Tristate.isFalse);
+    await tester.tap(find.byType(TextButton));
+    await tester.pump();
+    expect(find.text('Row 6'), findsOneWidget);
+    expect(open(), Tristate.isTrue);
+    await show(isUnderHead: false);
+    expect(find.byType(Divider), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('a label keeps its way where the name after it runs the other', (tester) async {
+    final labelled = 'Method: ${isolated('شركة الأفق للتجارة العامة')}';
+    await tester.show(
+      host(
+        Column(children: [NameText(labelled), const NameText('شركة الأفق للتجارة')]),
+        locale: 'en',
+      ),
+    );
+    TextDirection? wayOf(String text) => tester.widget<Text>(find.text(text)).textDirection;
+    expect(wayOf(labelled), TextDirection.ltr);
+    expect(wayOf('شركة الأفق للتجارة'), TextDirection.rtl);
   });
 
   testWidgets('a head is as high as its letters need', (tester) async {

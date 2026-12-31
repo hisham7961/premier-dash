@@ -142,13 +142,13 @@ class Pairs extends StatelessWidget {
       final own = (room.maxWidth - gap * (parts - 1)) / parts;
       final scaler = MediaQuery.textScalerOf(context);
 
-      // From one day to another is one thing, and stands on one line where the whole width holds it.
+      // From one day to another is one thing, and so is a number: it stands on one line where the whole width holds it.
       bool isShort(String words, TextStyle style) {
         final line = TextPainter(
           text: TextSpan(text: words, style: style),
           textDirection: Directionality.of(context),
           textScaler: scaler,
-          maxLines: _span.hasMatch(words) ? 1 : 2,
+          maxLines: _span.hasMatch(words) || !words.contains(' ') ? 1 : 2,
         )..layout(maxWidth: own);
         final fits = !line.didExceedMaxLines;
         line.dispose();

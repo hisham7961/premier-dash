@@ -885,7 +885,7 @@ class _FirstFewState extends State<FirstFew> {
               ? strings('legal.compliance.showFewer')
               : strings('legal.compliance.showAll', {'n': formatsOf(context).count(widget.count)}),
           () => setState(() => _all = !_all),
-          after: _all ? Signs.up : Signs.down,
+          isOpen: _all,
         ),
     ]);
   }
@@ -954,34 +954,50 @@ List<Widget> restOf(
 
 /// Something to do with the list above it: more of it, or less.
 class FootButton extends StatelessWidget {
-  const FootButton(this.words, this.onTap, {super.key, this.after});
+  const FootButton(this.words, this.onTap, {super.key, this.after, this.isOpen});
 
   final String words;
 
   /// Null while it is being done.
   final VoidCallback? onTap;
 
-  /// Behind the words: onward where they open a page, down where they open the rest of a list.
+  /// Behind the words, where they lead on.
   final IconData? after;
 
+  /// Where it opens the rest of a list: whether that is open, in its mark and to whoever hears it.
+  final bool? isOpen;
+
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: TextButton(
+  Widget build(BuildContext context) {
+    final mark = switch (isOpen) {
+      true => Signs.up,
+      false => Signs.down,
+      null => after,
+    };
+    final button = TextButton(
       onPressed: onTap,
       style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
-      child: after == null
+      child: mark == null
           ? Text(words)
           : Row(
               mainAxisSize: MainAxisSize.min,
               spacing: Space.one,
               children: [
                 Flexible(child: Text(words)),
-                Icon(after, size: 16),
+                Icon(mark, size: 16),
               ],
             ),
-    ),
-  );
+    );
+
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: isOpen == null
+          ? button
+          : MergeSemantics(
+              child: Semantics(expanded: isOpen, child: button),
+            ),
+    );
+  }
 }
 
 // ─── Dates ───
