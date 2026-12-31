@@ -391,7 +391,7 @@ FilePart _claims(
   String said(String key) => strings('legal.products.file.$key');
   String verdict(Object? code) => strings('legal.products.file.verdict.$code');
 
-  Widget offer(Json one) => Padding(
+  Widget offer(Json claim, Json one) => Padding(
     padding: const EdgeInsets.only(top: 6),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -412,9 +412,9 @@ FilePart _claims(
           filters: filters,
           approval: mapOrNull(one['approval']),
           may: acts.mayDecide,
-          ask: acts.askVerdict(one),
-          carryOut: acts.approveVerdict(one),
-          others: [if (acts.mayDecide) acts.rejectVerdict(one)],
+          ask: acts.askVerdict(claim, one),
+          carryOut: acts.approveVerdict(claim, one),
+          others: [if (acts.mayDecide) acts.rejectVerdict(claim, one)],
         ),
       ],
     ),
@@ -440,7 +440,7 @@ FilePart _claims(
               ],
             ],
             children: [
-              for (final one in rowsOf(claim['suggested'])) offer(one),
+              for (final one in rowsOf(claim['suggested'])) offer(claim, one),
               ActRow([
                 if (acts.mayWrite && acts.claimRules && rowsOf(claim['suggested']).isEmpty)
                   RecordAct.asking(said('suggest'), () => acts.propose(claim), quiet: true),

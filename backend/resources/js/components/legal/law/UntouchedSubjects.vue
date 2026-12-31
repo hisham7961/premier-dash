@@ -50,7 +50,7 @@ const begin = (subject) => run(async () => {
 </template>
 
 <style scoped>
-.subjects { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.subjects { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
 .subjects li > * {
     display: inline-flex;
     align-items: center;

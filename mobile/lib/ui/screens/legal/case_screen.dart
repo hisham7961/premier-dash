@@ -144,6 +144,7 @@ class CaseScreen extends StatelessWidget {
           desk,
           choices,
           title: title,
+          about: caseName(strings, one),
           known: {
             'type': kind,
             'posture': 'brought_by_us',

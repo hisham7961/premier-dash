@@ -186,4 +186,18 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - Mended: `DuePosts` lies down as rows once letters are larger than a fifth over the usual (words broke inside themselves, and it ran over); a policy every operation of a lane meets is said once over them (`guardrail_gate.dart`); a contract row takes one line fewer; without a template the button that writes one is the main one.
 - To look: a text of six articles is `/legal/sources/113` with `TAP='legal.source.read|اقرأ النص الجديد'`; why an operation would be refused `/legal/guardrails?entity=1` with `TAP='ستُرفض'`; a new rule `/legal/rules/packs/64?version=38` with `TAP='legal.law.writeRule|legal.law.stepNext'`.
 - Back: IncidentScreen (`ms2`), the old page: a column of label and value before the figure. The web leads with what was found over the course of the figure.
+- Handed over: 53017146867 (the seven and GuardrailsScreen), not read.
 - Not judged: ApprovalChip (not seen drawn), IndustriesScreen, MonitoringScreen, legal/GovernanceScreen, PackScreen (not of this part).
+
+**IncidentScreen, 31 December (night)** stands (`strategy/guard/incident_screen.dart`, `remedies_part.dart`; it was of `ms2`, whose paper says so now).
+- What was found and how grave on black over the course of the figure (`Columns(waitsForFinger:)`), or over the incident's own days (`LifeLine` in the hue of its gravity) where no figure is followed. What it waits for grips in: when to act and "I take it"; then the ways by name, each chosen there; then the way that is gone and its next step; ended is teal. What moved with it has two sides, for and against. All else is a line each that opens.
+- `WaysCompared` is one panel, a way a row that opens, at its end what net profit would change by. `RemedyWork(told:)` leaves out of a way what the piece above says of it. `chooseAct` and `workActs` are in `remedies_part.dart`.
+- Choosing a way stands at one more place (on lime, once somebody took it): the same sheet and body, with everything known of the way in the panel under it. For the owner's list.
+- Look: `/strategy/incidents/1` (nobody has it), `/8` (choose), `/105` (under way and waiting), `/43` (no figure), `/57` (not found any more).
+- SERVER, for the owner, not touched: `Guard/Ways.php::goesOn` takes `change_percent` without its sign, so for a fall of 19.4% "Leave it as it is" is worked out as 19.4% MORE sold (+113,158.560 net profit on incident 1). The row shows no gain for it; opened, it says what the server sent. The web has it in its table.
+- A sentence that begins with a name in the other script takes the direction of the page (`_named`); `isolated()` turned it round in English.
+- Changed words, so new lines in the proof: the figures of the last two whole months are in the drawing and its table; "What it says" bars of each clue are its change with "from to".
+- Not seen: put off, muted and closed, a reader without rights (test only), failed course, a remedy with a result.
+- Already true when looked at, no change: ScenarioScreen's shared names, PackScreen, RulesScreen, the entry and requirement of company 2 (the places of the bar ask, see above).
+- Not come to: AboveGrip in write_rule_screen.dart, ActRow beside a cut corner, GovernanceScreen's sentence on the first day, report builder and package of evidence in the area, repeats in GuardianScreen and GuardiansScreen, `isFrame` in the frames of the other centres.
+

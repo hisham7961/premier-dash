@@ -135,6 +135,56 @@
       "page": "^AdvisersScreen$",
       "what": "to /AdviserScreen was called \".?Example Auditor",
       "why": "The advisers stand by the step of the account, so the first row that opens one is another adviser; the auditor's row opens the same page below."
+    },
+    {
+      "page": "^CrossBorderScreen$",
+      "what": "^GET /legal/entities/\\d+/crossings\\?.*per_page=1&",
+      "why": "How many documents went which way comes with the first page of the list and leads the page; it is not asked for a second time with one row."
+    },
+    {
+      "page": "^CrossBorderScreen$",
+      "what": "^(توريدات لم يُحسم اتجاهها|غير متاح|Supplies whose direction is not settled|Not available)$",
+      "why": "This company keeps books that name no party, so no count can be had: the black piece says that sentence as its answer under Documents with a party abroad, in place of a name and the words not available."
+    },
+    {
+      "page": "^CrossBorderScreen$",
+      "what": "^(لا تُعرض المستندات التي طرفاها في بلد واحد|Documents between two parties in one country are not listed|الأسماء محجوبة، وتتطلب صلاحية الاطلاع)",
+      "why": "What the list leaves out or withholds stands at the foot of the list, under its last row; where a company has no list, the answer of the black piece stands alone."
+    },
+    {
+      "page": "^CrossBorderScreen$",
+      "what": "^\"(عوامل التصفية|Filters)\" \\(button\\)$|^\"(الاتجاه|تصدير|استيراد|داخل بلد واحد|بين بلدان أخرى)\" \\(button\\)$|^الاتجاه$",
+      "why": "The direction is chosen over the rows, or by touching a heap of parcels at the border, and only directions something took are offered; where nothing is listed there is nothing to narrow."
+    },
+    {
+      "page": "^CrossBorderScreen$",
+      "what": "^(بحث|Search)$|^\"(بحث|Search)\" \\(text\\)$",
+      "why": "The field opens from Search in the head of the list; a company without a list of documents has nothing to search in."
+    },
+    {
+      "page": "^CrossingScreen$",
+      "what": "^(النوع|التاريخ|المبلغ|شركة أودو|الطرف الآخر|Kind|Date|Amount|Odoo company|Other party)$",
+      "why": "The kind, the day, the amount, the party and the company stand in two lines under the number of the document, where each is read for what it is without its label."
+    },
+    {
+      "page": "^CrossingScreen$",
+      "what": "^(2026-10-08|4200 KWD) \"(التاريخ|المبلغ|Date|Amount)\" stands",
+      "why": "The day and the amount stand in the line under the number of the document, after its kind."
+    },
+    {
+      "page": "^CrossingScreen$",
+      "what": "^(المسجَّل|What is on record)$",
+      "why": "What is on record is drawn: the way of what moved and the way between the two parties, each end with its name, its place and the mark of who said it."
+    },
+    {
+      "page": "^CrossingScreen$",
+      "what": "^(بين الكويت والإمارات العربية المتحدة|Between Kuwait and United Arab Emirates)$",
+      "why": "The two countries stand at the ends of the second way, under Supplier in and Customer in."
+    },
+    {
+      "page": "^CrossingScreen$",
+      "what": "^(غير مدوَّن: ما الذي ينتقل|Not recorded: What moves|ما الذي ينتقل، بلد التخزين، بلد الإرسال، بلد الوصول|What moves, Stored in, Sent from, Sent to)$",
+      "why": "Each of the four is named where it belongs and says not known there: both ends of the way, what moves and where it is stored under it."
     }
   ]
 }

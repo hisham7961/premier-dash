@@ -341,6 +341,7 @@ void main() {
     await page.tap('Correct the draft');
     await page.tap('Objection');
     await page.tap('Claim');
+    await page.tap('The court, the country and the reference');
     await page.tap('A court');
     await page.tap('Between the parties');
     await page.enter('Reference', '');

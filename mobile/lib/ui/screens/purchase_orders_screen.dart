@@ -334,7 +334,7 @@ class _StillToCome extends StatelessWidget {
   }
 
   /// The orders of the days by their number alone, where nothing else can lead.
-  Widget _count(BuildContext context) {
+  Widget _count(BuildContext context, {Widget? missed}) {
     final strings = Strings.of(context);
     final (from, to) = filters.window();
     HueStep hue(Spectrum hues) => hues.amber;
@@ -349,6 +349,7 @@ class _StillToCome extends StatelessWidget {
       drawing: total == 0 || total > CountDots.most
           ? null
           : CountDots([(strings('purchases.title'), total, hue)], says: strings('purchases.title')),
+      foot: missed,
     );
   }
 
@@ -357,6 +358,7 @@ class _StillToCome extends StatelessWidget {
     beside: beside,
     load: _read,
     refused: _count,
+    failed: (context, missed) => _count(context, missed: missed),
     builder: (context, found) {
       if (found != null && found.isEmpty) return _count(context);
       final outer = grip?.bottomEnd;

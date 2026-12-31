@@ -67,7 +67,7 @@ begins with `/strategy/`, so notices, the assistant, tasks and reports open thes
 | `parts/said.dart` | `SaidLines`, `StandingChip`, `SeverityChip`, `ConfidenceNote`, `Freshness` (`stale` as the server sends it), `Coverage`; `RegionNotes` and `nothingHere` for what is withheld, old or empty; `pointsText`, `shareText`, `valueText` |
 | `parts/facts.dart` | `FactValue`: one fact in one place, or that it is not known and why |
 | `parts/lights.dart` | `PointLight` and `lightsOf` for a state and the states of a list, `SureSteps` for how sure something is, `quietly` for the lines under a name, `LargeSentence` |
-| `parts/statement.dart` | `StatementTile` over facts, `EvidenceList` over `{rows, withheld}`, a row that opens for each, `showEvidence` asks for it in a sheet, `GapsNote` |
+| `parts/statement.dart` | `EvidenceList` over `{rows, withheld}`, a row that opens for each, `showEvidence` asks for it in a sheet, `GapsNote` |
 | `parts/asking.dart` | `actAsking`: an act told something first, sent once; `CenterReader`: what somebody may do and open; `LinkStart` |
 | `parts/words.dart` | A coded value, a day and a count as text, `codedChip`, `PartsBelow`, `ListNote` |
 | `parts/law_link.dart` | `LawQuestion`: the way to the compliance center, and where a question was taken up there |
