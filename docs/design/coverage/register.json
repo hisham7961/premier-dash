@@ -4887,7 +4887,6 @@
 {"id":"phonepart:BehindTheCost","kind":"part","name":"BehindTheCost","file":"screens/legal/risk_lead.dart","center":"legal","within":"phone:RisksScreen","why":"no press led to it","met":false,"on":["RisksScreen"]},
 {"id":"phonepart:RiskRows","kind":"part","name":"RiskRows","file":"screens/legal/risk_rows.dart","center":"legal","within":"phone:RisksScreen","why":"no press led to it","met":false,"on":["RisksScreen"]},
 {"id":"phonepart:BrokenRule","kind":"part","name":"BrokenRule","file":"screens/legal/risk_rule.dart","center":"legal","within":"phone:RiskScreen","on":["RiskScreen"]},
-{"id":"phonepart:ConditionLines","kind":"part","name":"ConditionLines","file":"screens/legal/risk_rule.dart","center":"legal","within":"phone:RuleSheet","why":"its screen was not opened","met":false,"on":["RuleSheet"]},
 {"id":"phonepart:RiskMarks","kind":"part","name":"RiskMarks","file":"screens/legal/risk_words.dart","center":"legal","within":"phone:ExpansionSubjectScreen","on":["ExpansionSubjectScreen"]},
 {"id":"phonepart:RulePairs","kind":"part","name":"RulePairs","file":"screens/legal/rule_pairs.dart","center":"legal","within":"phone:PackScreen","on":["PackScreen"]},
 {"id":"phonepart:RuleSoFar","kind":"part","name":"RuleSoFar","file":"screens/legal/rule_so_far.dart","center":"legal","within":"phone:WriteRuleScreen","why":"no press led to it","met":false,"on":["WriteRuleScreen"]},
