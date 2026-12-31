@@ -406,19 +406,14 @@
   "phone:strategy/board/RequestScreen": {
     "rethought": {
       "by": "ms0",
-      "on": "2026-12-30",
-      "question": "What exactly am I asked to say yes to, and does it still hold?",
-      "leads": "What is asked as one large sentence with the lines the yes is bound to, and the answer on lime under it",
-      "why": "Four grey panels became one pair: the whole request is read on black and answered on lime, approve and refuse of the same size; that nothing has changed since stands right over them, what happened to it is an aside"
+      "on": "2026-12-31",
+      "question": "What was asked for, does it still hold, and what became of it?",
+      "leads": "While it waits, what is asked with its lines and the answer on lime; once it is answered, the word Approved, Refused or Taken back at the size of a figure on its hue",
+      "why": "An answered request had its answer under all it was about, on a grey piece. It is the block that grips into the question now, with who answered and their words; the lines the yes was bound to stand under it, and words written in the other language run the way they read."
     },
     "seen": {
       "by": "ms0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-ms0",
-      "on": "2026-12-31",
-      "words": "The whole of what a yes binds is read on black and answered under it, with approve and refuse of one width; the sheet that refuses names the request and wants a reason. Whoever may not see it reads which right is missing."
+      "on": "2026-12-31"
     }
   },
   "phone:strategy/chances/PaperScreen": {

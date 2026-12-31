@@ -13936,6 +13936,8 @@ const Map<String, String> _en = {
   'legal.crossBorder.treaty.withdraw': 'Withdraw',
   'legal.crossBorder.treaty.withdrawIntro': 'No payment is worked out with it from now on. What was already worked out keeps what it used.',
   'legal.crossBorder.treaty.because': 'Reason',
+  'legal.crossBorder.treaty.reliefAndNote': 'Relief and note',
+  'legal.crossBorder.treaty.openIt': 'Open the treaty',
   'legal.crossBorder.treaty.noVersion': 'No version of it has been entered.',
   'legal.crossBorder.compare.title': 'What each entity owes',
   'legal.crossBorder.compare.none': 'No registered entity is in view.',
@@ -30323,6 +30325,8 @@ const Map<String, String> _ar = {
   'legal.crossBorder.treaty.withdrawIntro':
       'لا تُحسب به أي دفعة من الآن. وما حُسب من قبل يحتفظ بما استند إليه.',
   'legal.crossBorder.treaty.because': 'السبب',
+  'legal.crossBorder.treaty.reliefAndNote': 'التخفيف والملاحظة',
+  'legal.crossBorder.treaty.openIt': 'فتح المعاهدة',
   'legal.crossBorder.treaty.noVersion': 'لم تُدخَل أي نسخة منها.',
   'legal.crossBorder.compare.title': 'ما على كل كيان',
   'legal.crossBorder.compare.none': 'لا كيان مسجَّل ضمن ما تراه.',
