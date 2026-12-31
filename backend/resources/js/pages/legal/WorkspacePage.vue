@@ -1,8 +1,9 @@
 <script setup>
 /*
- * Asking about one legal entity: the questions and their answers, each with what it stands on, and
- * what the reader asked about it before. Before the first question the box leads on black, and what can be asked at once runs into it:
- * each in the hue of its matter. Once something was asked the answers are read on the plain ground, with the earlier ones beside them.
+ * Asking about one legal entity. Before the first question the page leads with what the reader would ask about: how its duties stand, the
+ * tax duty that comes first, what nobody recorded and what is at risk, each under the question that has it answered in full. All of it runs
+ * into the place where one writes, and where the assistant is switched off that place says so in one line. Once something was asked the
+ * answers lead, and the same matters stand beside them with what was asked before.
  *
  * `?conversation=` opens one of the reader's own conversations, which is where the legal history and
  * the words of a review lead. Another entity is another conversation.
@@ -12,6 +13,8 @@ import { useRoute, useRouter } from 'vue-router';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import QuestionStreams from '../../components/assistant/QuestionStreams.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
+import OpenMatters from '../../components/legal/workspace/OpenMatters.vue';
+import UiIcon from '../../components/UiIcon.vue';
 import AskingTalk from '../../components/AskingTalk.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import PageComing from '../../components/layout/PageComing.vue';
@@ -19,9 +22,10 @@ import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
 import Tile from '../../components/layout/Tile.vue';
 import TileGrid from '../../components/layout/TileGrid.vue';
+import UiButton from '../../components/UiButton.vue';
 import WorkspaceTabs from '../../components/legal/workspace/WorkspaceTabs.vue';
-import { ai, legalWorkspace as api } from '../../api/endpoints.js';
-import { asWritten } from '../../lib/bilingual.js';
+import { ai, duties, legalWorkspace as api, risks } from '../../api/endpoints.js';
+import { asWritten, inOneLine } from '../../lib/bilingual.js';
 import { formatDate } from '../../lib/format.js';
 import { loadCapabilities } from '../../lib/aiCapabilities.js';
 import { said } from '../../lib/legalDuty.js';
@@ -44,20 +48,25 @@ const asking = useAsking(subject, {
         earlier.load();
     },
 });
-const { messages, conversation, opening, sending, goOn, startAgain } = asking;
+const { messages, conversation, opening, sending, offered, ask, goOn, startAgain } = asking;
 /** Nothing is asked yet: the page is the question. */
 const begins = computed(() => messages.value.length === 0 && !opening.value && !sending.value);
-/** The matter a question is about, by the order they are offered in: how it stands, what is owed, what is missing, what presses, what is written. */
-const HUES = ['teal', 'violet', 'amber', 'coral', 'sky', 'orchid', 'azure'];
-/** So many questions are offered about a company. */
-const OFFERS = 5;
+
+/* What is on record of what is asked most. Each is asked for by itself, and a reader who may not read one is offered its question alone. */
+const report = useEntityResource((asked, signal) => duties.report(asked, {}, signal));
+const register = useEntityResource((asked, signal) => risks.list(asked, { open: true, per_page: 1 }, signal));
+const isComing = computed(() => [report, register].some(({ data, state }) => data.value === null && ['idle', 'loading'].includes(state.value)));
+/** The questions that have a figure stand with it; whatever else can be asked at once stands under the place to write. */
+const WITH_FIGURES = ['standing', 'due', 'missing', 'risks'];
+const HUES = ['teal', 'sky', 'amber', 'coral'];
+const others = (offered) => offered.filter(({ intent }) => !WITH_FIGURES.includes(intent));
 
 const earlier = useEntityResource((asked, signal) => api.history(asked, { kinds: ['consultation'], per_page: 8 }, signal));
 const before = computed(() => (earlier.data.value?.data ?? []).map((entry) => ({
     key: entry.key,
     name: said(entry.title, locale.value) ?? said(entry.what, locale.value),
     to: entry.href,
-    about: [formatDate(entry.on, locale.value), entry.withheld ? said(entry.note, locale.value) : said(entry.state, locale.value)],
+    about: [inOneLine([formatDate(entry.on, locale.value), entry.withheld ? said(entry.note, locale.value) : said(entry.state, locale.value)], locale.value)],
 })));
 /** The server has answered that nobody asked about this company yet. */
 const isNew = computed(() => Boolean(earlier.data.value) && !earlier.error.value && before.value.length === 0);
@@ -66,11 +75,10 @@ const isTold = computed(() => earlier.data.value !== null || !['idle', 'loading'
 
 /** Why nothing can be asked at all, in the server's sentences. Null until it has answered. */
 const standing = ref(null);
-/** It is known whether anything can be asked, or will not be: the question can be written. What can be asked at once may still come, and its place is kept. */
+/** It is known whether anything can be asked, or will not be: the question can be written. What can be asked at once and its figures may still come, and their place is kept. */
 const isKnown = ref(false);
 ai.status().then(({ data }) => { standing.value = data; }).catch(() => {}).finally(() => { isKnown.value = true; });
-const hasOffers = ref(false);
-loadCapabilities().finally(() => { hasOffers.value = true; });
+loadCapabilities();
 const closed = computed(() => standing.value !== null && standing.value.ready !== true);
 
 const named = computed(() => (/^[1-9]\d*$/.test(route.query.conversation ?? '') ? Number(route.query.conversation) : null));
@@ -97,40 +105,36 @@ function another() {
 <template>
   <LegalPage :title="t('legal.workspace.title')" :subtitle="t('legal.workspace.subtitle')" entity>
     <WorkspaceTabs />
-    <PageComing v-if="begins && !isKnown" state="loading" form="lead" words :rows="[380]" />
+    <PageComing v-if="begins && !isKnown" state="loading" form="lead" words :rows="[560]" />
     <section v-else-if="begins" class="ask ink" :aria-label="words('title', { name: asWritten(name) })">
       <h2 class="ask__name">{{ words('title', { name: asWritten(name) }) }}</h2>
-      <p class="told">{{ words('body') }}</p>
-      <!-- Why nothing can be typed is said where one would type. -->
-      <AlertBanner v-if="closed" tone="warning" :title="t('assistant.notReady')" :body="standing.blockers.join(' ')" />
-      <AskingTalk box-first :asking="asking" :closed="closed" :placeholder="words('placeholder')" :gone="{ title: words('notHere'), body: words('notHereBody') }" @again="goOn(named)">
-        <template v-if="!hasOffers" #start>
-          <div class="offers" :style="{ '--offers': OFFERS }" aria-hidden="true">
-            <QuestionStreams :hues="HUES.slice(0, OFFERS)" still />
-            <ul><li v-for="hue in HUES.slice(0, OFFERS)" :key="hue" :class="`hue-${hue}`"><span class="offer offer--coming" /></li></ul>
-          </div>
-        </template>
-        <template #offers="{ offered, shut, ask }">
-          <div class="offers" :style="{ '--offers': offered.length }">
-            <QuestionStreams :hues="HUES.slice(0, offered.length)" :still="closed" />
-            <ul>
-              <li v-for="(one, at) in offered" :key="one.intent" :class="`hue-${HUES[at % HUES.length]}`"><button type="button" class="offer" :disabled="shut" @click="ask({ intent: one.intent })">{{ one.label }}</button></li>
-            </ul>
-          </div>
-        </template>
-      </AskingTalk>
-      <p class="ask__foot"><OpenableLink to="/assistant" class="link">{{ words('full') }}</OpenableLink></p>
+      <OpenMatters v-if="entityId !== null" :entity="entityId" :offered="offered" :report="report.data.value?.data ?? null" :risks="register.data.value?.meta ?? null" :coming="isComing" :closed="closed" :busy="sending" @ask="(intent) => ask({ intent })" />
+      <div class="ask__place">
+        <QuestionStreams :hues="HUES" :still="closed" into />
+        <!-- What is switched off is one line, where one would write. -->
+        <p v-if="closed" class="ask__off"><UiIcon name="info" :size="18" /><span><strong>{{ t('assistant.notReady') }}</strong>{{ ' ' }}{{ standing.blockers.join(' ') }}</span></p>
+        <AskingTalk v-else box-first :asking="asking" :placeholder="words('placeholder')" :gone="{ title: words('notHere'), body: words('notHereBody') }" @again="goOn(named)">
+          <template #offers="{ offered: all, shut, ask: put }">
+            <div v-if="others(all).length > 0" class="ask__others"><UiButton v-for="one in others(all)" :key="one.intent" size="sm" variant="secondary" :disabled="shut" @click="put({ intent: one.intent })">{{ one.label }}</UiButton></div>
+          </template>
+        </AskingTalk>
+      </div>
+      <p class="told">{{ words('body') }} <OpenableLink to="/assistant" class="link">{{ words('full') }}</OpenableLink></p>
     </section>
     <TileGrid v-if="!begins || (isTold && !isNew)">
-      <Tile v-if="!begins" :title="words('title', { name: asWritten(name) })" :wide="isNew ? 12 : 8">
+      <Tile v-if="!begins" :title="words('title', { name: asWritten(name) })" :wide="8">
         <template v-if="messages.length > 0" #acts><button type="button" class="link" @click="another">{{ words('start') }}</button></template>
         <AlertBanner v-if="closed" tone="warning" :title="t('assistant.notReady')" :body="standing.blockers.join(' ')" />
         <AskingTalk :asking="asking" :closed="closed" :placeholder="words('placeholder')" :gone="{ title: words('notHere'), body: words('notHereBody') }" @again="goOn(named)" />
         <template #foot><OpenableLink to="/assistant" class="link">{{ words('full') }}</OpenableLink></template>
       </Tile>
 
-      <Tile v-if="!isNew" :title="t('legal.workspace.earlier.title')" :wide="begins ? 12 : 4">
-        <ResourceState :resource="earlier" :rows="3"><div :class="{ across: begins }"><RowList :rows="before" bare /></div></ResourceState>
+      <Tile v-if="!begins" class="beside ink" :title="t('legal.workspace.open.title')" :wide="4">
+        <OpenMatters v-if="entityId !== null" beside :entity="entityId" :offered="offered" :report="report.data.value?.data ?? null" :risks="register.data.value?.meta ?? null" :coming="isComing" :closed="closed" :busy="sending" @ask="(intent) => ask({ intent })" />
+      </Tile>
+
+      <Tile v-if="!isNew" :title="t('legal.workspace.earlier.title')" :wide="12">
+        <ResourceState :resource="earlier" :rows="3"><div class="across"><RowList :rows="before" bare /></div></ResourceState>
         <template #foot><router-link to="/legal/workspace/history" class="link">{{ t('legal.workspace.earlier.all') }}</router-link></template>
       </Tile>
     </TileGrid>
@@ -140,24 +144,17 @@ function another() {
 </template>
 
 <style scoped>
-.told { margin: 0; max-width: 44rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-3); }
-.ask { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-6); border-radius: var(--corner-tile); color: var(--text); box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a); }
-.ask__name { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
-.ask__foot { margin: 0; }
-.offers ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.offer { display: block; inline-size: 100%; block-size: 100%; min-height: 56px; padding: var(--space-3) var(--space-4); border: 0; border-inline-start: 3px solid var(--hue); border-radius: var(--corner-small); background: color-mix(in srgb, var(--hue) 13%, var(--fill-b)); color: var(--text); font: inherit; font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-body); text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
-.offer:hover:not(:disabled) { background: color-mix(in srgb, var(--hue) 26%, var(--fill-b)); }
-.offer:disabled { color: var(--text-3); cursor: not-allowed; }
-.offer--coming { pointer-events: none; }
+.told { margin: 0; max-width: 60rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-3); }
+.ask { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding: var(--space-6); border-radius: var(--corner-tile); color: var(--text); box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a); }
+.ask__name { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
+.ask__place { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ask__others { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ask__off { display: flex; align-items: center; gap: var(--space-3); margin: 0; padding: var(--space-4) var(--space-5); border: 1px dashed var(--control); border-radius: var(--corner-inner); color: var(--text-2); font-size: var(--type-2); line-height: var(--leading-body); }
+.ask__off > :first-child { flex: none; }
+.ask__off strong { color: var(--text); font-weight: var(--weight-name); }
 .beneath { padding-inline: var(--space-5); }
 .link { padding: 0; border: 0; background: none; font: inherit; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); text-decoration: underline; text-decoration-color: var(--control); text-underline-offset: 4px; cursor: pointer; }
 .link:hover { color: var(--text); }
-@media (min-width: 900px) {
-    .ask__name { font-size: var(--type-6); }
-    .offers { margin-block-start: calc(-1 * var(--space-3)); }
-    .offers ul { grid-template-columns: repeat(var(--offers), minmax(0, 1fr)); }
-    .offer { min-height: 112px; border-inline-start: 0; border-block-start: 3px solid var(--hue); border-radius: var(--corner-mark) var(--corner-mark) var(--corner-inner) var(--corner-inner); vertical-align: top; }
-    .across :deep(> ul) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); }
-}
+@media (min-width: 900px) { .across :deep(> ul) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); } }
 @media (max-width: 640px) { .ask { padding: var(--space-4); } }
 </style>

@@ -646,38 +646,33 @@
   },
   "web:legal.officer": {
     "rethought": {
-      "by": "dl0",
-      "on": "2026-12-30",
-      "question": "Does it work for this company by itself, and on whose word?",
-      "leads": "When it works, with the next day and the authority, and the last run beside it in blue; where it never worked, that it does not, with the one act that lets it.",
-      "why": "What waits for a decision comes next, with the menu of what is shown beside its name and not in a band of its own. What is to be done is said once over all suggestions that ask the same one after another, so a line is the finding and its two acts, with room between one matter and the next and no line. What it may do alone and what always takes a person are one sheet in two columns."
+      "by": "rl0",
+      "on": "2026-12-31",
+      "question": "Does it work for this company by itself, how far may it go, and what does it want from me?",
+      "leads": "When it works, and under it sixteen threads through one gate: seven run through because it does them alone, two are outlines, seven end before it because they take a person. On lime beside it, 27 suggestions that wait.",
+      "why": "What it may do was a thousand pixels of sentences at the foot; how much passes without a person is now the drawing of the lead, and the two lists wait folded with what holds for each. What waits for a decision is a count on lime with the way to the list. The words 27 names began with are said once over them, so a suggestion is one line that opens what it is about. A single run is told in blue alone and brings no table."
     },
     "seen": {
-      "by": "dl0",
-      "on": "2026-12-30"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:legal.officer.leave.changeTitle": "What it may do as a list to tick through, then how often and at which hour; on whose word it works is said beside the button.",
-      "dialog:legal.officer.leave.nowTitle": "One question that says what it will read and that everything it makes is a draft.",
-      "dialog:legal.officer.leave.endTitle": "Says what stops and what stays before the red button.",
-      "dialog:legal.officer.suggestions.riskTitle": "The finding stands over the form. For a risk how grave and how likely are asked and the rest waits behind one line; for work only who and by when.",
-      "dialog:legal.officer.suggestions.declineTitle": "The finding over one box for the reason, and that it is not put forward again while the gap stays.",
-      "part:legal/officer/OfficerLeave": "Two pieces of one height: the leave in black with its acts, the last run in blue with the way into it; without leave one piece with one act.",
-      "part:legal/officer/OfficerMayDo": "Things to look something up in: two columns, and a word only on what is not allowed here.",
-      "part:legal/officer/OfficerRuns": "A table on its own ground: when with its cause under it, how it ended, and three counts at the end edge.",
-      "part:legal/officer/OfficerSuggestions": "What is to be done stands over its findings, each finding with the way to what it is about and to its run, and the two acts at the end of the line."
+      "dialog:legal.officer.leave.nowTitle": "Names the company under the question and says that it goes once through all it may do.",
+      "dialog:legal.officer.leave.endTitle": "Names the company it stops for, then what stops and what stays, before the red button.",
+      "dialog:legal.officer.suggestions.riskTitle": "The finding stands whole over the form; how grave and how likely are asked, the rest waits behind one line.",
+      "dialog:legal.officer.suggestions.declineTitle": "The finding whole over one box for the reason, and that it is not put forward again while the gap stays.",
+      "part:legal/officer/OfficerLeave": "Three pieces: the leave with its gate and its acts, what waits on lime for whoever may decide and on graphite for others, the last run in blue.",
+      "part:legal/officer/OfficerMayDo": "Two folded lines that say what holds for all in them; open side by side where it never worked, for then one reads them before giving leave.",
+      "part:legal/officer/OfficerRuns": "A table of runs from the second one on, since the blue piece tells the last.",
+      "part:legal/officer/OfficerSuggestions": "What a set has in common, the finding, the act, the day and the run, over it once; rows of 48 with the name and the two answers."
     },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "The page is led by when it works, in words; the figures are those of the last run, which follows it."
       }
-    ],
-    "judged": {
-      "by": "judge-dl0",
-      "on": "2026-12-30",
-      "words": "At work: when, with the next day and on whose word, and the last run in sky beside it. Never let work here: one large sentence with the drawing of the open ring and the button that lets it, no half-empty band. The window lists the nine things it may do, how often and at what hour, and says it can never do more than the one who lets it."
-    }
+    ]
   },
   "web:legal.officerRun": {
     "rethought": {
@@ -903,32 +898,24 @@
   },
   "web:legal.risks": {
     "rethought": {
-      "by": "dl0",
-      "on": "2026-12-30",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "What could this cost us, and what of it is confirmed?",
       "leads": "The penalties that could be imposed, from the least to the most, with how grave against how likely drawn beside the figure; the grave and confirmed breach stands on the signal.",
-      "why": "The grid moved into the leading piece, so the register begins one screen earlier. A cell is the stronger the more it holds, one with a passed day has a ring, and a press narrows the list. Penalties of which only one can fall stand under the breach. Where neither the head nor the register can be had it is said once over both. How a risk is handled and who has it are written only where a line differs from the most."
+      "why": "Recording a risk stands at the end of the row of the page's names on a desk, in reach from the first window to the last row, and over the rows in a hand. How grave comes right after the name. That most rows have no legal day and are only possible is said once under the list, and in a hand the amount stands beside the name in place of a day nobody recorded."
     },
     "seen": {
-      "by": "dl0",
-      "on": "2026-12-30"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
-      "filter:RisksPage": "Open, passed, closed and all are lenses, how grave and whether it is confirmed are menus, how likely is behind the button because the grid over the list asks it better.",
+      "filter:RisksPage": "Open, passed, closed and all are lenses, how grave and whether it is confirmed are menus, how likely waits behind the button because the grid over the list asks it better.",
       "dialog:legal.risk.correct": "What it is called and what happened first, how grave and how likely after it, then the day, the fine and who has it; the last boxes nobody has to fill wait behind one line that names them.",
-      "part:legal/risk/RiskGrid": "Three strengths of one hue on the dark piece, each cell with its number, the late one in a ring with its word; the same figures wait in a table under it.",
-      "part:legal/risk/RiskTable": "The name with where and when it was found under it, the day, how grave with a mark only where it is grave, the amount at the end edge; the usual handling and holder are said once below.",
-      "tabs:PenaltyForecast.ahead": "The three spans are lenses over the one amount they change.",
-      "part:legal/risk/CriticalBreaches": {
-        "words": "The only lime on the page: amount, name, legal day and how long ago. To a reader who may not see amounts, how long ago its day was stands where the amount does, and that the amount is withheld is a line under it.",
-        "looked": "dl0 looked at it as owner and as reader at 1440 and 390"
-      },
-      "part:legal/risk/PenaltyForecast": "One amount for the span that is chosen, and how it was projected behind one line, because it is a thought and not a debt."
-    },
-    "judged": {
-      "by": "judge-dl0",
-      "on": "2026-12-30",
-      "words": "What the penalties could come to, from the least to the most, beside the grid of how grave against how likely; the late cell has a ring and its word. A press on the cell low and unlikely narrowed the list to its one suggested risk. The confirmed grave breach is on lime, also over an entity whose own register is empty. Without the right to amounts it leads with 18 open and says why."
+      "part:legal/risk/RiskGrid": "Three strengths of one hue on the dark piece, each cell with its number, the late one in a ring with its word; a press narrows the register to the cell.",
+      "part:legal/risk/RiskTable": "Name, how grave, legal day, handling, amount; no legal day, only possible, open and nobody yet are written under the list and not in fourteen rows of it.",
+      "tabs:PenaltyForecast.ahead": "Three, six or twelve months are lenses over the one drawing they change.",
+      "part:legal/risk/CriticalBreaches": "The only lime on the page: amount, name, legal day and how long ago it passed, whatever the list is narrowed to.",
+      "part:legal/risk/PenaltyForecast": "What was found month by month as a line, what may come as hatched spans with the middle marked."
     }
   },
   "web:legal.status": {
@@ -963,20 +950,21 @@
   },
   "web:legal.workspace": {
     "rethought": {
-      "by": "dl0",
-      "on": "2026-12-30",
-      "question": "What do I want to ask about this company?",
-      "leads": "The company by name on the black piece, the box to ask in under it, and five questions that run into the box, each in the hue of its matter.",
-      "why": "An empty conversation is no answer yet, so the page is led by whom it asks about and by what can be asked. Why nothing can be asked stands over the box, inside the piece it is about. What was asked before lies under it in two columns; with a conversation open the talk leads and the earlier ones stand beside it. The way to files and voice is one line at its foot."
+      "by": "rl0",
+      "on": "2026-12-31",
+      "question": "What stands open for this company, and what do I ask about it?",
+      "leads": "Four matters side by side on the black piece, each under the question that has it answered in full: 2 of 16 duties met, the tax duty that comes first by its day, what nobody recorded, the open risks.",
+      "why": "An empty box asked the reader to think of something first. Now what is on record of each ready question stands under it, with a drawing of its own, and all four run down into the place where one writes. Where the assistant is switched off that place is one dashed line that says why, and the questions are headings over the same figures, each a way to its page. In a conversation the same four stand beside the answers without drawings."
     },
     "seen": {
-      "by": "dl0",
-      "on": "2026-12-30"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
-    "judged": {
-      "by": "judge-dl0",
-      "on": "2026-12-30",
-      "words": "The company by name across the black piece, the box, and five streams into five offers in teal, violet, amber, coral and sky. That the assistant is not switched on is said over the box and all presses are quiet then. Seen with earlier questions beneath, with an open conversation leading over eight columns, and on a phone where the offers are lines under the box."
+    "with": {
+      "part:legal/workspace/OpenMatters": {
+        "words": "Dots of the duties by how they stand, the tax days as beads with today between them, missing facts as outlined names, risks as strokes with the critical one tall; whoever may not read the duties or the risks gets the question alone.",
+        "looked": "rl0 opened the page as the owner with the assistant off, and with its answers set to ready before the first question and inside a conversation"
+      }
     }
   }
 }
