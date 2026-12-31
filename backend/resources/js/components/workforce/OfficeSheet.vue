@@ -46,6 +46,7 @@ function optionsOf(name) {
     return [{ value: '', label: word(`any.${name}`) }, ...named, ...(isGone ? [{ value: chosen[name], label: word('chosen') }] : [])];
 }
 
+const isNarrowed = computed(() => others.value.some((name) => chosen[name] !== ''));
 function clear() {
     others.value.forEach((name) => { chosen[name] = ''; });
 }
@@ -85,7 +86,7 @@ function apply() {
       </p>
     </form>
     <template #footer>
-      <UiButton v-if="others.length > 0" variant="ghost" @click="clear">{{ word('clear') }}</UiButton>
+      <UiButton v-if="others.length > 0" variant="ghost" :disabled="!isNarrowed" @click="clear">{{ word('clear') }}</UiButton>
       <UiButton variant="primary" type="submit" :form="`${id}-form`" @click.prevent="apply">{{ word('apply') }}</UiButton>
     </template>
   </UiModal>
@@ -94,5 +95,5 @@ function apply() {
 <style scoped>
 .sheet { display: grid; gap: var(--space-3); }
 .sheet__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--space-3); }
-.sheet__failed { margin: 0; color: var(--text-muted); font-size: var(--type-1); }
+.sheet__failed { margin: 0; color: var(--text-3); font-size: var(--type-1); }
 </style>
