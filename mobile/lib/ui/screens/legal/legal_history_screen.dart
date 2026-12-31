@@ -122,7 +122,11 @@ class _HistoryState extends State<_History> {
             for (final kind in _kinds)
               (
                 '${kind['key']}',
-                countedOf(strings, saidOf(strings, kind), '${kind['count'] ?? 0}'),
+                countedOf(
+                  strings,
+                  saidOf(strings, kind),
+                  formatsOf(context).count(kind['count'] as num?),
+                ),
                 null,
               ),
           ]),
@@ -204,7 +208,8 @@ class _HistoryState extends State<_History> {
               CountDots(
                 [for (final one in kinds) (one.name, one.count, hue(one.key))],
                 says: together(strings, [
-                  for (final one in kinds) countedOf(strings, one.name, '${one.count}'),
+                  for (final one in kinds)
+                    countedOf(strings, one.name, formatsOf(context).count(one.count)),
                 ]),
               ),
             Wrap(
