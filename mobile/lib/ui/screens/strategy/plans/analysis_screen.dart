@@ -187,7 +187,7 @@ class _AnalysisState extends State<_Analysis> {
                 isEven: true,
                 first: askAct(
                   _p(context, 'keep'),
-                  body: _p(context, 'keepBody'),
+                  body: '${_called(context, point)}\n${_p(context, 'keepBody')}',
                   asks: () async =>
                       (_) => const <FormAsk>[],
                   send: (_) => _desk.repository.decide(widget.id, point['id'], 'keep'),
@@ -325,7 +325,7 @@ class _AnalysisState extends State<_Analysis> {
           )
         : askAct(
             _t(context, 'end'),
-            body: _t(context, 'endBody'),
+            body: '${asSaid(_one['name']) ?? ''}\n${_t(context, 'endBody')}',
             asks: () async =>
                 (_) => const <FormAsk>[],
             send: (_) => _desk.repository.setAnalysis(widget.id, 'ended'),
@@ -510,7 +510,7 @@ class _AnalysisState extends State<_Analysis> {
 
   PageAct _leaveOut(BuildContext context, Json point) => askAct(
     _p(context, 'leaveOut'),
-    body: _p(context, 'leaveOutBody'),
+    body: '${_called(context, point)}\n${_p(context, 'leaveOutBody')}',
     danger: true,
     asks: () async =>
         (_) => [reasonAsk(context)],

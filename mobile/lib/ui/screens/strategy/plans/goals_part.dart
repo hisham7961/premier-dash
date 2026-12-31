@@ -415,6 +415,7 @@ String aboutObjective(BuildContext context, Json one, [List<Json> themes = const
       if (theme != null) _t(context, 'theme', {'name': asSaid(theme['name'])}),
       switch (personOf(one['person'])) {
         final name? => _t(context, 'person', {'name': name}),
+        null when theme == null => atStart(_t(context, 'noPerson')),
         null => _t(context, 'noPerson'),
       },
       if (dayOf(context, one['due_on']) case final day?) _t(context, 'by', {'day': isolated(day)}),

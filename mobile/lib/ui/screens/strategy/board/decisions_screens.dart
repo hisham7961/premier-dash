@@ -732,7 +732,11 @@ class RequestScreen extends StatelessWidget {
     bool danger = false,
   }) => asksAbout(
     words('request.$how'),
-    body: words('request.${how}Note'),
+    // The request lies under the sheet, so what is answered is named over the note.
+    body: [
+      if (words.either(one['title'], one['title_ar']) case final title?) isolated(title),
+      words('request.${how}Note'),
+    ].join('\n'),
     said: words('request.${_done[how]}'),
     danger: danger,
     asks: (_) => [noteAsk(words('request.noteOf'), required: isRequired)],

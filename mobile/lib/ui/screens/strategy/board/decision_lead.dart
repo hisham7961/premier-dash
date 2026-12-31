@@ -439,7 +439,7 @@ class _Until extends StatelessWidget {
         ),
         Text(switch (left) {
           0 => words.strings('strategy.phone.today'),
-          > 0 => words.strings.plural('legal.compliance.due.inDays', left),
+          > 0 => atStart(words.strings.plural('legal.compliance.due.inDays', left)),
           _ => words.strings.plural('strategy.phone.decision.ago', -left),
         }, style: context.type.bodyMedium),
       ],
@@ -490,6 +490,12 @@ class BoardSays extends StatelessWidget {
     String word(String key, [Json? args]) => words('answer.$key', args);
     final result = mapOrNull(session['result']);
     final open = desk.tap(context, '/strategy/war-room/${session['id']}');
+    final why = sentencesOf(words.strings, result?['why']);
+    final head = result?['recommended'] != null
+        ? word('recommends', {'what': isolated('${result?['recommended_name']}')})
+        : word('noRecommendation');
+    // Where the reason begins with the same words, it is the sentence itself and is not said twice.
+    final came = why.where((line) => line.startsWith(head)).firstOrNull ?? head;
 
     return Tile(
       block: (hues) => hues.sky,
@@ -506,13 +512,9 @@ class BoardSays extends StatelessWidget {
             else if (result == null)
               ProseText(word('none'))
             else ...[
-              LargeSentence(
-                result['recommended'] != null
-                    ? word('recommends', {'what': isolated('${result['recommended_name']}')})
-                    : word('noRecommendation'),
-                style: context.type.titleLarge,
-              ),
-              SaidLines(result['why']),
+              LargeSentence(came, style: context.type.titleLarge),
+              for (final line in why)
+                if (line != came) ProseText(line),
               ConfidenceNote(mapOf(result['confidence'])),
               if (session['asks_the_same_still'] == false) ProseText(word('otherQuestion')),
             ],
