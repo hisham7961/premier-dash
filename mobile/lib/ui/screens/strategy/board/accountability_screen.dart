@@ -335,24 +335,26 @@ class _CarriedOut extends StatelessWidget {
                   ],
                 ),
               ),
-            ProseText(
-              words.line([
-                for (final group in [counts, ways])
-                  for (final one in group)
-                    if (of(one) > 0 && one['key'] != 'done')
-                      words('account.count', {
-                        'what': words.named(one['name']),
-                        'n': words.count(of(one)),
-                      }),
-                if ([
-                      for (final group in [counts, ways])
-                        for (final one in group)
-                          if (of(one) == 0) words.named(one['name']),
-                    ]
-                    case final none when none.isNotEmpty)
-                  words.strings('strategy.phone.account.none', {'what': words.list(none)}),
-              ]),
-            ),
+            if (words.line([
+                  for (final group in [counts, ways])
+                    for (final one in group)
+                      if (of(one) > 0 && one['key'] != 'done')
+                        words('account.count', {
+                          'what': words.named(one['name']),
+                          'n': words.count(of(one)),
+                        }),
+                  if ([
+                        for (final group in [counts, ways])
+                          for (final one in group)
+                            if (of(one) == 0) words.named(one['name']),
+                      ]
+                          // Where all of it is nought, the count over it has said so.
+                          case final none
+                      when none.isNotEmpty && none.length < counts.length + ways.length)
+                    words.strings('strategy.phone.account.none', {'what': words.list(none)}),
+                ])
+                case final said when said.isNotEmpty)
+              ProseText(said),
             ProseText(words('account.doneNote'), style: context.type.bodySmall),
           ],
         ),

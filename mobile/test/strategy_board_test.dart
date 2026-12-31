@@ -591,7 +591,11 @@ void main() {
           'POST $_at/requests/1/refuse': const {'data': <String, Object>{}},
         },
       );
+      final title = '${_data('requests-one')['title']}';
+      final before = screen.times(title);
       await screen.tap('Refuse');
+      // What is refused is named in the sheet, for the page lies under it.
+      expect(screen.times(title), before + 1);
       await screen.tap('Refuse');
       expect(screen.sent, isEmpty);
     });

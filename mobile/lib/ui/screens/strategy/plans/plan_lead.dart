@@ -334,7 +334,7 @@ String? _made(BuildContext context, Json? one) {
   final at = moment(context, one?['made_at']);
 
   return switch (asSaid(one?['made_by'])) {
-    final name? => _t(context, 'madeBy', {'name': name, 'at': isolated(at ?? '')}),
+    final name? => atStart(_t(context, 'madeBy', {'name': name, 'at': isolated(at ?? '')})),
     null => at == null ? null : isolated(at),
   };
 }

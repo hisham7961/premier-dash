@@ -92,9 +92,9 @@ void main() {
     await tester.enterText(find.byType(TextField), 'What the letter says');
     await tester.pump();
     await beside(tester);
-    expect(find.text('Leave without saving what you changed?'), findsOneWidget);
+    expect(find.text('Leave without saving?'), findsOneWidget);
 
-    await tester.tap(find.text('Cancel').last);
+    await tester.tap(find.text('Keep writing'));
     await tester.pumpAndSettle();
     expect(find.text('What the letter says'), findsOneWidget);
     expect(answered, 'nothing yet');
@@ -107,7 +107,7 @@ void main() {
     final top = tester.getRect(find.byType(BottomSheet));
     await tester.flingFrom(top.topCenter + const Offset(0, 12), const Offset(0, 500), 2000);
     await tester.pumpAndSettle();
-    expect(find.text('Leave without saving what you changed?'), findsOneWidget);
+    expect(find.text('Leave without saving?'), findsOneWidget);
     expect(find.text('What the letter says'), findsOneWidget);
   });
 

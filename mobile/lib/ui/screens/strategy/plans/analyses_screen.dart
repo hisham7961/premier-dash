@@ -133,7 +133,7 @@ class _AnalysesScreenState extends State<AnalysesScreen> {
       ),
       about: beside(Strings.of(context), [
         if (_count(one['points']) == 0)
-          _t(context, 'pointsZero')
+          atStart(_t(context, 'pointsZero'))
         else
           sayMany(context, 'studies.points', one['points']),
         if (waiting > 0) sayMany(context, 'studies.wait', waiting),

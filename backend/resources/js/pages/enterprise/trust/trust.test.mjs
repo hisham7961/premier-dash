@@ -64,6 +64,24 @@ test('the changes that were settled are asked for with the same choice as the co
     assert.ok(!text.includes('Look at this first') && !text.includes('I have looked'));
 });
 
+test('what every change of a source was is said once under its days, and one that differs from the others keeps its word', async () => {
+    const one = (id, kind) => ({ ...drift, id, day: `2026-05-0${id}`, kind_title: said(kind), says: said('721.21 USD, where 455.85 USD are usual.'), touches: [] });
+    const readWith = async (kinds) => {
+        const page = await open('/enterprise/questions?entity=7', { [`${at}/conflicts`]: list([]), [`${at}/drifts`]: list(kinds.map((kind, place) => one(place + 1, kind))) });
+        const [fold] = page.all('details').filter((piece) => piece.text().includes('Store of invention'));
+        await page.fire(fold, 'toggle', { target: { open: true } });
+        const found = { text: read(page), cells: page.all('span').filter((piece) => /^what( |$)/.test(piece.props.class ?? '')).map((piece) => [piece.children.find(({ tag }) => tag === 'span').text(), piece.children.find(({ tag }) => tag === 'span').props.class ?? '']) };
+        page.close();
+        return found;
+    };
+    const alike = await readWith(['Unusual amount', 'Unusual amount', 'Unusual amount']);
+    assert.ok(alike.text.includes('What: Unusual amount, on every row here.'));
+    assert.deepEqual(alike.cells, []);
+    const differs = await readWith(['Unusual amount', 'A field is gone', 'Unusual amount', 'Unusual amount', 'Unusual amount']);
+    assert.ok(differs.text.includes('What: Unusual amount, where a row does not say otherwise.'));
+    assert.deepEqual(differs.cells, [['Unusual amount', 'sr-only'], ['A field is gone', ''], ['Unusual amount', 'sr-only'], ['Unusual amount', 'sr-only'], ['Unusual amount', 'sr-only']]);
+});
+
 test('whoever may not decide is offered no answer, and nothing found is said as that', async () => {
     const page = await open('/enterprise/questions?entity=7', { [`${at}/conflicts`]: list([]), [`${at}/drifts`]: list([drift], { may_decide: false }) });
     const text = read(page);
