@@ -85,3 +85,4 @@ For whoever has the server: the Arabic for evidence that stands says that it pro
 - Not seen: turned off, no site named, the operator's list of only these sites (its test holds), paid research on, the first day.
 **Not begun:** CompanyLawSearchScreen, WhatAppliesScreen, CustomReportScreen, FoundPagesScreen (`?part=found`), PlainPage (`market_pieces.dart`), CenterSettingsScreen.
 Pictures of several states in one go: a loop over `phone.sh ml0 draw … NAME=a1- TAP=…`, then `sheet.py`. The answers are read with `curl` and a token of `tokens.json` from `/api/v1/legal/…`.
+**KEPT now** (31 December): the five above and ActivityScreen, LawSearchScreen; the next hand-over of one screen asks for all of them.
