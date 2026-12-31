@@ -28,7 +28,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
 - flow, `components/current/streams.js:31`: a shape with edges that curve (33 lines)
 - paper, `components/strategy/RowsByKind.vue:47`: .kinds--pairs section + section has a line of its own (30 lines)
-- flow, `components/Threads.vue:51`: a shape with edges that curve (30 lines)
+- flow, `components/Threads.vue:54`: a shape with edges that curve (30 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - finding, `components/strategy/know/DecideChosen.vue:28`: "{n} wait for your word" (27 lines)
 - paper, `components/workforce/plan/MissingPart.vue:74`: .gaps li has a line of its own (27 lines)
@@ -86,7 +86,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/strategy/plans/PlanFacts.vue:49`: "This version: {state}" (20 lines)
 - finding, `components/strategy/plans/PlanTop.vue:40`: "The plan: {state}" (19 lines)
 - finding, `components/strategy/plans/ScenarioCases.vue:60`: "The last twelve months as they were and under each scenario" (18 lines)
-- flow, `components/Threads.vue:51`: a shape with edges that curve (30 lines)
+- flow, `components/Threads.vue:54`: a shape with edges that curve (30 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
@@ -1312,7 +1312,7 @@ Built of the new parts, and not finished:
 - `filter:KeptPart`: paper ×1, flow ×1; first components/workforce/memory/KeptElsewhere.vue:25
 - `filter:ReadsPart`: paper ×1, flow ×1; first components/workforce/memory/ReadsOfDay.vue:64
 - `filter:HeardPart`: flow ×1; first components/ui/FirstShape.vue:43
-- `form:WhatItMaySee`: flow ×1; first components/Threads.vue:51
+- `form:WhatItMaySee`: flow ×1; first components/Threads.vue:54
 - `filter:WorkList`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:PapersPage`: paper ×1, flow ×1; first components/strategy/chances/PaperList.vue:78
 - `filter:ComparePage@ComparePage`: paper ×2, flow ×1; first components/strategy/group/CompaniesEarn.vue:66
