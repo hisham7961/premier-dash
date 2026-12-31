@@ -57,7 +57,7 @@ const save = () => saves.run(() => props.send(ticked.value));
             <legend class="sr-only">{{ word('legend') }}</legend>
             <label v-for="one in offered" :key="one.permission" class="sees__one" :data-node="one.permission">
               <input type="checkbox" :checked="isTicked(one)" @change="tick(one, $event.target.checked)" />
-              <span class="sees__name" data-mark>{{ called(one) }}</span>
+              <span class="sees__name" data-mark="from">{{ called(one) }}</span>
               <span class="sees__says">{{ inLocale(one, 'says', locale) }} <span :class="{ 'sr-only': isWide && one.opens.length > 0 }">{{ one.opens.length > 0 ? usedFor(one) : word('readsOnly') }}</span></span>
             </label>
           </fieldset>
