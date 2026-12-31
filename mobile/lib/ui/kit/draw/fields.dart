@@ -646,10 +646,13 @@ class _Capsules extends Painted {
 
 /// One thing with a day of its own, as days from today: below nought where the day has passed.
 class DayOf {
-  const DayOf(this.name, this.days, {required this.says, this.about});
+  const DayOf(this.name, this.days, {required this.says, this.about, this.onOpen});
 
   final String name;
   final int days;
+
+  /// The record it belongs to.
+  final VoidCallback? onOpen;
 
   /// How far it is, in words.
   final String says;
@@ -692,7 +695,8 @@ class DaysAround extends StatelessWidget {
             child: CustomPaint(painter: _TodaySays(context, today, at)),
           ),
           for (final (index, one) in each.indexed)
-            MergeSemantics(
+            _Pressed(
+              one.onOpen,
               child: Padding(
                 padding: EdgeInsets.only(top: index == 0 ? 0 : Space.two),
                 child: Column(
@@ -750,6 +754,28 @@ class DaysAround extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One line of days as one thing to hear, and to press where a record lies behind it.
+class _Pressed extends StatelessWidget {
+  const _Pressed(this.onOpen, {required this.child});
+
+  final VoidCallback? onOpen;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: onOpen == null
+        ? child
+        : Semantics(
+            button: true,
+            child: InkWell(
+              onTap: onOpen,
+              borderRadius: BorderRadius.circular(Corner.inner),
+              child: child,
+            ),
+          ),
+  );
 }
 
 /// The name of today's line, over it.
