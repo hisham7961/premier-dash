@@ -260,6 +260,7 @@ class WorkTurn extends StatefulWidget {
     this.onTurn,
     this.foot,
     this.isCounted = true,
+    this.done,
   });
 
   /// It says which of how many it is. False where there are more of them than are here.
@@ -278,6 +279,9 @@ class WorkTurn extends StatefulWidget {
   final List<RecordAct?> Function(int at) act;
   final Cuts? grip;
   final Rank rank;
+
+  /// What becomes of an answer. Left out, it is said where the act has words for it and the page is read again.
+  final Future<void> Function(Object answer)? done;
 
   /// What stands under the answers: where it came from.
   final Widget Function(BuildContext context, int at)? foot;
@@ -348,7 +352,7 @@ class _WorkTurnState extends State<WorkTurn> {
                           key: ValueKey(('act', widget.keys[_at])),
                           [acts.first.leading],
                           fill: true,
-                          done: (answer) => workDone(context, answer),
+                          done: widget.done ?? (answer) => workDone(context, answer),
                         ),
                 ),
                 if (many) ...[
@@ -371,7 +375,7 @@ class _WorkTurnState extends State<WorkTurn> {
               ActRow(
                 key: ValueKey(('more', widget.keys[_at])),
                 acts.skip(1).toList(),
-                done: (answer) => workDone(context, answer),
+                done: widget.done ?? (answer) => workDone(context, answer),
               ),
             if (widget.foot case final foot?)
               Builder(
@@ -576,5 +580,80 @@ class DuePosts extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+/// How long those that wait have waited, as one band from what came today to what was left lying, each stretch with its
+/// count and its words under it.
+class WaitedBand extends StatelessWidget {
+  const WaitedBand(this.parts, {super.key, required this.says});
+
+  final List<(String, int, Color)> parts;
+
+  /// What the band is of, for whoever hears it.
+  final String says;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = parts.fold(0, (sum, one) => sum + one.$2);
+
+    return Semantics(
+      label: says,
+      container: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          Row(
+            spacing: 3,
+            children: [
+              for (final (_, count, hue) in parts)
+                Expanded(
+                  // What is few is still seen.
+                  flex: 60 + 1000 * count ~/ all,
+                  child: Container(
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: hue,
+                      borderRadius: BorderRadius.circular(Corner.small),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          if (MediaQuery.textScalerOf(context).scale(1) > 1.3)
+            for (final one in parts) _word(context, one, isLine: true)
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.two,
+              children: [for (final one in parts) Expanded(child: _word(context, one))],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _word(BuildContext context, (String, int, Color) part, {bool isLine = false}) {
+    final (words, count, hue) = part;
+    final said = Text(words, style: context.type.bodySmall);
+    final figure = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: Space.one,
+      children: [
+        Container(width: 9, height: 9, decoration: bead(context, hue)),
+        Text(formatsOf(context).count(count), style: context.type.titleSmall),
+      ],
+    );
+
+    return isLine
+        ? Row(
+            spacing: Space.two,
+            children: [
+              figure,
+              Expanded(child: said),
+            ],
+          )
+        : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [figure, said]);
   }
 }
