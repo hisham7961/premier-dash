@@ -5,19 +5,16 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/cross_border.dart' show amountText;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/other_taxes.dart' show CreditStanding, TaxCredits;
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show StateChip;
-import 'market_pieces.dart' show RecordRow;
+import 'area_pieces.dart' show LeadsOn, SmallWords;
 import 'paper_pieces.dart';
 import 'risk_words.dart' show amountIn;
 import 'tax_pieces.dart' show TaxDesk, remarksOf;
@@ -153,30 +150,31 @@ class CreditsHeld extends StatelessWidget {
     final way = open;
     String said(String key, [Json? args]) => strings('legal.otherTax.credit.$key', args);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
+    final figures = [
+      (strings('legal.otherTax.creditsApplied'), credits.applied),
+      (strings('legal.otherTax.afterCredits'), credits.after),
+      (strings('legal.otherTax.creditUnused'), credits.unused),
+    ];
+
+    return RowPanel(
+      title: tax == null
+          ? strings('legal.otherTax.credits')
+          : strings('legal.otherTax.creditsOf', {'tax': tax}),
+      foot: way == null || (each.isEmpty && limits.isEmpty) ? null : LeadsOn(said('open'), way),
       children: [
-        FigureStrip(
-          title: tax == null
-              ? strings('legal.otherTax.credits')
-              : strings('legal.otherTax.creditsOf', {'tax': tax}),
-          basis: true,
-          figures: [
-            StripFigure(strings('legal.otherTax.creditsApplied'), credits.applied),
-            StripFigure(strings('legal.otherTax.afterCredits'), credits.after),
-            StripFigure(strings('legal.otherTax.creditUnused'), credits.unused),
-          ],
-        ),
+        for (final (name, metric) in figures) EntryRow(name: name, figure: Figure(metric)),
+        if (figureNotes(figures, strings, basis: true) case final notes when notes.isNotEmpty)
+          SmallWords([
+            for (final note in notes)
+              note.all ? note.text : '${formatsOf(context).list(note.labels)}: ${note.text}',
+          ]),
         if (each.isNotEmpty || limits.isNotEmpty)
-          Panel(
-            title: said('each'),
-            rows: [
-              for (final (standing, credit) in each) _credit(context, strings, standing, credit),
-              for (final limit in limits) _limit(strings, limit),
-            ],
-            foot: way == null ? null : LinkText(said('open'), onTap: way),
+          Padding(
+            padding: const EdgeInsets.only(top: Space.three),
+            child: Text(said('each'), style: context.type.titleSmall),
           ),
+        for (final (standing, credit) in each) _credit(context, strings, standing, credit),
+        for (final limit in limits) _limit(strings, limit),
       ],
     );
   }
@@ -185,24 +183,27 @@ class CreditsHeld extends StatelessWidget {
     final place = mapOrNull(credit['taxed_in']);
     final span = mapOf(credit['period']);
 
-    return RecordRow(
-      title: place == null
-          ? strings('legal.otherTax.credit.any')
-          : strings('legal.otherTax.credit.paidIn', {'place': _country(strings, place)}),
-      end: MetricText(Metric.from(credit['amount']), strong: true),
-      lines: [
-        if (span['from'] != null)
-          isolated(formatsOf(context).range('${span['from']}', '${span['to']}') ?? ''),
-        for (final reason in rowsOf(credit['reasons']))
-          inLanguage(strings, reason['reason'], reason['reason_ar']),
-        inLanguage(strings, credit['remark'], credit['remark_ar']),
-      ],
-      chips: [
-        StateChip(strings('legal.otherTax.credit.${standing.name}'), switch (standing) {
-          CreditStanding.counted => Signal.positive,
-          CreditStanding.review => Signal.warning,
-          CreditStanding.aside => Signal.none,
-        }),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        EntryRow(
+          name: place == null
+              ? strings('legal.otherTax.credit.any')
+              : strings('legal.otherTax.credit.paidIn', {'place': _country(strings, place)}),
+          about: span['from'] == null
+              ? null
+              : isolated(formatsOf(context).range('${span['from']}', '${span['to']}') ?? ''),
+          state: NewsMark(
+            strings('legal.otherTax.credit.${standing.name}'),
+            news: standing == CreditStanding.review ? News.watch : News.calm,
+          ),
+          figure: Figure(Metric.from(credit['amount'])),
+        ),
+        SmallWords([
+          for (final reason in rowsOf(credit['reasons']))
+            inLanguage(strings, reason['reason'], reason['reason_ar']),
+          inLanguage(strings, credit['remark'], credit['remark_ar']),
+        ]),
       ],
     );
   }
@@ -210,17 +211,20 @@ class CreditsHeld extends StatelessWidget {
   Widget _limit(Strings strings, Json limit) {
     final place = mapOrNull(limit['country']);
 
-    return RecordRow(
-      title: place == null
-          ? strings('legal.otherTax.credit.limitOfAll')
-          : strings('legal.otherTax.credit.limitOf', {'place': _country(strings, place)}),
-      end: MetricText(Metric.from(limit['limit']), strong: true),
-      lines: [
-        strings('legal.otherTax.credit.within', {
-          'claimed': amountIn(strings, limit['claimed']),
-          'counted': amountIn(strings, limit['counted']),
-        }),
-        inLanguage(strings, limit['how'], limit['how_ar']),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        EntryRow(
+          name: place == null
+              ? strings('legal.otherTax.credit.limitOfAll')
+              : strings('legal.otherTax.credit.limitOf', {'place': _country(strings, place)}),
+          about: strings('legal.otherTax.credit.within', {
+            'claimed': amountIn(strings, limit['claimed']),
+            'counted': amountIn(strings, limit['counted']),
+          }),
+          figure: Figure(Metric.from(limit['limit'])),
+        ),
+        SmallWords([inLanguage(strings, limit['how'], limit['how_ar'])]),
       ],
     );
   }

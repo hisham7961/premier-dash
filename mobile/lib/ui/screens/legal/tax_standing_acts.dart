@@ -65,10 +65,15 @@ class StandingActs {
   );
 
   /// Whether a supplier may claim a treaty's rate, for what this bill was for and from its day.
-  RecordAct askTreaty(Json line) => RecordAct.asking(
+  RecordAct askTreaty(Json line, {bool isMain = false}) => RecordAct.asking(
     strings('legal.taxWork.withholding.ask'),
+    primary: isMain,
     () => AskSheet(
       title: strings('legal.taxWork.withholding.ask'),
+      about: switch (mapOf(line['supplier'])) {
+        {'name_withheld': true} => null,
+        final supplier => named(supplier['name']),
+      },
       body: strings('legal.taxWork.withholding.askBody'),
       action: strings('legal.crossBorder.answer.ask'),
       held: {

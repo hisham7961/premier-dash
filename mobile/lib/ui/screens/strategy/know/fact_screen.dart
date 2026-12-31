@@ -63,12 +63,29 @@ class _FactListState extends State<FactList> {
     );
   }
 
-  /// What it is about, by whose word, how it was found and when.
-  String _about(Json one) {
+  /// What tells it from its neighbours, and what is said under that: of a market the country, for each of
+  /// them is sold in or is not; of everything else what it says.
+  (String?, String?) _named(Json one) {
     final said = widget.desk.words.of(one);
 
-    return widget.desk.words.together([said.title, ...said.notes, _restsOn(one)]);
+    return one['section'] == 'markets' ? (said.title, said.text) : (said.text, said.title);
   }
+
+  /// The same as a question asks it: a country alone is nothing to say yes to.
+  String? _asked(Json one) => switch (_named(one)) {
+    (final country?, final state?) when one['section'] == 'markets' =>
+      '$country: ${amidLine(state)}',
+    (final name, _) => name,
+  };
+
+  /// What it is about, by whose word, how it was found and when.
+  String _about(Json one) => atStart(
+    widget.desk.words.together([
+      if (one['section'] != 'markets') _named(one).$2,
+      ...widget.desk.words.of(one).notes,
+      _restsOn(one),
+    ]),
+  );
 
   /// By whose word it stands, how it was found and when, as it goes on in a line.
   String _restsOn(Json one) {
@@ -108,11 +125,11 @@ class _FactListState extends State<FactList> {
   Widget _row(Json one, {String? under, String? usual}) {
     final desk = widget.desk;
     final words = desk.words;
-    final said = words.of(one);
+    final (name, beside) = _named(one);
     final restsOn = _restsOn(one);
     final about = words.together([
-      if (said.title != under) said.title,
-      ...said.notes,
+      if (beside != under) beside,
+      ...words.of(one).notes,
       if (restsOn != usual) restsOn,
     ]);
 
@@ -121,7 +138,7 @@ class _FactListState extends State<FactList> {
         one['is_disputed'] == true ? Word.open : wordOf(one['standing']),
         isSettled: one['state'] == 'confirmed',
       ),
-      name: said.text ?? desk.strings('strategy.parts.notKnown'),
+      name: name ?? desk.strings('strategy.parts.notKnown'),
       state: one['state'] == 'proposed'
           ? null
           : NewsMark(
@@ -144,7 +161,7 @@ class _FactListState extends State<FactList> {
         desk: widget.desk,
         register: 'facts',
         asks: phoneSays(widget.desk.strings, 'waitsFacts'),
-        name: (one) => widget.desk.words.of(one).text,
+        name: _asked,
         about: _about,
         waiting: _waiting,
       ),
@@ -375,6 +392,7 @@ class _FactScreenState extends State<FactScreen> {
           (context) => askWhy(
             context,
             title: strings('strategy.know.decide.refuse'),
+            about: desk.words.of(one).text,
             body: t('refuseBody'),
             send: (because) =>
                 desk.repository.decide('facts', [_id], isSo: false, because: because),
@@ -394,6 +412,7 @@ class _FactScreenState extends State<FactScreen> {
           (context) => askWhy(
             context,
             title: t('withdraw'),
+            about: desk.words.of(one).text,
             body: t('withdrawBody'),
             send: (because) => desk.repository.withdraw(_id, because),
           ),
@@ -439,6 +458,22 @@ class _FactScreenState extends State<FactScreen> {
         if (value != null && value.isNotEmpty) (label, value as Object),
     ];
     final before = rowsOf(one['history']);
+    // Of one that holds no more, what stands in its place is the matter, and is read without a press.
+    final isHeld = one['state'] == 'confirmed' || one['state'] == 'proposed';
+    Widget others({required bool isUnderHead}) => FewRows(most: 5, isUnderHead: isUnderHead, [
+      for (final fact in before)
+        PartsBelow([
+          EntryRow(
+            lead: Stone(wordOf(fact['standing']), isSettled: fact['state'] == 'confirmed'),
+            name: words.of(fact).text ?? strings('strategy.parts.notKnown'),
+            state: NewsMark(words.nameOf('fact_states', fact['state']) ?? '', news: News.calm),
+            about: _from(desk, fact, fact['said_on']),
+            goesOn: true,
+            onTap: () => setState(() => _id = idOf(fact['id'])),
+          ),
+          if (fact['because'] case final String why) QuoteText(why),
+        ]),
+    ]);
     Widget rests(Cuts? grip) => Tile(
       grip: grip,
       child: PartsBelow([
@@ -518,6 +553,12 @@ class _FactScreenState extends State<FactScreen> {
               ),
       ),
       if (isAsked) rests(null),
+      if (before.isNotEmpty && !isHeld)
+        RowPanel(
+          title: t('history'),
+          about: t('historyNote'),
+          children: [others(isUnderHead: true)],
+        ),
       if (rowsOf(one['tasks']) case final tasks when tasks.isNotEmpty)
         RowPanel(
           title: t('tasks'),
@@ -549,31 +590,12 @@ class _FactScreenState extends State<FactScreen> {
                   : 'isNotPublic',
             ),
           ),
-          if (before.isNotEmpty)
+          if (before.isNotEmpty && isHeld)
             FoldRow(
               name: t('history'),
               about: t('historyNote'),
               figureText: formats.count(before.length),
-              within: (_) => FewRows(most: 5, isUnderHead: false, [
-                for (final fact in before)
-                  PartsBelow([
-                    EntryRow(
-                      lead: Stone(
-                        wordOf(fact['standing']),
-                        isSettled: fact['state'] == 'confirmed',
-                      ),
-                      name: words.of(fact).text ?? strings('strategy.parts.notKnown'),
-                      state: NewsMark(
-                        words.nameOf('fact_states', fact['state']) ?? '',
-                        news: News.calm,
-                      ),
-                      about: _from(desk, fact, fact['said_on']),
-                      goesOn: true,
-                      onTap: () => setState(() => _id = idOf(fact['id'])),
-                    ),
-                    if (fact['because'] case final String why) QuoteText(why),
-                  ]),
-              ]),
+              within: (_) => others(isUnderHead: false),
             ),
           FoldRow(
             name: t('about'),

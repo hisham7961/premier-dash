@@ -12,6 +12,7 @@ import { comma, inLocale, inOneLine, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { tableOf } from '../../../lib/workforce/resultSays.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 
 const props = defineProps({
     title: { type: String, required: true },
@@ -22,10 +23,16 @@ const props = defineProps({
     reasons: { type: Array, required: true },
 });
 
-const { t, tn, locale } = useI18n();
+const { t, locale } = useI18n();
+const isInHand = useNarrow('row');
+/** How many rows of a table stand open. In a hand each is a block of its own, and three say what the table is about; the rest is one press away, and no press is asked for two more. */
+const mostOf = (rows) => (isInHand.value && rows.length > 5 ? 3 : 6);
 const word = (key) => t(`workforce.work.result.${key}`);
 const kindOf = (kind) => t(`workforce.work.result.sourceKind.${kind}`, {}, '') || word('sourceKind.other');
 const drawn = computed(() => props.tables.map((table) => tableOf(table, locale.value, props.reasons)));
+/** A figure two pieces of the work ask for is said once where its name, day, amount and what it was before are the same. */
+const alike = ({ label, value, currency, unit, estimated, as_of: at, was, said }) => JSON.stringify([label, value, currency, unit, estimated, at, was?.value, was?.currency, was?.as_of, said]);
+const shown = computed(() => props.figures.filter((one, at, all) => all.findIndex((other) => alike(other) === alike(one)) === at));
 const day = (value) => formatDate(value, locale.value);
 /** The day most of them hold for is said once; one of another day keeps its own. */
 const ofAll = (days) => (days.length > 1 && days.every((one) => one && one === days[0]) ? days[0] : null);
@@ -37,8 +44,8 @@ const period = computed(() => (usual.value ? isolateFigures(inOneLine([`${word('
 <template>
   <Tile :title="title" :period="period" :wide="12">
     <div class="part">
-      <ul v-if="figures.length > 0" class="part__figures" :style="{ '--row': figures.length > 5 ? Math.ceil(figures.length / 2) : figures.length }">
-        <li v-for="one in figures" :key="one.id">
+      <ul v-if="shown.length > 0" class="part__figures" :style="{ '--row': shown.length > 5 ? Math.ceil(shown.length / 2) : shown.length }">
+        <li v-for="one in shown" :key="one.id">
           <span class="part__name">{{ isolateFigures(saidIn(one.label, locale)) }}</span>
           <span class="part__value big"><ResultValue :value="one" /></span>
           <Pair v-if="one.was" :now="one.value" :before="one.was.value" :hue="one.hue" :open="one.estimated" />
@@ -50,7 +57,7 @@ const period = computed(() => (usual.value ? isolateFigures(inOneLine([`${word('
       <section v-for="table in drawn" :key="table.id" class="part__table">
         <h3>{{ isolateFigures(table.title) }}</h3>
         <Untold :groups="table.gone" />
-        <DataTable :columns="table.columns" :rows="table.rows" row-key="__row" :most="6">
+        <DataTable :columns="table.columns" :rows="table.rows" row-key="__row" :most="mostOf(table.rows)">
           <template v-for="column in table.columns" :key="column.key" #[`cell-${column.key}`]="{ row }"><ResultValue :value="row[column.key]" :kind="column.kind" /></template>
         </DataTable>
       </section>

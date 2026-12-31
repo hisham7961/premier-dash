@@ -709,6 +709,15 @@ class PagedRowsState extends State<PagedRows> with Acts {
     super.dispose();
   }
 
+  /// In a window so tall that the whole page stands in it there is nothing to scroll, and the next rows would never
+  /// come: there they come by themselves, until the window is full.
+  void _fill() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final at = _scroll;
+    if (!mounted || at == null || !at.hasContentDimensions || at.maxScrollExtent > 0) return;
+    if (busy || refused != null || !_hasMore) return;
+    _more();
+  });
+
   /// The next page comes while the reader is looking at the rows above it, rather than when they find a
   /// button at the foot. A reader who has not moved has not reached the end of anything, so nothing is
   /// asked for before they do: the press at the foot is for the page that failed, not for every page.
@@ -762,6 +771,7 @@ class PagedRowsState extends State<PagedRows> with Acts {
 
   @override
   Widget build(BuildContext context) {
+    if (_hasMore) _fill();
     final drawn = _rows.isEmpty ? null : widget.together?.call(_rows);
     final notes = widget.notes?.call(_rows) ?? const <String>[];
 

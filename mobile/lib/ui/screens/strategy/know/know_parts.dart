@@ -193,6 +193,9 @@ Future<void> askWhy(
   BuildContext context, {
   required String title,
   required Future<void> Function(String because) send,
+
+  /// What it is done to, by name: the page it was opened from lies under the sheet.
+  String? about,
   String? body,
   String? done,
   bool danger = true,
@@ -202,6 +205,7 @@ Future<void> askWhy(
     context,
     FormSheet(
       title: title,
+      about: about,
       body: body,
       action: title,
       danger: danger,
@@ -231,6 +235,7 @@ Widget registerActs(KnowDesk desk, String register, Json one, {List<PageAct> mor
   final strings = desk.strings;
   final id = idOf(one['id']);
   final done = strings('strategy.parts.decision.done');
+  final name = register == 'assets' ? desk.words.nameOfAsset(one) : desk.words.named(one);
   PageAct at(String label, Future<void> Function() act) => PageAct(label, (_) async {
     await act();
 
@@ -248,6 +253,7 @@ Widget registerActs(KnowDesk desk, String register, Json one, {List<PageAct> mor
           (context) => askWhy(
             context,
             title: strings('strategy.know.decide.refuse'),
+            about: name,
             send: (because) =>
                 desk.repository.decide(register, [id], isSo: false, because: because),
           ),
@@ -262,6 +268,7 @@ Widget registerActs(KnowDesk desk, String register, Json one, {List<PageAct> mor
           (context) => askWhy(
             context,
             title: strings('strategy.know.record.archive'),
+            about: name,
             body: strings('strategy.know.record.archiveBody'),
             send: (because) => desk.repository.keep(register, id, 'archive', because: because),
           ),
