@@ -13,6 +13,20 @@
     },
     "with": {}
   },
+  "phone:GapsScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "What do people ask us for that they do not get, and which of it should I judge first?",
+      "leads": "Every kind of gap in its lane, a bead for each gap by how it stands; the first nobody has judged grips into it with both its sides",
+      "why": "Twenty-four rows of seven lines said the same two sentences over and over. The gaps are now drawn in lanes by kind that narrow the list, the first one waiting stands beside them, and under the line of the list they are grouped by kind, which says once what all of them share. The sentence on the bare ground went into the lead, and adding a gap onto the line of the list."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phone:MarketListsPage": {
     "rethought": {
       "by": "ms2",
@@ -133,11 +147,55 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:FirstGap": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: the first gap nobody has judged with what is asked for and what speaks against it; lime for who may judge, and it leads to the page where that is done"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:FrontOne": {
     "rethought": {
       "by": "ms2",
       "on": "2026-12-31",
       "why": "The market in front, or the one nearest to a place, with what still has to hold and the way to where it is written down; lime for whoever may write, a usual piece for a reader"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:GapLanes": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: a bead for each gap in the lane of its kind, ring, full or petrol by its state, so that what is still to be judged is seen before any row is read"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:GapRow": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "A gap in two lines, its mark, name, state, market and day; its two sides stand under it only where they differ from those of the others of its kind"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:GapsOfKind": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: joins the gaps of one kind in one piece and lifts out of the rows what all of them say alike, for it was read again in every row"
     },
     "seen": {
       "by": "ms2",

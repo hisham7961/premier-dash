@@ -392,6 +392,7 @@ const Map<String, String> marketsEn = {
   'strategy.markets.phone.numbersOnTheWeb': 'Numbers are entered and replaced on the web.',
   'strategy.markets.phone.pricesOnTheWeb': 'Costs are entered and a price is tried on the web.',
   'strategy.markets.phone.aboutPaper': 'About this paper',
+  'strategy.markets.phone.openGap': 'Open the gap',
   'strategy.markets.phone.papersOnTheWeb':
       'A paper is written, revised and tried with other numbers on the web.',
   'strategy.markets.phone.partnersOnTheWeb': 'A business is added on the web.',
@@ -784,6 +785,7 @@ const Map<String, String> marketsAr = {
   'strategy.markets.phone.numbersOnTheWeb': 'تُدخَل الأرقام وتُستبدَل على الويب.',
   'strategy.markets.phone.pricesOnTheWeb': 'تُدخَل التكاليف ويُجرَّب السعر على الويب.',
   'strategy.markets.phone.aboutPaper': 'عن هذه الدراسة',
+  'strategy.markets.phone.openGap': 'افتح الفجوة',
   'strategy.markets.phone.papersOnTheWeb': 'تُكتَب الورقة وتُعدَّل وتُجرَّب بأرقام أخرى على الويب.',
   'strategy.markets.phone.partnersOnTheWeb': 'تُضاف المنشأة على الويب.',
   'strategy.markets.phone.partnerOnTheWeb':
