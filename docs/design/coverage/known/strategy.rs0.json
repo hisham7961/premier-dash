@@ -42,9 +42,9 @@
       "why": "The two figures stand in the words of the fact itself and once more, with their source and days, in what it rests on; the name of the press repeated them and is the name of the fact now."
     },
     {
-      "page": "strategy\\.(briefings|rivalsChanges|warRoom|paper|research)$",
+      "page": "strategy\\.(briefings|rivalsChanges|warRoom|paper|research|portfolioCompare)$",
       "what": "(\"العروض المحفوظة\" \\(button\\)|\"الشركة\" \\(choice\\))",
-      "why": "The star of the kept views and the choice of the company, with all eight, stand in the bar of the briefs, of the changes, of the war room, of a paper and of the research; opened by hand at a desk in Arabic."
+      "why": "The star of the kept views and the choice of the company, with all eight, stand in the bar of the briefs, of the changes, of the war room, of a paper, of the research and of the companies compared; opened by hand at a desk in Arabic."
     },
     {
       "page": "strategy\\.(channels|coverage)$",
@@ -132,7 +132,7 @@
       "why": "Exclude stands in the head of the site and opens the window that asks for the reason; its terms chosen and sent by hand, the same words go to the server."
     },
     {
-      "page": "strategy\\.budget$",
+      "page": "strategy\\.(budget|portfolioCompare)$",
       "what": "\"[^\"]*(، المركز متوقف عنها|, center off)[^\"]*\"",
       "after": "مقارنة جنباً إلى جنب|side by side",
       "why": "The window of the companies beside each other offers those whose center is on and names the others once under them, The center is off for, instead of one box each that can never be ticked."
@@ -148,9 +148,20 @@
       "why": "Strengths and threats is the first of the seven kinds; its window has the name and the plan, filled by hand and sent with the same kind, name and plan."
     },
     {
-      "page": "strategy\\.portfolioCapital$",
+      "page": "strategy\\.portfolio(Capital|Compare)$",
       "what": "\"مقارنة جنباً إلى جنب\" \\(button\\)",
       "why": "Side by side stands in the bar beside the names of the companies, and once more on the page while none is chosen; seen by hand at a desk in Arabic with one, with two and with no company chosen."
+    },
+    {
+      "page": "strategy\\.budget$",
+      "what": "^0 \"(الطلبات المدفوعة|وحدات النص|Paid calls|Tokens)\"",
+      "why": "What each work took is told in one line of what it used; a work without a paid call or a token leaves the nought out, and the adviser still has its 6 calls and 6,600 tokens."
+    },
+    {
+      "page": "strategy\\.budget$",
+      "what": "اختر شركتين أو أكثر",
+      "after": "عرضها",
+      "why": "Show pressed with nothing ticked says the same sentence under the companies, tried by hand at a desk in Arabic."
     }
   ]
 }
