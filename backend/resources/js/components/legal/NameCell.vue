@@ -22,5 +22,5 @@ defineProps({
 <style scoped>
 .name { font-size: var(--type-2); font-weight: 500; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 .name:hover { text-decoration: underline; }
-.under { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.under { font-weight: var(--weight-text); display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

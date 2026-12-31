@@ -1,4 +1,17 @@
 {
+  "phone:BookScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "What does this file bring into the books, is it whole, and who has had it in hand?",
+      "leads": "The number of new entries with a dot for each line of the file, and gripping into it what the file adds up to or the lines nobody could read",
+      "why": "Eight rows of label and value became a count with its dots; the totals left the head of the entries and stand beside the count; reviewers and approvers became one timeline that ends with the source and the paper; what stops the file is one line that opens."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
   "phone:CompaniesScreen": {
     "rethought": {
       "by": "ml3",
@@ -125,6 +138,19 @@
         "words": "It is the page itself in the order of its answers: what ends, what is missing, who owns it, its parts, what it owes, its books, and what belongs to it folded.",
         "looked": "Seen in the drawn pages of companies 1, 4 and 5, in both languages"
       }
+    }
+  },
+  "phone:MonthScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "What came in and went out in this month, and has anybody spoken for it?",
+      "leads": "Two pillars of what came in and what went out, or two hatched ones where nothing is recorded, with the unanswered month on lime and its two answers under it",
+      "why": "The month before and after are one press away on the head, where each took a way back to the list; an entry folds what it rests on, its hands and its reversal; adding an entry moved from the foot to beside the reason it is asked for."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
     }
   },
   "phonepart:BegunCompanies": {

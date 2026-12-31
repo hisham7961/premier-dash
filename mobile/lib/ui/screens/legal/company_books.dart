@@ -16,15 +16,16 @@ import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'books_in_hand.dart' show WayLine, bookStanding, wayOf;
+import 'books_in_hand.dart' show bookStanding, wayOf;
 import 'choosing.dart';
 import 'common_asks.dart';
 import 'company_pieces.dart';
 import 'company_words.dart';
-import 'entity_file_pieces.dart' show FileRows, WrongLine;
+import 'entity_file_pieces.dart' show WrongLine;
 import 'paper_pieces.dart';
 
 /// The days its entries run over, and the money they are in.
@@ -179,36 +180,60 @@ class BookScreen extends StatelessWidget {
               primary: true,
             )
           : null,
-      regions: (context, book, _) => [
-        RecordHead(
-          title: '${book['file_name']}',
-          lines: [isolated(desk.name(strings)), _covers(context, book)],
-        ),
-        _Stands(book),
-        if (WrongLine.byLine(rowsOf(book['problems'])) case final wrong when wrong.isNotEmpty)
-          FileRows(
-            title: strings('legal.fromFile.wrong'),
-            rows: wrong,
-            row: (row) => WrongLine(row, called: strings('legal.books.line')),
-          ),
-        if (rowsOf(book['lines']).isNotEmpty || rowsOf(book['totals']).isNotEmpty) _Entries(book),
-        if (mapOrNull(book['why_not']) case final why?)
-          NoteBox(
-            tone: Urgency.info,
-            lines: [
-              Metric.from(why)
-                      .refusalText(strings.isArabic, strings.or, strings('metric.unavailable')) ??
-                  strings('metric.unavailable'),
-            ],
-          ),
-        if (mapOf(book['may'])['put_away'] == true || mapOf(book['may'])['withdraw'] == true)
-          ActRow([_close(strings, book['state'] == 'accepted' ? 'accepted' : 'read')]),
-      ],
+      regions: (context, book, _) {
+        final wrong = WrongLine.byLine(rowsOf(book['problems']));
+        Widget lead(Cuts? grip) => _Brings(desk, book, grip: grip);
+        Widget beside(Cuts? grip) =>
+            wrong.isEmpty ? _AddsUp(book, grip: grip) : _Wrong(wrong, book, grip: grip);
+        final hasBeside = wrong.isNotEmpty || rowsOf(book['totals']).isNotEmpty;
+
+        return [
+          if (!hasBeside)
+            lead(null)
+          else if (Gripping.isFor(context))
+            Gripping(above: lead, below: beside)
+          else ...[
+            lead(null),
+            beside(null),
+          ],
+          if (_cautions(strings, book) case final known when known.isNotEmpty) StateLine(known),
+          if (rowsOf(book['lines']).isNotEmpty) _Entries(book),
+          _Hands(book),
+          if (mapOf(book['may'])['put_away'] == true || mapOf(book['may'])['withdraw'] == true)
+            ActRow([_close(strings, book)]),
+        ];
+      },
     );
   }
 
+  /// What is to be known before the file is let in, or why its entries are not shown.
+  static List<Caution> _cautions(Strings strings, Json book) {
+    final rows = mapOf(book['rows']);
+
+    return [
+      if (countOf(book['typed_entries']) case final typed when typed > 0)
+        Caution(title: strings.plural('legal.books.typedToo', typed), isGrave: true),
+      if (book['state'] == 'read' && countOf(rows['refused']) > 0)
+        Caution(title: strings('legal.books.notWhole'), isGrave: true)
+      else if (book['state'] == 'read' && countOf(rows['new']) == 0)
+        Caution(title: strings('legal.books.nothingNew'), isGrave: true),
+      if (book['is_there_already'] == true)
+        Caution(title: strings('legal.books.hand.thereAlready'), isGrave: true),
+      if (mapOrNull(book['why_not']) case final why?)
+        Caution(
+          title:
+              Metric.from(why)
+                  .refusalText(strings.isArabic, strings.or, strings('metric.unavailable')) ??
+              strings('metric.unavailable'),
+          news: News.calm,
+          isGrave: true,
+        ),
+    ];
+  }
+
   /// Puts away one that never counted, or takes back one that counts, which has to be explained.
-  RecordAct _close(Strings strings, String state) {
+  RecordAct _close(Strings strings, Json book) {
+    final state = book['state'] == 'accepted' ? 'accepted' : 'read';
     final isIn = state == 'accepted';
     final words = strings('legal.books.close.$state');
 
@@ -219,6 +244,7 @@ class BookScreen extends StatelessWidget {
         body: strings('legal.books.closeBody.$state'),
         action: words,
         danger: isIn,
+        about: '${book['file_name']}',
         asks: (_) => [FormAsk.words('reason', strings('legal.shared.why'), required: isIn)],
         send: (said) => _written(
           isIn
@@ -231,66 +257,136 @@ class BookScreen extends StatelessWidget {
   }
 }
 
-/// How far a file got, how many entries it brings, and who answered for it.
-class _Stands extends StatelessWidget {
-  const _Stands(this.book);
+/// How many entries a file brings, a dot for each of its lines, and how far it got.
+class _Brings extends StatelessWidget {
+  const _Brings(this.desk, this.book, {this.grip});
 
+  final CompanyDesk desk;
   final Json book;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final formats = formatsOf(context);
     final rows = mapOf(book['rows']);
-    final standing = bookStanding(strings, book);
-    String? entries(String kind) => switch (countOf(rows[kind])) {
-      0 when kind != 'new' => null,
-      final n => strings.plural('legal.books.lines', n),
-    };
-    String? by(String did) => switch ((book['${did}_by'], dayIn(strings, book['${did}_at']))) {
-      // The account of whoever did it can be gone. The day stays.
-      (null, final on) => on,
-      (final who, final on) => strings('legal.record.byOn', {'who': named(who), 'on': on}),
-    };
+    final kinds = <(String, int, HueStep Function(Spectrum))>[
+      for (final (kind, hue) in <(String, HueStep Function(Spectrum))>[
+        ('new', (hues) => hues.teal),
+        ('repeated', (hues) => hues.mute),
+        ('refused', (hues) => hues.coral),
+      ])
+        if (countOf(rows[kind]) case final n when n > 0) (strings('legal.books.$kind'), n, hue),
+    ];
+    final words = [for (final (name, n, _) in kinds) '$name ${formats.count(n)}'];
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(alignment: AlignmentDirectional.centerStart, child: StandingChip(standing)),
-          const SizedBox(height: 6),
-          for (final (label, value) in [
-            (strings('legal.books.new'), entries('new')),
-            (strings('legal.books.repeated'), entries('repeated')),
-            (strings('legal.books.refused'), entries('refused')),
-            (strings('legal.books.read'), by('read')),
-            (standing.label, by('closed')),
-            (strings('legal.shared.why'), book['closing_reason'] as String?),
-            (strings('legal.record.source'), book['source_note'] as String?),
-            (
-              strings('legal.record.paper'),
-              switch (mapOrNull(book['document'])) {
-                null => null,
-                {'title_masked': true} => strings('legal.record.paperWithheld'),
-                final paper => inLanguage(strings, paper['title'], paper['title_ar']),
-              },
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Headline(
+              isolated('${book['file_name']}'),
+              about: together(strings, [isolated(desk.name(strings)), _covers(context, book)]),
+              beside: RecordFold.stateOf(bookStanding(strings, book)),
             ),
-          ])
-            if (value != null && value.isNotEmpty) Fact(label, isolated(value)),
-          for (final line in wayOf(context, book)) WayLine(line),
-          if (countOf(book['typed_entries']) case final typed when typed > 0) ...[
-            const SizedBox(height: 8),
-            NoteBox(tone: Urgency.warning, lines: [strings.plural('legal.books.typedToo', typed)]),
-          ],
-          if (book['state'] == 'read' &&
-              (countOf(rows['refused']) > 0 || countOf(rows['new']) == 0)) ...[
-            const SizedBox(height: 8),
-            NoteBox(
-              tone: Urgency.warning,
-              lines: [
-                strings(
-                  countOf(rows['refused']) > 0 ? 'legal.books.notWhole' : 'legal.books.nothingNew',
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              spacing: Space.two,
+              children: [
+                Digits(
+                  Decimal.tryParse('${countOf(rows['new'])}'),
+                  style: FigureSize.lead.style(context),
+                ),
+                Flexible(
+                  child: Text(
+                    strings('legal.books.brings'),
+                    style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+                  ),
                 ),
               ],
+            ),
+            CountDots(kinds, says: words.join(strings.isArabic ? '، ' : ', ')),
+            // One kind alone is told by the figure over it.
+            if (kinds.length > 1)
+              Wrap(
+                spacing: Space.three,
+                runSpacing: Space.one,
+                children: [
+                  for (final (at, (_, _, hue)) in kinds.indexed)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: Space.one,
+                      children: [
+                        HueMark(hue),
+                        Flexible(child: Text(words[at], style: context.type.bodySmall)),
+                      ],
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// An amount without the noughts its column pads it with.
+Decimal? _plain(Object? amount) =>
+    Decimal.tryParse('$amount'.replaceFirst(RegExp(r'\.0+$|(?<=\.\d*[1-9])0+$'), ''));
+
+/// What a file comes to in each currency, and whether its two sides are alike.
+class _AddsUp extends StatelessWidget {
+  const _AddsUp(this.book, {this.grip});
+
+  final Json book;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final totals = rowsOf(book['totals']);
+
+    return Tile(
+      grip: grip,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          for (final (at, total) in totals.indexed) ...[
+            BesideGrip(
+              at == 0 ? grip : null,
+              child: Headline(
+                strings('legal.books.total', {'currency': named(total['currency'])}),
+                beside: total['balances'] == true
+                    ? null
+                    : NewsMark(strings('legal.books.apart'), news: News.critical),
+              ),
+            ),
+            if (total['balances'] == true)
+              Digits(
+                _plain(total['debit']),
+                currency: '${total['currency']}',
+                style: FigureSize.high.style(context),
+              )
+            else
+              InHue(
+                (hues) => hues.coral,
+                child: Bars([
+                  for (final side in const ['debit', 'credit'])
+                    Bar(strings('legal.books.$side'), _plain(total[side])),
+                ], measure: Measure(currency: '${total['currency']}')),
+              ),
+            Text(
+              strings('legal.books.${total['balances'] == true ? 'balances' : 'unequal'}', {
+                'debit': amountText(total['debit'], total['currency']),
+                'credit': amountText(total['credit'], total['currency']),
+              }),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text3),
             ),
           ],
         ],
@@ -299,7 +395,97 @@ class _Stands extends StatelessWidget {
   }
 }
 
-/// What a file adds up to in each currency, and the first of its entries.
+/// The lines nobody could read, each with what is wrong with it.
+class _Wrong extends StatelessWidget {
+  const _Wrong(this.wrong, this.book, {this.grip});
+
+  final List<Json> wrong;
+  final Json book;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String said(Json problem) => [
+      if (nameOf(strings, problem['column']) case final column?) named(column),
+      textIn(strings, problem),
+    ].join(': ');
+
+    return Tile(
+      matter: (hues) => hues.coral,
+      grip: grip,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          BesideGrip(grip, child: Headline(strings('legal.fromFile.wrong'))),
+          ShortList([
+            for (final row in wrong)
+              EntryRow(
+                // As a spreadsheet numbers it, so with no marks between its digits.
+                name: row['line'] == null
+                    ? '${book['file_name']}'
+                    : '${strings('legal.books.line')} ${isolated('${row['line']}')}',
+                about: rowsOf(row['problems']).map(said).join('\n'),
+              ),
+          ]),
+        ],
+      ),
+    );
+  }
+}
+
+/// Who had the file in hand, one after the other, and what it rests on.
+class _Hands extends StatelessWidget {
+  const _Hands(this.book);
+
+  final Json book;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    // The account of whoever did it can be gone. The day stays.
+    String? by(String did) => switch ((book['${did}_by'], dayIn(strings, book['${did}_at']))) {
+      (null, final on) => on,
+      (final who, final on) => strings('legal.record.byOn', {'who': named(who), 'on': on}),
+    };
+    final standing = bookStanding(strings, book);
+    final known = [
+      (strings('legal.shared.why'), '${book['closing_reason'] ?? ''}'),
+      (strings('legal.record.source'), '${book['source_note'] ?? ''}'),
+      (
+        strings('legal.record.paper'),
+        switch (mapOrNull(book['document'])) {
+          null => '',
+          {'title_masked': true} => strings('legal.record.paperWithheld'),
+          final paper => isolated(inLanguage(strings, paper['title'], paper['title_ar']) ?? ''),
+        },
+      ),
+    ].where((one) => one.$2.isNotEmpty).toList();
+
+    return Tile(
+      title: strings('legal.books.way'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          TimeLine([
+            if (by('read') case final read?)
+              Happening('', strings('legal.books.read'), about: read, saysSo: true),
+            for (final line in wayOf(context, book))
+              if (line.text != strings('legal.books.hand.thereAlready'))
+                Happening('', line.text, saysSo: true),
+            if (by('closed') case final closed?)
+              Happening('', standing.label, about: closed, saysSo: true),
+          ]),
+          if (known.isNotEmpty) Pairs([for (final (name, said) in known) (name, isolated(said))]),
+        ],
+      ),
+    );
+  }
+}
+
+/// The first entries of a file, line by line.
 class _Entries extends StatelessWidget {
   const _Entries(this.book);
 
@@ -310,29 +496,12 @@ class _Entries extends StatelessWidget {
     final strings = Strings.of(context);
     final (lines, all) = (rowsOf(book['lines']), countOf(mapOf(book['rows'])['new']));
 
-    return Panel(
+    return RowPanel(
       title: strings.plural('legal.books.lines', all),
-      note: all > lines.length
+      about: all > lines.length
           ? strings('legal.books.firstLines', {'n': formatsOf(context).count(lines.length)})
           : null,
-      rows: [
-        for (final total in rowsOf(book['totals']))
-          PanelRow(
-            children: [
-              Text(
-                strings('legal.books.total', {'currency': named(total['currency'])}),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              ProseText(
-                strings('legal.books.${total['balances'] == true ? 'balances' : 'unequal'}', {
-                  'debit': amountText(total['debit'], total['currency']),
-                  'credit': amountText(total['credit'], total['currency']),
-                }),
-              ),
-            ],
-          ),
-        for (final line in lines) BookedLine(line),
-      ],
+      children: [for (final line in lines) BookedLine(line)],
     );
   }
 }
@@ -348,35 +517,23 @@ class BookedLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
 
-    return PanelRow(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final side in const ['debit', 'credit'])
-          if (!_isNought(line[side])) ...[
-            FigureRow(
-              start: Text(
-                isolated(
-                  [
-                    line['account_code'],
-                    line['account_name'] ?? line['description'],
-                  ].nonNulls.join(' '),
-                ),
-                style: theme.textTheme.bodyLarge,
+          if (!_isNought(line[side]))
+            EntryRow(
+              name: isolated(
+                [
+                  line['account_code'],
+                  line['account_name'] ?? line['description'],
+                ].nonNulls.join(' '),
               ),
-              end: Text(
-                amountText(line[side], line['currency'])!,
-                style: theme.textTheme.bodyLarge,
-              ),
+              about: formatsOf(context).date('${line['date']}'),
+              figureText: amountText(line[side], line['currency']),
+              under: strings('legal.books.$side'),
             ),
-            FigureRow(
-              start: Text(
-                formatsOf(context).date('${line['date']}'),
-                style: theme.textTheme.bodySmall,
-              ),
-              end: Text(strings('legal.books.$side'), style: theme.textTheme.bodySmall),
-            ),
-          ],
       ],
     );
   }

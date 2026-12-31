@@ -38,6 +38,7 @@ import { EVERY } from '../../lib/everyCompany.js';
 import { choices, counted, foundFrom, inLanguage, LIKELIHOODS, nameIn, SEVERITIES, STANDINGS, titleOf, today } from '../../lib/legalRisk.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
+import { useNarrow } from '../../composables/useNarrow.js';
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
@@ -166,6 +167,7 @@ async function openCell({ severity, likelihood }) {
 
 const mayRecord = computed(() => auth.can('legal.manage_obligations'));
 const recording = ref(false);
+const isNarrow = useNarrow();
 
 function recorded() {
     recording.value = false;
@@ -184,6 +186,9 @@ const askAgain = () => { exposure.load(); grid.load(); register.resource.load();
         <UiSelect id="risks-found" :model-value="found" :options="foundMenu" @update:model-value="register.set({ found: $event === 'any' ? undefined : $event })" />
       </BarField>
     </template>
+
+    <!-- In reach all the way down on a desk. In a hand it stands over the rows, so that no row of the page comes before what it could cost. -->
+    <template v-if="mayRecord && !every && !isNarrow" #actions><UiButton variant="secondary" @click="recording = true">{{ t('legal.risk.record') }}</UiButton></template>
 
     <!-- A confirmed breach is said over every answer, and over an entity with nothing in its register as well: it may be another's. -->
     <CriticalBreaches v-if="every || !together || register.isFirst.value" :risks="alwaysShown" :elsewhere="elsewhere" :several="every" />
@@ -250,9 +255,7 @@ const askAgain = () => { exposure.load(); grid.load(); register.resource.load();
       :opens-with="t('legal.risk.show.open')"
       opening="line"
     >
-      <template v-if="mayRecord && !every" #acts>
-        <UiButton variant="secondary" @click="recording = true">{{ t('legal.risk.record') }}</UiButton>
-      </template>
+      <template v-if="mayRecord && !every && isNarrow" #acts><UiButton variant="secondary" @click="recording = true">{{ t('legal.risk.record') }}</UiButton></template>
       <template #bar>
         <FilterBar :hidden="register.narrowed(BEHIND)" :clear="narrowed ? () => register.clear() : null">
           <UiField v-for="menu in menus.filter(({ key }) => !BEHIND.includes(key))" :key="menu.key" :label="menu.label" :for-id="`risks-${menu.key}`">
