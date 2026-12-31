@@ -439,10 +439,10 @@ class _Words extends StatelessWidget {
     String nameOfLine(String key) => situations.containsKey(key)
         ? words.word(strings, 'situation', situations[key])
         : t('says.$key');
-    // What the head of the page says already is not said again, unless it would change.
+    // The head of the page says its name and what it does; here they stand only where they would change.
     final still = [
       for (final key in lines)
-        if (!isNew(key) && (proposed != null || !const ['title', 'does'].contains(key))) key,
+        if (!isNew(key) && key != 'title' && key != 'does') key,
     ];
 
     return RowPanel(

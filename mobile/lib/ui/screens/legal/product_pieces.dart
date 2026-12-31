@@ -142,15 +142,22 @@ class CountedWays extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: Space.one,
                   children: [
-                    Row(
-                      spacing: Space.two,
-                      children: [
-                        Text(
-                          isolated(formatsOf(context).count(one.count)),
-                          style: FigureSize.high.style(context),
-                        ),
-                        const Icon(Signs.onward, size: 18),
-                      ],
+                    // On the line of the digits: in the middle of an Arabic line the arrow would hang below them.
+                    Text.rich(
+                      TextSpan(
+                        text: isolated(formatsOf(context).count(one.count)),
+                        children: const [
+                          WidgetSpan(
+                            alignment: PlaceholderAlignment.aboveBaseline,
+                            baseline: TextBaseline.alphabetic,
+                            child: Padding(
+                              padding: EdgeInsetsDirectional.only(start: Space.two),
+                              child: Icon(Signs.onward, size: 18),
+                            ),
+                          ),
+                        ],
+                      ),
+                      style: FigureSize.high.style(context).copyWith(height: 1.1),
                     ),
                     Text(one.words, style: context.type.titleSmall),
                   ],
