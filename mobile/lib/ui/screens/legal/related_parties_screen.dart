@@ -353,10 +353,7 @@ class _Unchecked extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: Space.one,
                       children: [
-                        NameText(
-                          partyName(strings, party),
-                          style: context.type.titleMedium,
-                        ),
+                        NameText(partyName(strings, party), style: context.type.titleMedium),
                         Text(
                           // Whoever is on the register stands above with why it is one and since when.
                           inTurn([
