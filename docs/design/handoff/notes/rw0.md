@@ -60,13 +60,15 @@ Mended on 1 January, the four that were left (tower, approvals, approvals.one, a
 - `gov/WaitingByCenter`: The oldest since stands once over the days; a reader who hears the page hears it with each.
 - `approvals.one`: a first version stands with its cost in the grid under the pair; for a lesson `EvidencePart` takes the facts of the request (`told`) and `LessonTold within` is a plain piece, so one piece alone is black. `legal/RequestSummary` (shared): six and more are read down two columns in a hand too.
 - `academyEmployee`: No skill yet is as large as an answer.
+- `exercises`: where no exercise waits for a yes, the first set of what has to be known that does lies on the lime (`leads` of `OwnCurriculum`). The invented world has none: the two answers were altered in the browser.
+- RUN 53047259851 is read: reasons in `known/workforce.rw0.json`, all its pages whole. Its two faults, both once and both of `frame/PagesRow` at `/workforce/work` in English on a desk (Projects pale, My appearance cut), were looked for in both grounds and are not there: a moment of the walk.
 - Every piece on `--hq-day` was looked over: those that write on it take `--hq-on-day`, which is dark in both grounds.
 - Not mended, of the frame: a long name of a record pushes the bar at 390 once it is known (`/workforce/approvals/399`, 0.057).
 
 What is left:
-- RUN 53047259851 (1 January, Kuwait): costs, performance, people, exercises, rooms, work, schedules, approvals.one after the mends above; read it instead of the runs before for these. On costs the words 0.0 % and Nearest its end stand under another name while nothing is used.
+- RUN 53052833508: tower, approvals, approvals.one, academyEmployee, quality.item, results.item, office, and in the app cost/BudgetsScreen. RUN 53048914356: costs, costs.lines, costs.budgets, performance.item, work.item, mine, employee, results.
 - RUN 53038079820 is read for settings, performance, performance.item and feedback: reasons in `known/workforce.rw0.json`. The names in the other language at 390 are read again in the next run. exercises are read in 53044843120.
-- RUN 53044843120 (1 January, Kuwait): rooms.versions, exercises, lesson, lessons, work, approvals, approvals.one, employee, academyEmployee, tower and costs.lines after the judge's mends; read it instead of 53035178047 for these.
+- RUN 53044843120 is read for tower, approvals, approvals.one and academyEmployee.
 - RUN 53040511636 (31 December, night): costs, costs.lines, costs.budgets, skills as they stand after the days of the calls and the new window Change. Nobody has worked through its words; read it instead of 53038079820 for these pages.
 - RUN 53035178047 (31 December): read for office alone. Open there: «منسق المبيعات», the way to review 11, «مسح الكل», «يعملون 0», the 8 of a floor in English, and a pause and a cancelled order that were sent for others. Its `faults` name `/workforce/lessons/2` at 390 in English as 146 px too wide; it is not any more. For work, work.item, employee and mine read the later runs.
 - RUN 53032712794 is read: reasons in `known/workforce.rw0.json`, the fault on skills mended. Open are 82921 «القيمة» on results.item.

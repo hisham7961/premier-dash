@@ -5,19 +5,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/enterprise/things_repository.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../widgets/metrics.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/primitives.dart' show ProseText, isolated;
 import '../../../widgets/states.dart';
+import '../../legal/area_pieces.dart' show SmallWords;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/legal_links.dart';
 import '../enterprise_page.dart';
 import 'match_parts.dart';
+import 'two_sides.dart';
 
 class MatchScreen extends StatelessWidget {
   const MatchScreen(this.match, {super.key, required this.auth, required this.filters});
@@ -38,6 +38,7 @@ class MatchScreen extends StatelessWidget {
         AsyncSection<Json>(
           key: ValueKey('${subject.desk}$match'),
           rows: 6,
+          panel: true,
           load: () => things.match(match),
           builder: (context, told) => _Question(
             told,
@@ -67,97 +68,241 @@ class _Question extends StatelessWidget {
     final isOpen = touches != null;
     final against = rowsOf(match['against']);
 
+    final isTwo = '${mapOf(match['state'])['key']}' != 'proposed' && match['other_thing'] != null;
+    Widget lead(Cuts? grip) => Tile(
+      rank: Rank.lead,
+      title: t('pages.match'),
+      beside: Builder(
+        builder: (context) => Text(
+          saidBy(strings, mapOf(isOpen ? match['sureness'] : match['state'])['title']) ?? '',
+          style: context.type.titleSmall,
+        ),
+      ),
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            FaceToFace(match, isOne: !isOpen && !isTwo),
+            if (against.isNotEmpty) Reasons(against, against: true, within: match),
+            AboveGrip(grip, child: Reasons(rowsOf(match['for']), within: match)),
+          ],
+        ),
+      ),
+    );
+    Widget answer(Cuts? grip) => isOpen
+        ? _Answer(match, touches: touches, acts: acts, grip: grip)
+        : _MadeOf(match, opens: opens, entity: entity, grip: grip);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        RowsCard(
-          title: saidBy(strings, match['name']) ?? '',
-          note: saidBy(strings, mapOf(match['rule'])['title']),
-          head: [
-            isOpen
-                ? sureChip(strings, match['sureness'])
-                : StateChip(saidBy(strings, mapOf(match['state'])['title']) ?? '', Signal.none),
-          ],
-          foot: [
-            if (isOpen && match['may_decide'] == true)
-              ActBar(first: acts.yes(match), others: [acts.no(match), acts.another(match)]),
-            if (isOpen && match['may_decide'] != true) ProseText(t('mayNotDecide')),
-          ],
-        ),
+        if (Gripping.isFor(context))
+          Gripping(above: lead, below: answer)
+        else ...[
+          lead(null),
+          answer(null),
+        ],
         for (final side in const ['ours', 'theirs'])
-          RowsCard(
-            title: t(side),
-            rows: [for (final part in rowsOf(match[side])) PartTile(part, opens: opens)],
-          ),
-        RowsCard(title: t('speaksFor'), head: [Reasons(rowsOf(match['for']))]),
-        if (against.isNotEmpty)
-          RowsCard(title: t('speaksAgainst'), head: [Reasons(against, against: true)]),
-        if (isOpen)
-          RowsCard(
-            title: t('moves.title'),
-            head: [
-              ProseText(strings.plural('enterprise.links.moves.keys', idOf(touches['keys']))),
-              for (final one in rowsOf(touches['money']))
-                FactRow(
-                  saidBy(strings, one['dataset']) ?? '',
-                  child: MetricText(Metric.from(one['amount'])),
-                ),
-              for (final one in rowsOf(touches['rests'])) ProseText(saidBy(strings, one) ?? ''),
-              if (rowsOf(touches['money']).isEmpty && rowsOf(touches['rests']).isEmpty)
-                ProseText(t('moves.nothing')),
-            ],
-          ),
-        for (final (id, words) in [
-          (match['thing'], t('madeOf')),
-          if (match['other_thing'] != null && match['other_thing'] != match['thing'])
-            (match['other_thing'], t('otherMadeOf')),
-        ])
-          if (opens('/enterprise/things/$id?entity=$entity') case final open?)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(onPressed: open, child: Text(words)),
+          if (rowsOf(match[side]).skip(1).toList() case final others when others.isNotEmpty)
+            RowPanel(
+              title: t(side),
+              children: [for (final part in others) PartTile(part, opens: opens)],
             ),
+        if (isOpen) _MadeOf(match, opens: opens, entity: entity),
       ],
     );
   }
 }
 
-/// One record of a side: where it stands, what it goes by there, and what it says of itself.
+/// What a yes moves, and the three answers.
+class _Answer extends StatelessWidget {
+  const _Answer(this.match, {required this.touches, required this.acts, this.grip});
+
+  final Json match;
+  final Json touches;
+  final ThingActs acts;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final mayDecide = match['may_decide'] == true;
+    final money = rowsOf(touches['money']);
+    final rests = rowsOf(touches['rests']);
+
+    return Tile(
+      rank: mayDecide ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(linkSay(strings, 'moves.title'))),
+            for (final (at, one) in money.indexed)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Figure(
+                    Metric.from(one['amount']),
+                    size: at == 0 ? FigureSize.lead : FigureSize.head,
+                  ),
+                  ProseText(
+                    together(strings, [
+                      saidBy(strings, one['dataset']) ?? '',
+                      if (one['rows'] is int)
+                        strings.plural('enterprise.links.moves.rows', idOf(one['rows'])),
+                    ]),
+                    style: context.type.bodyMedium,
+                  ),
+                ],
+              ),
+            ProseText(
+              [
+                strings.plural('enterprise.links.moves.keys', idOf(touches['keys'])),
+                for (final one in rests) ?saidBy(strings, one),
+              ].join('\n'),
+              style: context.type.bodyMedium,
+            ),
+            if (money.isEmpty && rests.isEmpty)
+              ProseText(linkSay(strings, 'moves.nothing'), style: context.type.bodyMedium),
+            if (mayDecide) ...[
+              ActBar(isEven: true, first: acts.yes(match)),
+              ActBar(isEven: true, others: [acts.no(match), acts.another(match)]),
+            ] else
+              ProseText(linkSay(strings, 'mayNotDecide'), style: context.type.bodyMedium),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The ways on from both sides: what each is made of, where an answer is taken back too, and its record in Odoo.
+class _MadeOf extends StatelessWidget {
+  const _MadeOf(this.match, {required this.opens, required this.entity, this.grip});
+
+  final Json match;
+  final VoidCallback? Function(String link) opens;
+  final Object? entity;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final ways = [
+      for (final (id, words, side) in [
+        (match['thing'], 'madeOf', 'ours'),
+        if (match['other_thing'] != match['thing']) (match['other_thing'], 'otherMadeOf', 'theirs'),
+      ])
+        if (id != null)
+          if (opens('/enterprise/things/$id?entity=$entity') case final open?)
+            EntryRow(
+              name: linkSay(strings, words),
+              about: rowsOf(match[side]).firstOrNull == null
+                  ? null
+                  : saidBy(strings, rowsOf(match[side]).first['calls']),
+              goesOn: true,
+              onTap: open,
+            ),
+      for (final side in const ['ours', 'theirs'])
+        if (rowsOf(match[side]).firstOrNull case final part?)
+          if (part['link'] != null)
+            if (opens('${part['link']}') case final open?)
+              EntryRow(
+                name: linkSay(strings, 'openInOdoo'),
+                about: partName(strings, part),
+                goesOn: true,
+                onTap: open,
+              ),
+    ];
+    if (ways.isEmpty && grip == null) return const SizedBox.shrink();
+
+    return Tile(
+      grip: grip,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (grip != null)
+            BesideGrip(
+              grip,
+              child: Headline(
+                saidBy(strings, mapOf(match['state'])['title']) ?? '',
+                about: saidBy(strings, mapOf(match['rule'])['title']),
+              ),
+            ),
+          ...ways,
+        ],
+      ),
+    );
+  }
+}
+
+/// One record of a side: where it stands, what it goes by there, and what it says of itself under its row.
 class PartTile extends StatelessWidget {
   const PartTile(
     this.part, {
     super.key,
     required this.opens,
     this.lines = const [],
-    this.chips = const [],
+    this.state,
+    this.lead,
+    this.isOpen = false,
+    this.whole,
   });
 
   final Json part;
   final VoidCallback? Function(String link) opens;
+
+  /// What is known of its belonging, first under the row.
   final List<String?> lines;
-  final List<Widget> chips;
+  final NewsMark? state;
+  final Widget? lead;
+  final bool isOpen;
+
+  /// The name of the whole: a part that has no other name is known by where it stands.
+  final String? whole;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final open = part['link'] == null ? null : opens('${part['link']}');
+    final isSeen = part['hidden'] != true;
+    final isNamed = !isSeen || part['name'] != null && part['name'] != whole;
 
-    return RowTile(
-      title: isolated(partName(strings, part)),
-      chips: chips,
-      lines: [
-        isolated(saidBy(strings, part['origin']) ?? ''),
-        if (part['hidden'] != true) saidBy(strings, part['calls']),
-        if (part['is_there'] == false) linkSay(strings, 'gone'),
-        ...lines,
-      ],
-      action: open == null ? null : (linkSay(strings, 'openInOdoo'), open),
-      children: [
-        for (final value in rowsOf(part['values']))
-          if (value['key'] != 'name')
-            FactRow(saidBy(strings, value['title']) ?? '', child: valueOf(context, value)),
-      ],
+    return FoldRow(
+      lead: lead,
+      isOpen: isOpen,
+      name: isolated(isNamed ? partName(strings, part) : saidBy(strings, part['origin']) ?? ''),
+      state: state,
+      about: together(
+        strings,
+        <String>[
+          if (isNamed) isolated(saidBy(strings, part['origin']) ?? ''),
+          if (isSeen) isolated(saidBy(strings, part['calls']) ?? ''),
+          if (part['is_there'] == false) linkSay(strings, 'gone'),
+        ].where((one) => one.isNotEmpty).toList(),
+      ),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          Pairs([
+            for (final value in rowsOf(part['values']))
+              if (value['key'] != 'name')
+                (saidBy(strings, value['title']) ?? '', valueOf(context, value)),
+          ]),
+          SmallWords(lines),
+          if (open != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink.on(linkSay(strings, 'openInOdoo'), onPressed: open),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -202,6 +202,12 @@ class WaitsForYou extends StatelessWidget {
       if (_asked.contains(group['what'])) ...rowsOf(group['rows']),
   ].skip(1).toList();
 
+  /// How many there are of them, with those the board does not bring.
+  static int manyAsked(List<Json> groups) => [
+    for (final group in groups)
+      if (_asked.contains(group['what'])) manyOf(group),
+  ].fold(0, (sum, many) => sum + many);
+
   @override
   Widget build(BuildContext context) => Tile(
     rank: Rank.signal,

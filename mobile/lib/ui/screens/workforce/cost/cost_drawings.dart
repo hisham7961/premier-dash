@@ -420,7 +420,7 @@ class NearestLimit extends StatelessWidget {
             Text(
               limit['state'] == 'used_up'
                   ? t('overWord')
-                  : t('leftWord', {'amount': limitSaid(context, limit, limit['left'])}),
+                  : t('leftWord', {'amount': limitWhole(context, limit, limit['left'])}),
               style: FigureSize.high.words(context),
             ),
             LimitBar(

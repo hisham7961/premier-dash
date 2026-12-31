@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import PageComing from '../../../components/layout/PageComing.vue';
 import WhoWorksOn from '../../../components/workforce/shared/WhoWorksOn.vue';
 import ChanceBasis from '../../../components/strategy/chances/ChanceBasis.vue';
 import ChanceHistory from '../../../components/strategy/chances/ChanceHistory.vue';
@@ -57,6 +58,7 @@ const about = computed(() => [formatFacts([...new Set([labelOf(one.value.type, l
 
 <template>
   <RecordState page :resource="chance" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[230, 300]" words @retry="again" /></template>
     <StrategyPage v-if="one" :title="inLocale(one, 'title', locale)" :subtitle="about">
       <template v-if="written.may.prepare && !isNarrow" #actions>
         <DecisionBar :acts="steps.others.value" :act="steps.act" @done="again" />
