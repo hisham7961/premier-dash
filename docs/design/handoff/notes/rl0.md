@@ -116,3 +116,9 @@
 - `reviews`: the two counts share their rows (`subgrid`). `PromiseDrawing`: all columns stand on one ground, however long the words under them; a fee is said `عن كل طرد`, as the terms of the contract say it.
 - `ActRegister`, `DocumentRows`: where a title is withheld the kind stands in its place, and that it is withheld under it.
 - The reason for correcting a place names the two bodies that were pressed, and no longer every PATCH.
+
+**Mended (31 December, after the second judgement):**
+- 53014469416, 53008588381 and 53008661979 are read. `monitoring`: the count of those that wait has its reason under its new name; `still.mjs legal` names nothing. `closing.period`: what 53014469416 calls gone after Signing, History and Attach a document (Arabic, desk) stands there; the walk had five presses left over. It has no reason on purpose and is asked again.
+- The three reasons with `"what": "."` and the exceptions for `late` of `closing.period`, `jurisdiction` and `entity` had been settled before; `calendar` has no mark of the old clothes in seven windows.
+- The reasons of `documents`, `letter`, `sources`, `filing.form`, `pack` and `product-recall` were held against the open page, with the windows they speak of, and hold.
+- The merge 836ba871b: 23 files stand again as at 869c77ec0, and `strings.dart`, `kit/scope.dart`, `logistics_screens.dart` have what they had lost and keep what came since. Each file of that merge was compared three ways; nothing else is missing.
