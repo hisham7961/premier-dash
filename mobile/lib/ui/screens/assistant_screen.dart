@@ -1176,6 +1176,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 textDirection: directionOf(first),
+                textAlign: Directionality.of(dialog) == TextDirection.rtl
+                    ? TextAlign.right
+                    : TextAlign.left,
                 style: dialog.type.titleSmall,
               ),
             Text(strings('assistant.deleteAsk')),
