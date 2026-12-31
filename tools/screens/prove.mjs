@@ -4,6 +4,7 @@
  *   node tools/screens/prove.mjs sales                        a whole center
  *   node tools/screens/prove.mjs legal --only=legal.risks     some of its pages, by a pattern of their names
  *   node tools/screens/prove.mjs sales --quick                one window and no states, for whoever is still at work
+ *   node tools/screens/prove.mjs sales --words                the same without a picture: whether anything that was said or could be done is lost, and nothing else
  *   node tools/screens/prove.mjs sales --before               only what the release before still lacks
  *   node tools/screens/prove.mjs sales --phone                the same of the app, whose release before is walked through once for all centers
  *   node tools/screens/prove.mjs --keep                       writes what the release before said into `docs/design/coverage/before`; `--phone` the app's
@@ -64,6 +65,8 @@ const STEPS = {
     readers: { corners: 'ar-light-desktop', more: [`--as=${readersOf(center).join(',')}`] },
 };
 const PHONE = Boolean(flags.phone);
+const WORDS = Boolean(flags.words);
+const QUICK = Boolean(flags.quick) || WORDS;
 /** The app is walked at once in both themes, and what it says while an answer is held back is met on the same way. */
 const STEPS_OF_THE_PHONE = {
     pressed: { corners: 'ar-light-phone,ar-dark-phone', more: ['--states=loading,error,forbidden,offline'] },
@@ -75,7 +78,9 @@ const IT = PHONE ? { script: 'tour-phone.mjs', more: [], folder: '-phone', kind:
 /** What is for whoever is let in from outside is opened as an adviser, and tells its owner only that it is none of theirs. */
 const OUTSIDE = /^(?:legal\.portal(?:\.|$)|Portal\w*Screen$)/;
 if (center === 'legal') STEPS.outside = { corners: PHONE ? 'ar-light-phone,ar-dark-phone' : 'ar-light-desktop,ar-dark-desktop', more: [PHONE ? '--press=pages' : '--press', '--as=adviser'] };
-const steps = flags.quick ? ['pressed'] : typeof flags.steps === 'string' ? flags.steps.split(',') : Object.keys(STEPS);
+// Where only the words are asked for, each page is pressed through once, on the light ground: what it says there it says on the dark one.
+if (WORDS) for (const [one, more] of [['pressed', []], ['outside', ['--as=adviser']]]) if (STEPS[one]) STEPS[one] = { corners: PHONE ? 'ar-light-phone' : 'ar-light-desktop', more: [...(PHONE ? [] : ['--press']), ...more] };
+const steps = WORDS ? ['pressed', 'outside'].filter((one) => STEPS[one]) : flags.quick ? ['pressed'] : typeof flags.steps === 'string' ? flags.steps.split(',') : Object.keys(STEPS);
 for (const one of steps) if (!STEPS[one]) stop(`Which steps: ${Object.keys(STEPS).join(', ')}`);
 
 /* ── Its own copy of the world, and a free door ──────────────────────────────────────────── */
@@ -100,7 +105,7 @@ const freePort = () => new Promise((done) => { const server = createServer().lis
 let child = null;
 const minutes = () => Math.round((performance.now() - began) / 6000) / 10;
 const began = performance.now();
-async function tour(out, tree, database, only, { corners, more, pictures = true }, extra = []) {
+async function tour(out, tree, database, only, { corners, more, pictures = !WORDS }, extra = []) {
     mkdirSync(out, { recursive: true });
     const port = await freePort();
     child = spawn('nice', ['-n', '5', 'node', join(OWN, 'tools/screens', IT.script), `--serve=${port}`, '--says', ...(pictures ? ['--pictures'] : []), '--go-on', `--workers=${flags.workers ?? 2}`, ...(only ? [`--only=${only}`] : []), `--corners=${corners}`, ...(set.now ? [`--now=${set.now}`] : []), ...IT.more, ...more, ...extra], {
@@ -176,7 +181,7 @@ if (!flags.compare) {
     const extra = PHONE ? [`--like=${LIKE}`] : [`--like=${LIKE}`, '--clothes', '--round'];
     const isFor = (one) => (name) => one !== 'outside' || OUTSIDE.test(name);
     for (const one of steps.filter((step) => [...names].some(isFor(step)))) await tour(AFTER, TREE, copy, PHONE ? waysTo(before.filter(({ name }) => isFor(one)(name))) : anyOf([...names].filter(isFor(one))), STEPS[one], [...extra, ...(one === 'windows' && !PHONE ? ['--judged'] : [])]);
-    if (!flags.quick) {
+    if (!QUICK) {
         // What stood there at first sight may lie behind a press now. A window where something is not found is pressed through as well.
         const { renamed, reasons } = knownIn();
         const now = toldIn(AFTER).filter(({ reader, language, width }) => `${reader} ${language} ${width}` !== IT.first);
@@ -236,7 +241,7 @@ for (const line of mine) {
     for (const one of is) for (const theme of ['light', 'dark']) if (one.reader === (OUTSIDE.test(line.name) ? 'adviser' : 'owner') && existsSync(join(AFTER, 'pictures', `${fileName(one, theme)}.${IT.picture}`)) && (was.length === 0 || existsSync(join(BEFORE, 'pictures', `${fileName(one, theme)}.${IT.picture}`)))) made.add(`${one.language} ${theme} ${one.width}`);
     if (is.length === 0 && was.length === 0) continue;
     const states = [...new Set(heldAfter.filter((one) => one.name === line.name).map(({ state }) => state))].sort();
-    const kept = flags.quick || steps.length < Object.keys(STEPS).length ? proven[line.id] ?? {} : {};
+    const kept = QUICK || steps.length < Object.keys(STEPS).length ? proven[line.id] ?? {} : {};
     proven[line.id] = {
         ...kept, on: today,
         pictures: [...new Set([...(kept.pictures ?? []), ...made])].sort(), states: [...new Set([...(kept.states ?? []), ...states])].sort(),
@@ -254,7 +259,7 @@ if (!flags.dry) {
     await keepFound(takeIn(after.filter(({ reader, name }) => reader === (OUTSIDE.test(name) ? 'adviser' : 'owner'))), { lines });
 }
 
-if (!flags.quick || flags.sheets) {
+if (!QUICK || flags.sheets) {
     const { chromium } = createRequire(import.meta.url)(set.playwright ?? 'playwright');
     const browser = await chromium.launch();
     const those = new Set([...before, ...after].map((one) => fileName(one).split('.').slice(0, 2).join('.')));
