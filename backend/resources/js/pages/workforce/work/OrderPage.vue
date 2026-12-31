@@ -52,6 +52,8 @@ const belongs = computed(() => order.value !== null && (order.value.parent !== n
 const title = computed(() => (order.value === null ? t('workforce.work.pages.order') : order.value.title ?? t('workforce.work.closedTitle')));
 /** One word alone that stands beside the state already is not told a second time. */
 const hasMoreSaid = computed(() => { const said = order.value?.said ?? []; return said.length > 1 || (said.length === 1 && said[0].said !== order.value.note); });
+/** While nothing came of the work, how it was given stands with what was asked, unless a question stands in that place. */
+const isGivenAbove = computed(() => !now.value?.results[0] && order.value.waits_for?.what !== 'answer');
 /** Nothing was done for it yet and nothing hangs on it: what happened is then read first, in the wide column. */
 const isShort = computed(() => (run.value?.steps.length ?? 0) === 0 && !belongs.value && (now.value?.results.length ?? 0) === 0);
 
@@ -74,7 +76,7 @@ useWhileUnderWay(() => isMoving(order.value), () => record.again());
             <LineRows><ResultRow v-for="one in now.results.slice(1)" :key="one.id" :result="one" own /></LineRows>
           </WorkforceRegion>
           <WorkQuality v-if="now.results.length > 0 && !order.is_closed_to_you" :order="order.id" :called="title" @changed="record.load()" />
-          <WorkforceRegion v-if="(run?.steps.length ?? 0) > 0" :title="word('steps')"> (run?.steps.length ?? 0) === 0" :empty="word('stepsNone')"><RunSteps :steps="run.steps" /></WorkforceRegion>
+          <WorkforceRegion v-if="(run?.steps.length ?? 0) > 0" :title="word('steps')"><RunSteps :steps="run.steps" /></WorkforceRegion>
           <FoldedPart v-if="former.length > 0" :label="isolateFigures(tn('workforce.work.order.before', former.length))"><RunsBefore :runs="former" /></FoldedPart>
           <WorkforceRegion v-if="belongs" :title="word('around')"><AroundPart :order="order" /></WorkforceRegion>
           <WorkforceRegion v-if="hasMoreSaid" :title="word('said')"><SaidPart :said="order.said" /></WorkforceRegion>
@@ -82,7 +84,7 @@ useWhileUnderWay(() => isMoving(order.value), () => record.again());
           <MessagesAbout v-if="!order.is_closed_to_you" :about="{ kind: 'order', id: order.id, name: title }" />
         </div>
         <div class="work__side">
-          <WorkforceRegion v-if="!order.is_closed_to_you" :title="word('stated')"><AimPart :order="order" /></WorkforceRegion>
+          <WorkforceRegion v-if="!order.is_closed_to_you && !isGivenAbove" :title="word('stated')"><AimPart :order="order" /></WorkforceRegion>
           <CostOf what="order" :id="order.id" />
           <WorkforceRegion v-if="!isShort" :title="word('trail')" :is-empty="() => order.trail.length === 0"><EventLine :events="order.trail" :most="6" /></WorkforceRegion>
         </div>
