@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue';
 import CenterRegister from '../CenterRegister.vue';
+import CountUnder from './CountUnder.vue';
 import FactList from '../../legal/FactList.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import FirstToAnswer from './FirstToAnswer.vue';
@@ -113,7 +114,7 @@ const factsOf = (row) => [
       <template v-if="first" #beside="{ grips }">
         <FirstToAnswer :title="first.one.is_overdue ? word('late') : word('gravest')" :name="first.name" :says="first.when" :to="first.one.link" :way="word('openIt')" :is-yours="first.one.is_yours" :grips="grips" />
       </template>
-      <Tile v-if="first && meta.counts.overdue > 0" :title="word('late')" hue="coral" :wide="12"><p class="late num" :aria-label="tn('strategy.board.inbox.overdue', meta.counts.overdue)">{{ formatNumber(meta.counts.overdue, { locale }) }}</p></Tile>
+      <CountUnder v-if="first && meta.counts.overdue > 0" :title="word('late')" hue="coral" :count="meta.counts.overdue" :says="tn('strategy.board.inbox.overdue', meta.counts.overdue)" />
     </Gripping>
     <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[316]" />
     <CenterRegister opening="line" :label="word('title')" :list="list" :per-page="[10, 25, 50]" :lacks="[meta?.could_not_say, meta?.more].filter(Boolean)">
@@ -160,7 +161,6 @@ const factsOf = (row) => [
 
 <style scoped>
 .inbox { display: grid; gap: var(--space-2); min-width: 0; }
-.late { margin: auto 0 0; font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .matters { container-type: inline-size; margin: 0; padding: 0; list-style: none; }
 .matters button[data-row] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); inline-size: 100%; min-block-size: 60px; padding: var(--space-3) var(--table-inset); border: 0; background: transparent; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 .matters button[data-row]:hover, .matters button[aria-expanded='true'] { background: var(--control); }

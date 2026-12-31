@@ -4109,13 +4109,15 @@
   },
   "tabs:MessagesPage.box@MessagesPage": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "why": "What came in, what was sent and what waits for an answer are the parts of one list beside the message that is read"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "What came in, what was sent and what waits for an answer are the parts of one list beside the message that is read",
+      "question": "What was written to me and what have I sent?",
+      "leads": "the inbox, chosen from the start"
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "judged": {
       "by": "judge-rw0",
@@ -4125,13 +4127,15 @@
   },
   "tabs:MessagesPage.box@MessagesPage~2": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "why": "On the address of one message the same three parts stand over its list, so that the next message is one press away"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "On the address of one message the same three parts stand over its list, so that the next message is one press away",
+      "question": "Where does the message I have open lie, and which is next?",
+      "leads": "the box the open message was found in"
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "judged": {
       "by": "judge-rw0",

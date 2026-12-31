@@ -53,6 +53,22 @@
       "page": ".*Screen",
       "what": "^\\d{3} \"HTTP\"$|^HTTP #$",
       "why": "An answer that came without words is told in the words of the app, by what it means for the reader, and no longer by the number of the protocol."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^(تنبيه|Alert)$",
+      "why": "The name the system gives a dialog that opens over the page, and no words of the app. What is asked stands in a sheet that has the question as its name."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^GET /(dashboard|sales|finance|inventory)\\?companies\\[\\]=1&range=today&tax_basis=excluding_tax, by a press$",
+      "why": "The home of the app asks anew with what is chosen in the sheet of the days, the companies and the tax, whichever page the sheet was opened from. The walk had touched another choice of the sheet before it pressed Apply in the first release; a sheet nobody changed asks nothing. What Apply asks for each choice is held by the tests of the sheet."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^\"\" \\(long text\\)$",
+      "after": "^(اسأل|Ask)$",
+      "why": "A question that could not be sent keeps its words in the field. The walk calls that field by the subject over it now, and had no name for it before."
     }
   ]
 }

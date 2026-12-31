@@ -59,16 +59,20 @@ const bySize = (a, b) => Math.abs(Number(b.amount?.value ?? 0)) - Math.abs(Numbe
 /**
  * The lines of a working under the headings they stand beneath: `{ key, name, total, steps, noughts, memos }`. The steps run from the
  * largest to the smallest, one whose amount is not known before them all, and those that come to nothing are kept apart. The total of a
- * part is the server's.
+ * part is the server's: the last of them where one follows another, as the tax follows the credits counted, and the one before it is
+ * read beside the steps.
  */
 export function partsOf(working) {
     const parts = [];
-    const open = (heading) => { parts.push({ key: heading?.key ?? 'first', heading: heading ?? null, total: null, steps: [], noughts: [], memos: [] }); return parts.at(-1); };
+    const open = (heading) => { parts.push({ key: heading?.key ?? `part-${parts.length}`, heading: heading ?? null, total: null, steps: [], noughts: [], memos: [] }); return parts.at(-1); };
 
     for (const line of working.lines) {
         const part = line.level === 'heading' || parts.length === 0 || parts.at(-1).total !== null && line.level === 'line' ? open(line.level === 'heading' ? line : null) : parts.at(-1);
         if (line.level === 'heading') continue;
-        if (line.level === 'total') part.total = line;
+        if (line.level === 'total') {
+            if (part.total !== null) part.memos.push(part.total);
+            part.total = line;
+        }
         else if (line.level === 'memo') part.memos.push(line);
         else (isNought(line.amount) ? part.noughts : part.steps).push(line);
     }

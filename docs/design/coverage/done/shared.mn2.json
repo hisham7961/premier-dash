@@ -1,0 +1,48 @@
+{
+  "phonepart:DaysLine": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "All kinds of a source stand on one span of days from left to right in both languages, and the days a kind is behind are an outline at its end"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:RefusedOf": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "The number that came leads each row with why under it, and both answers stand on the row in place of a mark that hid them"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:RunsOf": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "Rows carry their moment at the end and a state only where a reading did not come whole; on a page of their own the last one leads over a cord of the readings before it"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:StreamsOf": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "What every kind agrees on is said once over them, each kind is a name over its days, and its dates, rhythm and acts lie under it when it opens"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  }
+}

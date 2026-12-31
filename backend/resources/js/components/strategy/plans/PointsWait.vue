@@ -7,7 +7,6 @@
 import { computed, ref } from 'vue';
 import DecisionBar from '../DecisionBar.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
-import KindShape from '../../marks/KindShape.vue';
 import PointBody from './PointBody.vue';
 import SaidLines from '../SaidLines.vue';
 import Tile from '../../layout/Tile.vue';
@@ -27,7 +26,6 @@ const props = defineProps({
     /** What the first point takes, in the server's own sentences. */
     needs: { type: Array, default: () => [] },
     /** What each of several empty places wants, by its name: `[{ key, name, says }]`. */
-    byPlace: { type: Array, default: () => [] },
     add: { type: Function, default: null },
     /** When the figures were last looked at, as a sentence. */
     looked: { type: String, default: null },
@@ -54,11 +52,9 @@ const others = computed(() => all.value.filter((one) => one !== first.value));
     <template v-if="look"><p class="wait__says">{{ word('noSuggestions') }}</p><p v-if="looked">{{ isolateFigures(looked) }}</p></template>
     <p v-for="line in look ? [] : lacks" :key="line" class="wait__says">{{ isolateFigures(line) }}</p>
     <SaidLines v-if="needs.length > 0" class="wait__needs" :said="needs" />
-    <FoldedPart v-if="!look && byPlace.length > 0" :label="word('byPlace')" class="wait__more"><dl><div v-for="one in byPlace" :key="one.key"><dt>{{ one.name }}</dt><dd>{{ isolateFigures(one.says) }}</dd></div></dl></FoldedPart>
     <div class="wait__act">
       <DecisionBar v-if="look" :acts="[{ key: 'look', label: word('look'), main: true, said: word('looked') }]" :act="look" @done="emit('done')" />
       <UiButton v-else-if="add" variant="primary" @click="add">{{ t('strategy.plans.points.add') }}</UiButton>
-      <KindShape v-if="analysis.items.length === 0 && needs.length === 0" :kind="analysis.kind.value" is-open />
     </div>
   </Tile>
 </template>
@@ -67,11 +63,8 @@ const others = computed(() => all.value.filter((one) => one !== first.value));
 .wait p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .wait .wait__says { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); text-wrap: pretty; }
 .wait .wait__says + p { margin-block-start: var(--space-2); }
-.wait__act { --shape: 112px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-3); margin-block-start: auto; padding-block-start: var(--space-5); }
+.wait__act { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); margin-block-start: auto; padding-block-start: var(--space-5); }
 .wait__needs, .wait__more { margin-block-start: var(--space-3); }
-.wait dl { display: grid; gap: var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.wait dt { font-weight: var(--weight-name); }
-.wait dd { margin: 0; }
 .wait__again { margin-block-start: var(--space-3); }
 .wait ul { margin: 0 0 var(--space-3); padding: 0; list-style: none; border-block-start: 1px solid var(--line); }
 .wait li { border-block-end: 1px solid var(--line); }

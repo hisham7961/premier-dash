@@ -61,7 +61,10 @@ class ExpansionScreen extends StatelessWidget {
           otherwise: desk.t('expansion.noPapers'),
         ),
         notes: (_) => [desk.t('expansion.papersNote')],
-        row: (entry) => EntryRow(desk, entry),
+        row: (entry) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: EntryRow(desk, entry),
+        ),
       ),
       if (desk.mayPrepare) OnTheWeb(desk.t('phone.papersOnTheWeb')),
     ],
