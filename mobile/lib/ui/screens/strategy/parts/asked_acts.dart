@@ -88,6 +88,7 @@ Future<T?> askedIn<T>(
   String name, {
   required String title,
   required String action,
+  String? record,
   String? body,
   bool danger = false,
   List<Widget> head = const [],
@@ -102,6 +103,7 @@ Future<T?> askedIn<T>(
   name,
   (typed) => FormSheet(
     title: title,
+    about: record,
     body: body,
     action: action,
     danger: danger,
@@ -129,6 +131,7 @@ Future<T?> askedIn<T>(
 /// An act that asks something first. [asks] is worked out when it is opened, since whom it can be given
 /// to is asked of the server then. [after] takes the reader on once it was done and said.
 ///
+/// [record] is what it is done to, by name, and stands under the title: the row it was pressed in lies under the sheet.
 /// [about] tells the record from its neighbours where the same act stands beside each of them and [title] does
 /// not name it. With [goesOn] the sheet stays open over a record that changed: only for words that hold however
 /// it stands by now, sent with what is seen of it at that moment. [boxes] says which question each problem of a
@@ -136,6 +139,7 @@ Future<T?> askedIn<T>(
 PageAct askAct(
   String label, {
   String? title,
+  String? record,
   String? body,
   String? action,
   bool danger = false,
@@ -156,6 +160,7 @@ PageAct askAct(
     page,
     [label, title, about].join('\n'),
     title: title ?? label,
+    record: record,
     body: body,
     action: action ?? label,
     danger: danger,

@@ -19,6 +19,7 @@ import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/forecast.dart';
 import '../../../widgets/primitives.dart';
+import 'charts.dart' show Swing;
 import 'lights.dart';
 import 'said.dart';
 
@@ -236,7 +237,9 @@ List<String> gapsOfProject(Strings strings, Json figures) => [
   if (figures['cases_in_order'] == false) strings('strategy.parts.project.notInOrder'),
 ];
 
-/// What would change the outcome most: each thing alone, a step at a time, and where nothing is left.
+/// What would change the outcome most: each thing alone, as the stretch the result moves over, all of them on one scale,
+/// so that the longest is the one to look after. Coral lies under the plan, teal over it. How far it may go until nothing
+/// is left stands at the end of the row, what each step comes to under it.
 class ProjectLevers extends StatelessWidget {
   const ProjectLevers(this.figures, {super.key});
 
@@ -245,28 +248,55 @@ class ProjectLevers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final levers = rowsOf(figures['sensitivity']);
+    final base = figureIn(figures, 'base', 'net_cash')['value'];
+    final planned = amountSaid(strings, base, figures['currency']);
+    final all = [
+      for (final lever in levers) ..._amounts(lever),
+      if (base != null) ?double.tryParse('$base'),
+    ];
+    final scale = all.isEmpty ? null : (all.reduce(math.min), all.reduce(math.max));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ProseText(
+        quietly(context, [
           strings('strategy.parts.project.sensitivityNote'),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        for (final lever in rowsOf(figures['sensitivity'])) _lever(context, strings, lever),
+          if (planned != null) '${strings('strategy.parts.project.cases.base')}: $planned',
+        ]),
+        for (final lever in levers)
+          _lever(context, strings, lever, scale, double.tryParse('$base')),
       ],
     );
   }
 
-  Widget _lever(BuildContext context, Strings strings, Json lever) {
-    final nought = Metric.from(lever['net_cash_is_nought_at']);
+  /// What is left at the end after each of its steps, as far as it is known.
+  static List<double> _amounts(Json lever) => [
+    for (final step in rowsOf(lever['steps']))
+      if (mapOf(step['net_cash'])['value'] case final value?) ?double.tryParse('$value'),
+  ];
 
-    return EntryRow(
+  Widget _lever(
+    BuildContext context,
+    Strings strings,
+    Json lever,
+    (double, double)? scale,
+    double? planned,
+  ) {
+    final nought = Metric.from(lever['net_cash_is_nought_at']);
+    final amounts = _amounts(lever);
+
+    return FoldRow(
       name: strings('strategy.parts.project.levers.${lever['lever']}'),
       figureText: nought.isAvailable ? changeText(nought.raw) : null,
       under: nought.isAvailable ? strings('strategy.parts.project.noughtAt') : null,
       about: nought.isAvailable ? null : strings('strategy.parts.project.noNought'),
-      beneath: Column(
+      beneath: amounts.isEmpty || scale == null
+          ? null
+          : ExcludeSemantics(
+              child: Swing(amounts, scale: scale, planned: planned),
+            ),
+      within: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final step in rowsOf(lever['steps']))

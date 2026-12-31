@@ -302,6 +302,10 @@ class MatchTile extends StatelessWidget {
           actAsking(
             t('refuse'),
             title: t('refuseTitle'),
+            about: t('pair', {
+              'ours': isolated('${one['offer_name'] ?? ''}'),
+              'theirs': isolated('${item['name'] ?? ''}'),
+            }),
             body: t('refuseNote'),
             danger: true,
             asks: (_) => [reasonAsked(strings)],
