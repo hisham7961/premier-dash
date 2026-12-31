@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37415,
-    "web_count": 34230,
+    "count": 37420,
+    "web_count": 34235,
     "handset_count": 23267,
     "keys": [
         "abc.bandCount",
@@ -21433,6 +21433,11 @@
         "look.segments",
         "look.share",
         "look.spent",
+        "look.station.ahead",
+        "look.station.done",
+        "look.station.late",
+        "look.station.now",
+        "look.station.unknown",
         "look.times",
         "look.today",
         "look.topFive",
