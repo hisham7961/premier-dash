@@ -15460,6 +15460,7 @@ const Map<String, String> _en = {
   'legal.filing.reports.companies': 'Companies',
   'legal.filing.reports.author': 'Put together by',
   'legal.filing.reports.rows': 'What it says',
+  'legal.filing.reports.one': 'Report',
   'legal.filing.reports.noRows': 'Nothing is recorded for these days in these companies.',
   'legal.filing.reports.firstRows':
       'These are the first {shown} rows of {all}. The file holds them all.',
@@ -31866,6 +31867,7 @@ const Map<String, String> _ar = {
   'legal.filing.reports.companies': 'الشركات',
   'legal.filing.reports.author': 'ركّبه',
   'legal.filing.reports.rows': 'محتواه',
+  'legal.filing.reports.one': 'تقرير',
   'legal.filing.reports.noRows': 'لا شيء مسجَّل لهذه الأيام في هذه الشركات.',
   'legal.filing.reports.firstRows': 'هذه أول {shown} من الصفوف، وعددها {all}. والملف يضمّها كلها.',
   'legal.filing.reports.draft': 'مسوّدة لمن يعبّئ نموذج الجهة. ولم يُقدَّم شيء من هنا.',

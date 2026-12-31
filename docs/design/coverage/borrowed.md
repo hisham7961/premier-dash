@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 189 | 1004 | 693 |
-| A flow in bands (`flow`) | 49 | 1559 | 1047 |
+| Ruled paper (`paper`) | 189 | 1004 | 694 |
+| A flow in bands (`flow`) | 49 | 1559 | 1048 |
 | A heading that states the finding (`finding`) | 84 | 138 | 99 |
-| Any of the three | 322 | 1832 of 3798 | 1205 |
+| Any of the three | 322 | 1832 of 3798 | 1206 |
 
 ## Where mending reaches furthest
 
@@ -642,6 +642,7 @@ Built of the new parts, and not finished:
 - `phone:CorrespondenceScreen`: paper ×3, flow ×2; first screens/legal/paper_pieces.dart:851
 - `phone:CrossBorderScreen`: paper ×2; first kit/rows.dart:158
 - `phone:CrossingScreen`: paper ×2; first screens/legal/paper_pieces.dart:851
+- `phone:CustomReportScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:DataRoomScreen`: paper ×3, flow ×2; first screens/legal/paper_pieces.dart:851
 - `phone:DataRoomsScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:legal/DecisionScreen`: paper ×1, flow ×2; first kit/rows.dart:158
@@ -763,7 +764,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOn`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:WorkHeld`: flow ×2; first kit/draw/drawing.dart:522
 
-And 90 that wait for their redesign.
+And 89 that wait for their redesign.
 
 ## Strategy (280 of 395 lines)
 

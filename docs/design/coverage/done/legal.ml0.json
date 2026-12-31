@@ -114,6 +114,34 @@
       "phonepart:CountedRows": "The first four of what was counted, the others after one press, and how many the answer does not list"
     }
   },
+  "phone:CustomReportScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What does this report say for its days, and may I take the file?",
+      "leads": "One figure of the report drawn on black: its months as columns, or its largest rows as round bodies; the file it is made for grips in on lime",
+      "why": "The days stood alone on black over facts, the figures lay in a list of labels below and the file waited in a bar at the foot. Now one figure is chosen, drawn and put at the end of every row, the others open under the row, the file is taken from the first window and what the report is made of stands behind its rows"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:remove": "Names the report under its title before it is deleted, since the page lies under the sheet",
+      "phonepart:ReportOnShow": {
+        "words": "Holds which figure is chosen, for the drawing and the rows alike; with one row all its figures stand on black, with the first 200 of more the days lead",
+        "looked": "opened from the list of reports, five invented reports, one of each shape"
+      },
+      "phonepart:ReportFile": {
+        "words": "The kind of file large on lime with the press that takes it, and for a program its schema; without the right the reason stands there and nothing is lime",
+        "looked": "opened with a PDF, an XLSX, a CSV and an XML report"
+      },
+      "phonepart:AboutReport": {
+        "words": "What it shows, whose figures, who put it together and who opens it in one piece, with changing and deleting it",
+        "looked": "at the foot of each report, beside it on the tablet"
+      }
+    }
+  },
   "phone:DutyScreen": {
     "rethought": {
       "by": "ml0",
