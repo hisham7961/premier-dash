@@ -341,3 +341,10 @@
 - Where no question was ever asked (those that are over and those closed to the reader counted), a list that holds nothing is `NothingYet` with "Ask a question" on lime, without its picks. Where the inbox and the requests hold nothing either, the three tabs stay away as well and every address of the page opens on the same piece; the way to the war room stands under it. Pulled down or come back to, it asks again and gives way to the lists.
 - The list with its picks stays where it is only empty now: every question is over, something was put off, a part could not be asked, a link narrowed it. Nothing more is asked of the server while the list in view holds something.
 - Look: `XDB=pd_second xserve.sh ms0 8538`, `SHOT_TOKENS=…/tokens-first.json phone.sh ms0 8538`, `/strategy/decisions?view=waits|decisions|requests`. Tests: "before the first question" in `strategy_board_test.dart`.
+
+**The judge of the first day** (31 December, from 21:15)
+
+- DecisionsScreen has passed again, its first day with it (three addresses, both languages, large letters, the tablet, the sheet of the question).
+- Its rows say a day without the year where it is the one that runs (`BoardWords.dayInRow`). The clock of the house is three hours ahead: from 21:00 UTC of 31 December that year is 2027, and days of 2026 show theirs.
+- `figure_text.dart`: a question in Latin letters inside an Arabic sentence keeps its mark and what follows its colon, by the rule the web had already.
+- 53037378733 (all pages) had not begun at 21:22: still to be read, `told.sh`, `still.mjs` and `writes.mjs` with `--words`. A line that says a day lost its year is that rule.
