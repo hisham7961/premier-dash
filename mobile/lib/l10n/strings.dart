@@ -4056,7 +4056,8 @@ const Map<String, String> _en = {
   'legal.redaction.removed': 'Taken out',
   'legal.redaction.choose': 'Choose what to take out',
   // The web says to mark words, which on a phone begins with holding one.
-  'legal.redaction.hold': 'Press and hold a word in the text to mark it, then pull either end to mark more. Or type the words here.',
+  'legal.redaction.hold':
+      'Press and hold a word in the text to mark it, then pull either end to mark more.',
   'legal.redaction.kind': 'What it is',
   'legal.redaction.takeSelected': 'Take these words out',
   'legal.redaction.typed': 'Or type the words',
@@ -19716,7 +19717,8 @@ const Map<String, String> _ar = {
   'legal.redaction.asCopied': 'عرضها كما ستُقرأ في النسخة',
   'legal.redaction.removed': 'محذوف',
   'legal.redaction.choose': 'اختر ما يُحذف',
-  'legal.redaction.hold': 'اضغط مطولاً على كلمة في النص لتحديدها، ثم اسحب أحد طرفيها لتحديد المزيد. أو اكتب الكلمات هنا.',
+  'legal.redaction.hold':
+      'اضغط مطولاً على كلمة في النص لتحديدها، ثم اسحب أحد طرفيها لتحديد المزيد.',
   'legal.redaction.kind': 'نوعه',
   'legal.redaction.takeSelected': 'حذف هذه الكلمات',
   'legal.redaction.typed': 'أو اكتب الكلمات',
