@@ -380,6 +380,7 @@ class AsyncSection<T> extends StatefulWidget {
     this.beside,
     this.isFrame = false,
     this.grip,
+    this.over,
   });
 
   final Future<T> Function() load;
@@ -403,6 +404,10 @@ class AsyncSection<T> extends StatefulWidget {
   /// The corner that is out of it, where a [called] part is the lower one of two that grip into each other: it keeps clear of the
   /// upper one while it comes and where it fails as well.
   final Cuts? grip;
+
+  /// What stands over it where it could not be read: what a register was narrowed by, for that may be why, and asking again would
+  /// be answered the same way. Not where nothing can be reached, nor where it is closed to the reader.
+  final Widget Function(BuildContext context)? over;
 
   /// An answer already in hand, drawn at once instead of asked for.
   final T? initial;
@@ -549,7 +554,7 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
       return widget.grip == null ? Tile(title: name, child: block) : _below(Headline(name), block);
     }
 
-    return Padding(
+    final said = Padding(
       padding: const EdgeInsets.symmetric(vertical: 28),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -566,6 +571,15 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
         ],
       ),
     );
+
+    return switch (widget.over) {
+      final over? when result.state == LoadState.error => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [over(context), said],
+      ),
+      _ => said,
+    };
   }
 }
 

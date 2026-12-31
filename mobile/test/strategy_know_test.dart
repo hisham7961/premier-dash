@@ -538,6 +538,23 @@ void main() {
       },
     );
 
+    testWidgets(
+      'keep what narrows them where they could not be read, and nothing where they are closed',
+      (tester) async {
+        var screen = await _open(tester, 'strategy.brands', answers: {'$_at/brands': 500});
+        expect(screen.lines, contains('Try again'));
+        final asked = screen.asked.where((one) => one.path == '$_at/brands').length;
+        await screen.widen('State');
+        final after = screen.asked.where((one) => one.path == '$_at/brands');
+        expect(after.length, greaterThan(asked));
+        expect(after.last.query['state'], 'all');
+
+        screen = await _open(tester, 'strategy.brands', answers: {'$_at/brands': 403});
+        expect(screen.lines, contains('Not permitted'));
+        expect(screen.says('In use and waiting'), isFalse);
+      },
+    );
+
     testWidgets('name the days of what was paid inside the sentence', (tester) async {
       for (final (locale, days, sentence) in const [
         (
