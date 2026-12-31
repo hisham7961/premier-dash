@@ -172,3 +172,10 @@ Pictures of several states in one go: a loop over `phone.sh ml0 draw … NAME=a1
 - Changed by the judge: `ApprovalSheet(called:)`: the list hands over what it calls the record, and where the request only says what kind of thing it is about ("Quarter") that name stands large and the kind under it (test in `legal_approvals_test.dart`); the foot of `ActSheet` keeps 8 points clear of the questions that scroll under it.
 - Not judged, for nobody has seen a picture of it: `CalmLine` (two countries nobody researched, or finished work beside open work), `chooseSeveral`, `ReadySheet`, `LoadedSheet` while it waits, `FootNote`. The old parts without words (`mine.mjs ml0`) are nobody's of this piece.
 - `both.sh ml0 legal` was asked for the twelve pages that went back or were kept; what it says stands in `tmp/here/ml0`.
+
+**Judged a third time** (31 December, 20:20 to the end):
+- `CalmLine`, `choosing.chooseSeveral`, `ReadySheet`, `LoadedSheet`, `FootNote` were seen in the app and are judged. Changed on the way: `LoadedSheet` without an answer is low and asks again; `ReadySheet` waits clear of its edges; `CalmLine` drops its names when it opens; the note of an officer stands in the last piece (`FootNote.under`, `_MayDo(note:)`); a count of a digit or two stays at the end of its row however long the words under the name (`NameAndFigure`, kit).
+- `legal_fine_test.dart` holds what a payment of a fine sends, that it is taken off by its number, and that a sheet asks again. Recording a fine and putting it on its tax have no test.
+- To see a sheet that waits, put `Future.delayed` before its `load` for one draw: the app under test hears its answers outside its clock, so a slow server shows nothing.
+- No reason was written into `known/` after the judge of 20:02. The one for LegalHistoryScreen with `"what": "."` (bound with `after`) is too wide and is to be narrowed once the page is walked.
+- `both.sh` was asked for RiskScreen, DutyScreen, legal/CaseScreen and InboxScreen and stood behind five other walks; it was taken back at the hand-in. None of the pages is walked since the walk was mended.
