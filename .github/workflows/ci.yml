@@ -1465,10 +1465,11 @@ jobs:
           mv after-* after && mv sheets/*/"$CENTER" found && rm -rf sheets
           for one in whole faults clothes; do echo "::group::$one.md"; head -c 60000 "found/$one.md"; echo; echo "::endgroup::"; done
 
+      # What came of the first window alone has a name of its own: it is no answer for the others.
       - name: Hand over what was said
         uses: actions/upload-artifact@v4
         with:
-          name: told-${{ matrix.key }}
+          name: ${{ inputs.windows == 'first' && 'words' || 'told' }}-${{ matrix.key }}
           path: |
             ${{ runner.temp }}/home/before*/says
             ${{ runner.temp }}/home/before*/held

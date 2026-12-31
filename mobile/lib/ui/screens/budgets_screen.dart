@@ -278,6 +278,11 @@ String? _ofPlan(Strings strings, BudgetPeriod period) => switch (period.share?.r
   final said => strings('budgets.ofPlan', {'percent': said}),
 };
 
+/// Why what was reached is not known, in the words of the reason the server gave.
+String? _whyUnknown(Strings strings, BudgetPeriod period) => period.actual.isAvailable
+    ? null
+    : period.actual.reasonText(strings.isArabic, strings.or, strings('metric.unavailable'));
+
 String? _elapsed(Strings strings, BudgetWindow window) => window.isComplete
     ? strings('budgets.periodComplete')
     : window.daysTotal > 0
@@ -372,6 +377,7 @@ class _Lead extends StatelessWidget {
                   const SizedBox(height: Space.three),
                   Text(strings('budgets.actual'), style: quiet),
                   Figure(one.actual, size: FigureSize.lead),
+                  if (_whyUnknown(strings, one) case final String why) Text(why, style: quiet),
                   if (_shareOf(one) case final double share) ...[
                     const SizedBox(height: Space.three),
                     Capsules(share, pace: _paceOf(one), says: _ofPlan(strings, one)!, high: 40),
@@ -620,7 +626,7 @@ class _PlanRow extends StatelessWidget {
       ]),
       state: now == null ? null : _newsMark(strings, now.status),
       figure: now == null ? null : Figure(now.actual, marked: false),
-      under: now == null ? null : _ofPlan(strings, now),
+      under: now == null ? null : _ofPlan(strings, now) ?? _whyUnknown(strings, now),
       beneath: now == null ? null : _bar(now),
       within: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -662,7 +668,7 @@ class _PeriodRow extends StatelessWidget {
       about: _usual(strings, period.status),
       state: _newsMark(strings, period.status),
       figure: Figure(period.actual, marked: false),
-      under: _ofPlan(strings, period),
+      under: _ofPlan(strings, period) ?? _whyUnknown(strings, period),
       beneath: _bar(period),
       within: (context) => _PeriodFacts(period: period, opens: opens, isWhole: true),
     );

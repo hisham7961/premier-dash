@@ -52,6 +52,7 @@ class _TowerScreenState extends State<TowerScreen> {
     page: 'strategy.tower',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) => [
       if (subject.isOfAGroup) ...[
         AsyncSection<Json>(

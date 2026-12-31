@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/papers.dart' show amidLine;
 import 'package:premier_dashboard/models/records.dart' show Company;
 import 'package:premier_dashboard/state/app_state.dart' show FiltersController;
+import 'package:premier_dashboard/ui/screens/legal/advice_screens.dart';
 import 'package:premier_dashboard/ui/screens/legal/adviser_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/data_room_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/engagement_screen.dart';
@@ -267,6 +268,60 @@ void main() {
     expect(page.reads([en('legal.adviser.staysClosed'), 'Cases and risks']), isTrue);
   });
 
+  testWidgets(
+    'the work on a request says of its reason and its day only what the request does not',
+    (tester) async {
+      final asked = request();
+      Future<LegalScreen> open(Json work) => openLegalScreen(
+        tester,
+        LegalModule.advisors,
+        permissions: looksAfterAdvisers,
+        page: (auth, filters) => RequestScreen(
+          desk: Desk(auth: auth, filters: filters, entity: _entity),
+          id: 21,
+          engagement: 4,
+        ),
+        answers: {
+          '$_engaged/4': {
+            'data': _given({
+              'requests': [
+                {
+                  ...asked,
+                  'work': {
+                    'id': 9,
+                    'what': {
+                      'en': 'Answer what an adviser asked for',
+                      'ar': 'الرد على ما طلبه المستشار',
+                    },
+                    'detail': asked['detail'],
+                    'holder': 'Reem Example',
+                    'asked_by': 'Salem Example',
+                    'asked_at': '2026-12-21T08:00:00Z',
+                    'target_on': asked['needed_on'],
+                    'state': {'code': 'open', 'en': 'Not started', 'ar': 'لم يبدأ'},
+                    ...work,
+                  },
+                },
+              ],
+              for (final part in ['reviews', 'notes', 'documents']) part: const <Json>[],
+            }),
+            'meta': {'choices': choices, 'verdicts': worded(whatAVerdictIs, 'رأي لا يحسم شيئاً.')},
+          },
+        },
+      );
+      final by = en('legal.duty.work.by', {'date': '27 Dec 2026'});
+
+      var page = await open(const {});
+      expect(page.reads([en('legal.workOn.title'), 'Reem Example', 'Not started']), isTrue);
+      expect(page.times('${asked['detail']}'), 1);
+      expect(page.says(by), isFalse);
+
+      page = await open(const {'detail': 'Ask the carrier first.', 'target_on': '2026-12-26'});
+      expect(page.says('Ask the carrier first.'), isTrue);
+      expect(page.says(en('legal.duty.work.by', {'date': '26 Dec 2026'})), isTrue);
+    },
+  );
+
   Future<LegalScreen> theirPage(
     WidgetTester tester,
     List<Json> rows, {
@@ -509,6 +564,44 @@ void main() {
       'reason': 'The number was not theirs.',
     });
     expect(page.lines, contains(en('legal.adviser.vouch.act')));
+  });
+
+  testWidgets('a standing somebody here was shown is written down with every answer it needs', (
+    tester,
+  ) async {
+    final page = await adviserPage(tester, oneAdviser(), {
+      '/legal/jurisdictions': {
+        'data': const [
+          {'id': 1, 'code': 'KW', 'level': 'country', 'name': 'Kuwait', 'name_ar': 'الكويت'},
+        ],
+      },
+      'POST $_people/41/credentials': (201, {'data': adviser(), 'meta': const <String, Object?>{}}),
+    });
+    String t(String key) => en('legal.adviser.licence.$key');
+
+    await page.tap(t('record'));
+    await page.tap(en('legal.adviser.engage.field'));
+    await page.tap('Law');
+    await page.tap(t('place'));
+    await page.tap('Kuwait');
+    await page.enter(t('body'), 'The bar of the example');
+    await page.enter(t('numberLabel'), 'EX-7');
+    await page.tap(t('from'));
+    await page.tap('Take this day');
+    await page.enter(t('what'), 'The card itself.');
+    await page.tap(t('save'));
+
+    expect(
+      page.sent('POST', '$_people/41/credentials'),
+      allOf(
+        containsPair('discipline', 'law'),
+        containsPair('jurisdiction_id', isNotNull),
+        containsPair('body', 'The bar of the example'),
+        containsPair('number', 'EX-7'),
+        containsPair('valid_from', isNotNull),
+        containsPair('attested_on', 'The card itself.'),
+      ),
+    );
   });
 
   testWidgets('whoever let them in reads why somebody else says it, and what ended the last word', (

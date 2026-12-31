@@ -81,6 +81,7 @@ void main() {
         {'request': 'Launch hair care'},
       ]);
       expect(sentTo(screen, 'POST', '$_office/projects'), isEmpty);
+      await screen.tap('What was understood');
       expect(screen.says('You said it'), isTrue, reason: 'where it is known from');
       expect(screen.says('Nobody has the role Opportunity Scout'), isTrue);
       expect(screen.says('Waits for: What is known of the market'), isTrue);
@@ -166,6 +167,7 @@ void main() {
 
       await screen.tap('Will we be short of cash in the next two months?');
       expect(sentTo(screen, 'POST', '$_office/ask').map((one) => '$one'), isNot(contains('model')));
+      await screen.tap('What was understood');
       await screen.tap('Try with an AI model');
       expect(mapOf(sentTo(screen, 'POST', '$_office/ask').last)['known'], {'model': true});
     });
