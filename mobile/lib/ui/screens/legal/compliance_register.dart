@@ -11,14 +11,17 @@ import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart' show Urgency;
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_lists.dart';
 import 'compliance_pieces.dart';
+import 'compliance_dates.dart' show farOff;
 import 'compliance_record_screen.dart';
 import 'each_company.dart';
+import 'law_pieces.dart' show IfAny;
+import 'scenario_words.dart' show liesIn;
 import 'searched_list.dart';
 
 /// Writes down a new entry of [kind]. [registers] are its neighbours, among which is the one it
@@ -224,7 +227,7 @@ class _RegisterCardState extends State<RegisterCard> {
                       ? 'legal.view.nothing'
                       : 'legal.compliance.noEntries',
                 ),
-          rows: [for (final record in rows) _row(context, strings, record)],
+          rows: _rows(context, strings, rows),
           foot: [
             ...restOf(
               context,
@@ -260,35 +263,103 @@ class _RegisterCardState extends State<RegisterCard> {
     };
   }
 
-  Widget _row(BuildContext context, Strings strings, Json record) {
-    final kind = widget.kind;
-    final owner = mapOf(record['owner'])['name'];
-    final area = said(strings, widget.area);
+  /// It stands as it should, or is over: nobody has to do anything about it. A day that has gone by still wants somebody.
+  bool _isCalm(Strings strings, Json record) =>
+      record['standing'] == 'ended' ||
+      record['standing'] == 'current' &&
+          wrongWith(strings, widget.kind, record).isEmpty &&
+          !datesOf(strings, record, widget.kind).any((one) => one.left < 0);
 
-    return RowTile(
-      title: entryName(strings, kind, record),
-      company: widget.desk.center.whose(strings, record),
-      quiet: record['standing'] == 'ended',
-      chips: [
-        StateChip(said(strings, record, 'standing_label'), signalOf(record['standing'])),
-        // What a register calls its own states, where that says more than that it is in use.
-        if (!const ['active', 'retired', 'superseded'].contains(record['status']))
-          Text(said(strings, record, 'status_label'), style: Theme.of(context).textTheme.bodySmall),
-      ],
-      lines: [
-        ...wrongWith(strings, kind, record),
-        referenceOf(strings, kind, record),
-        if (record['names_people'] != true) entrySummary(strings, kind, record),
-      ],
-      children: [
-        if (EntryDates.any(record)) EntryDates(record, kind),
-        Text(
-          strings('legal.compliance.ownedBy', {
-            'name': owner == null ? strings('legal.compliance.nobody') : isolated('$owner'),
-          }),
-          style: Theme.of(context).textTheme.bodySmall,
+  static String _keeper(Strings strings, Json record) => strings('legal.compliance.ownedBy', {
+    'name': switch (mapOf(record['owner'])['name']) {
+      null => strings('legal.compliance.nobody'),
+      final name => isolated('$name'),
+    },
+  });
+
+  /// Those that want somebody, one by one, and those that stand as they should as one line of names that opens on them. What
+  /// is true of every one of them is said once, over them.
+  List<Widget> _rows(BuildContext context, Strings strings, List<Json> rows) {
+    final kind = widget.kind;
+    final wanting = [
+      for (final one in rows)
+        if (!_isCalm(strings, one)) one,
+    ];
+    final calm = <String, List<Json>>{};
+    for (final one in rows) {
+      if (_isCalm(strings, one)) (calm[said(strings, one, 'standing_label')] ??= []).add(one);
+    }
+    final keepers = {for (final one in rows) _keeper(strings, one)};
+    final shared = {
+      if (wanting.length > 1)
+        for (final line in wrongWith(strings, kind, wanting.first))
+          if (wanting.every((one) => wrongWith(strings, kind, one).contains(line))) line,
+      if (rows.length > 1 && keepers.length == 1) keepers.single,
+    };
+
+    return [
+      for (final part in [
+        if (shared.isNotEmpty) ProseText(shared.join('\n'), style: context.type.bodySmall),
+        for (final one in wanting) _row(context, strings, one, shared),
+        for (final MapEntry(key: word, value: group) in calm.entries)
+          FoldRow(
+            key: ValueKey(word),
+            name: word,
+            figureText: formatsOf(context).count(group.length),
+            about: liesIn(strings, [for (final one in group) entryName(strings, kind, one)]),
+            isOpen: group.first['standing'] == 'ended' || wanting.isEmpty && group.length <= 3,
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final one in group) _row(context, strings, one, shared)],
+            ),
+          ),
+      ])
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: Tile.room.left),
+          child: part,
         ),
-      ],
+    ];
+  }
+
+  Widget _row(BuildContext context, Strings strings, Json record, Set<String> shared) {
+    final kind = widget.kind;
+    final formats = formatsOf(context);
+    final area = said(strings, widget.area);
+    final isOver = record['standing'] == 'ended';
+    final dates = datesOf(strings, record, kind);
+    final first = dates.firstOrNull;
+    final isLate = !isOver && first != null && first.left < 0;
+    final keeper = _keeper(strings, record);
+
+    return EntryRow(
+      name: entryName(strings, kind, record),
+      // The word of those that stand as they should is said by the line they lie under.
+      state: _isCalm(strings, record)
+          ? null
+          : record['standing'] == 'current' && isLate
+          ? NewsMark(first.name, news: News.critical)
+          : NewsMark(said(strings, record, 'standing_label'), news: newsOf(record['standing'])),
+      about: [
+        for (final line in wrongWith(strings, kind, record))
+          if (!shared.contains(line)) line,
+        together(strings, [
+          widget.desk.center.whose(strings, record),
+          referenceOf(strings, kind, record),
+          if (record['names_people'] != true) entrySummary(strings, kind, record),
+          // What a register calls its own states, where that says more than that it is in use.
+          if (!const ['active', 'retired', 'superseded'].contains(record['status']))
+            said(strings, record, 'status_label'),
+        ]),
+        for (final (at, one) in dates.indexed)
+          '${one.name} ${isolated(formats.date(one.on))}'
+              '${at == 0 || isOver ? '' : '${strings.isArabic ? '،' : ','} ${farOff(strings, one.left)}'}',
+        if (dates.isEmpty && record['known_at'] != null)
+          '${strings('legal.compliance.date.known_at')} '
+              '${isolated(formats.dateTime('${record['known_at']}'))}',
+        if (!shared.contains(keeper)) keeper,
+      ].where((line) => line.isNotEmpty).join('\n').ifAny,
+      figureText: first == null || isOver ? null : farOff(strings, first.left),
+      goesOn: true,
       onTap: () => widget.desk.openUnder(
         context,
         record,
