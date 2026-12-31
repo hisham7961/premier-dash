@@ -124,7 +124,7 @@ class WhomPiece extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Faces([
+                FacesToChoose([
                   for (final one in people)
                     if (one['held'] == null) one,
                 ], onChoose: onSettle),
@@ -192,8 +192,9 @@ class _Settled extends StatelessWidget {
 }
 
 /// The people of the office in one line that is drawn sideways, a face and a name each.
-class _Faces extends StatelessWidget {
-  const _Faces(this.people, {required this.onChoose});
+/// Somebody out of those, a face each, pressed once.
+class FacesToChoose extends StatelessWidget {
+  const FacesToChoose(this.people, {super.key, required this.onChoose});
 
   final List<Json> people;
   final ValueChanged<String?> onChoose;

@@ -29,7 +29,15 @@
 - `stateNews(context, of, state, usual:)` in `look_words.dart` is the mark of a state for a row (`stateChips` for the pages of before). `figureText` of a row runs from left to right: words with a figure ("1 من 40") go into `figure: Text(...)`.
 - A sentence with a count and a fixed word ("1 finds") stands in `WayOfRun` as on the web.
 
-**Next:** CoverageScreen, WatchlistsScreen, WatchlistScreen, WatchedScreen (`look/watch_screens.dart`, `WatchedTile` and `ChangeTile` in `look_words.dart`), neither read nor begun. Web: `pages/strategy/look/CoveragePage.vue` and its neighbours.
+**Stands as well:** CoverageScreen, WatchlistsScreen, WatchlistScreen (`look/watch_screens.dart`, drawn in `look/watched_drawn.dart`; `Stood`, `StoodMark`, `SeenLane` in `parts/charts.dart`).
+
+**Settled for what is followed**
+- How a thing stands is a `Stood` with one mark everywhere: full teal on time, amber clock late, coral cross out of reach, amber bars held, hatched never seen, blue plus suggested, bare ring at rest. `worstFirst` is the order.
+- `WatchedRow` with `days` has its lane (last visit, calm until the next was due, amber since); without them it rests and has none. `StandLines` counts and narrows on CoverageScreen, `StoodMarks` stand for a list.
+- What nobody can open is asked again on CoverageScreen as well ("Look now", the address, right and conditions of WatchedScreen): the owner is to be told of it. Coral for whoever may only read.
+- `ChangeRow` is a change: its step (`stepOf`) in sight, what it rests on and the way to the thing under it. `ChangeTile` of `look_words.dart` is left for WatchedScreen alone and goes with it.
+
+**Next:** WatchedScreen (read, not begun; web `pages/strategy/look/WatchedPage.vue`). The web leads with every step the figure took up to today; `ChangeRow` without `onOpen`, `SeenLane`, `StoodMark` and the words `item.course`, `looks`, `looked`, `onTime`, `untilNow`, `lastSeen`, `asItWas`, `readSoFar` are ready. Its acts are in `_acts`, its sheets name the thing already.
 
 **Settled for the ways to the web and what is left out**
 - The ways are one drawing (`WebWays`): those that cost nothing first, the ready ones run together into the pages and sites. The finger chooses one, the line over it opens its row below (`ReadsUnder` in `parts/reads_under.dart`, the same for the profile).
@@ -71,6 +79,6 @@
 
 **Handed over:** the words of 52973775811, 52969433156 and 52975833770 are worked through; the reasons are in `docs/design/coverage/known/strategy.ms1.json`. 52985620181 runs, nobody has read its words yet: AssetsScreen, AssetScreen, SiteScreen of the sources, ReadPageScreen, KnowPage, KnowledgeScreen, FactScreen, VersionScreen of the profile. KEPT, not asked for yet: strategy/fetch/SourcesScreen, ExclusionsScreen.
 
-**Not yet:** CoverageScreen, WatchedScreen, WatchlistScreen, WatchlistsScreen are as they were; the words of the proofs that run are to be worked through. The sheet of the reason (`askWhy`) does not name under its title what is refused; `FactsCard` and `ChangeHistory` stand as they were. The rows of what was seen (`_Sightings`) and of our answers (`_AnswerList`) are still `RowTile`; `EffectFigures` still swipes its cases (`CompareCards`).
+**Not yet:** WatchedScreen is as it was; the words of the proofs that run are to be worked through. The sheet of the reason (`askWhy`) does not name under its title what is refused; `FactsCard` and `ChangeHistory` stand as they were. The rows of what was seen (`_Sightings`) and of our answers (`_AnswerList`) are still `RowTile`; `EffectFigures` still swipes its cases (`CompareCards`).
 
 **To look at:** `/strategy/research`, `/strategy/research/runs/3`, `/strategy/sources`, `/strategy/exclusions` (also `AS=onlooker`), `/strategy/knowledge`, `?tab=waiting`, `?tab=waiting&state=conflicts`, `?tab=version`, `?fact=33` (waits), `?fact=1` (holds), `?version=2`; `/strategy/portfolio/compare?entities=1%2C2%2C3%2C4` (a comma ends a page for `drawn.sh`; `&span=own&from=2026-12-01&to=2027-01-31` is refused), `/strategy/competitors`, `/strategy/competitors/2`, `/strategy/competitors/1?tab=items&item=5` (a match nobody checked), `/strategy/comparisons?offer=offer:1`, `/strategy/changes?change=16`, `/strategy/changes?view=answers&response=2`.

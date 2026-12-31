@@ -2623,3 +2623,168 @@ class _Bead extends Painted {
     }
   }
 }
+
+/// How a followed thing stands, from what is worst to what is well, and then what nobody is to look at now.
+enum Stood {
+  cannot,
+  held,
+  stale,
+  unseen,
+  fresh,
+  suggested,
+  rests;
+
+  static Stood of(String? code) => switch (code) {
+    'cannot' => cannot,
+    'held' => held,
+    'stale' => stale,
+    'not_seen_yet' => unseen,
+    'fresh' => fresh,
+    'suggested' => suggested,
+    _ => rests,
+  };
+
+  /// Nothing is late where nobody is to look.
+  bool get isLookedAt => index < suggested.index;
+
+  HueStep? hueIn(Spectrum hues) => switch (this) {
+    cannot => hues.coral,
+    held || stale => hues.amber,
+    unseen || suggested => hues.sky,
+    fresh => hues.teal,
+    rests => null,
+  };
+}
+
+/// How one thing stands, as a shape: a full ball seen on time, the hand of a clock late, a cross where nobody comes in, two bars held back,
+/// hatched never seen, a plus where it asks to be followed, and a bare ring at rest.
+class StoodMark extends StatelessWidget {
+  const StoodMark(this.stood, {super.key, this.size = 20});
+
+  final Stood stood;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: Size.square(size), painter: _StoodMark(stood, context)),
+  );
+}
+
+class _StoodMark extends Painted {
+  _StoodMark(this.stood, super.context);
+
+  final Stood stood;
+
+  @override
+  List<Object?> get drawn => [stood];
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      _stood(this, canvas, size.center(Offset.zero), size.width / 2, stood);
+}
+
+void _stood(Painted on, Canvas canvas, Offset middle, double radius, Stood stood) {
+  final hue = stood.hueIn(on.hues);
+  final round = Rect.fromCircle(center: middle, radius: radius);
+  if (stood == Stood.fresh) {
+    canvas.drawCircle(middle, radius, Paint()..shader = hue!.run().createShader(round));
+    return;
+  }
+  if (stood == Stood.unseen) {
+    on.notYet(canvas, RRect.fromRectAndRadius(round, Radius.circular(radius)), color: hue?.hue);
+    return;
+  }
+  final pen = Paint()
+    ..color = hue?.hue ?? on.shades.text3
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round
+    ..strokeWidth = radius / 4.5;
+  canvas.drawCircle(middle, radius * 0.88, pen);
+  final reach = radius * 0.34;
+  Offset to(double across, double down) => middle + Offset(across * reach, down * reach);
+  final strokes = switch (stood) {
+    Stood.cannot => [(to(-1, -1), to(1, 1)), (to(1, -1), to(-1, 1))],
+    Stood.held => [(to(-0.7, -1), to(-0.7, 1)), (to(0.7, -1), to(0.7, 1))],
+    Stood.stale => [(middle, to(0, -1.5)), (middle, to(1.1, 0.7))],
+    Stood.suggested => [(to(0, -1.1), to(0, 1.1)), (to(-1.1, 0), to(1.1, 0))],
+    _ => const <(Offset, Offset)>[],
+  };
+  for (final (from, end) in strokes) {
+    canvas.drawLine(from, end, pen);
+  }
+}
+
+/// When one thing was last seen, up to now at the right: a mark on the day of the last visit, calm from there until the next was due, amber
+/// since. Hatched all along where it was never seen; what rests has its mark and nothing after it. Time runs from the left.
+class SeenLane extends StatelessWidget {
+  const SeenLane({
+    super.key,
+    required this.stood,
+    required this.from,
+    required this.now,
+    this.seen,
+    this.due,
+  });
+
+  final Stood stood;
+
+  /// The first day all lanes of a page begin at.
+  final DateTime from;
+  final DateTime now;
+  final DateTime? seen;
+  final DateTime? due;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: const Size(double.infinity, 16), painter: _SeenLane(this, context)),
+  );
+}
+
+class _SeenLane extends Painted {
+  _SeenLane(this.of, super.context);
+
+  final SeenLane of;
+
+  @override
+  List<Object?> get drawn => [of.stood, of.from, of.now, of.seen, of.due];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const high = 6.0;
+    final middle = size.height / 2;
+    final all = math.max(1, of.now.difference(of.from).inMinutes);
+    double at(DateTime day) =>
+        (day.difference(of.from).inMinutes / all).clamp(0.0, 1.0) * (size.width - high) + high / 2;
+    RRect run(double from, double to, [double tall = high]) => RRect.fromLTRBR(
+      from,
+      middle - tall / 2,
+      math.max(from, to),
+      middle + tall / 2,
+      Radius.circular(tall / 2),
+    );
+    canvas.drawRRect(run(0, size.width), Paint()..color = hues.track);
+    final seen = of.seen;
+    if (seen == null) {
+      if (of.stood.isLookedAt) {
+        notYet(canvas, run(0, size.width, high + 4), color: of.stood.hueIn(hues)?.hue);
+      }
+      return;
+    }
+    final start = at(seen);
+    if (of.stood.isLookedAt) {
+      final isLate = of.stood != Stood.fresh && of.due != null;
+      final due = isLate ? math.max(start, at(of.due!)) : size.width;
+      if (isLate) {
+        canvas.drawRRect(run(due - high / 2, size.width), Paint()..color = hues.amber.hue);
+      }
+      final calm = run(start, due);
+      canvas.drawRRect(calm, Paint()..shader = hues.teal.run().createShader(calm.outerRect));
+    }
+    final radius = middle - 1;
+    canvas.drawCircle(
+      Offset(start.clamp(radius, size.width - radius), middle),
+      radius,
+      Paint()..color = of.stood.isLookedAt ? hues.teal.lit : shades.text3,
+    );
+  }
+}
