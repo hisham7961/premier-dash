@@ -74,7 +74,7 @@ async function piece(P) {
     `${first}\nYou **judge**, and did not build any of this; BRIEF.md, "Judging", says how. ${again ? 'These went back once and were mended; judge them again, and with them every reason written into `known/` since' : 'Your pages'}: ${pages}\n${say ? `${say}\n` : ''}` +
     `First of all \`bash /tmp/premier-v4/tools/proof.sh --kept ${P.key}\`: it asks for the proof of what the builders handed over since the last one.\n` +
     (runs.length > 0 ? `Proofs of these pages, as far as they ran (\`told.sh RUN\`, \`left.py\`): ${runs.join(' · ')}\n` : '') +
-    `Open the pages yourself (dev.sh, snap.mjs, the release before on 8400${P.phone ? '; phone.sh for the app' : ''}), before beside after. Mend at once what takes minutes, in a commit of its own, and look at it again. Write a judgement for every line that passes: the pages, and the dialogs, drawings and parts of these pages that have lines of their own (\`node /tmp/premier-v4/tools/mine.mjs KEY\` names every line of the piece without a judge, those counted as \`shared\` too), each in words that fit it alone. A line whose maker has not said why it is as it is goes back for its words, and is judged all the same if it stands well. What needs a page built anew goes into \`back\`. Then hand over: \`proof.sh KEY PAGES\` where you changed pages, \`proof.sh --join KEY\` where you only judged. End with the structured hand-in.`,
+    `Open the pages yourself (dev.sh, snap.mjs, the release before on 8400${P.phone ? '; phone.sh for the app' : ''}), before beside after. Mend at once what takes minutes, in a commit of its own, and look at it again. Write a judgement for every line that passes: the pages, and the dialogs, drawings and parts of these pages that have lines of their own (\`node /tmp/premier-v4/tools/mine.mjs KEY\` names every line of the piece without a judge, those counted as \`shared\` too), each in words that fit it alone. A line whose maker has not said why it is as it is goes back for its words, and is judged all the same if it stands well. What needs a page built anew goes into \`back\`. Then hand over: \`proof.sh KEY PAGES\` where you changed pages, \`proof.sh --join KEY\` where you only judged. In \`untouched\` stand only pages that have no judgement yet, by their names alone; what was judged before and stands is in no list. End with the structured hand-in.`,
     { label: `${P.key}: judge${again ? ' again' : ''}`, phase: again ? 'Judge again' : 'Judge', agentType: maker, effort, schema: JUDGED },
   )
   // The last look goes from hand to hand as well, until every page was come to.
@@ -84,7 +84,8 @@ async function piece(P) {
       const said = await judge(rest, say, true)
       if (!said) return all
       all = all ? { ...said, passed: [...all.passed, ...said.passed], mended: [...all.mended, ...said.mended], back: [...all.back, ...said.back], everywhere: [...all.everywhere, ...said.everywhere], runs: [...new Set([...all.runs, ...said.runs])].slice(-10) } : said
-      if (said.untouched.length === 0) return all
+      // A page that was not opened again because its judgement stands wants no further judge.
+      if (said.untouched.length === 0 || said.untouched.some((one) => /judge?ments? stands?|not opened again/i.test(one))) return all
       rest = said.untouched.join(', ')
     }
     return all

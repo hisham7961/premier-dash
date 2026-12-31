@@ -529,7 +529,7 @@
     },
     {
       "page": "^legal\\.monitoring$",
-      "what": "^0 \"مواضيع وُجد فيها شيء\"|^(مواضيع وُجد فيها شيء|Subjects where something was found)$|^(16|#) (موضوعاً لم تُفحص بعد|subjects have not been looked at yet)$",
+      "what": "^0 \"(مواضيع وُجد فيها شيء|Subjects where something was found)\"|^(مواضيع وُجد فيها شيء|Subjects where something was found)$|^(16|#) \"?(موضوعاً لم تُفحص بعد|subjects have not been looked at yet)(\" stands|$)",
       "why": "Where nothing was looked at yet the page leads with how many wait for their first look and on which day; nought found over what nobody read would sound as if all were well. The count of what was found leads once there was a look."
     },
     {
@@ -618,6 +618,31 @@
       "what": "^\"المكان\" \\(choice\\)$",
       "after": "^إضافة: التصنيف الضريبي$",
       "why": "Opened in both releases on 31 December, the window of the tax classification asks for the place and offers the same countries and emirates; the tour read it before they had come."
+    },
+    {
+      "page": "^legal\\.agreement$",
+      "what": "^\"(الاتفاقات|Agreements)\" to /legal/cross-border/agreements\\?entity=\\d+$",
+      "why": "The list is the lit part of the row under the bar and is not named over it as well. Pressed there on 31 December, it leads to the list of the same company, which the center remembers, so its address no longer carries it."
+    },
+    {
+      "page": "^legal\\.related-party$",
+      "what": "^\"(الأطراف ذات العلاقة|Related parties)\" to /legal/cross-border/related-parties\\?entity=\\d+$",
+      "why": "The register of parties is the lit part of the row under the bar. Pressed from party 2 of the second company in both releases, it shows that company's one party; the company is remembered and not written into the address."
+    },
+    {
+      "page": "^legal\\.pricing-file$",
+      "what": "^\"(تسعير المعاملات|Transfer pricing)\" to /legal/cross-border/transfer-pricing\\?entity=\\d+$",
+      "why": "The files of prices are the lit part of the row over the answer; pressed, it opens the files of the company this one belongs to. The second way there, written over the name, went, so that the tested result stands a row higher."
+    },
+    {
+      "page": "^legal\\.rule$",
+      "what": "^(نسختان منها|# versions of it)$|^2 \"versions of it\" stands under another name",
+      "why": "Both versions stand in one piece named Versions beside the lead, each with its state, its book and its first day; a count of two rows that are both in sight is not said over them."
+    },
+    {
+      "page": "^legal\\.documents$",
+      "what": "^GET /legal/entities/\\d+/documents\\?awaiting_review=1&companies\\[\\]=1&state=retired, by a press$",
+      "why": "The choice of the state waits behind More filters. Out of use was chosen there on 31 December with the papers to check in view, in both releases: the same address was asked, with the same three choices."
     }
   ],
   "renamed": [

@@ -83,20 +83,22 @@ const ask = () => ({
     send: (body) => api.askException(props.one.id, body),
 });
 
-const accept = ({ waiting, until }) => ({
+const accept = (row) => ({
     title: word('accept'),
+    about: inLocale(row, 'missing', locale.value),
     action: word('accept'),
-    body: word('acceptBody', { until: day(until) }),
+    body: word('acceptBody', { until: day(row.until) }),
     fields: signature(),
-    send: (typed) => legal.approveRequest(waiting.approval_id, { seen_digest: waiting.digest, ...typed }),
+    send: (typed) => legal.approveRequest(row.waiting.approval_id, { seen_digest: row.waiting.digest, ...typed }),
 });
 
-const refuse = ({ waiting }) => ({
+const refuse = (row) => ({
     title: word('refuse'),
+    about: inLocale(row, 'missing', locale.value),
     action: word('refuse'),
     body: word('refuseBody'),
     fields: reason(word('whyRefuse')),
-    send: (typed) => legal.rejectRequest(waiting.approval_id, { seen_digest: waiting.digest, ...typed }),
+    send: (typed) => legal.rejectRequest(row.waiting.approval_id, { seen_digest: row.waiting.digest, ...typed }),
 });
 </script>
 
@@ -110,7 +112,7 @@ const refuse = ({ waiting }) => ({
       <template #acts="{ row: { row } }">
         <UiButton v-if="row.waiting?.may_decide" variant="secondary" size="sm" @click="dialog.ask(accept(row))">{{ word('accept') }}</UiButton>
         <UiButton v-if="row.waiting?.may_send_back" variant="ghost" size="sm" @click="dialog.ask(refuse(row))">{{ word('refuse') }}</UiButton>
-        <UiButton v-if="row.may_take_back.length > 0" variant="ghost" size="sm" @click="dialog.ask(takeBack(row.may_take_back[0], 'legal.closing_exception.accept'))">{{ t('legal.closing.signing.takeBack') }}</UiButton>
+        <UiButton v-if="row.may_take_back.length > 0" variant="ghost" size="sm" @click="dialog.ask(takeBack(row.may_take_back[0], 'legal.closing_exception.accept', inLocale(row, 'missing', locale)))">{{ t('legal.closing.signing.takeBack') }}</UiButton>
       </template>
     </RowList>
     <NoteLine class="note-foot" :notes="[word('note')]" />

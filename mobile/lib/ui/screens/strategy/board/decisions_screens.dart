@@ -567,6 +567,7 @@ class RequestScreen extends StatelessWidget {
     page: 'strategy.request',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final words = BoardWords(context);
       final desk = BoardDesk(auth: auth, filters: filters, subject: subject);
@@ -576,7 +577,7 @@ class RequestScreen extends StatelessWidget {
           shape: const LeadShape(),
           load: () => desk.repository.request(id),
           builder: (context, one) => Sides([
-            if (one['status'] == 'pending' && Gripping.isFor(context))
+            if (Gripping.isFor(context))
               Gripping(
                 above: (grip) => _asked(context, desk, words, one, grip),
                 below: (grip) => _answer(desk, words, one, grip),
@@ -585,6 +586,7 @@ class RequestScreen extends StatelessWidget {
               _asked(context, desk, words, one),
               _answer(desk, words, one),
             ],
+            if (_isAnswered(one)) ?_what(words, one),
             Aside(_steps(words, one)),
           ]),
         ),
@@ -614,8 +616,27 @@ class RequestScreen extends StatelessWidget {
     };
   }
 
-  /// What is asked, in full: it is read before anything can be pressed. The lines after the first name what the yes is
-  /// bound to.
+  static final _code = RegExp(r'^[a-z_]+(:\d+)+$');
+
+  static bool _isAnswered(Json one) => one['status'] != 'pending';
+
+  /// The lines after the first name what the yes is bound to. What it is about is the sentence over them.
+  List<Widget> _lines(BoardWords words, Json one) => [
+    for (final line in rowsOf(one['asked']))
+      if (words.named(line['text']) != words.either(one['title'], one['title_ar']))
+        RequestLine(line, auth: auth, filters: filters),
+  ];
+
+  /// Once it is answered what was asked stands under the answer.
+  Widget? _what(BoardWords words, Json one) => switch (_lines(words, one)) {
+    final lines when lines.isNotEmpty && one['withheld'] != true => Tile(
+      title: words('request.asked'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: lines),
+    ),
+    _ => null,
+  };
+
+  /// What is asked, in full: it is read before anything can be pressed.
   Widget _asked(BuildContext context, BoardDesk desk, BoardWords words, Json one, [Cuts? grip]) {
     final title = words.either(one['title'], one['title_ar']);
     final open = desk.tap(context, mapOf(one['record'])['link'] as String?);
@@ -635,18 +656,15 @@ class RequestScreen extends StatelessWidget {
             const SizedBox(height: Space.three),
             if (one['withheld'] == true)
               ProseText(words('request.withheld'))
-            else
-              for (final line in rowsOf(one['asked']))
-                // What it is about is the sentence over them.
-                if (words.named(line['text']) != title)
-                  RequestLine(line, auth: auth, filters: filters),
+            else if (!_isAnswered(one))
+              ..._lines(words, one),
           ],
         ),
       ),
     );
   }
 
-  /// The answer under what it is about: on the signal while it is this reader's, in the hue of what became of it after.
+  /// The answer under what it is about: on the signal while it is this reader's, a block in the hue of what became of it after.
   Widget _answer(BoardDesk desk, BoardWords words, Json one, [Cuts? grip]) {
     final isPending = one['status'] == 'pending';
     final mayAnswer = one['may_answer'] == true;
@@ -675,6 +693,7 @@ class RequestScreen extends StatelessWidget {
 
     return Tile(
       rank: isPending && mayAnswer ? Rank.signal : Rank.usual,
+      block: isPending ? null : (hues) => hueOfRequest('${one['status']}', hues) ?? hues.mute,
       grip: grip,
       padding: Tile.room.copyWith(top: grip == null ? null : 0),
       child: Builder(
@@ -684,21 +703,18 @@ class RequestScreen extends StatelessWidget {
           children: [
             BesideGrip(
               grip,
-              child: Row(
-                spacing: Space.two,
-                children: [
-                  if (!isPending) PointLight(hueOfRequest('${one['status']}', context.hues)),
-                  Expanded(
-                    child: Text(
-                      mayAnswer
-                          ? words('request.yours').replaceFirst(RegExp(r'\.$'), '')
-                          : words('requests.states.${one['status']}'),
-                      style: context.type.titleMedium,
-                    ),
-                  ),
-                ],
+              child: Text(
+                isPending && mayAnswer
+                    ? words('request.yours').replaceFirst(RegExp(r'\.$'), '')
+                    : words(isPending ? 'requests.states.pending' : 'request.answers'),
+                style: context.type.titleMedium,
               ),
             ),
+            if (!isPending)
+              Text(
+                words('requests.states.${one['status']}'),
+                style: FigureSize.lead.words(context),
+              ),
             if (since != null) ?_since(words, since),
             if (why != null) ProseText(why),
             if (mayAnswer)
@@ -778,7 +794,11 @@ class RequestScreen extends StatelessWidget {
             ]),
             ...sentencesOf(words.strings, step['because']),
           ],
-          children: [if (step['note'] case final String note when note.isNotEmpty) QuoteText(note)],
+          // What it was spent on is written by the machine as a code, and the version stands above.
+          children: [
+            if (step['note'] case final String note when note.isNotEmpty && !_code.hasMatch(note))
+              QuoteText(note),
+          ],
         ),
     ],
     foot: [

@@ -45,6 +45,13 @@ List<Json> worthReadingFirst(List<Json> rows) {
   return [for (var at = 0; at <= 3; at++) ...rows.where((row) => rank(row) == at)];
 }
 
+/// Whether nothing of it was there at the look before.
+bool isWhollyNew(Json finding) {
+  final all = (finding['how_many'] as num?)?.toInt() ?? 0;
+
+  return all > 0 && (finding['how_many_new'] as num?)?.toInt() == all;
+}
+
 /// "Confirmed orders with no invoice: 145, 3 of them new".
 String findingLine(Strings strings, Json finding) {
   final count = Formats(strings.locale.languageCode).count;

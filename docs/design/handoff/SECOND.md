@@ -1,18 +1,19 @@
 # The machines beside the first (31 December 2026)
 
-The owner asked on 31 December, at 11:00 UTC, for the redesign to go much faster, and that no function is lost by it and no button that stops working («اجعلها اسرع بكثير / الاهم ما نفقد ميزات او نفقد ازرار لا تعمل»), then for a session of its own for it («افتح جلسه جديده لهذا»), and at 13:26 for more than one, so that it is finished sooner («افتح اكثر من محادثه بحيث نسرع انجاز Premier Dash وانهائها»). What a worker waits for is the four processors of the machine: half of the time goes into heavy commands that stand in line for them. So the same eight workers are spread over four machines, two on each. The session that leads the whole is called *the first* here.
+The owner asked on 31 December, at 11:00 UTC, for the redesign to go much faster, and that no function is lost by it and no button that stops working («اجعلها اسرع بكثير / الاهم ما نفقد ميزات او نفقد ازرار لا تعمل»), then for a session of its own for it («افتح جلسه جديده لهذا»), and at 13:26 for more than one, so that it is finished sooner («افتح اكثر من محادثه بحيث نسرع انجاز Premier Dash وانهائها»). What a worker waits for is the four processors of the machine: half of the time goes into heavy commands that stand in line for them. So the workers are spread over four machines: two on each until 31 December, 19:00 UTC, when the owner raised their number from eight to twelve («اوك» to the question of the first); three on each since. The session that leads the whole is called *the first* here.
 
 ## Who does what
 
 | Machine | Its lanes, one worker each |
 |---|---|
-| first | app: `ml2` and `ml3` to their end; then what is left of the web, two lanes at once (`dw2 rw0`, `dn3 rn0`, `rl0 rs0`, `dp0 rh0`); `rp0` last of all; the tests (`qa0`), the whole pipeline (`set/whole.py`), the closing and the report |
-| second | app: `law-app` (`ml0 ml1`), `market-app` (`ms1 ms2`) |
-| third | app: `areas-app` (`ms0 mn0`), `written-app` (`ml4 mn1`) |
-| fourth | app: `home-app` (`mb0 mc0`), `offices-app` (`mw0 mw2`) |
+| first | app: `ml2`, then `ml3`, to their end; what is left of the web in two lanes (`rw0`, `dn3 rn0`; `rs0`, `dp0 rh0`); `rp0` last of all; the tests (`qa0`), the whole pipeline (`set/whole.py`), the closing and the report |
+| second | app: `law-app` (`ml0`, closed at 20:10), then `presence-app` (`ms2`) in its place; `market-app` (`ms1`), then `sources-app` (`mn2`, the second half of `mn0`); `taxes-app` (`ml1`) |
+| third | app: `areas-app` (`ms0 mn0`), `written-app` (`ml4`), then `group-app` (`ms3`, the second half of `ms2`), `companies-app` (`mn1`) |
+| fourth | app: `home-app` (`mb0 mc0`), `offices-app` (`mw0`), then `books-app` (`mc1`, the second half of `mc0`), `costs-app` (`mw2`) |
 
-- **Eight workers at once, over all machines together.** That is the owner's number. The first hands out the places: a lane begins when the first says so, and never before.
+- **Twelve workers at once, over all machines together, three on each.** That is the owner's number since 31 December, 19:00 UTC; it was eight before. The first hands out the places: a lane begins when the first says so, and never before.
 - **A piece goes over to another machine only between two parts**, never in the middle of one: `ms0` from the first, `mb0` and `mw0` from the second. Whoever has it stops its lane (`TaskStop`) as soon as a hand-in has come, sees that `wt/KEY` is clean and joined, writes what was handed in so far with `python3 /tmp/premier-v4/tools/over.py RUNFOLDER KEY`, pushes `over/KEY.json` (commit in `wt/design`, `dship.sh`) and tells the other machine and the first. There `sync.sh` takes it in, `lane.sh` finds it by itself (`wave.py`), and the piece goes on with the parts nobody has begun, what is left, what was settled and the proofs nobody has read. A piece that is being judged goes to its end where it is.
+- **What the app has lost is asked at GitHub first** (since 31 December, 20:30): `proof.sh KEY 'phone/CENTER:^(…)$'` presses through the pages in the first window alone, without a picture, and answers within about a quarter of an hour while everybody goes on building; `told.sh RUN`, then `left.py PART`, or `AWAY=/tmp/premier-v4/tmp/design/away still.mjs CENTER '^(…)$' --phone` while reasons are written. `both.sh` on the machine is for a page or two that somebody wants to try at once. Once a piece is done it asks for every window, state and reader: `WINDOWS=all proof.sh KEY '…'`.
 - A machine whose pieces are closed says so to the first, which has more for it or lets it end. The closing, Nexora and everything else are the first's.
 
 ## The machine is made by one command

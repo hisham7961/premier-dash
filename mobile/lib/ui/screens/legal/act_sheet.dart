@@ -368,7 +368,7 @@ class ActSheet extends StatelessWidget {
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: high * 0.55),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, Space.four),
+                padding: const EdgeInsets.fromLTRB(20, Space.two, 20, Space.four),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: Space.three,
@@ -924,6 +924,9 @@ class FormAsk {
       to = null;
 
   final _Asks _kind;
+
+  /// Whether it is answered with yes or no alone.
+  bool get isSwitch => _kind == _Asks.yes;
   final String name;
   final String label;
   final String? hint;
@@ -1189,7 +1192,7 @@ class _FormSheetState extends State<FormSheet> with Acts {
             if (_setTo(ask) == null) ask.label,
         ]
         case final rest when rest.isNotEmpty)
-      formatsOf(context).list(rest),
+      formatsOf(context).list(amidLines(rest)),
   ].join('\n');
 
   String? _wrongAt(FormAsk ask) => _tried ? _error(ask) ?? _refusedAt[ask.name] : null;

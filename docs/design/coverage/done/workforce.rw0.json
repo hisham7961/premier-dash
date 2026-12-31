@@ -1,0 +1,129 @@
+{
+  "part:marks/DotLine": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "Each version of the office had its desks in words alone; a dot for each on one measure makes the list the drawing of how the office grew, with what a version added lit"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/cost/CallsOfMonth": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The calls of a month were a table by date. They stand on their days now, as high as what they came to, hatched without a bill, and light their rows below"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/people/ColleagueBranch": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "One person and whoever works for them: the line leaves the larger face at half its height, runs over the team and comes down on each; the manager's name is spoken as the name of the list, so that nobody hears less than is seen."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/quality/ResultInWhole": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The other result as its own page tells it, first figure, reasons and parts, so that two of them are weighed by one shape; it opens inside the comparison and leaves the page where it was."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/quality/ReviewList": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "Reviews are parted by what is still to be done; why they are reviewed and what was said stood in every row and is said once under each part"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/quality/ReviewRow": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The work leads the row and the person it waits for ends it; that it waits for the reader is the only thing written stronger"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/quality/TwoResults": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "Two results that contradict each other as rows with both values side by side and the day they hold for, then whose the other one is; the other in whole is folded, for the difference is the question and not the second reading."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/quality/WayOfResult": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The checks are dots that can be counted and only the one that holds with a remark is written out; those that hold or do not apply are folded with their number"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "tabs:ApprovalsPage.view": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Only what waits for me, or everything that was asked in this office?",
+      "leads": "What waits for this reader, chosen where more than five wait",
+      "why": "In place of a fold and a second list with the same requests in it: one list with two readings, and the choice of a state appears only where every request is read."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "tabs:ResultPart.table.id": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The tables of one part by their names, in place of a heading over each: the figures of the part stay above while the table under them changes.",
+      "question": "Which of the tables behind these figures do I want?",
+      "leads": "The first table of the part, right under its figures"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "tabs:ResultRest.shown.key": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "Every part of a result by its name on one bar; a press shows its figures, table and sources in the same piece, and four parts no longer make a page of four windows.",
+      "question": "Which part of this result do I want to read?",
+      "leads": "The name of the first part, chosen, over its figures"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  }
+}

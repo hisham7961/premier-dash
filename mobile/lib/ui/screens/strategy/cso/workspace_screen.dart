@@ -77,6 +77,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     page: 'strategy.workspace',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
       final desk = OfficerDesk(auth: widget.auth, filters: widget.filters, subject: subject);
 

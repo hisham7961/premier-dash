@@ -93,6 +93,7 @@ class ApprovalSheet extends StatefulWidget {
     required this.id,
     this.desk,
     this.at,
+    this.called,
   });
 
   final AuthController auth;
@@ -101,6 +102,9 @@ class ApprovalSheet extends StatefulWidget {
 
   /// The address requests of its kind are read and decided at, where that is not the center's own.
   final String? at;
+
+  /// What the list calls the record. The request itself may say only what kind of thing it is.
+  final String? called;
 
   /// Whose request it is, where it is opened from the page of what it is about.
   final Desk? desk;
@@ -207,6 +211,7 @@ class _ApprovalSheetState extends State<ApprovalSheet> with Acts {
                       auth: widget.auth,
                       filters: widget.filters,
                       fromRecord: widget.desk != null,
+                      called: widget.called,
                       asks: [
                         if (mayDecide || isMine)
                           WordsField(
@@ -324,6 +329,7 @@ class _Asking extends StatelessWidget {
     required this.auth,
     required this.filters,
     required this.fromRecord,
+    required this.called,
     required this.asks,
   });
 
@@ -333,6 +339,7 @@ class _Asking extends StatelessWidget {
 
   /// The page of what it is about is the one beneath.
   final bool fromRecord;
+  final String? called;
 
   /// What the reader may add to the decision, or why it is not theirs.
   final List<Widget> asks;
@@ -357,6 +364,7 @@ class _Asking extends StatelessWidget {
           decided: decided,
           letter: letter,
           to: nameOf(strings, authority),
+          called: called,
           auth: auth,
           filters: filters,
         ),
@@ -469,6 +477,7 @@ class _Matter extends StatelessWidget {
     required this.decided,
     required this.letter,
     required this.to,
+    required this.called,
     required this.auth,
     required this.filters,
   });
@@ -479,6 +488,7 @@ class _Matter extends StatelessWidget {
 
   /// Who a letter goes to.
   final String? to;
+  final String? called;
   final AuthController auth;
   final FiltersController filters;
 
@@ -508,6 +518,11 @@ class _Matter extends StatelessWidget {
         final said => said,
       },
     };
+    // "Quarter" is no name of a quarter: the record is called as the list calls it, and what it is stands under that.
+    final own = switch (called) {
+      final own? when label == null && letter == null && name != null && !name.contains(own) => own,
+      _ => null,
+    };
     Widget line(Json one) {
       final open = legalLink(context, one['href'] as String?, auth: auth, filters: filters);
       final said = lineInWords(strings, one) ?? '';
@@ -527,10 +542,15 @@ class _Matter extends StatelessWidget {
             style: context.type.bodyLarge,
           ),
         if (letter == null && label != null && name != null) Text(label, style: quiet),
+        if (own != null) NameText(own, style: context.type.headlineSmall),
         if (name != null)
           NameText(
             name,
-            style: name.length > 60 ? context.type.titleLarge : context.type.headlineSmall,
+            style: own != null
+                ? context.type.bodyLarge
+                : name.length > 60
+                ? context.type.titleLarge
+                : context.type.headlineSmall,
           ),
         if (letter != null && other != null && '$other' != name)
           Text(
@@ -618,7 +638,13 @@ class RequestLine extends StatelessWidget {
       final open = legalLink(context, one['href'] as String?, auth: auth, filters: filters);
 
       return open == null
-          ? Text(isolateFiguresInProse(text), style: theme.textTheme.bodyLarge)
+          // Written by whoever asked, in their language: it runs the way it reads and stands at the reader's edge.
+          ? Text(
+              isolateFiguresInProse(text),
+              textDirection: directionOf(text),
+              textAlign: readersEdge(context),
+              style: theme.textTheme.bodyLarge,
+            )
           : LinkText(text, onTap: open);
     }
 
