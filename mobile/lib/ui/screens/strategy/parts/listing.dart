@@ -383,6 +383,7 @@ class _CenterListState extends State<CenterList> {
           Shape.rows(6),
         ],
       ),
+      over: _filters.isEmpty ? null : (context) => _line(context, const [], 0, const []),
       builder: (context, answer) => PagedRows(
         first: answer,
         page: (page) => widget.ask(_filters, page),

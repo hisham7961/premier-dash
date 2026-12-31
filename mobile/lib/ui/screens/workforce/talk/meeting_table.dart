@@ -92,7 +92,8 @@ class MeetingTable extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(Corner.inner),
         child: SizedBox(
-          width: _wide,
+          // Large letters get a wider seat, three of which still stand beside each other on a small phone.
+          width: MediaQuery.textScalerOf(context).scale(_wide).clamp(_wide, 92),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             spacing: Space.one,

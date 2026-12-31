@@ -422,6 +422,29 @@ void main() {
       expect(rows.last['warehouse_id'], '35');
     });
 
+    testWidgets('a shelf and a kind are opened by whoever has the screen read out', (tester) async {
+      final heard = tester.ensureSemantics();
+      await start();
+      await open(tester, StockScreen(auth: auth));
+      await byLocation(tester);
+
+      // Both are drawings with one name over them: what is heard as a button answers as one.
+      tester.semantics.tap(find.semantics.byLabel(RegExp('^Jebel Ali DC')).first);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+      final rows = client.queriesFor('/inventory/balances').where((one) => one['per_page'] != '1');
+      expect(rows.last['warehouse_id'], '35');
+
+      await open(tester, DeliveriesScreen(auth: auth));
+      tester.semantics.tap(find.semantics.byLabel(RegExp('^Receipt: ')).first);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+      expect(client.queriesFor('/deliveries').last['kind'], 'incoming');
+      heard.dispose();
+    });
+
     testWidgets('withheld valuation is said in words, not printed as zero', (tester) async {
       await start(hideValuation: true);
       await open(tester, StockScreen(auth: auth));

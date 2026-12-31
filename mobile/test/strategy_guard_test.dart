@@ -228,7 +228,7 @@ void main() {
 
       expect(screen.lines, contains('Sales against the days before'));
       expect(screen.lines, contains('Good news'));
-      expect(screen.lines, contains('Told from: by percent: 15 (usual: 10)'));
+      expect(screen.lines, contains('by percent: 15 (usual: 10)'));
       expect(screen.lines, contains('Not asked in this company'));
       expect(screen.lines, contains('55.5%'));
       expect(

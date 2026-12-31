@@ -23,22 +23,17 @@
   "phone:AnalysesScreen": {
     "rethought": {
       "by": "ms0",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "question": "What have we looked at, by which method, and what waits for my word?",
-      "leads": "The seven methods as seven shapes in one dark field, whole where one is in use and hollow where none is; under it, on lime, how many suggestions wait and in which analysis.",
-      "why": "Nobody comes here for a table of names. They come to see from which sides the company was looked at, and what the figures suggested since. A press on a method leaves only its analyses in the list, so the drawing is the way in as well."
+      "leads": "The seven methods as seven shapes in one dark field, whole where one is in use and hollow where none is, with the question the method answers under its name; under it, on lime, how many suggestions wait and in which analysis.",
+      "why": "Nobody comes here for a table of names. The drawing shows from which sides the company was looked at and is the way in as well: a press on a method leaves only its analyses in the list. What a method answers is said before a finger is on it, on a tablet the list stands beside the drawing, and where nothing is in use the page says how the first one is begun."
     },
     "seen": {
       "by": "ms0",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
     "with": {
       "phonepart:KindShape": "A shape of its own for each of the seven methods, the same as on the web, so that a row is known before its name is read."
-    },
-    "judged": {
-      "by": "judge-ms0",
-      "on": "2026-12-31",
-      "words": "Seven methods as seven small drawings in a dark field, the two in use coloured and the five others only outlined, and a press reads out what a method is for; the two analyses carry the same drawing in their rows."
     }
   },
   "phone:AnalysisScreen": {
