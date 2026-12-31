@@ -8,17 +8,21 @@ import '../../../../l10n/countries.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
+import '../parts/charts.dart';
 import '../parts/listing.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart';
+import '../parts/words.dart';
+import 'brands_drawn.dart' show FirstAsked, leading, phoneSays;
 import 'know_parts.dart';
 import 'know_words.dart';
+import 'known_drawn.dart';
 import 'profile_parts.dart' show papersFor;
 import 'statement_form.dart';
 
@@ -30,17 +34,65 @@ String _from(KnowDesk desk, Json fact, Object? day) => desk.words.together([
 ]);
 
 /// The statements, those that wait first.
-class FactList extends StatelessWidget {
+class FactList extends StatefulWidget {
   const FactList({super.key, required this.desk, this.start = const {}});
 
   final KnowDesk desk;
   final Map<String, String> start;
 
   @override
-  Widget build(BuildContext context) {
+  State<FactList> createState() => _FactListState();
+}
+
+class _FactListState extends State<FactList> {
+  /// Those of the first page that wait, for the one that is asked first is drawn of the same answer.
+  List<Json> _waiting = const [];
+
+  void _told(Json answer, Map<String, String> filters) {
+    if (!mounted) return;
+    setState(
+      () => _waiting = [
+        // Where sources disagree each matter asks for itself.
+        if (filters['state'] != 'conflicts')
+          for (final one in rowsOf(answer['data']))
+            if (one['state'] == 'proposed') one,
+      ],
+    );
+  }
+
+  /// What it is about, by whose word, how it was found and when.
+  String _about(Json one) {
+    final (strings, words) = (widget.desk.strings, widget.desk.words);
+    final said = words.of(one);
+
+    return words.together([
+      said.title,
+      ...said.notes,
+      words.nameOf('standings', one['is_disputed'] == true ? 'conflicting' : one['standing']),
+      sentenceOf(strings, one['found_as']),
+      if (one['last_found_on'] case final String day)
+        strings('strategy.know.says.foundOn', {'day': formatsOf(context).date(day)}),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) => PartsBelow(spacing: Space.two, [
+    if (_waiting.isNotEmpty && widget.desk.words.mayWrite)
+      FirstAsked(
+        desk: widget.desk,
+        register: 'facts',
+        asks: phoneSays(widget.desk.strings, 'waitsFacts'),
+        name: (one) => widget.desk.words.of(one).text,
+        about: _about,
+        waiting: _waiting,
+      ),
+    _list(context),
+  ]);
+
+  Widget _list(BuildContext context) {
+    final FactList(:desk, :start) = widget;
     final strings = desk.strings;
     final words = desk.words;
-    final formats = formatsOf(context);
     String t(String key) => strings('strategy.know.waiting.$key');
 
     return Chosen(
@@ -48,8 +100,20 @@ class FactList extends StatelessWidget {
       register: 'facts',
       builder: (context, head, ticked) => CenterList(
         title: strings('strategy.know.phone.statements'),
-        ask: (filters, page) =>
-            desk.repository.list('facts', {...filters, 'state': filters['state'] ?? 'all'}, page),
+        ask: (filters, page) async {
+          try {
+            final answer = await desk.repository.list('facts', {
+              ...filters,
+              'state': filters['state'] ?? 'all',
+            }, page);
+            if (page == 1) _told(answer, filters);
+
+            return answer;
+          } on Exception {
+            if (page == 1) _told(const {}, filters);
+            rethrow;
+          }
+        },
         // What waits is what somebody comes for. All of them are there once that is taken away.
         start: {'state': 'proposed', ...start},
         opening: Opening(
@@ -84,25 +148,26 @@ class FactList extends StatelessWidget {
 
           return ticked(
             one,
-            RowTile(
-              title: said.text ?? strings('strategy.parts.notKnown'),
-              chips: [
-                StandingChip(one['is_disputed'] == true ? 'conflicting' : '${one['standing']}'),
-                if (one['state'] != 'proposed')
-                  StateChip(
-                    words.nameOf('fact_states', one['state']) ?? '',
-                    signalOfRow(one['state']),
-                  ),
-              ],
-              lines: [
-                said.title,
-                words.together([...said.notes, sentenceOf(strings, one['found_as'])]),
-                if (one['last_found_on'] case final String day)
-                  strings('strategy.know.says.foundOn', {'day': formats.date(day)}),
-              ],
-              onTap: () => desk.open(
-                context,
-                FactScreen(auth: desk.auth, filters: desk.filters, id: idOf(one['id'])),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.four),
+              child: EntryRow(
+                lead: Stone(
+                  one['is_disputed'] == true ? Word.open : wordOf(one['standing']),
+                  isSettled: one['state'] == 'confirmed',
+                ),
+                name: said.text ?? strings('strategy.parts.notKnown'),
+                state: one['state'] == 'proposed'
+                    ? null
+                    : NewsMark(
+                        words.nameOf('fact_states', one['state']) ?? '',
+                        news: one['state'] == 'confirmed' ? News.good : News.calm,
+                      ),
+                about: _about(one),
+                goesOn: true,
+                onTap: () => desk.open(
+                  context,
+                  FactScreen(auth: desk.auth, filters: desk.filters, id: idOf(one['id'])),
+                ),
               ),
             ),
           );
@@ -132,68 +197,75 @@ class ConflictPairs extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = desk.strings;
     final words = desk.words;
-    final theme = Theme.of(context);
-    String t(String key) => strings('strategy.know.conflicts.$key');
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final sides in sidesOf(facts)) ...[
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-            child: Semantics(
-              header: true,
-              child: ProseText(words.of(sides.first).title, style: theme.textTheme.titleMedium),
+    return PartsBelow(spacing: Space.two, [
+      for (final (at, sides) in sidesOf(facts).indexed)
+        Tile(
+          // The first is asked; it leaves with its answer and the next stands here.
+          rank: at == 0 && words.mayWrite ? Rank.signal : Rank.usual,
+          title: words.of(sides.first).title,
+          child: Builder(
+            builder: (context) => PartsBelow(spacing: Space.three, [
+              if (at == 0 && words.mayWrite)
+                Text(phoneSays(strings, 'whichIsSo'), style: context.type.titleLarge),
+              for (final side in sides) _side(context, sides, side),
+            ]),
+          ),
+        ),
+    ]);
+  }
+
+  /// What one source says of it, with the way to what it rests on and the word that settles the matter.
+  Widget _side(BuildContext context, List<Json> sides, Json side) {
+    final strings = desk.strings;
+    final words = desk.words;
+    final said = words.of(side);
+
+    return PartsBelow(spacing: Space.one, [
+      EntryRow(
+        lead: Stone(wordOf(side['standing']), isSettled: side['state'] == 'confirmed'),
+        name: said.text ?? strings('strategy.parts.notKnown'),
+        state: NewsMark(
+          words.nameOf('fact_states', side['state']) ?? '',
+          news: side['state'] == 'confirmed' ? News.good : News.calm,
+        ),
+        about: words.together([
+          words.nameOf('standings', side['standing']),
+          ...said.notes,
+          _from(desk, side, side['last_found_on']),
+          sentenceOf(strings, side['found_as']),
+        ]),
+      ),
+      Wrap(
+        spacing: Space.four,
+        children: [
+          WordLink.on(
+            strings('strategy.parts.evidence.open'),
+            onPressed: () => showEvidence(
+              context,
+              what: said.text ?? said.title,
+              load: () async =>
+                  mapOf((await desk.repository.one('facts', idOf(side['id'])))['evidence']),
             ),
           ),
-          for (final side in sides)
-            if (words.of(side) case final said)
-              RowTile(
-                title: said.text ?? strings('strategy.parts.notKnown'),
-                chips: [
-                  StandingChip('${side['standing']}'),
-                  StateChip(
-                    words.nameOf('fact_states', side['state']) ?? '',
-                    signalOfRow(side['state']),
-                  ),
-                ],
-                lines: [
-                  ...said.notes,
-                  _from(desk, side, side['last_found_on']),
-                  sentenceOf(strings, side['found_as']),
-                ],
-                children: [
-                  LinkLine(
-                    strings('strategy.parts.evidence.open'),
-                    () => showEvidence(
-                      context,
-                      what: said.text ?? said.title,
-                      load: () async =>
-                          mapOf((await desk.repository.one('facts', idOf(side['id'])))['evidence']),
-                    ),
-                  ),
-                  LinkLine(
-                    t('open'),
-                    () => desk.open(
-                      context,
-                      FactScreen(auth: desk.auth, filters: desk.filters, id: idOf(side['id'])),
-                    ),
-                  ),
-                  if (words.mayWrite)
-                    ActBar(
-                      firm: false,
-                      first: PageAct(t('right'), (_) async {
-                        await _isRight(desk, sides, side);
-
-                        return t('decided');
-                      }),
-                    ),
-                ],
-              ),
+          WordLink.on(
+            strings('strategy.know.conflicts.open'),
+            onPressed: () => desk.open(
+              context,
+              FactScreen(auth: desk.auth, filters: desk.filters, id: idOf(side['id'])),
+            ),
+          ),
         ],
-      ],
-    );
+      ),
+      if (words.mayWrite)
+        ActBar(
+          first: PageAct(strings('strategy.know.conflicts.right'), (_) async {
+            await _isRight(desk, sides, side);
+
+            return strings('strategy.know.conflicts.decided');
+          }),
+        ),
+    ]);
   }
 }
 
@@ -315,35 +387,126 @@ class _FactScreenState extends State<FactScreen> {
     String? day(Object? on) => on is String ? formats.date(on) : null;
     final said = words.of(one);
 
+    final isAsked = one['state'] == 'proposed' && words.mayWrite;
+    final facts = [
+      for (final note in said.notes) (t('also'), note),
+      (t('origin'), words.nameOf('origins', one['origin'])),
+      (t('statedBy'), mapOf(one['stated_by'])['name'] as String?),
+      (t('saidOn'), day(one['said_on'])),
+      if (one['last_found_on'] != one['said_on']) (t('foundAgain'), day(one['last_found_on'])),
+      (t('decided'), words.byAndAt(one['decided_by'], one['decided_at'])),
+      (t('because'), one['because'] as String?),
+      (t('market'), countryName(strings, one['market'])),
+      (t('language'), languageName(strings, one['language'])),
+    ];
+    final known = [
+      for (final (label, value) in facts)
+        if (value != null && value.isNotEmpty) (label, value as Object),
+    ];
+    final before = rowsOf(one['history']);
+    Widget rests(Cuts? grip) => Tile(
+      grip: grip,
+      child: PartsBelow([
+        BesideGrip(grip, child: Headline(strings('strategy.parts.evidence.open'))),
+        EvidenceList(mapOrNull(one['evidence'])),
+      ]),
+    );
+
     return [
-      RecordHead(
-        name: said.text ?? strings('strategy.parts.notKnown'),
-        about: said.title,
-        chips: [
-          StateChip(words.nameOf('fact_states', one['state']) ?? '', signalOfRow(one['state'])),
-          StandingChip(one['is_disputed'] == true ? 'conflicting' : '${one['standing']}'),
-        ],
-        why: one['found_as'],
-        children: [
-          if (one['is_disputed'] == true) NoteBox(tone: Urgency.warning, lines: [t('disputed')]),
-          _acts(desk, one),
-        ],
+      leading(
+        context,
+        (grip) => Tile(
+          rank: Rank.lead,
+          grip: grip,
+          title: said.title,
+          child: Builder(
+            builder: (context) => PartsBelow(spacing: Space.three, [
+              MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.25,
+                child: ProseText(
+                  isolated(said.text ?? strings('strategy.parts.notKnown')),
+                  style: context.type.headlineMedium,
+                ),
+              ),
+              Row(
+                spacing: Space.two,
+                children: [
+                  Stone(
+                    one['is_disputed'] == true ? Word.open : wordOf(one['standing']),
+                    size: const Size(22, 22),
+                    isSettled: one['state'] == 'confirmed',
+                  ),
+                  Expanded(
+                    child: Text(
+                      words.nameOf(
+                            'standings',
+                            one['is_disputed'] == true ? 'conflicting' : one['standing'],
+                          ) ??
+                          '',
+                      style: context.type.titleSmall,
+                    ),
+                  ),
+                  NewsMark(
+                    words.nameOf('fact_states', one['state']) ?? '',
+                    news: switch (one['state']) {
+                      'proposed' => News.watch,
+                      'confirmed' => News.good,
+                      _ => News.calm,
+                    },
+                  ),
+                ],
+              ),
+              if (one['is_disputed'] == true) ProseText(t('disputed')),
+              SaidLines(one['found_as'], title: strings('strategy.know.record.why')),
+              if (!isAsked) _acts(desk, one),
+              AboveGrip(
+                grip,
+                child: ProseText(_from(desk, one, one['said_on']), style: context.type.bodySmall),
+              ),
+            ]),
+          ),
+        ),
+        !isAsked
+            ? rests
+            : (grip) => Tile(
+                rank: Rank.signal,
+                grip: grip,
+                child: Builder(
+                  builder: (context) => PartsBelow([
+                    BesideGrip(
+                      grip,
+                      child: Text(phoneSays(strings, 'waitsFacts'), style: context.type.titleLarge),
+                    ),
+                    _acts(desk, one),
+                  ]),
+                ),
+              ),
       ),
-      FactsCard(
-        title: t('about'),
-        facts: [
-          for (final note in said.notes) (t('also'), note),
-          (t('origin'), words.nameOf('origins', one['origin'])),
-          (t('statedBy'), mapOf(one['stated_by'])['name'] as String?),
-          (t('saidOn'), day(one['said_on'])),
-          if (one['last_found_on'] != one['said_on']) (t('foundAgain'), day(one['last_found_on'])),
-          (t('decided'), words.byAndAt(one['decided_by'], one['decided_at'])),
-          (t('because'), one['because'] as String?),
-          (t('market'), countryName(strings, one['market'])),
-          (t('language'), languageName(strings, one['language'])),
-          (
-            t('public'),
-            t(
+      if (isAsked) rests(null),
+      if (rowsOf(one['tasks']) case final tasks when tasks.isNotEmpty)
+        RowPanel(
+          title: t('tasks'),
+          children: [
+            for (final task in tasks)
+              EntryRow(
+                name: '${task['title'] ?? ''}',
+                about: words.together([
+                  task['assigned_to'] == null
+                      ? t('taskOfNobody')
+                      : t('taskOf', {'name': isolated('${task['assigned_to']}')}),
+                  if (day(task['target_on']) case final until?) t('taskUntil', {'day': until}),
+                ]),
+                goesOn: true,
+                onTap: desk.tap(context, '/legal/inbox?task=${task['id']}'),
+              ),
+          ],
+        ),
+      RowPanel(
+        children: [
+          // Whether it leaves the house is seen without opening anything.
+          EntryRow(
+            name: t('public'),
+            about: t(
               one['is_public'] == true
                   ? 'isPublic'
                   : neverOutside.contains(one['section'])
@@ -351,50 +514,39 @@ class _FactScreenState extends State<FactScreen> {
                   : 'isNotPublic',
             ),
           ),
+          if (before.isNotEmpty)
+            FoldRow(
+              name: t('history'),
+              about: t('historyNote'),
+              figureText: formats.count(before.length),
+              within: (_) => FewRows(most: 5, isUnderHead: false, [
+                for (final fact in before)
+                  PartsBelow([
+                    EntryRow(
+                      lead: Stone(
+                        wordOf(fact['standing']),
+                        isSettled: fact['state'] == 'confirmed',
+                      ),
+                      name: words.of(fact).text ?? strings('strategy.parts.notKnown'),
+                      state: NewsMark(
+                        words.nameOf('fact_states', fact['state']) ?? '',
+                        news: News.calm,
+                      ),
+                      about: _from(desk, fact, fact['said_on']),
+                      goesOn: true,
+                      onTap: () => setState(() => _id = idOf(fact['id'])),
+                    ),
+                    if (fact['because'] case final String why) QuoteText(why),
+                  ]),
+              ]),
+            ),
+          FoldRow(
+            name: t('about'),
+            figureText: formats.count(known.length),
+            within: (_) => Pairs(known),
+          ),
         ],
       ),
-      if (rowsOf(one['tasks']) case final tasks when tasks.isNotEmpty)
-        RowsCard(
-          title: t('tasks'),
-          rows: [
-            for (final task in tasks)
-              RowTile(
-                title: '${task['title'] ?? ''}',
-                lines: [
-                  task['assigned_to'] == null
-                      ? t('taskOfNobody')
-                      : t('taskOf', {'name': isolated('${task['assigned_to']}')}),
-                  if (day(task['target_on']) case final until?) t('taskUntil', {'day': until}),
-                ],
-                onTap: desk.tap(context, '/legal/inbox?task=${task['id']}'),
-              ),
-          ],
-        ),
-      SectionCard(
-        title: strings('strategy.parts.evidence.open'),
-        child: EvidenceList(mapOrNull(one['evidence'])),
-      ),
-      if (rowsOf(one['history']) case final before when before.isNotEmpty)
-        RowsCard(
-          title: t('history'),
-          note: t('historyNote'),
-          most: 5,
-          rows: [
-            for (final fact in before)
-              RowTile(
-                title: words.of(fact).text ?? strings('strategy.parts.notKnown'),
-                chips: [
-                  StateChip(
-                    words.nameOf('fact_states', fact['state']) ?? '',
-                    signalOfRow(fact['state']),
-                  ),
-                ],
-                lines: [_from(desk, fact, fact['said_on'])],
-                children: [if (fact['because'] case final String why) QuoteText(why)],
-                onTap: () => setState(() => _id = idOf(fact['id'])),
-              ),
-          ],
-        ),
     ];
   }
 

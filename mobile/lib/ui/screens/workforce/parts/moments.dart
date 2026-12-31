@@ -81,7 +81,10 @@ class SinceWhen extends StatelessWidget {
 /// What happened. The words are ours by the type of the event, and a type this app does not know is told as
 /// something recorded.
 class EventLine extends StatelessWidget {
-  const EventLine(this.events, {super.key, this.most = 8, this.tap});
+  const EventLine(this.events, {super.key, this.most = 8, this.tap, this.isOfItsDay = false});
+
+  /// Under the day it happened on, so that its hour is enough.
+  final bool isOfItsDay;
 
   /// `[{seq, type, at, who, about: {title, title_ar, to}, facts: {to, steps_done, steps_known, why}}]`, the newest
   /// first as the server sends them.
@@ -123,7 +126,12 @@ class EventLine extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 3,
             children: [
-              ProseText(momentOf(context, event['at']), style: theme.bodySmall),
+              ProseText(
+                isOfItsDay
+                    ? isolated(formatsOf(context).time(event['at'] as String?))
+                    : momentOf(context, event['at']),
+                style: theme.bodySmall,
+              ),
               ProseText(_says(strings, event), style: theme.bodyMedium),
               if (_movedTo(event) case (final of, final state))
                 StateMark(of, state, why: event['why']),
