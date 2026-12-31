@@ -908,6 +908,42 @@
       "page": "^ApprovalsScreen$",
       "what": "^(GET /legal/approvals\\?.*status=(approved|rejected)|(GET|POST) /legal/approvals/332(/approval|/withdrawal)?\\?)",
       "why": "The states are still chosen over the list and a request is still opened, approved and refused in its sheet by the same questions; the tour opened another request first, since what waits longest leads now."
+    },
+    {
+      "page": "^CenterSettingsScreen$",
+      "what": "^\"[^\"]+ (مفعَّل|On)\" is \"",
+      "why": "That a part is on for everybody is the usual state and has no word on its row: the teal piece counts how many are on with a dot for each, and only a part that is off or decided about says so."
+    },
+    {
+      "page": "^CenterSettingsScreen$",
+      "what": "^\"(إعدادات المركز|الإعدادات|Center settings|Settings)\" is \"(الإعدادات إعدادات المركز|Settings Center settings)|^\"(الضوابط|Controls)\" is \"",
+      "why": "The group of pages and the page in it are one press in the row under the title; it opens the list in which each page says what it is for."
+    },
+    {
+      "page": "^CenterSettingsScreen$",
+      "what": "^GET /legal/(entities/3/guardrails|guardrail-vocabulary|guardrails/(decisions|holds|policies))\\?",
+      "why": "The page of the safeguards asks for it; the tour went there from the second row of pages before, and now it is one entry of the list that the row under the title opens."
+    },
+    {
+      "page": "^CenterSettingsScreen$",
+      "what": "^\"(عرض الكل \\((37|64|16)\\)|عرض أقل|Show all (37|64|16)|Show fewer)\" \\(button\\)$|^(37|64|16) \"(عرض الكل|Show all)\" stands under another name: ",
+      "why": "The kinds of decision and the subjects lie in three folds under the black and the sky piece; a fold shows all of its lines at once, so none of them has a second press to show the rest, and its head says how many."
+    },
+    {
+      "page": "^CenterSettingsScreen$",
+      "what": "^(تغييران لم يُحفظا|تغييرات بانتظار الحفظ تغييران لم يُحفظا)$",
+      "after": "عرض الكل",
+      "why": "The bar that saves counts the changes that are not saved yet as before; the tour made one change here and not two, since the lists are no longer opened by Show all."
+    },
+    {
+      "page": "^CenterSettingsScreen$",
+      "what": "^\"(الضوابط)\" to /GuardrailsScreen$|^\"Guardrails\" \\(button\\)$",
+      "why": "The safeguards are one entry of the list of pages that the row under the title opens, with one sentence on what they are for."
+    },
+    {
+      "page": "^CenterSettingsScreen$",
+      "what": "^\"(Risks|Cases) On\" \\(button\\)$",
+      "why": "Risks and Cases stand in the fold of the parts that are on for everybody, where being on is the usual state and has no word."
     }
   ]
 }
