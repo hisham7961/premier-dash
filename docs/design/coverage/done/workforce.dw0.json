@@ -822,47 +822,37 @@
   },
   "web:workforce.work": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "Where does all the work of this office stand, and which of it waits for my word?",
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "How far is the work of this office, what is held up, and what waits for me?",
       "leads": "Four lanes on ink, now, held up, next and done, each with its figure and a disc for every piece of work; what waits for the reader grips into them on lime with the act beside each name.",
-      "why": "Before, a wide lime band held one count, the same matters stood again in folded boxes under it and four equal columns followed. Now the counts are one drawing, all that is asked stands once where it can be decided, and what is held up is read first; how most of a part stand is said once under it. The choice of board or list went up into the row of the pages."
+      "why": "In the lists under it the reason stood as a sentence under a state that said the same in a word, eleven times. Only a reason that adds something is written now, so that the missing permission and the unknown kind of work are what the eye finds in what is held up."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:WorkPage.shown": "Board or list is a choice of the whole page and stands at the end of the row of its pages, beside giving work."
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Four lanes of discs, 18, 11, 42 and 25, answer where it stands before a word is read. Two to decide and two to review are on lime with their acts, what is given to me on orchid. The giving window opens in the shape of its fields."
     }
   },
   "web:workforce.work.item": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "How far is this piece of work, and what has come of it?",
-      "leads": "The state in one large word with the face of whoever has it and the steps as a string of beads; beside it what was asked over what came of it last, or on lime the question it waits on with its answer.",
-      "why": "Before, state, results, steps and terms were boxes of one weight and the purpose was a row of twelve facts. Now what was asked and what came stand in one piece, the question is answered in it, and earlier results follow only where there are any."
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Where does this piece of work stand, what does it wait for, and can I move it on?",
+      "leads": "The state in one large word with the face of whoever has it; beside it what was asked over what came of it last, or on lime the question it waits on with its answer.",
+      "why": "The parts it waits for stood twice, as parts and as what it waits for: they stand once under a name that says both. That nobody began, or that a run did no step, is a line in the lead and no empty panel, and where nothing hangs on the work what happened takes the wide column."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "The page is led by the state of the work in a word; the first figure is in the result beside it."
       }
-    ],
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Looked at again with order 74: In review large over the string of its six steps, the purpose and the first line of the result beside it on sky with the way to the review; the reason is said once."
-    }
+    ]
   }
 }
