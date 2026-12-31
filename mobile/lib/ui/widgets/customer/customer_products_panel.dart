@@ -6,16 +6,13 @@
 /// does this customer actually take" stops being a question answered by opening invoices one at a
 /// time and keeping a tally by hand.
 ///
-/// ## It is a disclosure, not a card that loads itself
+/// ## It asks when it is first looked at
 ///
 /// A distributor's biggest customer has thousands of invoice lines behind this answer, and the
-/// customer screen is one `ListView` with its children written out — so every child is built the
-/// moment the screen opens, whether or not it is on the glass. A panel that fetched on build
-/// would run the whole aggregation for a reader who opened the customer to read a phone number.
-/// So the request is made on the first tap and the answer is then kept: `maintainState` holds the
-/// subtree while the card is shut, so looking at an invoice and coming back does not fetch again.
-/// That is the same lazy-on-first-use behaviour `CustomerDetailPage.vue` gives the web's fourth
-/// tab, and the same number of taps: one.
+/// customer screen builds all it holds the moment it opens, whether or not it is on the glass. So
+/// the screen builds this part only once its name has been pressed, and keeps it from then on:
+/// looking at an invoice and coming back does not fetch again. That is the same lazy-on-first-use
+/// behaviour `CustomerDetailPage.vue` gives the web's fourth tab, and the same number of taps: one.
 ///
 /// ## Which invoices, and why the control exists
 ///
@@ -47,7 +44,7 @@ import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/customer_products.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Figure;
 import '../company_chip.dart';
 import '../metrics.dart';
 import '../primitives.dart';
@@ -77,10 +74,6 @@ class CustomerProductsPanel extends StatefulWidget {
 
 class _CustomerProductsPanelState extends State<CustomerProductsPanel>
     with FollowsReading<CustomerProductsPanel> {
-  /// Whether the reader has ever opened the card. The request is made on the first tap and the
-  /// subtree is kept afterwards; see the note at the top of this file.
-  bool _opened = false;
-
   String _basis = 'all_time';
 
   Loadable<CustomerProducts> _result = Loadable<CustomerProducts>();
@@ -95,30 +88,20 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
   void initState() {
     super.initState();
     widget.filters.addListener(_filtersChanged);
-    // §15: a business that calls these Items or Services reads its own word in the heading. The
-    // shell fetches the profile, and this redraws the heading if the answer lands while the
-    // customer is open. It does not re-fetch anything — only the word around the list changed.
-    widget.auth.terminology.addListener(_redraw);
+    _load();
   }
 
   @override
   void dispose() {
     widget.filters.removeListener(_filtersChanged);
-    widget.auth.terminology.removeListener(_redraw);
     super.dispose();
   }
 
-  void _redraw() {
-    if (mounted) setState(() {});
-  }
-
   /// The period moved, which matters to this panel only while it is on the period basis — but the
-  /// request is remade either way once the card has been opened. The alternative is remembering,
-  /// per basis, whether the answer in hand was fetched under the current range, which is state to
-  /// get wrong for the sake of one query the server answers off the same aggregate.
-  void _filtersChanged() {
-    if (_opened) _load();
-  }
+  /// request is remade either way. The alternative is remembering, per basis, whether the answer in
+  /// hand was fetched under the current range, which is state to get wrong for the sake of one query
+  /// the server answers off the same aggregate.
+  void _filtersChanged() => _load();
 
   @override
   Future<void> refresh() => _load();
@@ -154,47 +137,17 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
   }
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: SectionCard(
-        // No title of its own: the disclosure below is this card's heading, so the word is not
-        // printed twice with a chevron between the two copies.
-        padding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
-        child: ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          childrenPadding: const EdgeInsets.only(bottom: 10),
-          // Keeps the answer while the card is shut. Without it the subtree is discarded on every
-          // collapse and the aggregation runs again on the next tap.
-          maintainState: true,
-          title: Text(
-            // The catalogue's own plural through the registry, not a label of this panel's own:
-            // a business that renames products renames them here too, in one place.
-            widget.auth.terminology.term(
-              'products',
-              strings('products.title'),
-              arabic: strings.isArabic,
-            ),
-            style: theme.textTheme.titleMedium,
-          ),
-          subtitle: Text(
-            strings('customers.products.intro'),
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
-          ),
-          onExpansionChanged: (open) {
-            if (!open || _opened) return;
-            setState(() => _opened = true);
-            _load();
-          },
-          children: [if (_opened) _body(context)],
-        ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        Strings.of(context)('customers.products.intro'),
+        style: context.type.bodySmall?.copyWith(color: context.shades.text2),
       ),
-    );
-  }
+      const SizedBox(height: Space.two),
+      _body(context),
+    ],
+  );
 
   Widget _body(BuildContext context) {
     final strings = Strings.of(context);
@@ -211,7 +164,7 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
     }
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Figures that are real and are the previous question's. Drawn above them and never
         // instead of them, which is the rule `AsyncView` applies on every screen that fetches.
@@ -220,9 +173,7 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
           const SizedBox(height: 10),
         ],
         _basisControl(context),
-        const SizedBox(height: 10),
-        ..._notes(context, answer),
-        const SizedBox(height: 6),
+        const SizedBox(height: Space.two),
         if (answer.rows.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -237,7 +188,7 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
         else ...[
           for (final row in answer.rows)
             _ProductRow(row: row, answer: answer, filters: widget.filters),
-          const Divider(height: 18),
+          const SizedBox(height: Space.two),
           FigureRow(
             start: Text(
               strings('customers.products.total'),
@@ -248,51 +199,36 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
             end: MetricText(answer.total, strong: true),
           ),
         ],
+        const SizedBox(height: Space.two),
+        ..._notes(context, answer),
       ],
     );
   }
 
-  /// Which invoices the list is about. Two choices and a label, as a row of chips — the control
-  /// the customer list uses for its own two views, so the gesture is the one already learned.
+  /// Which invoices the list is about: both choices in sight, and what they are about for whoever hears them.
   Widget _basisControl(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          strings('customers.products.basisLabel'),
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            for (final option in const ['all_time', 'period'])
-              ChoiceChip(
-                label: Text(
-                  strings(
-                    option == 'period'
-                        ? 'customers.products.basisPeriod'
-                        : 'customers.products.basisAllTime',
-                  ),
-                ),
-                selected: option == _basis,
-                onSelected: (_) {
-                  if (option == _basis) return;
-                  setState(() => _basis = option);
-                  _load();
-                },
-              ),
-          ],
-        ),
-      ],
+    return Semantics(
+      container: true,
+      label: strings('customers.products.basisLabel'),
+      child: Segments<String>(
+        isWide: true,
+        choices: [
+          ('all_time', strings('customers.products.basisAllTime')),
+          ('period', strings('customers.products.basisPeriod')),
+        ],
+        chosen: _basis,
+        onChoose: (option) {
+          if (option == _basis) return;
+          setState(() => _basis = option);
+          _load();
+        },
+      ),
     );
   }
 
-  /// The sentences under the control: which invoices are being read, what they are read from, and
+  /// The sentences under the list: which invoices are being read, what they are read from, and
   /// on which tax basis — then whatever this particular answer has to admit about itself.
   ///
   /// Assembled rather than one sentence per combination, because the parts are independently true:
@@ -336,11 +272,8 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
     ];
 
     return [
-      for (final note in notes)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: Text(note, style: style),
-        ),
+      // One quiet paragraph: how the list is counted is read once.
+      Text(notes.join(' '), style: style),
       // The refusal sentence, where an answer with rows still carries one. Drawn in the tone that
       // says something did not go as asked; the sentence carries the whole meaning on its own, so
       // a reader who cannot see the colour loses nothing.
@@ -477,6 +410,10 @@ class _ProductRow extends StatelessWidget {
                 ),
             ],
           ),
+          if (double.tryParse('${row.sharePercent}') case final double share) ...[
+            const SizedBox(height: 6),
+            InHue((hues) => hues.amber, child: Bullet(value: share, of: 100, high: 6)),
+          ],
           if (row.sku != null || chips.isNotEmpty) ...[
             const SizedBox(height: 4),
             Wrap(

@@ -27,7 +27,6 @@ import '../../models/analysis.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
-import 'primitives.dart';
 import 'reading.dart';
 import 'states.dart';
 
@@ -167,6 +166,9 @@ class _TradingCalendarState extends State<TradingCalendar> with FollowsReading<T
     return steps.where((cut) => day.value! > cut).length + 1;
   }
 
+  /// How many weeks still lie under one another, a day in each place.
+  static const _month = 7;
+
   /// Columns of seven, Sunday first, with the first week padded to its weekday.
   List<List<_Day?>> _weeks(List<_Day> days) {
     if (days.isEmpty) return const [];
@@ -297,70 +299,100 @@ class _TradingCalendarState extends State<TradingCalendar> with FollowsReading<T
       // The names beside the days take the room that the longest of them needs, in either language.
       final beside = weekdayNames.map(wideOf).reduce(math.max);
 
+      // Up to a month or so the weeks lie under one another, each day under the name of its weekday, so that what a
+      // weekday carries stands over the days it is made of. A longer period lies along its weeks.
+      final isMonth = weeks.length <= _month;
+      final shares = profile.isEmpty
+          ? null
+          : WeekShares([
+              for (final day in profile)
+                WeekShare(
+                  weekdayNames[day.index],
+                  strings('weekday.short.${day.index}'),
+                  // One numeral system to a screen: every figure in this app is written in Latin digits.
+                  (NumberFormat.percentPattern('en')..maximumFractionDigits = 0).format(day.share),
+                  day.height,
+                ),
+            ], says: strings('heatmap.byWeekday'));
+
       body = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Time runs left to right in both languages, as it does on every axis in this
-          // app: a calendar is read as a calendar, not mirrored with the interface.
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              // The days that were are reached with the finger; the last of them is seen first.
-              reverse: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _Months(
-                    weeks: weeks,
-                    cell: cell,
-                    gap: gap,
-                    arabic: arabic,
-                    from: beside + 6,
-                    wideOf: wideOf,
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _WeekdayLabels(names: weekdayNames, cell: cell, gap: gap, wide: beside),
-                      const SizedBox(width: 6),
-                      Semantics(
-                        label: strings('heatmap.title'),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (var w = 0; w < weeks.length; w++)
-                              Padding(
-                                padding: EdgeInsets.only(right: w == weeks.length - 1 ? 0 : gap),
-                                child: Column(
-                                  children: [
-                                    for (var d = 0; d < 7; d++)
-                                      Padding(
-                                        padding: EdgeInsets.only(bottom: d == 6 ? 0 : gap),
-                                        child: _Cell(
-                                          size: cell,
-                                          colour: weeks[w][d] == null
-                                              ? null
-                                              : _colour(context, _level(weeks[w][d]!, steps)),
-                                          outlined:
-                                              weeks[w][d] != null &&
-                                              _level(weeks[w][d]!, steps) <= 0,
-                                          border: colors.subtle.withValues(alpha: 0.35),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+          if (isMonth) ...[
+            if (shares != null) ...[shares, const SizedBox(height: Space.two)],
+            Semantics(
+              label: strings('heatmap.title'),
+              child: _MonthOfDays(
+                weeks: weeks,
+                levelOf: (day) => _level(day, steps),
+                colourOf: (level) => _colour(context, level),
+                named: shares != null
+                    ? null
+                    : [for (var i = 0; i < 7; i++) strings('weekday.short.$i')],
               ),
             ),
-          ),
+          ] else
+            // Time runs left to right in both languages, as it does on every axis in this
+            // app: a calendar is read as a calendar, not mirrored with the interface.
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                // The days that were are reached with the finger; the last of them is seen first.
+                reverse: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _Months(
+                      weeks: weeks,
+                      cell: cell,
+                      gap: gap,
+                      arabic: arabic,
+                      from: beside + 6,
+                      wideOf: wideOf,
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _WeekdayLabels(names: weekdayNames, cell: cell, gap: gap, wide: beside),
+                        const SizedBox(width: 6),
+                        Semantics(
+                          label: strings('heatmap.title'),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (var w = 0; w < weeks.length; w++)
+                                Padding(
+                                  padding: EdgeInsets.only(right: w == weeks.length - 1 ? 0 : gap),
+                                  child: Column(
+                                    children: [
+                                      for (var d = 0; d < 7; d++)
+                                        Padding(
+                                          padding: EdgeInsets.only(bottom: d == 6 ? 0 : gap),
+                                          child: _Cell(
+                                            size: cell,
+                                            colour: weeks[w][d] == null
+                                                ? null
+                                                : _colour(context, _level(weeks[w][d]!, steps)),
+                                            outlined:
+                                                weeks[w][d] != null &&
+                                                _level(weeks[w][d]!, steps) <= 0,
+                                            border: colors.subtle.withValues(alpha: 0.35),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
           const SizedBox(height: 12),
           Directionality(
             textDirection: TextDirection.ltr,
@@ -406,23 +438,14 @@ class _TradingCalendarState extends State<TradingCalendar> with FollowsReading<T
               metric: quietest.metric,
             ),
           _Reading(label: strings('heatmap.silent'), date: formats.count(silent)),
-          if (profile.isNotEmpty) ...[
+          if (!isMonth && shares != null) ...[
             const SizedBox(height: 14),
             Text(
               strings('heatmap.byWeekday'),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
             ),
             const SizedBox(height: 8),
-            WeekShares([
-              for (final day in profile)
-                WeekShare(
-                  weekdayNames[day.index],
-                  strings('weekday.short.${day.index}'),
-                  // One numeral system to a screen: every figure in this app is written in Latin digits.
-                  (NumberFormat.percentPattern('en')..maximumFractionDigits = 0).format(day.share),
-                  day.height,
-                ),
-            ], says: strings('heatmap.byWeekday')),
+            shares,
           ],
           if (_result?.conditions.currency != null) ...[
             const SizedBox(height: 12),
@@ -435,7 +458,98 @@ class _TradingCalendarState extends State<TradingCalendar> with FollowsReading<T
       );
     }
 
-    return SectionCard(title: widget.title ?? strings('heatmap.title'), child: body);
+    return Tile(
+      title: widget.title ?? strings('heatmap.title'),
+      about: _weekdays(days).isNotEmpty && _weeks(days).length <= _month
+          ? strings('heatmap.byWeekday')
+          : null,
+      child: body,
+    );
+  }
+}
+
+/// The days of a month or so, a week to a line and each under its weekday, with the number of the day in it.
+class _MonthOfDays extends StatelessWidget {
+  const _MonthOfDays({
+    required this.weeks,
+    required this.levelOf,
+    required this.colourOf,
+    this.named,
+  });
+
+  final List<List<_Day?>> weeks;
+  final int Function(_Day day) levelOf;
+  final Color? Function(int level) colourOf;
+
+  /// The weekdays, where nothing over the days names them.
+  final List<String>? named;
+
+  /// Of the two inks the one that is read best on a step of the colour.
+  static Color _inkOn(BuildContext context, Color? ground) {
+    if (ground == null) return context.shades.text2;
+    double against(Color ink) {
+      final (one, other) = (ink.computeLuminance() + 0.05, ground.computeLuminance() + 0.05);
+
+      return one > other ? one / other : other / one;
+    }
+
+    final (own, usual) = (InHue.of(context).on, context.shades.text);
+
+    return against(own) > against(usual) ? own : usual;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final style = context.type.labelSmall!.copyWith(fontFeatures: tabular, height: 1);
+    Widget line(List<Widget> seven) => Row(
+      children: [
+        for (final one in seven)
+          Expanded(
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: one),
+          ),
+      ],
+    );
+
+    return Directionality(
+      // Time runs from left to right in both languages.
+      textDirection: TextDirection.ltr,
+      child: Column(
+        spacing: Space.one,
+        children: [
+          if (named case final names?)
+            line([
+              for (final name in names)
+                Text(
+                  name,
+                  textAlign: TextAlign.center,
+                  style: style.copyWith(color: context.shades.text2),
+                ),
+            ]),
+          for (final week in weeks)
+            line([
+              for (final day in week)
+                Container(
+                  height: MediaQuery.textScalerOf(context).scale(32),
+                  alignment: Alignment.center,
+                  decoration: day == null
+                      ? null
+                      : bead(
+                          context,
+                          colourOf(levelOf(day)),
+                          corner: Corner.mark,
+                          edge: context.shades.edge,
+                        ),
+                  child: day == null
+                      ? null
+                      : Text(
+                          '${day.date.day}',
+                          style: style.copyWith(color: _inkOn(context, colourOf(levelOf(day)))),
+                        ),
+                ),
+            ]),
+        ],
+      ),
+    );
   }
 }
 
@@ -569,14 +683,11 @@ class _Cell extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: size,
     height: size,
-    decoration: BoxDecoration(
-      color: colour,
-      borderRadius: BorderRadius.circular(3),
-      // A day with no trade is a reading, not a gap. Against a dark card the sunken
-      // surface is all but the card itself, so the step is given a hairline and stays
-      // countable.
-      border: outlined ? Border.all(color: border, width: 0.8) : null,
-    ),
+    // A day with no trade is a reading, not a gap. Against a dark card the sunken surface is all
+    // but the card itself, so the step is given a hairline and stays countable.
+    decoration: colour == null && !outlined
+        ? null
+        : bead(context, colour, corner: 3, edge: border, width: 0.8),
   );
 }
 

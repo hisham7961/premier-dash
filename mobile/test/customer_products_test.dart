@@ -260,6 +260,21 @@ void main() {
     return auth;
   }
 
+  /// Turns their papers to the orders: the page opens on the invoices, which is what a call is about.
+  Future<void> toOrders(WidgetTester tester, [String name = 'Orders']) async {
+    await tester.ensureVisible(find.text(name));
+    await tester.pump();
+    await tester.tap(find.text(name));
+    await tester.pump(const Duration(milliseconds: 120));
+  }
+
+  /// Turns their papers to the products, which stand further down than the window reaches.
+  Future<void> toProducts(WidgetTester tester) async {
+    await tester.ensureVisible(find.text('Products'));
+    await tester.pump();
+    await tester.tap(find.text('Products'));
+  }
+
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 120));
@@ -269,6 +284,7 @@ void main() {
   group('a row opens its document', () {
     testWidgets('tapping an order reaches the order and its lines', (tester) async {
       await open(tester);
+      await toOrders(tester);
 
       // The row, as the customer payload names it.
       expect(find.text('S0200168'), findsOneWidget);
@@ -294,6 +310,7 @@ void main() {
 
     testWidgets('a reader without sales.view gets no link to the order', (tester) async {
       await open(tester, without: const ['sales.view']);
+      await toOrders(tester);
 
       // The row is still there and still says what it says; it simply does not lead anywhere.
       expect(find.text('S0200168'), findsOneWidget);
@@ -336,6 +353,7 @@ void main() {
         locale: 'ar',
         order: _orderWithLines(null, reason: 'not_permitted'),
       );
+      await toOrders(tester, 'الطلبات');
 
       await tester.tap(find.text('S0200168'));
       await settle(tester);
@@ -347,6 +365,7 @@ void main() {
 
     testWidgets('an order with no lines does not blame the reader', (tester) async {
       await open(tester, order: _orderWithLines(const <dynamic>[]));
+      await toOrders(tester);
 
       await tester.tap(find.text('S0200168'));
       await settle(tester);
@@ -361,6 +380,7 @@ void main() {
 
     testWidgets('an order whose lines are withheld says so, and says which', (tester) async {
       await open(tester, order: _orderWithLines(null, reason: 'not_permitted'));
+      await toOrders(tester);
 
       await tester.tap(find.text('S0200168'));
       await settle(tester);
@@ -387,7 +407,7 @@ void main() {
         reason: 'the aggregation ran for a reader who never opened the card',
       );
 
-      await tester.tap(find.text('Products'));
+      await toProducts(tester);
       await settle(tester);
 
       expect(client.asked.where((path) => path.endsWith('/products')).length, 1);
@@ -413,7 +433,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Products'));
+      await toProducts(tester);
       await settle(tester);
 
       expect(find.text('Sterile Gauze 10cm'), findsOneWidget);
@@ -454,7 +474,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Products'));
+      await toProducts(tester);
       await settle(tester);
 
       expect(find.text('Imported Dressing Pack'), findsOneWidget);
@@ -488,7 +508,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Products'));
+      await toProducts(tester);
       await settle(tester);
 
       expect(find.textContaining('Units that do not convert: Units, kg'), findsOneWidget);
@@ -528,7 +548,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Products'));
+      await toProducts(tester);
       await settle(tester);
 
       expect(
@@ -570,7 +590,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Products'));
+      await toProducts(tester);
       await settle(tester);
 
       expect(find.textContaining('Estimate'), findsOneWidget);
@@ -589,7 +609,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Products'));
+      await toProducts(tester);
       await settle(tester);
 
       expect(find.textContaining('more products than can be ranked by value'), findsOneWidget);
@@ -613,7 +633,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Products'));
+      await toProducts(tester);
       await settle(tester);
 
       expect(
@@ -632,7 +652,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Products'));
+      await toProducts(tester);
       await settle(tester);
 
       // Read off the server's own `meta.basis`, so the sentence and the list cannot disagree.
