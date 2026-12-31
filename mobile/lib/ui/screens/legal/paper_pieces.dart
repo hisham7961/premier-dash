@@ -511,7 +511,7 @@ class _ActRowState extends State<ActRow> with Acts {
       final size = Size(wide ? double.infinity : 0, wide ? 48 : 44);
       const padding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
       final said = Text(one.label, textAlign: TextAlign.center);
-      final words = busy && _pressed == one.label ? _UnderWay(said) : said;
+      final words = busy && _pressed == one.label ? UnderWay(said) : said;
       final press = busy ? null : () => _do(one);
 
       return switch (one) {
@@ -555,29 +555,6 @@ class _ActRowState extends State<ActRow> with Acts {
       ],
     );
   }
-}
-
-/// The words of an act that is being done, with a mark that turns in front of them.
-class _UnderWay extends StatelessWidget {
-  const _UnderWay(this.words);
-
-  final Widget words;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    spacing: Space.two,
-    children: [
-      SizedBox.square(
-        dimension: 16,
-        child: CircularProgressIndicator(
-          strokeWidth: 2,
-          color: DefaultTextStyle.of(context).style.color,
-        ),
-      ),
-      Flexible(child: words),
-    ],
-  );
 }
 
 /// Fetches a file and hands it to the phone's own sheet, to open or to keep. The copy on this phone
