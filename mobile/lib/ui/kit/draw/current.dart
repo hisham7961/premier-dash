@@ -28,7 +28,11 @@ class HouseCurrent extends StatelessWidget {
     this.aside = 0.24,
     this.reach = 1,
     this.isCut = false,
+    this.words = 0,
   });
+
+  /// Down to where words stand over it at the start of the line. The way out of the letter does not run through them.
+  final double words;
 
   /// What of it lies under what is asked: the foot on a phone, the end of the line in a wide window.
   final EdgeInsetsDirectional beneath;
@@ -60,6 +64,7 @@ class HouseCurrent extends StatelessWidget {
         beneath: beneath.resolve(Directionality.of(context)),
         aside: aside,
         isCut: isCut,
+        words: words,
       ),
     );
 
@@ -104,6 +109,7 @@ class _Current extends CustomPainter {
     required this.beneath,
     required this.aside,
     required this.isCut,
+    required this.words,
   });
 
   final Spectrum hues;
@@ -113,6 +119,7 @@ class _Current extends CustomPainter {
   final EdgeInsets beneath;
   final double aside;
   final bool isCut;
+  final double words;
 
   static const int _threads = 15;
 
@@ -187,7 +194,28 @@ class _Current extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final own = beneath.deflateRect(Offset.zero & size);
     // Lower than this it would be a knot and no letter: the keyboard is up.
-    if (own.width < 120 || own.height < 190) return;
+    if (own.width < 120 || own.height < 118) return;
+    final (_, _, unit, _, yc) = _way(size);
+    if (!isRight && yc + 60 * unit < words) {
+      canvas.saveLayer(Offset.zero & size, Paint());
+      _whole(canvas, size, own);
+      canvas
+        ..drawRect(
+          Offset.zero & size,
+          Paint()
+            ..blendMode = BlendMode.dstIn
+            ..shader = const LinearGradient(
+              colors: [Color(0x00000000), Color(0xFF000000)],
+              stops: [0.46, 0.66],
+            ).createShader(Offset.zero & size),
+        )
+        ..restore();
+      return;
+    }
+    _whole(canvas, size, own);
+  }
+
+  void _whole(Canvas canvas, Size size, Rect own) {
     if (!isCut) return _write(canvas, size, Offset.zero & size);
 
     // Under the bowl, and as far aside as half of its stem is wide.
@@ -466,5 +494,6 @@ class _Current extends CustomPainter {
       old.hues != hues ||
       old.beneath != beneath ||
       old.aside != aside ||
-      old.isCut != isCut;
+      old.isCut != isCut ||
+      old.words != words;
 }

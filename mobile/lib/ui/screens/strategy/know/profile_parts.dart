@@ -190,16 +190,23 @@ class SectionStatements extends StatelessWidget {
         ? (name, () => addStatement(context, desk, section: section))
         : null;
 
+    (String, VoidCallback)? leadOf(String section) =>
+        add(section, t('add')) ??
+        switch (registersOf[section]) {
+          (path: _, :final page) when version == null => switch (desk.tap(context, page)) {
+            final open? => (t('toRegister'), open),
+            null => null,
+          },
+          _ => null,
+        };
+    String saysOf(String section) => withheld.contains(section)
+        ? 'withheld'
+        : _howOf(section)['may_be_none'] == true
+        ? 'mayBeNone'
+        : 'missing';
+
     Widget? lead(String section) {
-      final act =
-          add(section, t('add')) ??
-          switch (registersOf[section]) {
-            (path: _, :final page) when version == null => switch (desk.tap(context, page)) {
-              final open? => (t('toRegister'), open),
-              null => null,
-            },
-            _ => null,
-          };
+      final act = leadOf(section);
 
       return act == null
           ? null
@@ -238,6 +245,8 @@ class SectionStatements extends StatelessWidget {
       (one) => !withheld.contains(one.$1) && _howOf(one.$1)['may_be_none'] != true,
     );
 
+    final missing = bare.where((one) => saysOf(one.$1) == 'missing').length;
+
     return RowPanel(
       title: t('title'),
       foot: foot,
@@ -252,21 +261,24 @@ class SectionStatements extends StatelessWidget {
             figureText: formatsOf(context).count(bare.length),
             // What is still to be written stands open; what a company may well have none of does not.
             isOpen: isLacking && _may || bare.any((one) => one.$1 == open),
-            within: (_) => PartsBelow([
+            within: (context) => PartsBelow([
+              // What nearly all of them say is said once, and what can be done about one is done on its row.
+              if (missing > 1) ListNote(t('missing')),
               for (final (section, name, _) in bare)
                 KeyedSubtree(
                   key: keys[section],
-                  child: PartsBelow(spacing: Space.one, [
-                    EntryRow(
+                  child: switch (leadOf(section)) {
+                    final act => EntryRow(
                       name: name,
-                      about: withheld.contains(section)
-                          ? t('withheld')
-                          : _howOf(section)['may_be_none'] == true
-                          ? t('mayBeNone')
-                          : t('missing'),
+                      about: switch (saysOf(section)) {
+                        'missing' when missing > 1 => null,
+                        final says => t(says),
+                      },
+                      figure: act == null ? null : Text(act.$1, style: context.type.bodySmall),
+                      goesOn: act != null,
+                      onTap: act?.$2,
                     ),
-                    ?lead(section),
-                  ]),
+                  },
                 ),
             ]),
           ),

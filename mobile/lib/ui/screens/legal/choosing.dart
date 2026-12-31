@@ -262,6 +262,8 @@ class AskSheet extends StatelessWidget {
     this.mayWait = const {},
     this.usual = const {},
     this.waitsUnder,
+    this.folds = const [],
+    this.follows,
   });
 
   static List<FormAsk> _nothing(Json answers) => const [];
@@ -287,6 +289,10 @@ class AskSheet extends StatelessWidget {
   final Set<String> usual;
   final String? waitsUnder;
 
+  /// As in [FormSheet].
+  final List<AskFold> folds;
+  final String? follows;
+
   final Future<Object?> Function(Json body) send;
 
   @override
@@ -301,6 +307,8 @@ class AskSheet extends StatelessWidget {
     mayWait: mayWait,
     usual: usual,
     waitsUnder: waitsUnder,
+    folds: folds,
+    follows: follows,
     asks: asks,
     wrong: (name, answers) =>
         oneOf.any((group) => group.contains(name) && group.every((one) => _unsaid(answers[one])))

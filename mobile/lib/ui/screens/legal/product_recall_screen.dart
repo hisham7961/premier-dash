@@ -49,6 +49,7 @@ class ProductRecallScreen extends StatelessWidget {
 
     Widget move(Json recall) => AskSheet(
       title: said('move'),
+      about: strings('legal.products.recalls.numbered', {'reference': named(recall['reference'])}),
       action: strings('app.save'),
       asks: (_) => [
         pickAsk(

@@ -102,6 +102,13 @@ The web beside it: `dev.sh` before `xserve.sh`, or its pages have no manifest.
 - Not looked at with states in pictures: customers, purchases, suppliers, deliveries, forecasts, assistant. At 360 with 1.5 and on a tablet: not products, purchases, suppliers, deliveries, budgets, reorder.
 - `ReorderScreen` still goes back: the six bands stand in two rows in Arabic and three in English.
 
+## Judged (31 December, closing): the notices, budgets, stock value, products, one order
+- Passed, with every state seen (failed, refused, waiting, offline, empty), 360 with 1.5 and a tablet. Mended: alerts that wait grip into the count (`WaitingAlerts(grip:)`), a notice that needs an answer has its own ground, a plus over a day of the drawing that had more; what is missing of an order is coral, since the page has no act for it; the fold of the stock's figures.
+- For every page: `MoreAside` cuts what scrolls sideways at its edge (chips stood whole again outside their piece); a step of a `TimeLine` that opens has its mark.
+- `filters_reload_test`: the orders of the days are told apart from what waits to be invoiced; both are held, neither lets more through.
+- Reasons are written for these five; what is left of the proofs is `gone page` in single windows, for the walk to open again.
+- To see a state of one address: answer it in `live_app.dart` before `hold`, by a pattern of its path, never committed. An order opens with `menu:nav.purchases TAP=P0100144`.
+
 ## What is left
 - The lines of the parts of the kit that are counted under `shared` (`CompanyChip` and others) are not written here.
 - The lock is drawn only as refused: the pictures have no reader of fingers that waits.
@@ -115,3 +122,10 @@ Proofs. RUN 52972171945 (`OrdersScreen`) has 14 lines left without a reason, all
 RUN 52976881062: `SalesScreen`, `CustomersScreen`, `CustomerDetailScreen`, not read yet. What was moved on them on purpose: the views of the customers behind a press at the foot of the black piece; the length of a ranking inside the sheet of its order; the tax behind one row; the four kinds of papers of a customer behind their names; the initials of the rows; the basis of the products of a customer, which is heard only.
 
 The map of the app offers somebody from outside their notices and their settings and nothing else (`legal_outsider_test.dart` reads everything that can be pressed in it); a bar with one place is not repeated in it.
+
+## Mended (31 December, after the judges)
+- `ReorderScreen`: the dots stand beside the figure, the six bands are one line (`ScopeLine` of `Choice(hue:)`, the key of the dots; the one that is on stands first), and the first product with its decision is whole in the first window at 390. From 780 on the bands wrap. Wants its judge.
+- The letter of `Door` stands down to 118 points of room in both languages; `HouseCurrent(words:)` is where the words over it end, and in English its way out goes out before them. Every step of the way back was drawn with answers by hand: early, a new password, the known one, the key, the codes, not copied. `InRecovery` was seen at both steps of signing in. Not drawn: the page after a recovery was stopped.
+- States: a page that asks by itself and fails takes `StateBlock.ofFailure(thrown, onRetry:)`; `WhatIfScreen` and `ConcentrationScreen` printed the name of the exception. Waiting, failed and offline were seen for customers, purchases, suppliers, deliveries, budgets, outlook, reorder, what if and the assistant; refused for customers, outlook, reorder, what if and the assistant.
+- The line over the suppliers says what it holds ("Only those ordered from") and not the name of the page again.
+- To see states, answers to `POST` of the way back and typing in between: `git apply /tmp/premier-v4/tmp/shots/mb0/states.patch`, then `phone.sh mb0 draw … STATE=/customers=loading,/suppliers=error GIVEN=/end=FILE ERROR=inRecovery TAP='…|type:1:words'`; taken back with `git checkout mobile/test/live_app.dart mobile/test/live_pages.dart` before a commit. A name that can be selected counts as a field in `type:N`.

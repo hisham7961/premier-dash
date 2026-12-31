@@ -72,7 +72,7 @@ class LegalPage extends StatefulWidget {
     this.page,
     this.now,
     this.actions = const [],
-    this.floatingAction,
+    this.mainAct,
     this.foot,
     this.stillTakes = StillTakes.nothing,
     this.hasSides = false,
@@ -108,7 +108,7 @@ class LegalPage extends StatefulWidget {
   final DateTime? now;
 
   final List<Widget> actions;
-  final Widget? floatingAction;
+  final Widget? mainAct;
 
   /// What stays in reach under the page while it is read: changes nobody has saved yet, for instance.
   final Widget? foot;
@@ -269,8 +269,7 @@ class _LegalPageState extends State<LegalPage> {
     nav: _isOpen ? _line() : _nav(),
     actions: widget.actions,
     scope: _fromOutside ? null : ScopePill(filters: widget.filters, compact: true),
-    floatingAction: _rests ? null : widget.floatingAction,
-    foot: widget.foot,
+    foot: widget.foot ?? (_rests ? null : widget.mainAct),
     hasSides: widget.hasSides,
     body: _body,
   );
@@ -412,8 +411,6 @@ class _LegalPageState extends State<LegalPage> {
             padding: const EdgeInsets.only(top: Space.one),
             child: ScopeLine(const [], notes: [said]),
           ),
-        // Nothing at the foot lies under the button that floats over it.
-        if (widget.floatingAction != null && !_rests) const SizedBox(height: Space.seven),
       ],
     );
   }

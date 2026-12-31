@@ -15,8 +15,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart' show mapOf;
 import '../../../../models/papers.dart';
+import '../../../../theme/app_theme.dart' show LookOf;
 import '../../../../theme/tokens.dart' show Space;
 import '../../../kit/mark.dart' show News;
+import '../../../kit/tile.dart' show Rank, Tile;
 import '../../../kit/page/frame.dart' show Section;
 import '../../../kit/page/lead.dart' show LeadShape;
 import '../../../kit/page/register.dart' show FindPick, RegisterLine;
@@ -25,6 +27,7 @@ import '../../../kit/scope.dart' show ScopePick;
 import '../../../kit/segments.dart' show Segments;
 import '../../../kit/sheet.dart' show Choices, openSheet;
 import '../../../kit/signs.dart';
+import '../../../widgets/primitives.dart' show ProseText;
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/searched_list.dart';
@@ -61,6 +64,8 @@ class CenterList extends StatefulWidget {
     this.notes,
     this.counted,
     this.act,
+    this.firstStep,
+    this.isLed = false,
   });
 
   /// What the register is of. Said to whoever hears the page, and the fall-back name of its count.
@@ -123,6 +128,14 @@ class CenterList extends StatefulWidget {
   /// back to all the records of a register a link opened on one of them.
   final Widget? act;
 
+  /// The next act of a register nothing was ever written in, or null where the page has it elsewhere. Where this is
+  /// given such a register has no line: it says large that there is nothing, what it will count, and this act. What
+  /// narrows a list over no rows at all has nothing to answer.
+  final Widget? Function(BuildContext context)? firstStep;
+
+  /// Another piece leads the page and says itself that nothing was written yet. The register is not there until something is.
+  final bool isLed;
+
   @override
   State<CenterList> createState() => _CenterListState();
 }
@@ -149,6 +162,11 @@ class _CenterListState extends State<CenterList> {
     return name ?? '…';
   }
 
+  /// What came last. Whether anything was ever written is asked of it anew each time, for a page may learn later what it follows.
+  Json? _last;
+
+  bool get _isNothing => _last != null && _isUnwritten(_last!);
+
   void _narrow(Map<String, String> filters) => setState(
     () => _filters = {
       for (final MapEntry(key: name, :value) in filters.entries)
@@ -157,13 +175,49 @@ class _CenterListState extends State<CenterList> {
   );
 
   Future<Json> _first() async {
-    final answer = await widget.ask(_filters, 1);
+    final came = await widget.ask(_filters, 1);
     final opening = widget.opening;
-    if (opening == null || !opening.stands(_filters)) return answer;
+    final answer = opening == null || !opening.stands(_filters)
+        ? came
+        : await withWhatIsHidden(
+            came,
+            () => opening.whole?.call(_filters) ?? widget.ask(opening.widened(_filters), 1),
+          );
+    if (mounted) setState(() => _last = answer);
 
-    return withWhatIsHidden(
-      answer,
-      () => opening.whole?.call(_filters) ?? widget.ask(opening.widened(_filters), 1),
+    return answer;
+  }
+
+  /// Nothing was ever written: nobody narrowed it, the page is whole, and its opening leaves nothing out.
+  bool _isUnwritten(Json answer) {
+    final opening = widget.opening;
+    final isAsOpened =
+        (opening?.stands(_filters) ?? true) && _filters.keys.every((name) => name == opening?.name);
+
+    return widget.firstStep != null &&
+        !widget.isNarrowed &&
+        isAsOpened &&
+        rowsOf(answer['data']).isEmpty &&
+        hiddenIn(answer) == 0;
+  }
+
+  /// A register before its first record, in one piece.
+  Widget _unwritten(BuildContext context, Json answer) {
+    final notes = widget.notes?.call(answer) ?? const <String>[];
+
+    return Tile(
+      rank: Rank.lead,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.three,
+          children: [
+            ProseText(widget.none(_filters, isNarrowed: false), style: context.type.titleLarge),
+            if (notes.isNotEmpty) ProseText(notes.join('\n'), style: context.type.bodySmall),
+            ?widget.firstStep!(context),
+          ],
+        ),
+      ),
     );
   }
 
@@ -312,7 +366,7 @@ class _CenterListState extends State<CenterList> {
   Widget build(BuildContext context) => Section(
     widget.title,
     // A register that is the whole of its page does not say the page's name a second time over its rows.
-    isNamed: widget.title.isNotEmpty,
+    isNamed: widget.title.isNotEmpty && !(widget.isLed && _isNothing),
     AsyncSection<Json>(
       // Named by what is asked for: an answer to another question is never drawn under this one.
       key: ValueKey('$_filters'),
@@ -333,7 +387,7 @@ class _CenterListState extends State<CenterList> {
         first: answer,
         page: (page) => widget.ask(_filters, page),
         row: widget.row,
-        line: (rows) => widget.leads != null && rows.isNotEmpty
+        line: (rows) => _isUnwritten(answer) || (widget.leads != null && rows.isNotEmpty)
             ? const SizedBox.shrink()
             : _line(context, rows, _totalOf(answer, rows), _cautions(context, answer)),
         head: widget.head == null ? null : (rows) => widget.head!(rows, _filters),
@@ -359,6 +413,8 @@ class _CenterListState extends State<CenterList> {
             opensWith: opening.said,
             onAll: opening.lead ?? () => _narrow(opening.widened(_filters)),
           ),
+          _ when _isUnwritten(answer) =>
+            widget.isLed ? const SizedBox.shrink() : _unwritten(context, answer),
           // A register that holds nothing and a register narrowed to nothing are two facts, and the
           // sentence says which; the sign says it before the sentence is read.
           _ => Blank(

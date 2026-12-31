@@ -226,7 +226,11 @@ class _TowerState extends State<_Tower> {
               ProseText(say(context, 'tower.nothing'), style: context.type.headlineSmall)
             else ...[
               if (presses == null)
-                ProseText(t('calm'), style: context.type.headlineSmall)
+                ProseText(
+                  // What nobody could look at has said nothing, and is not calm.
+                  t(piles.containsKey('unknown') ? 'calmAsKnown' : 'calm'),
+                  style: context.type.headlineSmall,
+                )
               else
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.end,

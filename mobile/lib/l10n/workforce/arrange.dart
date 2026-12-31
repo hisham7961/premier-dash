@@ -118,7 +118,8 @@ const Map<String, String> arrangeEn = {
   'workforce.arrange.versions.floorRemoved': '{name}: the floor was removed',
   'workforce.arrange.versions.building.character': 'Stone, wood or metal of the building changed',
   'workforce.arrange.versions.building.measures': 'The building changed its size',
-  'workforce.arrange.versions.building.mode': 'The office changed between by hand and by itself',
+  'workforce.arrange.versions.building.mode':
+      'The office switched between manual and automatic arrangement',
   'workforce.arrange.versions.change.added': 'new',
   'workforce.arrange.versions.change.removed': 'removed',
   'workforce.arrange.versions.change.moved': 'moved',
@@ -127,7 +128,7 @@ const Map<String, String> arrangeEn = {
   'workforce.arrange.versions.change.furnished': 'furnished differently',
   'workforce.arrange.versions.change.renamed': 'renamed',
   'workforce.arrange.versions.change.of_another_department': 'of another department',
-  'workforce.arrange.versions.change.mode': 'changed between by hand and by itself',
+  'workforce.arrange.versions.change.mode': 'switched between manual and automatic arrangement',
   'workforce.arrange.versions.desks': 'desks {from} to {to}',
   'workforce.arrange.workshop.subtitle':
       'Move furniture, desks, rooms and floors in the picture itself.',

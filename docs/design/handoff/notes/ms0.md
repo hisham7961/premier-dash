@@ -253,3 +253,15 @@
 - `gone page` was the tour's and is mended: 53011765061 proves the eight pages anew. If it still names one there, it is a loss.
 - An amount in a sentence may leave its currency to the next line: the place is `_fence` in `ui/widgets/figure_text.dart`. A space that does not break changes the words every proof compares, so it wants one round over the whole app and is not done in a piece.
 
+
+
+**The first day of a house** (31 December, after 18:00)
+
+- `first-day.sh ms0 8538` made `pd_first` and `pd_second` on this machine. Look: `XDB=pd_second xserve.sh ms0 8538`, then `SHOT_TOKENS=/tmp/premier-v4/tmp/design/tokens-first.json phone.sh ms0 8538`. All 20 pages of ms0 with an address of their own were seen so, once, in Arabic; no note before this one tells of it.
+- `NothingYet` (`strategy/parts/nothing_yet.dart`): a register that never held anything is one black piece, with its sentence, the act that begins it on lime (`begins`, shut while its form asks) and three rows in outline. The list with its picks stays away. WarRoomScreen, PlansScreen, PapersScreen and PipelineScreen have it; a list narrowed to nothing keeps its line. BriefingsScreen no longer says twice that no brief was written.
+- "Ask a question" stands on the first day of WarRoomScreen as well as on DecisionsScreen: the same form, the same right, the same body.
+- The tower says "Nothing that is known calls for action" where a pile is not known.
+- Left on the first day: DecisionsScreen (an empty list with its picks over the two rows), AnalysesScreen (the drawing leads, then an empty list), RivalsScreen (no lead; five lines of what we do not know of ourselves).
+- `byItsNumber` did nothing where a number was set apart twice, by the desk and by the line (PapersScreen, English, 390): it holds now. A `RowPanel` without rows has no rule under its head.
+- Nobody has built IncidentScreen, IncidentsScreen, EntryScreen, MarketScreen, CapitalOptionScreen and PortfolioScreen anew: they are of ms2, as the lead wrote at 17:23. `still.mjs` names nothing for them but `gone page` of EntryScreen, from an old proof.
+- The server writes "1 things keep customers out." on the tower (`backend/lang/en/strategy_presence.php`): PHP, left.
