@@ -588,7 +588,7 @@ Counts of everything are in `web.md`.
 | | `phoneform:workspace_screen` | form | in it | |
 | r···j | `phone:strategy/fetch/SiteScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
 | r···j | `phone:ReadPageScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
-| r···· | `phone:strategy/fetch/SourcesScreen` | screen | screens/strategy/fetch/sources_screens.dart | empty |
+| r···j | `phone:strategy/fetch/SourcesScreen` | screen | screens/strategy/fetch/sources_screens.dart | empty |
 | | `phonesheet:sources_screens.askOfSite` | sheet | in it | |
 | ····· | `phone:CapitalScreen` | screen | screens/strategy/group/capital_screens.dart | empty, refused |
 | ····· | `phone:CapitalOptionsScreen` | screen | screens/strategy/group/capital_screens.dart | empty |
@@ -610,13 +610,13 @@ Counts of everything are in `web.md`.
 | | `phonepart:RemedyWork`, `phonepart:WaysCompared`, `phonepart:HangsOnPlans` | part | in it | |
 | ····· | `phone:IncidentsScreen` | screen | screens/strategy/guard/incidents_screen.dart |  |
 | ····· | `phone:RemediesScreen` | screen | screens/strategy/guard/incidents_screen.dart | refused |
-| r···· | `phone:FactScreen` | screen | screens/strategy/know/fact_screen.dart | empty, refused |
+| r···j | `phone:FactScreen` | screen | screens/strategy/know/fact_screen.dart | empty, refused |
 | | `phonesheet:askTitle` | sheet | in it | |
 | | `phonepart:ConflictPairs`* | part | in it | |
-| r···· | `phone:KnowPage` | screen | screens/strategy/know/know_parts.dart | empty, sending, refused, waiting |
+| r···j | `phone:KnowPage` | screen | screens/strategy/know/know_parts.dart | empty, sending, refused, waiting |
 | | `phonesheet:strategy.parts.decision.reason@know_parts` | sheet | in it | |
-| r···· | `phone:KnowledgeScreen` | screen | screens/strategy/know/knowledge_screen.dart | empty, waiting |
-| r···· | `phone:strategy/know/VersionScreen` | screen | screens/strategy/know/knowledge_screen.dart |  |
+| r···j | `phone:KnowledgeScreen` | screen | screens/strategy/know/knowledge_screen.dart | empty, waiting |
+| r···j | `phone:strategy/know/VersionScreen` | screen | screens/strategy/know/knowledge_screen.dart |  |
 | r···j | `phone:strategy/know/OnboardingScreen` | screen | screens/strategy/know/onboarding_screen.dart | empty, sending, refused, waiting |
 | | `phonesheet:strategy.know.onboarding.purposeHint` | sheet | in it | |
 | r···j | `phone:strategy/know/BrandsScreen` | screen | screens/strategy/know/registers_screens.dart | empty, refused, waiting |
@@ -624,15 +624,15 @@ Counts of everything are in `web.md`.
 | r···j | `phone:OfferScreen` | screen | screens/strategy/know/registers_screens.dart | waiting |
 | r···j | `phone:AssetsScreen` | screen | screens/strategy/know/registers_screens.dart | empty, waiting |
 | r···j | `phone:AssetScreen` | screen | screens/strategy/know/registers_screens.dart | waiting |
-| r···· | `phone:FindsScreen` | screen | screens/strategy/look/finds_screens.dart | empty, waiting |
-| r···· | `phone:FindScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
-| r···· | `phone:ExclusionsScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
-| r···· | `phone:ResearchScreen` | screen | screens/strategy/look/research_screens.dart | empty |
-| r···· | `phone:ResearchRunScreen` | screen | screens/strategy/look/research_screens.dart | empty |
-| r···· | `phone:WatchlistsScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
-| r···· | `phone:WatchlistScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
-| r···· | `phone:WatchedScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused, waiting |
-| r···· | `phone:CoverageScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused |
+| r···j | `phone:FindsScreen` | screen | screens/strategy/look/finds_screens.dart | empty, waiting |
+| r···j | `phone:FindScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
+| r···j | `phone:ExclusionsScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
+| r···j | `phone:ResearchScreen` | screen | screens/strategy/look/research_screens.dart | empty |
+| r···j | `phone:ResearchRunScreen` | screen | screens/strategy/look/research_screens.dart | empty |
+| r···j | `phone:WatchlistsScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
+| r···j | `phone:WatchlistScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
+| r···j | `phone:WatchedScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused, waiting |
+| r···j | `phone:CoverageScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused |
 | ····· | `phone:strategy/markets/ExpansionScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
 | ····· | `phone:EntryScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
 | ····· | `phone:GapsScreen` | screen | screens/strategy/markets/gaps_screens.dart | empty |
@@ -696,7 +696,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phonesheet:strategy.phone.room.unsettled` | sheet | screens/strategy/board/war_room_screens.dart, on 2 pages |  |
 | rs··j | `phonesheet:CenterSwitch.t` | sheet | screens/strategy/center_switch.dart, on 2 pages |  |
 | ····· | `phonesheet:PortfolioScreen.told` | sheet | screens/strategy/group/portfolio_screen.dart, on 2 pages |  |
-| rs··· | `phonesheet:makeTitle` | sheet | screens/strategy/know/knowledge_screen.dart, on 2 pages |  |
+| rs··j | `phonesheet:makeTitle` | sheet | screens/strategy/know/knowledge_screen.dart, on 2 pages |  |
 | rs··j | `phonesheet:statement_form.t` | sheet | screens/strategy/know/statement_form.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 252 pages |  |
 | rs··j | `phonesheet:watch_forms.ofList` | sheet | screens/strategy/look/watch_forms.dart, not reached: it is on no screen that is known |  |
