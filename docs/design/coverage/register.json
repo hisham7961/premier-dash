@@ -2091,7 +2091,7 @@
 {"id":"part:insights/WaitingInShort","kind":"part","name":"WaitingInShort","file":"components/insights/WaitingInShort.vue","center":"dashboard","within":"web:dashboards","why":"no press led to it","met":false,"on":["dashboards"]},
 {"id":"part:inventory/ItemPlaces","kind":"part","name":"ItemPlaces","file":"components/inventory/ItemPlaces.vue","center":"stock","within":"web:stock","on":["stock"]},
 {"id":"part:inventory/StockItemRow","kind":"part","name":"StockItemRow","file":"components/inventory/StockItemRow.vue","center":"stock","within":"web:stock","on":["stock"]},
-{"id":"part:layout/DotCount","kind":"part","name":"DotCount","file":"components/layout/DotCount.vue","center":"shared","onPages":82},
+{"id":"part:layout/DotCount","kind":"part","name":"DotCount","file":"components/layout/DotCount.vue","center":"shared","onPages":84},
 {"id":"part:layout/FoldedLines","kind":"part","name":"FoldedLines","file":"components/layout/FoldedLines.vue","center":"shared","why":"no press led to it","met":false,"on":["enterprise.files","admin.odoo","admin.sync","admin.ai","admin.benchmarks"]},
 {"id":"part:layout/Gripping","kind":"part","name":"Gripping","file":"components/layout/Gripping.vue","center":"shared","onPages":349},
 {"id":"part:layout/Later","kind":"part","name":"Later","file":"components/layout/Later.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"on":["workforce.schedules","dashboard","finance","workforce","not-found"]},
