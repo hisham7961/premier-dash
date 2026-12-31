@@ -3,7 +3,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/formats.dart';
 import '../../../../data/strategy/sources_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
@@ -17,9 +16,7 @@ import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
-import '../../legal/paper_pieces.dart' show QuoteText;
 import '../parts/listing.dart';
-import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart' show AddressLine;
 import '../strategy_links.dart';
@@ -42,12 +39,12 @@ Signal _signalOfSite(Object? standing) => switch (standing) {
   _ => Signal.none,
 };
 
-List<(String, String, String?)> _choices(Strings strings, Object? all) => [
+List<(String, String, String?)> choicesSaid(Strings strings, Object? all) => [
   for (final one in rowsOf(all)) ('${one['code']}', saidOf(strings, one) ?? '', null),
 ];
 
 /// The reason a site is not read, chosen out of those the server knows.
-Future<void> _ask(
+Future<void> askOfSite(
   BuildContext context, {
   required String title,
   required String body,
@@ -158,7 +155,7 @@ class _SourcesScreenState extends State<SourcesScreen> {
                 (one, _t(context, 'sites.standings.$one'), null),
             ]),
             if (_named['kinds'] case final kinds?)
-              FormAsk.choice('kind', _t(context, 'sites.kind'), _choices(strings, kinds)),
+              FormAsk.choice('kind', _t(context, 'sites.kind'), choicesSaid(strings, kinds)),
             FormAsk.choice('trouble', _t(context, 'sites.trouble'), [
               ('1', _t(context, 'sites.troubled'), null),
             ]),
@@ -209,7 +206,7 @@ class _SourcesScreenState extends State<SourcesScreen> {
             others: [
               PageAct.asking(
                 _t(context, 'sites.close'),
-                (context) => _ask(
+                (context) => askOfSite(
                   context,
                   title: _t(context, 'sites.close'),
                   body: _t(context, 'sites.closeNote'),
@@ -225,7 +222,7 @@ class _SourcesScreenState extends State<SourcesScreen> {
                     FormAsk.choice(
                       'because',
                       _t(context, 'site.because'),
-                      _choices(strings, reasons),
+                      choicesSaid(strings, reasons),
                       required: true,
                     ),
                     FormAsk.yes('with_subdomains', _t(context, 'site.fields.with_subdomains')),
@@ -532,7 +529,7 @@ class _Lists extends StatelessWidget {
       others: [
         PageAct.asking(
           _t(context, 'lists.remove'),
-          (context) => _ask(
+          (context) => askOfSite(
             context,
             title: _t(context, 'lists.removeOne', {'name': isolated('${list['name']}')}),
             body: _t(context, 'lists.removeNote'),
@@ -543,424 +540,6 @@ class _Lists extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// One site: whether it is read, by which rules, when it was visited and which of its pages were read.
-class SiteScreen extends StatelessWidget {
-  const SiteScreen({super.key, required this.auth, required this.filters, required this.id});
-
-  final AuthController auth;
-  final FiltersController filters;
-  final int id;
-
-  @override
-  Widget build(BuildContext context) => StrategyPage(
-    page: 'strategy.site',
-    auth: auth,
-    filters: filters,
-    regions: (context, subject) {
-      final repository = WebSourcesRepository(subject.desk);
-
-      return [
-        RecordSection(
-          load: () => repository.site(id),
-          builder: (context, one) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: _record(context, repository, one),
-          ),
-        ),
-      ];
-    },
-  );
-
-  Widget _acts(BuildContext context, WebSourcesRepository repository, Json one) {
-    final standing = mapOf(one['standing'])['code'];
-    PageAct closing(String label, String to, {bool danger = false}) => PageAct.asking(
-      _t(context, 'site.$label'),
-      (context) => _ask(
-        context,
-        title: _t(context, 'site.$label'),
-        body: _t(context, 'site.${to}Note'),
-        action: _t(context, 'site.$label'),
-        danger: danger,
-        asks: [
-          FormAsk.choice(
-            'because',
-            _t(context, 'site.because'),
-            _choices(Strings.of(context), one['reasons']),
-            required: true,
-          ),
-        ],
-        send: (answers) => repository.stand(id, to, because: '${answers['because']}'),
-      ),
-    );
-
-    return ActBar(
-      firm: false,
-      first: standing == 'open'
-          ? closing('pause', 'paused')
-          : PageAct(_t(context, 'site.open'), (_) async {
-              await repository.stand(id, 'open');
-
-              return null;
-            }),
-      others: [if (standing != 'excluded') closing('exclude', 'excluded', danger: true)],
-    );
-  }
-
-  List<Widget> _record(BuildContext context, WebSourcesRepository repository, Json one) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    String field(String key) => _t(context, 'site.fields.$key');
-    String yesNo(Object? value) => _t(context, value == true ? 'site.yes' : 'site.no');
-    String own(String key, [String? unit]) => one[key] == null
-        ? _t(context, 'site.asEverywhere')
-        : unit == null
-        ? _count(context, one[key])
-        : _t(context, 'site.$unit', {'n': _count(context, one[key])});
-    final closed = listOf(one['closed_paths']);
-
-    return [
-      SectionCard(
-        title: isolated('${one['host']}'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: StateChip(
-                saidOf(strings, one['standing']) ?? '',
-                _signalOfSite(mapOf(one['standing'])['code']),
-              ),
-            ),
-            for (final line in [
-              saidOf(strings, one['because']),
-              if (one['standing_since'] case final String since)
-                _t(context, 'site.since', {'date': formats.date(since)}),
-            ])
-              if (line != null) ProseText(line),
-            _acts(context, repository, one),
-          ],
-        ),
-      ),
-      SectionCard(
-        title: _t(context, 'site.rules'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (label, value) in <(String, String?)>[
-              (field('kind'), saidOf(strings, one['kind'])),
-              (field('publisher'), one['publisher'] as String?),
-              (field('licence'), one['licence'] as String?),
-              (field('robots'), _t(context, 'site.robots.${one['robots']}')),
-              (
-                _t(context, 'lastSuccess'),
-                _at(context, one['last_success_at']) ?? _t(context, 'neverYet'),
-              ),
-              if (one['last_error_at'] != null)
-                (
-                  _t(context, 'lastError'),
-                  [
-                    ?_at(context, one['last_error_at']),
-                    ?saidOf(strings, one['last_error']),
-                  ].join('. '),
-                ),
-              (field('rests_until'), _at(context, one['rests_until'])),
-              (field('seconds_between'), own('seconds_between', 'seconds')),
-              (field('pages_a_day'), own('pages_a_day')),
-              (field('keeps_wording'), yesNo(one['keeps_wording'])),
-              (field('keep_days'), own('keep_days', 'days')),
-              (field('excerpt_length'), own('excerpt_length', 'characters')),
-              (field('may_render'), yesNo(one['may_render'])),
-              (field('with_subdomains'), yesNo(one['with_subdomains'])),
-              if (closed.isNotEmpty) (field('closed_paths'), isolated(closed.join('  '))),
-            ])
-              if (value != null) FactRow(label, value: value),
-            for (final limit in rowsOf(one['limits']))
-              if (saidOf(strings, limit) case final said?)
-                Padding(padding: const EdgeInsets.only(top: 8), child: ProseText(said)),
-            if (one['terms_address'] case final String address) ...[
-              const SizedBox(height: 10),
-              Text(_t(context, 'site.terms'), style: Theme.of(context).textTheme.bodySmall),
-              AddressLine(address),
-            ],
-            const SizedBox(height: 10),
-            ProseText(
-              _t(context, 'phone.rulesOnTheWeb'),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-        ),
-      ),
-      RowsCard(
-        title: _t(context, 'site.pages'),
-        empty: _t(context, 'site.noPages'),
-        most: 10,
-        rows: [
-          for (final page in rowsOf(one['read_pages']))
-            RowTile(
-              title: isolated('${page['title'] ?? page['address']}'),
-              lines: [
-                if (page['title'] != null) isolated('${page['address']}'),
-                saidOf(strings, page['reason']) ?? saidOf(strings, page['state']),
-                if (_at(context, page['visited_at']) case final date?)
-                  _t(context, 'site.visitedAt', {'date': date}),
-              ],
-              onTap: centerTap(
-                context,
-                '/strategy/sources/pages/${page['id']}',
-                auth: auth,
-                filters: filters,
-              ),
-            ),
-        ],
-      ),
-      RowsCard(
-        title: _t(context, 'visits.title'),
-        note: _t(context, 'visits.subtitle'),
-        empty: _t(context, 'visits.none'),
-        most: 6,
-        rows: [
-          for (final visit in rowsOf(one['visits']))
-            RowTile(
-              title: _t(context, 'visits.kinds.${visit['what']}'),
-              lines: [
-                _at(context, visit['at']),
-                saidOf(strings, visit['state']),
-                saidOf(strings, visit['reason']) ??
-                    (visit['status'] == null
-                        ? null
-                        : _t(context, 'visits.status', {'status': isolated('${visit['status']}')})),
-              ],
-            ),
-        ],
-      ),
-    ];
-  }
-}
-
-/// One page as it was read: each fact with the words it was read from, and the versions of the page.
-class ReadPageScreen extends StatelessWidget {
-  const ReadPageScreen({super.key, required this.auth, required this.filters, required this.id});
-
-  final AuthController auth;
-  final FiltersController filters;
-  final int id;
-
-  @override
-  Widget build(BuildContext context) => StrategyPage(
-    page: 'strategy.readPage',
-    auth: auth,
-    filters: filters,
-    regions: (context, subject) {
-      final repository = WebSourcesRepository(subject.desk);
-
-      return [
-        RecordSection(
-          load: () => repository.page(id),
-          builder: (context, one) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: _record(context, repository, one),
-          ),
-        ),
-      ];
-    },
-  );
-
-  List<Widget> _record(BuildContext context, WebSourcesRepository repository, Json one) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final versions = rowsOf(one['versions']);
-    final facts = rowsOf(one['facts']);
-    final newest = versions.firstOrNull;
-    final things = <Object?, List<Json>>{};
-    for (final fact in facts) {
-      things.putIfAbsent(fact['item'], () => []).add(fact);
-    }
-    final all = (shareOf(one['facts_in_all']) ?? 0).toInt();
-    String? day(Object? on) => on is String ? formats.date(on) : null;
-
-    return [
-      SectionCard(
-        title: isolated('${one['title'] ?? one['host']}'),
-        subtitle: _t(context, 'page.subtitle'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 6,
-          children: [
-            AddressLine('${one['address']}'),
-            for (final (key, value) in <(String, String?)>[
-              ('state', saidOf(strings, one['state'])),
-              if (one['canonical_address'] != one['address'])
-                (
-                  'canonical',
-                  one['canonical_address'] == null ? null : isolated('${one['canonical_address']}'),
-                ),
-              ('visited', _at(context, one['visited_at'])),
-              ('read', _at(context, one['read_at']) ?? _t(context, 'neverYet')),
-              ('published', day(newest?['published_on'])),
-              ('changed', _at(context, one['changed_at'])),
-            ])
-              if (value != null) FactRow(_t(context, 'page.$key'), value: value),
-            if (saidOf(strings, one['reason']) case final why?) NoteBox(lines: [why]),
-            for (final sign in rowsOf(newest?['signs']))
-              if (saidOf(strings, sign) case final said?)
-                NoteBox(tone: Urgency.warning, lines: [said]),
-            if (facts.isNotEmpty && auth.user?.can('strategy.use_ai') == true)
-              ActBar(
-                firm: false,
-                first: PageAct(_t(context, 'page.translate'), (_) async {
-                  await repository.translate(id, strings.isArabic ? 'ar' : 'en');
-
-                  return null;
-                }),
-              ),
-          ],
-        ),
-      ),
-      RowsCard(
-        title: _t(context, 'page.facts'),
-        note: all > facts.length
-            ? _t(context, 'page.firstFacts', {
-                'shown': formats.count(facts.length),
-                'all': formats.count(all),
-              })
-            : _t(context, 'page.factsNote'),
-        empty: _t(context, 'page.noFacts'),
-        most: 12,
-        rows: [for (final rows in things.values) _Thing(rows, formats: formats)],
-      ),
-      RowsCard(
-        title: _t(context, 'versions.title'),
-        note: versions.isEmpty
-            ? null
-            : strings.plural('strategy.fetch.versions.note', versions.length),
-        empty: _t(context, 'versions.none'),
-        most: 6,
-        rows: [
-          for (final version in versions)
-            RowTile(
-              title: strings('strategy.know.says.figure', {
-                'name': _t(context, 'versions.number'),
-                'value': _count(context, version['number']),
-              }),
-              lines: [
-                _at(context, version['observed_at']),
-                if (day(version['published_on']) case final on?)
-                  strings('strategy.know.says.figure', {
-                    'name': _t(context, 'versions.published'),
-                    'value': on,
-                  }),
-                _t(context, 'versions.because.${version['because']}'),
-              ],
-            ),
-        ],
-      ),
-    ];
-  }
-}
-
-/// What a page may say of the stock of a product, in a word of a program.
-const _stock = {
-  'in_stock',
-  'out_of_stock',
-  'limited',
-  'in_store_only',
-  'pre_order',
-  'back_order',
-  'made_to_order',
-  'reserved',
-  'discontinued',
-};
-
-/// What a page says about one thing.
-class _Thing extends StatelessWidget {
-  const _Thing(this.facts, {required this.formats});
-
-  final List<Json> facts;
-  final Formats formats;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final name = facts.map((one) => one['about']).nonNulls.firstOrNull;
-    String codeOf(Json fact) => '${mapOf(fact['attribute'])['code']}';
-    // A name that only repeats the heading over it says nothing, unless it is all that is said.
-    final more = [
-      for (final fact in facts)
-        if (codeOf(fact) != 'name' || fact['value'] != name) fact,
-    ];
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          if (name != null)
-            Semantics(
-              header: true,
-              child: ProseText(isolated('$name'), style: theme.textTheme.titleMedium),
-            ),
-          for (final fact in more.isEmpty ? facts : more)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 4,
-              children: [
-                Text(saidOf(strings, fact['attribute']) ?? '', style: theme.textTheme.bodySmall),
-                ProseText(
-                  isolated(
-                    [
-                      if (codeOf(fact) == 'availability' && _stock.contains(fact['value']))
-                        strings('strategy.presence.stock.${fact['value']}')
-                      else ...[
-                        fact['value'],
-                        fact['currency'] ?? fact['unit'],
-                      ],
-                    ].nonNulls.where((one) => '$one'.isNotEmpty).join(' '),
-                  ),
-                  style: theme.textTheme.bodyLarge,
-                ),
-                ProseText(
-                  together(strings, [
-                    ?saidOf(strings, fact['nature']),
-                    ?saidOf(strings, fact['method']),
-                  ]),
-                  style: theme.textTheme.bodySmall,
-                ),
-                if (rowsOf(fact['doubts']) case final doubts when doubts.isNotEmpty)
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: [
-                      for (final doubt in doubts)
-                        StateChip(saidOf(strings, doubt) ?? '', Signal.warning),
-                    ],
-                  ),
-                // The words it was read from, where they are more than the value once more.
-                if (fact['excerpt'] case final String words
-                    when words.isNotEmpty && words != '${fact['value']}')
-                  QuoteText(words),
-                for (final other in rowsOf(fact['translations'])) ...[
-                  QuoteText('${other['words'] ?? ''}'),
-                  ProseText(
-                    _t(context, 'page.translatedBy', {
-                      'name': isolated('${other['by'] ?? ''}'),
-                      'date': other['on'] is String ? formats.date('${other['on']}') : '',
-                    }),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
-              ],
-            ),
-        ],
-      ),
     );
   }
 }

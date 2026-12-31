@@ -6,13 +6,19 @@
 
 **Stands as well:** BrandsScreen, BrandScreen, OfferScreen (`know/registers_screens.dart`, what they draw in `know/brands_drawn.dart`).
 
+**Stands as well:** AssetsScreen, AssetScreen (`know/registers_screens.dart`, drawn in `know/assets_drawn.dart`), SiteScreen of the sources and ReadPageScreen (`fetch/site_screens.dart`, drawn in `fetch/site_drawn.dart`).
+
+**Settled for our places, the sites and their pages**
+- A place is a `Door`: ajar where the last visit read it, crossed where nobody comes in. The first nobody can open is asked on lime with "Read it now", coral for whoever may only read.
+- A visit is a stone: full where the page was read, coral where it failed, an empty outline where nothing was asked (`cameOf`). What is changed only on the web stands on amber and says so; lime is for a step that can be taken here.
+- What a page says stands large (price and stock, or its title) over `PageCourse`; the words of what is large lie behind a press, and stay in sight where something is doubted or translated.
+- Everything painted stands in `parts/charts.dart`: a test holds it.
+
 **Settled for what we know**
 - Our role has one hue everywhere (`hueOfRole`), and what no document proves is an outline or a ring, never filled.
 - What was only found is asked on lime by `FirstAsked` (`IsItSo` with both answers), gripping into the lead (`leading`); the list keeps its boxes for several at once. On its own record it leaves out the name.
-- Facts, evidence and history of a record are `RestOfRecord`: three folds with their counts. `_RecordPage`, `RecordHead` and `FactsCard` are still used by AssetScreen.
-- `_Register(onFirst:)` tells the page what the first page of rows holds.
-
-**Meant for AssetsScreen and AssetScreen:** a door for each place, lit where the last visit read it, crossed where nobody comes in (web: `AssetBoard`), the place nobody can open on lime with "Read it now" (`repository.lookAt`), only for `mayWriteAssets`; whose a place is said only where it is not the usual one. Site and page read: `docs/design/pages/strategy.md` lines 120 to 131.
+- Facts, evidence and history of a record are `RestOfRecord`: three folds with their counts. A role nothing proves stands open under them, with what was said of it.
+- `_Register(onFirst:)` hands the page the first answer of its list, and the lead is drawn from it: the list is asked for once.
 
 **Settled for the pages about several companies**
 - What companies in different currencies share is the measure: the profit of each hundred stands in `Vessel`s side by side, and no length holds two currencies. The company that is pressed is `_company` of the page and stands open in every part under it (`FoldRow` with a key that holds whether it is the chosen one).
@@ -25,10 +31,11 @@
 - A change of a price is `PriceMoved` (null where no price moved); a sentence of the server as the name of a row is `sentenceRow`, in both languages.
 - What waits for a yes in a list of matches is the first on lime (`MatchTile(isAsked: true)`).
 - A record has no tabs: `FoldRow`s with how much lies in each, and `?tab=` opens the one it names.
-- What a page asks besides its record (`_RivalScreenState.orNone`) may fail without taking the record with it.
+- What a page asks besides its record goes through `AskedBeside` (`parts/asked_beside.dart`): its place is kept while it comes, says so with "again" where it failed, and is not there where it is closed.
+- Two answers that wait to be settled are said on the closed line of "Who they are to us".
 
 **Handed over, words not read yet:** RUN 52973775811 (CompareScreen of several companies), 52969433156 (the rivals), 52975833770 (BrandsScreen, BrandScreen, OfferScreen).
 
-**Not yet:** the lead's word on `RivalScreen` and `RivalItemScreen` (`machine/notes/ms1.txt`): `orNone` still swallows an extra answer that fails; its place has to be kept while it comes and say so with "again", and be gone only for a reader to whom it is closed. The words of the proof 52969433156 are not read. the rows of what was seen (`_Sightings`) and of our answers (`_AnswerList`) are still `RowTile`; `EffectFigures` still swipes its cases (`CompareCards`).
+**Not yet:** The words of the proof 52969433156 are not read. the rows of what was seen (`_Sightings`) and of our answers (`_AnswerList`) are still `RowTile`; `EffectFigures` still swipes its cases (`CompareCards`).
 
 **To look at:** `/strategy/portfolio/compare?entities=1%2C2%2C3%2C4` (a comma ends a page for `drawn.sh`; `&span=own&from=2026-12-01&to=2027-01-31` is refused), `/strategy/competitors`, `/strategy/competitors/2`, `/strategy/competitors/1?tab=items&item=5` (a match nobody checked), `/strategy/comparisons?offer=offer:1`, `/strategy/changes?change=16`, `/strategy/changes?view=answers&response=2`.

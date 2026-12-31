@@ -309,7 +309,7 @@
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "The month's amount leads over a band of billed and hatched estimate, each limit runs to the line of today, and the limit nearest its end grips in on amber, or lime where tasks wait for money; the table of six columns became bars"
+      "words": "What was spent is a band, whole for what was charged and hatched for the estimate, over the limits of the month with the line of today at their end; the limit that has 0.00035 left takes the amber with 98.6%, and work that cost nothing is twenty dots on teal. Too little use to foretell the month is ten beads with three filled"
     }
   },
   "web:workforce.costs.budgets": {
@@ -370,7 +370,7 @@
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Thirty-eight open tasks stand as dots over the nine states they are in, the four overdue on coral with the first two by name; who has room is grouped by how many more they take and no longer a table"
+      "words": "Thirty-eight open tasks stand as discs over the stage each waits in, the four late ones on coral with the two not begun by name; who has room is told by how many more they take, and a press on Khalid lays his ten skills and the way to his page right under him, on a desk and at 390"
     }
   },
   "web:workforce.day": {
@@ -731,26 +731,32 @@
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Who does what runs from what begins at once to the result along drawn threads, parts left out step back with their reason, and where it stands is a word on sky with its steps and acts; on a phone that word comes first"
+      "words": "The joined result leads project 3 and the plan its neighbours: threads run from the end of each part's words to the face that joins them, whole in teal where done and dotted where planned. The state with its acts grips in, a plan with nothing missing says so at its foot, and the last three of seven versions stand before the rest"
     }
   },
   "web:workforce.quality.item": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
+      "by": "dw2",
+      "on": "2026-12-31",
       "question": "May this result count, and if somebody has said so already: what did they say and why?",
       "leads": "The result as it speaks for itself, its first figure large on ink with its checks as dots at its foot",
       "why": "The verdict stood under 4,900 px of result; it grips into the result now, on lime with its form where it is this reader's, else as the largest word in the hue of what was said, with what was found. The table of figures became figures in their parts, the notices fold behind their count, and what is not known stands once by its reason."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "dw2",
+      "on": "2026-12-31"
     },
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "The figure and six bars of the result stand on black with its checks at the foot, and the verdict grips in with its reason; once it was given a phone shows it before the result, which was 1,100 px further down"
-    }
+      "words": "Accepted is the largest word, on teal, beside the figure it was said about with the six largest customers as bars; the checks are ten dots at the foot of the ink and what held folds beside what did not apply, each the whole width once opened. On review 9 the form of the verdict takes the lime, and on a phone a given verdict comes before its result"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "On a phone a review that was given is led by its verdict, a word, and the figure of the result comes under it"
+      }
+    ]
   },
   "web:workforce.results": {
     "rethought": {
@@ -792,9 +798,9 @@
       }
     },
     "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Looked at again with result 51: the cash at the beginning leads with its day and columns, twelve dots for twelve checks on lime with the way to the review, what is not known once by its reason."
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Cash of 4,986,892 leads on ink over its weeks as posts, teal beside it says Final with ten dots for ten checks; what is not known stands once by reason with both days it was asked for, and all six Show all of result 34 bring back every row of the old table, both summaries of Profitability among them. At 390 a draft goes on in a second line"
     }
   },
   "web:workforce.tower": {

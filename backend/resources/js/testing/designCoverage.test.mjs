@@ -17,6 +17,7 @@ import { comparedAll, explainedHere, written } from '../../../../tools/screens/c
 import { looks, parts, telephones } from '../../../../tools/screens/proof/parts.mjs';
 import { compared, explained, flat, lost } from '../../../../tools/screens/tour/compared.mjs';
 import { fileName, keep, keptBefore } from '../../../../tools/screens/tour/kept.mjs';
+import { itinerary } from '../../../../tools/screens/tour/pages.mjs';
 import { recordOf, saysOf } from '../../../../tools/screens/tour/phone-says.mjs';
 import { paired, read, sizeIn } from '../../../../tools/screens/tour/sheets.mjs';
 
@@ -407,4 +408,33 @@ test('pages that are proven on many machines are dealt out once each, and what n
     // Which looks do without the release before is said twice: where the trees are laid out, and where they are served.
     const alone = ['.github/workflows/ci.yml', 'tools/screens/looks/look.sh'].map((file) => readFileSync(new URL(`../../../../${file}`, import.meta.url), 'utf8').match(/look }}' in ([a-z|]+)\) ;; \*\)|case \$what in ([a-z|]+)\) ;; \*\)/));
     assert.deepEqual(alone.map((met) => met?.[1] ?? met?.[2]), ['access|guide|room', 'access|guide|room']);
+});
+
+test('every choice of a page is opened, and of what several choices show together a few', () => {
+    // A register whose choices are links: each view of it leads to itself with one choice more.
+    const keys = { severity: ['none', 'high'], likelihood: ['rare', 'likely'], determination: ['open', 'determined'], found: ['quarter', 'year'], owner: ['nobody', 'me'], state: ['late', 'due'] };
+    const placeOf = (address) => {
+        const said = [...new URL(address, 'http://here').searchParams].filter(([key]) => !['entity', 'office'].includes(key)).sort();
+
+        return { name: 'risks', page: 'risks', office: null, view: said.map(([key]) => key).join('&'), exact: said.map(([key, value]) => (/^\d+$/.test(value) ? key : `${key}=${value}`)).join('&') };
+    };
+    const route = itinerary({ placeOf }, 2);
+    const queue = [route.take('/risks', 'the router')];
+    for (const { address } of queue) {
+        for (const [key, values] of Object.entries(keys)) for (const value of values) {
+            const url = new URL(address, 'http://here');
+            url.searchParams.set(key, value);
+            const one = route.take(url.pathname + url.search, address);
+            if (one) queue.push(one);
+        }
+    }
+    const opened = queue.map(({ address }) => address);
+
+    for (const [key, values] of Object.entries(keys)) for (const value of values) assert.ok(opened.includes(`/risks?${key}=${value}`), `${key} is ${value}`);
+    assert.equal(opened.length, 1 + 12 + 3);
+    // Another view of the page is not a choice in this one, and has choices of its own; a record in it is opened as well.
+    const one = route.take('/risks?view=map', '/risks?severity=none');
+    assert.ok(one);
+    assert.ok(route.take('/risks?view=map&country=KW', one.address));
+    assert.ok(route.take('/risks?view=map&risk=7', one.address));
 });

@@ -343,6 +343,17 @@ void main() {
       expect(screen.lines, isNot(contains('Tax included. Delivery not stated.')));
     });
 
+    testWidgets('two answers on a term are known before anything is opened', (tester) async {
+      const waits = 'Two answers stand against each other';
+      for (final isDisputed in [true, false]) {
+        final screen = await _open(tester, 'strategy.rival', const {
+          'party': '1',
+        }, _rival(isDisputed: isDisputed));
+
+        expect(screen.says(waits), isDisputed);
+      }
+    });
+
     testWidgets('two answers on a term are settled by nobody who did not choose one', (
       tester,
     ) async {

@@ -1,6 +1,7 @@
 <script setup>
-/* The versions of a plan, the latest first: who made each and why, who said yes, a line or two each, and each as it was, read when it is asked for. */
+/* The versions of a plan, the latest first: who made each and why, who said yes, a line or two each, the last three before the others, and each as it was, read when it is asked for. */
 import { ref } from 'vue';
+import FirstFew from '../../FirstFew.vue';
 import PlanPart from './PlanPart.vue';
 import SinceWhen from '../shared/SinceWhen.vue';
 import StateBlock from '../../StateBlock.vue';
@@ -41,14 +42,16 @@ async function read(number) {
 </script>
 
 <template>
-  <ul class="versions">
-    <li v-for="one in project.plans" :key="one.number">
-      <p class="versions__head"><strong>{{ isolateFigures(word('version', { n: one.number })) }}</strong> <StateMark of="plan" :state="one.state" /></p>
-      <UiButton size="sm" variant="ghost" class="versions__see" @click="read(one.number)">{{ word('see') }}</UiButton>
-      <p class="versions__said"><span v-if="saidOf(one)">{{ saidOf(one) }}</span> <SinceWhen :on="one.accepted_at ?? one.at" /></p>
-      <p v-if="one.because"><bdi>{{ word('because', { why: one.because }) }}</bdi></p>
-    </li>
-  </ul>
+  <FirstFew v-slot="{ rows }" :rows="project.plans" :most="3">
+    <ul class="versions">
+      <li v-for="one in rows" :key="one.number">
+        <p class="versions__head"><strong>{{ isolateFigures(word('version', { n: one.number })) }}</strong> <StateMark of="plan" :state="one.state" /></p>
+        <UiButton size="sm" variant="ghost" class="versions__see" @click="read(one.number)">{{ word('see') }}</UiButton>
+        <p class="versions__said"><span v-if="saidOf(one)">{{ saidOf(one) }}</span> <SinceWhen :on="one.accepted_at ?? one.at" /></p>
+        <p v-if="one.because"><bdi>{{ word('because', { why: one.because }) }}</bdi></p>
+      </li>
+    </ul>
+  </FirstFew>
   <UiModal :open="open !== null" size="lg" :title="word('older', { n: open ?? '' })" @close="open = null">
     <PlanPart v-if="version" :plan="version" :title="saidOf(project.plans.find(({ number }) => number === open))" />
     <StateBlock v-else :state="state" :rows="6" @retry="read(open)" />
