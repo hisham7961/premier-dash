@@ -8870,6 +8870,7 @@ export default {
             packNotHere: 'هذا الموضوع غير مسجَّل',
             pathOf: 'النسخة {name}',
             path: 'ما بقي قبل أن تسري',
+            wayTaken: 'كيف وُضعت موضع التنفيذ',
             stepsDone: 'تمّ {n} من {all} من خطوات الطريق',
             inForceFrom: 'سارية من',
             until: 'حتى {date}',

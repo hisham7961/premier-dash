@@ -77,3 +77,10 @@
 - `DashboardWidget`: a part of another page that nobody named is called as on its own page; six of them were all "Part of a page".
 - Seen and left as they are: `officer`, `agreement`, `pricing-file`, the first page, the templates, making and removing a board, the companies of an Odoo account, `StreamList`, `strategy.find`.
 - A picture of a whole page (`snap.mjs … |full`) can show a head without its cut corner or dots without their second row: it is taken while the window grows. The same page in a window as tall as it is whole.
+
+**Judged at the end (31 December, evening):** the 29 pages named to the judge, before beside after, and every reason written since: eleven of them were held against the open page (cases, presence, approvals, risks, both studies' folded parts, unusual entries, reviews, supply-kinds), each word is there. Mended:
+- `rule`: a version whose steps are all taken folds its way at the foot (`legal.law.wayTaken`); the heading "What is left before it applies" stands only while something is left. A version says its name once and its days beside it.
+- `entity` (year and accounts): the lists on their way into the books run on in columns; the state that names a list is not said in its rows.
+- `audit.check`: how pressing the check is has its colour only while something is open.
+- Seen and left: a name of three lines at 390 moves what is under the bar by 0.051 when it comes (rule, entity); it is the bar of every page.
+- 53006794665, 53006906260, 53004039988, 53004305496 were queued still; the three reasons with `"what": "."` in `legal.dl2.json` wait for the third of them.
