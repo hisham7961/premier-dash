@@ -71,7 +71,7 @@ A tile `hue` makes the whole piece a block of that matter; `tint` only gives its
 | `consolidation/HeldCompanies` | The companies of a group as bands: what it owns is solid, what others own is hatched |
 | `accounts/KindLead` | A part nobody can explain, as the hatched end of the whole |
 
-A row that is pointed at and its place in a drawing share one `near`: the page holds it, both take it by `v-model:near`.
+A row that is pointed at and its place in a drawing share one `near`: the page holds it, both take it by `v-model:near`. The keyboard lights it as the pointer does: `v-on="toward(() => { near = row.key; })"` on the row, `away(…)` round the list (`lib/pointed.js`). A box for a figure that is hard to read says under it what it comes to (`reads(value)` of `FormFields`: 1,440 minutes are a day).
 
 ---
 

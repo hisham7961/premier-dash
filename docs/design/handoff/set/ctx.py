@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ctx.py KEY — how long the context of whoever works on this piece now is, in thousands of tokens: it is read again at every step."""
 import glob, json, os, sys
-key = f'KEY={sys.argv[1]} ·'; most = 240
+key = f'KEY={sys.argv[1]} ·'; most = 340
 files = sorted(glob.glob('/root/.claude/projects/*/*/subagents/workflows/*/agent-*.jsonl'), key=os.path.getmtime, reverse=True)[:24]
 for file in files:
     with open(file) as lines:
