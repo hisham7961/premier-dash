@@ -112,3 +112,4 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - Not seen: ListedMark in the file of a company, CostParts inside PackScreen (the old page still, of none of the lists here), WaysCompared's result, WorkOn on a request to an adviser.
 - `legal_outsider_test.dart` ("the app opens on what they are engaged for") fails in the app that is up at its list of what more there is; nothing of ml2 touches it. Ask it by itself.
 - 21 files of the centre still measure the foot of an upper piece by hand (`grep -rn "0\.46" mobile/lib/ui/screens/legal`); AboveGrip is meant for them.
+- Handed over: 52980258492 (legal/ProductsScreen, IndustriesScreen, ChangeScreen, MonitoringScreen, ComplianceEntryScreen, ComplianceRequirementScreen, ComplianceAreaScreen, GuardrailPolicyScreen, IncidentScreen). Not read, nor any of the runs before it.
