@@ -813,7 +813,8 @@ class WidgetCard extends StatelessWidget {
   final FiltersController filters;
 
   /// A page of the app, for as long as it is this reader's.
-  OwnPage _own(String page, Widget screen) => OwnPage(auth: auth, page: page, child: screen);
+  OwnPage _own(String page, String name, Widget screen) =>
+      OwnPage(auth: auth, page: page, called: name, child: screen);
 
   /// Where a panel widget's own screen is on the phone, when this app has one.
   ///
@@ -833,28 +834,47 @@ class WidgetCard extends StatelessWidget {
   /// against the registry and fails when a panel source is not mapped here, which is where
   /// that would be caught.
   Widget? _panelScreen() => switch (built.source) {
-    'insights' => _own('insights', InsightsScreen(auth: auth, filters: filters)),
-    'analytics.forecast' => _own('outlook', OutlookScreen(auth: auth, filters: filters)),
-    'targets' => _own('targets', TargetsScreen(auth: auth, filters: filters)),
-    'finance' || 'finance.expenses' => _own('finance', FinanceScreen(auth: auth, filters: filters)),
+    'insights' => _own('insights', 'nav.insights', InsightsScreen(auth: auth, filters: filters)),
+    'analytics.forecast' => _own(
+      'outlook',
+      'nav.outlook',
+      OutlookScreen(auth: auth, filters: filters),
+    ),
+    'targets' => _own('targets', 'nav.targets', TargetsScreen(auth: auth, filters: filters)),
+    'finance' || 'finance.expenses' => _own(
+      'finance',
+      'nav.finance',
+      FinanceScreen(auth: auth, filters: filters),
+    ),
     'subscriptions.movement' => _own(
       'subscriptions',
+      'nav.subscriptions',
       SubscriptionsScreen(auth: auth, filters: filters),
     ),
-    'cash-flow.statement' => _own('cash-flow', CashFlowScreen(auth: auth, filters: filters)),
-    'analytics.abc' => _own('abc', ConcentrationScreen(auth: auth, filters: filters)),
-    'analytics.reorder' => _own('reorder', ReorderScreen(auth: auth, filters: filters)),
+    'cash-flow.statement' => _own(
+      'cash-flow',
+      'nav.cashFlow',
+      CashFlowScreen(auth: auth, filters: filters),
+    ),
+    'analytics.abc' => _own('abc', 'nav.abc', ConcentrationScreen(auth: auth, filters: filters)),
+    'analytics.reorder' => _own(
+      'reorder',
+      'nav.reorder',
+      ReorderScreen(auth: auth, filters: filters),
+    ),
     'admin.data-quality' => _own(
       'admin.dataQuality',
+      'nav.dataQuality',
       DataQualityScreen(auth: auth, filters: filters),
     ),
     'legal.control-tower' => _own(
       'legal.overview',
+      'nav.legal',
       ControlTowerScreen(auth: auth, filters: filters),
     ),
     // The control tower of the center, or the first page of it that is this reader's.
     'strategy.control-tower' => switch (wayIntoStrategy(auth.user)) {
-      final way? => _own(way.page, way.opens(auth, filters, const {})),
+      final way? => _own(way.page, 'nav.strategy', way.opens(auth, filters, const {})),
       _ => null,
     },
     // The pages of the connectivity center are not on the phone yet, so it opens on the web.

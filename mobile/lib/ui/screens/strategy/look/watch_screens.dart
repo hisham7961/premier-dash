@@ -921,6 +921,7 @@ class _CoverageScreenState extends State<CoverageScreen> {
                     days: days,
                     withList: true,
                     tellsTrouble: item != refused,
+                    tellsLast: true,
                     onTap: toItem(item),
                   ),
               ]),
@@ -934,7 +935,13 @@ class _CoverageScreenState extends State<CoverageScreen> {
           children: [
             FewRows(key: ValueKey('rests $chosen'), most: 20, isUnderHead: false, [
               for (final item in resting)
-                WatchedRow(item, words: words, withList: true, onTap: toItem(item)),
+                WatchedRow(
+                  item,
+                  words: words,
+                  withList: true,
+                  tellsLast: true,
+                  onTap: toItem(item),
+                ),
             ]),
           ],
         ),

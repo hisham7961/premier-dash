@@ -60,17 +60,26 @@ class GuardianQuestions extends StatelessWidget {
     final outcomes = groups.entries.toList()
       ..sort((a, b) => _weight(a.value.first.$2).compareTo(_weight(b.value.first.$2)));
 
-    Widget asked(Json question, String? why) => EntryRow(
-      name: sentence(context, question['name']) ?? '',
-      about: [
-        ?why,
-        rowsOf(question['limits']).isEmpty
-            ? _t(context, 'noLimits')
-            : together(Strings.of(context), [
-                for (final one in rowsOf(question['limits'])) limit(one),
-              ]),
-      ].join('\n'),
-    );
+    // Questions that came to the same for the same reason and share their limits stand together: a name each, and what
+    // they share once under them.
+    List<Widget> asked(List<(Json, Signal, String?)> all) {
+      final alike = <String, List<String>>{};
+      for (final (question, _, why) in all) {
+        final limits = rowsOf(question['limits']);
+        final shared = [
+          ?why,
+          limits.isEmpty
+              ? _t(context, 'noLimits')
+              : together(Strings.of(context), [for (final one in limits) limit(one)]),
+        ].join('\n');
+        (alike[shared] ??= []).add(sentence(context, question['name']) ?? '');
+      }
+
+      return [
+        for (final MapEntry(key: shared, value: names) in alike.entries)
+          EntryRow(name: names.join('\n'), about: shared),
+      ];
+    }
 
     return RowPanel(
       title: _t(context, 'questions'),
@@ -104,10 +113,8 @@ class GuardianQuestions extends StatelessWidget {
             ]),
             isAboutKept: false,
             isOpen: all.any((one) => _tells(checks, one.$1)),
-            within: (context) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [for (final (question, _, why) in all) asked(question, why)],
-            ),
+            within: (context) =>
+                Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: asked(all)),
           ),
       ],
     );

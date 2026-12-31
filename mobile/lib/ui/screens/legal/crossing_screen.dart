@@ -260,7 +260,7 @@ class CrossingScreen extends StatelessWidget {
                       name: _summed(strings, one),
                       about: together(strings, [
                         provenanceOf(strings, one).words,
-                        periodOf(context, one),
+                        amidLine(periodOf(context, one)),
                         if (one['source_note'] != null) named(one['source_note']),
                       ]),
                     ),
@@ -333,7 +333,7 @@ class CrossingScreen extends StatelessWidget {
                     together(strings, [
                       strings('legal.crossBorder.supply.kindOf.${supply['record_kind']}'),
                       if (mapOrNull(supply['description']) case final description?)
-                        periodOf(context, description),
+                        amidLine(periodOf(context, description)),
                     ]),
                   ]),
               ],

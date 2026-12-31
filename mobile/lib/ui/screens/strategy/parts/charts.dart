@@ -3041,3 +3041,118 @@ class _Seen extends Painted {
     }
   }
 }
+
+/// What a score counts, unrolled: a field for each part, as wide as the part weighs, and in it how the thing stands of a
+/// hundred. A part nothing is known of is hatched whole. A part keeps its place and its hue in every row, and in the rose
+/// that is read behind it.
+class PartFields extends StatelessWidget {
+  const PartFields(this.parts, {super.key, this.high = 30});
+
+  final List<({double weight, double? value})> parts;
+  final double high;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: Size(double.infinity, high), painter: _PartFields(this, context)),
+  );
+}
+
+class _PartFields extends Painted {
+  _PartFields(this.of, super.context) : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final PartFields of;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [
+    for (final one in of.parts) ...[one.weight, one.value],
+    isRight,
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const apart = 3.0;
+    final all = of.parts.fold(0.0, (sum, one) => sum + one.weight);
+    if (all <= 0) return;
+    final room = size.width - apart * (of.parts.length - 1);
+    const round = Radius.circular(Corner.mark);
+    var from = 0.0;
+    for (final (index, one) in of.parts.indexed) {
+      final wide = one.weight / all * room;
+      final left = isRight ? size.width - from - wide : from;
+      final field = RRect.fromLTRBR(left, 0, left + wide, size.height, round);
+      if (one.value case final value?) {
+        canvas.drawRRect(field, Paint()..color = hues.track);
+        final tall = math.max(4, size.height * (value / 100).clamp(0, 1));
+        final full = RRect.fromLTRBR(left, size.height - tall, left + wide, size.height, round);
+        canvas.drawRRect(
+          full,
+          Paint()..shader = hueOfPart(index, hues).run().createShader(full.outerRect),
+        );
+      } else {
+        hatch(canvas, field, color: hues.hatch.withValues(alpha: 0.5), step: 6);
+      }
+      from += wide + apart;
+    }
+  }
+}
+
+/// The money of a plan from nought: hatched down to the least there will be, with a stroke at what is left in the end.
+/// [reach] is what all that stand under each other share. It grows the way the page is read.
+class CashDip extends StatelessWidget {
+  const CashDip({super.key, required this.lowest, required this.net, required this.reach});
+
+  final double lowest;
+  final double net;
+  final (double, double) reach;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      size: const Size(double.infinity, Space.five),
+      painter: _CashDip(this, context),
+    ),
+  );
+}
+
+class _CashDip extends Painted {
+  _CashDip(this.of, super.context) : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final CashDip of;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [of.lowest, of.net, of.reach, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (low, high) = of.reach;
+    if (high <= low) return;
+    const round = Radius.circular(Corner.mark);
+    double x(double value) {
+      final at = 2 + (value - low) / (high - low) * (size.width - 4);
+
+      return isRight ? size.width - at : at;
+    }
+
+    RRect part(double from, double to, double inset) => RRect.fromLTRBR(
+      math.min(x(from), x(to)),
+      inset,
+      math.max(x(from), x(to)),
+      size.height - inset,
+      round,
+    );
+    canvas.drawRRect(
+      RRect.fromLTRBR(0, size.height / 2 - 1, size.width, size.height / 2 + 1, round),
+      Paint()..color = hues.track,
+    );
+    if (of.lowest < 0) notYet(canvas, part(of.lowest, 0, 5), color: hues.coral.hue);
+    if (of.net > 0) notYet(canvas, part(0, of.net, 5), color: hues.teal.hue);
+    void stroke(double at, Color color, double inset) => canvas.drawRRect(
+      RRect.fromLTRBR(x(at) - 1.5, inset, x(at) + 1.5, size.height - inset, round),
+      Paint()..color = color,
+    );
+    stroke(0, shades.text3, 3);
+    stroke(of.net, shades.text, 0);
+  }
+}
