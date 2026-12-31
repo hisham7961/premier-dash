@@ -1506,7 +1506,12 @@
         "what": "old clothes",
         "why": "Two texts lead this page, the one before and the one now, and neither is a figure."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Two passages of a licensing decision fill the black piece at reading size, year struck and two years marked, 50 against 90; accepted, by whom and from which day stands gripped beside it. Proposing something else opens a sheet of two boxes in a hand, recording the new text comes with its first day filled in, and a reader sees the same page without an act."
+    }
   },
   "web:legal.controls": {
     "rethought": {
@@ -1730,7 +1735,12 @@
         "what": "old clothes",
         "why": "The entry is led by the word for how it stands and the drawing of its days; the figures of it are the days in its facts further down."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "The processing agreement that ran out leads with Expired over a spent coral bar and 35 dots for the days since; the checkout flow that is in order stands in plain white with its 200 days. Everything it says lies in one sheet, starting steps asks only for the way of working and the day, and a reader keeps the page without its buttons."
+    }
   },
   "web:legal.controls.requirement": {
     "rethought": {
@@ -2217,15 +2227,15 @@
   },
   "web:legal.rule": {
     "rethought": {
-      "by": "dl2",
-      "on": "2026-12-29",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "What does this rule lay down and on whom, does it bind yet, and what keeps it from binding?",
-      "leads": "The rule as a clause: on whom it falls, a stem, and what it lays down as the large figure, with its standing, its days and the way to force as a bar of steps under it. Beside it on lime the next step with its act; in force, the day it has held since and who put it there; replaced, the version that holds now.",
-      "why": "The head of facts, the list of eleven steps and five boxes of one sentence each became one clause and one sheet. The step that is next left the list for the signal, where its button is. That a model wrote it is a block of its own with how sure it was. What the rule reads and its other versions went into the margin; the cases, the texts and the bench to try it on are parts of the sheet, and the whole way stands in it as stations."
+      "leads": "The rule as a clause: on whom it falls, a stem, and what it lays down as the large figure, with its standing and days under it. Beside it the next step with its act on lime; in force, the day it has held since; replaced, the version that holds now, and all versions under it.",
+      "why": "The way to force is drawn only while a step of it is left. Once all are taken it is what was: folded at the foot with who took each step and when, so a version that is over opens with its clause, its text, its cases and what differs from the one in force. A version says its name once and its days beside it."
     },
     "seen": {
-      "by": "dl2",
-      "on": "2026-12-29"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:legal.law.cite": {
@@ -2254,9 +2264,9 @@
       }
     },
     "judged": {
-      "by": "judge-dl2",
-      "on": "2026-12-30",
-      "words": "The rate itself is the largest thing on the page and its sentence reads like a clause; the condition stands as a tree in words, the cases as rows that say expected and given. A draft names in the margin what it still wants. The forbidden and the missing rule each say so without an empty frame."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Seen as the duty that was replaced: 5% and the tariff heading are the clause, the version in force and both versions with their days stand at its side. The ten finished steps no longer fill the first screen; they open at the foot with names and hours, and nothing says any more that something is left before it applies."
     }
   },
   "web:legal.rule.write": {

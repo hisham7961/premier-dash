@@ -57,6 +57,12 @@ def read(root):
 (bd,bs,bl,bp),(ad,as_,al,ap)=read(sys.argv[1]),read(sys.argv[2])
 def comp(ps): return [(re.compile('^'+'([\\w.-]+)'.join(re.escape(x) for x in p.split('\0'))+'$'),p,f) for p,f in ps]
 B,A=comp(bp),comp(ap)
+SIDE={}
+def beside(S,f):
+    """all that stands in the folder of a file, as one text"""
+    at=(id(S),os.path.dirname(f))
+    if at not in SIDE: SIDE[at]='\n'.join(t for g,t in S.items() if os.path.dirname(g)==at[1])
+    return SIDE[at]
 def fits(k,P,S,strict,wide=False):
     for r,p,f in P:
         m=r.match(k)
@@ -65,10 +71,10 @@ def fits(k,P,S,strict,wide=False):
         if len(fixed)<2 and k.split('.')[0] in('legal','strategy','workforce','enterprise') and k.count('.')>=2: 
             if not all(('\''+g+'\'') in S[f] for g in m.groups()): continue
         if not strict: return True
-        if all('.' not in g or ('\''+g+'\'') in S[f] or wide and any(q is not p and '.' in q and q[0]!='\0' and t.match(g) for t,q,h in P) for g in m.groups()): return True
+        if all('.' not in g or ('\''+g+'\'') in S[f] or wide and ('\''+g+'\'') in beside(S,f) or any(q is not p and (h==f or wide and os.path.dirname(h)==os.path.dirname(f)) and '.' in q and q[0]!='\0' and t.match(g) for t,q,h in P) for g in m.groups()): return True
     return False
 used=lambda k,lits,P,S,wide=False: k in lits or PL.sub('',k) in lits or fits(k,P,S,True,wide) or fits(PL.sub('',k),P,S,True,wide)
-# A key made by a helper out of two texts (skillSay(strings,'here.$key') with 'workforce.skills.$key') counts as said now; that it was said before is only believed where one text says so.
+# A key made by a helper out of two texts (skillSay(strings,'here.$key') with 'workforce.skills.$key') counts as said now where both stand in one folder; that it was said before is believed where one file says both.
 texts={v.strip() for k,v in ad.items() if used(k,al,A,as_,True)}
 gone=[(k,v) for k,v in bd.items() if used(k,bl,B,bs) and not used(k,al,A,as_,True)]
 print(len(bd),'keys before,',len(ad),'after; named before and nowhere now',len(gone),'; with words said nowhere else',sum(v.strip() not in texts for _,v in gone),file=sys.stderr)
