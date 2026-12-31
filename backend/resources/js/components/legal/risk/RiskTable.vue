@@ -1,5 +1,8 @@
 <script setup>
-/* The rows of the register: what a risk is, how it is marked, what it could cost, by when, and where its handling stands. */
+/*
+ * The rows of the register: what a risk is, how it is marked, by when, where its handling stands, and what it could cost. In a hand the
+ * amount stands beside the name, and under the name its day, where there is one.
+ */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import DueDay from '../DueDay.vue';
@@ -12,6 +15,7 @@ import { formatDate } from '../../../lib/format.js';
 import { inLanguage, nameIn, titleOf } from '../../../lib/legalRisk.js';
 import { theUsual } from '../../../lib/sameForAll.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 
 const props = defineProps({
     rows: { type: Array, required: true },
@@ -20,20 +24,28 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+const inHand = useNarrow('row');
 
 const columns = computed(() => withCompany([
     { key: 'title', label: t('legal.risk.risk'), primary: true, prose: true },
-    { key: 'deadline', label: t('legal.risk.deadline'), nowrap: true, figure: true },
     { key: 'marks', label: t('legal.risk.marks') },
+    { key: 'deadline', label: t('legal.risk.deadline'), nowrap: true },
     { key: 'handling', label: t('legal.risk.handling') },
-    { key: 'penalty', label: t('legal.risk.penalty'), align: 'end' },
+    { key: 'penalty', label: t('legal.risk.penalty'), align: 'end', figure: true },
 ], props.every, t('legal.frame.company')));
 
 const handled = (row) => t(`legal.risk.remediation.${row.remediation_state}`);
 const holder = (row) => row.responsible ?? t('legal.risk.unassigned');
 /** How most of them are handled, and by whom, is said once under them. */
 const usual = computed(() => (props.rows.length < 4 ? [] : [theUsual(props.rows.map(handled)), theUsual(props.rows.map(holder))]));
-const notes = computed(() => usual.value.filter(Boolean).map((state) => t('legal.frame.mostRows', { state })));
+/** So have most of them no legal day, and most are only possible: what more than half of a list says is no news in any row. */
+const most = (is) => props.rows.length >= 4 && props.rows.filter(is).length * 2 > props.rows.length;
+const hasNoDay = (row) => !row.statutory_deadline;
+const isDayless = computed(() => most(hasNoDay));
+const usualSure = computed(() => (most((row) => row.determination === 'possible' && !row.is_proposal) ? 'possible' : null));
+const notes = computed(() => [
+    ...usual.value, isDayless.value && t('legal.case.noDeadline'), usualSure.value && t(`legal.risk.determination.${usualSure.value}`),
+].filter(Boolean).map((state) => t('legal.frame.mostRows', { state })));
 
 const page = (row) => ({ name: 'legal.risk', params: { risk: row.id }, query: underItsCompany(row, props.every) });
 
@@ -48,13 +60,13 @@ function placeAndDay(risk) {
 <template>
   <DataTable :columns="columns" :rows="rows" :row-to="page">
     <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
-    <template #cell-title="{ row }"><NameCell :to="page(row)" :name="nameIn(titleOf(row, locale) ?? t('legal.risk.titleWithheld'))" :under="[placeAndDay(row)]" /></template>
-    <template #cell-marks="{ row }"><RiskMarks :risk="row" /></template>
+    <template #cell-title="{ row }"><NameCell :to="page(row)" :name="nameIn(titleOf(row, locale) ?? t('legal.risk.titleWithheld'))" :under="[placeAndDay(row), inHand && row.statutory_deadline && `${t('legal.risk.deadline')}: ${formatDate(row.statutory_deadline, locale)}`]" /></template>
+    <template #cell-marks="{ row }"><RiskMarks :risk="row" :usual="usualSure" /></template>
     <template #cell-handling="{ row }">
       <span class="cell"><span :class="{ 'sr-only': handled(row) === usual[0] }">{{ handled(row) }}</span><bdi class="under" :class="{ 'sr-only': holder(row) === usual[1] }">{{ holder(row) }}</bdi></span>
     </template>
     <template #cell-penalty="{ row }"><PenaltyAmount :risk="row" /></template>
-    <template #cell-deadline="{ row }"><DueDay :on="row.statutory_deadline" :over="row.is_closed === true">{{ t('legal.risk.noDeadline') }}</DueDay></template>
+    <template #cell-deadline="{ row }"><span v-if="isDayless && hasNoDay(row)" class="sr-only">{{ t('legal.risk.noDeadline') }}</span><DueDay v-else :on="row.statutory_deadline" :over="row.is_closed === true">{{ t('legal.risk.noDeadline') }}</DueDay></template>
   </DataTable>
   <ListNotes v-if="notes.length > 0" :notes="notes" class="usual" />
 </template>
