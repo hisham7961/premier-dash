@@ -85,6 +85,7 @@ abstract class DutyPart {
   FormSheet askWhy({
     required String title,
     required Future<Object?> Function(Json body) send,
+    String? about,
     String? body,
     String? action,
     bool needed = true,
@@ -92,7 +93,7 @@ abstract class DutyPart {
     List<FormAsk> before = const [],
   }) => FormSheet(
     title: title,
-    about: itself,
+    about: about ?? itself,
     body: body,
     action: action ?? title,
     danger: danger,
