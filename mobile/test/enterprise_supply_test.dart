@@ -77,6 +77,9 @@ void main() {
     );
     expect(find.textContaining('3 in all, none differs'), findsWidgets);
 
+    // The rule that holds for every consignment is read on its thread.
+    await tester.tap(find.bySemanticsLabel(RegExp('^Freight. Weight')));
+    await tester.pumpAndSettle();
     for (final words in ['Waits for a yes', 'SEA-1', 'LIGHT', 'Every consignment']) {
       expect(screen.says(words), isTrue, reason: words);
     }

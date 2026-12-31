@@ -103,23 +103,6 @@ NewsMark standingMark(Strings strings, String standing) => NewsMark(
   },
 );
 
-class StandingChip extends StatelessWidget {
-  const StandingChip(this.standing, {super.key});
-
-  final String standing;
-
-  @override
-  Widget build(BuildContext context) => StatusChip(
-    Strings.of(context)('legal.scenario.standing.$standing'),
-    tone: switch (standing) {
-      'blocked' || 'rejected' => Tone.watch,
-      'waiting' || 'approved' => Tone.note,
-      'adopted' => Tone.good,
-      _ => Tone.plain,
-    }.of(context),
-  );
-}
-
 /// Whose decision it is: a company on file, one nobody has formed, or whichever are in view.
 String aboutWhom(Strings strings, Json scenario) {
   if (scenario['is_about_a_prospect'] == true) return strings('legal.expansion.notFormed');

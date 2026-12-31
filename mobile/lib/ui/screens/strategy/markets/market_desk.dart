@@ -12,6 +12,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' show LeadShape;
 import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -206,6 +207,7 @@ class MarketListsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: page,
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -213,7 +215,9 @@ class MarketListsPage extends StatelessWidget {
 
       return [
         AsyncSection<Json>(
-          rows: 6,
+          // Without the choices nothing of the page can be asked for, so its failure is that of the page.
+          isFrame: true,
+          shape: const LeadShape(),
           load: repository.choices,
           builder: (context, choices) => _column(
             parts(
@@ -253,6 +257,7 @@ class MarketRecordPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: page,
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {

@@ -77,14 +77,14 @@ async function accept() {
 .advice li { display: grid; gap: var(--space-3) var(--space-5); align-items: center; justify-items: start; }
 .advice li > * { min-inline-size: 0; }
 .advice h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
-.advice p { margin: 2px 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.advice p { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .advice dl { display: grid; gap: var(--space-3); inline-size: 100%; margin: 0; }
 .advice dl > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--space-3); font-size: var(--type-1); }
 .advice dt { color: var(--text-3); }
 .advice dd { display: grid; gap: var(--space-1); margin: 0; }
 .advice dd b { font-size: var(--type-2); font-weight: var(--weight-name); }
 .advice small { font-size: var(--type-1); color: var(--text-3); }
-.advice__scale { direction: ltr; position: relative; display: block; block-size: 8px; border-radius: 4px; background: var(--ring-rest); }
+.advice__scale { direction: ltr; position: relative; display: block; block-size: 8px; border-radius: var(--corner-pill); background: var(--ring-rest); }
 .advice__scale i { position: absolute; inset-block-start: 50%; inline-size: 18px; block-size: 18px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--tile); box-shadow: inset 0 0 0 4px var(--rest-lit); }
 .is-proposed .advice__scale i { inline-size: 26px; block-size: 26px; background: var(--teal-hue); box-shadow: none; }
 .others { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

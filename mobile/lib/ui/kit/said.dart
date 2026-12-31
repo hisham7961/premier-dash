@@ -85,7 +85,10 @@ class _StateLineState extends State<StateLine> {
             duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : Time.base,
             curve: spring,
             alignment: AlignmentDirectional.topStart,
-            child: Padding(
+            child: Container(
+              // The whole line is pressed, so it is as high as a finger, also with small words alone in it.
+              constraints: const BoxConstraints(minHeight: 48),
+              alignment: AlignmentDirectional.centerStart,
               padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: 11),
               child: Row(
                 // One line beside a button that is higher than it stands in the middle of it.

@@ -40,5 +40,51 @@
       "by": "mn0",
       "on": "2026-12-31"
     }
+  },
+  "phone:ViewPage": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "What does this one view of the area answer, and which of its rows wants me?",
+      "leads": "the figure or the count the view is about, with its days or its like drawn on the same black piece; seen: supply.suppliers (whole by the promised day), treasury.ahead (cash and its weeks), excellence.process (cases), commerce.catalogue (complete), marketing.seasons (the next season by name), treasury.committed (the largest bound amount)",
+      "why": "Every row of a register took five lines, each with its own press for more and a label for every cell. Now a row is its name, what differs and its figure, opens in place, and what most rows agree on is said once over them; the course moved onto the lead, noughts are one line, the steps of a process and the ways between them became one road, and the reasons for what is missing are one line that opens."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ViewOpening": {
+        "words": "the figure, its course or its like on one scale, and what waits gripping in; a first row is headed by its state, day or figure",
+        "looked": "mn0 drew commerce.catalogue, treasury.ahead and marketing.seasons in the running app"
+      },
+      "phonepart:OtherFigures": {
+        "words": "two figures in the colour of their matter, the rest as rows, bare noughts joined in one line, what is not known in one fold",
+        "looked": "mn0 drew excellence.improvements and commerce.customers in the running app"
+      },
+      "phonepart:CoverageLine": "one line under the lead: how whole the data are, on how many sources and until when; it opens on the sources"
+    }
+  },
+  "phonepart:enterprise/views/SourceRow": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "A source with its age and what it lacks stands behind the one line of the sources and no longer before the answer; the row itself is as it was."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:enterprise/views/StateMark": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "A state on the lime takes the ink of the piece and keeps its shape, since a colour of its own would not be read there."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
   }
 }

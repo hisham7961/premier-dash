@@ -386,11 +386,11 @@ class TimeLine extends StatelessWidget {
             goesOn: at < happenings.length - 1,
             isNextNotYet: at < happenings.length - 1 && happenings[at + 1].isNotYet,
           ),
-          child: RowTouch(
-            onTap: one.onOpen,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 26),
-              child: MergeSemantics(
+          child: MergeSemantics(
+            child: RowTouch(
+              onTap: one.onOpen,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 26),
                 child: Row(
                   spacing: Space.two,
                   children: [

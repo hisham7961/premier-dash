@@ -733,16 +733,6 @@ class _FindListState extends State<FindList> {
   }
 }
 
-/// A few words in a chip whose colour says how much they want attention.
-class SaidChip extends StatelessWidget {
-  const SaidChip(this.said, {super.key});
-
-  final Said said;
-
-  @override
-  Widget build(BuildContext context) => StatusChip(said.text, tone: toneColor(context, said.tone));
-}
-
 /// A row that opens a record: its name, what tells it from the others, and where it stands.
 class RecordRow extends StatelessWidget {
   const RecordRow({
