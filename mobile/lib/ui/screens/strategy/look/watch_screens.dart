@@ -417,7 +417,10 @@ class WatchlistScreen extends StatelessWidget {
       RowPanel(
         children: [
           if (changes.isEmpty && held.isNotEmpty)
-            EntryRow(name: words('watch.changes'), about: words('watch.noChanges')),
+            EntryRow(
+              name: words('watch.changes'),
+              about: '${words('watch.lastOf30')}\n${words('watch.noChanges')}',
+            ),
           if (stopped.isNotEmpty)
             FoldRow(
               name: words('watch.stoppedItems', {'n': words.count(stopped.length)}),
