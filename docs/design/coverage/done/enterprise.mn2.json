@@ -1,0 +1,58 @@
+{
+  "phone:CatalogueScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Can the system I work with be connected, and what would it tell me?",
+      "leads": "how many can be connected of all that are known, each a socket in the row of its area, on black; what was begun and not finished grips into it on lime",
+      "why": "Seven framed lists with four lines a row became one board of sockets that is pressed to narrow the list; search and area moved from two boxes over the page into one line of the list; what most providers ask and how far they are proven is said once under it; three of an area are read and the rest unfolds."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:SocketMark": "a filled dot can be connected, a ring is plugged in, an outline is not there yet",
+      "phonepart:SocketRow": "an area with its sockets, pressed to make the list about it, the others step back",
+      "phonepart:SocketKey": "what each look means with its count, in the foot that the lime piece grips"
+    }
+  },
+  "phone:ProviderScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What would this one tell me, and can I connect it?",
+      "leads": "each kind of data as a bar that ends at today and goes as far back as the provider allows, on black; the first step grips into it on lime, or bringing a file where nothing can be connected",
+      "why": "Seven boxes of one shape became the drawing, the step and what it asks; New and Goes back were two lines under every kind and are now a heading over those that agree and a figure; the form moved from the foot of the page to the first window; an account that was begun is gone on with before another is opened."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:HowFarBack": "Two lines of words under each kind of data became one bar per kind on the same days, all ending at today on the right in both languages."
+    }
+  },
+  "phonepart:SocketMark": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "A state said in words on every row became one mark: filled can be connected, a ring is plugged in, an outline is not there; the gaps of a provider use the same outline."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WhatItAsks": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "One paragraph of the provider's way became numbered steps on a line, the rights to give stand as pills, and what is never given has its own heading."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    }
+  }
+}

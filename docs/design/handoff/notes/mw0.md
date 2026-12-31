@@ -221,7 +221,7 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - `EventLine`: whoever did several things in one minute is named at the first of them, and the level all of them speak of as well.
 - `RunSteps` (`work/order_parts.dart`): the state and the moment most of the steps share stand once under them (`UsualLine`).
 - `GiveRemark`: the four answers are equally large, a sign over its word, two to a line where a word would break; what they send and ask is as it was.
-- `WorkQuality`: on the page of a piece of work each check is a disc (`ChecksHeld` in `quality/review_parts.dart`, the one of the result page); how a review was done waits behind one line there (`ReviewSaid(isBeside: true)`), and stands open on the page of the review itself.
+- `WorkQuality` takes the checks and the review as `quality/review_parts.dart` draws them now (dots for the checks, how a review was done behind one press); nothing of it is drawn twice here.
 - `HeldLines`: what is drawn begins at one edge in every line. `FacesToChoose` grows with the letters and answers the finger.
 - Looked at and left as they are: StandingLead, WhoseHead, WhoFace, WhoLine, Portraits, DuePick with its calendar, `whoLegend`, LessonFigures, LessonThread, BetterWay, WorkOfSomebody, CostOf, RefLines, DayHead, SkillsField, LevelField, StepFields, the key to the signs in its code (each sign once), BudgetsScreen, `FootButton` on the page of the strategy's office. OpenDepartment, CameOut with a result, PressedMark and BehindIt were only read.
 - `EachMinute` is held by "an open page … is read again each minute, for as long as it is open" in `workforce_ops_test.dart` (tower, day, health).

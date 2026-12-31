@@ -77,8 +77,8 @@ const isTight = computed(() => marks.value.length * 40 > width.value);
 
 <style scoped>
 .line { position: relative; direction: ltr; }
-.line__zero { position: absolute; inset-inline: 0; block-size: 2px; border-radius: 1px; background: var(--text-3); opacity: 0.55; }
-.line__mark { position: absolute; inline-size: 18px; margin-inline-start: -9px; border-radius: 9px; transition: opacity var(--time-quick); }
+.line__zero { position: absolute; inset-inline: 0; block-size: 2px; border-radius: var(--corner-pill); background: var(--text-3); opacity: 0.55; }
+.line__mark { position: absolute; inline-size: 18px; margin-inline-start: -9px; border-radius: var(--corner-pill); transition: opacity var(--time-quick); }
 .line__mark::after { content: ''; position: absolute; inset: -3px; }
 .line__mark--below { background: linear-gradient(var(--coral-lit), var(--coral-deep)); color: var(--coral-ink); }
 .line__mark--above { background: linear-gradient(var(--teal-lit), var(--teal-deep)); color: var(--teal-ink); }

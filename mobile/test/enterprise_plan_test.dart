@@ -296,6 +296,8 @@ void main() {
       },
     );
 
+    // What each version says of a period lies behind the line that names it.
+    await screen.tap('What each version says of each period');
     for (final words in [
       'Seen to come to',
       'Version 1: 1,000.000 KWD',

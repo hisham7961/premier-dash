@@ -4,26 +4,51 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
-import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../strategy/parts/words.dart' show countOf;
-import '../parts/asking.dart' show QuietLine;
 import '../parts/moments.dart';
-import '../parts/said_mark.dart';
 import '../parts/who.dart';
 import '../workforce_links.dart';
 import 'quality_words.dart';
 
-/// A line of a review: which work, why it is looked at, who made it and who looks. A result an AI looked at is
-/// said to be that.
+/// The title of the work a review is of, in its own direction.
+String titleOfReview(Strings strings, Json review) =>
+    isolated(mapOf(review['order'])['title'] as String? ?? qualitySay(strings, 'review.noTitle'));
+
+/// The name of somebody whose face stands beside it.
+String bareName(Strings strings, Object? said) => switch (Somebody.from(said)) {
+  final who? => isolated(who.name(strings)),
+  null => strings('workforce.parts.nobody'),
+};
+
+/// It waits, and for this one: `u1`.
+bool waitsFor(Json review, String reader) =>
+    mapOf(review['state'])['code'] == 'waiting' && mapOf(review['reviewer'])['id'] == reader;
+
+/// Why nearly every result is looked at. A row says only what is another reason.
+bool _isUsual(Json review) =>
+    mapOf(review['kind'])['code'] == 'due' && mapOf(review['why'])['code'] == 'asked_by_its_risk';
+
+/// The reason nearly all of these have, in words, for the one place where it is said for them.
+String? usualReason(Strings strings, List<Json> reviews) {
+  final one = reviews.where(_isUsual).firstOrNull;
+
+  return one == null
+      ? null
+      : together(strings, [
+          saidIn(strings, one['kind']),
+          if (saidIn(strings, one['why']) case final why?) amidLine(why),
+        ]);
+}
+
+/// A line of a review: which work, who made it and with whom it lies, and its day. Under it only what is out of the
+/// usual: another reason, what was found, that an AI looked at it.
 class ReviewRow extends StatelessWidget {
   const ReviewRow(this.review, {super.key, required this.auth, required this.filters});
 
@@ -34,195 +59,225 @@ class ReviewRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    String t(String key, [Map<String, Object?>? args]) => qualitySay(strings, 'review.$key', args);
+    String t(String key) => qualitySay(strings, 'review.$key');
     final given = review['given_at'];
-    final waits = mapOf(review['state'])['code'] == 'waiting';
-    final isMine = waits && mapOf(review['reviewer'])['id'] == 'u${auth.user?.id}';
+    final state = mapOf(review['state'])['code'];
+    final verdict = mapOrNull(review['verdict']);
+    final isAccepted = verdict?['code'] == 'accepted';
     final issues = {for (final one in rowsOf(review['findings'])) ?saidIn(strings, one['issue'])};
+    final further = [
+      if (!_isUsual(review))
+        together(strings, [
+          saidIn(strings, review['kind']),
+          if (saidIn(strings, review['why']) case final why?) amidLine(why),
+        ]),
+      if (issues.isNotEmpty) formatsOf(context).list(issues.toList()),
+      for (final one in rowsOf(review['remarks'])) ?saidIn(strings, one),
+    ].where((line) => line.isNotEmpty);
 
-    return RowTile(
-      title: isolated(mapOf(review['order'])['title'] as String? ?? t('noTitle')),
+    return EntryRow(
+      name: titleOfReview(strings, review),
+      lead: switch (Somebody.from(review['made_by'])) {
+        final who? => Semantics(
+          label: who.being(strings),
+          child: WhoFace(who, size: 38, isMarked: false),
+        ),
+        null => null,
+      },
+      about: together(strings, [
+        '${t('madeBy')} ${bareName(strings, review['made_by'])}',
+        if (waitsFor(review, 'u${auth.user?.id}'))
+          amidLine(t('yours'))
+        else
+          amidLine(
+            '${t(state == 'withdrawn'
+                ? 'wasWith'
+                : given == null
+                ? 'waitsFor'
+                : 'lookedBy')} '
+            // No face says of the reviewer that it is no person.
+            '${Somebody.from(review['reviewer'])?.isAi ?? true ? nameOrNobody(strings, review['reviewer']) : bareName(strings, review['reviewer'])}',
+          ),
+        if (isAccepted)
+          if (saidIn(strings, verdict) case final word?) amidLine(word),
+      ]),
+      state: verdict != null && !isAccepted
+          ? markedIn(strings, 'verdict', verdict)
+          : state == 'withdrawn'
+          ? markedIn(strings, 'review', review['state'])
+          : null,
+      figureText: dayInRow(context, given ?? review['asked_at']),
+      under: isolated(formatsOf(context).time((given ?? review['asked_at']) as String?)),
+      beneath: further.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final line in further) Text(line, style: context.type.bodySmall)],
+            ),
       onTap: workforceLink(context, review['to'] as String?, auth: auth, filters: filters),
-      chips: [
-        review['verdict'] == null
-            ? saidMark(strings, 'review', review['state'])
-            : saidMark(strings, 'verdict', review['verdict']),
-        if (isMine)
-          Text(
-            t('yours'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
-          ),
-      ],
-      lines: [
-        together(strings, [saidIn(strings, review['kind']), saidIn(strings, review['why'])]),
-        if (issues.isNotEmpty) formatsOf(context).list(issues.toList()),
-        '${t('madeBy')}: ${nameOrNobody(strings, review['made_by'])}',
-        '${t(given == null ? 'waitsFor' : 'lookedBy')}: ${nameOrNobody(strings, review['reviewer'])}',
-        given == null
-            ? t('askedAt', {'when': momentOf(context, review['asked_at'])})
-            : t('givenAt', {'when': momentOf(context, given)}),
-        for (final one in rowsOf(review['remarks'])) saidIn(strings, one),
-      ],
     );
   }
 }
 
-/// So many checks, a disc for each that holds and a cross for each that does not, and in words how many of how many.
-class ChecksHeld extends StatelessWidget {
-  const ChecksHeld(this.checks, {super.key, this.color});
-
-  final List<bool> checks;
-
-  /// The ink of the piece where none is named.
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = this.color ?? context.shades.text;
-    final says = Strings.of(context)('workforce.work.result.held', {
-      'n': countOf(context, checks.where((one) => one).length),
-      'of': countOf(context, checks.length),
-    });
-
-    return Semantics(
-      label: says,
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          Wrap(
-            spacing: Space.two,
-            runSpacing: Space.two,
-            children: [
-              for (final isHeld in checks)
-                Container(
-                  width: 18,
-                  height: 18,
-                  decoration: BoxDecoration(color: isHeld ? color : null, shape: BoxShape.circle),
-                  child: isHeld
-                      ? null
-                      : UprightIcon(Signs.close, size: 18, color: context.shades.text),
-                ),
-            ],
-          ),
-          Text(says, style: context.type.bodySmall),
-        ],
-      ),
-    );
-  }
-}
-
-/// What was said in a review: the verdict, by whom and how, what was found and what became of it.
+/// What was said in a review: the verdict as its largest words, by whom and when, what was found and what became of it.
+/// What the review was asked for stands behind one press.
 class ReviewSaid extends StatelessWidget {
   const ReviewSaid(
     this.review, {
     super.key,
     required this.auth,
     required this.filters,
-    this.isBeside = false,
+    this.isPlain = false,
   });
 
   final Json review;
-
-  /// Beside the work it is about: what was said is read there, and how it was looked at waits behind one line.
-  final bool isBeside;
   final AuthController auth;
   final FiltersController filters;
+
+  /// It stands on the hue of its verdict, so that its words take none of their own.
+  final bool isPlain;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => qualitySay(strings, 'review.$key', args);
-    final theme = Theme.of(context).textTheme;
     final severity = mapOrNull(review['severity']);
     final aside = mapOrNull(review['set_aside']);
     final isGiven = review['verdict'] != null;
+    final isOver = mapOf(review['state'])['code'] == 'withdrawn';
     final findings = rowsOf(review['findings']);
-    final facts = [
-      for (final (label, value) in [
-        ('kind', saidIn(strings, review['kind'])),
-        ('askedFor', saidIn(strings, review['why'])),
-        ('level', saidIn(strings, review['level'])),
-        ('method', saidIn(strings, review['method'])),
-        (
-          'qualification',
-          review['qualification'] == null ? null : isolated('${review['qualification']}'),
-        ),
-        ('asked', momentOf(context, review['asked_at'])),
-        if (review['given_at'] case final at?) ('given', momentOf(context, at)),
-      ])
-        if (value != null) FactRow(t(label), value: value),
-    ];
+    final (of, word) = isGiven ? ('verdict', review['verdict']) : ('review', review['state']);
+    final ink = isPlain ? context.shades.text : markedIn(strings, of, word).news.of(context.shades);
+    final small = context.type.bodySmall;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
+      spacing: Space.three,
       children: [
-        Wrap(
+        Row(
           spacing: Space.two,
-          runSpacing: 4,
           children: [
-            isGiven
-                ? saidMark(strings, 'verdict', review['verdict'])
-                : saidMark(strings, 'review', review['state']),
-            if (severity != null && severity['code'] != 'note')
-              saidMark(strings, 'severity', severity),
+            UprightIcon(signIn(of, word), size: 28, color: ink),
+            Expanded(
+              child: Text(
+                saidIn(strings, word) ?? strings('strategy.parts.notKnown'),
+                style: FigureSize.high.words(context),
+              ),
+            ),
           ],
         ),
-        Text(t(isGiven ? 'lookedBy' : 'waitsFor'), style: theme.bodySmall),
-        WhoLine(review['reviewer'], size: 32),
-        if (review['answers_to'] case final who?) ...[
-          Text(t('answersTo'), style: theme.bodySmall),
-          WhoLine(who, size: 32),
-        ],
-        for (final one in rowsOf(review['remarks'])) ProseText(saidIn(strings, one) ?? ''),
-        if (review['note'] case final String note when note.isNotEmpty) QuoteText(note),
-        if (findings.isNotEmpty) Text(t('findings'), style: theme.titleSmall),
-        for (final one in findings)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 2,
-            children: [
-              saidMark(strings, 'severity', one['severity']),
-              Text(
-                saidIn(strings, one['issue']) ?? '',
-                style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+        // Where a fault has the same weight it is said there.
+        if (severity != null &&
+            severity['code'] != 'note' &&
+            !findings.any((one) => mapOf(one['severity'])['code'] == severity['code']))
+          Text(saidIn(strings, severity) ?? '', style: context.type.titleSmall),
+        WhoLine(
+          review['reviewer'],
+          beneath: Text(
+            together(strings, [
+              t(
+                isGiven
+                    ? 'lookedBy'
+                    : isOver
+                    ? 'wasWith'
+                    : 'waitsFor',
               ),
-              if (one['said'] case final String said when said.isNotEmpty) QuoteText(said),
-              if (workforceLink(
-                    context,
-                    mapOrNull(one['order'])?['to'] as String?,
-                    auth: auth,
-                    filters: filters,
-                  )
-                  case final open?)
-                LinkLine(t('findingTask'), open)
-              else if (one['order'] == null && one['not_given'] != null)
-                QuietLine('${t('noTask')} ${saidIn(strings, one['not_given']) ?? ''}'),
-            ],
+              momentOf(context, review['given_at'] ?? review['asked_at']),
+            ]),
+            style: small,
           ),
+        ),
+        if (review['answers_to'] case final who?)
+          WhoLine(who, size: 32, beneath: Text(t('answersTo'), style: small)),
+        for (final one in rowsOf(review['remarks']))
+          Text(saidIn(strings, one) ?? '', style: context.type.bodyMedium),
+        if (review['note'] case final String note when note.isNotEmpty) QuoteText(note),
+        for (final one in findings) _Finding(one, auth: auth, filters: filters, isPlain: isPlain),
         if (aside != null) ...[
-          QuietLine(
+          Text(
             t('setAside', {
               'checks': formatsOf(context)
                   .list([for (final one in rowsOf(aside['checks'])) namedIn(strings, one)]),
               'who': nameOrNobody(strings, aside['by']),
               'when': momentOf(context, aside['at']),
             }),
+            style: small,
           ),
           if (aside['why'] case final String why when why.isNotEmpty) QuoteText(why),
         ],
-        if (isBeside)
-          Folded(title: t('method'), bare: true, children: facts)
-        else
-          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: facts),
+        FoldRow(name: t('about'), within: (context) => Pairs(factsOfReview(context, review))),
       ],
     );
   }
 }
 
-/// The checks of a result. What fails or has something to say is read first; those that hold are counted.
+/// What a review was asked for, who has to look, how it was looked at, and its days.
+List<(String, String)> factsOfReview(BuildContext context, Json review) {
+  final strings = Strings.of(context);
+
+  return [
+    for (final (label, value) in [
+      ('kind', saidIn(strings, review['kind'])),
+      ('askedFor', saidIn(strings, review['why'])),
+      ('level', saidIn(strings, review['level'])),
+      ('method', saidIn(strings, review['method'])),
+      (
+        'qualification',
+        review['qualification'] == null ? null : isolated('${review['qualification']}'),
+      ),
+      ('asked', momentOf(context, review['asked_at'])),
+      if (review['given_at'] case final at?) ('given', momentOf(context, at)),
+    ])
+      if (value != null) (qualitySay(strings, 'review.$label'), value),
+  ];
+}
+
+/// One fault a review found: what it is, how grave, in the words of who found it, and the task it became.
+class _Finding extends StatelessWidget {
+  const _Finding(this.one, {required this.auth, required this.filters, required this.isPlain});
+
+  final Json one;
+  final AuthController auth;
+  final FiltersController filters;
+  final bool isPlain;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final open = workforceLink(
+      context,
+      mapOrNull(one['order'])?['to'] as String?,
+      auth: auth,
+      filters: filters,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
+      children: [
+        Text(saidIn(strings, one['issue']) ?? '', style: context.type.titleSmall),
+        if (isPlain)
+          Text(saidIn(strings, one['severity']) ?? '', style: context.type.bodySmall)
+        else
+          markedIn(strings, 'severity', one['severity']),
+        if (one['said'] case final String said when said.isNotEmpty) QuoteText(said),
+        if (open != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: WordLink.on(qualitySay(strings, 'review.findingTask'), onPressed: open),
+          )
+        else if (one['order'] == null && one['not_given'] != null)
+          Text(
+            '${qualitySay(strings, 'review.noTask')} ${saidIn(strings, one['not_given']) ?? ''}',
+            style: context.type.bodySmall,
+          ),
+      ],
+    );
+  }
+}
+
+/// The checks of a result: a dot for each that applies, then those that failed or have something to say; the rest are
+/// counted and stand behind a press.
 class CheckRows extends StatelessWidget {
   const CheckRows(this.checks, {super.key, this.aside = const {}});
 
@@ -240,37 +295,29 @@ class CheckRows extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => qualitySay(strings, 'checks.$key', args);
-    final speaking = [..._of('failed'), ..._of('noted')];
-    final theme = Theme.of(context).textTheme;
+    final (failed, noted, passed) = (_of('failed'), _of('noted'), _of('passed'));
+    final speaking = [...failed, ...noted];
     Widget said(Json one, {bool isMarked = false}) {
       final saw = mapOf(one['saw']);
       final compared = saw['compared'] as num? ?? 0;
 
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 2,
-          children: [
-            Text(
-              namedIn(strings, one),
-              style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-            ),
-            if (isMarked) saidMark(strings, 'check', one['state']),
-            ProseText(
-              saidIn(strings, one['why']) ?? howIn(strings, one) ?? '',
-              style: theme.bodySmall,
-            ),
-            if (compared > 0)
-              QuietLine(
-                t('compared', {
-                  'n': countOf(context, compared),
-                  'same': countOf(context, saw['agreed']),
-                }),
+      return EntryRow(
+        name: namedIn(strings, one),
+        about: saidIn(strings, one['why']) ?? howIn(strings, one),
+        state: isMarked ? markedIn(strings, 'check', one['state']) : null,
+        beneath: compared <= 0 && !aside.contains(one['key'])
+            ? null
+            : Text(
+                [
+                  if (compared > 0)
+                    t('compared', {
+                      'n': countOf(context, compared),
+                      'same': countOf(context, saw['agreed']),
+                    }),
+                  if (aside.contains(one['key'])) t('wasSetAside'),
+                ].join(' '),
+                style: context.type.bodySmall,
               ),
-            if (aside.contains(one['key'])) QuietLine(t('wasSetAside')),
-          ],
-        ),
       );
     }
 
@@ -278,16 +325,28 @@ class CheckRows extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (checks.isEmpty)
-          ProseText(t('none'))
-        else if (speaking.isEmpty)
-          SaidMark(t('allHold'), Signal.positive, Signs.check),
+          Text(t('none'), style: context.type.bodyMedium)
+        else ...[
+          if (speaking.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.two),
+              child: Text(t('allHold'), style: context.type.titleLarge),
+            ),
+          CountDots([
+            ('failed', failed.length, (hues) => hues.coral),
+            ('noted', noted.length, (hues) => hues.sky),
+            ('passed', passed.length, (hues) => hues.teal),
+          ], says: strings.plural('workforce.quality.checks.hold', passed.length)),
+        ],
         for (final one in speaking) said(one, isMarked: true),
         for (final (state, words) in const [('passed', 'hold'), ('not_applicable', 'apart')])
           if (_of(state) case final many when many.isNotEmpty)
-            Folded(
-              title: strings.plural('workforce.quality.checks.$words', many.length),
-              bare: true,
-              children: [for (final one in many) said(one)],
+            FoldRow(
+              name: strings.plural('workforce.quality.checks.$words', many.length),
+              within: (_) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [for (final one in many) said(one)],
+              ),
             ),
       ],
     );

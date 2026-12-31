@@ -46,7 +46,7 @@ const isOne = (steps) => new Set(steps.map(({ state }) => state.key)).size === 1
       <RefusalNote :reasons="refusals" />
       <div class="day__groups"><template v-for="group in groups" :key="group.key">
         <FoldedPart v-if="FOLDED.includes(group.key)" :label="`${word(`groups.${group.key}`)} (${n(group.steps.length)})`"><WorkLines :steps="group.steps" /></FoldedPart>
-        <section v-else class="day__group">
+        <section v-else class="day__group" :class="{ 'day__group--many': group.steps.length > 3 }">
           <h3 class="day__name">{{ word(`groups.${group.key}`) }}</h3>
           <WorkLines :steps="group.steps" :is-said="isOne(group.steps)" :may-answer="mayAnswer" :busy="answering" @answer="answer" />
         </section>
@@ -61,5 +61,7 @@ const isOne = (steps) => new Set(steps.map(({ state }) => state.key)).size === 1
 /* What was done and what was left stand beside each other where there is room for two. */
 .day__groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; gap: var(--space-4) var(--space-6); }
 .day__group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+/* Many pieces of work have the whole row, and what is folded stands under them. */
+.day__group--many { grid-column: 1 / -1; }
 .day__name { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: 500; }
 </style>

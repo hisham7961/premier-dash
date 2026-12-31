@@ -62,7 +62,7 @@ class TitleOfWhom extends StatelessWidget {
       // The head gives its words no height of their own to stop at.
       final beneath = scaler.scale(TypeStep.zero) * 1.2 * (isOneLine ? 1 : 2) + Space.two;
 
-      return Column(
+      final both = Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -115,6 +115,15 @@ class TitleOfWhom extends StatelessWidget {
             ),
           ),
         ],
+      );
+      if (onTap == null) return both;
+
+      // The line alone is lower than a finger: the name of the page over it takes the press as well.
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onTap,
+        child: both,
       );
     },
   );

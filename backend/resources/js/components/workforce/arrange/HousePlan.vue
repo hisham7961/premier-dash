@@ -120,5 +120,7 @@ const plateAt = (room) => { const at = laid.value.get(room.id); return at ? { le
 @container (max-width: 600px) {
   .house__name { font-size: var(--type-0); line-height: var(--leading-head); padding: 0 var(--space-1); }
 }
+/* In a hand the word under each changed room would lie on its neighbours: the ring says it here, and the list under the plan in words. */
+@container (max-width: 400px) { .house__name small { display: none; } }
 @media (max-width: 699px) { .house { gap: var(--space-6); } .house__floor { inset-block-start: -22px; padding: var(--space-1) var(--space-3) var(--space-1); font-size: var(--type-0); } }
 </style>

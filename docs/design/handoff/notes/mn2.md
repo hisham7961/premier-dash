@@ -1,0 +1,12 @@
+# mn2: what is connected and what came in, on the phone
+
+Stands (part 1 of 4, first hand): `CatalogueScreen` (a board of sockets by area, what was begun on lime), `ProviderScreen` (how far back each kind of data goes, up to today; the first step on lime).
+Not thought anew: `ConnectScreen`, `AccountScreen`, `SeenPage` (in `connect_parts.dart`), with `SourcesFound`, `DaysLine`, `StreamsOf`, `RunsOf`, `RefusedOf`, `StorageOfAccount`, `WordsNobodyKnows`.
+
+- Settled: `sockets.dart` has the looks of a provider (teal filled: can be connected; teal ring: read here; lime ring: begun; outline: not yet). An account in `draft`, `validated`, `authorised` or `tested` is begun and not read (`isBegun` of `connect_parts.dart`): it is said so, and its row leads to its steps. The web counts such an account as read here.
+- `WhatItAsks` (`what_it_asks.dart`) is shared with `connect`: numbered steps, rights as pills, what is never given. It has no ground of its own and stands in any tile.
+- `l10n/enterprise/center.dart` is written anew out of the web's words (`phone_words.mjs enterprise/center`): the words of `dn2` for `account`, `source`, `hosts`, `stops` and the steps are there already. What the phone alone says is in `center_phone.dart`.
+- To look at it: company 1; `/enterprise/integrations/catalogue`, `…/catalogue/shopify` (can be connected), `…/relay` (cannot, by file), `…/own1_souq_alkhair` (begun). `/enterprise/integrations/accounts/30/connect` waits for its key; accounts 1 to 16 are read; `?entity=5` for a second company.
+- Thought for `connect`: the step in hand leads on lime with its one act, the way (done, now, later) as a short line of sockets on black over it, what was done and what comes later folded under it; the page that was tried stands right under the step with its two answers.
+- Expect in a proof: on the catalogue the kinds of data are named two at a time and the rest counted (all of them stand on the provider); "Tried on invented answers" and "A key" are said once under the list; "1 account connected" is "Begun, not finished" where nothing is read yet; an area shows three of its rows until "Show all"; the search is behind the pick. On the provider "New" stands once over the kinds that agree, and "Goes back" is the figure of each bar.
+- Not seen yet: a reader who may not connect, and the first day of a house, on both pages. The block of what is read (teal, in place of the lime) was not drawn: every company of the invented world that was looked at has something begun.

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Columns;
 import 'package:premier_dashboard/ui/screens/workforce/quality/advice_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/quality/models_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/quality/performance_of_screen.dart';
@@ -16,7 +17,6 @@ import 'package:premier_dashboard/ui/screens/workforce/quality/quality_screen.da
 import 'package:premier_dashboard/ui/screens/workforce/quality/review_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/quality/reviews_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/quality/rules_screen.dart';
-import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
 
 import 'legal_screen.dart';
 import 'workforce_answers.dart' show wholeEmployee;
@@ -63,7 +63,7 @@ void main() {
 
   testWidgets('a count of the overview opens the reviews it counts', (tester) async {
     final screen = await open(tester, _pages['quality']!);
-    await screen.tap('Contradictions');
+    await screen.tap('Contradictions 1');
 
     expect(find.byType(ReviewsScreen), findsOneWidget);
     expect(
@@ -150,7 +150,10 @@ void main() {
   testWidgets('a figure without a value is not known, and never nought', (tester) async {
     final screen = await open(tester, _review(41));
 
-    expect(screen.says('Not known'), isTrue);
+    // It stands under what is not known, by its name and with the reason nobody knows it.
+    expect(screen.says('What is not known'), isTrue);
+    expect(screen.says('Delivery cost'), isTrue);
+    expect(screen.says('No cost is recorded.'), isTrue);
     expect(screen.lines.where((line) => RegExp(r'^0(\.0+)? KWD$').hasMatch(line)), isEmpty);
     expect(screen.lines, contains('1,250.500 KWD'));
   });
@@ -164,10 +167,14 @@ void main() {
       );
       final names = [for (final one in staff) '${mapOf(one['who'])['name']}'];
 
-      expect([
-        for (final line in screen.lines)
-          if (names.contains(line)) line,
-      ], names);
+      // First those whose work fell short, then everybody: both as the server gave them.
+      final from = screen.lines.indexOf('What was counted');
+      final short = [...screen.lines.take(from).where(names.contains)];
+      expect(short, [...names.where(short.contains)]);
+      expect(screen.lines.skip(from).where(names.contains), names);
+      for (final name in names) {
+        await screen.tap(name);
+      }
       expect(
         screen.lines.any(
           (line) =>
@@ -189,10 +196,10 @@ void main() {
       mapOf((kept('quality')['$office/performance/12']! as Map)['data'])['months'],
     );
     final last = months.last['method_version'];
-    final chart = tester.widget<TrendChart>(find.byType(TrendChart));
+    final chart = tester.widget<Columns>(find.byType(Columns));
 
-    expect(chart.points.length, months.where((one) => one['method_version'] == last).length);
-    expect(chart.points.length, lessThan(months.length));
+    expect(chart.plots.length, months.where((one) => one['method_version'] == last).length);
+    expect(chart.plots.length, lessThan(months.length));
     expect(screen.says('Earlier months were counted in another way'), isTrue);
     expect(screen.says('1 month is not shown, because it counts work you may not open'), isTrue);
   });

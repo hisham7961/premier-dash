@@ -58,18 +58,18 @@ const lanes = computed(() => {
 .lanes .lanes__ends { display: flex; justify-content: space-between; direction: ltr; margin-inline-start: 0; color: var(--text-3); }
 .lanes__ends b { color: var(--text); font-weight: var(--weight-name); }
 /* The name has a line of its own, and what is said of it stands under it. */
-.lanes__name { display: grid; justify-items: start; gap: 2px; min-width: 0; }
+.lanes__name { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; }
 .lanes a { overflow-wrap: anywhere; font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); text-decoration: none; }
 .lanes a:hover { text-decoration: underline; }
 .lanes small { font-size: var(--type-1); color: var(--text-3); }
-.lanes__track { position: relative; direction: ltr; block-size: 22px; border-radius: 11px; background: var(--ring-rest); }
+.lanes__track { position: relative; direction: ltr; block-size: 22px; border-radius: var(--corner-pill); background: var(--ring-rest); }
 .lanes__track.is-never { background: repeating-linear-gradient(135deg, var(--rest-lit) 0 1.5px, transparent 1.5px 7px); }
-.lanes__track i { position: absolute; inset-block: 7px; border-radius: 4px; background: var(--teal-hue); }
+.lanes__track i { position: absolute; inset-block: 7px; border-radius: var(--corner-pill); background: var(--teal-hue); }
 .lanes__track .is-late { background: repeating-linear-gradient(90deg, var(--amber-hue) 0 5px, transparent 5px 9px); }
 .lanes__track em { position: absolute; inset-block: 0; inline-size: 22px; translate: -11px 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--teal-lit), var(--teal-deep)); }
 .lanes__track .is-resting { background: var(--rest-lit); }
 .lanes.is-bare { margin: 0; }
-.lanes.is-bare li { grid-template-columns: minmax(0, 1fr); padding-inline: 11px; }
+.lanes.is-bare li { grid-template-columns: minmax(0, 1fr); padding-inline: var(--space-3); }
 @container (max-width: 34rem) {
     .lanes li { grid-template-columns: 20px minmax(0, 1fr); }
     .lanes__track { grid-column: 1 / -1; }

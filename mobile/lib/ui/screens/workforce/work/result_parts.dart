@@ -21,7 +21,6 @@ import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/who.dart';
 import '../quality/quality_words.dart' show saidIn;
-import '../quality/review_parts.dart' show ChecksHeld;
 import '../quality/result_whole.dart' show resultValue;
 import 'result_says.dart';
 import 'work_words.dart';
@@ -74,7 +73,8 @@ class ResultOpens extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(saidIn(strings, leading['label']) ?? '', style: quiet),
-                  _LeadingValue(leading),
+                  // It stands where its name begins, in both directions.
+                  Align(alignment: AlignmentDirectional.centerStart, child: _LeadingValue(leading)),
                   Text(_aboutFigure(context, leading), style: quiet),
                 ],
               ),
@@ -266,6 +266,11 @@ class ResultCounts extends StatelessWidget {
             for (final one in rowsOf(result['checks']))
               if (one['passed'] is bool) one['passed'] == true,
           ];
+          final held = checks.where((one) => one).length;
+          final says = _t(strings, 'held', {
+            'n': countOf(context, held),
+            'of': countOf(context, checks.length),
+          });
           final why = sentenceOf(strings, result['why']);
 
           return Column(
@@ -289,7 +294,36 @@ class ResultCounts extends StatelessWidget {
               if (!isFinal) ProseText(_t(strings, 'draft'), style: context.type.bodyMedium),
               if (result['is_of_a_former_aim'] == true)
                 ProseText(_t(strings, 'former'), style: context.type.bodyMedium),
-              if (checks.isNotEmpty) ChecksHeld(checks),
+              if (checks.isNotEmpty)
+                Semantics(
+                  label: says,
+                  excludeSemantics: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.two,
+                    children: [
+                      Wrap(
+                        spacing: Space.two,
+                        runSpacing: Space.two,
+                        children: [
+                          for (final isHeld in checks)
+                            Container(
+                              width: 18,
+                              height: 18,
+                              decoration: BoxDecoration(
+                                color: isHeld ? context.shades.text : null,
+                                shape: BoxShape.circle,
+                              ),
+                              child: isHeld
+                                  ? null
+                                  : UprightIcon(Signs.close, size: 18, color: context.shades.text),
+                            ),
+                        ],
+                      ),
+                      Text(says, style: context.type.bodySmall),
+                    ],
+                  ),
+                ),
               Wrap(
                 spacing: Space.three,
                 runSpacing: Space.one,
@@ -481,7 +515,11 @@ class ResultFolds extends StatelessWidget {
     };
     // How much of it was read is seen without opening anything.
     final read = together(strings, [
-      if (sources.isEmpty) _t(strings, 'noSources'),
+      // More words follow it on the line.
+      if (sources.isEmpty)
+        coverage.isEmpty
+            ? _t(strings, 'noSources')
+            : _t(strings, 'noSources').replaceFirst(RegExp(r'\.$'), ''),
       if (coverage.isNotEmpty)
         '${_t(strings, 'coverage')}: ${formatsOf(context).list(coverage.toList())}',
     ]);
