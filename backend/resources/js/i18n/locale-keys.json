@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37497,
+    "count": 37498,
     "web_count": 34241,
-    "handset_count": 23498,
+    "handset_count": 23499,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -3053,6 +3053,7 @@
         "assistant.offer.openDraft",
         "assistant.offer.openWork",
         "assistant.offer.period",
+        "assistant.offer.underWay",
         "assistant.openerBody",
         "assistant.openerTitle",
         "assistant.placeholder",
