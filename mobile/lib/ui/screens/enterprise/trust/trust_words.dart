@@ -1,6 +1,8 @@
 /// How the pages of trust say the server's words, and the figures of a month as they are and as they would be.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
@@ -32,6 +34,18 @@ String restsOnIt(Strings strings, List<Json> figures) => figures.isEmpty
           ].join(strings.locale.languageCode == 'ar' ? '، ' : ', ')}';
 
 const _few = 4;
+
+/// The places an amount is written with: those of its currency, and more only where one of [amounts] holds more. The server
+/// keeps some at one scale for every currency, and some without the noughts at their end.
+int placesIn(Object? currency, Iterable<Object?> amounts) =>
+    [
+      for (final one in amounts)
+        if (one != null)
+          ('$one'.split('.').elementAtOrNull(1) ?? '').replaceFirst(RegExp(r'0+$'), '').length,
+    ].fold(
+      const {'KWD', 'BHD', 'OMR', 'JOD', 'IQD', 'TND', 'LYD'}.contains(currency) ? 3 : 2,
+      math.max,
+    );
 
 /// Those figures that would be others, before and after.
 class BeforeAfter extends StatelessWidget {
