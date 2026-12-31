@@ -85,6 +85,34 @@
       "page": "^(CompaniesScreen|EntitiesScreen)$",
       "what": "^\"(بحث|Search)\" \\(text\\)$",
       "why": "Searching among the companies is the first pick over their rows; its field opens in a sheet with the keyboard up, and the words stay in sight on the pick."
+    },
+    {
+      "page": "^RelatedPartiesScreen$",
+      "what": "^\"[^\"]+\" to /",
+      "under": "عبر الحدود والتوسّع",
+      "why": "The pages of the center are opened from the one button with the name of the part and of the page; the sheet behind it lists every one of them."
+    },
+    {
+      "page": "^RelatedPartyScreen$",
+      "what": "حسنًا|الإلغاء|اختيار التاريخ",
+      "under": "^تسجيل واقعة$",
+      "why": "The day of a fact is picked on the picker of the kit, whose buttons say what the day will do: pick this day, or cancel."
+    },
+    {
+      "page": "^EntityAccessScreen$",
+      "what": "^يفقد طارق السحابي هذه السجلات في الحال",
+      "under": "^سحب الإذن$",
+      "why": "The sentence stands in the sheet that takes a leave back and names whoever it was opened for; the leave that ends first is now the first to be pressed, and that is somebody else."
+    },
+    {
+      "page": "^RelatedPartiesScreen$",
+      "what": "^سارٍ$",
+      "why": "That a link is in force stands in the line under its name, together with what the link is; only another state has a mark of its own."
+    },
+    {
+      "page": "^RelatedPartiesScreen$",
+      "what": "^\"(عبر الحدود والتوسّع|عبر الحدود|Cross-border & expansion|Cross-border)\" is ",
+      "why": "The group and the page of the center are one button now, which names both and opens the sheet of all pages."
     }
   ]
 }
