@@ -58,6 +58,8 @@ const after = computed(() => inTurn.value.slice(1));
 const later = computed(() => waits.value.slice(5));
 const chosen = ref(null);
 const view = computed(() => (later.value.length === 0 ? 'all' : chosen.value ?? (list.filters.value.status ? 'all' : 'mine')));
+/** Every request is no rest: only where nothing is left to choose from does the list go on after the first. */
+const noun = computed(() => (view.value === 'mine' ? 'rest' : later.value.length > 0 ? 'views.all' : 'others'));
 const views = computed(() => ['mine', 'all'].map((value) => ({ value, label: word(`views.${value}`) })));
 const own = computed(() => later.value.filter(({ of }) => !list.filters.value.of || of === list.filters.value.of));
 const isWhole = ref(false);
@@ -106,7 +108,7 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
       </template>
     </WorkforceRegion>
 
-    <Register opening="line" :label="word(view === 'mine' ? 'rest' : 'others')" :noun="word(view === 'mine' ? 'rest' : 'others')" :held="view === 'mine' ? own.length : list.meta.value?.total ?? null">
+    <Register opening="line" :label="word(noun)" :noun="word(noun)" :held="view === 'mine' ? own.length : list.meta.value?.total ?? null">
       <template v-if="later.length > 0" #views><SegmentedTabs :model-value="view" :options="views" :aria-label="word('others')" @update:model-value="chosen = $event" /></template>
       <template #bar>
         <FilterBar>
