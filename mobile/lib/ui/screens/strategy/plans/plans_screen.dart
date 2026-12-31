@@ -55,6 +55,26 @@ class _PlansScreenState extends State<PlansScreen> {
   /// Whose plans they are: those of one company are not looked for in another.
   String? _company;
 
+  /// The first page of all plans while it is on its way, and whose it is.
+  (String, Future<Json>)? _coming;
+
+  /// What leads and the list under it both begin with that page: whoever asks while it is on its way waits for the same.
+  Future<Json> _plans(PlansDesk desk, String company, Map<String, String> filters, int page) {
+    if (filters.isNotEmpty || page != 1) return desk.repository.plans(filters, page);
+    if (_coming case (final whose, final coming) when whose == company) return coming;
+
+    late final (String, Future<Json>) mine;
+    Future<Json> ask() async {
+      try {
+        return await desk.repository.plans(filters, page);
+      } finally {
+        if (identical(_coming, mine)) _coming = null;
+      }
+    }
+
+    return (_coming = mine = (company, ask())).$2;
+  }
+
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.plans',
@@ -83,12 +103,12 @@ class _PlansScreenState extends State<PlansScreen> {
           // What leads is the whole company's, however the list under it is narrowed.
           AsyncSection<Json>(
             shape: const LeadShape(),
-            load: () => desk.repository.plans(const {}, 1),
+            load: () => _plans(desk, company, const {}, 1),
             builder: (context, answer) => PlansLead(rowsOf(answer['data']), desk: desk),
           ),
         CenterList(
           title: _t(context, 'title'),
-          ask: desk.repository.plans,
+          ask: (filters, page) => _plans(desk, company, filters, page),
           search: _t(context, 'search'),
           start: {if (planStates.contains(state)) 'state': state!, 'q': ?widget.at['words']},
           filters: [

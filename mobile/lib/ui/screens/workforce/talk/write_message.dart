@@ -104,9 +104,14 @@ Widget _sheet(
             ? null
             : t('toHint'),
       ),
+      FormAsk.words('words', t('words'), required: true, lines: 4),
       FormAsk.choice('kind', t('kind'), [
         for (final kind in kinds) (kind, talkSay(strings, 'kinds.$kind'), null),
       ], required: true),
+      if (said['kind'] == 'request') ...[
+        FormAsk.day('due_on', t('due')),
+        FormAsk.words('expects', t('expects')),
+      ],
       if (about == null && said['department'] == null)
         pickAsk(
           'about',
@@ -127,11 +132,6 @@ Widget _sheet(
               ),
           ],
         ),
-      FormAsk.words('words', t('words'), required: true, lines: 4),
-      if (said['kind'] == 'request') ...[
-        FormAsk.day('due_on', t('due')),
-        FormAsk.words('expects', t('expects')),
-      ],
       FormAsk.yes('more', talkPhone(strings, 'more')),
       if (said['more'] == true) ...[
         severalAsk(

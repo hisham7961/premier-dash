@@ -16,12 +16,10 @@ import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../know/brands_drawn.dart' show leading;
-import '../know/know_parts.dart' show FactsCard;
 import '../parts/charts.dart';
 import '../parts/listing.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
-import '../parts/statement.dart';
 import '../parts/the_rest.dart';
 import '../parts/words.dart' show PartsBelow;
 import '../strategy_links.dart';
@@ -29,6 +27,7 @@ import '../strategy_page.dart';
 import 'look_words.dart';
 import 'watch_forms.dart';
 import 'watched_drawn.dart';
+import 'watched_one.dart';
 
 /// The lists somebody made, the one the center fills with its suggestions, and what changed lately on any
 /// of them.
@@ -552,8 +551,8 @@ class WatchlistScreen extends StatelessWidget {
   }
 }
 
-/// One thing that is followed: what it is now beside what it was before, when it was seen and when it was
-/// only tried, what it takes, and everything that ever changed at it.
+/// One thing that is followed: what it is now with every step it took to there, when it was seen and when it was only tried, everything
+/// that ever changed at it, and how it is followed.
 class WatchedScreen extends StatelessWidget {
   const WatchedScreen({super.key, required this.auth, required this.filters, required this.id});
 
@@ -587,8 +586,14 @@ class WatchedScreen extends StatelessWidget {
     },
   );
 
-  Widget _acts(LookWords words, LookRepository repository, Json one, WatchForms forms) {
-    if (!(auth.user?.can(mayWatch) ?? false)) return const ActBar();
+  /// The step that is due, and the others.
+  (PageAct?, List<PageAct>) _acts(
+    LookWords words,
+    LookRepository repository,
+    Json one,
+    WatchForms forms,
+  ) {
+    if (!(auth.user?.can(mayWatch) ?? false)) return (null, const []);
     final now = codeOf(one['state']);
     final isOn = codeOf(mapOf(one['list'])['state']) == 'watched';
     final done = words.strings('strategy.parts.decision.done');
@@ -617,9 +622,9 @@ class WatchedScreen extends StatelessWidget {
       send: (said) => repository.turnWatched(id, state, said),
     );
 
-    return ActBar(
-      first: goOn ?? look,
-      others: [
+    return (
+      goOn ?? look,
+      [
         if (goOn != null) ?look,
         if (now == 'watched') ...[
           turn(
@@ -641,86 +646,95 @@ class WatchedScreen extends StatelessWidget {
     WatchForms forms,
   ) {
     final words = LookWords(context);
-    final state = codeOf(one['state']);
     final list = mapOf(one['list']);
     VoidCallback? to(Object? address) =>
         centerTap(context, address as String?, auth: auth, filters: filters);
     final (toList, toLaw) = (to('/strategy/watchlists/${list['id']}'), to(one['link']));
     final toFind = one['find_id'] == null ? null : to('/strategy/finds/${one['find_id']}');
+    final history = rowsOf(one['history']);
+    final course = CourseOf.of(one, history);
+    final drawn = {for (final change in course?.changes ?? const <Json>[]) change['id']};
+    final listRests = WhenWeLook.listRests(one);
 
     return [
-      SectionCard(
-        title: isolated('${one['name']}'),
-        subtitle: words.said(one['kind']),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            Wrap(children: stateChips(context, 'stands', one['stands'])),
-            ProseText(words.seen(one)),
-            if (words.trouble(one) case final said?) NoteBox(tone: Urgency.warning, lines: [said]),
-            if (codeOf(list['state']) != 'watched' && state != 'stopped')
-              NoteBox(tone: Urgency.warning, lines: [words('item.listRests')]),
-            if (state == 'suggested') SaidLines(one['because'], title: words('item.whySuggested')),
-            if (webAddress(one['address']) case final address?) AddressLine(address),
-            _acts(words, repository, one, forms),
-            if (toList != null) LinkLine(words('item.ofList', {'name': words.name(list)}), toList),
-            if (toLaw != null) LinkLine(words('item.openLaw'), toLaw),
-            if (toFind != null) LinkLine(words('item.findOf'), toFind),
-          ],
+      leading(
+        context,
+        (grip) => WatchedLead(one, words: words, course: course, grip: grip),
+        (grip) => WhenWeLook(
+          one,
+          words: words,
+          acts: _acts(words, repository, one, forms),
+          toList: listRests ? toList : null,
+          grip: grip,
         ),
       ),
-      _NowAndBefore(one),
-      WithTheRest(
-        answer: one,
-        first: rowsOf(one['history']),
-        total: (one['changes_in_all'] as num?)?.toInt() ?? 0,
-        page: (page) => repository.history(idOf(one['id']), page),
-        builder: (history, rest) => RowsCard(
-          title: words('item.history'),
-          note: words('item.historySubtitle'),
-          empty: words((shareOf(one['visits']) ?? 0) == 0 ? 'item.noVisit' : 'item.noHistory'),
-          most: 10,
-          rows: [
-            for (final change in history)
-              ChangeTile(
-                change,
-                repository: repository,
-                auth: auth,
-                filters: filters,
-                leads: false,
-              ),
-          ],
-          foot: rest,
+      if (history.isNotEmpty)
+        WithTheRest(
+          answer: one,
+          first: history,
+          total: (one['changes_in_all'] as num?)?.toInt() ?? 0,
+          page: (page) => repository.history(idOf(one['id']), page),
+          builder: (history, rest) => RowPanel(
+            title: words('item.history'),
+            about: words('item.historySubtitle'),
+            children: [
+              FewRows(most: 10, isUnderHead: false, [
+                for (final change in history)
+                  ChangeRow(
+                    change,
+                    repository: repository,
+                    // The drawing over it has its step.
+                    tellsStep: !drawn.contains(change['id']),
+                  ),
+              ]),
+              ...rest,
+            ],
+          ),
         ),
+      RowPanel(
+        children: [
+          if (toLaw != null) EntryRow(name: words('item.openLaw'), goesOn: true, onTap: toLaw),
+          if (toList != null && !listRests)
+            EntryRow(
+              name: words('item.ofList', {'name': words.name(list)}),
+              goesOn: true,
+              onTap: toList,
+            ),
+          if (toFind != null) EntryRow(name: words('item.findOf'), goesOn: true, onTap: toFind),
+          ?_searches(words, one),
+          _about(words, one),
+        ],
       ),
-      _searches(words, one),
-      _about(words, one),
     ];
   }
 
-  /// The words that left for it. Whoever may not read them is told so.
-  Widget _searches(LookWords words, Json one) {
+  /// The words that left for it, once with every day they were asked on. Whoever may not read them is told so.
+  Widget? _searches(LookWords words, Json one) {
     final searches = rowsOf(one['searches']);
-    if (searches.isEmpty && one['withheld'] == null) return const SizedBox.shrink();
+    if (searches.isEmpty) {
+      final why = words.said(one['withheld']);
 
-    return RowsCard(
-      title: words('item.searches'),
-      empty: words.said(one['withheld']),
-      rows: [
-        for (final search in searches)
-          RowTile(
-            title: isolated('${search['words']}'),
-            lines: [
-              words.line([
-                words.where(search),
-                words.said(search['state']),
-                words.moment(search['asked_at']),
-              ]),
-              words.said(search['reason']),
-            ],
-          ),
-      ],
+      return why == null ? null : EntryRow(name: words('item.searches'), about: why);
+    }
+    final some = <(String, String), List<String>>{};
+    for (final search in searches) {
+      final about = words.line([
+        words.where(search),
+        words.said(search['state']),
+        words.said(search['reason']),
+      ]);
+      some
+          .putIfAbsent((isolated('${search['words']}'), about), () => [])
+          .add(words.moment(search['asked_at']) ?? words.strings('strategy.parts.notKnown'));
+    }
+
+    return FoldRow(
+      name: words('item.searches'),
+      figureText: words.count(searches.length),
+      within: (context) => PartsBelow([
+        for (final MapEntry(key: (name, about), value: days) in some.entries)
+          EntryRow(name: name, about: [about, ...days].where((said) => said.isNotEmpty).join('\n')),
+      ]),
     );
   }
 
@@ -731,199 +745,51 @@ class WatchedScreen extends StatelessWidget {
       if (its == null) words('watch.form.isFromTheList'),
     ].join('. ');
     final cost = mapOf(one['cost']);
+    final every = words.counted('item.every', one['every_hours']);
 
-    return FactsCard(
-      title: t('about'),
-      facts: [
-        (t('way'), words.said(one['way'])),
-        (
-          t('words'),
-          one['words'] == null ? words.said(one['withheld']) : isolated('${one['words']}'),
-        ),
-        (t('only'), one['only'] == null ? null : isolated('${one['only']}')),
-        (t('country'), countryName(words.strings, one['country'])),
-        (t('seenAt'), words.moment(one['seen_at']) ?? t('notSeen')),
-        (t('changedAt'), words.moment(one['changed_at']) ?? t('neverChanged')),
-        (
-          t('nextAt'),
-          words.line([
-            words.next(one) ?? t('noNext'),
-            words.counted('item.every', one['every_hours']),
-          ]),
-        ),
-        (words('watch.form.priority'), own(words.said(one['priority']), one['own_priority'])),
-        (words('watch.form.threshold'), own(words.share(one['threshold']), one['own_threshold'])),
-        (
-          words('watch.form.owner'),
-          mapOrNull(one['owner']) == null ? null : words.name(one['owner']),
-        ),
-        (t('origin'), words.said(one['origin'])),
-        (
-          t('cost'),
-          words.line([
-            words('item.costIs', {
-              'pages': words.count(cost['pages']),
-              'searches': words.count(cost['searches']),
-            }),
-            if (words.paid(cost['paid']) case final sum?) words('item.paid', {'sum': sum}),
-            words('item.expected', {'n': words.count(cost['pages_expected'])}),
-          ]),
-        ),
-      ],
-    );
-  }
-}
-
-/// What a followed thing is now, beside what it was at the visit before its last change. Only what is on
-/// both sides is compared; what is on one side alone says so, and is no nought.
-class _NowAndBefore extends StatelessWidget {
-  const _NowAndBefore(this.item);
-
-  final Json item;
-
-  static List<Json> _facts(Object? side) => [
-    for (final fact in rowsOf(mapOf(side)['facts']))
-      // A name that repeats what the line is about says nothing.
-      if (!(codeOf(fact['attribute']) == 'name' && fact['value'] == fact['about'])) fact,
-  ];
-
-  static String _keyOf(Json fact) => [
-    codeOf(fact['attribute']),
-    for (final name in const ['about', 'currency', 'unit', 'place']) fact[name],
-  ].join('|');
-
-  @override
-  Widget build(BuildContext context) {
-    final words = LookWords(context);
-    final now = mapOrNull(item['now']);
-    if (now == null) {
-      return RowsCard(title: words('item.value'), empty: words('item.noValue'));
-    }
-
-    return switch (codeOf(item['way'])) {
-      'page' => _page(context, words, now),
-      'search' => _search(words, now),
-      _ => _law(words, now),
-    };
-  }
-
-  Widget _page(BuildContext context, LookWords words, Json now) {
-    final before = mapOrNull(item['before']);
-    final is_ = {for (final fact in _facts(now)) _keyOf(fact): fact};
-    final was = {for (final fact in _facts(before)) _keyOf(fact): fact};
-    final (moved, still) = (<Widget>[], <Widget>[]);
-    for (final key in {...is_.keys, ...was.keys}) {
-      final (one, other) = (is_[key], was[key]);
-      final hasMoved = one != null && other != null && one['value'] != other['value'];
-      (hasMoved ? moved : still).add(
-        _line(context, words, one, other, hasMoved: hasMoved, wasSeenBefore: before != null),
-      );
-    }
-    final unclear = shareOf(now['unclear']) ?? 0;
-
-    return RowsCard(
-      title: words('item.value'),
-      note: words('item.valueSubtitle'),
-      empty: words('value.nothingRead'),
-      most: 10,
-      rows: [...moved, ...still],
-      foot: [
-        if (unclear > 0) ProseText(words('value.unclear', {'n': words.count(unclear)})),
-      ],
-    );
-  }
-
-  Widget _line(
-    BuildContext context,
-    LookWords words,
-    Json? now,
-    Json? before, {
-    required bool hasMoved,
-    required bool wasSeenBefore,
-  }) {
-    final either = (now ?? before)!;
-    final what = words.said(either['attribute']) ?? '';
-    final about = '${either['about'] ?? ''}';
-    String? written(Json? fact) =>
-        fact == null ? null : words.value(fact, codeOf(fact['attribute']));
-    final style = Theme.of(context).textTheme.bodyMedium;
-
-    return RowTile(
-      title: about.isEmpty ? what : isolated(about),
-      lines: [
-        words.line([if (about.isNotEmpty) what, countryName(words.strings, either['place'])]),
-        if (words.day(now?['valid_until']) case final day?) words('value.until', {'day': day}),
-        for (final doubt in rowsOf(now?['doubts'])) words.said(doubt),
-      ],
-      children: [
-        FactRow(
-          words('value.now'),
-          child: Text(
-            written(now) ?? words('value.notShown'),
-            style: hasMoved ? style?.copyWith(fontWeight: FontWeight.w500) : style,
-          ),
-        ),
-        FactRow(
-          words('value.before'),
-          value: written(before) ?? words(wasSeenBefore ? 'value.notThere' : 'value.noBefore'),
-        ),
-      ],
-    );
-  }
-
-  Widget _search(LookWords words, Json now) {
-    final pages = listOf(now['pages']);
-    // How many are kept of all its searches. What the last one found is another figure.
-    final known = shareOf(now['known']) ?? 0;
-
-    return RowsCard(
-      title: words('item.value'),
-      head: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final key in const ['found', 'new', 'read'])
-                FactRow(words('value.$key'), value: words.count(now[key])),
-              if ((shareOf(now['waiting']) ?? 0) > 0)
-                FactRow(words('value.waiting'), value: words.count(now['waiting'])),
-            ],
-          ),
-        ),
-      ],
-      most: 8,
-      rows: [
-        for (final address in pages)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: AddressLine('$address'),
-          ),
-      ],
-      foot: [
-        if (pages.isNotEmpty && pages.length < known)
-          ProseText(
-            words('phone.shownOf', {'n': words.count(pages.length), 'all': words.count(known)}),
-          ),
-      ],
-    );
-  }
-
-  Widget _law(LookWords words, Json now) {
-    final before = mapOrNull(item['before']);
-    String said(Json side) =>
-        sentenceOf(words.strings, mapOf(side['law'])['said']) ??
-        words.strings('strategy.parts.notKnown');
-
-    return FactsCard(
-      title: words('item.value'),
-      note: words('item.valueSubtitle'),
-      facts: [
-        (words('value.now'), said(now)),
-        (words('value.before'), before == null ? words('value.noBefore') : said(before)),
-        (words('value.references'), words.count(now['references'])),
-        (words('value.asOf'), words.day(now['as_of'])),
-      ],
+    return FoldRow(
+      name: t('about'),
+      about: words.line([
+        words.said(one['way']),
+        every,
+        words('item.expected', {'n': words.count(cost['pages_expected'])}),
+      ]),
+      within: (context) => Padding(
+        padding: const EdgeInsets.only(bottom: Space.three),
+        child: PartsBelow([
+          for (final (label, value) in [
+            (
+              t('words'),
+              one['words'] == null ? words.said(one['withheld']) : isolated('${one['words']}'),
+            ),
+            (t('only'), one['only'] == null ? null : isolated('${one['only']}')),
+            (t('country'), countryName(words.strings, one['country'])),
+            (t('changedAt'), words.moment(one['changed_at']) ?? t('neverChanged')),
+            (t('nextAt'), words.line([words.next(one) ?? t('noNext'), every])),
+            (words('watch.form.priority'), own(words.said(one['priority']), one['own_priority'])),
+            (
+              words('watch.form.threshold'),
+              own(words.share(one['threshold']), one['own_threshold']),
+            ),
+            (
+              words('watch.form.owner'),
+              mapOrNull(one['owner']) == null ? null : words.name(one['owner']),
+            ),
+            (t('origin'), words.said(one['origin'])),
+            (
+              t('cost'),
+              words.line([
+                words('item.costIs', {
+                  'pages': words.count(cost['pages']),
+                  'searches': words.count(cost['searches']),
+                }),
+                if (words.paid(cost['paid']) case final sum?) words('item.paid', {'sum': sum}),
+              ]),
+            ),
+          ])
+            if (value != null && value.isNotEmpty) FactRow(label, value: value),
+        ]),
+      ),
     );
   }
 }

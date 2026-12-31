@@ -98,28 +98,31 @@ class RecordActs {
   final Strings strings;
 
   /// Says what it was checked against, which is what lets a rule read it.
-  RecordAct confirm(Future<Object?> Function(Json body) send, {bool proposed = false}) =>
-      RecordAct.asking(
-        strings(proposed ? 'legal.shared.accept' : 'legal.shared.confirm'),
-        () => AskSheet(
-          title: strings('legal.shared.confirmTitle'),
-          body: strings('legal.shared.confirmIntro'),
-          action: strings('legal.shared.confirm'),
-          asks: (_) => [
-            FormAsk.words(
-              'checked_against',
-              strings('legal.shared.checkedAgainst'),
-              required: true,
-            ),
-          ],
-          send: send,
-        ),
-      );
+  RecordAct confirm(
+    Future<Object?> Function(Json body) send, {
+    bool proposed = false,
+    bool isMain = false,
+    String? about,
+  }) => RecordAct.asking(
+    strings(proposed ? 'legal.shared.accept' : 'legal.shared.confirm'),
+    () => AskSheet(
+      title: strings('legal.shared.confirmTitle'),
+      about: about,
+      body: strings('legal.shared.confirmIntro'),
+      action: strings('legal.shared.confirm'),
+      asks: (_) => [
+        FormAsk.words('checked_against', strings('legal.shared.checkedAgainst'), required: true),
+      ],
+      send: send,
+    ),
+    primary: isMain,
+  );
 
-  RecordAct end(Future<Object?> Function(Json body) send) => RecordAct.asking(
+  RecordAct end(Future<Object?> Function(Json body) send, {String? about}) => RecordAct.asking(
     strings('legal.shared.end'),
     () => AskSheet(
       title: strings('legal.shared.endTitle'),
+      about: about,
       body: strings('legal.shared.endIntro'),
       action: strings('legal.shared.end'),
       held: {'last_day': today},

@@ -52,15 +52,14 @@ class RulesScreen extends StatelessWidget {
       regions: (context, subject) => auth.fromOutside
           ? _forAnAdviser(context, desk, subject)
           : [
-              AsyncSection<(Json, Json)>(
+              AsyncSection<Json>(
                 rows: 6,
                 panel: true,
-                load: () =>
-                    bothOf(desk.rules.inHand(subject.view), desk.rules.subjects(subject.view)),
-                builder: (context, answers) => _Rules(
+                load: () => desk.rules.subjects(subject.view),
+                builder: (context, answer) => _Rules(
                   desk: desk,
-                  inHand: answers.$1,
-                  subjects: rowsOf(answers.$2['data']),
+                  inHand: () => desk.rules.inHand(subject.view),
+                  subjects: rowsOf(answer['data']),
                   viewed: subject.viewed,
                 ),
               ),
@@ -83,7 +82,6 @@ class RulesScreen extends StatelessWidget {
         ),
         builder: (context, answers) => _Rules(
           desk: desk,
-          inHand: const {},
           subjects: rowsOf(answers.$1['data']),
           viewed: subject.viewed,
           theirs: place,
@@ -97,15 +95,17 @@ class RulesScreen extends StatelessWidget {
 class _Rules extends StatefulWidget {
   const _Rules({
     required this.desk,
-    required this.inHand,
     required this.subjects,
     required this.viewed,
+    this.inHand,
     this.theirs,
     this.inForce = const {},
   });
 
   final Desk desk;
-  final Json inHand;
+
+  /// Asks for what is being prepared. The sheet of the law stands without its answer. Null for an adviser from outside.
+  final Future<Json> Function()? inHand;
   final List<Json> subjects;
 
   /// Only one place's rules are asked for.
@@ -157,21 +157,37 @@ class _RulesState extends State<_Rules> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final hand = rowsOf(widget.inHand['data']);
-    final total = (mapOf(widget.inHand['meta'])['total'] as num?)?.toInt() ?? 0;
     final bring = desk.keepsSources
         ? ActRow([
             RecordAct.asking(strings('legal.law.bringIn'), () => BringPack(desk: desk)),
           ], done: _brought)
         : null;
-
-    Widget waiting([Cuts? grip]) =>
-        _InHand(rows: hand, total: total, act: bring, onOpen: _open, grip: grip);
     final hasSheet = widget.subjects.isNotEmpty;
+
+    Widget waiting(Json answer, Cuts? grip) {
+      final hand = rowsOf(answer['data']);
+      if (hand.isEmpty && !hasSheet) return const SizedBox.shrink();
+
+      return _InHand(
+        rows: hand,
+        total: (mapOf(answer['meta'])['total'] as num?)?.toInt() ?? 0,
+        nothing: strings(widget.viewed ? 'legal.view.nothing' : 'legal.law.nothingInHand'),
+        act: hasSheet ? bring : null,
+        onOpen: _open,
+        grip: grip,
+      );
+    }
+
     final fromOutside = desk.auth.fromOutside;
-    final below = fromOutside
-        ? (widget.theirs == null ? null : _governing)
-        : (hand.isEmpty ? null : waiting);
+    final below = switch (widget.inHand) {
+      final ask? => ([Cuts? grip]) => AsyncSection<Json>(
+        called: strings('legal.law.inHand'),
+        grip: grip,
+        load: ask,
+        builder: (context, answer) => waiting(answer, grip),
+      ),
+      null => widget.theirs == null ? null : _governing,
+    };
     final holds = hasSheet && below != null && Gripping.isFor(context);
 
     return Column(
@@ -190,20 +206,10 @@ class _RulesState extends State<_Rules> {
               child: Blank(
                 sign: Signs.map,
                 title: strings(widget.viewed ? 'legal.view.nothing' : 'legal.law.nothingOnRecord'),
-                act: hand.isEmpty && bring != null ? IntrinsicWidth(child: bring) : null,
+                act: bring == null ? null : IntrinsicWidth(child: bring),
               ),
             ),
-          if (below != null)
-            below()
-          else if (hasSheet && !fromOutside)
-            Tile(
-              padding: const EdgeInsets.symmetric(horizontal: Space.five, vertical: Space.two),
-              child: Blank(
-                room: Room.row,
-                title: strings(widget.viewed ? 'legal.view.nothing' : 'legal.law.nothingInHand'),
-                act: bring,
-              ),
-            ),
+          ?below?.call(),
         ],
         if (hasSheet || _others.isNotEmpty) _rows(context, strings),
         if (!fromOutside) ...[
@@ -357,9 +363,8 @@ class _RulesState extends State<_Rules> {
                 ),
               const SizedBox(height: Space.three),
               // The foot of the piece keeps half of its width where the next one grips into it.
-              FractionallySizedBox(
-                widthFactor: grip == null ? 1 : 0.46,
-                alignment: AlignmentDirectional.centerStart,
+              AboveGrip(
+                grip,
                 child: Text(
                   [
                     if (hatched) strings('legal.law.sheetOpen'),
@@ -582,6 +587,7 @@ class _InHand extends StatelessWidget {
   const _InHand({
     required this.rows,
     required this.total,
+    required this.nothing,
     required this.act,
     required this.onOpen,
     this.grip,
@@ -589,6 +595,9 @@ class _InHand extends StatelessWidget {
 
   final List<Json> rows;
   final int total;
+
+  /// What is said where nobody prepares anything.
+  final String nothing;
   final Widget? act;
   final Cuts? grip;
   final Future<void> Function(Object? subject, {Object? version}) onOpen;
@@ -612,14 +621,16 @@ class _InHand extends StatelessWidget {
               grip,
               child: Headline(
                 strings('legal.law.inHand'),
-                beside: Text(
-                  formatsOf(context).count(total),
-                  style: FigureSize.head.style(context),
-                ),
+                beside: rows.isEmpty
+                    ? null
+                    : Text(formatsOf(context).count(total), style: FigureSize.head.style(context)),
               ),
             ),
             const SizedBox(height: Space.two),
-            ProseText(strings('legal.law.inHandMeans'), style: context.type.bodySmall),
+            ProseText(
+              rows.isEmpty ? nothing : strings('legal.law.inHandMeans'),
+              style: context.type.bodySmall,
+            ),
             ShortList([for (final row in rows) _version(context, strings, row)], first: 3),
             if (total > rows.length)
               ProseText(

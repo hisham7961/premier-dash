@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/api_client.dart';
 import '../../../../core/formats.dart';
 import '../../../../core/money.dart';
-import '../../../../data/strategy/look_repository.dart';
 import '../../../../data/strategy/strategy_desk.dart';
 import '../../../../l10n/countries.dart';
 import '../../../../l10n/strings.dart';
@@ -19,7 +18,6 @@ import '../../../../models/cross_border.dart' show percentText;
 import '../../../../models/duties.dart' as duties;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
-import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' show NewsMark;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -28,8 +26,6 @@ import '../../legal/choosing.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/searched_list.dart' show PagedRowsState;
 import '../parts/said.dart';
-import '../parts/statement.dart';
-import '../strategy_links.dart';
 
 /// Who may do what on these pages.
 const maySeeSources = 'strategy.view_sources';
@@ -415,74 +411,4 @@ class _WhileUnderWayState extends State<WhileUnderWay> with WidgetsBindingObserv
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
-}
-
-/// What changed: the sentence, how much it weighs, when it was seen, and what it rests on.
-class ChangeTile extends StatelessWidget {
-  const ChangeTile(
-    this.change, {
-    super.key,
-    required this.repository,
-    required this.auth,
-    required this.filters,
-    this.leads = true,
-  });
-
-  final Json change;
-  final LookRepository repository;
-  final AuthController auth;
-  final FiltersController filters;
-
-  /// With the way to what it changed at. On its own page that would lead nowhere.
-  final bool leads;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = LookWords(context);
-    final strings = words.strings;
-    final sentence = sentenceOf(strings, change['said']) ?? words.said(change['kind']) ?? '';
-    final names = listOf(change['names']);
-
-    return RowTile(
-      title: sentence,
-      chips: stateChips(context, 'weight', change['weight']),
-      onTap: leads
-          ? centerTap(
-              context,
-              '/strategy/watched/${change['item_id']}',
-              auth: auth,
-              filters: filters,
-            )
-          : null,
-      lines: [
-        if (leads && change['item'] != null)
-          words('changes.at', {
-            'name': isolated('${change['item']}'),
-            'kind': words.said(change['watched']) ?? '',
-          }),
-        words.line([
-          if (words.day(change['published_on']) case final day?)
-            words('changes.published', {'day': day}),
-          if (words.day(change['happened_on']) case final day?)
-            words('changes.happened', {'day': day}),
-          words('changes.observed', {'when': words.moment(change['observed_at'])}),
-          if (words.moment(change['seen_before_at']) case final moment?)
-            words('changes.before', {'when': moment}),
-        ]),
-        if (names.length > 1) words('changes.names', {'names': words.names(names)}),
-      ],
-      children: [
-        for (final doubt in rowsOf(change['doubts']))
-          if (words.said(doubt) case final said?) ProseText(said),
-        LinkLine(
-          strings('strategy.parts.evidence.open'),
-          () => showEvidence(
-            context,
-            load: () => repository.evidenceOf(idOf(change['id'])),
-            what: sentence,
-          ),
-        ),
-      ],
-    );
-  }
 }

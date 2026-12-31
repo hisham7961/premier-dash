@@ -521,7 +521,7 @@ class _WeeksState extends State<_Weeks> {
           children: [
             Headline(
               howFar(strings, daysBetween(widget.today, widget.chosen)),
-              style: FigureSize.lead.style(context),
+              style: FigureSize.lead.words(context),
               beside: RoundAct(
                 Signs.tune,
                 says: strings('filters.title'),

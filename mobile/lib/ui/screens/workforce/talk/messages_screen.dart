@@ -17,6 +17,10 @@ import '../parts/asking.dart';
 import '../parts/foot.dart';
 import '../work/work_words.dart' show whomIn, workIn;
 import '../workforce_page.dart';
+import '../../../kit/kit.dart' hide openPage;
+import '../academy/led_list.dart' show LedPair;
+import '../parts/who.dart' show Somebody, WhoFace;
+import '../work/work_words.dart' show Tap;
 import 'message_parts.dart';
 import 'talk_words.dart';
 import 'write_message.dart';
@@ -83,6 +87,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.messages',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     foot: FootBar(_foot),
@@ -122,7 +127,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
           key: _list,
           child: CenterList(
             key: ValueKey('$_box $_only'),
-            title: t('box.$_box'),
+            title: '',
             start: {'kind': ?widget.start['kind']},
             isNarrowed: _only != null,
             filters: [
@@ -143,14 +148,158 @@ class _MessagesScreenState extends State<MessagesScreen> {
               return answer;
             },
             none: (_, {required isNarrowed}) => t(isNarrowed ? 'noneFits' : 'none.$_box'),
-            row: (row) => MessageRow(
-              row,
-              tap: (link) => anywhere(context, link, auth: widget.auth, filters: widget.filters),
-            ),
+            row: (_) => const SizedBox.shrink(),
+            leads: (context, rows, about) {
+              VoidCallback? tap(String? link) =>
+                  anywhere(context, link, auth: widget.auth, filters: widget.filters);
+              final isLed = _box == 'inbox' && _only == null && about.filters.isEmpty;
+              final fresh = isLed ? rows.where(isNewToMe).toList() : const <Json>[];
+              // The newest one that asks something of the reader stands on lime, and not again beneath.
+              final asks = fresh.where(asksSomething).firstOrNull;
+              final many = (about.meta['unread'] as num? ?? 0).toInt();
+              Widget lead(Cuts? grip) => _Unread(many, fresh, tap: tap, grip: grip);
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  if (fresh.isNotEmpty && asks == null) lead(null),
+                  if (asks != null)
+                    LedPair(
+                      isBeside: true,
+                      above: lead,
+                      below: (grip) => _Asks(asks, tap: tap, grip: grip),
+                    ),
+                  about.line(above: asks == null ? 0 : 1),
+                  if (rows.length > 1 || asks == null)
+                    MessageDays(
+                      [
+                        for (final one in rows)
+                          if (one != asks) one,
+                      ],
+                      tap: tap,
+                      isSent: _box == 'sent',
+                    ),
+                ],
+              );
+            },
           ),
         ),
         QuietLine(t('inHouse')),
       ];
     },
   );
+}
+
+/// How many were not opened yet, and the faces of whoever wrote them; a press on somebody opens what they wrote last.
+class _Unread extends StatelessWidget {
+  const _Unread(this.many, this.fresh, {required this.tap, this.grip});
+
+  final int many;
+  final List<Json> fresh;
+  final Tap tap;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final from = <String, (Somebody, Json)>{};
+    for (final one in fresh) {
+      if (Somebody.from(one['from']) case final who?) {
+        from.putIfAbsent('${mapOf(one['from'])['id']}', () => (who, one));
+      }
+    }
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Row(
+              spacing: Space.four,
+              children: [
+                Text(countOf(context, many), style: FigureSize.hero.style(context)),
+                Expanded(
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: Space.two,
+                    runSpacing: Space.two,
+                    children: [
+                      for (final (who, one) in from.values.take(6))
+                        Semantics(
+                          button: true,
+                          label: fromTo(strings, one),
+                          excludeSemantics: true,
+                          onTap: tap('/workforce/messages/${one['id']}'),
+                          child: InkWell(
+                            onTap: tap('/workforce/messages/${one['id']}'),
+                            borderRadius: BorderRadius.circular(Corner.inner),
+                            child: SizedBox(
+                              width: 76,
+                              child: Column(
+                                spacing: Space.one,
+                                children: [
+                                  WhoFace(
+                                    who,
+                                    size: 56,
+                                    hue: who.isAi ? null : context.hues.orchid,
+                                  ),
+                                  Text(
+                                    who.name(strings),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: context.type.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            AboveGrip(
+              grip,
+              child: Text(talkSay(strings, 'messages.box.unread'), style: context.type.titleMedium),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The newest one that asks something of the reader.
+class _Asks extends StatelessWidget {
+  const _Asks(this.message, {required this.tap, this.grip});
+
+  final Json message;
+  final Tap tap;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final head = Headline(talkPhone(Strings.of(context), 'asksYou'));
+
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: [
+            if (grip case final cut?) BesideGrip(cut, child: head) else head,
+            MessageRow(message, tap: tap),
+          ],
+        ),
+      ),
+    );
+  }
 }
