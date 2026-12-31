@@ -11,10 +11,10 @@ const props = defineProps({
     /** The `content` of a result in a review, which has the shape of `GET results/{id}`, with `who` made it and `at` what moment. */
     result: { type: Object, required: true },
 });
-const { locale } = useI18n();
+const { t, locale } = useI18n();
 const figures = computed(() => figuresOf(props.result));
 const leading = computed(() => figures.value.known[0] ?? null);
-const untold = computed(() => untoldIn(props.result, figures.value.unknown, locale.value));
+const untold = computed(() => untoldIn(props.result, figures.value.unknown, locale.value, t('workforce.work.result.asOf')));
 </script>
 
 <template>
