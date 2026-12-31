@@ -1104,9 +1104,9 @@ void main() {
     await page.settle();
     await tester.pageBack();
     await page.settle();
-    expect(page.says('Leave without saving what you changed?'), isTrue);
+    expect(page.says('Leave without saving?'), isTrue);
 
-    await page.tap('Cancel');
+    await page.tap('Keep writing');
     expect(find.widgetWithText(TextField, 'Half a sentence'), findsOneWidget);
 
     await tester.pageBack();
