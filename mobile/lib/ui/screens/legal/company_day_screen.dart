@@ -8,6 +8,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
@@ -204,7 +205,7 @@ class _Turning extends StatelessWidget {
                 (hues) => hues.sky,
                 child: LifeLine(
                   from: from,
-                  to: DateTime.now(),
+                  to: Formats.toBusiness(DateTime.now()),
                   happened: days,
                   starts: dayIn(strings, isoDay(from))!,
                   ends: strings('legal.shared.today'),
@@ -417,7 +418,7 @@ class _ThatDay extends StatelessWidget {
         final strings = Strings.of(context);
         final notThere = _notThere(strings);
         final formed = DateTime.tryParse('${_entity['formation_date']}');
-        final (on, now) = (DateTime.parse(day), DateTime.now());
+        final (on, now) = (DateTime.parse(day), Formats.toBusiness(DateTime.now()));
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

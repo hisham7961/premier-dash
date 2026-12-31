@@ -7,6 +7,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
@@ -640,7 +641,7 @@ class _TimelineState extends State<_Timeline> {
             const SizedBox(height: Space.five),
             LifeLine(
               from: from,
-              to: DateTime.now(),
+              to: Formats.toBusiness(DateTime.now()),
               happened: days,
               starts: dayIn(strings, isoDay(from))!,
               ends: strings('legal.shared.today'),

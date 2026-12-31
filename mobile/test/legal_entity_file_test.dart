@@ -675,7 +675,14 @@ void main() {
 
     await _look(page);
     expect(page.says('Each piece then waits for somebody to accept it'), isTrue);
-    await page.tap('Filing receipt');
+    // What proves it stands under the name of the duty, before the day; the row opens by its name.
+    page.inOrder([
+      'The records in it',
+      'Renew an invented permit',
+      'Filing receipt',
+      'due on 1 Mar 2027',
+    ]);
+    await page.tap('Renew an invented permit');
     page.inOrder(['The records in it', 'due on 1 Mar 2027', 'Met', '20 Nov 2026']);
 
     await page.send('Take the file in');
