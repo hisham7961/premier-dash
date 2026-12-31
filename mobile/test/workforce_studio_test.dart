@@ -292,6 +292,46 @@ void main() {
       expect(screen.says('Question 3 of 3'), isTrue);
     });
 
+    testWidgets(
+      'an empty name is asked for at its field, and the usual name that is taken is called so',
+      (tester) async {
+        final beginning = studioRecord('beginning');
+        for (final step in rowsOf(beginning['steps'])) {
+          if (step['key'] == 'who') {
+            step['words'] = {...mapOf(step['words']), 'name_en': null, 'name_ar': null};
+          }
+        }
+        final screen = await open(
+          tester,
+          _screens['who']!,
+          answers: {
+            '$studioOffice/studio/beginning': {
+              'data': {
+                ...beginning,
+                'name': [
+                  {
+                    'code': 'name_is_taken',
+                    'en': 'This name is used in this office already.',
+                    'ar': 'هذا الاسم مستخدم في هذا المكتب.',
+                  },
+                ],
+              },
+            },
+          },
+        );
+        const usual =
+            'The name that usually comes with it is taken in this office. Give another one.';
+        expect(screen.says(usual), isTrue);
+        expect(screen.says('This name is used in this office already.'), isFalse);
+        await screen.tap('Go on');
+        expect(screen.says('Question 2 of 3'), isTrue);
+        expect(screen.says('This is needed first.'), isTrue);
+        await screen.enter('Name, in English', 'Salma');
+        expect(screen.says(usual), isFalse);
+        expect(screen.says('This is needed first.'), isFalse);
+      },
+    );
+
     testWidgets('a refusal stands over the button, and what was written stays', (tester) async {
       final screen = await open(
         tester,
@@ -679,6 +719,32 @@ void main() {
         'about_ar': null,
       });
       expect(screen.says('Nobody yet.'), isTrue);
+    });
+
+    testWidgets('that is closed says since when, and is offered again from the list', (
+      tester,
+    ) async {
+      final template = {
+        ...studioRecord('template'),
+        'closed_at': '2026-12-20T09:00:00+00:00',
+        'may': ['reopen'],
+      };
+      final screen = await open(
+        tester,
+        _screens['templates']!,
+        answers: {
+          '$studioOffice/studio/templates': {
+            'data': [template],
+          },
+          'POST $studioOffice/studio/templates/4/reopen': 204,
+        },
+      );
+      await screen.tap('Closed');
+      expect(screen.says('Closed on 20 Dec 2026. Whoever began from it goes on.'), isTrue);
+      expect(screen.says('Write a template'), isFalse);
+      await screen.tap('Offer it again');
+      await screen.tap('Offer it again');
+      expect(sent(screen, 'POST', '/studio/templates/4/reopen'), {'lock_version': 1});
     });
 
     testWidgets('holds no place, money or person, and is closed as it was read', (tester) async {

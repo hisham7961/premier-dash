@@ -253,9 +253,18 @@ class _QuestionsState extends State<_Questions> {
     String word(String key, [Map<String, Object?>? args]) => studioSay(strings, key, args);
     final step = _step(told, _at);
     final answers = _answered(told, _at);
+    // What the server found is about what it held. A name that was typed is judged when it is sent.
+    final held = heldIn(step);
+    final isSaid = _at == 'who' && ['name', 'name_ar'].any((one) => answers[one] != held[one]);
+    final isUnnamed = ['name', 'name_ar'].every((one) => '${held[one] ?? ''}'.trim().isEmpty);
     final missing = [
-      for (final one in rowsOf(_at == 'who' ? told.beginning['name'] : step['missing']))
-        ?saysOf(strings, one),
+      if (!isSaid)
+        for (final one in rowsOf(_at == 'who' ? told.beginning['name'] : step['missing']))
+          if (one['key'] != 'name_a_reviewer' || answers['reviewer'] == null)
+            // The usual name of a role is not filled in where somebody here has it already, and is called so.
+            ?one['code'] == 'name_is_taken' && isUnnamed
+                ? word('new.usualTaken')
+                : saysOf(strings, one),
     ];
 
     return SaysItsActs(

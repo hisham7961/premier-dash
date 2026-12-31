@@ -545,6 +545,133 @@
       "what": "^\"(عرض أقل|Show fewer)\" \\(button\\)$",
       "after": "folded",
       "why": "The first skill of the library has five uses or fewer, so its list has no end to fold back; a skill with more of them keeps the button under its last row."
+    },
+    {
+      "page": "^NewEmployeeScreen$",
+      "what": "^\\\"\\d+, (الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد)، \\d+ ديسمبر 2026",
+      "after": "التالي",
+      "why": "A cell of the calendar of the system. The two days of the third question open the wheel of days of the app instead, where the day, the month and the year are turned to."
+    },
+    {
+      "page": "^NewEmployeeScreen$",
+      "what": "^[\\d*, …-]+(figures called )?\\\"(الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد)( تاريخ اليوم)?\\\"",
+      "after": "التالي",
+      "why": "A cell of the calendar of the system. The two days of the third question open the wheel of days of the app instead, where the day, the month and the year are turned to."
+    },
+    {
+      "page": "^NewEmployeeScreen$",
+      "what": "^20\\d\\d(-12)? \\\"(اختيار العام|حسنًا|الإلغاء|الثلاثاء)\\\"|^\\\"(اختيار العام ديسمبر 2026|التبديل إلى الإدخال|الشهر السابق|الشهر التالي)\\\"|^الثلاثاء، #$",
+      "after": "التالي",
+      "why": "A cell of the calendar of the system. The two days of the third question open the wheel of days of the app instead, where the day, the month and the year are turned to."
+    },
+    {
+      "page": "^NewEmployeeScreen$",
+      "what": "^(فتح قسم|يحصل القسم على غرفة في المكتب\\.)$|^\\\"(افتح قسماً|إلغاء)\\\" \\(button\\)$",
+      "after": "القسم ليس في القائمة",
+      "why": "The third question holds it as before. It stands one press deeper than the tour goes, which opens the colours of the clothes and what the employee will do on its way there; the whole conversation up to the sent draft is held by a test."
+    },
+    {
+      "page": "^NewEmployeeScreen$",
+      "what": "^\\\"(تجارة وتوزيع المنتجات|البيع بالتجزئة|البيع بالجملة|الخدمات|البرمجيات كخدمة والاشتراكات|البرمجيات والتطبيقات|مستحضرات التجميل والعناية الشخصية|المكمّلات الغذائية|الاستيراد والتصدير|الاستضافة ومراكز البيانات|تطبيقات الهاتف|الخدمات اللوجستية والتوصيل|الخدمات الرقمية|التجارة الإلكترونية|المشاريع والعقود)\\\"|^\\\"(تطبيق|بحث)\\\" \\((button|text)\\)$|^بحث$",
+      "after": "لهذه الأنشطة",
+      "why": "The third question holds it as before. It stands one press deeper than the tour goes, which opens the colours of the clothes and what the employee will do on its way there; the whole conversation up to the sent draft is held by a test."
+    },
+    {
+      "page": "^NewEmployeeScreen$",
+      "what": "^POST /workforce/offices/1/employees\\?companies\\[\\]=1 with ",
+      "why": "The third question holds it as before. It stands one press deeper than the tour goes, which opens the colours of the clothes and what the employee will do on its way there; the whole conversation up to the sent draft is held by a test."
+    },
+    {
+      "page": "^NewEmployeeScreen$",
+      "what": "^\\\"(الملابس (فحمي|كحلي)|القميص أو الوشاح أبيض)\\\" \\(button\\)$",
+      "why": "The colours of the clothes and of the shirt are swatches under the name of what they dye, each called by its colour, and stand in sight beside the face."
+    },
+    {
+      "page": "^NewEmployeeScreen$",
+      "what": "^\\\"Department\\\" is \\\"Department: Every department\\\" now$",
+      "why": "The department is one pick under the search and says that every department is shown."
+    },
+    {
+      "page": "^(StudioScreen|NewEmployeeScreen|workforce/studio/VersionScreen|StepScreen)$",
+      "what": "^\\\"(الاستوديو|Studio)\\\" is \\\"",
+      "why": "The tabs of the centre became one button over the page that names the centre and the open page; the sheet it opens holds every page of the centre."
+    },
+    {
+      "page": "^StepScreen$",
+      "what": "^\\\"إدارة القوى العاملة\\\" is \\\"إدارة القوى العاملة القوالب\\\" now$",
+      "why": "The tabs of the centre became one button over the page that names the centre and the open page; the sheet it opens holds every page of the centre."
+    },
+    {
+      "page": "^StepScreen$",
+      "what": "^\\\"الاستوديو\\\" to /StudioScreen$",
+      "why": "The tabs of the centre became one button over the page that names the centre and the open page; the sheet it opens holds every page of the centre."
+    },
+    {
+      "page": "^StepScreen$",
+      "what": "^GET /workforce/offices/1/studio/(proposals|approvers)\\?companies\\[\\]=1, by a press$",
+      "why": "Asked by the studio, to which the tour went by its tab in the first release. The studio is reached from the sheet of the pages and asks the same there."
+    },
+    {
+      "page": "^StepScreen$",
+      "what": "^/StepScreen$",
+      "why": "A step is opened from its row on the page of the version in every window alike, the widest one too, where the tour took down its sheet of pages and not the page once more."
+    },
+    {
+      "page": "^workforce/studio/VersionScreen$",
+      "what": "^/workforce/studio/VersionScreen$",
+      "why": "A version is opened from the row of its employee in the studio in every window alike, the widest one too, where the tour took down its sheet of pages and not the page once more."
+    },
+    {
+      "page": "^workforce/studio/VersionScreen$",
+      "what": "^تعذّر تنفيذ هذا\\. حاول مرة أخرى بعد قليل\\.$",
+      "after": "سلّمه للاختبار",
+      "why": "What the app says where the tour refuses every sending. The button of the window that hands somebody in says it at the same place."
+    },
+    {
+      "page": "^RoomsScreen$",
+      "what": "^DA$",
+      "why": "The two letters stand in the face of whoever has no picture; the row is one button now that is heard by the name and not by the letters."
+    },
+    {
+      "page": "^RoomsScreen$",
+      "what": "^\\\"الهيكل التنظيمي\\\" to /OrganisationScreen$",
+      "why": "The tabs of the centre became one button over the page that names the centre and the open page; the sheet it opens holds every page of the centre."
+    },
+    {
+      "page": "^RoomsScreen$",
+      "what": "^\\\"المقر الافتراضي\\\"",
+      "why": "The name of the centre stood on its button and once more over its pages; one button says it now."
+    },
+    {
+      "page": "^StudioScreen$",
+      "what": "^(إجراءات|إعداد إصدار جديد لـنورة؟|يحتفظ بشروطه ويحصل على المهارات المذكورة هنا .*)$",
+      "after": "إجراءات",
+      "why": "A proposal opens under its name and has both its acts in it; the one that prepares a version opens the same window with the same words."
+    },
+    {
+      "page": "^StudioScreen$",
+      "what": "^POST /workforce/offices/1/studio/proposals/renew\\?companies\\[\\]=1 with ",
+      "why": "Sent from the opened proposal as before, by its own button and no longer out of a sheet of acts; a test holds what is sent."
+    },
+    {
+      "page": "^StudioScreen$",
+      "what": "^\\\"الإعدادات\\\" to /OfficeSettingsScreen$",
+      "why": "The tabs of the centre became one button over the page that names the centre and the open page; the sheet it opens holds every page of the centre."
+    },
+    {
+      "page": "^LearnerScreen$",
+      "what": "^(الدور|Role)$",
+      "why": "What this office added has one sentence where it added nothing, so that no field names the role there; the role stands beside the face, and with the facts about the test where there are any."
+    },
+    {
+      "page": "^LearnerScreen$",
+      "what": "^(16|18) \\\"التمارين\\\"",
+      "why": "How many exercises there are is said once, large beside the ring that is cut into as many pieces."
+    },
+    {
+      "page": "^LearnerScreen$",
+      "what": "^\\\"رجوع\\\"",
+      "why": "The way back stands in the head of the page as before; it is counted as often as the tour took the page down between its presses."
     }
   ]
 }
