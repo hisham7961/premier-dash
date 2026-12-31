@@ -17,6 +17,7 @@ import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../strategy/parts/words.dart' show countOf;
 import '../ops/ops_words.dart' show clockName;
 import '../parts/asking.dart';
+import '../parts/faced_row.dart' show UsualLine, usualOf;
 import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/who.dart';
@@ -133,9 +134,16 @@ class RunSteps extends StatelessWidget {
       return parts.isEmpty ? null : '${t('gaveLead')}: ${formatsOf(context).list(parts)}';
     }
 
+    // What most of the steps say is said once under them.
+    final usual = usualOf<Object>([for (final step in steps) step['state']]);
+    String? ended(Json step) =>
+        step['ended_at'] == null ? null : momentOf(context, step['ended_at']);
+    final usually = usualOf([for (final step in steps) ended(step)]);
+    final hasUsual = usual != null && usual != 'waiting';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
+      spacing: Space.three,
       children: [
         for (final step in steps)
           Column(
@@ -151,16 +159,17 @@ class RunSteps extends StatelessWidget {
                       : null,
                 ),
               ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: StateMark(StateOf.step, step['state'], why: step['why']),
-              ),
+              if (!hasUsual || step['state'] != usual || step['why'] != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: StateMark(StateOf.step, step['state'], why: step['why']),
+                ),
               if (gave(step) case final words?) QuietLine(words),
               if (step['is_closed_to_you'] == true) QuietLine(t('closed')),
               if (together(strings, [
-                    if (step['ended_at'] != null)
-                      momentOf(context, step['ended_at'])
-                    else if (step['began_at'] != null)
+                    if (ended(step) case final at?) ...[
+                      if (at != usually) at,
+                    ] else if (step['began_at'] != null)
                       t('began', {'when': momentOf(context, step['began_at'])}),
                     if ((step['tries'] as num? ?? 0) > 1)
                       strings.plural('workforce.work.step.tries', (step['tries'] as num).toInt()),
@@ -172,6 +181,8 @@ class RunSteps extends StatelessWidget {
                 QuietLine(words),
             ],
           ),
+        if (hasUsual || usually != null)
+          UsualLine([if (hasUsual) stateWord(strings, StateOf.step, usual), ?usually]),
       ],
     );
   }
