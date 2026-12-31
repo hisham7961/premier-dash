@@ -116,12 +116,14 @@ class _TowersBesideState extends State<TowersBeside> {
                         ),
                         child: _Office(office, tap: widget.tap, isWatched: stands == null),
                       ),
-                    if (hasMore && _isAsking)
-                      const Center(child: PressedMark())
-                    else if (hasMore)
+                    if (hasMore)
                       Builder(
-                        builder: (within) =>
-                            Act(strings('app.more'), isWide: true, onPressed: () => _more(within)),
+                        builder: (within) => Act(
+                          strings('app.more'),
+                          isWide: true,
+                          isUnderWay: _isAsking,
+                          onPressed: () => _more(within),
+                        ),
                       ),
                   ],
                 ),
