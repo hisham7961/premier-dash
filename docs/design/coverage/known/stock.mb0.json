@@ -227,7 +227,7 @@
     {
       "page": "^StockScreen$",
       "what": "^\\d+ \"المحجوز\" stands under another name: \"دفعة\"$",
-      "after": "^Cold Store > folded$",
+      "after": "^Cold Store",
       "why": "What is held back of one item in the cold store. Its row opens on its places, and under Cold Store it says reserved here with the same quantity; the walk opened the rows of the main warehouse this time, whose batches lie beside other figures."
     }
   ]
