@@ -177,6 +177,23 @@
       "page": "^screens/BudgetsScreen$",
       "what": "^2027-01-(01|31) \"غير معروف\" is 2027-01 now",
       "why": "A whole month is called by its name, January 2027, and no longer by its first and its last day; any other stretch still has its two days."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^the link to /SimulatorScreen was called \"المحاكاة\" and is \"المحاكاة لمعرفة",
+      "why": "The way to the simulator is a row under the scenarios with its name first and under it, in one line, what it answers that this page does not: what the rules of taxes and companies ask of the decision."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^\\S+( KWD)? \"(الاتجاه مع الموسمية|متوسط الخطأ)\"( is \\S+ now)?$",
+      "after": "فترات قادمة$",
+      "why": "The errors over three periods. How far is a pick over the figure with 3, 6 and 12 in its sheet, and the walk took twelve this time. With three the mean error stands on the sky piece and the error of each way that was tried behind Methods considered."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^تحتاج هذه الطريقة إلى تاريخ أطول مما لدى هذا السؤال\\.$",
+      "after": "^تكرار آخر قيمة$",
+      "why": "The sentence leads the page where the chosen way needs a longer history, seen with Repeat the last value, and the choice of another way stands right under it. The walk chose three other ways this time, which had days enough."
     }
   ]
 }
