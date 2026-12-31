@@ -1,0 +1,20 @@
+{
+  "reasons": [
+    {
+      "page": "ProductFileScreen",
+      "what": "(التسجيلات والشهادات|الادعاءات هنا|ملف السلامة|قيود الاستيراد) .*مسجَّل|(Registrations and certificates|Claims here|Safety file|Import limits) .*recorded",
+      "why": "Each folded part of the file says by name what lies in it, with its count at the end of the row, in place of the words how many are recorded."
+    },
+    {
+      "page": "ProductFileScreen",
+      "what": "^(مسجَّل واحد|اثنان مسجَّلان)$",
+      "under": "العمل على هذا الملف",
+      "why": "The count of a folded part is the figure at the end of its row; the names of what is on file stand under the name of the part."
+    },
+    {
+      "page": "ProductMakersScreen",
+      "what": "^(اثنان مسجَّلان|# recorded)$",
+      "why": "How many makers there are is the count over their rows; the word recorded is not said beside it again."
+    }
+  ]
+}
