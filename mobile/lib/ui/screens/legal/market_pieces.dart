@@ -371,6 +371,8 @@ class FindList extends StatefulWidget {
     this.title,
     required this.ask,
     required this.row,
+    this.rowAmong,
+    this.agreed,
     required this.none,
     this.whyNone,
     this.note,
@@ -423,6 +425,12 @@ class FindList extends StatefulWidget {
   final Map<String, String> start;
   final Future<Json> Function(Json query) ask;
   final Widget Function(Json row, Json meta) row;
+
+  /// The same row, given all that stand there, under a [lead]: what every one of them agrees on is left to [agreed].
+  final Widget Function(Json row, List<Json> among)? rowAmong;
+
+  /// What all rows that stand there agree on, said once under them.
+  final String? Function(List<Json> rows)? agreed;
 
   /// Said where there are no rows, given what was asked for.
   final String Function(Map<String, String> narrowed) none;
@@ -533,9 +541,11 @@ class _FindListState extends State<FindList> {
           row: (_) => const SizedBox.shrink(),
           together: (rows) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [for (final row in rows) widget.row(row, meta)],
+            children: [
+              for (final row in rows) widget.rowAmong?.call(row, rows) ?? widget.row(row, meta),
+            ],
           ),
-          notes: (_) => widget.notes?.call(meta) ?? const [],
+          notes: (rows) => [?widget.agreed?.call(rows), ...?widget.notes?.call(meta)],
           empty: Padding(
             padding: const EdgeInsets.symmetric(vertical: Space.four),
             child: ProseText(
