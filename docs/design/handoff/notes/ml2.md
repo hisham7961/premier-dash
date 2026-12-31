@@ -74,3 +74,4 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - Lime only for whoever may write; the piece that waits in the governance is sky to a reader.
 - Two buttons of the governance say "Write down a decision": beside the decisions for any kind, in "who may sign" for its own kinds. The tests press the first by `writeOne`.
 - Not seen: an entry that ended, a requirement whose look is due, the first day, a company that is planned.
+- Proof 52957451546 (31 December): the entry, the requirement, the record, the governance and the run; not read yet, nor the eight before it.
