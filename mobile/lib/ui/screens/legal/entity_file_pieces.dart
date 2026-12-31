@@ -7,16 +7,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show countOf;
 import '../../../models/papers.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'choosing.dart' show Choice, chooseOne;
 import 'company_words.dart';
-import 'paper_pieces.dart';
 import 'searched_list.dart' show PagedRows;
 
-/// What a file of one kind has to say, folded: its columns, and what may stand in them.
+/// What a file of one kind has to say: the columns every row fills and those that hold only where they apply, each as one
+/// line, and under a press what may stand in them.
 class FileNeeds extends StatelessWidget {
-  const FileNeeds({super.key, required this.holds, required this.needs});
+  const FileNeeds({super.key, required this.holds, required this.needs, this.isOpen = true});
 
   /// `facts`, `evidence` or `duties`.
   final String holds;
@@ -24,121 +25,149 @@ class FileNeeds extends StatelessWidget {
   /// As the server says it before a file is chosen.
   final Json needs;
 
+  /// While a file is still looked for. Afterwards all of it is one line that opens.
+  final bool isOpen;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, String> put = const {}]) =>
         strings('legal.fromFile.$key', put);
-    final formats = formatsOf(context);
-    final theme = Theme.of(context);
-    String names(Object? rows) =>
-        formats.list([for (final row in rowsOf(rows)) isolated(nameOf(strings, row) ?? '')]);
-    Widget quiet(String words) => ProseText(words, style: theme.textTheme.bodyMedium);
 
-    return FoldedParts([
-      (
-        title: t('needs'),
-        said: t('needsBody'),
-        children: [
-          for (final column in rowsOf(needs['columns']))
-            Fact(
-              nameOf(strings, column) ?? '',
-              t(column['needed'] == true ? 'everyRow' : 'whereItApplies'),
-              quiet: column['needed'] != true,
-            ),
-        ],
-      ),
+    return isOpen
+        ? RowPanel(title: t('needs'), about: t('needsBody'), children: _all(context, t))
+        : RowPanel(
+            children: [
+              FoldRow(
+                name: t('needs'),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ProseText(t('needsBody'), style: context.type.bodySmall),
+                    ..._all(context, t),
+                  ],
+                ),
+              ),
+            ],
+          );
+  }
+
+  List<Widget> _all(BuildContext context, String Function(String, [Map<String, String>]) t) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    String names(Iterable<Json> rows) =>
+        formats.list([for (final row in rows) isolated(nameOf(strings, row) ?? '')]);
+    Widget quiet(BuildContext context, String words) =>
+        ProseText(words, style: context.type.bodySmall?.copyWith(color: context.shades.text2));
+    FoldRow fold(String title, String? said, List<Widget> Function(BuildContext) children) =>
+        FoldRow(
+          name: title,
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [if (said != null) quiet(context, said), ...children(context)],
+          ),
+        );
+    final columns = rowsOf(needs['columns']);
+
+    return [
+      for (final (words, isNeeded) in [('everyRow', true), ('whereItApplies', false)])
+        if (columns.where((one) => (one['needed'] == true) == isNeeded) case final some
+            when some.isNotEmpty)
+          EntryRow(name: t(words), about: names(some)),
       ...switch (holds) {
         'facts' => [
-          (
-            title: t('kinds'),
-            said: t('kindsBody'),
-            children: [
+          fold(
+            t('kinds'),
+            t('kindsBody'),
+            (context) => [
               for (final kind in rowsOf(needs['kinds']))
-                FoldedPart(
-                  title: nameOf(strings, kind) ?? '',
-                  said: names(kind['needs']),
-                  inset: 0,
-                  children: [
-                    Fact(t('needsThese'), names(kind['needs'])),
+                FoldRow(
+                  name: nameOf(strings, kind) ?? '',
+                  about: '${t('needsThese')}: ${names(rowsOf(kind['needs']))}',
+                  within: (context) => Pairs([
                     if (rowsOf(kind['may_have']).isNotEmpty)
-                      Fact(t('mayHave'), names(kind['may_have'])),
+                      (t('mayHave'), names(rowsOf(kind['may_have']))),
                     for (final field in [...rowsOf(kind['needs']), ...rowsOf(kind['may_have'])])
                       if (rowsOf(field['choices']).isNotEmpty)
-                        Fact(
+                        (
                           t('oneOf', {'field': nameOf(strings, field) ?? ''}),
-                          names(field['choices']),
+                          names(rowsOf(field['choices'])),
                         ),
-                  ],
+                  ]),
                 ),
             ],
           ),
         ],
         'evidence' => [
-          (
-            title: t('proofs'),
-            said: null,
-            children: [
-              Fact(
-                t('oneOf', {'field': strings('legal.duty.evidence.kind')}),
-                names(needs['proofs']),
-              ),
-              Fact(
-                t('oneOf', {'field': strings('legal.duty.evidence.shows')}),
-                names(needs['shows']),
-              ),
+          fold(
+            t('proofs'),
+            null,
+            (context) => [
+              for (final (field, key) in [('kind', 'proofs'), ('shows', 'shows')])
+                EntryRow(
+                  name: t('oneOf', {'field': strings('legal.duty.evidence.$field')}),
+                  about: names(rowsOf(needs[key])),
+                ),
             ],
           ),
-          (
-            title: t('duties'),
-            said: t('dutiesBody'),
-            children: [
-              if (rowsOf(needs['duties']) case final duties when duties.isNotEmpty) ...[
-                Fact(t('duty'), t('number'), quiet: true),
-                for (final duty in duties)
-                  Fact(
-                    isolated(nameOf(strings, duty) ?? ''),
-                    // As it is typed into the file, so with no marks between its digits.
-                    isolated('${duty['number']}'),
-                    note: switch (dayIn(strings, duty['due_on'])) {
-                      null => null,
-                      final on => t('dueOn', {'on': on}),
-                    },
-                  ),
-                if (countOf(needs['duties_in_all']) > duties.length)
-                  quiet(
-                    t('first', {
-                      'n': formats.count(duties.length),
-                      'all': formats.count(countOf(needs['duties_in_all'])),
-                    }),
-                  ),
-              ] else
-                quiet(t('noDuties')),
-            ],
-          ),
+          fold(t('duties'), t('dutiesBody'), (context) {
+            final duties = rowsOf(needs['duties']);
+            if (duties.isEmpty) return [quiet(context, t('noDuties'))];
+
+            return [
+              for (final duty in duties)
+                EntryRow(
+                  name: isolated(nameOf(strings, duty) ?? ''),
+                  // As it is typed into the file, so with no marks between its digits.
+                  figureText: isolated('${duty['number']}'),
+                  under: t('number'),
+                  about: switch (dayIn(strings, duty['due_on'])) {
+                    null => null,
+                    final on => t('dueOn', {'on': on}),
+                  },
+                ),
+              if (countOf(needs['duties_in_all']) > duties.length)
+                quiet(
+                  context,
+                  t('first', {
+                    'n': formats.count(duties.length),
+                    'all': formats.count(countOf(needs['duties_in_all'])),
+                  }),
+                ),
+            ];
+          }),
         ],
         _ => [
-          (title: t('subjects'), said: null, children: [quiet(names(needs['subjects']))]),
-          (
-            title: t('ruled'),
-            said: t('ruledBody'),
-            children: [
-              if (rowsOf(needs['places']).every((place) => rowsOf(place['duties']).isEmpty))
-                quiet(t('noneRuled'))
-              else
-                Fact(t('duty'), t('asWritten'), quiet: true),
-              for (final place in rowsOf(needs['places']))
-                for (final duty in rowsOf(place['duties']))
-                  Fact(
-                    isolated(nameOf(strings, duty) ?? ''),
-                    duty['period_key'] == null ? '' : isolated('${duty['period_key']}'),
-                    note: nameOf(strings, place),
-                  ),
-            ],
+          fold(
+            t('subjects'),
+            null,
+            (context) => [quiet(context, names(rowsOf(needs['subjects'])))],
           ),
+          fold(t('ruled'), t('ruledBody'), (context) {
+            final places = rowsOf(needs['places']);
+            if (places.every((place) => rowsOf(place['duties']).isEmpty)) {
+              return [quiet(context, t('noneRuled'))];
+            }
+
+            return [
+              if (places.any(
+                (place) => rowsOf(place['duties']).any((duty) => duty['period_key'] != null),
+              ))
+                quiet(context, t('asWritten')),
+              for (final place in places)
+                for (final duty in rowsOf(place['duties']))
+                  EntryRow(
+                    name: isolated(nameOf(strings, duty) ?? ''),
+                    figureText: duty['period_key'] == null
+                        ? null
+                        : isolated('${duty['period_key']}'),
+                    about: nameOf(strings, place),
+                  ),
+            ];
+          }),
         ],
       },
-    ]);
+    ];
   }
 }
 
@@ -151,7 +180,10 @@ class FileColumns extends StatelessWidget {
     required this.needs,
     required this.told,
     required this.onTold,
+    this.grip,
   });
+
+  final Cuts? grip;
 
   /// Those that are asked about, in the order they stand: `{letter, heading}`.
   final List<Json> columns;
@@ -191,23 +223,27 @@ class FileColumns extends StatelessWidget {
       for (final name in names) (name, name, null),
     ];
 
-    return SectionCard(
-      title: strings('legal.fromFile.columns.title'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 16,
-        children: [
-          for (final {'letter': String letter, 'heading': String heading} in columns)
-            _column(
-              context,
-              letter,
-              strings(
-                heading.isEmpty ? 'legal.fromFile.columns.unnamed' : 'legal.fromFile.columns.one',
-                {'letter': letter, 'heading': named(heading)},
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.fromFile.columns.title'))),
+            for (final {'letter': String letter, 'heading': String heading} in columns)
+              _column(
+                context,
+                letter,
+                strings(
+                  heading.isEmpty ? 'legal.fromFile.columns.unnamed' : 'legal.fromFile.columns.one',
+                  {'letter': letter, 'heading': named(heading)},
+                ),
+                choices,
               ),
-              choices,
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -267,21 +303,9 @@ class _FileRowsState extends State<FileRows> {
   };
 
   @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-          child: Semantics(
-            header: true,
-            child: Text(widget.title, style: Theme.of(context).textTheme.titleMedium),
-          ),
-        ),
-        PagedRows(first: _first, page: (page) async => _page(page), row: widget.row),
-      ],
-    ),
+  Widget build(BuildContext context) => RowPanel(
+    title: widget.title,
+    children: [PagedRows(first: _first, page: (page) async => _page(page), row: widget.row)],
   );
 }
 
@@ -310,22 +334,18 @@ class WrongLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
+    final problems = [
+      for (final problem in rowsOf(row['problems']))
+        [
+          if (nameOf(strings, problem['column']) case final column?) named(column),
+          textIn(strings, problem),
+        ].join(': '),
+    ].join('\n');
 
-    return PanelRow(
-      children: [
-        // As a spreadsheet numbers it, so with no marks between its digits.
-        if (row['line'] case final line?)
-          Text('$called ${isolated('$line')}', style: theme.textTheme.titleSmall),
-        for (final problem in rowsOf(row['problems']))
-          ProseText(
-            [
-              if (nameOf(strings, problem['column']) case final column?) named(column),
-              textIn(strings, problem),
-            ].join(': '),
-            style: theme.textTheme.bodyMedium,
-          ),
-      ],
-    );
+    // As a spreadsheet numbers it, so with no marks between its digits.
+    return switch (row['line']) {
+      final line? => EntryRow(name: '$called ${isolated('$line')}', about: problems),
+      null => ProseText(problems, style: context.type.bodyMedium),
+    };
   }
 }
