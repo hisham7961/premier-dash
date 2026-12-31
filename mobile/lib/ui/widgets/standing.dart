@@ -390,7 +390,7 @@ class _DuePainter extends Painted {
     )..layout();
     final middle = size.height - 10;
     void lane(double from, double to, Color color) => canvas.drawRRect(
-      RRect.fromLTRBR(from, middle - 6, to, middle + 6, const Radius.circular(6)),
+      RRect.fromLTRBR(from, middle - 6, to, middle + 6, const Radius.circular(Corner.mark)),
       Paint()..color = color,
     );
 
