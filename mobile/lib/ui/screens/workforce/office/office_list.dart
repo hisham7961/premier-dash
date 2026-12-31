@@ -14,6 +14,7 @@ import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/searched_list.dart' show SearchField;
 import '../parts/faced_row.dart';
+import '../parts/who.dart' show Somebody;
 import 'office_people.dart' show StandsSo, alike;
 import 'office_pieces.dart';
 import 'office_words.dart';
@@ -108,7 +109,8 @@ class _OfficeListState extends State<OfficeList> {
               ),
             ),
             UsualLine([
-              if (kind != null) strings('workforce.parts.being.$kind'),
+              if (rows.where((one) => one['being'] == kind).firstOrNull case final one?)
+                Somebody.from(one)?.being(strings),
               if (since != null) sinceInList(context, since),
             ]),
           ],

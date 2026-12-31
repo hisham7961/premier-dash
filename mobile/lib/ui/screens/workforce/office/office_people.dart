@@ -220,10 +220,9 @@ class _Standing extends StatelessWidget {
     ];
     final words = Text(
       officeSay(strings, 'standings.${standing.name}'),
-      style: context.type.bodyMedium?.copyWith(
-        color: count == 0 ? context.shades.text2 : null,
-        fontWeight: isOpen ? FontWeight.w600 : null,
-      ),
+      style: isOpen
+          ? context.type.titleSmall
+          : context.type.bodyMedium?.copyWith(color: count == 0 ? context.shades.text2 : null),
     );
 
     return Semantics(
