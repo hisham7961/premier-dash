@@ -1245,7 +1245,9 @@
     "rethought": {
       "by": "ml2",
       "on": "2026-12-31",
-      "why": "The sheet that begins a draft names the contract under its title, comes with that contract chosen, and asks for the template next; its two names may stay empty and say what is then taken."
+      "why": "The sheet that begins a draft names the contract under its title, comes with that contract chosen, and asks for the template next; its two names may stay empty and say what is then taken.",
+      "question": "From which of our templates is this contract to be written?",
+      "leads": "The name of the contract under the title and in the first field, then the template it is written from."
     },
     "seen": {
       "by": "ml2",

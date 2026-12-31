@@ -355,10 +355,7 @@ class _Marked extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ink = context.shades.text;
-    final found = style?.copyWith(
-      fontWeight: FontWeight.w700,
-      backgroundColor: ink.withValues(alpha: 0.16),
-    );
+    final found = style?.copyWith(backgroundColor: ink.withValues(alpha: 0.16));
     final each = <TextSpan>[];
     var from = 0;
     for (final at in RegExp(RegExp.escape(words), caseSensitive: false).allMatches(passage)) {
