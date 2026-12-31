@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/core/api_client.dart' show ApiException;
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
@@ -85,8 +86,8 @@ const _onTaxes = {
   },
 };
 
-/// The month the calendar opens on.
-final _month = DateTime.now().toIso8601String().substring(0, 7);
+/// The month the calendar opens on: that of the business, which is the next one some hours before midnight elsewhere.
+final _month = Formats.toBusiness(DateTime.now()).toIso8601String().substring(0, 7);
 
 Finder _inSheet(Finder what) => find.descendant(of: find.byType(AskSheet), matching: what);
 
