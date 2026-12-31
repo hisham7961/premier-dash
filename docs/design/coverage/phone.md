@@ -983,7 +983,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:AlertScreen` | screen | screens/enterprise/tower/alert_screen.dart | empty |
 | r···· | `phone:enterprise/tower/RequestScreen` | screen | screens/enterprise/tower/request_screen.dart, not reached: no address and no press led to it | empty, waiting |
 | r···· | `phone:WeightsScreen` | screen | screens/enterprise/tower/weights_screen.dart | empty, waiting |
-| ····· | `phone:AccountsScreen` | screen | screens/enterprise/treasury/accounts_screen.dart | empty |
+| r···· | `phone:AccountsScreen` | screen | screens/enterprise/treasury/accounts_screen.dart | empty |
 | | `phonepart:AccountsFree`*, `phonepart:AccountCard` | part | in it | |
 | ····· | `phone:AuthorityScreen` | screen | screens/enterprise/trust/authority_screen.dart | empty |
 | | `phonepart:BeforeAfter`* | part | in it | |
