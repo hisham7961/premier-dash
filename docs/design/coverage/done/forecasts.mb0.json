@@ -13,6 +13,22 @@
     },
     "with": {}
   },
+  "phone:ReorderScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What must be ordered now, how much of it, and by when is it gone?",
+      "leads": "How many products are worth an order now, a dot for each that was looked at, and gripping into it on lime the first that runs out with the quantity and the decision",
+      "why": "A sentence, a line of chips that ran out at the edge and four counts stood before the first product. The bands are pressed on the black piece, each with its count; the first that runs out took the place of the first card with its decision in the first window, and every other product is one row with its days of cover as a bar, which opens on what the suggestion rests on and on its own decision."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:BuyingDecision": "The decision stands directly under the quantity and its day, with deciding to buy as the one full button"
+    }
+  },
   "phone:screens/BudgetsScreen": {
     "rethought": {
       "by": "mb0",
