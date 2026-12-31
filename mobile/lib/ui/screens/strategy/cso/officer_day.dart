@@ -131,10 +131,14 @@ class OfficerDay extends StatelessWidget {
             name: told(context, 'day.groups.${group.key}'),
             figureText: countOf(context, group.steps.length),
             isOpen: identical(group, first) || group.key == 'open',
-            within: (context) => FewRows([
-              for (final one in group.steps)
-                _Work(one, desk: desk, mayAnswer: mayAnswer, saysState: group.key == 'open'),
-            ], most: 10),
+            within: (context) => FewRows(
+              [
+                for (final one in group.steps)
+                  _Work(one, desk: desk, mayAnswer: mayAnswer, saysState: group.key == 'open'),
+              ],
+              most: 10,
+              isUnderHead: false,
+            ),
           ),
       ],
     );
