@@ -14,6 +14,7 @@ import '../academy/academy_words.dart' show Quiet;
 import '../academy/led_list.dart' show InFoot, LedPair;
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../strategy/parts/record.dart';
+import '../../../widgets/choice_menu.dart';
 import '../../../widgets/primitives.dart';
 import '../parts/moments.dart' show dayOf;
 import '../parts/states.dart';
@@ -196,28 +197,22 @@ class _CompareScreenState extends State<CompareScreen> {
   Future<void> _choose(List<Json> others) async {
     final strings = Strings.of(context);
     // Nought is the usual one: a sheet that is put away answers nothing.
-    final chosen = await openSheet<int>(
+    final chosen = await showChoiceSheet<int>(
       context,
       title: studioSay(strings, 'compare.beside'),
-      builder: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ChoiceRow(
-            studioSay(strings, 'compare.usual'),
-            isChosen: _beside == null,
-            onTap: () => Navigator.pop(context, 0),
+      value: _beside ?? 0,
+      choices: [
+        (0, studioSay(strings, 'compare.usual'), null),
+        for (final one in others)
+          (
+            idOf(one['number']),
+            studioSay(strings, 'compare.one', {
+              'n': one['number'],
+              'state': stateWord(strings, StateOf.version, one['state']),
+            }),
+            null,
           ),
-          for (final one in others)
-            ChoiceRow(
-              studioSay(strings, 'compare.one', {
-                'n': one['number'],
-                'state': stateWord(strings, StateOf.version, one['state']),
-              }),
-              isChosen: _beside == one['number'],
-              onTap: () => Navigator.pop(context, idOf(one['number'])),
-            ),
-        ],
-      ),
+      ],
     );
     if (chosen != null && mounted) setState(() => _beside = chosen == 0 ? null : chosen);
   }

@@ -409,6 +409,7 @@ class _Page extends StatelessWidget {
     openSheet<void>(
       context,
       title: strings('builder.dashboard'),
+      fits: opening.dashboards.length < 7,
       builder: (sheet) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

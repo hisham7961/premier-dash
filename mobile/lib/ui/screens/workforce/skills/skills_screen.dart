@@ -10,6 +10,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide Choice;
+import '../../../widgets/choice_menu.dart';
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart';
 import '../academy/academy_words.dart' show Quiet;
@@ -130,22 +131,19 @@ class _LibraryState extends State<_Library> {
       label: called,
       value: chosen?.$2 ?? called,
       onClear: chosen == null ? null : () => _narrow(name, null),
-      onTap: () => openSheet<void>(
-        context,
-        title: called,
-        builder: (sheet) => Choices<String>(
+      onTap: () async {
+        final value = await showChoiceSheet<String>(
+          context,
+          title: called,
+          value: chosen?.$1 ?? '',
           choices: [
             ('', '$every (${among.length})', null),
             for (final (value, words) in choices)
               (value, '$words (${among.where((one) => fits(one, value)).length})', null),
           ],
-          chosen: chosen?.$1 ?? '',
-          onChoose: (value) {
-            Navigator.of(sheet).pop();
-            _narrow(name, value);
-          },
-        ),
-      ),
+        );
+        if (value != null && mounted) _narrow(name, value);
+      },
     );
   }
 
