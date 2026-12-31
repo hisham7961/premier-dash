@@ -37,9 +37,9 @@ import 'package:premier_dashboard/models/metric_registry.dart';
 import 'package:premier_dashboard/models/records.dart' show Company;
 import 'package:premier_dashboard/models/stock_items.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/kit/rows.dart' show EntryRow;
 import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/logistics_screens.dart';
-import 'package:premier_dashboard/ui/widgets/company_chip.dart';
 import 'package:premier_dashboard/ui/widgets/inventory/places.dart';
 import 'package:premier_dashboard/ui/widgets/inventory/stock_item_row.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -523,20 +523,18 @@ void main() {
       }
     }
 
-    /// Opens a pick of the register's line by what it says now, and chooses one of its sheet.
-    Future<void> pick(WidgetTester tester, String stands, String choose) async {
-      await tester.tap(find.text(stands).first);
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 120));
-      }
-      await tester.tap(find.text(choose).last);
+    /// Presses a shelf, or one of the three views.
+    Future<void> press(WidgetTester tester, String says) async {
+      await tester.tap(find.text(says).first);
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }
     }
 
     Future<void> openFirstRow(WidgetTester tester) async {
-      await tester.tap(find.byType(ExpansionTile).first);
+      await tester.tap(
+        find.descendant(of: find.byType(StockItemRow).first, matching: find.byType(EntryRow)).first,
+      );
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }
@@ -559,7 +557,11 @@ void main() {
       });
       await open(tester);
 
-      final query = client.queriesFor('/inventory/by-item').single;
+      // The rows are asked for once; what else is asked is one count for each shelf over them.
+      final query = client
+          .queriesFor('/inventory/by-item')
+          .where((asked) => asked['per_page'] == '25')
+          .single;
       expect(query['sort'], 'quantity');
       expect(query['direction'], 'desc');
       // The server filters the SUM rather than each quant, which is why the screen sends this
@@ -574,8 +576,8 @@ void main() {
       // On hand and free to use, each under its own name: the complaint was a figure that did
       // not say which of the three it was.
       expect(find.text('On hand'), findsWidgets);
-      expect(find.text('Free to use'), findsWidgets);
-      expect(find.text('Places: 2'), findsOneWidget);
+      expect(find.text('1,732 free to use'), findsOneWidget);
+      expect(find.textContaining('Places: 2'), findsOneWidget);
     });
 
     testWidgets('the row says which company the figures belong to', (tester) async {
@@ -601,10 +603,7 @@ void main() {
 
       // Two companies hold a product of the same name: without the label the rows read as the
       // same line twice, which is the first of the owner's four complaints.
-      expect(find.byType(CompanyChip), findsNWidgets(2));
-      // `textContaining`, because the chip pins the company's name inside a first-strong
-      // isolate so an Arabic name in an English list keeps its own direction: the rendered
-      // string is the name between U+2068 and U+2069, not the bare name.
+      // `textContaining`, because the name stands on the quiet line of its row beside the code.
       expect(find.textContaining('Cedarline'), findsOneWidget);
       expect(find.textContaining('شركة النهضة'), findsOneWidget);
     });
@@ -650,7 +649,7 @@ void main() {
       await open(tester);
 
       expect(find.text('Vitalis Multivitamin 60 Caps'), findsOneWidget);
-      expect(find.byType(CompanyChip), findsNothing);
+      expect(find.textContaining('Cedarline'), findsNothing);
     });
 
     testWidgets('the panel names every place and no warehouse that holds none of it', (
@@ -690,13 +689,13 @@ void main() {
 
       // Two of the seven, said as such — and no row, and no zero, for the other five.
       expect(find.textContaining('Held in 2 of 7 recorded warehouses'), findsOneWidget);
+      expect(find.text('0'), findsNothing);
       expect(find.text('0.00'), findsNothing);
 
-      // The total on the panel is the server's figure for the item, printed to the same two
-      // places the web prints it to.
-      expect(find.text('1,797.00'), findsWidgets);
-      expect(find.text('1,200.00'), findsOneWidget);
-      expect(find.text('597.00'), findsOneWidget);
+      // The total on the panel is the server's figure for the item, with no places after the point where it has none.
+      expect(find.text('1,797'), findsWidgets);
+      expect(find.text('1,200'), findsOneWidget);
+      expect(find.text('597'), findsOneWidget);
     });
 
     testWidgets('unplaced stock is shown last, named, and explained', (tester) async {
@@ -723,7 +722,7 @@ void main() {
       expect(find.text('No warehouse recorded'), findsOneWidget);
       expect(find.textContaining('could not reach the warehouse it belongs to'), findsOneWidget);
       // It is real stock inside the total, so it is a figure and not a gap.
-      expect(find.text('97.00'), findsOneWidget);
+      expect(find.text('97'), findsOneWidget);
     });
 
     testWidgets('a withheld valuation reads as its reason, never as a figure', (tester) async {
@@ -739,9 +738,13 @@ void main() {
       });
       await open(tester);
 
+      await openFirstRow(tester);
+
       expect(find.text('Priced in more than one currency'), findsOneWidget);
       // Not nought, and not a bare dash either: adding figures across units of account is the
       // money equivalent of adding kilograms to pieces, and the row says so.
+      // The one nought is what is reserved.
+      expect(find.text('0'), findsOneWidget);
       expect(find.text('0.00'), findsNothing);
       expect(find.text('AED 0.00'), findsNothing);
     });
@@ -764,6 +767,8 @@ void main() {
         'meta': _meta(),
       });
       await open(tester);
+
+      await openFirstRow(tester);
 
       // Two decimals, because the server said the currency takes two — never a literal three,
       // which is the dinar's and not a dirham's.
@@ -817,17 +822,21 @@ void main() {
       await open(tester, locale: 'ar');
 
       expect(find.text('أرصدة المخزون'), findsOneWidget);
-      // Which of the three questions the screen is answering is one pick on the register's own line.
+      // Which of the three questions the screen is answering stands on its black piece, beside the other two.
       expect(find.text('حسب الصنف'), findsOneWidget);
       expect(find.text('جزء منه بلا مستودع'), findsOneWidget);
       // The server writes its scope sentence in both languages; the phone shows the reader's
-      // own rather than translating one of its own. It is the line the register opens with, said in full at a
-      // touch and to a screen reader at once.
+      // own rather than translating one of its own. It stands behind its name at the
+      // foot of the shelves.
       await tester.tap(find.text('ما يُحتسب'));
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }
       expect(find.textContaining('وهذا غير القول بأن رصيده صفر'), findsOneWidget);
+      Navigator.of(tester.element(find.textContaining('وهذا غير القول بأن رصيده صفر'))).pop();
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
 
       await openFirstRow(tester);
       expect(find.text('بلا مستودع مسجَّل'), findsOneWidget);
@@ -849,18 +858,17 @@ void main() {
       });
       await open(tester);
 
-      // The warehouses and the three views are picks on the register's own line, and each opens a sheet of its
-      // choices: four warehouses wrapped onto three lines of a phone before a figure appeared.
-      await pick(tester, 'All warehouses', 'Jebel Ali DC');
+      // Each warehouse is a shelf that is pressed, and the three views stand beside each other over them.
+      await press(tester, 'Jebel Ali DC');
       expect(client.queriesFor('/inventory/by-item').last['warehouse_id'], '35');
 
       // Both stock views honour it, so moving between them carries the reader's question.
-      await pick(tester, 'By item', 'By location');
+      await press(tester, 'By location');
       expect(client.queriesFor('/inventory/balances').last['warehouse_id'], '35');
 
       // A batch's expiry belongs to the batch and not to the shelf it stands on, and
       // `/inventory/lots` has no warehouse to filter by.
-      await pick(tester, 'By location', 'Batches');
+      await press(tester, 'Batches');
       expect(client.queriesFor('/inventory/lots').last.containsKey('warehouse_id'), isFalse);
     });
   });

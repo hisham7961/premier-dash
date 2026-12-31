@@ -49,6 +49,7 @@ class PagedList<T> extends StatefulWidget {
     this.note,
     this.lead,
     this.leadStands = false,
+    this.leadWaits = false,
     this.order,
   });
 
@@ -64,6 +65,10 @@ class PagedList<T> extends StatefulWidget {
 
   /// Whether [lead] answers of itself and so stands over a register without a row as well.
   final bool leadStands;
+
+  /// Whether the lead tells of itself and of no row: then it is there before the rows are, and stays where it stands
+  /// while they come, where there are none and where they could not be read. It is built with no rows for as long.
+  final bool leadWaits;
 
   /// How the rows are ordered, said once in the head of their sheet.
   final String? order;
@@ -244,7 +249,9 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final lead = _items.isEmpty ? null : widget.lead;
+    final isWaiting = _state == LoadState.loading || _state == LoadState.idle;
+    final stands = widget.leadWaits && _state != LoadState.forbidden;
+    final lead = _items.isEmpty && !stands ? null : widget.lead;
     final wide = MediaQuery.sizeOf(context).width;
     // Beside the rows where the window is wide enough for both, and over them where it is not.
     final isBeside = lead != null && wide >= Sides.window;
@@ -332,7 +339,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
     // where they begin, in the head of their sheet; what forbids to rely on them goes over everything.
     final isOver = lead == null || line.act != null || line.cautions.any((one) => one.isGrave);
 
-    if (_items.isEmpty && (_state == LoadState.loading || _state == LoadState.idle)) {
+    if (_items.isEmpty && !stands && isWaiting) {
       return ListView(
         padding: pageRoom(context),
         children: [
@@ -346,7 +353,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
       );
     }
 
-    if (_items.isEmpty) {
+    if (_items.isEmpty && !stands) {
       return RefreshIndicator(
         onRefresh: refresh,
         child: ListView(
@@ -418,36 +425,51 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
               head: lead == null
                   ? null
                   : _headOfRows(context, counted, grip?.below, isOver ? null : head),
-              rows: SliverList.separated(
-                itemCount: _items.length,
-                // Held apart by the room between them, not by a rule: a register is a panel and ruled paper is a
-                // ledger's (`SYSTEM.md`, 28 December). A row's own two lines sit closer together than this.
-                separatorBuilder: (_, _) => const SizedBox(height: Space.one),
-                itemBuilder: (context, at) {
-                  // One sheet of rows: a card of a row gives up its own ground for that of the sheet.
-                  final row = Ground(
-                    child: CardTheme(
-                      data: _rowOf(at),
-                      child: RowSides(
-                        18,
-                        child: Builder(
-                          builder: (context) => widget.itemBuilder(context, _items[at]),
-                        ),
+              rows: _items.isEmpty
+                  ? SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(18, Space.two, 18, Space.six),
+                        child: isWaiting
+                            ? Shape.rows(6)
+                            : StateBlock(
+                                state: _state,
+                                title: _state == LoadState.empty ? widget.emptyText : null,
+                                onRetry: refresh,
+                              ),
                       ),
-                    ),
-                  );
+                    )
+                  : SliverList.separated(
+                      itemCount: _items.length,
+                      // Held apart by the room between them, not by a rule: a register is a panel and ruled paper is a
+                      // ledger's (`SYSTEM.md`, 28 December). A row's own two lines sit closer together than this.
+                      separatorBuilder: (_, _) => const SizedBox(height: Space.one),
+                      itemBuilder: (context, at) {
+                        // One sheet of rows: a card of a row gives up its own ground for that of the sheet.
+                        final row = Ground(
+                          child: CardTheme(
+                            data: _rowOf(at),
+                            child: RowSides(
+                              18,
+                              child: Builder(
+                                builder: (context) => widget.itemBuilder(context, _items[at]),
+                              ),
+                            ),
+                          ),
+                        );
 
-                  // Seen to be waiting: these are the rows of the question before.
-                  return _replacing ? Opacity(opacity: 0.55, child: row) : row;
-                },
-              ),
+                        // Seen to be waiting: these are the rows of the question before.
+                        return _replacing ? Opacity(opacity: 0.55, child: row) : row;
+                      },
+                    ),
             ),
           ),
           SliverPadding(
             // The last row keeps clear of the way back to the top, which floats over this corner: a press that
             // can be covered by another press is not a press.
             padding: sides + EdgeInsets.only(bottom: room.bottom + Space.seven + Space.three),
-            sliver: SliverToBoxAdapter(child: _tail(context)),
+            sliver: SliverToBoxAdapter(
+              child: _items.isEmpty ? const SizedBox.shrink() : _tail(context),
+            ),
           ),
         ],
       ),
@@ -504,14 +526,25 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
       mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.order case final order?) Text(order, style: context.type.titleSmall),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            // "4 of 545 movements", and never 4 at the end of one line with "of" at the start of the next.
-            Strings.bound(said),
-            style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+        if (_items.isEmpty)
+          SizedBox(
+            height: Space.five,
+            child: _state == LoadState.empty || _error != null
+                ? null
+                : const Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Shape(height: 13, width: 92),
+                  ),
+          )
+        else
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              // "4 of 545 movements", and never 4 at the end of one line with "of" at the start of the next.
+              Strings.bound(said),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
           ),
-        ),
       ],
     );
 
