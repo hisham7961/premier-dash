@@ -8,6 +8,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "The blue run ends where the source or the requirement was last read and a white post says when it is due again; one never read is hatched from end to end. The same drawing holds on a source and on a requirement."
     }
   },
   "phonepart:RoadMark": {
@@ -19,6 +24,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "A ring for a draft and a full bead for what waits, in the hue of its thread, stand before the names of the list, and as small squares before the names compared; the thread is found again in the drawing."
     }
   }
 }
