@@ -442,11 +442,12 @@ class _Moving extends StatelessWidget {
 
       return Gripping.isFor(context)
           ? Gripping(
+              isBeside: false,
               above: (own) => _lead(context, found, own),
               below: (own) => _oldest(
                 context,
                 oldest,
-                Cuts(topStart: own.topStart, bottomEnd: grip?.bottomEnd),
+                Cuts(topStart: own?.topStart, bottomEnd: grip?.bottomEnd),
               ),
             )
           : Column(
@@ -1124,9 +1125,13 @@ class _StockScreenState extends State<StockScreen> {
 
     return Gripping.isFor(context)
         ? Gripping(
+            isBeside: false,
             above: (own) => shelves(context, own),
-            below: (own) =>
-                _pastDay(context, oldest, Cuts(topStart: own.topStart, bottomEnd: grip?.bottomEnd)),
+            below: (own) => _pastDay(
+              context,
+              oldest,
+              Cuts(topStart: own?.topStart, bottomEnd: grip?.bottomEnd),
+            ),
           )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

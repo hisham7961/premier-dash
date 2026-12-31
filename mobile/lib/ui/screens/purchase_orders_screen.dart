@@ -351,9 +351,10 @@ class _StillToCome extends StatelessWidget {
 
       return Gripping.isFor(context)
           ? Gripping(
+              isBeside: false,
               above: (grip) => _days(context, found, grip),
               below: (grip) =>
-                  _first(context, found, Cuts(topStart: grip.topStart, bottomEnd: outer)),
+                  _first(context, found, Cuts(topStart: grip?.topStart, bottomEnd: outer)),
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
