@@ -12,6 +12,7 @@ import '../../../../models/papers.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart' show ProseText, isolated;
 import '../office/brief_points.dart' show LargeSentence;
+import '../parts/charts.dart' show StudyMark;
 import '../parts/coded.dart';
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
@@ -38,6 +39,9 @@ int? _daysOf(Json one) => switch (DateTime.tryParse('${one['written_on']}')) {
   ),
 };
 
+Widget _mark(BuildContext context, Json one, {required double high}) =>
+    StudyMark(hueOfPaper(one['review'], context.hues), isApproved: _isApproved(one), high: high);
+
 /// The paper that wants somebody first: the one that has waited longest for an answer, else the draft that has lain
 /// longest.
 Json? firstPaper(List<Json> papers) {
@@ -47,70 +51,6 @@ Json? firstPaper(List<Json> papers) {
   ].fold(null, (most, one) => most == null || _daysOf(one)! > _daysOf(most)! ? one : most);
 
   return oldest(const ['waiting']) ?? oldest(const ['draft', 'older']);
-}
-
-/// A sheet with its corner folded away: whole in the hue of its state, an outline while it is a draft, with a check once
-/// it was approved.
-class StudyMark extends StatelessWidget {
-  const StudyMark(this.review, {super.key, this.high = 28});
-
-  final Object? review;
-  final double high;
-
-  @override
-  Widget build(BuildContext context) {
-    final hue = hueOfPaper(review, context.hues);
-
-    return ExcludeSemantics(
-      child: SizedBox(
-        width: high * 0.8,
-        height: high,
-        child: CustomPaint(
-          painter: _Sheet(hue?.hue, context),
-          child: wordOf(review) == 'approved'
-              ? Center(
-                  child: Icon(Signs.check, size: high * 0.5, color: hue?.on),
-                )
-              : null,
-        ),
-      ),
-    );
-  }
-}
-
-class _Sheet extends Painted {
-  _Sheet(this.hue, super.context);
-
-  final Color? hue;
-
-  @override
-  List<Object?> get drawn => [hue];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final (wide, high) = (size.width, size.height);
-    final fold = wide * 0.34;
-    const round = Radius.circular(Corner.mark);
-    final sheet = Path()
-      ..moveTo(0, Corner.mark)
-      ..arcToPoint(const Offset(Corner.mark, 0), radius: round)
-      ..lineTo(wide - fold, 0)
-      ..lineTo(wide, fold)
-      ..lineTo(wide, high - Corner.mark)
-      ..arcToPoint(Offset(wide - Corner.mark, high), radius: round)
-      ..lineTo(Corner.mark, high)
-      ..arcToPoint(Offset(0, high - Corner.mark), radius: round)
-      ..close();
-    canvas
-      ..drawPath(sheet, Paint()..color = hue ?? shades.tile)
-      ..drawPath(
-        sheet,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
-          ..color = hue ?? shades.text2,
-      );
-  }
 }
 
 /// Every paper at the day it was written, on one run of days that ends today, and behind it how long it has lain. From
@@ -276,7 +216,7 @@ class _PapersInTimeState extends State<PapersInTime> {
                       ),
                       Positioned(
                         left: at,
-                        child: StudyMark(one['review'], high: high),
+                        child: _mark(context, one, high: high),
                       ),
                     ],
                   );
@@ -410,7 +350,7 @@ class PaperRow extends StatelessWidget {
 
     return EntryRow(
       name: isolated('${one['name']}'),
-      lead: StudyMark(one['review'], high: 24),
+      lead: _mark(context, one, high: 24),
       about: beside(desk.strings, [
         desk.label(one['review']),
         if (verdict != null && verdict != usual?.verdict) amidLine(verdict),
