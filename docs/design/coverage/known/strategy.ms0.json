@@ -1667,6 +1667,16 @@
       "page": "^strategy/fetch/SourcesScreen$",
       "what": "^GET /(strategy/companies/\\d+/officer(/runs|/mandates)?|workforce/mine/who-works-on)\\?",
       "why": "Read by the page of the officer, which the tour pressed in the row of the group; it is opened out of the sheet of all pages now"
+    },
+    {
+      "page": ".+",
+      "what": "^\"(Control tower|برج التحكم|Today’s briefing|موجز اليوم|Company health|صحة الشركة|Several companies|عدة شركات|Coverage|التغطية|Brands and products|العلامات والمنتجات|Onboarding|التعريف بالشركة|Business identity and knowledge|هوية الشركة والمعرفة|Digital assets|الأصول الرقمية|Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة|Plans|الخطط|Objectives|الأهداف|Initiatives|المبادرات|Analyses|التحليلات|Partners and suppliers|الشركاء والموردون|Opportunities|الفرص|Feasibility papers|دراسات الجدوى|Uses of capital|أوجه استخدام رأس المال|Guardians|الحرّاس|Incidents|الحالات|Forecasts|التوقعات|Remediation|المعالجة|Executive office|المكتب التنفيذي|Briefings|الموجزات|War room|غرفة العمليات الاستراتيجية|Decisions|القرارات|Accountability|المساءلة|Research budget and use|ميزانية البحث واستخدامه|Settings and permissions|الإعدادات والصلاحيات|Sources and research|المصادر والبحث|Strategic workspace|مساحة العمل الاستراتيجية|Strategy adviser|مستشار الاستراتيجية)\" is \"\\1 [^\"]+\"",
+      "why": "In the sheet of all pages the page is called by its name with the one sentence of what it is for behind it, so whoever hears the row knows where it leads; the row of pages said the name alone."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^\"(تتعذر متابعته|Cannot be followed) \\(\\d+\\)\" is \"(عرض هذا فقط: تتعذر متابعته|Show only: Cannot be followed)\\. \\d+\"",
+      "why": "The standing that cannot be followed is a line of the black piece with its number at the end; a press on the line shows those alone, and its name says that it does."
     }
   ]
 }
