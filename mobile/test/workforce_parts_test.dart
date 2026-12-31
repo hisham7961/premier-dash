@@ -12,9 +12,13 @@ import 'package:premier_dashboard/ui/screens/workforce/parts/amounts.dart';
 import 'package:premier_dashboard/ui/screens/workforce/parts/moments.dart';
 import 'package:premier_dashboard/ui/widgets/primitives.dart' show ProgressBar;
 import 'package:premier_dashboard/ui/screens/workforce/parts/states.dart';
+import 'package:premier_dashboard/ui/screens/workforce/parts/ways_out.dart';
 import 'package:premier_dashboard/ui/screens/workforce/parts/who.dart';
 import 'package:premier_dashboard/ui/screens/workforce/parts/work.dart';
 import 'package:premier_dashboard/ui/screens/workforce/quality/quality_words.dart' show fewerSaid;
+import 'package:premier_dashboard/ui/screens/workforce/talk/talk_words.dart' show CameOut;
+import 'package:premier_dashboard/ui/widgets/states.dart' show PressedMark;
+import 'package:premier_dashboard/theme/app_theme.dart';
 
 import 'legal_screen.dart';
 import 'workforce_screen.dart';
@@ -109,6 +113,65 @@ void main() {
         OrderRow({...order, 'stage': 'running'}),
       ]);
       expect(running.says('Steps not known yet'), isTrue);
+    });
+
+    testWidgets(
+      'what came out says a sentence once, and its first alone where several stand together',
+      (tester) async {
+        Map<String, Object> said(String words) => {'en': words, 'ar': words};
+        final came = {
+          'lines': [said('Cash: 4 KWD.'), said('Owed: 5 KWD.'), said('Owed: 5 KWD.')],
+          'sources': 2,
+          'unknown': 1,
+          'to': '/workforce/results/9',
+        };
+        final one = await draw(tester, [CameOut(came, tap: (_) => () {})]);
+        expect(one.says('Owed: 5 KWD.'), isTrue);
+        expect(one.says('Show all'), isFalse);
+
+        final several = await draw(tester, [CameOut(came, tap: (_) => () {}, isOfSeveral: true)]);
+        expect(several.says('Cash: 4 KWD.'), isTrue);
+        expect(several.says('Owed: 5 KWD.'), isFalse);
+        for (final words in ['2 sources', 'One point is not known', 'Open the result']) {
+          expect(several.says(words), isTrue, reason: words);
+        }
+        await several.tap('Show all 2');
+        expect(several.says('Owed: 5 KWD.'), isTrue);
+      },
+    );
+
+    testWidgets('a way out says what it is for where it does not serve all that is missing', (
+      tester,
+    ) async {
+      const group = {'text': 'Several companies', 'open': 'Open where it is set', 'to': '/a'};
+      const voice = {'text': 'A voice service', 'open': 'Open where it is set', 'to': '/b'};
+      Future<LegalScreen> ways(List<Map<String, String>> all) =>
+          draw(tester, [WaysOut(all, tap: (_) => () {}, onlyTheWay: true)]);
+
+      expect((await ways([group])).says('Several companies'), isFalse);
+      final both = await ways([group, voice]);
+      expect(both.says('Several companies'), isTrue);
+      expect(both.says('A voice service'), isTrue);
+    });
+
+    testWidgets('the mark of a press is heard, and turns only for whoever wants movement', (
+      tester,
+    ) async {
+      for (final isStill in [true, false]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: MediaQuery(
+              data: MediaQueryData(disableAnimations: isStill),
+              child: const PressedMark(),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(seconds: 2));
+        final said = Strings.of(tester.element(find.byType(PressedMark)))('app.loading');
+        expect(find.bySemanticsLabel(said), findsOneWidget);
+        expect(tester.binding.hasScheduledFrame, !isStill);
+      }
     });
 
     testWidgets('between two shares lie points, and no growth by per cent', (tester) async {
