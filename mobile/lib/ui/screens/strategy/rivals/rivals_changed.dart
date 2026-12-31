@@ -10,6 +10,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
+import '../../legal/compliance_pieces.dart' show LinkLine;
 import '../office/brief_points.dart' show asSaid;
 import '../parts/said.dart';
 import '../parts/charts.dart' show Moves;
@@ -148,9 +149,19 @@ class PairLane extends StatelessWidget {
 
 /// The prices of one competitor beside ours, on one scale.
 class PricesBesideOurs extends StatelessWidget {
-  const PricesBesideOurs(this.pairs, {super.key, required this.reader, this.grip, this.instead});
+  const PricesBesideOurs(
+    this.pairs, {
+    super.key,
+    required this.of,
+    required this.reader,
+    this.grip,
+    this.instead,
+  });
 
   final List<PricePair> pairs;
+
+  /// Whose prices they are.
+  final int of;
   final RivalReader reader;
   final Cuts? grip;
 
@@ -161,8 +172,7 @@ class PricesBesideOurs extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final widest = widestOf(pairs);
-    final party = pairs.firstOrNull?.cell['party_id'];
-    final compare = reader.tap(context, '/strategy/comparisons?rivals=$party');
+    final compare = reader.tap(context, '/strategy/comparisons?rivals=$of');
 
     return Tile(
       grip: grip,
@@ -188,27 +198,15 @@ class PricesBesideOurs extends StatelessWidget {
                 },
                 onTap: reader.tap(
                   context,
-                  '/strategy/competitors/$party?tab=items&item=${mapOf(one.cell['item'])['id']}',
+                  '/strategy/competitors/$of?tab=items&item=${mapOf(one.cell['item'])['id']}',
                 ),
               ),
-            if (compare != null && party != null)
-              AtStart(WordLink.on(rivalSays(context, 'one.compare'), onPressed: compare)),
+            if (compare != null) LinkLine(rivalSays(context, 'one.compare'), compare),
           ],
         ),
       ),
     );
   }
-}
-
-/// A way on stands where the reader begins, and not in the middle of its piece.
-class AtStart extends StatelessWidget {
-  const AtStart(this.child, {super.key});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      Align(alignment: AlignmentDirectional.centerStart, child: child);
 }
 
 /// Cheaper than before is coral, dearer teal, as beside our own price; what moved no price is an outline.
@@ -269,8 +267,7 @@ class _ChangesInTimeState extends State<ChangesInTime> {
             ),
             onChoose: (index) => setState(() => _chosen = index),
           ),
-          if (open != null)
-            AtStart(WordLink.on(rivalSays(context, 'changes.effect'), onPressed: open)),
+          if (open != null) LinkLine(rivalSays(context, 'changes.effect'), open),
         ]),
       ),
     );

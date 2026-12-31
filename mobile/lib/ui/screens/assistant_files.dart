@@ -175,9 +175,6 @@ class AttachmentSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-
     // The files that need the reader's attention first: one nothing was read from, then one
     // carrying a warning. On a phone the rest of the list is a scroll away, and the row that
     // matters must not be the one below the fold.
@@ -187,29 +184,20 @@ class AttachmentSheet extends StatelessWidget {
         return weight(a) - weight(b);
       });
 
-    return SafeArea(
-      child: ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        children: [
-          Text(strings('assistant.filesTitle'), style: Theme.of(context).textTheme.titleMedium),
-          Padding(
-            padding: const EdgeInsets.only(top: 4, bottom: 8),
-            child: Text(
-              strings('assistant.filesHint', {'n': '${limits.perQuestion}'}),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
+    // Its name and how many one question takes stand in the head of the sheet.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        for (final file in ordered)
+          _FileRow(
+            file: file,
+            carried: carried.contains(file.id),
+            onToggle: () => onToggle(file),
+            onRemove: () => onRemove(file),
+            onShare: () => onShare(file),
           ),
-          for (final file in ordered)
-            _FileRow(
-              file: file,
-              carried: carried.contains(file.id),
-              onToggle: () => onToggle(file),
-              onRemove: () => onRemove(file),
-              onShare: () => onShare(file),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -235,84 +223,91 @@ class _FileRow extends StatelessWidget {
     final colors = PremierColors.of(context);
     final theme = Theme.of(context);
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Space.four),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CheckboxListTile(
-            value: carried,
-            onChanged: file.readable ? (_) => onToggle() : null,
-            controlAffinity: ListTileControlAffinity.leading,
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-            title: Text(
-              file.withheld ? strings('assistant.fileNameWithheld') : file.name,
-              textDirection: file.withheld ? null : TextDirection.ltr,
-              // Read from the left, and standing where the page begins.
-              textAlign: Directionality.of(context) == TextDirection.rtl
-                  ? TextAlign.right
-                  : TextAlign.left,
-              style: theme.textTheme.titleSmall,
+    // Under the name and not under the tick, so that each file reads as one.
+    Widget under(Widget says) => Padding(
+      padding: const EdgeInsetsDirectional.only(start: 56, bottom: Space.one),
+      child: says,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: CheckboxListTile(
+                value: carried,
+                onChanged: file.readable ? (_) => onToggle() : null,
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text(
+                  file.withheld ? strings('assistant.fileNameWithheld') : file.name,
+                  textDirection: file.withheld ? null : TextDirection.ltr,
+                  // Read from the left, and standing where the page begins.
+                  textAlign: Directionality.of(context) == TextDirection.rtl
+                      ? TextAlign.right
+                      : TextAlign.left,
+                  style: theme.textTheme.titleSmall,
+                ),
+                // What was actually read out of the file, not a sentence saying it went well.
+                // A reader comparing "5 rows" against the spreadsheet they sent can tell at a
+                // glance that a sheet was missed.
+                subtitle: Text(
+                  read(strings, file),
+                  // Chrome, not data: this line is the reader's own language with two Latin runs
+                  // in it — the extension and the size — so it follows the ambient direction and
+                  // lets the bidi algorithm keep each run whole. Forced to LTR the separators
+                  // resolved the other way and `1 KB` came apart, the size landing against the
+                  // wrong word. The dashboard lays the same line out the same way.
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.muted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
             ),
-            // What was actually read out of the file, not a sentence saying it went well.
-            // A reader comparing "5 rows" against the spreadsheet they sent can tell at a
-            // glance that a sheet was missed.
-            subtitle: Text(
-              read(strings, file),
-              // Chrome, not data: this line is the reader's own language with two Latin runs
-              // in it — the extension and the size — so it follows the ambient direction and
-              // lets the bidi algorithm keep each run whole. Forced to LTR the separators
-              // resolved the other way and `1 KB` came apart, the size landing against the
-              // wrong word. The dashboard lays the same line out the same way.
+            // What may no longer be read may not be fetched or deleted either.
+            if (!file.withheld) ...[
+              if (!file.shut)
+                IconButton(
+                  tooltip: strings('assistant.fileShare'),
+                  onPressed: onShare,
+                  icon: const Icon(Signs.share, size: 20),
+                ),
+              IconButton(
+                tooltip: strings('app.delete'),
+                onPressed: onRemove,
+                color: colors.negative,
+                icon: const Icon(Signs.trash, size: 20),
+              ),
+            ],
+          ],
+        ),
+        // A sentence only where there is something to say. A file that was read says so by
+        // being readable; a scan with no text layer, or one whose words came out of a
+        // picture, has to say it in words, because silence there reads as success.
+        if (!file.readable || file.recognition != null)
+          under(
+            Text(
+              file.detail,
+              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, height: 1.5),
+            ),
+          ),
+
+        for (final warning in file.warnings)
+          under(
+            Text(
+              warning,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.muted,
-                fontFeatures: const [FontFeature.tabularFigures()],
+                color: PremierColors.of(context).warning,
+                height: 1.5,
               ),
             ),
           ),
 
-          // A sentence only where there is something to say. A file that was read says so by
-          // being readable; a scan with no text layer, or one whose words came out of a
-          // picture, has to say it in words, because silence there reads as success.
-          if (!file.readable || file.recognition != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                file.detail,
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, height: 1.5),
-              ),
-            ),
-
-          for (final warning in file.warnings)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                warning,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: PremierColors.of(context).warning,
-                  height: 1.5,
-                ),
-              ),
-            ),
-
-          if (file.recognition case final seen?) PageCertainty(seen),
-
-          // What may no longer be read may not be fetched or deleted either.
-          if (!file.withheld)
-            Row(
-              children: [
-                if (!file.shut)
-                  TextButton(onPressed: onShare, child: Text(strings('assistant.fileShare'))),
-                TextButton(
-                  onPressed: onRemove,
-                  style: TextButton.styleFrom(foregroundColor: PremierColors.of(context).negative),
-                  child: Text(strings('app.delete')),
-                ),
-              ],
-            ),
-        ],
-      ),
+        if (file.recognition case final seen?) under(PageCertainty(seen)),
+      ],
     );
   }
 

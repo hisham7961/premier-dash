@@ -74,6 +74,11 @@ The web beside it: `dev.sh` before `xserve.sh`, or its pages have no manifest.
 - Not looked at in pictures: under way ("Reading the figures…"), refused, failed and offline; the sheet over a record and the workspace of the law with the new turn; `AnswerOffer` was not drawn anew.
 - To expect as gone in a proof: the marks of the rows, the chips of the sources (now rows in the fold "Read from"), the full placeholder while a conversation is read ("Ask on…").
 
+## Judged (31 December, late): the frame, the way in, the assistant and the notices
+- Mended then: the seam in the stem of the letter (`kit/draw/current.dart`), both sides of `UpdateScreen` on one height, the devices of `SecondFactorScreen` (act at the end, `formats.momentInList`), the files of a conversation (`openSheet`, acts on the row), unread as a point before the hour, `ProseText` keeps the full stop of a Latin sentence in an Arabic page.
+- Left without a judge: `_AskSheet`, `AnswerOffer`, `LegalBasis`, `InRecovery` (the later steps of the way back), and the general parts of `widgets/`. How they are opened: the round sign on the first piece of the home page; an answer in the workspace of the law; a link that was accepted.
+- What the walk of the release before counted as asked by the assistant and the notices was asked by the places of the bar behind them (`known/assistant.mb0.json`).
+
 ## What is left
 - `OrdersScreen` with nothing in it says so twice ("0 orders" and the sentence), as every `PagedList` does; its refused and waiting states were not looked at in pictures.
 - The lines of the parts of the kit that are counted under `shared` (`CompanyChip` and others) are not written here.

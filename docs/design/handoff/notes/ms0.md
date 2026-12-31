@@ -199,3 +199,20 @@
 - Want a judge: `PaperWays`, `PaperBehind`, `ProjectLevers`, `Swing`.
 - "يخص بائعا" wants its tanwin in `backend/lang/ar/strategy_know.php` (two places); it is PHP and was left.
 - An amount in a sentence may leave its currency to the next line (the budget in a row of PlansScreen at 390 in Arabic): the space inside the amount is an ordinary one. It would be settled in the kit, for every page.
+
+**The piece closed** (31 December, night)
+
+- Read and explained: 52839894303, 52987603760 (PlansScreen, ResearchScreen), 52995768633, 52991404513 (but for ReputationScreen, of ms2), 52997768126, 52997251032 (AnalysesScreen, PaperScreen; the 81 lines of ResearchScreen belong to ms1, who built that page anew, and nobody read them, nor those of ExpansionScreen). For the other pages of ms0 `still.mjs` names `gone page` alone. "رفض" is the name the system gives in Arabic to the ground behind an open sheet.
+- `gone page` (AnalysisScreen, EntryScreen, FindScreen, PlanScreen) is the tour's: `_tell` in `live_says.dart` writes a page without an address only as `led` where its mark was set already, though `tellTheRest` had just found it unset. The windows it falls on change from run to run (EntryScreen and FindScreen: large and tablet in one, tablet and English in the next). Both were drawn by hand at 1024, FindScreen with letters at 1.5, EntryScreen in English: they open whole.
+- SessionScreen, large letters: every option with a calculation has its own fold (`board/session_parts.dart`); on a page longer than one look the tour opens the folds a few at a time and notes a like line once.
+- `clothes.md`, "a line between one row and the next": the list of years in Flutter's own calendar (`showDatePicker` in `kit/sheet.dart`) has a `Divider` over and under it. It falls on every page with a day to pick, and only where the tour opened the years.
+- PlansScreen: the 150 figures of "Draft from a question" are all in the list, laid beside the 150 of before.
+- ReputationScreen, IncidentScreen, EntryScreen and ExpansionScreen are still of the old layout: ms2 and whoever has the guardians.
+
+**The pages of other pieces in the proofs, read** (31 December, 17 h)
+
+- `still.mjs` names nothing any more for AssetsScreen, CoverageScreen, RivalsScreen, PortfolioScreen, IncidentsScreen, ReputationScreen, MarketScreen, CapitalOptionScreen and `strategy/markets/ExpansionScreen`, and only `gone page` (the tour's) for FactScreen. Their reasons are in `known/strategy.ms0.json`. Whoever builds the last six anew (ms2) takes the reasons of the old layout out again: the cards behind each other, the picks over the list.
+- Put back: a paper on going into a market (`EntryRow`, `markets/entry_parts.dart`) had lost the word that its net cash and its lowest cash are estimates (`marked: false`). It stands beside the name of the figure; a test holds it. No line of the proof named it, for the word was only in what the row was read as. Where `marked: false` is written, look for the place that says it instead.
+- WatchedScreen was built anew (c33168c67) after its last proof, which opened another record as well: it is asked for again. FindsScreen, ResearchScreen and CoverageScreen as they are now run in 52996545664, of ms1.
+- Left alone, as the lead said at 15:34: TolerancesScreen (mn1; its five lines are the button of all pages and what the tour asked by it), the layout of the pages of ms2.
+- FactScreen has a lead of its own (looked at: statements 1 and 2).

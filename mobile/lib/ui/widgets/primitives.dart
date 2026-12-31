@@ -53,7 +53,12 @@ class ProseText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-    Directionality.of(context) == TextDirection.rtl ? isolateFiguresInProse(text) : text,
+    Directionality.of(context) == TextDirection.rtl
+        // A sentence in Latin letters alone keeps its full stop at its own end.
+        ? !Bidi.hasAnyRtl(text) && RegExp('[A-Za-z]').hasMatch(text)
+              ? isolated(text)
+              : isolateFiguresInProse(text)
+        : text,
     style: style,
     textAlign: textAlign,
   );
