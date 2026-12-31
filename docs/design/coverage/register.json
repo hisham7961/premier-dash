@@ -4178,7 +4178,7 @@
 {"id":"phonesheet:asking.saidIn","kind":"sheet","name":"asking.saidIn","file":"screens/strategy/parts/asking.dart","center":"strategy","why":"it is on no screen that is known","met":false},
 {"id":"phonesheet:strategy.parts.decision.reason@decide","kind":"sheet","name":"strategy.parts.decision.reason","file":"screens/strategy/parts/decide.dart","center":"strategy","why":"it is on no screen that is known","met":false},
 {"id":"phonesheet:filters.title@listing","kind":"sheet","name":"filters.title","file":"screens/strategy/parts/listing.dart","center":"strategy","onPages":93},
-{"id":"phonesheet:legal.view.everything","kind":"sheet","name":"legal.view.everything","file":"screens/strategy/parts/listing.dart","center":"strategy","onPages":93},
+{"id":"phonesheet:CenterList._choose","kind":"sheet","name":"CenterList._choose","file":"screens/strategy/parts/listing.dart","center":"strategy","onPages":93},
 {"id":"phonesheet:filters.title@narrowed","kind":"sheet","name":"filters.title","file":"screens/strategy/parts/narrowed.dart","center":"strategy","on":["strategy/markets/ExpansionScreen","EntryScreen"]},
 {"id":"phonesheet:strategy.parts.evidence.openOf","kind":"sheet","name":"strategy.parts.evidence.openOf","file":"screens/strategy/parts/statement.dart","center":"strategy","onPages":53},
 {"id":"phonesheet:PlansScreen.chosen","kind":"sheet","name":"PlansScreen.chosen","file":"screens/strategy/plans/plans_screen.dart","center":"strategy","within":"phone:strategy/plans/PlansScreen","on":["strategy/plans/PlansScreen"]},
