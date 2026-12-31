@@ -17,7 +17,7 @@ defineProps({
 </script>
 
 <template>
-  <Tile :rank="isYours ? 'signal' : null" :hue="isYours ? null : 'amber'" :title="title" :wide="4" :grips="grips">
+  <Tile class="first" :rank="isYours ? 'signal' : null" :hue="isYours ? null : 'amber'" :title="title" :wide="4" :grips="grips">
     <p class="first__name"><bdi>{{ isolateFigures(name) }}</bdi></p>
     <p v-if="says">{{ isolateFigures(says) }}</p>
     <OpenableLink class="first__way" :to="to">{{ way }}</OpenableLink>

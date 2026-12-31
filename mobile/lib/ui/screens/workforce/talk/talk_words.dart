@@ -291,10 +291,14 @@ class CameOut extends StatelessWidget {
           for (final line in lines.take(shown)) ProseText(line),
           ...more,
           for (final line in [
-            sources > 0 ? strings.plural('workforce.talk.came.sources', sources) : t('noSources'),
+            [
+              sources > 0 ? strings.plural('workforce.talk.came.sources', sources) : t('noSources'),
+              if (came['as_of'] != null)
+                amidLine(
+                  strings('workforce.parts.when.asOf', {'when': momentOf(context, came['as_of'])}),
+                ),
+            ].join(strings.isArabic ? '، ' : ', '),
             if (unknown > 0) strings.plural('workforce.talk.came.unknown', unknown),
-            if (came['as_of'] != null)
-              strings('workforce.parts.when.asOf', {'when': momentOf(context, came['as_of'])}),
           ])
             QuietLine(line),
           if (open != null) LinkLine(t('open'), open),

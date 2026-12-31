@@ -152,10 +152,10 @@ class _WatchlistsScreenState extends State<WatchlistsScreen> with NamedByItsList
               about: words('watch.usedNow'),
               within: (context) => Padding(
                 padding: const EdgeInsets.only(bottom: Space.three),
-                child: PartsBelow(spacing: Space.three, [
+                child: PartsBelow(spacing: Space.four, [
                   for (final one in lists)
                     if ((shareOf(one['items']) ?? 0) > 0)
-                      PartsBelow([
+                      PartsBelow(spacing: Space.one, [
                         Text(words.name(one), style: context.type.titleSmall),
                         Text(words.pages(one), style: context.type.bodySmall),
                       ]),

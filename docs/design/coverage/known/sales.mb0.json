@@ -102,6 +102,35 @@
       "page": "^SalesScreen$",
       "what": "^30 \"(Crescent Saline Spray|Orion Nitrile Glove) Sachets\" stands under another name|^76 \"عرض من حسب",
       "why": "The sentence under the ranking says how many of the 76 stand there, by what and from which end; the walk had the lowest first when it asked for products, so the same sentence says that end. Thirty is part of the name of a product written with its pack."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^عرض # من # حسب إجمالي الربح \\(حسب أوامر البيع\\)، (الأعلى|الأدنى) أولاً\\. تُرتَّب المدة كاملة قبل أخذ الصفحة\\.$",
+      "after": "^(الترتيب حسب|الاتجاه) ",
+      "why": "The sentence stands at the foot of the ranking and names its figure and its order. The three orders are one pick now, and the walk had taken the third, by the alphabet, before it chose the gross profit: it read by gross profit, by the alphabet."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\"كل الصفوف \\(31\\)\" \\(switch\\)$|^31 \"كل الصفوف\" stands under another name",
+      "after": "^تصدير$",
+      "why": "The switch for all rows stands first in the sheet of the export for as long as the page holds rows back (seen with ten of 29). The walk had asked for a hundred rows before it opened the sheet, so there was no rest to ask for."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\\S+ \"(تقدير|عرض من حسب إجمالي الربح حسب أوامر البيع الأدنى أولاً .+|ما الذي يحرّكها موضعك إجمالي الربح .+)\" stands under another name: ",
+      "after": "^1 .?Cedarline Medical Supplies",
+      "why": "A press on a company opens its customers in place, with its name over them and All beside it. The walk had the gross profit by the alphabet and a hundred rows by then, not the lowest ten: the same customers with the same figures, each named by its row, and the notes of how many lines carry a cost at the foot under the figure they explain."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\"الاتجاه الأدنى أولاً\" is \"الأدنى أولاً\" now$",
+      "after": "^الاتجاه ",
+      "why": "Highest first, lowest first and by the alphabet stand in one pick over the ranking, and each is a line of its sheet."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\\d \"(عرض من حسب الإيراد حسب أوامر البيع الأعلى أولاً تُرتَّب المدة كاملة قبل أخذ الصفحة|Medora Polyclinic)\"$",
+      "why": "How many rows of how many are shown is said once at the foot of the ranking; the place of a row stands before its name, once for each order the walk took."
     }
   ]
 }

@@ -52,8 +52,10 @@ const grid = useTellApart(columns, rows, { keep: ['question', 'called'] });
 
 <template>
   <StrategyPage :title="t('strategy.board.pages.warRoom')" :subtitle="word('subtitle')">
-    <template #actions>
+    <template #ways>
       <OpenableLink class="way" to="/strategy/decisions?view=decisions">{{ word('toDecisions') }}</OpenableLink>
+    </template>
+    <template #actions>
       <UiButton v-if="mayPrepare" variant="primary" @click="dialog.ask(() => forms.begin())">{{ t('strategy.board.form.begin') }}</UiButton>
     </template>
     <CenterRegister opening="band" :stands="204" :label="word('list')" :list="list" :exception="unsettled" :notes="[word('listNote'), ...grid.notes]" :lenses="lenses" :on="filters.state || 'all'" @lens="set({ state: $event === 'all' ? '' : $event })">

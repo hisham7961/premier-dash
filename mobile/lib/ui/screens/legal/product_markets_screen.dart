@@ -312,7 +312,7 @@ class _Parts extends StatelessWidget {
         children: [
           if (claims.isEmpty) ProseText(strings('legal.products.one.claimsNone')),
           for (final (index, claim) in claims.indexed) ...[
-            if (index > 0) const Divider(),
+            if (index > 0) const SizedBox(height: Space.two),
             _ClaimRow(
               claim,
               product: product,
@@ -584,7 +584,7 @@ class _Batches extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         for (final (index, batch) in rows.indexed) ...[
-          if (index > 0) const Divider(),
+          if (index > 0) const SizedBox(height: Space.two),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Column(

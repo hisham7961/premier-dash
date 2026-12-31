@@ -862,7 +862,8 @@ class FormAsk {
        from = null,
        to = null,
        draw = null,
-       isBlank = null;
+       isBlank = null,
+       says = null;
 
   const FormAsk.day(this.name, this.label, {this.hint, this.required = false, this.from, this.to})
     : _kind = _Asks.day,
@@ -872,7 +873,8 @@ class FormAsk {
       lines = 1,
       number = false,
       draw = null,
-      isBlank = null;
+      isBlank = null,
+      says = null;
 
   const FormAsk.choice(this.name, this.label, this.choices, {this.hint, this.required = false})
     : _kind = _Asks.choice,
@@ -883,7 +885,8 @@ class FormAsk {
       from = null,
       to = null,
       draw = null,
-      isBlank = null;
+      isBlank = null,
+      says = null;
 
   /// On or off. Where it is [required], the form is sent only once it is on.
   const FormAsk.yes(this.name, this.label, {this.hint, this.required = false})
@@ -896,7 +899,8 @@ class FormAsk {
       from = null,
       to = null,
       draw = null,
-      isBlank = null;
+      isBlank = null,
+      says = null;
 
   /// Answered with a [ChosenFile].
   const FormAsk.file(this.name, this.label, this.kinds, {this.hint, this.required = false})
@@ -908,22 +912,32 @@ class FormAsk {
       from = null,
       to = null,
       draw = null,
-      isBlank = null;
+      isBlank = null,
+      says = null;
 
   /// Asked in a way of its own, by the field [draw] gives. Where it can be half answered, [isBlank] says
   /// of which answers there is nothing to send yet; what was given so far stays in the field.
-  const FormAsk.own(this.name, this.label, this.draw, {this.required = false, this.isBlank})
-    : _kind = _Asks.own,
-      hint = null,
-      choices = const [],
-      offers = const [],
-      kinds = const [],
-      lines = 1,
-      number = false,
-      from = null,
-      to = null;
+  const FormAsk.own(
+    this.name,
+    this.label,
+    this.draw, {
+    this.required = false,
+    this.isBlank,
+    this.says,
+  }) : _kind = _Asks.own,
+       hint = null,
+       choices = const [],
+       offers = const [],
+       kinds = const [],
+       lines = 1,
+       number = false,
+       from = null,
+       to = null;
 
   final _Asks _kind;
+
+  /// How its answer is said on the line it is folded under, where that is neither words nor a choice.
+  final List<String> Function(Object? answer)? says;
 
   /// Whether it is answered with yes or no alone.
   bool get isSwitch => _kind == _Asks.yes;
@@ -1168,6 +1182,7 @@ class _FormSheetState extends State<FormSheet> with Acts {
 
   /// What a question that waits is set to, in a few words. Null where nothing is.
   String? _setTo(FormAsk ask) => switch (_answers[ask.name]) {
+    final given? when ask.says != null => formatsOf(context).list(ask.says!(given)),
     final set when ask.isChoice => ask.choices.where((one) => one.$1 == '$set').firstOrNull?.$2,
     final String typed when typed.trim().isEmpty => null,
     final String day when ask._kind == _Asks.day => formatsOf(context).date(day),
