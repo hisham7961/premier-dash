@@ -347,9 +347,9 @@ class _Kept extends StatelessWidget {
             ),
             NameText(
               book.name == null ? called(book.company) : isolated(book.name!),
-              style: context.type.bodySmall?.copyWith(
-                fontWeight: isChosen ? FontWeight.w600 : FontWeight.w400,
-              ),
+              style: isChosen
+                  ? context.type.labelLarge?.copyWith(fontSize: TypeStep.one)
+                  : context.type.bodySmall,
             ),
             if (percent.isAvailable)
               Wrap(
