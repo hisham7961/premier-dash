@@ -54,6 +54,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Opened from the foot of the shelves: the one sentence of the server that a warehouse not named under an item has nothing recorded, which is not nought. The sheet is as high as the sentence."
     }
   },
   "phonesheet:list.view@list_screens": {
@@ -119,6 +124,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Price, cost and name in one low sheet, the chosen one ticked; cost is left out for whoever may not see it."
     }
   },
   "phonesheet:stock.sortBy@logistics_screens": {

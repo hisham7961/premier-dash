@@ -10,6 +10,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The value of the stock lies as layers, the heaviest category at the bottom, and the one batch past its day grips in on lime with its number, its day and how much of it there is. What has days left runs on two lines from today."
     }
   },
   "phone:StockScreen": {
@@ -23,6 +28,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Each warehouse is a shelf filled with boxes and is pressed to narrow the rows, whose bars keep the hue of the shelf. Judged with what it asks: one row for each shelf and one for the oldest batch, their place kept while they come, said with a press to ask again when they fail, nothing waiting in a house without a warehouse."
     }
   },
   "phone:screens/ProductsScreen": {
@@ -36,6 +46,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Twenty-five prices stand as columns with the cost filled into each and hatched where none was recorded; the thumb reads one and opens it. Rows say the cost under the price, and the order by cost is offered only where the cost may be seen."
     }
   }
 }

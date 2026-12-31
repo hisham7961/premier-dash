@@ -1,4 +1,27 @@
 {
+  "phone:TolerancesScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "question": "How much may pass without anybody deciding, and who has to agree?",
+      "leads": "How many kinds have an amount of their own, over a gate for each kind that stands open as far as somebody approved; where none has one, the words The smallest coin",
+      "why": "The smallest coin and the button Propose another stood in all nine rows. The kinds are drawn as gates under the finger, the row itself is the press for another amount, what waits for a second person grips into the gates on lime with its answer, and what one person decides alone has a piece of its own."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Gates": {
+        "words": "Eight kinds of difference side by side on the measure of their currency: open is approved, hatched is asked for, a slit is the smallest coin. A finger names each.",
+        "looked": "drawn by ms0 from an answer by hand (SHOT_GIVE), for pd_ms0 has no approved amount: 390, 360 with large letters, 1024; and with none approved"
+      },
+      "phonepart:OneOrTwo": {
+        "words": "Two people beside the limit one person has: both whole where every decision needs two, the second in dashes where he is asked only beyond an amount.",
+        "looked": "drawn by ms0 with no limit in both languages; the dashed one stands only in the test's answer"
+      }
+    }
+  },
   "phonepart:SideTile": {
     "rethought": {
       "by": "ms0",
