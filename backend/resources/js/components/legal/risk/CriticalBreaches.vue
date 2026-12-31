@@ -2,14 +2,18 @@
 /*
  * The critical breaches somebody or an authority has confirmed and that are still open.
  *
- * The amount leads; to a reader who may not see it, or where none is known, how far off its legal day is leads in its place.
+ * The amount leads; to a reader who may not see it, or where none is known, how far off its legal day is leads in its place, with a dot for each
+ * day between that day and this one, and what else such a reader may know of it: when it was found and where its handling stands.
  * On the signal, for whoever can act on it, and outside every filter, because a filter that hid one would look exactly like the breach being over.
  */
 import DaysAway from '../DaysAway.vue';
+import DotCount from '../../layout/DotCount.vue';
 import DueDay from '../DueDay.vue';
 import OpenableName from '../../OpenableName.vue';
 import PenaltyAmount from './PenaltyAmount.vue';
 import UiButton from '../../UiButton.vue';
+import { daysUntil } from '../../../lib/compliance.js';
+import { formatDate } from '../../../lib/format.js';
 import { inLanguage, nameIn, titleOf } from '../../../lib/legalRisk.js';
 import { companyOf, underItsCompany } from '../../../lib/everyCompany.js';
 import { useLegalEntity } from '../../../composables/useLegalScope.js';
@@ -31,6 +35,8 @@ const mayAct = useMayAct();
 
 /** Whether the day speaks for a breach: its amount is withheld or not known, and its day is on record. */
 const isDated = (risk) => Boolean(risk.statutory_deadline) && (risk.exposure_withheld || risk.penalty?.currency == null);
+/** Between its legal day and today, as long as somebody could count them. */
+const daysOf = (risk) => { const days = isDated(risk) ? Math.abs(daysUntil(risk.statutory_deadline)) : 0; return days > 1 && days <= 92 ? days : 0; };
 const nameOf = (one) => nameIn(inLanguage(locale.value, one.legal_entity, one.legal_entity_ar));
 </script>
 
@@ -46,6 +52,11 @@ const nameOf = (one) => nameIn(inLanguage(locale.value, one.legal_entity, one.le
         <p v-if="risk.statutory_deadline" class="breach__day"><span>{{ t('legal.risk.deadline') }}</span> <DueDay :on="risk.statutory_deadline" :over="isDated(risk)" /></p>
         <p v-else class="breach__says">{{ t(`legal.risk.determinationNote.${risk.determination}`) }}</p>
         <p v-if="isDated(risk)" class="breach__day"><span>{{ t('legal.risk.penalty') }}</span> <PenaltyAmount :risk="risk" /></p>
+        <template v-if="isDated(risk)">
+          <p v-if="risk.remediation_state" class="breach__day"><span>{{ t('legal.risk.handling') }}</span> <span>{{ t(`legal.risk.remediation.${risk.remediation_state}`) }}</span></p>
+          <p v-if="risk.detected_on" class="breach__says">{{ t('legal.risk.foundOn', { date: formatDate(risk.detected_on, locale) }) }}</p>
+          <DotCount v-if="daysOf(risk) > 0" class="breach__days" :count="daysOf(risk)" :large="risks.length + elsewhere.length === 1 ? 2 : false" :most="60" />
+        </template>
       </li>
       <li v-for="one in elsewhere" :key="one.legal_entity_id" class="breach">
         <p class="breach__title figures">{{ tn('legal.risk.criticalElsewhere', one.count, { entity: nameOf(one) }) }}</p>
@@ -69,5 +80,6 @@ const nameOf = (one) => nameIn(inLanguage(locale.value, one.legal_entity, one.le
 .breach__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .breach__says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .breach__day { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.breach__days { inline-size: 100%; margin-block-start: var(--space-4); }
 @media (max-width: 640px) { .breaches { flex: 1 1 auto; padding: var(--space-4); } }
 </style>
