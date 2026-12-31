@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 175 | 912 | 682 |
+| Ruled paper (`paper`) | 176 | 912 | 682 |
 | A flow in bands (`flow`) | 54 | 1593 | 1117 |
 | A heading that states the finding (`finding`) | 87 | 157 | 118 |
-| Any of the three | 316 | 1800 of 3844 | 1261 |
+| Any of the three | 317 | 1800 of 3844 | 1261 |
 
 ## Where mending reaches furthest
 
@@ -1020,7 +1020,7 @@ Built of the new parts, and not finished:
 - `web:workforce.skillReviews`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.materials`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.feedback`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:workforce.rooms.versions`: paper ×1, flow ×1; first pages/workforce/arrange/VersionsPage.vue:254
+- `web:workforce.rooms.versions`: paper ×2, flow ×1; first pages/workforce/arrange/VersionsPage.vue:245
 - `web:workforce.costs.budgets`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.costs.lines`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.costs.load`: paper ×2, flow ×1; first pages/workforce/cost/LoadPage.vue:109
@@ -1293,7 +1293,7 @@ Built of the new parts, and not finished:
 - `tabs:BrandScorePage.days`: paper ×2, flow ×2; first components/layout/NeedsYou.vue:116
 - `tabs:ComparisonsPage.view`: paper ×3, flow ×2; first components/layout/NeedsYou.vue:116
 - `tabs:ComparisonsPage.asked.price`: paper ×3, flow ×2; first components/layout/NeedsYou.vue:116
-- `tabs:VersionsPage.floor`: paper ×1, flow ×1; first pages/workforce/arrange/VersionsPage.vue:254
+- `tabs:VersionsPage.floor`: paper ×2, flow ×1; first pages/workforce/arrange/VersionsPage.vue:245
 - `tabs:ProjectsPage.isOver`: paper ×2, flow ×1; first components/workforce/plan/ProjectsOnTheirWay.vue:84
 - `tabs:ApprovalsPage.view`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:116
 - `tabs:PublicKnowledgePage.state`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1350,7 +1350,7 @@ Built of the new parts, and not finished:
 - `dialog:strategy.rivals.directory.name`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:116
 - `dialog:workforce.academy.remarks.act.title`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:workforce.academy.exercises.add`: flow ×1; first components/ui/FirstShape.vue:43
-- `dialog:VersionsPage.backTitle`: paper ×1, flow ×1; first pages/workforce/arrange/VersionsPage.vue:254
+- `dialog:VersionsPage.backTitle`: paper ×2, flow ×1; first pages/workforce/arrange/VersionsPage.vue:245
 - `dialog:workforce.chief.understood.correct`: paper ×3, flow ×2; first components/workforce/plan/MissingPart.vue:74
 - `dialog:workforce.cost.budgets.changeThis`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:BudgetsPage.act`: flow ×1; first components/ui/FirstShape.vue:43
