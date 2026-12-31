@@ -150,6 +150,43 @@ void main() {
     expect(find.text('February'), findsNothing);
   });
 
+  testWidgets(
+    'a month worked out from an approximation is an estimate, in words and in the drawing',
+    (tester) async {
+      Future<int> filled({required bool isEstimate}) async {
+        await _show(
+          tester,
+          Balance([
+            Day('1', d('10.000'), whole: 'January', isEstimate: isEstimate),
+            Day('2', d('20.000'), whole: 'February', isEstimate: isEstimate),
+          ], says: 'Cash'),
+        );
+        final drawn = find
+            .descendant(of: find.byType(Finger), matching: find.byType(CustomPaint))
+            .first;
+        final canvas = TestRecordingCanvas();
+        tester.widget<CustomPaint>(drawn).painter!.paint(canvas, tester.getSize(drawn));
+
+        // What was measured is a full area that fades out; what was not is hatched.
+        return [
+          for (final one in canvas.invocations.map((one) => one.invocation))
+            if (one.memberName == #drawRect)
+              if ((one.positionalArguments.last as Paint).shader != null) one,
+        ].length;
+      }
+
+      expect(await filled(isEstimate: false), 1);
+      expect(find.text('February'), findsOneWidget);
+
+      expect(await filled(isEstimate: true), 0, reason: 'an estimate is filled as if measured');
+      expect(find.text('February · ${_en('metric.estimate')}'), findsOneWidget);
+      await tester.tap(find.byTooltip(_en('kit.table')));
+      await tester.pump();
+      expect(find.textContaining('January · ${_en('metric.estimate')}'), findsOneWidget);
+      expect(find.textContaining(_en('metric.partial')), findsNothing);
+    },
+  );
+
   testWidgets('whoever hears the page has the table at once', (tester) async {
     await _show(tester, Columns(_months(), says: 'Profit', measure: _measure), isHeard: true);
     expect(find.text('February'), findsOneWidget);
