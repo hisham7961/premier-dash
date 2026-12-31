@@ -53,6 +53,15 @@ test('the list narrows by what is chosen, keeps it in its address, and tells a l
     const none = await open('/workforce/quality/reviews', { [`${HERE}/quality/reviews`]: reviews([]) });
     all(none, /Nothing has been reviewed here yet/);
     none.close();
+    // Whatever it is narrowed by, the list and the drawing over it are of the same reviews.
+    const chosen = { kind: 'third_look', verdict: 'returned', reviewer: 'me' };
+    const some = await open(`/workforce/quality/reviews?${new URLSearchParams(chosen)}`, { [`${HERE}/quality/reviews`]: reviews() });
+    const asked = askedOf(some, '/quality/reviews').filter(({ state }) => state !== 'waiting');
+    for (const isDrawing of [false, true]) {
+        const { kind, verdict, reviewer } = asked.findLast(({ per_page: size }) => (size === '50') === isDrawing) ?? {};
+        assert.deepEqual({ kind, verdict, reviewer }, chosen, isDrawing ? 'the drawing' : 'the list');
+    }
+    some.close();
     const narrow = await open('/workforce/quality/reviews?verdict=refused', { [`${HERE}/quality/reviews`]: reviews([]) });
     all(narrow, /No review fits what is chosen/);
     await narrow.click('Clear the filters');

@@ -113,6 +113,10 @@ test('a page about one entity says which companies it is about wherever some are
     for (const path of ['/legal/cases', '/legal/cases/3']) {
         assert.match(await read(path, answers(), { ...both, selected: [2] }), /Companies shown: ?Second Trading/, path);
     }
+    // Several of them are not all of them either.
+    const three = { companies: [...both.companies, { id: 3, name: 'Third Trading' }], selected: [1, 2] };
+    assert.match(await read('/legal/cases', answers(), three), /Companies shown/);
+    assert.doesNotMatch(await read('/legal/cases', answers(), three), /Companies shown: ?All companies/);
     assert.doesNotMatch(await read('/legal/cases', answers(), { ...both, selected: [1, 2] }), /Companies shown/, 'none is left out, and the entity is the choice');
     assert.match(await read('/legal/cases/3', answers(), { ...both, selected: [1, 2] }), /Companies shown: ?All companies/);
 });

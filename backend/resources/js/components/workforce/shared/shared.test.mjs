@@ -125,6 +125,9 @@ test('a request is decided by whoever may, and read by everybody else', async ()
     const { pending, ...others } = en.states.approval;
     assert.ok(pending && Object.keys(others).length > 1);
     for (const [status, word] of Object.entries(others)) assert.ok((await told('ApprovalRow', { approval: { ...approval, status } })).includes(word), `${status} is told as if it waited`);
+    const dated = { ...approval, expires_at: '2026-12-28T08:00:00Z' };
+    assert.match(await told('ApprovalRow', { approval: dated }), /Can be decided until Dec 28, 2026/);
+    assert.doesNotMatch(await told('ApprovalRow', { approval: { ...dated, status: 'approved' } }), /Can be decided/, 'what was decided waits for nobody');
     const waiting = await told('ApprovalRow', { approval: { ...approval, may_decide: false } });
     for (const word of Object.values(others)) assert.ok(!waiting.includes(word), `one that waits is told as "${word}"`);
     assert.doesNotMatch(await told('ApprovalRow', { approval: { ...approval, may_decide: false } }), /Decide\b/);

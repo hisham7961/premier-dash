@@ -150,6 +150,12 @@ test('what cannot be seen says when it was tried and when it was seen, and cover
     assert.match(text, /\n1 ?seen on time of 3 followed\n/, 'how many were seen, not how many are followed');
     assert.match(text, /1\s*Cannot be followed\n1\s*Not seen yet\n1\s*Seen on time\n3\s*Suggested/);
 
+    // Where each standing holds another number, it is the number of those that were seen.
+    const all = fixture('coverage').data;
+    const counts = { fresh: 5, cannot: 2, not_seen_yet: 1, suggested: 4 };
+    const uneven = (await open('coverage', { answers: { '/coverage': { data: { ...all, stands: all.stands.map((one) => ({ ...one, count: counts[one.code] ?? 0 })) } } } })).text();
+    assert.match(uneven, /\n5 ?seen on time of 8 followed\n/);
+
     const narrowed = (await open('coverage?stands=cannot')).text();
     assert.ok(narrowed.includes('A shop that is gone') && !narrowed.includes('Velvet Lipstick at Lamia'));
 });

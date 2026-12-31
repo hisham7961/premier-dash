@@ -70,6 +70,12 @@ test('one that is over and that nobody has read is asked for by its state, and n
     assert.ok(page.asked.some(({ path, query }) => path === `${at}/experiments` && query.get('state') === 'ended'));
     page.close();
 
+    // One that runs meanwhile stands beside it under its own title, and never in its place.
+    const runs = one({ id: 7, title: 'A third one', state: 'running' });
+    const two = await open('/enterprise/marketing/experiments?entity=7', { [`${at}/experiments`]: ({ query }) => (query.get('state') ? list([over])({ query }) : { data: [runs, was, over], meta: { ...page1, total: 3 } }) });
+    assert.match(read(two), /Ended, waiting to be read\s*A second one[\s\S]*Running now\s*A third one/);
+    two.close();
+
     const none = await open('/enterprise/marketing/experiments?entity=7', { [`${at}/experiments`]: list([]) });
     assert.doesNotMatch(read(none), /Ended, waiting to be read/);
     none.close();

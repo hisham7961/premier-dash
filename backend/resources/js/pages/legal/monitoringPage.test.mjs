@@ -61,7 +61,11 @@ test('where the looks are of different days each says its own day, what is in or
     assert.match(alike, /Subjects where something was found Last look, Dec 22, 2026\n/);
     assert.match(alike, /\nNothing found ?2\nChanges in the law\nSales\n/, 'a day they share is said once, over them');
 
-    await read(subjects(rows), { locale: 'ar', look: (page) => assert.deepEqual(page.driftingFigures(), []) });
+    // Two days are enough for each to need its own, in either language.
+    const two = subjects([rows[0], ...rows.slice(3)]);
+    assert.match(await read(two), /Annual audit\s*Every year, Dec 15, 2026\nDid not finish[\s\S]*\nNothing found, Dec 22, 2026\nChanges in the law\nSales\n/);
+    const arabic = await read(two, { locale: 'ar', look: (page) => assert.deepEqual(page.driftingFigures(), []) });
+    assert.match(arabic, /التدقيق السنوي\s*كل سنة، 15 ديسمبر 2026\nلم يكتمل[\s\S]*\nلم يُعثر على شيء، 22 ديسمبر 2026\nتغييرات القانون\nالمبيعات\n/);
 });
 
 test('nothing found is said only of a look that finished, and never without what it could not see', async () => {
