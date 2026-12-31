@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 188 | 1006 | 699 |
+| Ruled paper (`paper`) | 188 | 1008 | 701 |
 | A flow in bands (`flow`) | 49 | 1565 | 1055 |
 | A heading that states the finding (`finding`) | 84 | 138 | 99 |
-| Any of the three | 321 | 1835 of 3804 | 1213 |
+| Any of the three | 321 | 1837 of 3803 | 1215 |
 
 ## Where mending reaches furthest
 
@@ -17,7 +17,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (485 lines)
 - flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (485 lines)
 - paper, `kit/rows.dart:158`: a line between one row and the next (280 lines)
-- paper, `screens/legal/searched_list.dart:762`: a line over each row (255 lines)
+- paper, `screens/legal/searched_list.dart:762`: a line over each row (258 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (97 lines)
@@ -770,7 +770,7 @@ Built of the new parts, and not finished:
 
 And 86 that wait for their redesign.
 
-## Strategy (283 of 398 lines)
+## Strategy (285 of 397 lines)
 
 Built of the new parts, and not finished:
 
@@ -845,6 +845,7 @@ Built of the new parts, and not finished:
 - `phone:GuardiansScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:GuardianScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:FactScreen`: paper ×2, flow ×2; first kit/rows.dart:158
+- `phone:KnowPage`: paper ×1; first screens/legal/searched_list.dart:762
 - `phone:KnowledgeScreen`: paper ×3, flow ×2; first screens/legal/searched_list.dart:762
 - `phone:strategy/know/VersionScreen`: paper ×3, flow ×2; first screens/strategy/parts/statement.dart:67
 - `phone:strategy/know/OnboardingScreen`: paper ×1; first kit/rows.dart:158
@@ -923,10 +924,11 @@ Built of the new parts, and not finished:
 - `phonepart:CarriedLead`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:UnprovenRoles`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonepart:FirstAsked`: paper ×1; first screens/legal/searched_list.dart:762
-- `phonepart:RestOfRecord`: paper ×1; first kit/rows.dart:158
+- `phonepart:RestOfRecord`: paper ×2; first kit/rows.dart:158
 - `phonepart:RoleLead`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonepart:PriceLead`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonepart:FactList`: paper ×1, flow ×2; first screens/legal/searched_list.dart:762
+- `phonepart:ChangeHistory`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonepart:ProfileVersions`: paper ×1, flow ×2; first screens/legal/searched_list.dart:762
 - `phonepart:PartsDrawn`: flow ×2, paper ×1; first kit/draw/drawing.dart:522
 - `phonepart:KnownLead`: paper ×1, flow ×2; first screens/legal/searched_list.dart:762
