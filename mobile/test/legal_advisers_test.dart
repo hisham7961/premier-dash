@@ -784,6 +784,8 @@ void main() {
     expect(page.times(why), 1);
     expect(page.lines.skipWhile((line) => !line.contains('Noor Example')), contains(why));
 
+    // What can be done with a link lies under its row.
+    await page.tap('Noor Example');
     await page.tap(en('legal.room.link.takeBack'));
     await page.tap(en('legal.room.link.takeBack'));
     expect(page.didAsk('$_rooms/3/links/8/revocation'), isTrue);

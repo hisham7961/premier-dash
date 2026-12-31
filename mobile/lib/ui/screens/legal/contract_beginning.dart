@@ -150,6 +150,8 @@ Widget _forDraft(
     title: w('draft'),
     action: w('draftDo'),
     body: w('draftBody'),
+    // Unanswered, the draft is written as the template is and called as its contract or its template.
+    mayWait: const {'language', 'title', 'title_ar'},
     held: {
       'record_id': '${record ?? ''}',
       'template_id': template == null ? null : '$template',

@@ -94,6 +94,7 @@ Future<T?> askedIn<T>(
   Json held = const {},
   bool goesOn = false,
   Map<String, String>? boxes,
+  Set<String> mayWait = const {},
   required List<FormAsk> Function(Json answers) asks,
   required Future<Object?> Function(Json answers) send,
 }) => askedOver<T>(
@@ -108,6 +109,7 @@ Future<T?> askedIn<T>(
     held: {...held, ...typed},
     asks: asks,
     boxes: boxes,
+    mayWait: mayWait,
     send: (answers) async {
       Object? done;
       await doneOrReadAgain(page, () async {
@@ -142,6 +144,7 @@ PageAct askAct(
   Object? about,
   bool goesOn = false,
   Map<String, String>? boxes,
+  Set<String> mayWait = const {},
   required Future<List<FormAsk> Function(Json answers)> Function() asks,
   required Future<void> Function(Json answers) send,
   required String done,
@@ -160,6 +163,7 @@ PageAct askAct(
     held: held,
     goesOn: goesOn,
     boxes: boxes,
+    mayWait: mayWait,
     asks: questions,
     send: (answers) async {
       await send(answers);

@@ -4,7 +4,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/money.dart';
 import '../../../../data/workforce/memory_repository.dart';
 import '../../../../data/workforce/staff_repository.dart';
 import '../../../../l10n/strings.dart';
@@ -12,7 +11,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
-import '../../legal/compliance_pieces.dart' show FactRow, LinkLine, RowTile, RowsCard;
+import '../../legal/compliance_pieces.dart' show FactRow, LinkLine, RowsCard;
 import '../../strategy/parts/words.dart' show countOf;
 import '../memory/memory_words.dart' show KnowledgeRow;
 import '../parts/asking.dart' show QuietLine;
@@ -127,69 +126,6 @@ class OfficerPart extends StatelessWidget {
 
   static String _ran(Strings strings, Json run) =>
       namedIn(strings, run) ?? _known(strings, 'ran', run['state']);
-}
-
-/// How good its work was where somebody checked it. Where that is not open to the reader there is nothing here,
-/// and nothing said about it.
-class PerformancePart extends StatelessWidget {
-  const PerformancePart(this.staff, {super.key, required this.deployment, required this.tap});
-
-  final StaffRepository staff;
-  final int deployment;
-  final LinkTap tap;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    String word(String key) => peopleSay(strings, 'employee.$key');
-
-    return AsyncSection<Json?>(
-      title: word('performance'),
-      load: () => staff.performance(deployment),
-      rows: 4,
-      panel: true,
-      builder: (context, told) => told == null
-          ? const SizedBox.shrink()
-          : RowsCard(
-              title: word('performance'),
-              empty: word('performanceNone'),
-              rows: [
-                for (final one in rowsOf(told['measures']))
-                  RowTile(
-                    title: namedIn(strings, one) ?? '',
-                    figure: Text(_cameTo(context, one) ?? word('unknown')),
-                    lines: [
-                      switch (mapOrNull(one['why']) ?? mapOrNull(one['state'])) {
-                        final said? => inLanguage(strings, said['en'], said['ar']),
-                        null => null,
-                      },
-                    ],
-                  ),
-              ],
-              foot: [
-                if (tap('/workforce/performance/$deployment') case final open?)
-                  LinkLine(word('performanceAll'), open),
-              ],
-            ),
-    );
-  }
-
-  /// Its share, or the counts where too little was counted for one, or null where nothing was.
-  static String? _cameTo(BuildContext context, Json one) {
-    final all = (one['denominator'] as num? ?? 0).toInt();
-    if (Decimal.tryParse(one['share']) case final share?) {
-      final places = RegExp(r'\.0*[1-9]').hasMatch('${one['share']}') ? 1 : 0;
-
-      return isolated('${const MoneyFormat().format(share, decimals: places)}%');
-    }
-
-    return one['numerator'] == null || all == 0
-        ? null
-        : peopleSay(Strings.of(context), 'employee.ofAll', {
-            'n': countOf(context, one['numerator']),
-            'all': countOf(context, all),
-          });
-  }
 }
 
 /// What it learned in this office and in this office alone.

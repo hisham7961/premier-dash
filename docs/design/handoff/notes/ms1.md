@@ -8,6 +8,14 @@
 
 **Stands as well:** AssetsScreen, AssetScreen (`know/registers_screens.dart`, drawn in `know/assets_drawn.dart`), SiteScreen of the sources and ReadPageScreen (`fetch/site_screens.dart`, drawn in `fetch/site_drawn.dart`).
 
+**Stands as well:** KnowPage, KnowledgeScreen with its three parts, FactScreen, VersionScreen of the profile (`know/knowledge_screen.dart`, `know/fact_screen.dart`, `know/profile_parts.dart`, drawn in `know/known_drawn.dart`).
+
+**Settled for what is known of the company**
+- A statement is a `Stone` in the hue of who says so (`wordOf`, `hueOfWord` in `parts/charts.dart`): teal the records, violet the company, sky seen outside, grey hatched concluded, amber hatched disputed or not known. An outline until somebody confirmed it.
+- The parts of a profile and of a version are `Piles`; the finger names one, and the line under them leads to its words (`_Reads`).
+- Where sources disagree each matter is a piece, the first on lime. What waits for a yes is the first on lime, as in the registers.
+- Whether a statement is used in public searches stays in sight on its page (a test holds it).
+
 **Settled for our places, the sites and their pages**
 - A place is a `Door`: ajar where the last visit read it, crossed where nobody comes in. The first nobody can open is asked on lime with "Read it now", coral for whoever may only read.
 - A visit is a stone: full where the page was read, coral where it failed, low and grey where nothing was asked (`cameOf`). What is changed only on the web stands on amber and says so; lime is for a step that can be taken here.
@@ -34,8 +42,8 @@
 - What a page asks besides its record goes through `AskedBeside` (`parts/asked_beside.dart`): its place is kept while it comes, says so with "again" where it failed, and is not there where it is closed.
 - Two answers that wait to be settled are said on the closed line of "Who they are to us".
 
-**Handed over:** the words of 52973775811, 52969433156 and 52975833770 are worked through; the reasons are in `docs/design/coverage/known/strategy.ms1.json`. Kept until eight screens gather: AssetsScreen, AssetScreen, SiteScreen of the sources, ReadPageScreen.
+**Handed over:** the words of 52973775811, 52969433156 and 52975833770 are worked through; the reasons are in `docs/design/coverage/known/strategy.ms1.json`. 52985620181 runs, nobody has read its words yet: AssetsScreen, AssetScreen, SiteScreen of the sources, ReadPageScreen, KnowPage, KnowledgeScreen, FactScreen, VersionScreen of the profile.
 
-**Not yet:** The rows of what was seen (`_Sightings`) and of our answers (`_AnswerList`) are still `RowTile`; `EffectFigures` still swipes its cases (`CompareCards`).
+**Not yet:** SourcesScreen and ExclusionsScreen are not begun. The sheet of the reason (`askWhy`) does not name under its title what is refused; `FactsCard` and `ChangeHistory` stand as they were. The rows of what was seen (`_Sightings`) and of our answers (`_AnswerList`) are still `RowTile`; `EffectFigures` still swipes its cases (`CompareCards`).
 
-**To look at:** `/strategy/portfolio/compare?entities=1%2C2%2C3%2C4` (a comma ends a page for `drawn.sh`; `&span=own&from=2026-12-01&to=2027-01-31` is refused), `/strategy/competitors`, `/strategy/competitors/2`, `/strategy/competitors/1?tab=items&item=5` (a match nobody checked), `/strategy/comparisons?offer=offer:1`, `/strategy/changes?change=16`, `/strategy/changes?view=answers&response=2`.
+**To look at:** `/strategy/knowledge`, `?tab=waiting`, `?tab=waiting&state=conflicts`, `?tab=version`, `?fact=33` (waits), `?fact=1` (holds), `?version=2`; `/strategy/portfolio/compare?entities=1%2C2%2C3%2C4` (a comma ends a page for `drawn.sh`; `&span=own&from=2026-12-01&to=2027-01-31` is refused), `/strategy/competitors`, `/strategy/competitors/2`, `/strategy/competitors/1?tab=items&item=5` (a match nobody checked), `/strategy/comparisons?offer=offer:1`, `/strategy/changes?change=16`, `/strategy/changes?view=answers&response=2`.
