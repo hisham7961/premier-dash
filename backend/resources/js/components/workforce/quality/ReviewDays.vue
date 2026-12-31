@@ -27,8 +27,8 @@ const isNarrow = useNarrow('row');
 
 const HUES = { accepted: 'teal', this_one_holds: 'teal', came_true: 'teal', returned: 'amber', both_stand: 'amber', partly: 'amber', refused: 'coral', the_other_holds: 'coral', did_not: 'coral' };
 const ORDER = ['teal', 'amber', 'coral', 'rest', 'waits', 'mine'];
-/** Over so many days each day has its place; over more only those with a review stand beside each other. */
-const MOST_DAYS = 35;
+/** Over so many days, which a finger still tells apart, each day has its place; over more only those with a review stand beside each other. */
+const MOST_DAYS = computed(() => (isNarrow.value ? 11 : 35));
 const markOf = (one) => (one.state.code === 'waiting' ? (one.reviewer?.id === props.reader ? 'mine' : 'waits') : HUES[one.verdict?.code] ?? 'rest');
 const dayOf = (at) => todayIn(clockInView(), new Date(at));
 const saidOf = (one) => (one.state.code === 'waiting' && one.reviewer?.id === props.reader ? t('workforce.quality.review.yours') : saidIn(one.verdict ?? one.state, locale.value));
@@ -40,8 +40,8 @@ const days = computed(() => {
     const known = [...held.keys()].sort();
     if (known.length === 0) return [];
     const every = [];
-    for (let day = known[0]; day <= today.value && every.length <= MOST_DAYS; day = nextOf(day)) every.push(day);
-    const shown = every.length <= MOST_DAYS ? every : [...new Set([...known, today.value])];
+    for (let day = known[0]; day <= today.value && every.length <= MOST_DAYS.value; day = nextOf(day)) every.push(day);
+    const shown = every.length <= MOST_DAYS.value ? every : [...new Set([...known, today.value])];
 
     return shown.map((on) => ({ on, reviews: (held.get(on) ?? []).sort((one, other) => ORDER.indexOf(one.mark) - ORDER.indexOf(other.mark)) }));
 });
@@ -50,9 +50,12 @@ const groupsOf = (some) => [...Map.groupBy(some, ({ said }) => said)].map(([said
 const says = ({ on, reviews }) => `${formatDate(on, locale.value)}: ${inOneLine(groupsOf(reviews).map(({ said, n }) => `${said} ${count(n)}`), locale.value)}`;
 const told = computed(() => days.value.find((day) => day.reviews.length > 0 && isNear(day)) ?? null);
 const key = computed(() => groupsOf(days.value.flatMap(({ reviews }) => reviews)).sort((one, other) => ORDER.indexOf(one.mark) - ORDER.indexOf(other.mark)));
-const short = (on) => daysIn(locale.value === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${on}T00:00:00Z`));
+/** Over days that do not follow one another each name is as short as it can be. */
+const isApart = computed(() => days.value.some(({ on }, i) => i > 0 && nextOf(days.value[i - 1].on) !== on));
+const isShort = computed(() => isNarrow.value && isApart.value);
+const short = (on) => daysIn(locale.value === 'ar' && !isShort.value ? 'ar-u-nu-latn-ca-gregory' : 'en-GB', { day: 'numeric', month: isShort.value ? 'numeric' : 'short', timeZone: 'UTC' }).format(new Date(`${on}T00:00:00Z`));
 /** Today and every so many days before it have their name, as many as have room. */
-const isNamed = (i) => (days.value.length - 1 - i) % Math.max(1, Math.ceil(days.value.length / (isNarrow.value ? 3 : 6))) === 0;
+const isNamed = (i) => (days.value.length - 1 - i) % Math.max(1, Math.ceil(days.value.length / (isShort.value ? 8 : isNarrow.value ? 3 : 6))) === 0;
 const point = (day) => { near.value = day.reviews.map(({ id }) => id); };
 </script>
 
@@ -92,5 +95,5 @@ const point = (day) => { near.value = day.reviews.map(({ id }) => id); };
 .course__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
 .course__key li { display: flex; align-items: center; gap: var(--space-2); }
 .course__key i { --dot: 12px; }
-@media (max-width: 640px) { .course { --dot: 9px; } .course button { gap: calc(var(--space-1) / 2); padding: 0; } }
+@media (max-width: 640px) { .course { --dot: 9px; } .course__days { grid-template-columns: repeat(var(--days), minmax(var(--space-6), 1fr)); overflow-x: auto; } .course button { gap: calc(var(--space-1) / 2); padding: 0; } }
 </style>

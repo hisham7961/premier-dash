@@ -407,7 +407,12 @@
       "by": "rl0",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Seen on privacy at 1440 and 390: a white piece under the days, with the hatched mark of what is not known, the sentence that nobody determined it, why it is not guessed, and the one act that records the answer. It is no longer lost among the registers."
+    }
   },
   "panel:RegistrationsPanel": {
     "rethought": {
@@ -491,6 +496,11 @@
       "by": "dl2",
       "on": "2026-12-30",
       "words": "dl2 looked at it in the invented world, on the area of privacy under one country"
+    },
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Seen under the days of privacy and under each of its registers, with counts written into the browser: one quiet line with its mark says how many name no country and how many no activity, so that a short list does not pass for a whole one. In Arabic it takes the dual."
     }
   },
   "part:legal/compliance/AppliesHere": {
@@ -679,6 +689,11 @@
       "by": "dl2",
       "on": "2026-12-30",
       "words": "dl2 looked at the paper of a contract with three things read in it, wide in Arabic and at 390 in the dark, with answers written into the browser by hand, for the invented world holds none"
+    },
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Seen with a lease in which three things were read, the answer written into the browser: what was read stands left with its two acts, the clause itself right in the size of reading, with its page and what the entry says today. What is dealt with is folded under its count."
     }
   },
   "part:legal/compliance/RecordDeadlines": {
@@ -2289,9 +2304,9 @@
       }
     },
     "judged": {
-      "by": "judge-dl2",
-      "on": "2026-12-30",
-      "words": "The boxes are on one side and the rule they make is read out in words on the other while they are filled, with what is still wanted named under it. The case and the look at another day open from the part they test; the long form never loses its place because the reading stays beside it."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "The black sheet reads the rule back while the boxes are filled: empty it names four things still needed, on a draft it reads the due day, its twenty days and the holiday. Without a condition the page says once that it holds for everybody, and why no condition can be added before the rule looks at something."
     }
   },
   "web:legal.rules": {
@@ -2758,9 +2773,9 @@
       "on": "2026-12-29"
     },
     "judged": {
-      "by": "judge-dl2",
-      "on": "2026-12-30",
-      "words": "The assistant that drafts answers for customers and the data centre agreement read at one look: its state, the next review with how far off, and what is still missing. A Latin note in the Arabic page stands under its own label now and no longer at the far edge."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Incomplete leads with the one field that is missing; the review stands beside it with sixty dots, a day each, and eleven or six where it is nearer. A hosting service without a day has the row to itself instead of an empty piece, and an expired agreement has its bar and its day in coral."
     }
   },
   "web:legal.technology.requirement": {
@@ -2776,9 +2791,15 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dl2",
-      "on": "2026-12-30",
-      "words": "What a platform asks is told apart from law: the name of the store and the guideline with the day it was read stand under the title. Thirty days are left, on the piece beside the state, and the act to look at it is the only one with weight."
-    }
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Not assessed is the word, with the act to assess it on lime and the days until it is due on amber. It no longer promises to keep earlier assessments where there are none, so the lead is as low as what it says; a reader without the right sees the day with its thirty dots in place of the act."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "How it stands is a word and leads at the largest size; the days until it is due are the first figure and come after the act on a phone."
+      }
+    ]
   }
 }

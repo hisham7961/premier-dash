@@ -1734,10 +1734,16 @@
       "part:legal/rooms/WhoSaw": "A paper a line and a guest a column: looked, took a copy, or never opened it, read off the log of the room; a list by paper on a phone."
     },
     "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "Who it is for and how long it stays open lead, and who came in stands beside as dots out of the links given. An ended room says so in words, its unused days hatched, none of it drawn as lateness."
-    }
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Seen open, being put together, waiting for approval, ended early and not on record. The bar of its days shows today between the first and the last, ended early the rest is hatched; what was added later waits on lime with whom it reaches and until when. Who put the documents in is said once, and ending it, moving its last day and making a link name the room."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by the word for whether the room is open, under its name; how many days are left stands right below the word, and on a phone the two lines of the name come first."
+      }
+    ]
   },
   "web:legal.data-rooms": {
     "rethought": {
@@ -1787,9 +1793,9 @@
       "part:legal/governance/ProofSection": "What the authority did, with its papers."
     },
     "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "A day in large figures says from when, under the name of the decision; a draft says what it would decide, and an authority that has not answered is asked for on the lime."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "The day it was taken is the largest thing on it, with its facts in two columns that fill the piece, and beside it what the record is worth in law before anything may replace or withdraw it. The company stands whole beside the way back in a hand."
     }
   },
   "web:legal.document": {
@@ -2001,9 +2007,9 @@
       "part:legal/entity/YearOfMonths": "The year as twelve months, the one that is open marked."
     },
     "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "The licence that ends first stands over a line of days, six missing things sit on lime with their act, and each of the seven parts opens on an answer and not on a form."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Opened after its last changes: the licence that runs out on 26 January leads over all days to come, six missing entries are named on lime with the one act that begins them, owners and signatories stand beside. At 390 its kind and number stay on the line of the way back, and Ask about this keeps its own place."
     }
   },
   "web:legal.entity-access": {
@@ -2042,6 +2048,11 @@
     },
     "with": {
       "part:legal/entity/TurningDays": "Each day opens the company as it stood then and lights its mark on the years; what a reader may not see is named by its kind alone."
+    },
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Eight bare dates under an empty box became a line of the years with what happened on each day, any other day asked for beside it. On 30 June the company answers with one word, active, over the span of its life, its owners on orchid and who could sign up to how much. Seen for a company with eight days and for one with three, at 390 as well; its box is called by the word for a date in Arabic, and no longer by the one for today."
     }
   },
   "web:legal.entity-file": {
@@ -2242,10 +2253,16 @@
       "part:legal/crossBorder/PairRows": "What does not agree, a row for each pair with what is missing on which side."
     },
     "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "Our entries and theirs fill the width of the lead as one table, so the gap between the two is seen in the row it belongs to; who declared the party sits on the corner."
-    }
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Three entries disagree, over what each side recorded of sales, purchases and receipts with the difference in its own column; under it each entry with what is missing across. The declaration is lime only for whoever may confirm it and white for a reader, who also sees the party without its name."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The count of entries that do not agree is read of a party, so the name of the party and what ties it to us stand over it; on a phone that puts the count a line lower than the tour wants it."
+      }
+    ]
   },
   "web:legal.settings": {
     "rethought": {

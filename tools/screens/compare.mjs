@@ -17,7 +17,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { asFirstScoped, compared, explained, flat, formsOf, lost, place, poolOf } from './tour/compared.mjs';
+import { asFirstScoped, compared, explained, flat, formsOf, lost, patternOf, place, poolOf } from './tour/compared.mjs';
 import { keptBefore, toldIn } from './tour/kept.mjs';
 
 const KNOWN = fileURLToPath(new URL('../../docs/design/coverage/known', import.meta.url));
@@ -40,7 +40,7 @@ export function knownIn(folder = KNOWN) {
 const OF_WORDS = ['language', 'code', 'plural', 'blank', 'time', 'style', 'state'];
 
 /** The reason a fault of a page has, or null. */
-export const reasonFor = (page, { kind, what }, faults) => faults.find((one) => one.kind === kind && new RegExp(one.page).test(page) && new RegExp(one.what).test(what)) ?? null;
+export const reasonFor = (page, { kind, what }, faults) => faults.find((one) => one.kind === kind && patternOf(one.page).test(page) && patternOf(one.what).test(what)) ?? null;
 
 /**
  * What was found, less what somebody gave a reason for. A reason may be held to one part of the page: `"under": "^Figures "` speaks of what
@@ -49,7 +49,7 @@ export const reasonFor = (page, { kind, what }, faults) => faults.find((one) => 
 export function explainedHere(found, page, reasons) {
     let { open, told } = explained(found, page, reasons.filter(({ under }) => !under));
     for (const { under, ...reason } of reasons.filter((one) => one.under)) {
-        const isUnder = (one) => new RegExp(under).test(one.in ?? '');
+        const isUnder = (one) => patternOf(under).test(one.in ?? '');
         const there = explained(Object.fromEntries(Object.entries(open).map(([kind, all]) => [kind, all.filter(isUnder)])), page, [reason]);
         open = Object.fromEntries(Object.entries(open).map(([kind, all]) => [kind, all.filter((one) => !isUnder(one) || there.open[kind].includes(one))]));
         told = [...told, ...there.told];

@@ -28,6 +28,12 @@
 - The windows of published forms and taxonomies, of a change, of a policy, of `presence.conclude` and `pricing.draft`, `books.hand.*`, `books.complete.*`, `books.months.takeBack`, `dividend.payment.back` were opened: each names what it is about.
 - The proof 52869511329 is worked through: ten reasons in `known/legal.rl0.json`, nothing lost.
 
-**Handed over:** HANDED
+**Judged (31 December):** every line of the piece that wanted a judge, and `entity` and `decision` again. Mended on the way: the questions of `workspace` are written in `--on` of their hue, and what did not come is said with the way to ask again; what most risks share is one sentence; a document in which nothing was found has its file in the wide column; the box of `entity-day` is called التاريخ; the receipt in `LetterDialog` no longer speaks of a kept document; seven classes no longer fall on parts. `document`, `entity-day`, `risks`, `workspace` and the five pages with new class names were changed after RUN 52946812614 began.
 
-**Left:** `LEFT.md`; the words of the proofs handed over; the judge of the eleven parts `mine.mjs rl0` names and of `workspace`, `risks`, `officer`, `entity-day`. What `mine.mjs` calls "a look" on approvals, calendar, cases, inbox, everybody, history and reviews are marks counted on 28 December: a proof takes them away.
+**Judged once more (31 December), nine records:** filing.layout, rule.write, data-room, technology.record, technology.requirement, crossing-document, crossing-class, related-party, audit.check. Mended: `EntryLead` draws the days that are left as dots (up to 92) and has no piece for days where there are none; the days of an entry are not repeated among its facts; `RelatedPartyPage` is lime only with the right to confirm; what all rows of a check or of a room share is said once; the windows of a room name it.
+
+**Handed over by the judge:** RUN 52953341949 with the pages changed since; 52946812614 still waited in the queue then.
+
+**Handed over:** RUN 52946812614, twelve specifications, its words not yet read: workspace, officer, reviews, legalHistory, cases; approvals, calendar, inbox, inbox.everybody; otherTaxes, taxReconciliation, taxPosition, supply-kinds; filing.forms, .form, .taxonomies, .taxonomy, .layout; audit, audit.year, audit.comparison, closing.people (their center in the register is `closing`); entity; decision, entity-day, entities, entity-access, entity-file; expansion, expansionStudy, product-recall, product-report, presence, pricing-file; records and requirements of controls and technology; their modules; change, rule.write, guardrail-policy, guardrail-policy-write, sources, scenario; data-room, agreement, letter, document, documents.
+
+**Left:** `LEFT.md`; the words of the proofs handed over. What `mine.mjs` calls "a look" on approvals, calendar, cases, inbox, everybody, history, reviews and workspace are marks counted on 28 December: a proof takes them away.

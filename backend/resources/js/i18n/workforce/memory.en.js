@@ -100,7 +100,7 @@ export default {
 
     reads: {
         subtitle: 'Every time something remembered was looked at or told, and to whom.', none: 'Nothing has been read yet.', only: 'Only what concerns one item is shown.', purpose: 'What for', everyPurpose: 'For anything', employee: 'Through', everyEmployee: 'Anybody',
-        at: 'When', by: 'Who', about: 'Asked about', items: 'What was told', through: 'Through {name}', noQuestion: 'No words', purposes: { recall: 'Used for work', search: 'Searched', opened: 'Opened', preview: 'Previewed' }, closed: { one: '{n} not open to you', other: '{n} not open to you' }, records: { one: '{n} from the records', other: '{n} from the records' }, nothing: 'Nothing',
+        at: 'When', by: 'Who', about: 'Asked about', items: 'What was told', through: 'Through {name}', again: { one: '{n} time since {at}', other: '{n} times since {at}' }, noQuestion: 'No words', purposes: { recall: 'Used for work', search: 'Searched', opened: 'Opened', preview: 'Previewed' }, closed: { one: '{n} not open to you', other: '{n} not open to you' }, records: { one: '{n} from the records', other: '{n} from the records' }, nothing: 'Nothing',
     },
 
     terms: {

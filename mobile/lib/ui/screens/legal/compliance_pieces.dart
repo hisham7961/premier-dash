@@ -469,6 +469,49 @@ class _ComplianceRecordPageState extends State<ComplianceRecordPage> {
   );
 }
 
+/// What the record is called, on the black piece over what it answers, and under the name what it is and whose.
+class RecordName extends StatelessWidget {
+  const RecordName(this.name, {super.key, this.about = const []});
+
+  final String name;
+  final List<String?> about;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = [
+      for (final one in about.nonNulls)
+        if (one.isNotEmpty) one,
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
+      children: [
+        Semantics(header: true, child: ProseText(name, style: context.type.titleLarge)),
+        if (words.isNotEmpty)
+          ProseText(
+            together(Strings.of(context), words),
+            style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+          ),
+      ],
+    );
+  }
+}
+
+/// The answer of a record in a word or two, or how far its day is. It is large already and grows by a quarter at most, so
+/// that no word of it is broken.
+class LeadWord extends StatelessWidget {
+  const LeadWord(this.words, {super.key});
+
+  final String words;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: 1.25,
+    child: Text(words, style: FigureSize.lead.style(context)),
+  );
+}
+
 /// What a page is about and whose, over everything else on it.
 class PageHead extends StatelessWidget {
   const PageHead({super.key, required this.title, this.lines = const []});

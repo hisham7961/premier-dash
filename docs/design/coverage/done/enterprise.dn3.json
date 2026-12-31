@@ -207,6 +207,39 @@
       "on": "2026-12-30"
     }
   },
+  "part:enterprise/keep/SaysAgainst": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "why": "A draft was a second full copy behind a fold. It says what differs in title, short form, paper, lines and steps, and the whole of it is one press away."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
+  "part:enterprise/keep/WhatItSays": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "why": "A rule of one sentence is set large, a text that only repeats its steps is not said again, a paper stands by its name with what is known of its words."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
+  "part:enterprise/keep/WriteProcedure": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "why": "Four parts beside the page as it will be read, one part for a new procedure, a new version and a draft, so that none of the three is written blind."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
   "part:enterprise/marketing/DaysOfTrial": {
     "rethought": {
       "by": "dn3",
@@ -251,6 +284,20 @@
       "on": "2026-12-30"
     }
   },
+  "part:marks/WayAround": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "How many of the cases went past this step?",
+      "leads": "A coral way beside the teal road, as broad as the share of the cases that took it.",
+      "why": "The count of a step that was left out stood in a list under the page; drawn at the step itself it is seen before it is read."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "steps:PromiseDrawing": {
     "rethought": {
       "by": "dn3",
@@ -258,6 +305,32 @@
       "why": "A promise that grows by steps is drawn as rising columns, each with the amount it begins at, so that the next step is seen and not looked up in a list.",
       "question": "How far has what was counted come on the steps of this promise?",
       "leads": "Columns that rise with each step, full as far as was counted and hatched where nobody has come yet"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
+  "steps:RoadOfSteps": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "why": "A numbered list became the road itself: its breadth is the share of the cases, the way around is coral, an open number may be left out, an outline does not hold.",
+      "question": "Which step comes when, and at which of them do the cases go another way?",
+      "leads": "The road itself with its numbers, and in coral the way around the step that was left out."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
+  "steps:StepsAgainst": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "why": "The list of changed steps was in the plan alone; plan, procedure and the form that writes one now show new, changed and left out in the same way.",
+      "question": "Which steps does the new version add, change or leave out?",
+      "leads": "The word on the few steps that differ; those that stay have none."
     },
     "seen": {
       "by": "dn3",
@@ -709,6 +782,85 @@
         "looked": "dn3 looked at three stores in both languages at 1440 and 390"
       }
     }
+  },
+  "web:enterprise.procedure": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "How is this done here, step by step, and is it really done so?",
+      "leads": "The steps as one road: as broad as the cases that followed it, with a coral way around each step that was left out, hatched where no source tells of it.",
+      "why": "Twelve facts stood over the page and the steps came twice, as a list and as a text. The steps lead now and are said once; the versions became a drawing of what held when that is pressed for another day; the draft shows only what it changes; readers and end wait behind More."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "dialog:ProcedurePage.change": {
+        "words": "Who answers and who may read come first, area, process and months folded with what they hold",
+        "looked": "dn3, 31 December: More, Change who may read it, at 1440 light and 390 dark in Arabic"
+      },
+      "dialog:enterprise.keep.aboutTitle": {
+        "words": "It names the procedure under its title and says beside the button what holds at once and what waits",
+        "looked": "dn3, 31 December: opened from More on procedure 1, owner"
+      },
+      "dialog:ProcedurePage.end": {
+        "words": "One date, today already in it, and the red button beside what stays to be read",
+        "looked": "dn3, 31 December: More, End it, at 1440 light in English"
+      },
+      "dialog:enterprise.keep.endProcedureTitle": {
+        "words": "It names the procedure that ends, since the page lies under the window",
+        "looked": "dn3, 31 December: opened from More on procedure 1, not sent"
+      },
+      "part:enterprise/keep/HowFollowed": {
+        "words": "Four counts became one band with its figures, and beside it each case with the step it went around",
+        "looked": "dn3, 31 December: answers handed in with 64 cases, light and dark, 390 to 1920"
+      },
+      "part:enterprise/keep/WhenItHeld": {
+        "words": "Each version is a bar over the same years, full until today and hatched after it; pressed, the page shows that day",
+        "looked": "dn3, 31 December: with one version and with two, another day chosen and left again"
+      }
+    }
+  },
+  "web:enterprise.procedure.new": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "How do I write down how we do this, so that the next one can do it without me?",
+      "leads": "On the black piece the page as it will be read: an empty road of three outlined steps that fills with each step as it is typed.",
+      "why": "One column of ten boxes became four parts in the order of thinking: what it is with the five kinds said in words, how it is done, why, who keeps and reads it. Text or paper is one choice and no longer two boxes with a warning; area, process and months are folded; the button stands under what it saves."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "A form for something new has no figure to lead with: what leads is the road of steps that grows on the black piece while it is written."
+      }
+    ]
+  },
+  "web:enterprise.procedure.writing": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "What do I change of the procedure that holds, and which of its steps are gone around?",
+      "leads": "What the new version would change, step by step against the one in force, with how many cases left a step out at that very step.",
+      "why": "The form stood alone and said nothing of the version it replaces. Now each step on the black piece carries new, changed or left out as it is typed, and from the start the count of the cases that went around it, so the writer begins at the weak step."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by the steps that change and by words, not by a figure: the counts of the cases stand small at the step they are about."
+      }
+    ]
   },
   "web:enterprise.processes": {
     "rethought": {
