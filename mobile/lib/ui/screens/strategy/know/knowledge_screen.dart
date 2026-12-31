@@ -12,6 +12,7 @@ import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../parts/listing.dart';
+import '../parts/reads_under.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/words.dart';
@@ -69,32 +70,7 @@ class _Known extends StatefulWidget {
   State<_Known> createState() => _KnownState();
 }
 
-/// Which part of the profile is looked at, and the way from the drawing to its words.
-mixin _Reads<T extends StatefulWidget> on State<T> {
-  String? part;
-  String? open;
-  final keys = <String, GlobalKey>{};
-
-  GlobalKey keyOf(String section) => keys.putIfAbsent(section, GlobalKey.new);
-
-  void choose(String section) => setState(() => part = section);
-
-  void read(String section) {
-    keyOf(section);
-    setState(() => open = section);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (keys[section]?.currentContext case final there?) {
-        Scrollable.ensureVisible(
-          there,
-          alignment: 0.1,
-          duration: MediaQuery.disableAnimationsOf(there) ? Duration.zero : Time.slow,
-        );
-      }
-    });
-  }
-}
-
-class _KnownState extends State<_Known> with _Reads {
+class _KnownState extends State<_Known> with ReadsUnder {
   /// Where each of what waits is answered, the heaviest first.
   static const _ways = {
     'conflicts': '/strategy/knowledge?tab=waiting&state=conflicts',
@@ -299,7 +275,7 @@ class VersionScreen extends StatefulWidget {
   State<VersionScreen> createState() => _VersionScreenState();
 }
 
-class _VersionScreenState extends State<VersionScreen> with _Reads {
+class _VersionScreenState extends State<VersionScreen> with ReadsUnder {
   String? _against;
 
   @override

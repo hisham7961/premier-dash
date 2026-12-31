@@ -700,7 +700,10 @@ class _AssetsScreenState extends State<AssetsScreen> {
               for (final MapEntry(:key, :value) in languagesOf(strings).entries) (key, value, null),
             ]),
             FormAsk.choice('audience', t('audience'), options('audiences')),
-            FormAsk.choice('by', t('by'), [for (final by in _groups) (by, t('groups.$by'), null)]),
+            // Unasked they stand by what they are.
+            FormAsk.choice('by', t('by'), hint: t('kind'), [
+              for (final by in _groups) (by, t('groups.$by'), null),
+            ]),
           ],
           together: (rows, filters, drawn) =>
               _grouped(context, words, rows, filters['by'] ?? _family, drawn),

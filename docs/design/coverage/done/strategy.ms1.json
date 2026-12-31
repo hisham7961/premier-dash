@@ -52,6 +52,19 @@
     },
     "with": {}
   },
+  "phone:ExclusionsScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What does research never open or suggest for us, and who said so and why?",
+      "leads": "Each name behind a hatched bar with its kind at the end, the reason and who gave it under it",
+      "why": "The act that stood over the list moved onto lime under it; what the profile rules out was taken out of the list and stands together, since it gives no reason for each and is changed in one place; what was let in again is a fold with its count"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:FactScreen": {
     "rethought": {
       "by": "ms1",
@@ -219,6 +232,25 @@
       "on": "2026-12-31"
     }
   },
+  "phone:strategy/fetch/SourcesScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Is the web being read, by which ways, and what keeps one of them from working?",
+      "leads": "The seven ways side by side, the ready ones running together into the pages and sites they brought",
+      "why": "Seven cards of the same shape became one drawing the finger reads; the way that is not ready moved onto lime with its reason and its act; what each way costs and limits is folded under its name; the counts became three figures beside the press that stops all reading; what it never does is folded"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:sources_screens.askOfSite": {
+        "words": "Closing a site asks for its name and the reason under a line that says what stops",
+        "looked": "opened by Close a site on the phone in English and light, seen with its fields"
+      }
+    }
+  },
   "phone:strategy/group/CompareScreen": {
     "rethought": {
       "by": "ms1",
@@ -331,6 +363,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "A way on stands where the reader begins instead of in the middle of its piece"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:Barred": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The name itself carries the state: a hatched bar in place of a chip that would say the same in every row"
     },
     "seen": {
       "by": "ms1",
@@ -513,6 +556,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:Piles": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The parts of a profile as piles of their statements: how much each holds and where something is disputed is seen before a word is read"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PriceLine": {
     "rethought": {
       "by": "ms1",
@@ -601,11 +655,33 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:Stone": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "One statement drawn in the hue of who says so, an outline until somebody confirmed it, in place of a chip of words on each row"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:VisitsByDay": {
     "rethought": {
       "by": "ms1",
       "on": "2026-12-31",
       "why": "Each visit is a stone on its day from the left to the right in both languages, full, coral, or low and grey; the day under the finger says in words what came of it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WebWays": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "A drawing of its own for the phone: names do not fit over seven ways, so the finger chooses one and its name stands over them; ready, broken and off differ in shape as well as in hue"
     },
     "seen": {
       "by": "ms1",
