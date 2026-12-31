@@ -112,4 +112,12 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - For the comparison, no reason is written yet: "Colleague" under each of those who may decide (heard at the face), "It waits for you." (it is the head of the lime piece), facts that are the pair now, the limits as pairs, "Here you see that it waits" where it is decided already.
 - `CostOf` stands on five pages in its old shape and has no words; `LessonFigures`, `LessonThread` and `BetterWay` belong with the lesson.
 
-**Not begun:** EmergencyScreen, GovernanceScreen, TrailScreen, OfficeSettingsScreen, QuestionsScreen, OfficeScreen (keeps its design).
+**EmergencyScreen and GovernanceScreen** stand (31 December).
+
+- `gov/emergency_parts.dart`: `WhatToStop` (the grounds of a stop, one inside the other; what rests lies in its ground in amber), `RestsNow`, `HoldRow`, `TurnRow`. A schedule has no ground of its own and lies in the office. The last line on a black piece that something grips into keeps to its side: `padding end = grip.bottomEnd.width`.
+- `Foreseen` (`parts/put_to_rest.dart`) leads the window of every pause and stop, on any page.
+- One test changed: the department that rests is counted before and after the choice opens, for it stands on the page twice now.
+- `gov/governance_parts.dart`: `LevelsToStandOn`, `RuleRow`, `TimeLeft`, `Because` (somebody's words in their own direction). An act a rule narrows says so in its bead, with "in part" where the rule is not for everybody.
+- To look: `/workforce/emergency?office=1`, `TAP='إيقاف المكتب'`, `TAP='What rested before'`, `AS=workforce_colleague`; `/workforce/governance?office=1`, `TAP='Prepares'`. Not seen in a picture: emergency with nothing at rest, with an office stopped, a switch that is off; governance on a tablet, as another reader, its two sheets, and its steps with large letters after the names were made to shrink.
+
+**TrailScreen, OfficeSettingsScreen, QuestionsScreen: not begun; OfficeScreen: no words yet** (keeps its design). Thought out from the web: the trail leads with its count and a line of dots for each person over the days, then the days, each with who did what under one face; the settings lead with the offices as doors, the center on teal with its state, then those without an office.
