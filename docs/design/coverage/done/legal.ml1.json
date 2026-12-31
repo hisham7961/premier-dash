@@ -1,0 +1,49 @@
+{
+  "phone:TaxStandingScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Where may the company owe tax or be resident, and which of it has an adviser concluded?",
+      "leads": "A black board: a line for each country, a field for each question in it, whole once concluded, hatched where a rule indicates it, an outline where none does",
+      "why": "The long blocks country under country became one board, and the question that is pressed is read under it, on lime where this reader can take it further; the first that waits is open from the start. What the rules read lies in a piece of its own beside it. Before the first question the two that can be asked are the board"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:QuestionsToAsk.Column": {
+        "words": "An empty field of the board opens the form on the question it is named for",
+        "looked": "ml1, in Arabic, by pressing the field of the dealings on a company nothing was asked about"
+      },
+      "phonepart:StandingBoard": {
+        "words": "The board of the countries, with its key counting how many questions stand where",
+        "looked": "ml1, drawn in both languages"
+      },
+      "phonepart:BoardField": {
+        "words": "One question; pressed, its answer stands below the board",
+        "looked": "ml1 pressed the residence in the Emirates"
+      },
+      "phonepart:QuestionsToAsk": {
+        "words": "The two questions as empty fields while nothing was asked",
+        "looked": "ml1 opened a company without a question"
+      },
+      "phonepart:AnswerHead": {
+        "words": "Country and question beside the grip, so that the large answer keeps the whole width",
+        "looked": "ml1, by pressing a field"
+      },
+      "phonepart:AnswerSaid": {
+        "words": "The conclusion, or what the rules indicate, is the largest line of the piece",
+        "looked": "ml1, by pressing a field"
+      },
+      "phonepart:AnswerWords": {
+        "words": "The adviser's own reasons come first, then those of the rules, then for whom it waits",
+        "looked": "ml1, by pressing a field"
+      },
+      "phonepart:RulesAsked": {
+        "words": "The rules came out of a fold in every row into one piece about the answer that is read, with the act that asks again at its foot",
+        "looked": "ml1, by pressing two fields one after the other"
+      }
+    }
+  }
+}
