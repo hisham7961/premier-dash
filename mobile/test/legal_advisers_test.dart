@@ -8,6 +8,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/models/papers.dart' show amidLine;
 import 'package:premier_dashboard/models/records.dart' show Company;
 import 'package:premier_dashboard/state/app_state.dart' show FiltersController;
 import 'package:premier_dashboard/ui/screens/legal/adviser_screen.dart';
@@ -303,7 +304,8 @@ void main() {
       ]);
       expect(page.says('The bank asks for the renewed licence'), isTrue);
       expect(page.says('To draft the reply.'), isTrue);
-      expect(page.says(en('legal.adviser.assign.toRead')), isTrue);
+      // Behind its kind on one line, so it begins small.
+      expect(page.says(amidLine(en('legal.adviser.assign.toRead'))), isTrue);
       expect(page.says(en('legal.adviser.assign.overOne')), isTrue);
     },
   );
@@ -447,8 +449,9 @@ void main() {
         },
       },
     );
-    expect(page.reads([en('legal.adviser.vouch.title'), 'A signature rests on it.']), isTrue);
-    expect(page.says(en('legal.adviser.vouch.none')), isTrue);
+    // What is missing stands under its name, and why it matters at the foot.
+    expect(page.reads([en('legal.adviser.vouch.title'), en('legal.adviser.vouch.none')]), isTrue);
+    expect(page.says('A signature rests on it.'), isTrue);
     expect(page.times(linked), 1);
     expect(page.lines, isNot(contains(en('legal.adviser.vouch.takeBack'))));
 
@@ -538,8 +541,11 @@ void main() {
         (line) => line.contains(en('legal.adviser.vouch.missing')),
       );
       expect(page.times(en('legal.adviser.vouch.missing')), 1);
-      expect(missing, greaterThan(page.lines.indexOf('Salem Example')));
-      expect(missing, lessThan(page.lines.indexOf('Hana Example')));
+      // The step an account stands on is the head over those who stand on it.
+      final invited = page.lines.indexOf(en('legal.adviser.signs.invited'));
+      expect(missing, greaterThan(page.lines.indexOf('Noor Example')));
+      expect(page.lines.indexOf('Salem Example'), allOf(greaterThan(missing), lessThan(invited)));
+      expect(page.lines.indexOf('Hana Example'), greaterThan(invited));
     },
   );
 

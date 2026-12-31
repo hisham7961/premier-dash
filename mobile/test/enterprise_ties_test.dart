@@ -452,4 +452,60 @@ void main() {
       'why': 'The provider rounds',
     });
   });
+
+  testWidgets('a kind says what may pass of it and who approved it, and is pressed for another', (
+    tester,
+  ) async {
+    Map<String, Object?> rule(String key, String name, {String? now, String? proposed}) => {
+      'key': key,
+      'title': _said(name),
+      'versions': 1,
+      for (final (since, amount) in [('now', now), ('proposed', proposed)])
+        since: amount == null
+            ? null
+            : {
+                'amount': _sum(amount),
+                'percent': since == 'now' ? '1.5' : null,
+                'why': 'It keeps its fee',
+                'approved_by': 'Invented Person',
+                'since': '2026-11-04',
+              },
+    };
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => TolerancesScreen(auth: auth, filters: filters),
+      permissions: _deciding,
+      answers: {
+        '$_at/cases/tolerances': {
+          'data': {
+            'rules': [
+              rule('by_hand', 'Decided by one person', now: '20.000', proposed: '30.000'),
+              rule('order_invoice', 'Order and invoice'),
+              rule('payout_bank', 'Payout and bank', now: '2.000'),
+              rule('cod', 'Cash on delivery', proposed: '1.250'),
+            ],
+            'requests': <Object>[],
+          },
+        },
+        'POST $_at/cases/tolerances': {'data': <String, Object>{}},
+      },
+    );
+
+    expect(screen.says('of 3 kinds have an amount of their own'), isTrue);
+    expect(screen.says('or 1.5%, Approved by: Invented Person, 4 Nov 2026'), isTrue);
+    // Both that wait for a second person say so and take no other amount until it is answered.
+    expect(find.textContaining('Waits for a second person'), findsNWidgets(2));
+    expect(screen.says('Propose another'), isFalse);
+
+    await screen.tap('Order and invoice');
+    await screen.enter('Up to', '0.500');
+    await screen.enter('Why', 'Rounded on the paper');
+    await screen.send('Propose another');
+    expect(screen.asked.lastWhere((one) => one.method == 'POST').body, {
+      'kind': 'order_invoice',
+      'amount': '0.500',
+      'currency': 'KWD',
+      'why': 'Rounded on the paper',
+    });
+  });
 }

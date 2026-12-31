@@ -11,7 +11,12 @@
       "by": "mb0",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The next period is the figure, hatched where the line goes on beyond what was measured, unusual days ringed. How far to lean on it says the average error on sky beside it, which is larger than the forecast itself and is not hidden."
+    }
   },
   "phone:ReorderScreen": {
     "rethought": {
@@ -34,8 +39,8 @@
       "by": "mb0",
       "on": "2026-12-31",
       "question": "What would be left of the profit if a price, a volume or a cost were another",
-      "leads": "The net profit in the scenario on black, with its change and a mark on its bar where it stood; the levers grip into it under the thumb",
-      "why": "Chips, nine steps a lever and a button to run became five tracks with nought in the middle that answer when let go; the seven tables of three columns are one drawing on one scale, and what does not move is one line. The questions of the business stand after it and no longer before"
+      "leads": "The net profit in the scenario on black, with its change and a mark on its bar where it stood; the levers grip into it, and the button that asks lies under the thumb",
+      "why": "Chips and nine steps a lever became five tracks with nought in the middle, and the name of a lever still takes it in or out, for one held at nought is asked about too. The button that runs the scenario stays, now in reach from every lever, and brings its answer into sight; seven tables of three columns are one drawing on one scale"
     },
     "seen": {
       "by": "mb0",
@@ -44,9 +49,14 @@
     "with": {
       "phonepart:BusinessQuestions": "The questions are their names alone, for each says at the head of its own page what it works with; the company is a pick in their panel, and none kept is one line",
       "phonepart:LeverPanel": {
-        "words": "Five tracks that fill from nought to either side, a step at each end, and why a volume was added said under all of them so that none moves away",
-        "looked": "mb0, by the button of one step more in Arabic, English, at 360 with large letters and on the tablet"
+        "words": "Five tracks that fill from nought to either side, a step at each end, the name as the switch that takes a lever in, and why a volume was added said under all of them",
+        "looked": "judge of mb0, by the names of three levers and the button that runs them, Arabic, English, 360 with large letters, tablet"
       }
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Every lever takes nine places by finger, by its two buttons and by somebody who hears it, and nought is one that can be asked about. Moving asks nothing; the lime button asks, and asks the same again, and the profit comes into sight with its old length marked."
     }
   },
   "phone:screens/BudgetsScreen": {
@@ -61,6 +71,11 @@
       "by": "mb0",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The plan that is over stands first as units filled five and a half times, with plan and difference under it; the year at this rate grips in on coral, the mark of the plan far back on its bar. Plans that hold are rows with their own mark."
+    }
   }
 }

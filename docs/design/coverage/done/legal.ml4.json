@@ -1,4 +1,33 @@
 {
+  "phone:AdviserScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "May this person sign anything for us today, and if not, what is missing?",
+      "leads": "The field a signature of theirs counts in, large, over the four steps it rests on with their days; the one step that is missing stands beside it on lime with its act",
+      "why": "The server always sent the fields a signature counts in and the screen never said them. Invitation, confirmation and licence were three panels of sentences; they are steps of one way now, and engagements and licences lie on one measure of days, so a licence that ends before the work is seen."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:AdvisersScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Who works for us from outside, how much longer, and which of them is waiting for me?",
+      "leads": "The days left of the engagement that ends first, over a lane for every engagement on one measure of days with today's stem through them; what advisers asked us for grips into it on lime",
+      "why": "Four lists of the same rows became one drawing: a person, what for and how long is a lane. The start of an engagement moved from the floating button to the foot of the black piece, what waits for approval has a piece of its own hue, those over are outlines behind one line, and everybody ever invited stands under the step their account is on, so that no row repeats that nobody confirmed it."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:HoldsAlong": "A lane for each engagement: whole while it stands, hatched before it begins, an outline once it is over"
+    }
+  },
   "phone:CrossBorderScreen": {
     "rethought": {
       "by": "ml4",
@@ -30,6 +59,27 @@
       "by": "ml4",
       "on": "2026-12-31"
     }
+  },
+  "phone:EngagementScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "How long is this adviser still engaged, and which of us waits for the other?",
+      "leads": "The days left of the engagement, over the drawing of what went between the two sides",
+      "why": "The request whose day comes first is on lime with its reason and its answer; what they owe is one sky piece; answered requests, closed ones, the log and the ending are rows or folded."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Exchange": {
+        "words": "The band of the engagement with what each side asked over and under it; a touch names a mark and its days",
+        "looked": "ml4 looked at it in Arabic and English, light, dark, 360 with large letters and on a tablet; the touch on a mark was not pressed"
+      },
+      "phonepart:AssignedPart": "Rows that open to who gave it and taking it back; what most of them agree on is said once under them"
+    },
+    "exceptions": []
   },
   "phone:ExpansionStudyScreen": {
     "rethought": {
@@ -317,6 +367,39 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:HoldLane": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "New in the kit: the lane of what holds between two days, whole after today and quiet before it, hatched where it has not begun, an outline where it is over, with the piece of the stem of today that runs through it"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:HoldsAlong": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "New: what holds between two days is a lane under its name, with one stem for today; the past half takes no more room than what is ahead, so a licence of ten years does not flatten the weeks that count"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:LinkOnce": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "What was a paragraph over a grey box is one black piece with the link and its copy; what must be known before it is passed on stands under it"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:NoneYet": {
     "rethought": {
       "by": "ml4",
@@ -355,6 +438,30 @@
       "by": "ml4",
       "on": "2026-12-31",
       "why": "It stands under where the answer was read, as the way to the official text and whether that was accepted, no longer behind a row of labels"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:legal/TermsPanel": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Both sides of the door stand beside each other, a whole mark for what may be assigned and an open one for what stays closed; the days lead the page and are not said again"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:DigestFact.showLinkOnce": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The link lies on the black piece with the button that copies it, for that is all the sheet is for; leaving it by the cross, the button or the way back of the phone asks once before the link is lost",
+      "question": "How do I pass this link on before it is gone for good?",
+      "leads": "The link itself on the black piece, with the button that copies it"
     },
     "seen": {
       "by": "ml4",

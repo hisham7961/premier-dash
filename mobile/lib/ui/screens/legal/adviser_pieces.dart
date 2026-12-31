@@ -13,9 +13,7 @@ import '../../../models/compliance.dart' show Signal;
 import '../../../models/duties.dart' show periodName;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/said.dart' show byItsNumber;
-import '../../kit/signs.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/figure_text.dart' show isolateFiguresInProse;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -25,7 +23,6 @@ import 'compliance_pieces.dart';
 import 'form_asks.dart' show today;
 import 'paper_pieces.dart';
 import 'searched_list.dart';
-import '../../kit/sheet.dart' show openBareSheet;
 
 EngagementsRepository engagementsOf(Desk desk) => EngagementsRepository(desk.auth.api, desk.listed);
 RoomsRepository roomsOf(Desk desk) => RoomsRepository(desk.auth.api, desk.listed);
@@ -134,11 +131,20 @@ bool hasOpened(Json adviser) => switch (mapOrNull(adviser['invitation'])) {
 /// What an engagement opens, beside what it leaves closed. Both are said: a list of what is open
 /// says nothing about the rest. [choices] are the server's lists, for the names.
 class TermsPanel extends StatelessWidget {
-  const TermsPanel(this.terms, {super.key, required this.choices, this.forTheAdviser = false});
+  const TermsPanel(
+    this.terms, {
+    super.key,
+    required this.choices,
+    this.forTheAdviser = false,
+    this.isLed = false,
+  });
 
   final Json terms;
   final Json choices;
   final bool forTheAdviser;
+
+  /// The field and the days lead the page already.
+  final bool isLed;
 
   @override
   Widget build(BuildContext context) {
@@ -156,35 +162,63 @@ class TermsPanel extends StatelessWidget {
       if ((terms['copies'] == true) == opened) t('copies'),
     ];
 
-    return Panel(
-      title: strings(forTheAdviser ? 'legal.portal.scope' : 'legal.adviser.scope'),
-      rows: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Fact(t('engage.field'), nameOf(strings, terms['discipline_label']) ?? ''),
-              Fact(t('daysOf'), daysOf(context, terms)),
-              _Parts(t('opens'), parts(opened: true), opened: true),
-              _Parts(
-                t('staysClosed'),
-                parts(opened: false),
-                opened: false,
-                none: t('nothingClosed'),
-              ),
-            ],
+    final isOver = const {'ended', 'revoked'}.contains(terms['state']);
+    final opened = _Parts(
+      t(isOver ? 'opened' : 'opens'),
+      parts(opened: true),
+      opened: true,
+      isOver: isOver,
+    );
+    final closed = _Parts(
+      t(isOver ? 'stayedClosed' : 'staysClosed'),
+      parts(opened: false),
+      opened: false,
+      none: t('nothingClosed'),
+    );
+
+    return Tile(
+      title: strings(
+        forTheAdviser
+            ? 'legal.portal.scope'
+            : isOver
+            ? 'legal.adviser.scopeWas'
+            : 'legal.adviser.scope',
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          if (!isLed) ...[
+            Fact(t('engage.field'), nameOf(strings, terms['discipline_label']) ?? ''),
+            Fact(t('daysOf'), daysOf(context, terms)),
+          ],
+          // Beside each other while a name has room there, so that both sides of the door are seen at once.
+          LayoutBuilder(
+            builder: (context, room) =>
+                room.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 280
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.four,
+                    children: [opened, closed],
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: Space.four,
+                    children: [
+                      Expanded(child: opened),
+                      Expanded(child: closed),
+                    ],
+                  ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-/// The parts on one side of the door. Each has a line of its own, since most of their names say two
-/// things at once.
+/// The parts on one side of the door: a whole mark for what may be assigned, an open one for what stays closed.
 class _Parts extends StatelessWidget {
-  const _Parts(this.label, this.names, {required this.opened, this.none});
+  const _Parts(this.label, this.names, {required this.opened, this.none, this.isOver = false});
 
   final String label;
   final List<String> names;
@@ -193,100 +227,70 @@ class _Parts extends StatelessWidget {
   /// What is said where there is no such part.
   final String? none;
 
+  /// Nothing is open any more.
+  final bool isOver;
+
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final colors = PremierColors.of(context);
-    final style = text.bodyLarge?.copyWith(color: opened ? null : colors.muted);
+    final style = context.type.bodyMedium?.copyWith(color: opened ? null : context.shades.text2);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
-        children: [
-          Text(label, style: text.bodyMedium),
-          for (final name in names)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Icon(
-                    opened ? Signs.check : Signs.close,
-                    size: 16,
-                    color: opened ? colors.positive : colors.muted,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Text(label, style: context.type.labelLarge),
+        for (final name in names)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Space.two,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: Space.one),
+                child: SizedBox.square(
+                  dimension: Space.three,
+                  child: DecoratedBox(
+                    decoration: opened && !isOver
+                        ? bead(context, context.hues.orchid.hue)
+                        : bead(context, null, edge: context.shades.text3, width: 1.5),
                   ),
                 ),
-                Expanded(child: ProseText(name, style: style)),
-              ],
-            ),
-          if (names.isEmpty && none != null) ProseText(none!, style: style),
-        ],
-      ),
+              ),
+              Expanded(child: ProseText(name, style: style)),
+            ],
+          ),
+        if (names.isEmpty && none != null) ProseText(none!, style: style),
+      ],
     );
   }
 }
 
-/// Said over an engagement that is not one today: that it has not begun, that it is over, or that
-/// it was ended early and why. Nothing where it stands.
+/// Said to the adviser over an engagement that is not one today: that it has not begun, that it is over, or that it was
+/// ended early. Nothing where it stands.
 class EngagementStanding extends StatelessWidget {
-  const EngagementStanding(this.terms, {super.key, this.forTheAdviser = false});
+  const EngagementStanding(this.terms, {super.key});
 
   final Json terms;
-  final bool forTheAdviser;
 
   @override
   Widget build(BuildContext context) {
+    if (terms['state'] == 'standing') return const SizedBox.shrink();
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final (from, until, at) = (
-      isolated(formats.date('${terms['from'] ?? ''}')),
-      isolated(formats.date('${terms['until'] ?? ''}')),
-      '${terms['ended_at'] ?? ''}',
+    String t(String key, String date) => strings('legal.portal.closed.$key', {'date': date});
+    String day(Object? on) => isolated(formats.date('${on ?? ''}'));
+
+    return NoteBox(
+      tone: Urgency.info,
+      title: strings('legal.portal.closed.title'),
+      lines: switch (terms['state']) {
+        'not_begun' => [t('notBegun', day(terms['from']))],
+        'revoked' => [
+          t('revoked', isolated(formats.dateTime('${terms['ended_at'] ?? ''}'))),
+          strings('legal.portal.closed.kept'),
+        ],
+        _ => [t('ended', day(terms['until'])), strings('legal.portal.closed.kept')],
+      },
     );
-    if (terms['state'] == 'standing') return const SizedBox.shrink();
-
-    if (forTheAdviser) {
-      String t(String key, String date) => strings('legal.portal.closed.$key', {'date': date});
-
-      return NoteBox(
-        tone: Urgency.info,
-        title: strings('legal.portal.closed.title'),
-        lines: switch (terms['state']) {
-          'not_begun' => [t('notBegun', from)],
-          'revoked' => [
-            t('revoked', isolated(formats.dateTime(at))),
-            strings('legal.portal.closed.kept'),
-          ],
-          _ => [t('ended', until), strings('legal.portal.closed.kept')],
-        },
-      );
-    }
-
-    return switch (terms['state']) {
-      'not_begun' => NoteBox(
-        tone: Urgency.info,
-        lines: [
-          strings('legal.adviser.lead.notBegun', {'date': from}),
-        ],
-      ),
-      'revoked' => NoteBox(
-        title: strings('legal.adviser.endedBy', {
-          'who': terms['ended_by'] == null
-              ? strings('legal.frame.byItself')
-              : named(terms['ended_by']),
-          'at': isolated(formats.dateTime(at)),
-        }),
-        lines: [if (terms['ended_because'] case final why?) isolated('$why')],
-      ),
-      _ => NoteBox(
-        lines: [
-          strings('legal.adviser.ranOut', {'date': until}),
-        ],
-      ),
-    };
   }
 }
 
@@ -633,56 +637,65 @@ class _LinkOnceState extends State<LinkOnce> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
-      child: ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-        children: [
-          Text(widget.title, style: theme.textTheme.titleLarge),
-          for (final line in widget.lines) ...[
-            const SizedBox(height: 6),
-            ProseText(line, style: theme.textTheme.bodyMedium),
-          ],
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: context.shades.up,
-              borderRadius: BorderRadius.circular(Corner.inner),
-            ),
-            // An address reads left to right whichever way the page runs.
-            child: SelectableText(
-              widget.link,
-              textDirection: TextDirection.ltr,
-              style: theme.textTheme.bodyMedium,
-            ),
-          ),
-          const SizedBox(height: 14),
-          if (widget.beside case final beside?) ...[beside, const SizedBox(height: 14)],
-          if (_warned && !_copied) ...[
-            Semantics(
-              liveRegion: true,
-              child: NoteBox(tone: Urgency.warning, lines: [strings('legal.link.uncopied')]),
-            ),
-            const SizedBox(height: 14),
-          ],
-          FilledButton.icon(
-            onPressed: _copy,
-            icon: Icon(_copied ? Signs.check : Signs.copy, size: 18),
-            label: Semantics(
-              liveRegion: _copied,
-              child: Text(strings(_copied ? 'app.copied' : 'legal.link.copy')),
-            ),
-          ),
-          const SizedBox(height: 4),
-          TextButton(
+    // The cross of the head and the way back of the phone ask first as well.
+    return PopScope(
+      canPop: _copied || _warned,
+      onPopInvokedWithResult: (hasLeft, _) {
+        if (!hasLeft) setState(() => _warned = true);
+      },
+      child: SheetFrame(
+        title: widget.title,
+        isHeld: true,
+        acts: [
+          Act(
+            strings(_warned && !_copied ? 'legal.link.closeAnyway' : 'app.close'),
+            kind: ActKind.plain,
+            harms: _warned && !_copied,
             onPressed: _leave,
-            child: Text(strings(_warned && !_copied ? 'legal.link.closeAnyway' : 'app.close')),
           ),
         ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            // The link is what the sheet is for, so it leads with the act that keeps it.
+            Tile(
+              rank: Rank.lead,
+              child: Builder(
+                builder: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.four,
+                  children: [
+                    // An address reads left to right whichever way the page runs.
+                    SelectableText(
+                      widget.link,
+                      textDirection: TextDirection.ltr,
+                      style: context.type.titleMedium,
+                    ),
+                    Semantics(
+                      liveRegion: _copied,
+                      child: Act(
+                        strings(_copied ? 'app.copied' : 'legal.link.copy'),
+                        kind: ActKind.main,
+                        sign: _copied ? Signs.check : Signs.copy,
+                        isWide: true,
+                        onPressed: _copy,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (_warned && !_copied)
+              Semantics(
+                liveRegion: true,
+                child: NewsMark(strings('legal.link.uncopied'), news: News.watch),
+              ),
+            ?widget.beside,
+            for (final line in widget.lines) ProseText(line, style: context.type.bodyMedium),
+          ],
+        ),
       ),
     );
   }

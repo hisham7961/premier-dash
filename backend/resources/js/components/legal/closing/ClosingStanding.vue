@@ -196,7 +196,8 @@ const reopen = () => ({
           <UiButton v-if="mayAnswer" variant="secondary" @click="dialog.ask(turnDown(waiting))">{{ downName(waiting.stage) }}</UiButton>
         </div>
       </Tile>
-      <Tile v-else-if="isHeld" hue="coral" :grips="grips" :title="tn('legal.closing.why.holding', readiness.holding_the_close.length)">
+      <Tile v-else-if="isHeld" hue="coral" :grips="grips" :title="t('legal.closing.why.holds')">
+        <p class="follows">{{ isolateFigures(tn('legal.closing.why.holding', readiness.holding_the_close.length)) }}</p>
         <ul class="holds push"><li v-for="kind in holds" :key="kind.key"><b>{{ formatNumber(kind.n, { locale }) }}</b>{{ kind.name }}</li></ul>
       </Tile>
       <Tile v-else-if="one.next_filing" hue="sky" :grips="grips" :title="t('legal.closing.filing')">

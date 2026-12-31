@@ -49,6 +49,27 @@
       "phonepart:WorkingDays": "Weekends and holidays of each place in one fold at the foot, since they are looked at when a year begins"
     }
   },
+  "phone:CenterSettingsScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Which decisions here does nobody take alone, how often does the center look, and which of its parts are on?",
+      "leads": "64 of 101 kinds of decision take two people, a dot for each, over how often the subjects are looked at",
+      "why": "Forty-five switches and named rows stood one under another with no answer over them. What they come to is now drawn on black and on sky and moves with the switches before they are saved; the choices themselves are three folds with their counts, the parts have a teal piece of their own, and only what is off or was decided about stands outside the fold."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:CenterParts._change": "Opened from the row of a part, named for it: what to do, for whom, why, then what stays owed under a tax register",
+      "phonepart:CenterParts": "What waits for a second person comes first, then how many parts are on, then those with a decision of their own; the usual ones are one fold",
+      "phonepart:WhatStaysOwed": {
+        "words": "The debts of each company stand on one ground without rules, each company opening on its own",
+        "looked": "seen in the sheet that turns the tax registrations off"
+      }
+    }
+  },
   "phone:CompanyLawSearchScreen": {
     "rethought": {
       "by": "ml0",
@@ -173,6 +194,19 @@
     },
     "with": {
       "phonesheet:Reviews._ask": "Opened from the lime piece, no longer from a floating button: the period first and free to stay empty, then how far ahead with its usual 90 days, then the words of the specialists at No with what they cost."
+    }
+  },
+  "phone:FoundPagesScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What did the search bring up that nobody has judged yet, and does any of it press?",
+      "leads": "How many pages nobody has said anything about, over the days their own texts say they take effect",
+      "why": "The day of effect was only on the page behind each row; now up to three texts stand on one scale of days on black, and the one to be judged grips in on lime with the sentence its day was read from and the way to its page. The others are rows whose shared country and subject is said once; the subject became one pick on the black piece."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
     }
   },
   "phone:InboxScreen": {
