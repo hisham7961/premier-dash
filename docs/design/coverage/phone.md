@@ -69,9 +69,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:SubscriptionsScreen` | screen | screens/subscriptions_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | r···j | `phone:TargetsScreen` | screen | screens/targets_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | rs··j | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | empty, refused |
-| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 323 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 323 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 323 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 324 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 324 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 324 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:list.view@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:stock.sortBy@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
@@ -891,7 +891,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:_Sheet` | gone | screens/workforce/office/office_plan.dart |  |
 | ····· | `phonesheet:CountsCard.SignMark` | gone | screens/workforce/office/office_pieces.dart |  |
 
-## Enterprise center (V7) (62 lines, 69 surfaces within them)
+## Enterprise center (V7) (62 lines, 70 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -926,11 +926,12 @@ Counts of everything are in `web.md`.
 | | `phoneform:file_screen`* | form | in it | |
 | ····· | `phone:FilesScreen` | screen | screens/enterprise/files/files_screen.dart | empty, sending, refused |
 | | `phonesheet:source.open`, `phonesheet:bring.title` | sheet | in it | |
-| ····· | `phone:EventScreen` | screen | screens/enterprise/hub/event_screen.dart | empty |
-| | `phonepart:FactOf`, `phonepart:TurnTile` | part | in it | |
+| r···· | `phone:EventScreen` | screen | screens/enterprise/hub/event_screen.dart | empty |
+| | `phonepart:EventWay`*, `phonepart:HeardBy`* | part | in it | |
 | r···· | `phone:EventsScreen` | screen | screens/enterprise/hub/events_screen.dart | empty |
 | | `phonepart:EventDays`*, `phonepart:EventRow`*, `phonepart:HubHealth` | part | in it | |
-| ····· | `phone:FollowsScreen` | screen | screens/enterprise/hub/follows_screen.dart | empty |
+| r···· | `phone:FollowsScreen` | screen | screens/enterprise/hub/follows_screen.dart | empty, sending, refused |
+| | `phonepart:KindsSetOff`* | part | in it | |
 | ····· | `phone:enterprise/hub/MessagesScreen` | screen | screens/enterprise/hub/messages_screen.dart | empty, refused |
 | | `phonepart:DoorTile`* | part | in it | |
 | r···· | `phone:HangsOnScreen` | screen | screens/enterprise/keep/hangs_on_screen.dart | empty |
