@@ -112,9 +112,7 @@ class WorkQuality extends StatelessWidget {
     final reviews = rowsOf(one['reviews']);
     final counted = [
       for (final check in rowsOf(one['checks']))
-        if (const {'passed': true, 'noted': true, 'failed': false}[mapOf(check['state'])['code']]
-            case final isHeld?)
-          isHeld,
+        ?const {'passed': true, 'noted': true, 'failed': false}[mapOf(check['state'])['code']],
     ];
 
     return Column(

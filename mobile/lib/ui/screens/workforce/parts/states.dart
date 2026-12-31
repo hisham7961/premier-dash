@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../kit/signs.dart';
-import '../../../widgets/primitives.dart';
 import '../../strategy/parts/said.dart' show sentenceOf;
 import 'asking.dart' show QuietLine;
 import 'said_mark.dart';
