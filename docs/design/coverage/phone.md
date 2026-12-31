@@ -648,7 +648,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:BriefingScreen` | screen | screens/strategy/office/briefing_screen.dart | empty, refused, waiting |
 | | `phonesheet:briefing.grave` | sheet | in it | |
 | | `phonepart:HowToldPart`* | part | in it | |
-| r···j | `phone:BriefingsScreen` | screen | screens/strategy/office/briefings_screens.dart | refused |
+| r···j | `phone:BriefingsScreen` | screen | screens/strategy/office/briefings_screens.dart | empty, refused |
 | r···j | `phone:BriefScreen` | screen | screens/strategy/office/briefings_screens.dart |  |
 | r···j | `phone:strategy/office/OfficeScreen` | screen | screens/strategy/office/meeting_screen.dart | empty, sending, refused, waiting |
 | | `phonesheet:Reports._add` | sheet | in it | |
@@ -1012,7 +1012,7 @@ Counts of everything are in `web.md`.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `phonesheet:hint.index` | sheet | widgets/metric_hint.dart, on 491 pages |  |
+| ····· | `phonesheet:hint.index` | sheet | widgets/metric_hint.dart, on 493 pages |  |
 | rs··· | `phonesheet:ranking.exportAll` | sheet | widgets/ranking.dart, on 3 pages |  |
 | rs··· | `phonesheet:ranking.order` | sheet | widgets/ranking.dart, on 3 pages |  |
 | ····· | `phonetabs:OwnPage.build` | tabs | widgets/own_page.dart, on 22 pages |  |

@@ -1677,6 +1677,21 @@
       "page": "^CoverageScreen$",
       "what": "^\"(تتعذر متابعته|Cannot be followed) \\(\\d+\\)\" is \"(عرض هذا فقط: تتعذر متابعته|Show only: Cannot be followed)\\. \\d+\"",
       "why": "The standing that cannot be followed is a line of the black piece with its number at the end; a press on the line shows those alone, and its name says that it does."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^(\"(Guardians|الحرّاس|Forecasts|التوقعات|Remediation|المعالجة)\" \\(button\\)|Remediation|المعالجة)$",
+      "why": "The row of the pages of this group went from the head of an incident: Guardians, Forecasts and Remediation are pages of the sheet that opens behind the name of the group, one press away as before."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^\"(الحالات|Incidents)\" is \"(المتابعة الآلية للأعمال الحالات|Business Autopilot Incidents)\" now",
+      "why": "The button at the head of an incident says the group with the page the incident belongs to, and opens the sheet of all pages where Incidents is chosen."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"(غرفة العمليات الاستراتيجية|War room)\" is \"(الإدارة التنفيذية غرفة العمليات الاستراتيجية|Executive management War room)\" now",
+      "why": "The button at the head of a meeting says the group with the war room it belongs to, and opens the sheet of all pages where the war room is chosen."
     }
   ]
 }

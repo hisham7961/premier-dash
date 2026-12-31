@@ -140,10 +140,9 @@ class _ConcentrationScreenState extends State<ConcentrationScreen> {
           actions: [FilterButton(filters: widget.filters)],
         ),
         body: switch ((_options, _optionsFailure)) {
-          (_, final Object failure) => StateBlock(
-            state: LoadState.error,
+          (_, final Object failure) => StateBlock.ofFailure(
+            failure,
             title: strings('abc.optionsFailed'),
-            body: '$failure',
             onRetry: () async {
               setState(() => _optionsFailure = null);
               await _loadOptions();
