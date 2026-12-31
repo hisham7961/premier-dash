@@ -16,11 +16,17 @@ PageAct askingAct(
   String label, {
   required Future<Object?> Function(Json answers) send,
   String? title,
+
+  /// What it is done to, by name, where [title] does not say it.
+  String? about,
   String? body,
   String? action,
   String? said,
   bool reason = false,
   bool danger = false,
+
+  /// The questions that stand folded until somebody wants them.
+  Set<String> mayWait = const {},
   List<FormAsk> Function(Json answers)? asks,
   Json held = const {},
   List<Widget> head = const [],
@@ -31,7 +37,9 @@ PageAct askingAct(
     page,
     FormSheet(
       title: title ?? label,
+      about: about,
       body: body,
+      mayWait: mayWait,
       action: action ?? label,
       danger: danger,
       held: held,

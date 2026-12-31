@@ -112,6 +112,19 @@
 - `ClosedCenter` is the black piece with the reason as its large sentence; seen for several companies without a choice, not for a centre that is turned off or shut.
 - The register still holds the lines of the two parts that are gone (`strategy/group/ProjectFigures`, `Calculation`) until it is read anew.
 
+**The parts that stand in ms1, ms2 and mn1 as well**
+
+- `SideTile` and `WaitingCard` (`enterprise/ties/money_parts.dart`): `hueOfRecord` is the matter of a record of money. A record of which nothing more is known is a row; with reasons or acts it opens in place, and one that asks for an answer stands open. Only the first `WaitingCard` of a page is lime (`isForemost`).
+- `RowsCard` and `CenterList` let their rows run to the edge: an `EntryRow` or a `FoldRow` in them takes a padding of `Space.four` at both sides.
+- `StateLine(act:)` gives the act the width of its words. A row of acts in it broke the page Where money does not agree: no case of its list was drawn.
+- `hueOfGravity` stands in `parts/said.dart`; `SeverityChip` is its light and its word.
+- `ScatterField` has no numbers: a finger holds one and its row comes up. No view of `pd_ms0` holds such a block; it was drawn from invented figures.
+- `CompareCards` is as high as the card in view, on a phone and with several beside each other.
+- `FormSheet` and `AskSheet` take `usual:`, the names of what is set as most are: it stands folded with what each is set to. `asksFirst`, `askingAct` and `actAsking` take `about:` and `mayWait:`. No page but the lists of what is watched uses them yet. `askAct` cannot name its record under the title.
+- Named and not polished: `RecordHead` of `know/know_parts.dart`, `PartsBelow`, `WhileUnderWay` (draws nothing).
+- Not opened in a picture: the sheet of the rest of the filters, the sheets of `actAsking` and `asksFirst`, `ClosedCenter` for a centre that is off.
+- `pd_ms0` holds three requests on `/enterprise/cases/tolerances?entity=1`, two to be answered by the owner, one of his own.
+
 **The proof over the shared parts:** 52969567705 (FindScreen, the comparison of the rivals, CapitalOptionScreen, EntryScreen, MarketScreen, OpportunityScreen, PaperScreen, PlanScreen, AnalysisScreen, IncidentScreen, HealthScreen, SessionScreen, the tower of several companies, ResearchScreen). For the pages in both it stands in the place of 52958530268, 52839894303 and 52824424309. "The one before" and "The next one" over compared cards are gone on purpose: the names over the cards take one there.
 
 **Proofs not worked through yet:** 52958530268 (PipelineScreen, OpportunityScreen, PaperScreen, PapersScreen) and 52873988417, both unread. 52839894303 (HealthScreen, InitiativesScreen, StrategySettingsScreen, OnboardingScreen), 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen): their acts and fields that are gone were held against the sources, and those of PlanScreen, PlansScreen, HealthScreen and StrategySettingsScreen have their reasons; the figures, words, links and requests have none yet. 52794309837 (DecisionsScreen): its short list was read, no reason is written.

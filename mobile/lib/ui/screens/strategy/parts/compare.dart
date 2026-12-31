@@ -59,6 +59,7 @@ class _CompareCardsState extends State<CompareCards> {
 
   final _drawn = <int, GlobalKey>{};
   Map<int, double> _highs = const {};
+  double _high = 0;
 
   /// How high each card is by itself. The page takes the height of the one in view: under a short card there would
   /// otherwise be as much bare ground as the longest of them needs.
@@ -127,9 +128,10 @@ class _CompareCardsState extends State<CompareCards> {
         }
 
         WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
-        final high = [
-          for (var at = _at; at < _at + inView && at < items.length; at++) ?_highs[at],
-        ].fold(0.0, math.max);
+        final high = [for (var at = _at; at < _at + inView && at < items.length; at++) ?_highs[at]]
+            .fold(0.0, math.max);
+        final isGrowing = high >= _high;
+        _high = high;
         final line = SingleChildScrollView(
           controller: _scroll,
           scrollDirection: Axis.horizontal,
@@ -163,7 +165,10 @@ class _CompareCardsState extends State<CompareCards> {
               line
             else
               AnimatedContainer(
-                duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : Time.base,
+                // It grows at once, so that nothing of the card that comes is cut, and draws in after it.
+                duration: isGrowing || MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : Time.base,
                 curve: spring,
                 height: high,
                 child: ClipRect(
