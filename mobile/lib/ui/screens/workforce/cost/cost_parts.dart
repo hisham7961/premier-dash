@@ -107,28 +107,7 @@ class LimitLines extends StatelessWidget {
           ),
         for (final one in limits)
           if (!_isDrawn(one)) _inWords(context, one),
-        if (drawn.any((one) => sizeOf(one['estimated']) > 0))
-          Row(
-            spacing: Space.two,
-            children: [
-              ExcludeSemantics(
-                child: SizedBox(
-                  width: 22,
-                  height: 11,
-                  child: Hatched(
-                    radius: BorderRadius.circular(Corner.mark / 2),
-                    color: context.hues.azure.hue,
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  t('hatched'),
-                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-                ),
-              ),
-            ],
-          ),
+        if (drawn.any((one) => sizeOf(one['estimated']) > 0)) const EstimatedKey(),
       ],
     );
   }
