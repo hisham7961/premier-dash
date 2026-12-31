@@ -525,6 +525,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.tax.missing' => [TaxMissingData::BOOKS, TaxMissingData::TAX_LINES, TaxMissingData::EXCHANGE_RATE, TaxMissingData::APPROVED_RULE, TaxMissingData::SALES, TaxMissingData::LINE_KINDS, TaxMissingData::TAXES, TaxMissingData::REGISTRATION],
             'legal.tax.state' => [RateDecision::DECIDED, RateDecision::RELIEVED, RateDecision::NO_RULE_APPLIES, RateDecision::SEVERAL_RATES_APPLY, RateDecision::NOT_SETTLED],
             'legal.tax.treatment' => TaxRelief::TREATMENTS,
+            'legal.taxEntry.credits.may' => LegalTaxCredit::ELIGIBILITIES,
             'legal.taxEntry.credits.mayLine' => LegalTaxCredit::ELIGIBILITIES,
             'legal.taxEntry.credits.paid' => LegalTaxCredit::TAXED_ON,
             'legal.taxRegister.evidence' => [TaxRegistrations::BORNE_OUT, TaxRegistrations::ANOTHER_IS_HELD, TaxRegistrations::NONE_IS_HELD, TaxRegistrations::NO_BOOKS],

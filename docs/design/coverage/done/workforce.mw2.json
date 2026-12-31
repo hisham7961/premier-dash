@@ -124,6 +124,55 @@
       }
     }
   },
+  "phone:QualityRulesScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "Who looks at a result here before it counts, and how strict is that for each kind of work?",
+      "leads": "Stairs of four steps for each kind of work and each risk, blue while checks or a second look are enough and orchid from where a person looks, with the percent drawn under the three risks",
+      "why": "Fifteen sentences over five kinds became stairs beside each other, kinds under the same rule are one line and each height is told once; the three numbers stand large on teal; twenty-one checks are three lines by what a failure weighs"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:StrictStairs": "New: the same drawing serves all kinds of work and the departments that are stricter; whoever hears the page gets each line as its sentence",
+      "phoneform:QualityRulesScreen": "The form of the change keeps each risk and the numbers behind a line that says what they are set to"
+    }
+  },
+  "phone:QualityScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "How many results wait for a review, which of them are mine, and is the work good?",
+      "leads": "How many wait, with a face for each of them and the reader's own on lime; under it the first of those with Review it",
+      "why": "Four counts in rows became one drawing of every waiting result; the reader's own moved up onto lime with the act; verdicts and what was found joined into one piece with a band; the checks are one sentence on teal while all hold, those that failed come first otherwise"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WaitingResults": "Each result has its place: who made it as a face that opens the review, a bare place for what is only counted"
+    }
+  },
+  "phone:ReviewsScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "With whom does each review lie, what was said in them, and which is mine?",
+      "leads": "How many there are, and each reviewer on a line with a bead for every review: bright while it waits, lime where it is the reader's, in the hue of its verdict once it was given",
+      "why": "The register opened with four picks and rows of seven lines; now the reviewers and their beads lead, a press on one narrows the list to that person, the one waiting longest for the reader stands on lime, and the rows lie under their state with the usual reason said once at its head"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WithWhom": "The lines of the reviewers, the reader's own first and then by how many wait; each is a press that asks for the reviews of that one alone"
+    }
+  },
   "phone:ScheduleScreen": {
     "rethought": {
       "by": "mw2",
@@ -245,6 +294,52 @@
         "words": "five discs on a line, dotted behind the clock and behind what waits while they stand still",
         "looked": "stands on the page as it opens; seen for the office and, after The whole installation, for all offices"
       }
+    }
+  },
+  "phone:workforce/quality/ReviewScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "What does this result say, did it pass its checks, and what do I say about it?",
+      "leads": "The answer of the result as its page shows it, figure and drawing, and gripping into it the verdict: four presses on lime where the reader may give it, the word in its own hue once it was given",
+      "why": "The page began with who made it and seven facts, and the verdict was only at the far foot. Now what is judged and the judging stand in the first window; the result is read part by part with its tables folded, and what the review was asked for lies in one fold"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:title@review_screen": {
+        "words": "The verdict that was pressed is filled in already, the work is named under the title, then what is wrong and a note",
+        "looked": "mw2, a tap on Sent back at 390"
+      },
+      "phonepart:TwoResults": {
+        "words": "Each figure once with this and the other result under it, each in its hue, in place of rows of label and value",
+        "looked": "mw2, by the test of a contradiction"
+      },
+      "phonepart:VerdictToGive": {
+        "words": "New: the verdicts themselves are the presses, two beside each other, one under the other in large letters",
+        "looked": "mw2, reviews 12 at 390 and 360"
+      },
+      "phonepart:VerdictGiven": {
+        "words": "New: the verdict in its largest words on teal, amber or coral, with who gave it and what was found",
+        "looked": "mw2, reviews 10 and 22"
+      },
+      "phonepart:VerdictOfAnother": {
+        "words": "New: whom it waits for and why this reader may not say it, in the place of the verdict",
+        "looked": "mw2, by the test of a reader without the right"
+      }
+    }
+  },
+  "phonepart:CheckRows": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "A dot for every check that applies stands over the rows, so that how it went is seen before it is read; held ones and those that do not apply keep their folds"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
     }
   },
   "phonepart:DollarText": {
@@ -370,6 +465,39 @@
       "on": "2026-12-31"
     },
     "with": {}
+  },
+  "phonepart:ResultInWhole": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "It is made of the pieces of the page of a result now, so that a result reads the same beside another or under a project as on its own page; tables are folded"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ReviewRow": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "Seven lines became two: the work with its day, who made it and with whom it lies. Another reason than the usual one, what was found and that an AI looked stand under it only where they are so"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ReviewSaid": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The word is the largest and stands first, the person with the day under the name, faults with their weight; seven facts about the asking went behind About this review"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
   },
   "phonepart:SpentParts": {
     "rethought": {

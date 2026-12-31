@@ -27,7 +27,7 @@ const band = computed(() => (ends.value.length < 2 ? null : { from: at(Math.min(
 
 <style scoped>
 .track { position: relative; display: block; min-inline-size: 9rem; block-size: 24px; }
-.track::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 9px; block-size: 6px; border-radius: 3px; background: var(--ring-rest); }
+.track::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 9px; block-size: 6px; border-radius: var(--corner-pill); background: var(--ring-rest); }
 .track__band { position: absolute; inset-block-start: 9px; block-size: 6px; background: var(--amber-hue); opacity: 0.6; }
 .track__mark { position: absolute; inset-block-start: 3px; inline-size: 18px; block-size: 18px; margin-inline-start: -9px; border-radius: 50%; background: var(--amber-hue); box-shadow: 0 0 0 2px var(--tile); }
 .track__mark--offer { background: var(--tile); box-shadow: inset 0 0 0 4px var(--amber-hue), 0 0 0 2px var(--tile); }

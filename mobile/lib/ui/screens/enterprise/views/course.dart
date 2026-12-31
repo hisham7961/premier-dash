@@ -24,12 +24,11 @@ const _broken = <double>[5, 4];
 /// Three lines are told apart by the shape on them as well as by their colour.
 enum _Point { round, square, point }
 
-/// One line alone needs no colour to be told by.
-List<Color> _inks(BuildContext context, int many) {
-  final shades = context.shades;
-
-  return many < 2 ? [shades.body] : [shades.inflow, shades.outflow, shades.third];
-}
+List<Color> _inks(BuildContext context, int many) => [
+  context.hues.azure.hue,
+  context.hues.violet.hue,
+  context.hues.amber.hue,
+];
 
 class CoursePart extends StatefulWidget {
   const CoursePart(this.block, {super.key});
@@ -283,7 +282,7 @@ List<Widget> courseFoot(BuildContext context, CourseBlock block) {
           final open? => LinkLine(words, open),
           null => ProseText(words, style: small),
         },
-    ...whyMissing(context, [
+    ...whyLine(context, [
       for (final line in block.lines)
         for (final (at, one) in line.values.indexed) (_stepSaid(strings, formats, block, at), one),
     ]),
@@ -476,6 +475,22 @@ class _Course extends CustomPainter {
         ..color = guide.withValues(alpha: 0.5)
         ..strokeWidth = 1,
     );
+
+    // One course alone stands on its ground, from nought to where it is.
+    if (lines.length == 1) {
+      final under = Path();
+      for (var step = 0; step + 1 < lines.first.length; step++) {
+        if ((lines.first[step], lines.first[step + 1]) case (final one?, final next?)) {
+          under.addPolygon([
+            Offset(x(step), y(0)),
+            Offset(x(step), y(one.$1)),
+            Offset(x(step + 1), y(next.$1)),
+            Offset(x(step + 1), y(0)),
+          ], true);
+        }
+      }
+      canvas.drawPath(under, Paint()..color = inks.first.withValues(alpha: 0.2));
+    }
 
     for (final (nth, line) in lines.indexed) {
       final pen = _line(inks[nth]);

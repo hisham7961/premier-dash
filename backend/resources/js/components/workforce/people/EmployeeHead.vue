@@ -44,7 +44,7 @@ const facts = computed(() => { const it = fared.data.value?.data.load; return it
       <WhoFace :who="whoOf({ ...one, kind: 'employee' })" :size="320" />
       <div class="head__says">
         <p v-if="about" class="head__about"><bdi>{{ about }}</bdi></p>
-        <p v-for="line in notes" :key="line" class="head__note">{{ isolateFigures(line) }}</p>
+        <p v-for="line in notes" :key="line" class="head__note" dir="auto">{{ isolateFigures(line) }}</p>
         <RecordOf v-if="fared.data.value" :measures="fared.data.value.data.measures" />
       </div>
     </div>

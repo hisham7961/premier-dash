@@ -51,7 +51,7 @@ const way = computed(() => (props.percent === null ? null : wayOf(props.percent)
 .bars__say b { font-size: var(--type-2); font-weight: var(--weight-figure); white-space: nowrap; }
 .bars__say small { font-size: var(--type-0); }
 .bars__line--was b { font-weight: var(--weight-word); }
-.bars__room i { display: block; block-size: 26px; border-radius: 13px; background: currentColor; }
+.bars__room i { display: block; block-size: 26px; border-radius: var(--corner-pill); background: currentColor; }
 .bars__line--was .bars__room i { opacity: 0.32; }
 .move { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); font-size: var(--type-2); }
 .move b { font-weight: var(--weight-figure); white-space: nowrap; }

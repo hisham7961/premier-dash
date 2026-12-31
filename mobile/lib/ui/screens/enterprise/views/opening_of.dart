@@ -25,6 +25,7 @@ final _hints = <String, Hint>{
   'marketing.budget': _hint(signal: 'left'),
   'marketing.campaigns': _hint(waits: 'changed'),
   'marketing.creatives': _hint(waits: 'tired', tone: 'watch'),
+  'marketing.seasons': _hint(waits: 'coming'),
   'marketing.funnel': _hint(lead: 'store_order_count'),
   'marketing.customers': _hint(lead: 'new'),
   'commerce.audit': _hint(lead: 'open', signal: 'wrong', waits: 'findings', tone: 'act'),
@@ -35,6 +36,7 @@ final _hints = <String, Hint>{
   'treasury.payouts': _hint(lead: 'payouts_coming'),
   'treasury.movements': _hint(lead: 'bank_net'),
   'treasury.refunds': _hint(signal: 'disputes_waiting'),
+  'treasury.committed': _hint(waits: 'by_kind'),
   'treasury.plan': _hint(waits: 'plans', tone: 'watch'),
   'treasury.leaks': _hint(lead: 'settled', waits: 'one_by_one'),
   'supply.overview': _hint(lead: 'late'),
@@ -55,6 +57,7 @@ final _hints = <String, Hint>{
     waits: 'procedures',
     tone: 'watch',
   ),
+  'excellence.recurring': _hint(waits: 'renewals', tone: 'watch'),
   'excellence.unused': _hint(waits: 'unused'),
   'excellence.holdups': _hint(waits: 'waiting_now'),
 };
@@ -140,6 +143,7 @@ class Opening {
     this.alike = const [],
     this.others = const [],
     this.unknown = const [],
+    this.course,
     this.register,
     this.said,
     this.signal,
@@ -158,6 +162,9 @@ class Opening {
   final List<TileOf> alike;
   final List<TileOf> others;
   final List<TileOf> unknown;
+
+  /// The days the lead comes from or goes to, drawn under it where nothing is counted beside it.
+  final CourseBlock? course;
   final TableBlock? register;
   final SaidBlock? said;
 
@@ -239,8 +246,13 @@ Opening? openingOf(ViewAnswer told) {
       ? alike
       : <TileOf>[];
 
+  final course = lead == null || drawn.isNotEmpty
+      ? null
+      : blocks.whereType<CourseBlock>().where((one) => !one.holdsNothing).firstOrNull;
+
   return Opening._(
     figures: figures,
+    course: course,
     lead: lead,
     alike: drawn,
     others: [
@@ -256,7 +268,7 @@ Opening? openingOf(ViewAnswer told) {
     way: ways == null ? null : (ways, ways.leads.first),
     rest: [
       for (final block in blocks)
-        if (block == figures || (leadsBySaid && block == said))
+        if (block == figures || block == course || (leadsBySaid && block == said))
           ...const <ViewBlock>[]
         else if (block == matter?.$1)
           ?_without(matter!.$1, matter.$2)

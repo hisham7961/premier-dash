@@ -89,9 +89,10 @@ const evidence = useStrategyResource((ask) => ask(`/facts/${looked.value.id}`), 
 .matters { display: grid; gap: var(--space-4); container-type: inline-size; }
 .matter { padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); }
 .matter h3 { margin: 0 0 var(--space-3); font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text-2); }
-.sides { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.sides li { display: grid; align-content: start; justify-items: start; gap: var(--space-2); min-width: 0; padding: var(--space-5); border-radius: var(--corner-inner); background: repeating-linear-gradient(135deg, var(--ring-rest) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 2px var(--ring-rest); }
-.sides .is-held { background: var(--ring-rest); }
+.sides { display: grid; gap: var(--space-5) var(--space-6); margin: 0; padding: 0; list-style: none; }
+/* The sides stand on the ground of their matter; a thread at the start of each says how it stands: whole where it is confirmed, dashed where it waits. */
+.sides li { display: grid; align-content: start; justify-items: start; gap: var(--space-2); min-width: 0; padding-inline-start: var(--space-4); border-inline-start: 2px dashed var(--watch); }
+.sides .is-held { border-inline-start: 2px solid var(--teal-hue); }
 .side__says { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-lead); color: var(--text); overflow-wrap: anywhere; }
 .side__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .side__chips, .side__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
