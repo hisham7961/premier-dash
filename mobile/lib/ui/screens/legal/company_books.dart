@@ -185,7 +185,8 @@ class BookScreen extends StatelessWidget {
         Widget lead(Cuts? grip) => _Brings(desk, book, grip: grip);
         Widget beside(Cuts? grip) =>
             wrong.isEmpty ? _AddsUp(book, grip: grip) : _Wrong(wrong, book, grip: grip);
-        final hasBeside = wrong.isNotEmpty || rowsOf(book['totals']).isNotEmpty;
+        final hasTotals = rowsOf(book['totals']).isNotEmpty;
+        final hasBeside = wrong.isNotEmpty || hasTotals;
 
         return [
           if (!hasBeside)
@@ -197,6 +198,8 @@ class BookScreen extends StatelessWidget {
             beside(null),
           ],
           if (_cautions(strings, book) case final known when known.isNotEmpty) StateLine(known),
+          // What it comes to is said as well where the lines nobody could read stand beside the lead.
+          if (wrong.isNotEmpty && hasTotals) _AddsUp(book),
           if (rowsOf(book['lines']).isNotEmpty) _Entries(book),
           _Hands(book),
           if (mapOf(book['may'])['put_away'] == true || mapOf(book['may'])['withdraw'] == true)

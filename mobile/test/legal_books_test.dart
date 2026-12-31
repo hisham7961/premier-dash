@@ -342,19 +342,19 @@ void main() {
 
     page.inOrder([
       'First Trading Company W.L.L.',
-      'New',
-      '40 entries',
-      'Already in the books',
-      '2 entries',
-      'First Clerk, 20 Dec 2026',
+      'Read, not handed in',
+      'New 40',
+      'Already in the books 2',
+      'Debit and credit both come to 1,250.5 KWD.',
       '40 entries',
       'The first 2 entries.',
-      'Debit and credit both come to',
       '4000 المبيعات',
       'Credit',
       // The one with no name goes by what was written beside it.
       '1000 قيد شهري',
       'Debit',
+      'Read',
+      'First Clerk, 20 Dec 2026',
     ]);
     expect(page.says('Could not be read'), isFalse, reason: 'every line of it was read');
 
@@ -407,12 +407,12 @@ void main() {
     await page.tap('ledger.csv');
 
     page.inOrder([
-      'Could not be read',
-      '1 entry',
-      'It can be handed in once every line can be read.',
+      'New 41',
+      'Could not be read 1',
       'Line 1204',
       'Debit: Write the amount as 1234.50, with no more than four decimals.',
-      'Debit comes to',
+      'It can be handed in once every line can be read.',
+      'Debit comes to 1,250.5 KWD and credit to 1,250.25 KWD.',
     ]);
     expect(page.lines, isNot(contains('Hand in')));
 
@@ -584,12 +584,13 @@ void main() {
       await page.tap('ledger.csv');
 
       page.inOrder([
-        '41 قيد',
-        '11 قيد',
-        'قيدان',
+        'جديدة 41',
+        'موجودة في الدفاتر من قبل 11',
+        'تعذّرت قراءتها 2',
         'السطر 14',
         'مدين: اكتب المبلغ هكذا: 1234.50.',
         'المدين والدائن متساويان',
+        '41 قيد',
         '4000 المبيعات',
       ]);
       expect(page.driftingFigures(), isEmpty);
