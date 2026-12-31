@@ -21,6 +21,7 @@ import { isolateFigures } from '../../../components/figureText.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { measured, tooFewFor } from '../../../lib/workforce/quality.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 import { useWorkforceView } from '../../../composables/useWorkforceView.js';
 
@@ -28,10 +29,12 @@ const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.quality.performance.${key}`, values);
 const list = useWorkforceList((ask, params) => ask('/performance', params), ['days']);
 const { isNarrowed } = useWorkforceView();
+const narrow = useNarrow();
 const now = computed(() => list.resource.data.value?.data ?? null);
 /** Nobody was ever taken in: no days are there to choose, and the first step is the first employee. */
 const isFirst = computed(() => now.value?.staff.length === 0 && !list.isNarrowed.value && !isNarrowed.value);
 const lengths = computed(() => [30, 90, 180, 365].map((n) => ({ value: n === 90 ? '' : String(n), label: tn('workforce.quality.performance.last', n) })));
+const setDays = (days) => list.set({ days });
 /** What its reader may not open is not counted for them, and that is said beside what is. */
 const leftOut = computed(() => (now.value?.staff ?? []).reduce((all, one) => all + (one.left_out ?? 0), 0));
 const isTold = (one) => one.measures.some((measure) => measured(measure, t, locale.value) !== null);
@@ -58,8 +61,9 @@ const toOne = (one) => ({ path: `/workforce/performance/${one.who.id.slice(1)}`,
 
 <template>
   <WorkforcePage :title="t('workforce.quality.pages.performance')" :subtitle="word('subtitle')">
-    <QualityTabs of="performance" />
-    <BarField v-if="!isFirst" :label="word('days')" for-id="performance-days"><UiSelect id="performance-days" :model-value="list.filters.value.days" :options="lengths" @update:model-value="(days) => list.set({ days })" /></BarField>
+    <!-- In a hand the bar has room for the office and whom it is shown for: the days stand beside the pages, where they are read without moving the row along. -->
+    <QualityTabs of="performance"><template v-if="narrow && !isFirst" #default><label class="sr-only" for="performance-days">{{ word('days') }}</label><UiSelect id="performance-days" class="days" :model-value="list.filters.value.days" :options="lengths" @update:model-value="setDays" /></template></QualityTabs>
+    <BarField v-if="!narrow && !isFirst" :label="word('days')" for-id="performance-days"><UiSelect id="performance-days" :model-value="list.filters.value.days" :options="lengths" @update:model-value="setDays" /></BarField>
     <WorkforceRegion :title="t('workforce.quality.pages.performance')" plain quiet :resource="list.resource" :is-empty="(answer) => answer.data.staff.length === 0" :empty="word('none')" :rows="8">
       <template #empty><OpenableLink v-if="isFirst" to="/workforce/studio">{{ t('workforce.office.toStudio') }}</OpenableLink></template>
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="lead" :rows="[900]" @retry="again" /></template>
@@ -79,6 +83,8 @@ const toOne = (one) => ({ path: `/workforce/performance/${one.who.id.slice(1)}`,
 
 <style scoped>
 .turned { display: flex; flex-direction: column; gap: var(--space-4); }
+.days { width: auto; min-height: 44px; padding-inline: var(--space-1) var(--space-5); border-color: transparent; background-color: transparent; box-shadow: none; font-size: var(--type-1); font-weight: var(--weight-name); }
+@supports (appearance: base-select) { .days.select::picker-icon { inset-inline-end: var(--space-1); } }
 .silent { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .silent li { display: flex; align-items: center; gap: var(--space-3); }
 .silent li > span { display: grid; font-size: var(--type-2); font-weight: var(--weight-name); }

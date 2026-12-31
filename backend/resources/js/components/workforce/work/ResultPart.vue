@@ -12,6 +12,7 @@ import { comma, inLocale, inOneLine, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { tableOf } from '../../../lib/workforce/resultSays.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 
 const props = defineProps({
     title: { type: String, required: true },
@@ -22,7 +23,10 @@ const props = defineProps({
     reasons: { type: Array, required: true },
 });
 
-const { t, tn, locale } = useI18n();
+const { t, locale } = useI18n();
+const isInHand = useNarrow('row');
+/** How many rows of a table stand open. In a hand each is a block of its own, and three say what the table is about; the rest is one press away. */
+const most = computed(() => (isInHand.value ? 3 : 6));
 const word = (key) => t(`workforce.work.result.${key}`);
 const kindOf = (kind) => t(`workforce.work.result.sourceKind.${kind}`, {}, '') || word('sourceKind.other');
 const drawn = computed(() => props.tables.map((table) => tableOf(table, locale.value, props.reasons)));
@@ -50,7 +54,7 @@ const period = computed(() => (usual.value ? isolateFigures(inOneLine([`${word('
       <section v-for="table in drawn" :key="table.id" class="part__table">
         <h3>{{ isolateFigures(table.title) }}</h3>
         <Untold :groups="table.gone" />
-        <DataTable :columns="table.columns" :rows="table.rows" row-key="__row" :most="6">
+        <DataTable :columns="table.columns" :rows="table.rows" row-key="__row" :most="most">
           <template v-for="column in table.columns" :key="column.key" #[`cell-${column.key}`]="{ row }"><ResultValue :value="row[column.key]" :kind="column.kind" /></template>
         </DataTable>
       </section>
