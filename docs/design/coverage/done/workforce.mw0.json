@@ -248,6 +248,26 @@
       }
     }
   },
+  "phone:MessageScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What does this message say, about what, and what became of it?",
+      "leads": "The words themselves, written large on black under the face of whoever wrote them; what a request became grips into them on teal.",
+      "why": "The subject stood in a card of its own and the words in small print among their data; now one paper holds what it is about, who wrote to whom and the words, the work it became stands beside it as a piece with its state and day, and what else was written in the same talk follows. It is the opened message that leads, and not always the oldest."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:MessageWhole": "The opened one is a paper on black, the others of the talk are the same thing small and white; who was told is folded and says how many inboxes.",
+      "phonepart:BecameWork": {
+        "words": "Work on teal, with its stage, its day and what came of it",
+        "looked": "mw0 opened message 5 as workforce_chief"
+      }
+    }
+  },
   "phone:MineScreen": {
     "rethought": {
       "by": "mw0",
@@ -477,6 +497,25 @@
       }
     }
   },
+  "phone:workforce/talk/MessagesScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Who has written to me, and which of it asks something of me?",
+      "leads": "How many are unread at the largest size on black beside the faces of whoever wrote them, and gripping into it on lime the newest one that asks something of the reader.",
+      "why": "A flat list in which every message began with what it is about, louder than its own words, became an inbox: faces and the count first, then what is asked, then the rest under their days, each with the face of its writer (of its receiver among the sent) and the words as the name of the row. What it is about still opens with one press, under the words."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:MessageDays": {
+        "words": "One ground of messages under the heads of their days",
+        "looked": "mw0 opened the inbox and ?box=sent as workforce_chief"
+      }
+    }
+  },
   "phonepart:ColleagueRow": {
     "rethought": {
       "by": "mw0",
@@ -631,6 +670,28 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:MessageRow": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "It begins with a face and with its own words; a bead marks what is new, amber what asks something, the hour is enough under the head of its day."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:MessagesAbout": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Under a piece of work or a meeting the same rows stand in one tile with the writing at their foot, and leave out what they are about."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:OrderRow": {
     "rethought": {
       "by": "mw0",
@@ -772,6 +833,19 @@
       "question": "What do I want to put into the minutes, and as what?",
       "leads": "What is kept of it, and then the kind it is written down as",
       "why": "The kind comes first since it changes what is asked: a thing to do brings who and by when, a decision where it belongs; it was looked at over the new page and keeps its order"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:write_message.writeMessage": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "The words come directly after the receiver, then the kind with the day a request wants, and only then what it is about; pointing to records stays folded at the end.",
+      "question": "To whom do I write, and what do I say?",
+      "leads": "Whom it goes to, and directly under it the words."
     },
     "seen": {
       "by": "mw0",
