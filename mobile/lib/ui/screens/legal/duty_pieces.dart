@@ -325,6 +325,13 @@ class UncoveredSubjects extends StatelessWidget {
   }
 }
 
+/// The places in which something has no approved rule. One whose every subject has a rule comes along and is not named: a
+/// name with nothing under it would read as a gap.
+List<Json> uncoveredIn(Object? places) => [
+  for (final place in rowsOf(places))
+    if (place['is_switched_off'] == true || rowsOf(place['topics']).isNotEmpty) place,
+];
+
 /// The same under the line of a panel that opens on them.
 class UncoveredPlaces extends StatelessWidget {
   const UncoveredPlaces(this.places, {super.key, this.note});
@@ -359,15 +366,16 @@ class UncoveredPlaces extends StatelessWidget {
           ProseText(words, style: theme.textTheme.bodySmall),
           const SizedBox(height: Space.three),
         ],
-        for (final (index, place) in places.indexed) ...[
+        for (final (index, place) in uncoveredIn(places).indexed) ...[
           if (index > 0) const SizedBox(height: 12),
           Text(isolated(nameOf(strings, place) ?? ''), style: theme.textTheme.labelLarge),
           if (place['is_switched_off'] == true)
             ProseText(strings('legal.place.off.brings'), style: theme.textTheme.bodyMedium),
-          ProseText(
-            formats.list([for (final gap in rowsOf(place['topics'])) subject(gap)]),
-            style: theme.textTheme.bodyMedium,
-          ),
+          if (rowsOf(place['topics']) case final gaps when gaps.isNotEmpty)
+            ProseText(
+              formats.list([for (final gap in gaps) subject(gap)]),
+              style: theme.textTheme.bodyMedium,
+            ),
         ],
       ],
     );

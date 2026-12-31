@@ -12,11 +12,19 @@
 **Stands:** StatusScreen (`/legal/status`, `?entity=1` for the company with a breach): confirmed breaches on coral with the share gripping in, or the share with the nearest day gripping in; each standing a press on the black piece; the rows in one register whose shared reasons are said once over them. Over every company `EachCompany(grip:)`. MissingLines and UncoveredPlaces (`duty_pieces.dart`) stand inside a FoldRow.
 **Stands:** CalendarScreen (`/legal/calendar`): four weeks on black, the chosen day named over them and open beneath, what passed on coral as one figure that opens a panel, the months folded; the filters are the round button of the black piece (`TAP='tip:Filters'`).
 
-**Not begun:** DutyScreen, LegalPage (the frame itself: its choices take two rows and a sentence over every lead).
-- DutyScreen, meant: how far its day is, large on black, the date under it and `LifeLine` from `period_start` over the evidence to `due_on`; its standing with the reason gripping in, on coral where it was breached or is late, on lime with "Record evidence" where that is what is asked of the reader (then `next` goes, or the act stands twice); evidence, MissingPieces, then one RowPanel of folds that say what lies in them: does it apply, the work and who holds it, somebody's judgement, history. RecordPage has no two columns yet: it wants `hasSides` as LegalPage has it.
+**Stands:** LegalPage (every page of the law in the frame): the company is under the name (`whose_company.dart`, `TitleOfWhom` in `screens/center`), the period or the country beside the row of pages, long words on a line under it; a company that is only planned and a register turned off over the lead; whose books are read at the foot. `RegisterAtRest` and `WhatItNeeds` are one FoldRow each.
+**Stands:** DutyScreen (`/legal/status/12?entity=1` broken and asked of the owner, 10 at risk with no evidence, 18 three pieces of evidence waiting, 1 an override to approve, 2 something missing, 11 met, 15 exempt): `duty_lead.dart` leads, `LifeLine(late:)` is coral from the day it should have been over.
+- A page of one record in two columns says `RecordPage(hasSides: true)`; `RecordName(beneath:)` holds what belongs to the name.
+- A sheet opened from a record says of which one: `about: itself` (`duty_part.dart`).
+- The tests of a page with folds open them all as they open the page (`_unfold` in `legal_duty_test.dart`); no expectation changed.
+- `uncoveredIn(places)`: a place in which every subject has a rule is not named among those without one.
+- In a test a press on something that is now a round button is still `LegalScreen.tap(label)`: it looks for the words of a Tooltip too.
 
-Look at it: `drawn.sh ml0 OUT.jpg '/legal' ar-light-390,en-dark-390 HEIGHT=2400`. Not seen: the first day (`pd_first`), a tower with nothing confirmed wrong, the folds of the shares and the amounts opened.
+Look at it: `drawn.sh ml0 OUT.jpg '/legal' ar-light-390,en-dark-390 HEIGHT=2400`. Not seen: the first day (`pd_first`), a narrowed country with long words, a company that is only planned with its note over the lead, a tower with nothing confirmed wrong, the folds of the shares and the amounts opened.
 
 **Proof 52963962109** (31 December): ControlTowerScreen, and StatusScreen as it was before it was thought anew; not read yet.
 **Proof 52967100323** (31 December): StatusScreen, CalendarScreen as they stand now; not read yet. 52963962109 was still queued.
 Meant, for the reasons: “Checked” beside a date is gone, since it is the usual state; “Any status” stands in the line of the filters once something is narrowed; “Due” before the day of a duty is gone, the end of the row is its day; the counts of nought are gone from the piece that leads.
+Also meant: the company and the period are no longer in a row of their own; the group and the page are named once; the sentence about the books is at the foot; “Kuwait” is gone from the subjects without a rule where each of its subjects has one.
+Kept in `pd_ml0`: two decisions about the tax ledger of company 1 that ml0 made up to see `RegisterAtRest` (the database does not let a decision be deleted); the register itself is on again.
+For whoever has the server: the Arabic for evidence that stands says that it proves the duty was met, also on evidence that shows it was not (duty 12).
