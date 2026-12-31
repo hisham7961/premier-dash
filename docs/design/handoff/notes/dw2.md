@@ -215,3 +215,21 @@ The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every l
 **How to look.** `pd_dw2` has a group now: `/workforce/costs?office=4` (nothing spent, not divided), `/workforce/memory?office=4` or `6` (nothing remembered). The seven reasons of `ClosedOffice` were seen by changing the answer of `workforce/center/offices` in the browser, `OfficeSheet` on `/workforce/work`.
 
 **Settled.** Correct, Place a legal hold and Remove the text on `/workforce/memory/11`, and Change the plan on `/workforce/projects/4`, were pressed: each sends what it sent before. The one fault of contrast in 52965276238 ("Lessons" in the row of pages) is the mark on its way under a name; at rest it stands under Memory (measured on both records, before and after a window). `still.mjs workforce` names only `performance.advice`, which stands in 52970685004.
+
+## 31 December, the judge of all of them once more
+
+**Stands now.** `quality.item`: a verdict that was given stands before the result where the pieces stack (`besideFirst`). `LifeOfIt`: a band with no last day ends open. `ReviewRow`, `ReviewSaid`: a review no longer needed "was with" somebody. `ResultLead`: what is not known is as high as its words. `DotCount` (shared): with one dot left for a second row all of them are a size smaller.
+
+**Left.** Not opened by this judge: `ComingLine`, `OpenThreads`, `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, and `ask_for_yes`, `change`, `older` of a project (no judge). `results.item` in 52960481191 has 25 lines without a reason: Profitability (Operating expenses, Net profit) with As of 2027-03-17, and 13 figures; to be looked for on the page before a reason is written. `costs` has two of the frame (Saved views, Office), `assistant` one that belongs to another page (52967411641). Of the reasons in `known/` only their breadth was looked at.
+
+## 31 December, what came back a second time
+
+**Stands now.** What a result does not know says its day again where two parts of the result ask for the same figure to different days: both days behind the names, and a day of its own behind each name where they differ (`untoldIn` in `lib/workforce/resultSays.js`, for the page of a result, the review and the second of two results). Before, a reason with more than one day said none, and 2027-03-17 and 2027-03-20 were lost in 52960481191.
+
+**Reasons.** `results.item`: the two rows of Profitability were never lost: they stand behind Show all 25 of the Financial summary, and two tables of result 34 carry that word, of which the tour pressed one. Narrow reasons for all that moved. Taken narrower, each held against its page: `costs.load` (a bare comma explained any list of names), the four fields and the frame of `governance`, `costs` (Held, Charged), `trail` (any choice, any date). `costs` and `assistant` have the lines of 52967411641.
+
+**Tests.** The changes of the tests of costs, memory, quality, governance, operations and the chief of staff since the release before were read: words that changed and orders that changed. One figure had gone out of the check of the tower (two requests for the reader) and is held again.
+
+**How to look.** `OpenThreads`: `/workforce/preferences` as `workforce_counsel`, who has said nothing; with the first wish they give way to its thread. `ComingLine`: `/workforce/tower?office=1`, under the lead. The three windows of a project: `/workforce/projects/5` as `workforce_counsel` (Change the plan is fetched first and takes some seconds).
+
+**Left for a judge.** `OpenThreads`, `ComingLine`, `ask_for_yes`, `change`, `older`: seen by the maker in both languages at 1440 and 390, nothing to mend.

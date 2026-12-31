@@ -1,0 +1,24 @@
+{
+  "reasons": [
+    {
+      "page": "^OrdersScreen$",
+      "what": "^\"S\\d+ مؤكد .+without \"مؤكد\"$",
+      "why": "Every order of this list is confirmed unless its row says otherwise: a quotation, a draft or a cancelled one carries its state beside the name. The word on every row told nothing apart, and what tells them apart now is how far each was delivered and whether it waits to be invoiced."
+    },
+    {
+      "page": "^OrdersScreen$",
+      "what": "^# نتيجة$|^\\d+ \"نتيجة\" stands under another name: \"عدد الطلبات\"$",
+      "why": "How many there are is the figure on the black piece at the top, called the number of orders, and is not said a second time over the rows."
+    },
+    {
+      "page": "^OrdersScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \".+\"( stands under another name: \"(عدد الطلبات|أكثرها في)\"| is \\S+ now)?$",
+      "why": "The day of an order stands in its own row beside its number, as day and month where it is of this year. The days on the black piece carry the same dates and are what it was held against."
+    },
+    {
+      "page": "^OrdersScreen$",
+      "what": "^GET /customers/payment-behaviour\\?",
+      "why": "The page of the orders never asked this: it was the list of late payers on the page of the money, which the walk had come from and which was still being answered. That page asks it as before."
+    }
+  ]
+}

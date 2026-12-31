@@ -272,7 +272,8 @@
       "phonepart:LetterReply": {
         "words": "Our words read as a letter, one language at a time, with a mark for each statement that rests on something, rests on nothing or is still to be written; the source of a statement is a line that opens to the words it quotes.",
         "looked": "ml3, on a draft with a gap and an unsupported statement at 390, both languages and grounds"
-      }
+      },
+      "phonepart:LetterLead": "The black piece of a letter: the days left to answer, or how far our own letter has come in four stretches, with the next step gripping in on lime."
     }
   },
   "phone:MonthScreen": {
@@ -318,7 +319,8 @@
     },
     "with": {
       "phonesheet:ActRow.setState": "An act that asks first opens its sheet, and one that does not turns in its own place until the answer is here; what was refused is said under it.",
-      "phonetabs:RecordPage.build": "The act at the foot is as wide as the page over it, on a tablet as well, and is there only where the record has one."
+      "phonetabs:RecordPage.build": "The act at the foot is as wide as the page over it, on a tablet as well, and is there only where the record has one.",
+      "phonepart:TurningWords": "A button that was pressed keeps its words and turns a small mark before them until the answer is here."
     }
   },
   "phone:RelatedPartiesScreen": {
@@ -348,6 +350,50 @@
       "on": "2026-12-31"
     },
     "with": {}
+  },
+  "phone:SourceSheet": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which paper, rule or letter shows that this statement is true?",
+      "leads": "The kinds of source as choices all in sight, then the paper, then the passages that were read from it as strips of the paper itself: one press takes the words as they stand there.",
+      "why": "Kind, paper and passage were three closed lists under each other, and a passage was chosen by the start of its line. The words are read in full now before they are taken, and can still be typed."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:WritingScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "What in this letter is still missing, and how will it read?",
+      "leads": "How many places are still to be written, with a mark for each statement, whole where its source holds and coral where it has none; the first missing words are asked for on lime with their fields ready.",
+      "why": "The page was a pile of identical boxes, two fields and a list each, in which the one empty place had to be found. The empty place now comes to the writer, and the letter under it is read as it will be sent, in either language, one paragraph opening where it is pressed. Moving and removing are buttons in sight and no longer a menu, and a paragraph taken out can come back."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:legal/DecisionScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "What was decided, since when, and does it have effect in law yet?",
+      "leads": "On black the one figure the decision is about: the dividend declared, the new capital with the part that is not registered hatched, the share present at a meeting as a hundred dots, or the day its term ends; under it the time since it was decided. The step this reader can take grips into it on lime.",
+      "why": "Every decision was the same stack of label and value, with its state in small letters and its acts far from what they change. Each kind now leads with its own figure and drawing. A draft shows its way to the record, one an authority has to register asks for the answer on lime, a dividend past its day asks for the payment. Replacing it or taking it back stands under its words, and what the lead says is not said again below."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:DividendOwners": "The shares of the owners as one band with the part nobody holds hatched, which is why nothing is divided; each owner opens to tax, paid and left.",
+      "phonepart:PaymentDue": "The day of payment that has passed, said on lime with the button that writes a payment down.",
+      "phonepart:DecidedLead": "The black piece of a decision: name and kind, its figure or day, how it stands, and the line from the day it was decided to today, to its registration or to the end of its term."
+    }
   },
   "phone:legal/OnboardingScreen": {
     "rethought": {
@@ -416,6 +462,17 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    }
+  },
+  "phonepart:HeldTogether": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "why": "One part hooks what leads a record of the law and what goes with it into each other, and lets them stand one under the other where letters are large; papers, letters, decisions and the page of writing share it."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
     }
   },
   "phonepart:HoldingsPanel": {
@@ -500,6 +557,32 @@
       "by": "ml3",
       "on": "2026-12-31",
       "why": "A row that needs another look is its number as the spreadsheet has it, with every reason under it by its column; it was a box of its own for each."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:WritingScreen._cite": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "why": "The sheet for a source says under its title which statement it is for, and gives the source back to the paragraph it was opened from.",
+      "question": "What do I name as the ground of this one statement?",
+      "leads": "The kinds of source, all in sight under the statement the sheet was opened for."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:legal.dividend.payment.add": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "why": "The form that writes a dividend payment down names the dividend under its title and is opened from the lime piece that says the day has passed; it still says that nothing is paid from here.",
+      "question": "Which owner was paid, on what day, and how much reached them?",
+      "leads": "The dividend by its name under the title, and first the owner, each with what is not on record as paid yet."
     },
     "seen": {
       "by": "ml3",

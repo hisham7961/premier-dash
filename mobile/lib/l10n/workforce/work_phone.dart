@@ -2,13 +2,19 @@
 library;
 
 const Map<String, String> workPhoneEn = {
-  // Giving work asks one thing at a time.
+  // Giving work is one page, and says over its button what follows.
+  // The forms that go question by question count them here.
   'workforce.phone.work.give.step': 'Question {n} of {of}',
   'workforce.phone.work.give.back': 'Back',
   'workforce.phone.work.give.find': 'Find somebody by name or title',
   'workforce.phone.work.give.needs': 'What this kind of work needs',
   'workforce.phone.work.give.when': 'By when, and how pressing',
-  'workforce.phone.work.give.sum': 'What you are giving',
+  'workforce.phone.work.give.goesTo': 'Goes to {name}, without a day',
+  'workforce.phone.work.give.goesToBy': 'Goes to {name}, wanted by {day}',
+  'workforce.phone.work.give.noDay': 'No day set',
+  'workforce.phone.work.give.otherDay': 'Another day',
+  'workforce.phone.work.give.clearDay': 'Take the day away',
+  'workforce.phone.work.give.everybody': 'Everybody, by name',
 
   // Closing asks once, and says what follows.
   'workforce.phone.work.closeTitle': 'Close this work?',
@@ -30,13 +36,19 @@ const Map<String, String> workPhoneEn = {
 };
 
 const Map<String, String> workPhoneAr = {
-  // Giving work asks one thing at a time.
+  // Giving work is one page, and says over its button what follows.
+  // The forms that go question by question count them here.
   'workforce.phone.work.give.step': 'السؤال {n} من {of}',
   'workforce.phone.work.give.back': 'رجوع',
   'workforce.phone.work.give.find': 'ابحث بالاسم أو المسمى',
   'workforce.phone.work.give.needs': 'ما يحتاج إليه هذا النوع من العمل',
   'workforce.phone.work.give.when': 'الموعد ومدى الاستعجال',
-  'workforce.phone.work.give.sum': 'العمل الذي تسنده',
+  'workforce.phone.work.give.goesTo': 'يُسند إلى {name} بلا موعد',
+  'workforce.phone.work.give.goesToBy': 'يُسند إلى {name} والموعد {day}',
+  'workforce.phone.work.give.noDay': 'بلا موعد',
+  'workforce.phone.work.give.otherDay': 'يوم آخر',
+  'workforce.phone.work.give.clearDay': 'إزالة الموعد',
+  'workforce.phone.work.give.everybody': 'الجميع بالأسماء',
 
   // Closing asks once, and says what follows.
   'workforce.phone.work.closeTitle': 'هل تريد إغلاق هذا العمل؟',

@@ -11,5 +11,19 @@
       "by": "mb0",
       "on": "2026-12-31"
     }
+  },
+  "phone:SalesScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "How much was sold in these days, and what of it is still only an offer?",
+      "leads": "The value of the confirmed orders over the columns of its days with its tax basis beside the period, and gripping into it on the signal what the open quotations are worth, one dot for each and the way to them",
+      "why": "The amount stood three times on this page, as the orders, without tax and with it. It stands once now; the tax is one row that opens the sum. The quotations left the list of figures for the signal, the orders are one dot for each with the average beside them in one violet block instead of two empty ones, and figures that cannot be added up take one line that opens the reason."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {}
   }
 }
