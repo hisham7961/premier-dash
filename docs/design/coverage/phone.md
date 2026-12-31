@@ -549,7 +549,7 @@ Counts of everything are in `web.md`.
 | rs··· | `phonesheet:WritingScreen._cite` | sheet | screens/legal/letter_writing.dart, on 2 pages, not reached: its screen was not opened |  |
 | rs··j | `phonesheet:PortalPartScreen._press` | sheet | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:file` | sheet | screens/legal/pricing_acts.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 191 pages |  |
+| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 193 pages |  |
 | ····· | `phonesheet:legal.owners.transfer.body` | sheet | screens/legal/share_transfer.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:signing_pieces.askOver` | sheet | screens/legal/signing_pieces.dart, on 2 pages, not reached: no press led to it |  |
 | rs··· | `phoneform:act_sheet` | form | screens/legal/act_sheet.dart, on 2 pages |  |
@@ -744,13 +744,13 @@ Counts of everything are in `web.md`.
 | r···j | `phone:workforce/academy/PapersScreen` | screen | screens/workforce/academy/papers_screen.dart | empty |
 | | `phonepart:PapersLaid`* | part | in it | |
 | r···j | `phone:TrialScreen` | screen | screens/workforce/academy/trial_screen.dart | empty |
-| ····· | `phone:workforce/cost/BudgetsScreen` | screen | screens/workforce/cost/budgets_screen.dart | empty, refused, waiting |
-| | `phonepart:BudgetRow` | part | in it | |
+| r···· | `phone:workforce/cost/BudgetsScreen` | screen | screens/workforce/cost/budgets_screen.dart | empty, refused, waiting |
+| | `phonepart:BudgetRow`, `phonepart:PlannedBar`* | part | in it | |
 | r···· | `phone:CostScreen` | screen | screens/workforce/cost/cost_screen.dart | empty, waiting |
 | | `phonepart:NearestLimit`*, `phonepart:WaitingForMoney` | part | in it | |
-| ····· | `phone:CostLinesScreen` | screen | screens/workforce/cost/lines_screen.dart | empty |
-| | `phonetabs:CostLinesScreen.t`, `phonetabs:CostLinesScreen.Column` | filter | in it | |
-| ····· | `phone:LoadScreen` | screen | screens/workforce/cost/load_screen.dart | empty, waiting |
+| r···· | `phone:CostLinesScreen` | screen | screens/workforce/cost/lines_screen.dart | empty |
+| | `phonepart:CallsOfMonth`* | part | in it | |
+| r···· | `phone:LoadScreen` | screen | screens/workforce/cost/load_screen.dart | empty, waiting |
 | r···j | `phone:OfficeApprovalScreen` | screen | screens/workforce/gov/approval_screen.dart | empty, refused, waiting |
 | | `phonesheet:OfficeApprovalScreen.t` | sheet | in it | |
 | | `phonepart:LessonTold`, `phonepart:AskedLead`*, `phonepart:WhoseWord`*, `phonepart:AskedInFull`*, `phonepart:WhoDecides`*, `phonepart:WhatHappened`*, `phonepart:MovedSince`* | part | in it | |
