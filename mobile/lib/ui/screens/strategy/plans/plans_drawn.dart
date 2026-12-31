@@ -278,7 +278,8 @@ class PlanRow extends StatelessWidget {
       lead: PointLight(hue),
       about: beside(strings, [
         codeSaid(context, one['state']),
-        if (shown != null) ?lasts(context, shown['starts_on'], shown['ends_on']),
+        if (shown != null)
+          if (lasts(context, shown['starts_on'], shown['ends_on']) case final days?) amidLine(days),
       ]),
       goesOn: true,
       onTap: desk.tap(context, '/strategy/plans/${one['id']}'),

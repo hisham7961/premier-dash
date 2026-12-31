@@ -12,7 +12,6 @@ import '../../../data/legal_choices.dart';
 import '../../../data/repositories.dart';
 import '../../../data/work_repository.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
@@ -20,16 +19,15 @@ import '../../../models/papers.dart';
 import '../../../models/records.dart';
 import '../../../models/work.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/choice_menu.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../notice_pieces.dart';
 import '../notifications_screen.dart';
 import '../workforce/parts/behind_it.dart' show BehindIt;
 import 'act_sheet.dart';
+import 'area_pieces.dart';
 import 'duty_pieces.dart' show LoadedSheet;
 import 'everybodys_work_screen.dart';
 import 'finish_work.dart';
@@ -37,10 +35,10 @@ import 'hand_over.dart';
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
-import 'market_pieces.dart' show WaysOn;
 import 'paper_pieces.dart';
 import 'searched_list.dart';
 import 'work_pieces.dart';
+import 'work_rows.dart';
 
 class InboxScreen extends StatelessWidget {
   const InboxScreen({super.key, required this.auth, required this.filters, this.task});
@@ -60,6 +58,7 @@ class InboxScreen extends StatelessWidget {
       title: strings('legal.inbox.title'),
       auth: auth,
       filters: filters,
+      hasSides: true,
       follows: const {ViewPart.place},
       regions: (context, subject) => [
         AsyncSection<(Json, Json)>(
@@ -75,21 +74,26 @@ class InboxScreen extends StatelessWidget {
             task: task,
           ),
         ),
-        ExplainNotes([
-          strings('legal.inbox.howDates'),
-          strings('legal.inbox.howLate'),
-          strings('legal.inbox.howStatus'),
-        ], title: strings('legal.inbox.howItWorks')),
-        // Who has everything else is for whoever works here.
-        if (!auth.fromOutside)
-          WaysOn([
-            (
-              title: strings('legal.everybody.title'),
-              figure: null,
-              signal: Signal.none,
-              page: () => EverybodysWorkScreen(auth: auth, filters: filters),
+        RowPanel(
+          children: [
+            // Who has everything else is for whoever works here.
+            if (!auth.fromOutside)
+              EntryRow(
+                name: strings('legal.everybody.title'),
+                goesOn: true,
+                onTap: () =>
+                    openPage<void>(context, EverybodysWorkScreen(auth: auth, filters: filters)),
+              ),
+            FoldRow(
+              name: strings('legal.inbox.howItWorks'),
+              within: (context) => SmallWords([
+                strings('legal.inbox.howDates'),
+                strings('legal.inbox.howLate'),
+                strings('legal.inbox.howStatus'),
+              ]),
             ),
-          ]),
+          ],
+        ),
       ],
     );
   }
@@ -200,61 +204,193 @@ class _InboxState extends State<_Inbox> {
     };
   }
 
+  static const _hues = <String, HueStep Function(Spectrum hues)>{
+    'decision': _violet,
+    'task': _sky,
+    'step_in': _coral,
+  };
+  static HueStep _violet(Spectrum hues) => hues.violet;
+  static HueStep _sky(Spectrum hues) => hues.sky;
+  static HueStep _coral(Spectrum hues) => hues.coral;
+
+  int _count(String name) => (mapOf(_meta['counts'])[name] as num?)?.toInt() ?? 0;
+
+  /// One entity needs no name beside every line of it.
+  bool get _whose => _filters['entity'] == null && widget.entities.length > 1;
+
+  Future<void> Function()? _leads(Object? address) =>
+      legalLink(context, address as String?, auth: widget.auth, filters: widget.filters);
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final counts = mapOf(_meta['counts']);
-    int count(String name) => (counts[name] as num?)?.toInt() ?? 0;
     final away = (_meta['elsewhere'] as num?)?.toInt() ?? 0;
     final elsewhere = away > 0 ? strings.plural('legal.inbox.elsewhere', away) : null;
+
+    final after = [
+      if (elsewhere != null && _count('total') > 0) SmallWords([elsewhere]),
+      if (rowsOf(mapOf(_meta['alerts'])['latest']).isNotEmpty)
+        _Alerts(auth: widget.auth, filters: widget.filters, alerts: mapOf(_meta['alerts'])),
+      _Recurring(auth: widget.auth, entities: widget.entities, entity: _filters['entity']),
+    ];
+    if (_count('total') == 0) {
+      return Sides([
+        Tile(
+          child: Blank(
+            title: strings(elsewhere == null ? 'legal.inbox.none' : 'legal.inbox.noneHere'),
+            body:
+                elsewhere ??
+                strings(widget.view.isEmpty ? 'legal.inbox.noneBody' : 'legal.view.nothing'),
+            sign: Signs.check,
+          ),
+        ),
+        ...after,
+      ]);
+    }
+    if (_filters.isEmpty && !_following) {
+      return _Turns(
+        items: _inTurn(widget.answer),
+        above: (grip) => _lead(strings, grip),
+        turn: _turn,
+        rest: (left) => _named(_rows(strings, widget.answer, left), widget.answer),
+        after: after,
+      );
+    }
+
+    return Sides([
+      _lead(strings, null),
+      NarrowedTo(
+        _said(strings),
+        onMore: () => _more(strings),
+        onDrop: (name) => _narrow({..._filters, name: ''}),
+        onAll: () => _narrow(const {}),
+      ),
+      Aside(
+        _filters.isEmpty
+            ? _followed(strings)
+            : AsyncSection<Json>(
+                key: ValueKey('$_filters'),
+                rows: 4,
+                load: () => _work.inbox({...widget.view, ..._filters}),
+                builder: (context, answer) => rowsOf(answer['data']).isEmpty
+                    ? Tile(
+                        child: Blank(title: strings('legal.inbox.noneMatch'), room: Room.row),
+                      )
+                    : _Turns(
+                        items: _inTurn(answer),
+                        turn: _turn,
+                        rest: (left) => _named(_rows(strings, answer, left), answer),
+                      ),
+              ),
+      ),
+      ...after,
+    ]);
+  }
+
+  /// How much waits and of what kind, a dot for each. What is asked is pressed there to be worked through alone.
+  Widget _lead(Strings strings, Cuts? grip) {
+    final kinds = [
+      for (final one in rowsOf(_meta['kinds']))
+        if (_count('${one['code']}') > 0) one,
+    ];
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Headline(
+              strings('legal.inbox.waiting'),
+              beside: RoundAct(
+                Signs.tune,
+                says: strings('filters.title'),
+                onPressed: () => _more(strings),
+              ),
+            ),
+            FigureBeside(
+              _count('total'),
+              CountDots([
+                for (final one in kinds)
+                  (
+                    saidOf(strings, one) ?? '',
+                    _count('${one['code']}'),
+                    _hues[one['code']] ?? _sky,
+                  ),
+              ], says: ''),
+            ),
+            if (kinds.length > 1)
+              LeadPress.line(context, [
+                for (final one in kinds)
+                  LeadPress(
+                    saidOf(strings, one) ?? '',
+                    formatsOf(context).count(_count('${one['code']}')),
+                    hue: _hues[one['code']] ?? _sky,
+                    isChosen: _filters['kind'] == one['code'],
+                    onTap: () => _narrow({
+                      ..._filters,
+                      'kind': _filters['kind'] == one['code'] ? '' : '${one['code']}',
+                    }),
+                  ),
+              ]),
+            AboveGrip(
+              grip,
+              child: SmallWords([
+                for (final due in dueStates.take(3))
+                  if (_count(due) > 0) strings.plural('legal.inbox.count.$due', _count(due)),
+              ]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// What waits in the order it is worked through: the late first, and what has no date last.
+  static List<Json> _inTurn(Json answer) => [
+    for (final group in byDue(rowsOf(answer['data']))) ...group.items,
+  ];
+
+  /// The one that stands on the signal, with what can be done with it.
+  Widget _turn(List<Json> items, Cuts? grip, ValueChanged<int> onTurn) {
+    final strings = Strings.of(context);
+
+    return WorkTurn(
+      grip: grip,
+      keys: [for (final item in items) '${item['key']}'],
+      onTurn: onTurn,
+      title: (at) => saidOf(strings, items[at]['due']) ?? '',
+      builder: (context, at) =>
+          WorkInTurn(items[at], whose: _whose, open: _leads(items[at]['link'])),
+      act: (at) => _acts(strings, items[at]),
+      foot: (context, at) => WorkCame(items[at], link: _leads),
+    );
+  }
+
+  /// The piece a link was about, alone until the rest is asked for.
+  Widget _followed(Strings strings) {
+    final items = _inTurn(widget.answer);
+    final one = items.where((item) => item['key'] == 'task:${widget.task}').firstOrNull;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (count('total') == 0)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 28),
-            child: StateBlock(
-              state: LoadState.empty,
-              title: strings(elsewhere == null ? 'legal.inbox.none' : 'legal.inbox.noneHere'),
-              body:
-                  elsewhere ??
-                  strings(widget.view.isEmpty ? 'legal.inbox.noneBody' : 'legal.view.nothing'),
-            ),
-          )
-        else ...[
-          LeadFigure(
-            label: strings('legal.inbox.waiting'),
-            metric: counted(counts['total']),
-            kind: MetricKind.count,
-            scope: [
-              for (final line in [
-                for (final due in dueStates)
-                  if (count(due) > 0) strings.plural('legal.inbox.count.$due', count(due)),
-                ?elsewhere,
-              ])
-                ProseText(line, style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
-          NarrowedBy(
-            said: _said(strings),
-            onMore: () => _more(strings),
-            onDrop: (name) => _narrow({..._filters, name: ''}),
-          ),
-          if (_filters.isEmpty)
-            _named(_list(context, strings, widget.answer), widget.answer)
-          else
-            AsyncSection<Json>(
-              key: ValueKey('$_filters'),
-              rows: 4,
-              load: () => _work.inbox({...widget.view, ..._filters}),
-              builder: (context, answer) => _named(_list(context, strings, answer), answer),
-            ),
-        ],
-        if (rowsOf(mapOf(_meta['alerts'])['latest']).isNotEmpty)
-          _Alerts(auth: widget.auth, filters: widget.filters, alerts: mapOf(_meta['alerts'])),
-        _Recurring(auth: widget.auth, entities: widget.entities, entity: _filters['entity']),
+        if (one == null)
+          // Followed to nowhere, it must not be looked for in silence.
+          StateLine([Caution(title: strings('legal.inbox.notHere'))])
+        else
+          Headline(strings('legal.inbox.followed')),
+        _Turns(
+          items: one == null ? items : [one],
+          turn: _turn,
+          rest: (left) =>
+              one == null ? _rows(strings, widget.answer, left) : const SizedBox.shrink(),
+        ),
+        if (one != null)
+          LeadsOn(strings('legal.inbox.showAll'), () => setState(() => _following = false)),
       ],
     );
   }
@@ -271,137 +407,142 @@ class _InboxState extends State<_Inbox> {
     child: list,
   );
 
-  Widget _list(BuildContext context, Strings strings, Json answer) {
-    final items = rowsOf(answer['data']);
+  /// The others by when they are due. Many decisions of one kind are one line that opens on them.
+  Widget _rows(Strings strings, Json answer, List<Json> items) {
+    final formats = formatsOf(context);
     final total = (mapOf(mapOf(answer['meta'])['counts'])['total'] as num?)?.toInt() ?? 0;
-    final small = Theme.of(context).textTheme.bodySmall;
-    // One entity needs no name beside every line of it.
-    final whose = _filters['entity'] == null && widget.entities.length > 1;
-
-    Future<void> Function()? leads(Object? address) =>
-        legalLink(context, address as String?, auth: widget.auth, filters: widget.filters);
-    _Item row(Json item) => _Item(
-      item,
-      auth: widget.auth,
-      whose: whose,
-      work: _work,
-      desk: switch (mapOrNull(item['entity'])) {
-        null => null,
-        final entity => Desk(auth: widget.auth, filters: widget.filters, entity: entity),
-      },
-      open: leads(item['link']),
-      record: leads(item['record']),
-      link: leads,
-    );
-
-    final followed = _following
-        ? items.where((one) => one['key'] == 'task:${widget.task}').firstOrNull
-        : null;
-    if (followed != null) {
-      return FoundList(
-        title: strings('legal.inbox.followed'),
-        all: strings('legal.inbox.showAll'),
-        onAll: () => setState(() => _following = false),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [const Divider(), row(followed)],
-        ),
-      );
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        // Followed to nowhere, it must not be looked for in silence.
-        if (_following)
-          ProseText(strings('legal.inbox.notHere'), style: Theme.of(context).textTheme.bodyMedium),
-        if (items.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 20),
-            child: StateBlock(state: LoadState.empty, title: strings('legal.inbox.noneMatch')),
-          ),
-        for (final group in byDue(items))
-          Panel(
-            title: saidOf(strings, group.words) ?? '',
-            most: 8,
-            rows: [for (final item in group.items) row(item)],
-          ),
-        if (items.length == (_meta['limit'] as num?)?.toInt())
-          ProseText(
+        for (final group in byDue(items)) _group(strings, group.words, group.items),
+        if (rowsOf(answer['data']).length == (_meta['limit'] as num?)?.toInt())
+          SmallWords([
             strings('legal.inbox.firstOnly', {
-              'shown': formatsOf(context).count(items.length),
-              'total': formatsOf(context).count(total),
+              'shown': formats.count(rowsOf(answer['data']).length),
+              'total': formats.count(total),
             }),
-            style: small,
-          ),
+          ]),
       ],
     );
   }
-}
 
-/// One thing that waits: what it is, whose, by when, and how far along they say it is.
-class _Item extends StatelessWidget {
-  const _Item(
-    this.item, {
-    required this.auth,
-    required this.whose,
-    required this.work,
-    required this.desk,
-    required this.open,
-    required this.record,
-    required this.link,
-  });
+  Widget _group(Strings strings, Json due, List<Json> items) {
+    final usual = _whose ? usualEntity(context, items) : null;
+    final formats = formatsOf(context);
 
-  final Json item;
-  final AuthController auth;
-
-  /// More than one legal entity is in reach, so each line says whose it is.
-  final bool whose;
-  final WorkRepository work;
-
-  /// Whose papers can show that it was done. Null for work of no legal entity.
-  final Desk? desk;
-  final VoidCallback? open;
-
-  /// What a decision is about, on its own page. The row itself opens the request, where it is
-  /// decided.
-  final Future<void> Function()? record;
-
-  /// Opens any other address it names.
-  final VoidCallback? Function(String address) link;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final title = saidOf(strings, item['title']) ?? '';
-    final acts = [
-      for (final (index, step) in stepsFor(item).indexed)
-        _act(strings, step, title, quiet: index > 0),
-      if (record case final open?)
-        RecordAct(
-          strings('legal.approval.openRecord'),
-          () => open().then((_) => true),
-          quiet: true,
-        ),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return RowPanel(
+      title: saidOf(strings, due) ?? '',
+      about: usual?.says,
+      beside: Text(formats.count(items.length), style: context.type.titleSmall),
       children: [
-        WorkWords(item, whose: whose, link: link, open: open),
-        if (acts.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: ActRow(acts, done: (answer) => workDone(context, answer)),
-          ),
+        ShortList([
+          for (final alike in _alike(strings, items))
+            alike.length < 3
+                ? _row(strings, alike.first, usual?.id)
+                : FoldRow(
+                    name: workName(strings, alike.first),
+                    figureText: formats.count(alike.length),
+                    within: (_) => ShortList([
+                      for (final item in alike) _row(strings, item, usual?.id, isNamed: true),
+                    ]),
+                  ),
+        ], first: 6),
       ],
     );
+  }
+
+  /// Decisions that are called the same stand together where there are three or more of them; everything else alone.
+  static List<List<Json>> _alike(Strings strings, List<Json> items) {
+    final together = <String, List<Json>>{};
+    for (final item in items) {
+      if (mapOf(item['kind'])['code'] == 'decision') {
+        (together[workName(strings, item)] ??= []).add(item);
+      }
+    }
+    final said = <String>{};
+
+    return [
+      for (final item in items)
+        if (together[workName(strings, item)] case final those?
+            when those.length > 2 && mapOf(item['kind'])['code'] == 'decision') ...[
+          if (said.add(workName(strings, item))) those,
+        ] else
+          [item],
+    ];
+  }
+
+  /// A decision is read and taken on its request, so its row goes there; a piece of work opens where it stands.
+  Widget _row(Strings strings, Json item, Object? usual, {bool isNamed = false}) {
+    final whose = _whose && mapOf(item['entity'])['id'] != usual;
+    final open = _leads(item['link']);
+    if (mapOf(item['kind'])['code'] != 'decision') {
+      return WorkRow(
+        item,
+        whose: whose,
+        link: _leads,
+        open: open,
+        acts: _acts(strings, item, isRow: true),
+      );
+    }
+    final from = item['from'] == null
+        ? (item['since'] == null
+              ? null
+              : strings('legal.inbox.since', {
+                  'date': isolated(formatsOf(context).date('${item['since']}')),
+                }))
+        : strings('legal.inbox.from', {
+            'name': named(mapOf(item['from'])['name']),
+            'date': item['since'] == null
+                ? ''
+                : isolated(formatsOf(context).date('${item['since']}')),
+          });
+    final about = [
+      if (item['about'] != null || item['what'] != null || item['period_key'] != null)
+        workAbout(strings, item, whose: false),
+      if (!isNamed) ?from,
+      if (whose && item['entity'] != null) named(nameOf(strings, item['entity'])),
+      if (item['detail'] case final String words) isolated(words),
+    ];
+
+    return EntryRow(
+      name: isNamed ? from ?? workName(strings, item) : workName(strings, item),
+      about: about.isEmpty ? null : about.join('\n'),
+      figureText: workFar(strings, item),
+      goesOn: open != null,
+      onTap: open,
+    );
+  }
+
+  /// What can be done with it, what usually comes next first. [isRow] leaves out the way to what it is about, which a row
+  /// has for itself.
+  List<RecordAct> _acts(Strings strings, Json item, {bool isRow = false}) {
+    final title = saidOf(strings, item['title']) ?? '';
+    final open = _leads(item['link']);
+    RecordAct goes(String words, Future<void> Function() way) =>
+        RecordAct(words, () => way().then((_) => true), quiet: true);
+
+    return [
+      for (final (index, step) in stepsFor(item).indexed)
+        _act(strings, item, step, title, quiet: index > 0),
+      if (!isRow && mapOf(item['kind'])['code'] != 'task' && open != null)
+        goes(
+          strings(
+            mapOf(item['kind'])['code'] == 'decision'
+                ? 'legal.approval.decide'
+                : 'legal.work.about',
+          ),
+          open,
+        ),
+      if (_leads(item['record']) case final record?)
+        goes(strings('legal.approval.openRecord'), record),
+    ];
   }
 
   /// Starting is said at once. Stopping needs a reason, and finishing takes it off the list, so
   /// both are asked about first.
-  RecordAct _act(Strings strings, String step, String title, {required bool quiet}) {
+  RecordAct _act(Strings strings, Json item, String step, String title, {required bool quiet}) {
     final label = strings('legal.inbox.step.$step');
     final id = idOf(item['id']);
 
@@ -411,11 +552,11 @@ class _Item extends StatelessWidget {
         label,
         () => handOverSheet(
           strings,
-          auth,
+          widget.auth,
           task: id,
           kind: mapOf(item['what'])['code'],
           title: title.isEmpty ? null : title,
-          holder: auth.user?.id,
+          holder: widget.auth.user?.id,
           entity: mapOf(item['entity'])['id'],
           company: mapOf(item['company'])['id'],
         ),
@@ -430,12 +571,13 @@ class _Item extends StatelessWidget {
         label,
         () => FormSheet(
           title: strings('legal.inbox.stopTitle'),
+          about: title.isEmpty ? null : isolated(title),
           body: strings('legal.inbox.stopBody'),
           action: label,
           asks: (_) => [
             FormAsk.words('reason', strings('legal.inbox.reason'), required: true, lines: 3),
           ],
-          send: (answers) => work.say(id, state, reason: '${answers['reason']}').then((_) => true),
+          send: (answers) => _work.say(id, state, reason: '${answers['reason']}').then((_) => true),
         ),
         quiet: quiet,
       ),
@@ -447,12 +589,75 @@ class _Item extends StatelessWidget {
           body: strings('legal.inbox.doneBody'),
           action: label,
           head: [if (title.isNotEmpty) QuoteText(title)],
-          desk: desk,
-          send: (told) => work.finish(id, told).then((_) => strings('legal.inbox.isDone')),
+          desk: switch (mapOrNull(item['entity'])) {
+            null => null,
+            final entity => Desk(auth: widget.auth, filters: widget.filters, entity: entity),
+          },
+          send: (told) => _work.finish(id, told).then((_) => strings('legal.inbox.isDone')),
         ),
         quiet: quiet,
       ),
-      _ => RecordAct(label, () => work.say(id, state).then((_) => true), quiet: quiet),
+      _ => RecordAct(label, () => _work.say(id, state).then((_) => true), quiet: quiet),
+    };
+  }
+}
+
+/// The piece that stands on the signal and all the others beneath it, so that none is said twice.
+class _Turns extends StatefulWidget {
+  const _Turns({
+    required this.items,
+    required this.turn,
+    required this.rest,
+    this.above,
+    this.after = const [],
+  });
+
+  final List<Json> items;
+
+  /// The black piece it grips into. None where the list was narrowed.
+  final Widget Function(Cuts? grip)? above;
+  final Widget Function(List<Json> items, Cuts? grip, ValueChanged<int> onTurn) turn;
+  final Widget Function(List<Json> left) rest;
+
+  /// What stands under the piece that is answered, where the others have a column of their own.
+  final List<Widget> after;
+
+  @override
+  State<_Turns> createState() => _TurnsState();
+}
+
+class _TurnsState extends State<_Turns> {
+  int _at = 0;
+
+  @override
+  void didUpdateWidget(_Turns old) {
+    super.didUpdateWidget(old);
+    final now = widget.items.indexWhere(
+      (item) => item['key'] == old.items.elementAtOrNull(_at)?['key'],
+    );
+    _at = now >= 0 ? now : _at.clamp(0, widget.items.isEmpty ? 0 : widget.items.length - 1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget turn(Cuts? grip) => widget.turn(widget.items, grip, (at) => setState(() => _at = at));
+
+    final rest = widget.rest([
+      for (final (at, item) in widget.items.indexed)
+        if (at != _at) item,
+    ]);
+
+    return switch (widget.above) {
+      final above? => Sides([
+        ...gripped(context, above: above, below: widget.items.isEmpty ? null : turn),
+        Aside(rest),
+        ...widget.after,
+      ]),
+      null => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [turn(null), rest],
+      ),
     };
   }
 }
@@ -470,41 +675,42 @@ class _Alerts extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Panel(
-      title: strings('legal.inbox.alerts.title'),
-      note: strings.plural('notifications.unread', (alerts['unread'] as num?)?.toInt() ?? 0),
-      most: 5,
-      rows: [for (final row in rowsOf(alerts['latest'])) _row(context, row)],
-      foot: ActRow([
-        RecordAct(
-          strings('legal.inbox.alerts.all'),
-          () => openPage<void>(
-            context,
-            NotificationsScreen(auth: auth, filters: filters),
-          ).then((_) => true),
-          quiet: true,
+    return RowPanel(
+      children: [
+        FoldRow(
+          name: strings('legal.inbox.alerts.title'),
+          about: strings.plural('notifications.unread', (alerts['unread'] as num?)?.toInt() ?? 0),
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              for (final row in rowsOf(alerts['latest'])) _row(context, row),
+              LeadsOn(strings('legal.inbox.alerts.all'), () async {
+                await openPage<void>(context, NotificationsScreen(auth: auth, filters: filters));
+                if (context.mounted) await SectionedPage.refresh(context);
+              }),
+            ],
+          ),
         ),
-      ], done: (answer) => workDone(context, answer)),
+      ],
     );
   }
 
   Widget _row(BuildContext context, Json row) {
     final follow = followNotice(context, row, auth: auth, filters: filters);
 
-    return PanelRow(
+    return InkWell(
       onTap: follow == null
           ? null
           : () async {
               await openNotice(context, row, follow, auth: auth, filters: filters);
               if (context.mounted) await SectionedPage.refresh(context);
             },
-      children: [
-        NoticeWords(
-          row,
-          takeOn: () => auth.notifications.takeOn(idOf(row['id'])),
-          onTaken: (_) => SectionedPage.refresh(context),
-        ),
-      ],
+      child: NoticeWords(
+        row,
+        takeOn: () => auth.notifications.takeOn(idOf(row['id'])),
+        onTaken: (_) => SectionedPage.refresh(context),
+      ),
     );
   }
 }
@@ -536,26 +742,41 @@ class _Recurring extends StatelessWidget {
         // Nothing set up is worth a line only to whoever could set something up.
         if (rows.isEmpty && (!mayWrite || entities.isEmpty)) return const SizedBox.shrink();
 
-        return Panel(
-          title: strings('legal.inbox.recurring.title'),
-          note: strings(
-            rows.isEmpty ? 'legal.inbox.recurring.none' : 'legal.inbox.recurring.subtitle',
-          ),
-          most: 5,
-          rows: [for (final row in rows) _row(context, strings, row, cadences, mayWrite: mayWrite)],
-          foot: !mayWrite || entities.isEmpty
-              ? null
-              : ActRow([
-                  RecordAct(
-                    strings('legal.inbox.recurring.add'),
-                    () => _add(context, strings, cadences),
-                  ),
-                ], done: (answer) => workDone(context, answer)),
+        return RowPanel(
+          children: [
+            FoldRow(
+              name: strings('legal.inbox.recurring.title'),
+              about: strings(
+                rows.isEmpty ? 'legal.inbox.recurring.none' : 'legal.inbox.recurring.subtitle',
+              ),
+              figureText: rows.isEmpty ? null : formatsOf(context).count(rows.length),
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  if (rows.isNotEmpty)
+                    ShortList([
+                      for (final row in rows)
+                        _row(context, strings, row, cadences, mayWrite: mayWrite),
+                    ]),
+                  if (mayWrite && entities.isNotEmpty)
+                    ActRow([
+                      RecordAct(
+                        strings('legal.inbox.recurring.add'),
+                        () => _add(context, strings, cadences),
+                      ),
+                    ], done: (answer) => workDone(context, answer)),
+                ],
+              ),
+            ),
+          ],
         );
       },
     );
   }
 
+  /// One of them: when its turn comes and who does it, the day of the next one at its end. Opened, what became of the
+  /// last one, who has the turn that is open, and what can be done with it.
   Widget _row(
     BuildContext context,
     Strings strings,
@@ -563,77 +784,60 @@ class _Recurring extends StatelessWidget {
     List<Json> cadences, {
     required bool mayWrite,
   }) {
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
     final formats = formatsOf(context);
+    String day(Object? on) => isolated(formats.date('$on'));
     final last = mapOf(row['last']);
     final outcome = saidOf(strings, last['why'] ?? last['outcome']);
     final title = '${row['title']}';
+    final isOn = row['enabled'] == true;
 
-    return PanelRow(
-      children: [
-        Text(isolated(title), style: theme.textTheme.titleMedium),
-        ProseText(
-          together(strings, [
-            turnOf(strings, row),
-            if (row['assignee'] != null)
-              strings('legal.inbox.recurring.holder', {
-                'name': named(mapOf(row['assignee'])['name']),
-              }),
-            if (entity == null && entities.length > 1) named(nameOf(strings, row['entity'])),
+    return FoldRow(
+      name: isolated(title),
+      about: together(strings, [
+        turnOf(strings, row),
+        if (row['assignee'] != null)
+          strings('legal.inbox.recurring.holder', {'name': named(mapOf(row['assignee'])['name'])}),
+        if (entity == null && entities.length > 1) named(nameOf(strings, row['entity'])),
+      ]),
+      state: isOn ? null : NewsMark(strings('legal.inbox.recurring.off')),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          SmallWords([
+            if (row['detail'] case final String words) isolated(words),
+            if (isOn && row['next_on'] != null)
+              strings('legal.inbox.recurring.next', {'date': day(row['next_on'])}),
+            if (outcome != null)
+              strings('legal.inbox.recurring.last', {'date': day(last['at']), 'outcome': outcome}),
+            if (last['late_since'] case final String due)
+              strings('legal.inbox.recurring.late', {'date': day(due)}),
           ]),
-          style: theme.textTheme.bodyMedium,
-        ),
-        if (row['detail'] case final String words) Text(isolated(words), style: small),
-        if (row['enabled'] != true)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StatusChip(strings('legal.inbox.recurring.off')),
-          )
-        else if (row['next_on'] != null)
-          ProseText(
-            strings('legal.inbox.recurring.next', {
-              'date': isolated(formats.date('${row['next_on']}')),
-            }),
-            style: small,
-          ),
-        if (outcome != null)
-          ProseText(
-            strings('legal.inbox.recurring.last', {
-              'date': isolated(formats.date('${last['at']}')),
-              'outcome': outcome,
-            }),
-            style: small,
-          ),
-        if (last['late_since'] case final String due)
-          ProseText(
-            strings('legal.inbox.recurring.late', {'date': isolated(formats.date(due))}),
-            style: small,
-          ),
-        // The turn that is open, with whoever has it now.
-        if (mapOrNull(row['work']) case final open?) WorkHeld(open, auth: auth, bare: true),
-        if (mayWrite)
-          ActRow([
-            RecordAct.asking(
-              strings('legal.inbox.recurring.change'),
-              () => _form(strings, cadences, idOf(mapOf(row['entity'])['id']), row),
-              quiet: true,
-            ),
-            RecordAct.asking(
-              strings('legal.inbox.recurring.remove'),
-              () => FormSheet(
-                title: strings('legal.inbox.recurring.removeTitle', {'what': quoted(title)}),
-                body: strings('legal.inbox.recurring.removeBody'),
-                action: strings('legal.inbox.recurring.remove'),
-                danger: true,
-                send: (_) => _work
-                    .remove(idOf(row['id']))
-                    .then((_) => strings('legal.inbox.recurring.removed')),
+          // The turn that is open, with whoever has it now.
+          if (mapOrNull(row['work']) case final open?) WorkHeld(open, auth: auth, bare: true),
+          if (mayWrite)
+            ActRow([
+              RecordAct.asking(
+                strings('legal.inbox.recurring.change'),
+                () => _form(strings, cadences, idOf(mapOf(row['entity'])['id']), row),
+                quiet: true,
               ),
-              quiet: true,
-            ),
-          ], done: (answer) => workDone(context, answer)),
-      ],
+              RecordAct.asking(
+                strings('legal.inbox.recurring.remove'),
+                () => FormSheet(
+                  title: strings('legal.inbox.recurring.removeTitle', {'what': quoted(title)}),
+                  body: strings('legal.inbox.recurring.removeBody'),
+                  action: strings('legal.inbox.recurring.remove'),
+                  danger: true,
+                  send: (_) => _work
+                      .remove(idOf(row['id']))
+                      .then((_) => strings('legal.inbox.recurring.removed')),
+                ),
+                quiet: true,
+              ),
+            ], done: (answer) => workDone(context, answer)),
+        ],
+      ),
     );
   }
 

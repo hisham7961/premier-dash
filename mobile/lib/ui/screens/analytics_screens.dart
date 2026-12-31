@@ -27,6 +27,7 @@ import 'assistant_screen.dart';
 import 'filter_sheet.dart';
 import 'finance_page.dart';
 import 'list_screens.dart';
+import 'logistics_screens.dart';
 import 'search_screen.dart';
 
 /// Shared plumbing: load on build, reload when a filter changes, show the banners first.
@@ -543,8 +544,23 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
         ? strings('stock.expiresToday')
         : strings.plural('stock.daysLeft', days);
 
-    // What the stock is worth leads; what is counted and not worth anything stands under it.
+    // Past its day is to be dealt with now, and what still has days is only to be watched.
+    int daysOf(Map<dynamic, dynamic> row) => row['days_remaining'] as int? ?? 0;
+    final past = [
+      for (final row in lots)
+        if (daysOf(row) < 0) row,
+    ];
+    final soon = [
+      for (final row in lots)
+        if (daysOf(row) >= 0) row,
+    ];
+
+    // What the stock is worth leads, with how many products it is. The figures that only say how it was counted lie
+    // folded with what they mean.
     final leads = position.containsKey('stock_value') ? 'stock_value' : position.keys.firstOrNull;
+    final products = leads == 'products_in_stock'
+        ? null
+        : Metric.from(position['products_in_stock']).count;
     final rest = [
       for (final MapEntry(:key, :value) in position.entries)
         if (key != leads) (key, Metric.from(value)),
@@ -560,10 +576,57 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
       // The stock is as it stands now and of no period: its day is that of the last reading.
       foot: Builder(
         builder: (context) => FactsLine([
+          if (products != null) strings.plural('products.counted', products),
           strings('freshness.asOf', {
             'age': FreshnessBanners.ageLabel(strings, meta.freshness.ageSeconds),
           }),
         ], style: context.type.bodySmall?.copyWith(color: context.shades.text3)),
+      ),
+    );
+
+    /// The batches past their day: the one that has lain longest by name, with the way to all of them.
+    Widget expired(Cuts? grip) => Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(
+              grip,
+              child: Row(
+                children: [
+                  Expanded(child: Headline(strings('stock.expiredOnly'))),
+                  Text(formats.count(past.length), style: FigureSize.high.style(context)),
+                ],
+              ),
+            ),
+            EntryRow(
+              name: '${past.first['product']}',
+              about: formats.facts([
+                '${past.first['lot']}',
+                formats.dayInList('${past.first['expiry_date']}'),
+              ]),
+              figureText: until(daysOf(past.first)),
+              under: switch (double.tryParse('${past.first['quantity']}')) {
+                null => null,
+                final held => strings('stock.inThisBatch', {'n': formats.count(held)}),
+              },
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Act(
+                strings('orders.showThem'),
+                kind: ActKind.main,
+                onPressed: () => openPage(
+                  context,
+                  StockScreen.expired(auth: widget.auth, filters: widget.filters),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
 
@@ -581,13 +644,13 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
             child: Row(
               children: [
                 Expanded(child: Headline(strings('inventory.expiring'))),
-                Text(formats.count(lots.length), style: FigureSize.high.style(context)),
+                Text(formats.count(soon.length), style: FigureSize.high.style(context)),
               ],
             ),
           ),
           DaysAround(
             [
-              for (final row in lots.take(12))
+              for (final row in soon.take(12))
                 DayOf(
                   '${row['product']}',
                   row['days_remaining'] as int? ?? 0,
@@ -609,11 +672,12 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
           StateBlock(state: LoadState.offline, onRetry: () async => reload()),
         Sides([
           if (leads != null && lots.isNotEmpty && Gripping.isFor(context))
-            Gripping(above: lead, below: expiring)
+            Gripping(above: lead, below: past.isEmpty ? expiring : expired)
           else ...[
             if (leads != null) lead(null),
-            if (lots.isNotEmpty) expiring(null),
+            if (past.isNotEmpty) expired(null) else if (soon.isNotEmpty) expiring(null),
           ],
+          if (past.isNotEmpty && soon.isNotEmpty) expiring(null),
           if (lowStock.isNotEmpty)
             Tile(
               block: (hues) => hues.coral,
@@ -631,29 +695,6 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                 ],
               ),
             ),
-          if (rest.isNotEmpty)
-            Aside(
-              RowPanel(
-                foot: Basis([for (final (key, metric) in rest) (strings('kpi.$key'), metric)]),
-                children: [
-                  for (final (key, metric) in rest)
-                    EntryRow(
-                      name: strings('kpi.$key'),
-                      mark: MetricHint(metricKey: key),
-                      onTap: explains(context, key),
-                      about: metric.refusalText(
-                        strings.isArabic,
-                        strings.or,
-                        strings('metric.unavailable'),
-                      ),
-                      figure: Figure(
-                        metric,
-                        kind: metric.count != null ? MetricKind.count : MetricKind.money,
-                      ),
-                    ),
-                ],
-              ),
-            ),
           // A product without a least quantity is said to be so, and is never counted among the healthy: taking what
           // nobody watches for healthy is how a stock runs out unseen.
           if (unwatched > 0)
@@ -662,13 +703,17 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                 // To be watched, and not in order: nobody knows how these stand.
                 block: (hues) => hues.amber,
                 title: strings('inventory.noThreshold'),
+                beside: Builder(
+                  builder: (context) =>
+                      Text(formats.count(unwatched), style: FigureSize.high.style(context)),
+                ),
                 child: Builder(
                   builder: (context) => Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: Space.three,
                     children: [
-                      Text(formats.count(unwatched), style: FigureSize.high.style(context)),
-                      if (watched != null)
+                      // With none watched there is nothing to tell apart, and the figure says it alone.
+                      if (watched != null && watched > 0)
                         CountDots(
                           [
                             (strings('inventory.coverage'), watched, (hues) => hues.lime),
@@ -703,13 +748,45 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
            * they are read from is another one and holds only here.
            */
           Aside(
-            MetricDictionaryScope(
-              load: () => widget.auth.intelligence.metricCatalogue(widget.filters.analyticsQuery),
-              reader: '${widget.auth.user?.id}',
-              child: SectionCard(
-                title: strings('stock.whatTheseMean'),
-                metrics: const ['stock_quantity', 'reserved_quantity', 'available_quantity'],
-                child: Text(strings('inventory.onHandNote'), style: quiet),
+            Tile(
+              padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.one),
+              child: FoldRow(
+                name: strings('stock.whatTheseMean'),
+                about: rest.isEmpty
+                    ? null
+                    : formats.facts([for (final (key, _) in rest) strings('kpi.$key')]),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [
+                    for (final (key, metric) in rest)
+                      EntryRow(
+                        name: strings('kpi.$key'),
+                        mark: MetricHint(metricKey: key),
+                        onTap: explains(context, key),
+                        about: metric.refusalText(
+                          strings.isArabic,
+                          strings.or,
+                          strings('metric.unavailable'),
+                        ),
+                        figure: Figure(
+                          metric,
+                          kind: metric.count != null ? MetricKind.count : MetricKind.money,
+                        ),
+                      ),
+                    if (rest.isNotEmpty)
+                      Basis([for (final (key, metric) in rest) (strings('kpi.$key'), metric)]),
+                    Text(strings('inventory.onHandNote'), style: quiet),
+                    MetricDictionaryScope(
+                      load: () =>
+                          widget.auth.intelligence.metricCatalogue(widget.filters.analyticsQuery),
+                      reader: '${widget.auth.user?.id}',
+                      child: const MetricHintGroup(
+                        metrics: ['stock_quantity', 'reserved_quantity', 'available_quantity'],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -734,7 +811,7 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
       }),
       refused: (context) => const SizedBox.shrink(),
       builder: (context, found) {
-        if (found == null) return const Shape(height: 214);
+        if (found == null) return const Shape(height: 174);
         final unit = found.totals['inventory_value'];
 
         return Strata(
@@ -750,7 +827,7 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
           ],
           says: strings('inventory.byCategory'),
           measure: Measure(currency: unit?.currency, decimals: unit?.displayDecimals ?? 3),
-          high: 208,
+          high: 168,
         );
       },
     );
