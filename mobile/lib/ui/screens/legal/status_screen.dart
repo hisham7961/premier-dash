@@ -229,10 +229,9 @@ class _ReportState extends State<_Report> {
 
     return Sides([
       ...gripped(context, above: isWrong ? wrong : each, below: isWrong ? each : null, deep: 66),
-      if (anyone) ...[
-        Aside(_duties_(strings)),
-        ?_report(context),
-      ] else
+      if (anyone)
+        Aside(_duties_(strings))
+      else
         Blank(
           title: strings(widget.view.isEmpty ? 'legal.duty.nothingYetEvery' : 'legal.view.nothing'),
           room: Room.page,
@@ -249,6 +248,7 @@ class _ReportState extends State<_Report> {
     filters: _desk.filters,
     of: _desk.entity,
     every: _desk.every,
+    isFoot: true,
   );
 
   /// How the share was measured, what this page is not, and what is asked in what order.
@@ -350,7 +350,6 @@ class _ReportState extends State<_Report> {
           deep: 66,
         ),
         Aside(_duties_(strings)),
-        ?_report(context),
       ],
       if (asides.isNotEmpty) RowPanel(children: asides),
       if (!_desk.fromOutside)
@@ -410,33 +409,31 @@ class _ReportState extends State<_Report> {
     ),
   );
 
-  /// What the rows are, and what they are narrowed by, each with the way out of it.
-  Widget _line(Strings strings, {required int shown, required int total}) => RegisterLine(
-    shown: shown,
-    total: total,
-    counts: '${strings('legal.duty.list')}: ${formatsOf(context).count(total)}',
-    picks: [
-      ScopePick(
-        label: strings('filters.title'),
-        value: strings('filters.title'),
-        sign: Signs.tune,
-        onTap: () => _more(strings),
-      ),
-      for (final (name, words) in [
-        if (_filters['status'] case final status?) ('status', strings('legal.status.$status')),
-        if (_filters['topic'] case final topic?) ('topic', strings('legal.topic.$topic')),
-        if (_filters['due'] case final day?) ('due', _due(strings, day)),
-      ])
-        ScopePick(
-          label: strings('filters.title'),
-          value: words,
-          onTap: () => _more(strings),
-          onClear: () => _narrow({..._filters, name: ''}),
-        ),
-      if (_filters.isNotEmpty)
-        WordLink(strings('legal.duty.anyStatus'), onPressed: () => _narrow(const {})),
-    ],
-  );
+  /// The register as one piece: what the rows are, what they are narrowed by, each with the way out of it, and the rows.
+  Widget _frame(Strings strings, Widget list, {required int shown, required int total}) =>
+      RegisterTile(
+        list: list,
+        onNarrow: () => _more(strings),
+        foot: _report(context),
+        shown: shown,
+        total: total,
+        counts: '${strings('legal.duty.list')}: ${formatsOf(context).count(total)}',
+        picks: [
+          for (final (name, words) in [
+            if (_filters['status'] case final status?) ('status', strings('legal.status.$status')),
+            if (_filters['topic'] case final topic?) ('topic', strings('legal.topic.$topic')),
+            if (_filters['due'] case final day?) ('due', _due(strings, day)),
+          ])
+            ScopePick(
+              label: strings('filters.title'),
+              value: words,
+              onTap: () => _more(strings),
+              onClear: () => _narrow({..._filters, name: ''}),
+            ),
+          if (_filters.isNotEmpty)
+            WordLink(strings('legal.duty.anyStatus'), onPressed: () => _narrow(const {})),
+        ],
+      );
 
   /// What earlier periods asked for is left out of the list until somebody asks for it: [others].
   Widget _noneMatch(Strings strings, {required bool others}) =>
@@ -495,33 +492,25 @@ class _ReportState extends State<_Report> {
       for (final MapEntry(key: why, value: n) in counts.entries)
         if (n >= 2) why,
     };
-    final opens = rowsOf(first['data']).firstOrNull?['id'];
 
     return PagedRows(
       first: first,
       page: (page) => _dutiesOf(_desk, {...widget.view, ..._filters, 'page': '$page'}),
-      line: (rows) => _line(strings, shown: rows.length, total: total ?? rows.length),
-      row: (row) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Space.four),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // What several rows have in common stands in their panel, over the first of them.
-            if (row['id'] == opens && shared.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.four, bottom: Space.two),
-                child: SmallWords([...shared]),
-              ),
-            _DutyRow(
-              row,
-              company: _desk.every ? _desk.whose(strings, row) : null,
-              today: today(row),
-              shared: shared,
-              onTap: _into(row),
-            ),
-          ],
-        ),
+      frame: (rows, list) => _frame(strings, list, shown: rows.length, total: total ?? rows.length),
+      row: (row) => _DutyRow(
+        row,
+        company: _desk.every ? _desk.whose(strings, row) : null,
+        today: today(row),
+        shared: shared,
+        onTap: _into(row),
       ),
+      // What several rows have in common stands in their panel, over the first of them.
+      head: shared.isEmpty
+          ? null
+          : (_) => Padding(
+              padding: const EdgeInsets.only(bottom: Space.two),
+              child: SmallWords([...shared]),
+            ),
       notes: (_) => [?note],
       empty: _noneMatch(strings, others: others),
     );

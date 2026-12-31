@@ -572,6 +572,63 @@ class HiddenByOpening extends StatelessWidget {
   }
 }
 
+/// A register as one piece: its name with its count, the round button that narrows it beside them, what it is narrowed by
+/// under them, the rows, and at the foot the ways on. It is what `frame` of [PagedRows] draws.
+class RegisterTile extends StatelessWidget {
+  const RegisterTile({
+    super.key,
+    required this.counts,
+    required this.shown,
+    required this.total,
+    required this.onNarrow,
+    required this.list,
+    this.picks = const [],
+    this.foot,
+  });
+
+  /// "Duties: 22", in the words of [total].
+  final String counts;
+  final int shown;
+  final int total;
+  final VoidCallback onNarrow;
+  final Widget list;
+  final List<Widget> picks;
+  final Widget? foot;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      title: shown >= total
+          ? counts
+          : strings('list.shownOf', {'shown': '$shown', 'total': counts}),
+      beside: RoundAct(Signs.tune, says: strings('filters.title'), onPressed: onNarrow),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (picks.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.two),
+              child: Wrap(
+                spacing: Space.two,
+                runSpacing: Space.two,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: picks,
+              ),
+            ),
+          list,
+          if (foot case final foot?)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.three),
+              child: foot,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// The rows of a list, and the pages after the first on request.
 class PagedRows extends StatefulWidget {
   const PagedRows({
@@ -584,6 +641,7 @@ class PagedRows extends StatefulWidget {
     this.notes,
     this.empty,
     this.line,
+    this.frame,
   });
 
   /// The first page as it was answered: `data` and `meta`.
@@ -610,6 +668,10 @@ class PagedRows extends StatefulWidget {
   /// is not is still inside the card of the page that has not been rebuilt, and keeps the press.
   final Widget Function(List<Json> rows)? line;
 
+  /// In place of [line]: the piece that holds the register, with its name, its count and what narrows it at the head and
+  /// the ways on at the foot. It is given the rows that stand there now, and the list itself to put between the two.
+  final Widget Function(List<Json> rows, Widget list)? frame;
+
   @override
   State<PagedRows> createState() => PagedRowsState();
 }
@@ -633,7 +695,7 @@ class PagedRowsState extends State<PagedRows> with Acts {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (widget.line == null) return;
+    if (widget.line == null && widget.frame == null) return;
     final position = Scrollable.maybeOf(context)?.position;
     if (identical(position, _scroll)) return;
     _scroll?.removeListener(_onScroll);
@@ -707,15 +769,17 @@ class PagedRowsState extends State<PagedRows> with Acts {
     // first row and the last, and nothing drawn between them. What tells one record from the next is the
     // room it stands in and the column its figure shares with the figures above and below it — the rule
     // across the row is the ledger's paper, which the Control Room does not use.
-    if (widget.line case final line?) {
-      return Column(
+    if (widget.line != null || widget.frame != null) {
+      final list = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          line(_rows),
+          ?widget.line?.call(_rows),
           if (widget.empty case final said? when _rows.isEmpty) said,
           if (_rows.isNotEmpty) ?widget.head?.call(_rows),
           if (drawn != null)
             drawn
+          else if (widget.frame != null)
+            for (final row in _rows) widget.row(row)
           else if (_rows.isNotEmpty)
             Ground(
               child: Container(
@@ -735,7 +799,8 @@ class PagedRowsState extends State<PagedRows> with Acts {
           _tail(context),
           if (notes.isNotEmpty)
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(6, Space.two, 6, 0),
+              padding: EdgeInsetsDirectional.symmetric(horizontal: widget.frame == null ? 6 : 0)
+                  .copyWith(top: Space.two),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 4,
@@ -747,6 +812,8 @@ class PagedRowsState extends State<PagedRows> with Acts {
             ),
         ],
       );
+
+      return widget.frame?.call(_rows, list) ?? list;
     }
 
     return Column(

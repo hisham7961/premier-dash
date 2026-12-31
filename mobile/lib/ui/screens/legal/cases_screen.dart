@@ -268,11 +268,19 @@ class _FileState extends State<_File> with Acts {
         filters: desk.filters,
         of: desk.entity,
         every: desk.every,
+        isFoot: true,
       );
-      final behind = [if (desk.every) _each(meta), ?report];
+      final behind = [
+        if (desk.every) _each(meta),
+        // It stands at the foot of the register, and by itself only where there is none.
+        if (isBare && report != null) RowPanel(children: [report]),
+      ];
       final file = isBare
           ? null
-          : _register(above: {for (final one in late.take(LateCases.most)) one['id']});
+          : _register(
+              above: {for (final one in late.take(LateCases.most)) one['id']},
+              report: report,
+            );
 
       if (!isWide) {
         return Column(
@@ -296,7 +304,7 @@ class _FileState extends State<_File> with Acts {
   );
 
   /// The register, with what narrows it at its head.
-  Widget _register({required Set<Object?> above}) {
+  Widget _register({required Set<Object?> above, Widget? report}) {
     final strings = Strings.of(context);
     final said = _said(strings);
 
@@ -333,6 +341,7 @@ class _FileState extends State<_File> with Acts {
             ),
           if (_filters.length > 1)
             LeadsOn.more(strings('legal.frame.clearFilters'), () => _narrow(const {})),
+          ?report,
         ],
       ),
     );

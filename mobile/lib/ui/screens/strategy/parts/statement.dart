@@ -12,72 +12,10 @@ import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
-import 'facts.dart';
 import 'figures.dart' show daysNamed;
 import 'lights.dart';
 import 'said.dart';
 import 'words.dart' show PartsBelow, beside;
-
-/// One thing that is said, what it says, and what that rests on. Two sources that disagree stand under
-/// one another, and neither replaces the other.
-class StatementTile extends StatelessWidget {
-  const StatementTile({
-    super.key,
-    required this.title,
-    required this.says,
-    this.note,
-    this.onEvidence,
-    this.onTap,
-    this.acts = const [],
-  });
-
-  final String title;
-  final String? note;
-
-  /// A fact as [FactValue] takes it, or several that disagree, each with `standing`, and where there are
-  /// such `place`, `confidence` and `evidence`, which says that there is some. Null where nothing is said.
-  final Object? says;
-
-  /// Opens what one of them rests on. Offered only where there is some.
-  final void Function(Map<String, dynamic> fact)? onEvidence;
-
-  /// Opens the statement itself.
-  final VoidCallback? onTap;
-
-  /// What may be done about it.
-  final List<PageAct> acts;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final each = says is List && listOf(says).isNotEmpty
-        ? [for (final one in listOf(says)) mapOf(one)]
-        : [
-            mapOrNull(says) ?? const {'standing': 'unknown'},
-          ];
-
-    return RowTile(
-      title: isolated(title),
-      chips: [if (each.length > 1) const StandingChip('conflicting')],
-      lines: [note],
-      onTap: onTap,
-      acts: acts,
-      children: [
-        for (final (index, fact) in each.indexed) ...[
-          if (index > 0) const Divider(height: 16),
-          FactValue(fact),
-          if (countryName(strings, fact['place']) case final place?)
-            Text(place, style: Theme.of(context).textTheme.bodySmall),
-          if (mapOrNull(fact['confidence']) case final sure?) ConfidenceNote(sure),
-          if (onEvidence case final open? when _hasEvidence(fact['evidence']))
-            LinkLine(strings('strategy.parts.evidence.open'), () => open(fact)),
-        ],
-      ],
-    );
-  }
-
-  static bool _hasEvidence(Object? said) => said == true || said is num && said > 0;
-}
 
 /// What something rests on, asked for when somebody opens it.
 Future<void> showEvidence(
