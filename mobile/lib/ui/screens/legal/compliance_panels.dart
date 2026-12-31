@@ -4,6 +4,7 @@
 /// files of their own.
 library;
 
+import 'law_pieces.dart' show IfAny;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/formats.dart';
@@ -315,8 +316,11 @@ class _Held extends StatelessWidget {
           ),
         for (final row in order)
           EntryRow(
-            name: said(strings, row),
-            state: NewsMark(wordFor(strings, states, row['state']), news: newsAt(row)),
+            // What has no name of its own is called by its state, and its state is not said again beside it.
+            name: said(strings, row).ifAny ?? wordFor(strings, states, row['state']),
+            state: said(strings, row).isEmpty
+                ? null
+                : NewsMark(wordFor(strings, states, row['state']), news: newsAt(row)),
             about: [
               together(strings, [
                 said(strings, row['jurisdiction'], 'name'),

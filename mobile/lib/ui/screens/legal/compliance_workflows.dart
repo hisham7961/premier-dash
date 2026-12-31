@@ -40,6 +40,28 @@ class WorkflowsPanel extends StatelessWidget {
             if (mapOrNull(run['now']) case final now?) (workflow, run, now),
       ]..sort((a, b) => '${a.$3['due_on'] ?? '9'}'.compareTo('${b.$3['due_on'] ?? '9'}'));
       final first = running.firstOrNull;
+      final add = desk.mayWrite
+          ? addsTo(
+              strings('legal.compliance.addTo'),
+              () => desk.ask(
+                context,
+                title: strings('legal.compliance.workflow.add'),
+                questions: workflowQuestions(strings, words),
+                save: (sent) => desk.repository.addWorkflow(workflowPayload(sent)),
+              ),
+            )
+          : null;
+      if (rows.isEmpty) {
+        return Tile(
+          title: strings('legal.compliance.workflow.title'),
+          rank: Rank.lead,
+          child: Blank(
+            sign: Signs.rules,
+            title: strings('legal.compliance.workflow.none'),
+            act: add == null ? null : IntrinsicWidth(child: add),
+          ),
+        );
+      }
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,23 +75,8 @@ class WorkflowsPanel extends StatelessWidget {
             ),
           RowPanel(
             title: strings('legal.compliance.workflow.title'),
-            beside: desk.mayWrite
-                ? addsTo(
-                    strings('legal.compliance.addTo'),
-                    () => desk.ask(
-                      context,
-                      title: strings('legal.compliance.workflow.add'),
-                      questions: workflowQuestions(strings, words),
-                      save: (sent) => desk.repository.addWorkflow(workflowPayload(sent)),
-                    ),
-                  )
-                : null,
+            beside: add,
             children: [
-              if (rows.isEmpty)
-                ProseText(
-                  strings('legal.compliance.workflow.none'),
-                  style: context.type.bodyMedium,
-                ),
               for (final workflow in rows)
                 _Workflow(
                   desk,

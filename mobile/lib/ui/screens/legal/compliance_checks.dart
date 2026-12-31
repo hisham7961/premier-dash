@@ -133,7 +133,8 @@ class ControlsPanel extends StatelessWidget {
           if (isCounted) '${word('working')}: ${strings('metric.unavailable')}',
           if (!share.isAvailable)
             share.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
-          if (!isCounted) strings.plural('legal.compliance.control.defined', rows.length),
+          if (!isCounted && rows.isNotEmpty)
+            strings.plural('legal.compliance.control.defined', rows.length),
         ]),
         for (final row in lanes.take(6))
           Column(
