@@ -53,7 +53,15 @@ Every step of the way back, of stopping it and of the second factor with invente
 
 The web beside it: `dev.sh` before `xserve.sh`, or its pages have no manifest.
 
+## Forecasts: what stands
+`BudgetsScreen`, `OutlookScreen` and `ReorderScreen` stand.
+- Budgets: the plan that is over, or close to it, leads by its period (not by its year as on the web: a year with one month planned is held against that month alone); the year grips into it, coral or teal by `forecast_favourable`. Rows are `_PlanRow`, a bar with a mark where the plan ends. "Monthly" is said by the name of the month, "Actual, year to date" is left out where it is the figure of the end of the year.
+- Outlook: four picks in `ScopeLine`, each `showChoiceSheet`. `ForecastChart(waitsForFinger: true)` under a figure that is already the first to come. What holds of the line is one `Caution` with all its sentences.
+- Reorder: bands are `Choice` on the black piece, `_First` is lime only where this reader has a step. The invented world has no suggestions: `SHOT_GIVE=/analytics/reorder=/tmp/premier-v4/tmp/shots/mb0/reorder.json` where `phone.sh KEY PORT` starts it.
+- Not looked at in pictures: these three empty, refused, waiting and offline; the reorder list for one product alone or for a reader who decides nothing; a budget still under way.
+
 ## What is left
+- `WhatIfScreen`, `AssistantScreen`, `ConversationScreen`, `NotificationsScreen` are not begun. The assistant is off in the invented world ("not checked since the last change"), so an answer wants `SHOT_GIVE`.
 - `OrdersScreen` with nothing in it says so twice ("0 orders" and the sentence), as every `PagedList` does; its refused and waiting states were not looked at in pictures.
 - The lines of the parts of the kit that are counted under `shared` (`CompanyChip` and others) are not written here.
 - The lock is drawn only as refused: the pictures have no reader of fingers that waits.

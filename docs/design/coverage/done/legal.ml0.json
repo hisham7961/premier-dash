@@ -80,6 +80,19 @@
       "on": "2026-12-31"
     }
   },
+  "phone:EstimateSheet": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What would an approved rule charge for this?",
+      "leads": "The risk it is worked out for, by name, then the day it was due, since that day decides which rules are offered",
+      "why": "It names the risk under its title, for the row it was opened from lies under the sheet; the day stands before the rule, and only what the chosen rule needs is asked after it, with the terms of the rule read out before the amount."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:EverybodysWorkScreen": {
     "rethought": {
       "by": "ml0",
@@ -216,6 +229,25 @@
       "on": "2026-12-31"
     }
   },
+  "phone:OfficerRunScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What did this run of the officer leave behind for me, and what could it not do?",
+      "leads": "How it ended in large words on black, over its nine steps drawn as a course: a bead for each thing a step left, a ring under the line for each it could not do",
+      "why": "Seven facts stood between the ending and what was left undone, and every step was written out with up to 200 records. Now the steps are one drawing the finger reads, what could not be done grips into it on amber, the steps are numbered rows as in the drawing that open on their records, records of one name are one line with their count, and the facts are at the foot; on a tablet the steps stand beside."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RunCourse": {
+        "words": "Its steps from left to right, sky for what was made, teal for what moved on, amber rings for what was left undone; a press or a drag reads one step beneath",
+        "looked": "ml0 pressed the eighth step in Arabic on the dark phone, and the test presses the last of four"
+      }
+    }
+  },
   "phone:OutsideScreen": {
     "rethought": {
       "by": "ml0",
@@ -234,6 +266,35 @@
         "looked": "ml0, by its press, in Arabic at 390"
       },
       "phonepart:StagesOnWay": "Three stages on one line, the one the page is about the largest"
+    }
+  },
+  "phone:RiskScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What can this one cost us, by when is it answered, and what do I do about it now?",
+      "leads": "The penalty in the largest figures, over the days from the one it was found to the last one somebody means to answer it by, coral from the legal day on",
+      "why": "The amount, the legal day and who has it were a figure over five label and value rows with four buttons; they are one black piece with a lane of days. What waits (a fine to decide, a closing, a confirmation, the task held up, the missing evidence) grips into it on lime with its act. Severity and likelihood came out of a fold as one place on a grid. The bar at the foot is gone, its act stands in the lime piece."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RiskLead": {
+        "words": "black over lime, coral for whoever may only read, teal once it is over",
+        "looked": "ml0, risks 1, 2 and 7, one with a fine that waits and a closed one by answers given by hand"
+      },
+      "phonepart:RiskPlace": {
+        "words": "what is wrong in its own words, then the one lit square of twenty with severity, likelihood and certainty beside it",
+        "looked": "ml0, seen on risks 1, 2, 7 and as a reader without the names"
+      },
+      "phonepart:RiskFine": {
+        "words": "each decision with its amount at the end and only a state that is not the usual; the one this reader decides stands on lime instead",
+        "looked": "ml0, by an answer given by hand with a decision that waits, one that stands and a payment"
+      },
+      "phonepart:RiskEvidence": "source, fingerprint and who filed it are said once under the pieces where all agree, on a piece where it differs",
+      "phonepart:BrokenRule": "the rule with its answer in one line, which opens on its conditions and the day they were read; without a rule it is one row"
     }
   },
   "phone:RisksScreen": {
@@ -380,6 +441,28 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:FineDecision": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "A decision was a title, a chip and up to seven lines; it is a row with the amount at its end, the day to pay by beneath, and who recorded and agreed in quiet lines, on the risk and on the case alike"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FootNote": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "What a record of the officer or a review rests on is one small sentence at the foot, under everything it holds true for, and no longer a box before the first answer."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:LeadPress": {
     "rethought": {
       "by": "ml0",
@@ -429,6 +512,17 @@
       "by": "ml0",
       "on": "2026-12-31",
       "why": "A mark and a word under the name of the need, where a framed chip stood at the end of its line and pressed the name into two"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:StepNumber": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The number of a step stood in words before its name in the review of the executives; the run of the officer counts the same way now, so one large quiet figure serves both and ties a row to its place in the drawing."
     },
     "seen": {
       "by": "ml0",
