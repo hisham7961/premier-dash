@@ -1,7 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue';
+import { endsItsWay } from '../lib/bilingual.js';
 import { useFieldLabel } from '../composables/useFieldLabel.js';
 import { useNarrowingControl } from '../composables/useNarrowing.js';
+import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
     modelValue: { type: [String, Number, null], default: '' },
@@ -14,6 +16,8 @@ const props = defineProps({
 });
 const emit = defineEmits(['update:modelValue']);
 
+const { locale } = useI18n();
+const written = (name) => (locale.value === 'ar' ? endsItsWay(name) : name);
 const label = useFieldLabel();
 const groups = computed(() => [...new Set(props.options.map(({ group }) => group ?? null))]
     .map((name) => ({ name, options: props.options.filter(({ group }) => (group ?? null) === name) })));
@@ -50,8 +54,8 @@ useNarrowingControl({ el: box, label: () => box.value?.labels?.[0]?.textContent?
     >
         <option v-if="placeholder" value="">{{ placeholder }}</option>
         <template v-for="group in groups" :key="group.name ?? ''">
-            <optgroup v-if="group.name" :label="group.name"><option v-for="option in group.options" :key="option.value" :value="option.value" :disabled="option.disabled === true">{{ option.label }}</option></optgroup>
-            <template v-else><option v-for="option in group.options" :key="option.value" :value="option.value" :disabled="option.disabled === true">{{ option.label }}</option></template>
+            <optgroup v-if="group.name" :label="group.name"><option v-for="option in group.options" :key="option.value" :value="option.value" :disabled="option.disabled === true">{{ written(option.label) }}</option></optgroup>
+            <template v-else><option v-for="option in group.options" :key="option.value" :value="option.value" :disabled="option.disabled === true">{{ written(option.label) }}</option></template>
         </template>
     </select>
 </template>

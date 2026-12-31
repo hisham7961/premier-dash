@@ -51,6 +51,7 @@ class _WatchlistsScreenState extends State<WatchlistsScreen> with NamedByItsList
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.watchlists',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
@@ -59,25 +60,27 @@ class _WatchlistsScreenState extends State<WatchlistsScreen> with NamedByItsList
       final toCoverage = _to(context, '/strategy/coverage');
 
       return [
-        AsyncSection<Json>(
-          load: () => naming(subject.desk, repository.watchlists(), 'lists'),
-          rows: 5,
-          panel: true,
-          called: words('watch.lists'),
-          builder: (context, answer) => _lists(context, subject, repository, answer),
-        ),
-        _changes(words, subject, repository),
-        if (toCoverage != null)
-          RowPanel(
-            children: [
-              EntryRow(
-                name: words('pages.coverage'),
-                about: words('coverage.subtitle'),
-                goesOn: true,
-                onTap: toCoverage,
-              ),
-            ],
+        Sides.led([
+          AsyncSection<Json>(
+            load: () => naming(subject.desk, repository.watchlists(), 'lists'),
+            rows: 5,
+            panel: true,
+            called: words('watch.lists'),
+            builder: (context, answer) => _lists(context, subject, repository, answer),
           ),
+          _changes(words, subject, repository),
+          if (toCoverage != null)
+            RowPanel(
+              children: [
+                EntryRow(
+                  name: words('pages.coverage'),
+                  about: words('coverage.subtitle'),
+                  goesOn: true,
+                  onTap: toCoverage,
+                ),
+              ],
+            ),
+        ]),
       ];
     },
   );
@@ -283,6 +286,7 @@ class WatchlistScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.watchlist',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -291,10 +295,8 @@ class WatchlistScreen extends StatelessWidget {
       return [
         RecordSection(
           load: () => repository.watchlist(id),
-          builder: (context, answer) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: _record(
+          builder: (context, answer) => Sides.led(
+            _record(
               context,
               repository,
               mapOf(answer['data']),
@@ -563,6 +565,7 @@ class WatchedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.watched',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -571,10 +574,8 @@ class WatchedScreen extends StatelessWidget {
       return [
         RecordSection(
           load: () => repository.watched(id),
-          builder: (context, answer) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: _record(
+          builder: (context, answer) => Sides.led(
+            _record(
               context,
               repository,
               mapOf(answer['data']),
@@ -812,6 +813,7 @@ class _CoverageScreenState extends State<CoverageScreen> {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.coverage',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
@@ -871,7 +873,7 @@ class _CoverageScreenState extends State<CoverageScreen> {
     );
     final cost = mapOf(all['cost']);
 
-    return PartsBelow(spacing: Space.two, [
+    return Sides.led([
       leading(
         context,
         (grip) => _howAllStand(words, stands, chosen, grip),

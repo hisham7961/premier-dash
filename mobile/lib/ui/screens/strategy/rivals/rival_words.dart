@@ -324,6 +324,7 @@ class MatchTile extends StatelessWidget {
     final first = acts.where((act) => waits && act.$1 == verdict).firstOrNull;
 
     return RowTile(
+      isAtEdge: isAsked,
       title: t('pair', {
         'ours': isolated('${one['offer_name'] ?? ''}'),
         'theirs': isolated('${item['name'] ?? ''}'),

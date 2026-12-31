@@ -67,6 +67,7 @@ class SiteScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.site',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -76,7 +77,7 @@ class SiteScreen extends StatelessWidget {
         RecordSection(
           shape: const LeadShape(),
           load: () => repository.site(id),
-          builder: (context, one) => PartsBelow(_record(context, repository, one)),
+          builder: (context, one) => Sides.led(_record(context, repository, one)),
         ),
       ];
     },
@@ -476,6 +477,7 @@ class ReadPageScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.readPage',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -485,7 +487,7 @@ class ReadPageScreen extends StatelessWidget {
         RecordSection(
           shape: const LeadShape(),
           load: () => repository.page(id),
-          builder: (context, one) => PartsBelow(_record(context, repository, one)),
+          builder: (context, one) => Sides.led(_record(context, repository, one)),
         ),
       ];
     },

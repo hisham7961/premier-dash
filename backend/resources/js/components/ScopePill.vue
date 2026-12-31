@@ -150,6 +150,8 @@ const namedOne = computed(
     transition: background-color var(--time-quick) var(--spring);
     max-inline-size: 100%;
 }
+/* Whose figures they are is said first, whichever of the choices of a page came into the bar before it. */
+.scope > .pill { order: -1; }
 .pill:hover {
     background: var(--up);
 }

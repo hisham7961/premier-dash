@@ -10,6 +10,7 @@ import { computed, ref } from 'vue';
 import ActForm from '../../components/legal/ActForm.vue';
 import CaseRows from '../../components/legal/law/CaseRows.vue';
 import Differences from '../../components/legal/law/Differences.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageComing from '../../components/layout/PageComing.vue';
@@ -28,7 +29,8 @@ import { legalRules as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { inOneLine, said } from '../../lib/legalDuty.js';
 import { formatDateTime } from '../../lib/format.js';
-import { markForm, versionLine, VERSION_TONES } from '../../lib/legalLaw.js';
+import { daysCovered } from '../../lib/legalSources.js';
+import { markForm, VERSION_TONES } from '../../lib/legalLaw.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
@@ -59,11 +61,15 @@ const stations = computed(() => sheet.value.path.steps.map((step) => ({
     note: step.state === 'now' && sheet.value.path.next ? said(sheet.value.path.next, locale.value) : step.state === 'open' ? said(step.note, locale.value) : null,
 })));
 
+/** While a step is left the way leads the sheet. Once all of them are taken it is what was: folded at the foot, and gone where the version is in force. */
+const isWalked = computed(() => !sheet.value.path.next && sheet.value.path.steps.every(({ state }) => state === 'done'));
+const isOnItsWay = computed(() => (isLive.value ? Boolean(sheet.value.path.next) : !isWalked.value));
+
 const versions = computed(() => sheet.value.versions.map((one) => ({
     key: one.id,
     name: asWritten(one.version_label),
     ...(one.is_this ? {} : { to: { name: 'legal.rule', params: { version: one.id } } }),
-    about: [inOneLine([one.pack_version && t('legal.law.inPackVersion', { name: asWritten(one.pack_version.version_label) }), one.effective_from && versionLine(one, words.value)], locale.value)],
+    about: [inOneLine([one.pack_version && t('legal.law.inPackVersion', { name: asWritten(one.pack_version.version_label) }), one.effective_from && daysCovered(one.effective_from, one.effective_to, words.value)], locale.value)],
     state: said(one.worded, locale.value),
     tone: VERSION_TONES[one.status] ?? 'neutral',
 })));
@@ -130,7 +136,7 @@ const form = computed(() => doing.value && {
       </RuleLead>
 
       <Sheet>
-        <SheetPart v-if="!isLive || sheet.path.next" :title="t('legal.law.path')" beside>
+        <SheetPart v-if="isOnItsWay" :title="t('legal.law.path')" beside>
           <template v-if="mayKeep" #acts><UiButton variant="ghost" size="sm" @click="doing = 'mark'">{{ t('legal.law.mark') }}</UiButton></template>
           <Stations :items="stations" :label="t('legal.law.path')" hue="sky" />
         </SheetPart>
@@ -149,6 +155,10 @@ const form = computed(() => doing.value && {
         </SheetPart>
 
         <TryRule v-if="!auth.isFromOutside" :sheet="sheet" />
+
+        <FoldedPart v-if="isWalked && !isLive" :label="t('legal.law.wayTaken')" :says="t('legal.law.stepsDone', { n: stations.length, all: stations.length })">
+          <Stations :items="stations" :label="t('legal.law.wayTaken')" hue="sky" />
+        </FoldedPart>
 
         <template v-if="reads.length > 0 || versionsBeside" #margin>
           <section v-if="reads.length > 0" class="aside">
