@@ -22,14 +22,12 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../kit/kit.dart';
-import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../../widgets/choice_menu.dart' show showChoiceSheet;
 import 'across_border.dart';
-import 'act_sheet.dart';
 import 'area_pieces.dart';
-import 'crossing_screen.dart';
+import 'dealing_records_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
@@ -333,11 +331,11 @@ class _DealingsState extends State<_Dealings> {
                 for (final part in movements)
                   if (mapOrNull(row[part]) case final cell?)
                     WayLane(
-                      _called(strings, part),
+                      wayCalled(strings, part),
                       Metric.from(cell['amount']),
                       // At home nothing crossed a border, so its lines are not held against those that did.
                       most: row['is_home'] == true ? 0 : most,
-                      hue: _hueOf(part),
+                      hue: hueOfWay(part),
                     ),
               ],
             ),
@@ -376,7 +374,7 @@ class _DealingsState extends State<_Dealings> {
         for (final part in movements)
           if (mapOrNull(row[part]) case final cell?) ...[
             EntryRow(
-              name: _called(strings, part),
+              name: wayCalled(strings, part),
               about: countedIn(strings, part, cell),
               figure: Figure(Metric.from(cell['amount'])),
               goesOn: true,
@@ -389,7 +387,7 @@ class _DealingsState extends State<_Dealings> {
                   for (final kind in customerKinds)
                     if (mapOrNull(customers[kind]) case final cell?)
                       EntryRow(
-                        name: _called(strings, kind),
+                        name: wayCalled(strings, kind),
                         about: countedIn(strings, kind, cell),
                         figure: Figure(Metric.from(cell['amount'])),
                         goesOn: true,
@@ -447,7 +445,7 @@ class _DealingsState extends State<_Dealings> {
         for (final kind in customerKinds)
           if (mapOrNull(customers[kind]) case final cell?)
             EntryRow(
-              name: _called(strings, kind),
+              name: wayCalled(strings, kind),
               about: countedIn(strings, kind, cell),
               figure: Figure(Metric.from(cell['amount'])),
               beneath: kind == 'not_known'
@@ -505,10 +503,10 @@ class _DealingsState extends State<_Dealings> {
           for (final way in ways)
             if (mapOrNull(row[way]) case final cell?)
               EntryRow(
-                name: _called(strings, way),
+                name: wayCalled(strings, way),
                 about: countedIn(strings, way, cell),
                 figure: Figure(Metric.from(cell['amount'])),
-                beneath: laneOf(context, Metric.from(cell['amount']), most, _hueOf(way)),
+                beneath: laneOf(context, Metric.from(cell['amount']), most, hueOfWay(way)),
                 goesOn: true,
                 onTap: () => _records(
                   row,
@@ -546,6 +544,7 @@ class _DealingsState extends State<_Dealings> {
         for (final part in of)
           if (row[part] != null) part,
       ],
+      figures: {for (final part in of) part: ?mapOrNull(row[part])},
       first: first,
       country: country,
       state: state,
@@ -649,13 +648,6 @@ class _Beside {
   final bool isLeast;
 }
 
-/// Sold is violet, collected azure, paid out coral, on every line of the page.
-HueStep Function(Spectrum hues) _hueOf(String way) => switch (way) {
-  'received' => (hues) => hues.azure,
-  'paid' || 'bought' => (hues) => hues.coral,
-  _ => (hues) => hues.violet,
-};
-
 /// Lines that part the one above them, a step in from it.
 class _Within extends StatelessWidget {
   const _Within({required this.children, this.title});
@@ -681,123 +673,4 @@ class _Within extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// What was done, or whom it was sold to.
-String _called(Strings strings, String part) =>
-    strings('legal.crossBorder.dealing.${customerKinds.contains(part) ? 'customers.' : ''}$part');
-
-/// The documents or payments one line was added up from, one way at a time.
-class DealingRecordsScreen extends StatelessWidget {
-  const DealingRecordsScreen({
-    super.key,
-    required this.auth,
-    required this.entity,
-    required this.about,
-    required this.title,
-    required this.of,
-    this.first,
-    this.country,
-    this.state,
-    this.other,
-  });
-
-  final AuthController auth;
-  final int entity;
-
-  /// Over which days, and out of whose books.
-  final Json about;
-
-  /// The country's name, or the other entity's.
-  final String title;
-
-  /// What was done: `sales`, `received` and `paid`, or `sold` and `bought`; or whom it was sold to,
-  /// as [customerKinds] has them.
-  final List<String> of;
-
-  /// Which of them the reader pressed; the first where nobody chose.
-  final String? first;
-
-  /// Two letters, or `none` where the other party's country is not recorded.
-  final String? country;
-
-  /// As Odoo names it, or `none` where the customer's address has no state.
-  final String? state;
-  final int? other;
-
-  Json _asked(String part) => switch (part) {
-    'sales' => {'of': 'sales', 'country': ?country, 'state': ?state},
-    _ when customerKinds.contains(part) => {'of': 'sales', 'customer': part, 'country': ?country},
-    'received' || 'paid' => {'of': 'payments', 'side': part, 'country': ?country},
-    _ => {'of': 'own_entities', 'side': part, 'other': ?other},
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    String said(String key) => strings('legal.crossBorder.dealing.$key');
-
-    return Scaffold(
-      appBar: HeadBar(title: Text(title)),
-      body: SectionedPage(
-        child: FindList(
-          segments: of.length > 1
-              ? ('part', [for (final part in of) (part, _called(strings, part))])
-              : null,
-          start: {'part': first ?? of.first},
-          ask: (query) {
-            final part = '${query['part']}';
-
-            return CrossBorderRepository(auth.api, entity).dealingRecords({
-              ...about,
-              ..._asked(part),
-              for (final MapEntry(:key, :value) in query.entries)
-                if (key != 'part') key: value,
-            });
-          },
-          none: (_) => said('noRecords'),
-          whyNone: (meta) => withoutBooks(meta) == null ? null : ofItsBooks(strings, meta),
-          notes: (meta) => [
-            if (withoutBooks(meta) == null) ?ofItsBooks(strings, meta),
-            if (meta['names_withheld'] == true && other == null)
-              strings('legal.shared.namesWithheld'),
-          ],
-          row: (row, meta) => RecordRow(
-            title: isolated('${row['name']}'),
-            end: MetricText(Metric.from(row['amount'])),
-            lines: [
-              if (meta['names_withheld'] != true && other == null)
-                row['party'] == null ? strings('legal.shared.notRecorded') : named(row['party']),
-              together(strings, [
-                if (state == null && row['state'] != null) isolated('${row['state']}'),
-                if (country == null && row['country'] != null) labelOf(strings, row['country'], ''),
-                if (row['customer'] != null && !customerKinds.any(of.contains))
-                  said('customer.${row['customer']}'),
-              ]),
-              inTurn([
-                together(strings, [
-                  formats.date('${row['on']}'),
-                  if (row['reference'] != null) isolated('${row['reference']}'),
-                ]),
-                if (row['reverses'] == true) strings('legal.crossBorder.party.reverses'),
-              ]),
-            ],
-            // A payment is not a supply, so nothing crossed a border with it.
-            onTap: row['what'] != 'document'
-                ? null
-                : () => openAndReturn(
-                    context,
-                    CrossingScreen(
-                      auth: auth,
-                      entity: entity,
-                      about: 'documents',
-                      id: idOf(row['id']),
-                    ),
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
 }
