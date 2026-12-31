@@ -105,10 +105,11 @@ List<String> whoAndSince(BuildContext context, GuardrailWords words, Json hold) 
 
 /// What a policy is about: which operations, and what narrows it further.
 class PolicyAbout extends StatelessWidget {
-  const PolicyAbout(this.words, this.about, {super.key});
+  const PolicyAbout(this.words, this.about, {super.key, this.grip});
 
   final GuardrailWords words;
   final Json about;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
@@ -116,25 +117,38 @@ class PolicyAbout extends StatelessWidget {
     String t(String key) => strings('legal.guardrail.$key');
 
     return Tile(
-      title: t('about'),
+      title: grip == null ? t('about') : null,
       block: (hues) => hues.sky,
+      grip: grip,
       child: Builder(
-        builder: (context) => Pairs([
-          (t('whose'), policyIsOf(strings, words, about)),
-          (t('operation'), policyCovers(strings, words, about)),
-          if (mapOrNull(about['rule_version']) case final rule?)
-            (t('rule'), ruleOf(strings, rule['called'], rule['label'])),
-          if (words.maybe(strings, 'violation_type', about['violation_type']) case final kind?)
-            (t('breachKind'), kind),
-          if (words.maybe(strings, 'severity_threshold', about['severity']) case final how?)
-            (t('breachSeverity'), how),
-          if (nameOf(strings, about['jurisdiction']) case final place?) (t('place'), named(place)),
-          if (about['activity'] ?? about['activity_code'] case final activity?)
-            (t('activity'), named(activity)),
-        ]),
+        builder: (context) => _under(
+          BesideGrip(grip, child: Headline(t('about'))),
+          Pairs([
+            (t('whose'), policyIsOf(strings, words, about)),
+            (t('operation'), policyCovers(strings, words, about)),
+            if (mapOrNull(about['rule_version']) case final rule?)
+              (t('rule'), ruleOf(strings, rule['called'], rule['label'])),
+            if (words.maybe(strings, 'violation_type', about['violation_type']) case final kind?)
+              (t('breachKind'), kind),
+            if (words.maybe(strings, 'severity_threshold', about['severity']) case final how?)
+              (t('breachSeverity'), how),
+            if (nameOf(strings, about['jurisdiction']) case final place?)
+              (t('place'), named(place)),
+            if (about['activity'] ?? about['activity_code'] case final activity?)
+              (t('activity'), named(activity)),
+          ]),
+        ),
       ),
     );
   }
+
+  Widget _under(Widget name, Widget facts) => grip == null
+      ? facts
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [name, facts],
+        );
 }
 
 // ─── Answering ───
