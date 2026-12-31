@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 177 | 928 | 697 |
 | A flow in bands (`flow`) | 55 | 1597 | 1130 |
 | A heading that states the finding (`finding`) | 87 | 157 | 118 |
-| Any of the three | 319 | 1811 of 3846 | 1279 |
+| Any of the three | 319 | 1811 of 3848 | 1279 |
 
 ## Where mending reaches furthest
 
@@ -1298,7 +1298,7 @@ Built of the new parts, and not finished:
 
 And 6 that wait for their redesign.
 
-## Between the centers (625 of 1469 lines)
+## Between the centers (625 of 1471 lines)
 
 Built of the new parts, and not finished:
 
@@ -1519,7 +1519,7 @@ Built of the new parts, and not finished:
 - `part:strategy/plans/PlanFrame`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/plans/PlanLinks`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/plans/PlanTop`: finding ×2, flow ×1; first components/strategy/plans/PlanTop.vue:40
-- `part:strategy/plans/PointsWait`: paper ×1, flow ×1; first components/strategy/plans/PointsWait.vue:77
+- `part:strategy/plans/PointsWait`: paper ×1, flow ×1; first components/strategy/plans/PointsWait.vue:70
 - `part:strategy/plans/ScenarioCases`: finding ×1; first components/strategy/plans/ScenarioCases.vue:60
 - `part:strategy/plans/WorkInFull`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/presence/AdviceList`: paper ×4, flow ×1; first components/strategy/presence/AdviceField.vue:44
