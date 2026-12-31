@@ -149,7 +149,7 @@ const isTold = computed(() => props.coming || MATTERS.some(([intent]) => known[i
         <div v-if="!beside && one.strokes?.length" class="strokes" aria-hidden="true"><i v-for="(isCritical, i) in one.strokes" :key="i" :class="{ 'is-critical': isCritical }" /></div>
         <p v-if="one.note" class="matter__more">{{ one.note }}<template v-if="one.first">{{ ' ' }}<OpenableName :to="one.first.to" class="matter__link"><bdi>{{ one.first.name }}</bdi></OpenableName></template></p>
       </template>
-      <div v-else-if="coming" class="matter__coming"><span class="sr-only">{{ t('common.loading') }}</span></div>
+      <div v-else-if="coming" class="matter__coming"><span class="sr-only">{{ t('states.loading') }}</span></div>
     </li>
   </ul>
 </template>
