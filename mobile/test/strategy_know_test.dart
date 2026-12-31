@@ -466,6 +466,7 @@ void main() {
       };
       var screen = await _open(tester, 'strategy.brands', answers: {'$_at/brands': nothing});
       expect(screen.lines, contains('No brand was entered or found yet.'));
+      expect(screen.lines, contains('Start the onboarding'));
 
       screen = await _open(
         tester,
