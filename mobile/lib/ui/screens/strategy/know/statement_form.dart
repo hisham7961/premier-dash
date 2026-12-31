@@ -258,6 +258,8 @@ Future<Json?> askStatement(
       body: corrects ? t('correctBody') : null,
       action: t(corrects ? 'correct' : 'add'),
       asks: form.asks,
+      // What it says and for whom comes first; how it is told apart and what it rests on may be said later.
+      mayWait: const {'by', 'measure', 'priority', 'currency', 'rests_on', 'is_public'},
       held: form.held,
       settle: StatementForm.settle,
       wrong: form.wrong,
