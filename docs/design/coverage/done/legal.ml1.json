@@ -124,6 +124,32 @@
       "on": "2026-12-31"
     }
   },
+  "phone:PricingFileScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Where does this price stand among those of others, and what keeps the file from being approved?",
+      "leads": "The tested result, large, over the range that was found, with the conclusion under it",
+      "why": "The standing led and the result was the fifth of six rows; the result leads now, how the file stands with its next step grips in, and what was sold and bought is drawn by size before its entries"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:PricingFilesScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which files on prices between related parties has nobody approved, and where do their results stand?",
+      "leads": "How many wait for an approval, over the range each study found with a post at the file's own result",
+      "why": "The count stood alone over a list; the range is drawn now, the first draft grips in and opens, and with no file at all the act that draws one up stands there in its place"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:SupplyKindsScreen": {
     "rethought": {
       "by": "ml1",

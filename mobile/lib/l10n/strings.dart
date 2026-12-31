@@ -13835,6 +13835,7 @@ const Map<String, String> _en = {
   'legal.crossBorder.withhold.relief.exemption':
       'The recipient’s country exempts the income (article {article}).',
   'legal.crossBorder.withhold.asOf': 'Worked out for a payment on {on}.',
+  'legal.crossBorder.pricing.openFile': 'Open the file',
   'legal.crossBorder.pricing.lead': 'Files nobody has approved',
   'legal.crossBorder.pricing.outOf': 'Out of {n} files for this period.',
   'legal.crossBorder.pricing.outOfOne': 'Out of {n} file for this period.',
@@ -30273,6 +30274,7 @@ const Map<String, String> _ar = {
       'يُحتسب المستقطع من ضريبة بلد المستلم (المادة {article}).',
   'legal.crossBorder.withhold.relief.exemption': 'يُعفى الدخل في بلد المستلم (المادة {article}).',
   'legal.crossBorder.withhold.asOf': 'محسوبة لدفعة بتاريخ {on}.',
+  'legal.crossBorder.pricing.openFile': 'فتح الملف',
   'legal.crossBorder.pricing.lead': 'ملفات لم يعتمدها أحد',
   'legal.crossBorder.pricing.outOf': 'من {n} ملف عن هذه الفترة.',
   'legal.crossBorder.pricing.outOfMany': 'من {n} ملفاً عن هذه الفترة.',

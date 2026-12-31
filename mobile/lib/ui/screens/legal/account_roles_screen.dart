@@ -215,14 +215,12 @@ mixin _Gives<W extends StatefulWidget> on State<W>, Acts<W> {
           (
             '${account['account_id']}',
             named(account['name']),
-            _placeOf(
-              strings,
-              account,
-              switch (roles.where((one) => one['id'] == account['role']).firstOrNull) {
-                final has? => _roleName(strings, has),
-                null => null,
-              },
-            ),
+            _placeOf(strings, account, switch (roles
+                .where((one) => one['id'] == account['role'])
+                .firstOrNull) {
+              final has? => _roleName(strings, has),
+              null => null,
+            }),
           ),
       ],
     );
@@ -322,7 +320,9 @@ class _BoardState extends State<_Board> with Acts, _Gives {
                         spacing: Space.two,
                         children: [
                           for (var beside = 0; beside < across; beside++)
-                            Expanded(child: fields.elementAtOrNull(at + beside) ?? const SizedBox()),
+                            Expanded(
+                              child: fields.elementAtOrNull(at + beside) ?? const SizedBox(),
+                            ),
                         ],
                       ),
                     ),
@@ -453,10 +453,7 @@ class _ChartState extends State<_Chart> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            BesideGrip(
-              widget.grip,
-              child: Headline(strings('accounts.roles.chart')),
-            ),
+            BesideGrip(widget.grip, child: Headline(strings('accounts.roles.chart'))),
             if (widget.accounts.isNotEmpty)
               ScopeLine([
                 FindPick(
