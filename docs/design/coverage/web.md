@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 247 | 130 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1734 | 1389 | 2047 | 5 |
+| Parts | 1734 | 1389 | 2046 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3516 | 2189 | 3858 | 42 |
+| All | 3516 | 2189 | 3857 | 42 |
 
 13 that the release before had and this one has not.
 
@@ -40,12 +40,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
-| Legal and compliance (`legal`) | 579 | 274 | 889 | 851 |
+| Legal and compliance (`legal`) | 579 | 274 | 890 | 851 |
 | Strategy (`strategy`) | 77 | 137 | 289 | 409 |
 | AI workforce and virtual office (`workforce`) | 72 | 106 | 304 | 310 |
 | Enterprise center (V7) (`enterprise`) | 229 | 71 | 239 | 271 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 461 | 4 | 1006 | 1472 |
+| Between the centers (`shared`) | 461 | 4 | 1005 | 1471 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
