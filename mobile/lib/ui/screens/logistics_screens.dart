@@ -188,7 +188,7 @@ class _CameInLead extends StatelessWidget {
     final (from, to) = filters.window();
     final grain = filters.grain;
 
-    Widget lead(AnalysisResult? found, {bool isComing = false}) {
+    Widget lead(AnalysisResult? found, {bool isComing = false, Widget? missed}) {
       final plots = courseOf(strings, found, 'collections', grain: grain);
 
       return LeadTile(
@@ -203,6 +203,7 @@ class _CameInLead extends StatelessWidget {
         isComing: isComing,
         plots: plots.length > 1 ? plots : const [],
         says: strings('kpi.collections'),
+        foot: missed,
       );
     }
 
@@ -215,6 +216,7 @@ class _CameInLead extends StatelessWidget {
         'limit': 60,
       }),
       refused: (context) => lead(null),
+      failed: (context, missed) => lead(null, missed: missed),
       builder: (context, found) => lead(found, isComing: found == null),
     );
   }
@@ -444,6 +446,7 @@ class _Moving extends StatelessWidget {
     beside: beside,
     load: _read,
     refused: (context) => _lead(context, null, grip, isRefused: true),
+    failed: (context, missed) => _lead(context, null, grip, isRefused: true, missed: missed),
     builder: (context, found) {
       final oldest = found?.oldest;
       if (found != null && oldest == null) return _lead(context, found, grip);
@@ -467,7 +470,13 @@ class _Moving extends StatelessWidget {
   );
 
   /// The late ones where there are any, all of them otherwise: over a band for each kind.
-  Widget _lead(BuildContext context, _Movements? found, Cuts? grip, {bool isRefused = false}) {
+  Widget _lead(
+    BuildContext context,
+    _Movements? found,
+    Cuts? grip, {
+    bool isRefused = false,
+    Widget? missed,
+  }) {
     final strings = Strings.of(context);
     final late = found?.late ?? 0;
     final isLate = late > 0;
@@ -502,7 +511,7 @@ class _Moving extends StatelessWidget {
             AboveGrip(
               grip,
               child: !isLate
-                  ? null
+                  ? missed
                   : DrawingKey([
                       (strings('deliveries.lateNow'), context.hues.coral.hue),
                       (strings('deliveries.inTime'), context.hues.teal.hue),

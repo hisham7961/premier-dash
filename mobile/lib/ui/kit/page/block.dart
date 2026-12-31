@@ -3,10 +3,13 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/api_client.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/metric.dart';
 import '../../../theme/app_theme.dart';
 import '../figure.dart';
+import '../signs.dart';
+import '../act.dart';
 import '../tile.dart';
 import 'known.dart';
 
@@ -114,10 +117,16 @@ class Later<T> extends StatefulWidget {
     required this.beside,
     required this.builder,
     this.refused,
+    this.failed,
   });
 
   /// Where it cannot be had: without the room that was kept for it. Without it [builder] stands as it is.
   final WidgetBuilder? refused;
+
+  /// Where it was asked for and did not come, though this reader may have it: the same place with [missed] in it, the
+  /// line that says so and asks again. A page that leads with what is asked for here gives it, or the reader takes a
+  /// smaller lead for the whole of it. Who may not have it is told nothing and gets [refused].
+  final Widget Function(BuildContext context, Widget missed)? failed;
 
   final Future<T> Function() load;
 
@@ -132,6 +141,8 @@ class Later<T> extends StatefulWidget {
 class _LaterState<T> extends State<Later<T>> {
   T? _found;
   bool _isRefused = false;
+  bool _hasFailed = false;
+  bool _isOffline = false;
   int _asked = 0;
 
   @override
@@ -145,7 +156,12 @@ class _LaterState<T> extends State<Later<T>> {
     super.didUpdateWidget(old);
     if (identical(old.beside, widget.beside)) return;
     _found = null;
-    _isRefused = false;
+    _isRefused = _hasFailed = false;
+    _ask();
+  }
+
+  void _again() {
+    setState(() => _isRefused = _hasFailed = false);
     _ask();
   }
 
@@ -154,15 +170,47 @@ class _LaterState<T> extends State<Later<T>> {
     try {
       final found = await widget.load();
       if (mounted && own == _asked) setState(() => _found = found);
-    } on Exception {
+    } on Exception catch (cause) {
       // The figure it belongs to stands without its drawing.
-      if (mounted && own == _asked) setState(() => _isRefused = true);
+      if (!mounted || own != _asked) return;
+      setState(() {
+        _isRefused = true;
+        _hasFailed = cause is! ApiException || !(cause.isForbidden || cause.isTurnedOff);
+        _isOffline = cause is ApiException && cause.isOffline;
+      });
     }
   }
 
   @override
-  Widget build(BuildContext context) => switch (widget.refused) {
-    final without? when _isRefused => without(context),
+  Widget build(BuildContext context) => switch ((widget.failed, widget.refused)) {
+    (final told?, _) when _hasFailed => told(
+      context,
+      Missed(onAgain: _again, isOffline: _isOffline),
+    ),
+    (_, final without?) when _isRefused => without(context),
     _ => widget.builder(context, _found),
   };
+}
+
+/// One line inside a piece whose further answer did not come, with the press that asks for it once more.
+class Missed extends StatelessWidget {
+  const Missed({super.key, required this.onAgain, this.isOffline = false});
+
+  final VoidCallback onAgain;
+  final bool isOffline;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Wrap(
+      spacing: Space.three,
+      runSpacing: Space.one,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(strings(isOffline ? 'state.offline' : 'state.missed'), style: context.type.bodyMedium),
+        WordLink(strings('app.retry'), sign: Signs.sync, onPressed: onAgain),
+      ],
+    );
+  }
 }

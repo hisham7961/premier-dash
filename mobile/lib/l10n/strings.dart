@@ -9796,6 +9796,7 @@ const Map<String, String> _en = {
   'permissions.named.finance.view_tax': 'View tax',
   // Drawn over figures that are real and are the previous answer: the refresh did not
   // happen, so what is on the screen is not the scope on the label.
+  'state.missed': 'The rest did not load',
   'state.notRefreshed': 'These figures were not refreshed',
   'state.notRefreshedError': 'The last request did not finish. This is the previous answer.',
   'state.notRefreshedOffline': 'There is no connection. This is the previous answer.',
@@ -26003,6 +26004,7 @@ const Map<String, String> _ar = {
   'permissions.named.tax.view_exposure': 'عرض المبالغ الضريبية',
   'permissions.named.finance.view': 'عرض المالية',
   'permissions.named.finance.view_tax': 'عرض الضريبة',
+  'state.missed': 'لم يصل الباقي',
   'state.notRefreshed': 'لم يجرِ تحديث هذه الأرقام',
   'state.notRefreshedError': 'لم يكتمل الطلب الأخير. هذه هي الإجابة السابقة.',
   'state.notRefreshedOffline': 'لا يوجد اتصال. هذه هي الإجابة السابقة.',
