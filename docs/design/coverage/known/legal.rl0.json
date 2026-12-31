@@ -417,6 +417,132 @@
       "page": "^legal\\.rule$",
       "what": "^\"?(ما بقي قبل أن تسري|What is left before it applies)\"?$",
       "why": "A version whose ten steps are all taken has nothing left before it applies: the steps with who took them and when stand folded at the foot, named How it came into force. A version on its way keeps the heading."
+    },
+    {
+      "page": "^legal\\.calendar$",
+      "what": "^(جميع الكيانات|التسعون يوماً القادمة|أي سجل)$|^\"إظهار ما سُوّي أيضاً\" \\(checkbox\\)$|^\"(الأيام|السجل)\" \\(choice\\)$|^\"الكيان القانوني\" does not offer \"جميع الكيانات\"",
+      "why": "In a hand the company, the days, the kind of record and the switch for what is settled stand behind the button Filters over the days; pressed on 31 December on the calendar of one country, all four stand there with every choice."
+    },
+    {
+      "page": "^legal\\.calendar$",
+      "what": "^تسجيل أو ترخيص، شركة خط الأرز (لتجارة المستلزمات الطبية|للتجزئة) ذ\\.م\\.م، الكويت$",
+      "why": "The records without a day stand under the name of their company, which each line no longer repeats: what the day would be, the kind of record and the place."
+    },
+    {
+      "page": "^legal\\.calendar$",
+      "what": "^يتولاه هدى النخيل$|^\"(تجديد تصريح المستودع \\(مثال\\)|أبرز ما يميزك: Tirazel Care|تجديد عقد إيجار المكتب|وثيقة موظف)\" to |^(2026|15) \"(تجديد تصريح المستودع|عرض الكل)|^10 \"عرض الكل\"",
+      "after": "",
+      "why": "A month shows its first days and the rest with Show all, now cut at a day and not at a line, so other lines stand before the press. Opened whole on 31 December beside the release before: the same records, the same links and the same names of who holds them."
+    },
+    {
+      "page": "^legal\\.cases$",
+      "what": "^\"(فتح تقرير «القضايا المفتوحة»|Open the report “Open cases”)\" to /reports\\?report=legal_cases$",
+      "why": "This company has no case at all, and the report of open cases would be an empty list; the way to it stands under the register as soon as one case is recorded (seen on the company that has three)."
+    },
+    {
+      "page": "^legal\\.documents$",
+      "what": "^POST /legal/entities/\\d+/contract-texts\\?",
+      "why": "Draft a contract stands on the page and opens the window of a new template; it was filled in and sent beside the release before on 31 December and sends the same kind, language, titles and headings. The tour did not reach its last button."
+    },
+    {
+      "page": "^legal\\.governance$",
+      "what": "^[12] \"حذف السطر\"",
+      "why": "Each line that is added to the agenda, the people present or the papers brings the button that takes it out, numbered as before; the tour opened the window of a decision twice less."
+    },
+    {
+      "page": "^legal\\.inbox$",
+      "what": "^واحد (متأخر|موعده لاحق)$|^اثنان بلا تاريخ$",
+      "why": "What is late is counted in the head and is a way to those rows; without a day and later keep their number on the lens over the list."
+    },
+    {
+      "page": "^legal\\.inbox$",
+      "what": "^(من يتولى هذا العمل؟|يظهر في قائمة أعمال من تختاره\\.)$",
+      "after": "^أسنده إلى غيرك",
+      "why": "The window that hands a piece of work to somebody else was opened on 31 December: the question is its title, the work stands by name under it, and the sentence stands at the box."
+    },
+    {
+      "page": "^legal\\.inbox$",
+      "what": "^\"من يعمله \\*\" \\(choice\\)$",
+      "after": "^أضف عملاً متكرراً$",
+      "why": "The window of a repeating piece of work asks who does it, with the same people (opened with and without a company chosen, 31 December); the list comes with an answer of its own, which the tour did not wait for."
+    },
+    {
+      "page": "^legal\\.inbox$",
+      "what": "^(POST /legal/standing-tasks|(PUT|DELETE) /legal/standing-tasks/\\d+)\\?",
+      "why": "Adding, changing and taking away a repeating piece of work were each pressed to the last button beside the release before on 31 December, and send the same; the tour stopped before the end."
+    },
+    {
+      "page": "^legal\\.inbox$",
+      "what": "^(\\d{4}-\\d{2}-\\d{2} )?\"?من (طارق السحابي|Example |Gulfline)|^(A reading was refused for three days|The shared machines are divided|To begin with the oldest|To see where our name|The market of the Emirates|The buyer has no account|Checked against the lease|The books of November|Read by the warehouse|Two weeks of asking)|\" to /(legal/(approvals\\?request=|guardrails/decisions/|correspondence/|status/|entities/|tax-ledger/credits|documents/contracts/|advisors/|data-room/)|enterprise/agreements/)|^\"عرض أقل\" \\(button\\)$",
+      "after": "^عرض الكل \\(49\\)$",
+      "why": "The 49 decisions that wait open with Show all as before: read beside the release before on 31 December with Decision chosen, all 49 requests stand there with who asked, the reason and the way to the record. The tour opened another number of them first."
+    },
+    {
+      "page": "^legal\\.inbox$",
+      "what": "^2026-12-27 \"من طارق السحابي\"|^2026 \"(ضريبة المبيعات Q4 الكويت|طُلب منك التدخل الربع)|^\"عرض الكل \\((49|69)\\)\" \\(button\\)|^\"عرض الكل \\((49|69)\\)\"$",
+      "why": "Each opens with Show all under the time it belongs to, as before; the tour pressed that button once less."
+    },
+    {
+      "page": "^legal\\.jurisdiction$",
+      "what": "^كما كانت في # \\.$",
+      "why": "With a day in the past chosen the subject that is read says it with its name, 'Tax on profits as it stood on' and the day, and the choice in the bar says it for the page."
+    },
+    {
+      "page": "^legal\\.jurisdiction$",
+      "what": "^PATCH /legal/jurisdictions/\\d+\\? ?.*|^PATCH /legal/jurisdictions/\\d+\\?",
+      "why": "Correcting a place and switching it off were pressed to the last button beside the release before on 31 December, and send the same fields; the tour pressed them at another place."
+    },
+    {
+      "page": "^legal\\.jurisdiction$",
+      "what": "^(ثلاثة أحرف، مثل USD\\.|تُحسب المواعيد الأخيرة بتوقيته\\.|لا تُدوَّن إلا إذا ذكرها نص رسمي، ومعها اليوم\\..*)$|^\"(المنطقة الزمنية|اليوم من ذلك الشهر)\" \\(text\\)$|^\"الشهر الذي تبدأ فيه سنته الضريبية\" \\(choice\\)$|^\"ملاحظات\" \\(long text\\)$",
+      "after": "^صحّح$",
+      "why": "The window that corrects a place holds them folded under one line that names what is written already and what can be added; opened on 31 December beside the release before, every box and hint stands in it."
+    },
+    {
+      "page": "^legal\\.jurisdiction$",
+      "what": "^(اسم قصير تختاره لها\\.|لا تُعرض إلا النصوص التي اعتمدها مراجع\\..*)$|^\"(اسم الجهة \\((بالعربية|بالإنجليزية)\\) \\*|الموقع)\" \\(text\\)$|^\"ماذا تفعل \\*\" \\(choice\\)$|^\"النص الذي يذكرها\" \\(search\\)$",
+      "after": "^أضف جهة$",
+      "why": "The window that adds an authority was opened beside the release before on 31 December: both names, what it does, its site and the text that names it stand in it with their hints. The tour opened that of another place."
+    },
+    {
+      "page": "^legal\\.jurisdiction$",
+      "what": "^(اكتبها كما هي منشورة\\.|نص رسمي مقبول\\.|مثل الجدول # ، أو رقم الصفحة|سطر لكل سعر، وبالاتجاهين|اتركه فارغاً إن كان ليوم واحد)|^\"(النص الذي أُخذت منه \\*|موضعها في ذلك النص|المبلغ \\*|يساوي \\*|بعملة \\*|يسري من \\*|يسري حتى)\" \\((search|text|date)\\)$|^\"إضافة سعر آخر\" \\(button\\)$|^2 \"مثل الجدول أو رقم الصفحة\"",
+      "after": "^تسجيل أسعار صرف$",
+      "why": "The window that records rates was opened beside the release before on 31 December: the text and the place in it, a line for each rate with both currencies and its days, and the button for another line, each with its hint. The tour opened that of another place."
+    },
+    {
+      "page": "^legal\\.jurisdiction$",
+      "what": "^\"افتح الموضوع\" \\(button\\)$",
+      "after": "^اكتب قاعدة$",
+      "why": "The window that begins a rule was opened beside the release before on 31 December and ends with the same button; the tour opened that of another place."
+    },
+    {
+      "page": "^legal\\.jurisdiction$",
+      "what": "^\"عرض الكل\"$",
+      "why": "Each long list of the page has its own Show all with its number; two of them are one list now, so there is one less."
+    },
+    {
+      "page": "^legal\\.monitoring$",
+      "what": "^(كل يوم، الفحص القادم في #|لم يُفحص هذا بعد|لم يحن موعد أول فحص له\\.)$",
+      "after": "^a row$",
+      "why": "The page of one subject opens from its name or its mark on the rings and says all three: how often and when next, that nobody has looked yet, and that its first day has not come (read for the changes of the law on 31 December). A row that was one press has no name of its own, so the tour did not go in there."
+    },
+    {
+      "page": "^legal\\.monitoring$",
+      "what": "^0 \"مواضيع وُجد فيها شيء\"|^(مواضيع وُجد فيها شيء|Subjects where something was found)$|^(16|#) (موضوعاً لم تُفحص بعد|subjects have not been looked at yet)$",
+      "why": "Where nothing was looked at yet the page leads with how many wait for their first look and on which day; nought found over what nobody read would sound as if all were well. The count of what was found leads once there was a look."
+    },
+    {
+      "page": "^legal\\.inbox$",
+      "what": "^\"إسناد العمل\" \\(button\\)$",
+      "after": "^أسنده إلى غيرك",
+      "why": "The window that hands work to somebody else was opened on 31 December and ends with this button; the tour opened it once less."
+    },
+    {
+      "page": "^legal\\.inbox$",
+      "what": "^\"الحالة\" does not offer \"لم يبدأ\", \"قيد العمل\"",
+      "after": "^folded$",
+      "why": "In a hand the choice of state stands behind Filters with all five of its answers, read there on 31 December; the tour read it while its words were still coming."
     }
   ],
   "renamed": [
@@ -434,6 +560,14 @@
       "before": "هل تصل اللائحة الأوروبية لحماية البيانات إلى هذا الكيان؟",
       "after": "اللائحة الأوروبية لحماية البيانات",
       "why": "The question is a piece of its own beside whether privacy law applies, and a piece is named for what it holds; the answer under it says whether the regulation applies."
+    }
+  ],
+  "faults": [
+    {
+      "page": "^legal\\.approvals$",
+      "kind": "language",
+      "what": "^Arabic written by the server: \"(يقوم وحده بما يلي|عدد أيام الانتظار قبل التذكير|لا يرسل تذكيراً بين)",
+      "why": "What an adviser may do is a paper that is approved word by word; it was written down in Arabic when it was asked for, and whoever decides reads the words that are approved, as in the release before."
     }
   ]
 }

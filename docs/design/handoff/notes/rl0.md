@@ -91,3 +91,9 @@
 - `ReadInItsPaper`: several names in one clause are joined by `inOneLine`.
 - A board made in Arabic from a pattern is given the Arabic name of the pattern as its English one, as in the release before (`create()` of `DashboardBuilderPage`): what is sent is left to the lead.
 - Of the reasons in `closing.rl0.json` and `legal.rl0.json` those of audit, approvals, taxPosition, calendar, expansion, filing.form, workspace, cases, inbox and sources were held against the open page again and hold. The six proofs of the evening had no answer yet.
+
+**Judged once more (31 December, 18:30):** the answers of 53004039988 and 53004305496 are worked through: `still.mjs` names nothing on the twelve pages and the two of the closing. Every line was read beside the release before, the acts pressed to the last button with the request held back (standing work, a contract, correcting and switching off a place, rates, authorities): the same is sent. The three reasons with `"what": "."` in `legal.dl2.json` are gone, each line has a narrow one. Mended:
+- `monitoring`: where nobody looked yet the page leads with how many wait and on which days, not with nought found (`NextLooks leads`).
+- `closing.period`: the next filing is not said a second time among the facts where it has the sky piece.
+- `clothes.md` calls `closing.period` (852 px) and `jurisdiction` (368 to 390 px) late at 390: a sentence and the seal lead there; the exception is to be written into their lines if the next proof still names it.
+- Not reached: reasons of the pages outside those twelve against the open page, the dialogs of `officer`, `product`, `agreement`, `data-room`, `portal.papers`, `engagement`; 53006794665, 53006906260, 53008588381, 53008661979 had no answer.
