@@ -52,7 +52,7 @@ class FacedRow extends StatelessWidget {
     final strings = Strings.of(context);
     final who = this.who;
 
-    return RowTouch(
+    final row = RowTouch(
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,6 +100,11 @@ class FacedRow extends StatelessWidget {
         ],
       ),
     );
+
+    // A row that only leads on is heard as one button, called by all it says. One with acts of its own keeps them apart.
+    return onTap == null || end != null || children.isNotEmpty
+        ? row
+        : MergeSemantics(child: Semantics(button: true, child: row));
   }
 }
 

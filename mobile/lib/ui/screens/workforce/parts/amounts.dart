@@ -179,3 +179,21 @@ class SpentParts extends StatelessWidget {
     ],
   );
 }
+
+/// One of what is counted: a whole disc where it holds, a ring where it does not or not yet.
+class CountedDisc extends StatelessWidget {
+  const CountedDisc(this.color, {super.key, this.isWhole = true, this.size = 11});
+
+  final Color color;
+  final bool isWhole;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: ShapeDecoration(
+      color: isWhole ? color : null,
+      shape: CircleBorder(side: BorderSide(color: color, width: 2)),
+    ),
+    child: SizedBox.square(dimension: size),
+  );
+}
