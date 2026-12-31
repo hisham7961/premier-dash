@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 189 | 1007 | 697 |
+| Ruled paper (`paper`) | 188 | 1006 | 698 |
 | A flow in bands (`flow`) | 49 | 1563 | 1052 |
 | A heading that states the finding (`finding`) | 84 | 138 | 99 |
-| Any of the three | 322 | 1835 of 3801 | 1209 |
+| Any of the three | 321 | 1834 of 3801 | 1210 |
 
 ## Where mending reaches furthest
 
@@ -434,17 +434,18 @@ And 2 that wait for their redesign.
 Built of the new parts, and not finished:
 
 - `web:notifications`: flow ×1; first components/ui/FirstShape.vue:43
+- `phone:screens/_AskSheet`: paper ×1; first kit/rows.dart:158
 - `phone:AssistantScreen`: paper ×1, flow ×1; first kit/rows.dart:158
-- `phone:ConversationScreen`: flow ×1, paper ×2; first kit/draw/streams.dart:94
+- `phone:ConversationScreen`: flow ×1, paper ×1; first kit/draw/streams.dart:94
 - `phone:NotificationsScreen`: paper ×1; first screens/legal/searched_list.dart:762
-- `phonesheet:assistant.fileRemoveAsk`: paper ×2, flow ×1; first kit/rows.dart:158
-- `phonesheet:assistant.filesTitle`: paper ×2, flow ×1; first kit/rows.dart:158
-- `phonesheet:assistant.delete`: paper ×2, flow ×1; first kit/rows.dart:158
-- `phoneform:assistant_screen`: paper ×2, flow ×1; first kit/rows.dart:158
-- `phonepart:AnswerTurn`: paper ×2; first screens/legal/legal_basis.dart:81
+- `phonesheet:assistant.fileRemoveAsk`: paper ×1, flow ×1; first kit/rows.dart:158
+- `phonesheet:assistant.filesTitle`: paper ×1, flow ×1; first kit/rows.dart:158
+- `phonesheet:assistant.delete`: paper ×1, flow ×1; first kit/rows.dart:158
+- `phoneform:assistant_screen`: paper ×1, flow ×1; first kit/rows.dart:158
+- `phonepart:AnswerTurn`: paper ×1; first kit/rows.dart:158
 - `phonepart:AnswerBlockView`: paper ×1; first kit/rows.dart:158
 
-And 2 that wait for their redesign.
+And 1 that wait for their redesign.
 
 ## Legal: audit and closing (42 of 83 lines)
 
@@ -460,7 +461,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Legal and compliance (388 of 842 lines)
+## Legal and compliance (387 of 842 lines)
 
 Built of the new parts, and not finished:
 
@@ -708,7 +709,7 @@ Built of the new parts, and not finished:
 - `phone:legal/SourcesScreen`: finding ×1, paper ×2, flow ×2; first screens/legal/sources_screen.dart:172
 - `phone:StatusScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:WhatAppliesScreen`: paper ×2; first screens/legal/searched_list.dart:762
-- `phone:legal/WorkspaceScreen`: paper ×2, flow ×1; first kit/rows.dart:158
+- `phone:legal/WorkspaceScreen`: paper ×1, flow ×1; first kit/rows.dart:158
 - `phone:WriteRuleScreen`: flow ×2; first kit/draw/drawing.dart:522
 - `phonesheet:DigestFact.showLinkOnce`: paper ×2; first screens/legal/adviser_pieces.dart:468
 - `phonesheet:filters.apply@compliance_reports`: paper ×2, flow ×2; first kit/rows.dart:158
@@ -764,7 +765,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOn`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:WorkHeld`: flow ×2; first kit/draw/drawing.dart:522
 
-And 89 that wait for their redesign.
+And 88 that wait for their redesign.
 
 ## Strategy (283 of 398 lines)
 
