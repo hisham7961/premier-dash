@@ -65,7 +65,7 @@ export default {
         made: 'Made from it', madeNone: 'Nothing was made from it.', madeClosed: 'Its text was removed',
         use: 'Who was told', useNone: 'Nobody has been told it for work yet.', times: { one: 'Told {n} time', other: 'Told {n} times' }, through: '{name} for {person}', allReads: 'See the whole log',
         forgotten: 'Text removed {when}: {why}', forgottenWhy: { private: 'private', wrong: 'wrong', not_needed: 'no longer needed', asked_for: 'somebody asked for it', by_term: 'the agreed time was over', its_source: 'what it came from was removed' },
-        ended: 'Ended {when}', holdOn: 'Under legal hold since {when}. Its text cannot be removed until the hold is released.', replacedBy: 'A correction took its place.', readNow: 'Read the one in use', waitsFor: 'It is told to nobody until a person approves it.',
+        ended: 'Ended {when}', holdOn: 'Under legal hold since {when}. Its text cannot be removed until the hold is released.', replacedBy: 'A correction took its place.', readNow: 'Read the one in use', endedOn: 'Ended on', readFirst: 'Read this first', waitsFor: 'It is told to nobody until a person approves it.',
     },
 
     act: {
@@ -110,7 +110,7 @@ export default {
 
     preferences: {
         subtitle: 'What the employees should keep to when they work for you. It is read for you alone, gives no access and is never taken for a fact.',
-        add: 'Add a preference', everywhere: 'In every office', of: 'In {office}', none: 'You have not said anything yet. Without it employees use the language of the application and their own form.', more: 'Here it goes before the same one for every office.', closed: 'In an office that is not open to you now',
+        keptTo: 'What whoever works for you keeps to', notSaid: 'Not said yet', sayMore: 'Say more', languageHint: 'What is written for you, whatever the language of the application.', add: 'Add a preference', everywhere: 'In every office', of: 'In {office}', none: 'You have not said anything yet. Without it employees use the language of the application and their own form.', more: 'Here it goes before the same one for every office.', closed: 'In an office that is not open to you now',
         kinds: { language: 'Language', format: 'Form of reports', briefing: 'Time of the briefing', priority: 'Priority', working_rule: 'Way of working', decision: 'A decision I made' },
         hints: { format: 'For example: the figure first, then one page at most.', briefing: 'For example: on Sundays before nine.', priority: 'For example: cash before growth this quarter.', working_rule: 'For example: ask before anything goes to a supplier.', decision: 'For example: we do not open a shop abroad this year.' },
         kind: 'What it is about', text: 'What you wish', language: 'Language', where: 'Where it holds', one: 'There is one of these for each place. A new one takes the place of the former.',
