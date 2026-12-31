@@ -166,6 +166,10 @@ String longDay(Strings strings, String day) {
       '${isolated(formats.date(day))}';
 }
 
+/// The month of a day by its name alone, under days that say their number.
+String monthOf(BuildContext context, String day) =>
+    formatsOf(context).dateShort(day).replaceAll(RegExp(r'[\s\d٠-٩]'), '');
+
 /// A day before or after another.
 String dayFrom(String day, int by) =>
     isoDayOf(DateTime.parse('${day}T00:00:00Z').add(Duration(days: by)));
