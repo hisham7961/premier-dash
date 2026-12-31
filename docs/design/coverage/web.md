@@ -18,19 +18,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 247 | 129 | 0 |
+| Phone sheets | 0 | 248 | 130 | 0 |
 | Phone pickers | 0 | 10 | 5 | 0 |
 | Parts | 1725 | 1134 | 1926 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3504 | 1953 | 3732 | 41 |
+| All | 3504 | 1954 | 3733 | 41 |
 
 9 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 37 | 16 | 19 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 49 | 183 | 192 |
+| Dashboard and analysis (`dashboard`) | 36 | 50 | 183 | 193 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
