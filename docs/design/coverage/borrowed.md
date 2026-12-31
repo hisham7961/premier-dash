@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 190 | 984 | 651 |
-| A flow in bands (`flow`) | 49 | 1531 | 1004 |
+| Ruled paper (`paper`) | 190 | 984 | 652 |
+| A flow in bands (`flow`) | 49 | 1531 | 1005 |
 | A heading that states the finding (`finding`) | 85 | 140 | 101 |
-| Any of the three | 324 | 1802 of 3761 | 1148 |
+| Any of the three | 324 | 1802 of 3761 | 1149 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
 - flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (454 lines)
 - flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (454 lines)
-- paper, `kit/rows.dart:158`: a line between one row and the next (254 lines)
+- paper, `kit/rows.dart:158`: a line between one row and the next (256 lines)
 - paper, `screens/legal/searched_list.dart:762`: a line over each row (241 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
@@ -34,12 +34,12 @@ A place in a shared part goes from every surface at once.
 - finding, `components/strategy/know/DecideChosen.vue:28`: "{n} wait for your word" (27 lines)
 - paper, `components/workforce/plan/MissingPart.vue:74`: .gaps li has a line of its own (27 lines)
 - paper, `components/strategy/rivals/MatchRows.vue:68`: .match:not(.is-waiting) + .match:not(.is-waiting) has a line of its own (26 lines)
-- paper, `screens/legal/paper_pieces.dart:851`: a line between one row and the next (25 lines)
 - paper, `components/workforce/arrange/RoomSetsPart.vue:62`: li + li has a line of its own (24 lines)
 - paper, `components/workforce/memory/KeptElsewhere.vue:25`: .else.is-beside li + li has a line of its own (24 lines)
 - paper, `components/workforce/memory/TermsDrawn.vue:40`: .terms + .terms has a line of its own (24 lines)
 - paper, `components/workforce/plan/PlanCourse.vue:31`: .course__wave + .course__wave::before has a line of its own (24 lines)
 - paper, `screens/legal/audit_pieces.dart:323`: a line over each row (24 lines)
+- paper, `screens/legal/paper_pieces.dart:851`: a line between one row and the next (24 lines)
 - paper, `components/strategy/look/SeenLanes.vue:68`: .lanes__track .is-late lies on ruled paper (23 lines)
 - paper, `components/workforce/gov/HoldRow.vue:66`: .hold--short + .hold--short has a line of its own (23 lines)
 - paper, `components/workforce/memory/ReadsOfDay.vue:64`: .day + .day has a line of its own (23 lines)
@@ -678,6 +678,7 @@ Built of the new parts, and not finished:
 - `phone:legal/ProductsScreen`: flow ×2, paper ×2; first kit/draw/drawing.dart:522
 - `phone:RelatedPartiesScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:RelatedPartyScreen`: paper ×1, flow ×2; first kit/rows.dart:158
+- `phone:RiskScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:RisksScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:RuleVersionScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/rule_version_screen.dart:624
 - `phone:RulesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/rules_screen.dart:199
@@ -734,7 +735,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOn`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:WorkHeld`: flow ×2; first kit/draw/drawing.dart:522
 
-And 107 that wait for their redesign.
+And 106 that wait for their redesign.
 
 ## Strategy (263 of 384 lines)
 
