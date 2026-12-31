@@ -8,6 +8,7 @@ import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/enterprise_view.dart';
+import '../../../../models/papers.dart' show amidLine;
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' show nameOf;
 import '../../../widgets/primitives.dart';
@@ -108,30 +109,24 @@ class CoverageLine extends StatelessWidget {
         flush: true,
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 2,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 6,
             children: [
-              if (there > 0)
-                ProseText(strings.plural('enterprise.ground.restsOn', there), style: small),
-              if (told.asOf case final at?)
-                ProseText(
-                  groundSay(strings, 'asOf', {'at': isolated(formats.dateTime(at))}),
+              if (weak > 0) const ToneMark('watch'),
+              Expanded(
+                child: ProseText(
+                  [
+                        if (there > 0) strings.plural('enterprise.ground.restsOn', there),
+                        if (told.asOf case final at?)
+                          groundSay(strings, 'asOf', {'at': isolated(formats.dateTime(at))}),
+                        if (weak > 0) strings.plural('enterprise.ground.toKnow', weak),
+                      ].indexed
+                      .map((one) => one.$1 == 0 ? one.$2 : amidLine(one.$2))
+                      .join(strings.isArabic ? '، ' : ', '),
                   style: small,
                 ),
-              if (weak > 0)
-                Row(
-                  spacing: 6,
-                  children: [
-                    const ToneMark('watch'),
-                    Expanded(
-                      child: ProseText(
-                        strings.plural('enterprise.ground.toKnow', weak),
-                        style: small,
-                      ),
-                    ),
-                  ],
-                ),
+              ),
             ],
           ),
         ),

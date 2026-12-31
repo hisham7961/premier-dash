@@ -14,11 +14,14 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/enterprise_view.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' show Sides;
 import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart' show ActBar;
 import 'figures.dart';
+import 'opening.dart';
+import 'opening_of.dart';
 import 'sources.dart';
 import 'view_block.dart';
 import 'view_file.dart';
@@ -120,33 +123,45 @@ class ViewPage extends StatelessWidget {
         if (!hasNothing || !block.holdsNothing) block,
     ];
 
+    final opening = hasNothing ? null : openingOf(told);
+
     return ViewScope(
       auth: auth,
       filters: filters,
       companies: told.companies,
       sort: question.sort,
       askForRows: isOld ? null : question.askForRows,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          OldNote(reply.envelope),
-          CoverageLine(told),
-          ?says,
-          for (final block in blocks) ViewBlockCard(block, key: ValueKey(block.key)),
-          if (told.withheld.isNotEmpty)
-            ProseText(
-              '${groundSay(strings, 'withheld')} ${[for (final one in told.withheld) one.of(strings)].join(groundSay(strings, 'apart'))}',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          if (told.view.isExported && !hasNothing && told.state != 'withheld' && !isOld)
-            ActBar(
-              firm: false,
-              first: takeAFile(context, views, question, told, auth),
-              others: [if (mayPlan) planAFile(context, question, told, auth, filters)],
-            ),
-        ],
-      ),
+      child: Sides.led([
+        // What the page as a whole is, or what answers it with what waits; the rest beside it where there is room.
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            OldNote(reply.envelope),
+            ?says,
+            if (opening != null) ViewOpening(opening),
+            CoverageLine(told),
+            if (opening != null && OtherFigures.isFor(opening)) OtherFigures(opening),
+          ],
+        ),
+        for (final block in opening?.rest ?? blocks)
+          ViewBlockCard(
+            block,
+            key: ValueKey(block.key),
+            isHeaded: opening?.register?.key != block.key,
+          ),
+        if (told.withheld.isNotEmpty)
+          ProseText(
+            '${groundSay(strings, 'withheld')} ${[for (final one in told.withheld) one.of(strings)].join(groundSay(strings, 'apart'))}',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        if (told.view.isExported && !hasNothing && told.state != 'withheld' && !isOld)
+          ActBar(
+            firm: false,
+            first: takeAFile(context, views, question, told, auth),
+            others: [if (mayPlan) planAFile(context, question, told, auth, filters)],
+          ),
+      ]),
     );
   }
 
