@@ -170,7 +170,9 @@ Color? signalColor(BuildContext context, Signal signal) {
 }
 
 /// How much of a news a state of this center is.
-News newsOf(Object? state) => switch (signalOf(state)) {
+News newsOf(Object? state) => newsOfSignal(signalOf(state));
+
+News newsOfSignal(Signal signal) => switch (signal) {
   Signal.positive => News.good,
   Signal.danger => News.critical,
   Signal.warning => News.watch,
@@ -508,8 +510,16 @@ class LeadWord extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 1.25,
-    child: Text(words, style: FigureSize.lead.style(context)),
+    child: Text(
+      words,
+      style: FigureSize.lead
+          .style(context)
+          .copyWith(height: Strings.of(context).isArabic ? _twoLinesOfArabic : null),
+    ),
   );
+
+  /// A second line of Arabic keeps its dots and its tanwin clear of what hangs from the first.
+  static const _twoLinesOfArabic = 1.35;
 }
 
 /// What a page is about and whose, over everything else on it.

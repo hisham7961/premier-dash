@@ -15,7 +15,7 @@ import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
-import '../../../models/papers.dart' show calledApart;
+import '../../../models/papers.dart' show amidLine, calledApart;
 import '../../../theme/app_theme.dart';
 import '../../kit/field.dart' show FindField;
 import '../../kit/fold.dart' show FoldRow;
@@ -639,7 +639,10 @@ String stepTerms(Strings strings, Json step, {String? who}) => [
   ?who,
   if (step['due_offset_days'] case final days?)
     strings.plural('legal.compliance.workflow.afterDays', countOf(days)),
-  if (step['needs_approval'] == true) strings('legal.compliance.workflow.needsApproval'),
+  if (step['needs_approval'] == true)
+    who == null && step['due_offset_days'] == null
+        ? strings('legal.compliance.workflow.needsApproval')
+        : amidLine(strings('legal.compliance.workflow.needsApproval')),
 ].join(strings.isArabic ? '، ' : ', ');
 
 /// One or several of a list, chosen from a sheet that can be searched where the list is long.

@@ -42,3 +42,10 @@ For whoever has the server: the Arabic for evidence that stands says that it pro
 - To see it switched on, start the app with answers by hand: `SHOT_GIVE="/ai/status=FILE,/memory=FILE,/ai/conversations/7=FILE" phone.sh ml0 8533`; the files lie in `/tmp/premier-v4/tmp/shots/ml0/w/` (`status.json`, `memory.json`, `c7.json`).
 - The web shows a figure under four of the questions. The app does not: its page of the release before read neither the duties nor the risks here, and `_phone.md` allows no new reading.
 - Not seen: an answer while it is being waited for, an earlier conversation that could not be fetched, the tablet with something asked before, a reader.
+
+**Stands:** ExecutiveReviewsScreen (`/legal/workspace/reviews?entity=1` with two, `?entity=3` with none) and ExecutiveReviewScreen (`/legal/workspace/reviews/1?entity=1`): the conclusion in large words on black over beads or bars of what is open, asking for the next one on lime, the reasons on amber. `review_pieces.dart` (standing, reasons, `BeadKey`, `FoundBead`) and `review_steps.dart` (the steps).
+- `LeadsOn.more` (`area_pieces.dart`) is the press that lets more stand in its place, without the arrow; `newsOfSignal` (`compliance_pieces.dart`) turns the signal of any record of the centre into `News`.
+- The server answers one reason with its code (`executives.because.sales_taxed_abroad`); `reasonOf` has the words of the server's own finding for it.
+- Meant, for the reasons: “What the review concludes” stands over the conclusion only in the register, a review is headed by its day; “Step 1:” is the number before the name; “Finished” is gone where a review ended as it should, its day says it; “Done” of a step stands inside the step; the tone of a finding is a bead, named in the key and to whoever hears it.
+- Not seen: a review that failed or is under way in a picture (its test holds), a reader.
+- The sheet that asks for a review is the shared `AskSheet` (`FormSheet`): its fields still wear the look of before, for every page of the law.

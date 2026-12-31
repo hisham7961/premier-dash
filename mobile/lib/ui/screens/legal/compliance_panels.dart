@@ -12,6 +12,7 @@ import '../../../models/compliance.dart';
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
+import '../../../models/papers.dart' show amidLine;
 import '../../../models/metric.dart';
 import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
@@ -163,7 +164,7 @@ class _Registrations extends StatelessWidget {
                   said(strings, row['jurisdiction'], 'name'),
                   said(strings, row, 'authority'),
                   if (row['registered_on'] case final String on)
-                    '${strings('legal.compliance.registration.from')} ${isolated(formats.date(on))}',
+                    '${amidLine(strings('legal.compliance.registration.from'))} ${isolated(formats.date(on))}',
                 ]),
                 if (row['ends_on'] case final String on)
                   '${strings('legal.compliance.registration.until')} ${isolated(formats.date(on))}'
@@ -296,17 +297,20 @@ class _Held extends StatelessWidget {
       about: strings(rows.isEmpty ? 'legal.compliance.held.none' : 'legal.compliance.held.about'),
       children: [
         if (rows.length > 1)
-          ExcludeSemantics(
-            child: InHue(
-              (hues) => hues.teal,
-              child: WayMarks([
-                for (final row in order)
-                  switch (newsAt(row)) {
-                    News.good => 'done',
-                    News.critical || News.watch => 'failed',
-                    _ => 'open',
-                  },
-              ], high: 24),
+          Padding(
+            padding: const EdgeInsets.only(top: Space.four),
+            child: ExcludeSemantics(
+              child: InHue(
+                (hues) => hues.teal,
+                child: WayMarks([
+                  for (final row in order)
+                    switch (newsAt(row)) {
+                      News.good => 'done',
+                      News.critical || News.watch => 'failed',
+                      _ => 'open',
+                    },
+                ], high: 24),
+              ),
             ),
           ),
         for (final row in order)
@@ -316,7 +320,7 @@ class _Held extends StatelessWidget {
             about: [
               together(strings, [
                 said(strings, row['jurisdiction'], 'name'),
-                said(strings, row, 'because_label'),
+                amidLine(said(strings, row, 'because_label')),
               ]),
               if (rowsOf(row['records']).isEmpty) strings('legal.compliance.held.nothing'),
             ].where((line) => line.isNotEmpty).join('\n'),

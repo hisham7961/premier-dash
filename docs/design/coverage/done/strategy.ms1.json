@@ -52,6 +52,55 @@
     },
     "with": {}
   },
+  "phone:FactScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Is this so, and what does it rest on?",
+      "leads": "The statement itself, large, with its stone: whole once somebody confirmed it, an outline while it only waits",
+      "why": "What was a head, a table and three cards is one black piece; a statement that waits is asked on lime right under it, one that holds has its evidence gripping there; whether it is used in public searches stays in sight, the rest lies in two folds"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:askTitle": "One question and a day, with what becomes of it said over the fields: a task, and the statement stays as it is",
+      "phonepart:ConflictPairs": {
+        "words": "Each matter is a piece of its own and the first one is asked on lime: which of them is so, with the answer under each source",
+        "looked": "opened by the address of the statements where sources disagree, in both languages"
+      }
+    }
+  },
+  "phone:KnowPage": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What is it that we know about this company?",
+      "leads": "The black piece of the page it carries, and its outline while the names of the codes come",
+      "why": "The ground of every page about the company waits in the shape of the piece that leads it, in place of six grey rows that none of these pages has any more"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:strategy.parts.decision.reason@know_parts": "Why it is refused or withdrawn: one field, what follows from it said over it and who will read it under it"
+    }
+  },
+  "phone:KnowledgeScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What do we know of our own company, by whose word, and what waits for mine?",
+      "leads": "The share that is written over fourteen piles of stones, one stone a statement, in the hue of who says so",
+      "why": "The heading, the list of waits and the box of gaps became one black drawing with the heaviest wait gripping into it on lime; the part a finger chooses is told under the piles and one press leads to its words, which open where they stand"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:OfferScreen": {
     "rethought": {
       "by": "ms1",
@@ -235,6 +284,19 @@
       "on": "2026-12-31"
     }
   },
+  "phone:strategy/know/VersionScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What did this version of the profile hold, and what did it change?",
+      "leads": "The number of the version with its note, over the same piles as the profile of today",
+      "why": "A version is drawn like the profile, so two of them can be told apart by their shape; what changed since the one before stands right under it with a stone for each change, and the statements lie folded by part"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:strategy/rivals/CompareScreen": {
     "rethought": {
       "by": "ms1",
@@ -286,6 +348,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:DifferenceRows": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Each change has the stone of who says so now, an outline where it is gone, what it was in the quiet ink and what it is under it; the badges and the rules between the rows are gone"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:DoorsLead": {
     "rethought": {
       "by": "ms1",
@@ -308,6 +381,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:FactList": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The first statement that waits is asked on lime with both answers under the thumb; the rows under it carry the stone of who says so, as an outline until somebody confirms it, and one line for the rest"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:FirstAsked": {
     "rethought": {
       "by": "ms1",
@@ -324,6 +408,39 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "Our price is the line in the middle; cheaper lies before it, dearer behind, paler where nobody checked the two"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:KnownFor": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "One stone for each use of the profile shows what is lacking before the line is opened; the gaps and the numbers that stand on two products are two more lines with their count"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:KnownLead": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The share, the piles and the version that holds are one black piece; the first day of a house says there that nothing is written, with the way to begin"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:KnownWaits": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Of what waits the heaviest is said large with its button, and the others are rows under it on the same lime; for a reader who may only look the piece is plain"
     },
     "seen": {
       "by": "ms1",
@@ -385,6 +502,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:PartsDrawn": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Fourteen names have no room beside each other on a phone: the piles carry their numbers, the finger names one, and the first thing named is the part where sources disagree"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PriceLine": {
     "rethought": {
       "by": "ms1",
@@ -418,6 +546,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:ProfileVersions": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "What the next version would change leads on black, the act that makes it grips into it on lime with the number of the changes, and the versions made so far are plain rows with their note"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:RestOfRecord": {
     "rethought": {
       "by": "ms1",
@@ -434,6 +573,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "A price as recorded stands under the name of its kind on the row that opened, and no longer in a list of its own"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SectionStatements": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The parts are lines with their count that open where they stand, the chosen one by itself; those with nothing in them share one line, which stands open where something still has to be written"
     },
     "seen": {
       "by": "ms1",
@@ -478,6 +628,19 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "Where it is the question of its page it stands on lime and its likely answer is the main act"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:makeTitle": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The version is asked for from the lime piece that names how many changes go into it; the sheet says that it is never changed again, and asks for a note alone",
+      "question": "Shall what was confirmed since hold from now on?",
+      "leads": "The question itself, with what cannot be undone said under it"
     },
     "seen": {
       "by": "ms1",

@@ -351,7 +351,11 @@ class ProjectCash extends StatelessWidget {
                         {'bucket': one['month'], 'value': one['cash_so_far'], 'state': 'estimated'},
                     ],
                   },
-                  'meta': const {'grain': 'month'},
+                  'meta': {
+                    'grain': 'month',
+                    'currency': figures['currency'],
+                    'currency_decimals': placesOfCurrency(figures['currency']),
+                  },
                 }),
               ),
             for (final words in how) ProseText(words, style: small),
