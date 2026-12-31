@@ -106,8 +106,16 @@
 - Meant: the first draft stands on lime and not again in the list; the file is approved on its own page; its lime needs a rule that asks for the file, a step of this reader and nobody else waited for; the days of the file stand under its name; the result and the conclusion are said by the lead and named in the argument only where nobody stated them.
 - Not seen in the running app, only in tests: a file with a rule and an approval (so its lime piece was never looked at), one that has drifted, names withheld. Not seen at all: several files, several versions, totals in several currencies, a reader. The two sheets (`PricingActs`) stand as they were and were only looked at: the ten fields of "Change the argument" want folding.
 
+**Stands:** DealingsScreen (`/legal/cross-border/by-country?entity=1`, figures by `TAP='Q1 2027|Q4 2026'` in English; the running quarter is empty; `entity=3` keeps its own books): `across_border.dart` holds `AcrossBorder` and the small parts of the rows, `legal_dealings_test.dart` opens the page.
+- Meant: a country opens on its records, on whom was sold to and on its states; "Every country" is the piece of businesses and individuals itself; the period is said by the frame.
+- Not seen in the running app: a span on the lead, states (the test has them), several companies (`ScopeLine`), a reader.
+
+**Next:** DealingRecordsScreen (same file) is in its old clothes; it only opens on the way that was pressed (`first`). The web leads with the count and puts the records under their day.
+
 **Asked:** proof 53044830803 over FilingsScreen, FilingScreen, FilingAdjustmentsScreen, FilingReportsScreen, TaxLedgerScreen, TaxRegisterScreen, TaxWorkingsScreen, TaxWorkingScreen; nobody has read it.
+
+**Asked:** proof 53054109701 over TaxReconciliationScreen, TaxMattersScreen, TaxPositionScreen, AmountPartsScreen, TaxAlternativesScreen, TaxSettingsScreen, AccountRolesScreen, PricingFilesScreen, PricingFileScreen; nobody has read it.
 
 **To look at quickly:** `bash /tmp/premier-v4/tmp/shots/ml1/look.sh OUT.jpg HEIGHT ADDRESS CORNERS TAP …` draws and lays on one sheet; `ask.mjs PATH` asks the server.
 
-**Next:** the pages of the last part (DealingsScreen, DealingRecordsScreen, both in `dealings_screen.dart`), then the 95 open lines of proof 53044830803. `BookChoice`, `NoBooks` and `RulesBehind` still want their words. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.
+**Next:** DealingRecordsScreen, then the 95 open lines of proof 53044830803. `BookChoice`, `NoBooks` and `RulesBehind` still want their words. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.
