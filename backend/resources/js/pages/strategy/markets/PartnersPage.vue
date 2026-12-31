@@ -88,8 +88,10 @@ const add = () => dialog.ask(forms.namePartner((body) => center.post('/partners'
 
 <template>
   <StrategyPage :title="t('strategy.markets.pages.partners')" :subtitle="word('subtitle')">
-    <template #actions>
+    <template #ways>
       <OpenableLink class="way" to="/strategy/research">{{ word('toResearch') }}</OpenableLink>
+    </template>
+    <template #actions>
       <UiButton v-if="mayJudge" variant="primary" :loading="dialog.opening.value === 'add'" :disabled="choices.resource.data.value === null" @click="add">{{ word('name') }}</UiButton>
     </template>
     <FilterBar>

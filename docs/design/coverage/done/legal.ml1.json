@@ -101,6 +101,53 @@
       "phonesheet:Next._classify": "the sheet that says what a product is, under its name: the kind, what it rests on and the accepted text in sight, the day and what it was checked against folded; opened in Arabic, filled and saved in a test"
     }
   },
+  "phone:TaxLedgerScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which tax wants its money first, how much of it is left, and by which day?",
+      "leads": "What is left of the tax whose day comes first, over a bar of what was paid of it; its day grips in on lime with the payment to record",
+      "why": "Six lists under one another became one list of taxes, the most urgent first. Its payments, what changed it and what was asked back are read under the tax they are of; what belongs to no tax in the list stands by itself. What being late could cost is one coral piece with the largest charge at its head. Where nothing is known the reason leads, with a ring for each tax"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:BalancesOfEvery": {
+        "words": "Every company by itself on black, the first day to pay gripping in, and each tax as one row that leads to its company",
+        "looked": "ml1, by choosing all companies under the name of the page"
+      },
+      "phonepart:TaxInLedger": {
+        "words": "One tax as a row that opens: what is due, paid and left, what the figure rests on, and its acts",
+        "looked": "ml1, by pressing the value added tax of a company with three taxes on record"
+      },
+      "phonepart:RecordsOfTax": {
+        "words": "Payments, changes and refunds of one tax, each kind under its name and none named that is empty",
+        "looked": "ml1, inside the opened tax and under the list for a tax without a row"
+      },
+      "phonepart:LatenessPanels": "The panels of each late tax are one coral block now: the largest charge first, and under each tax its rules with the days they count"
+    }
+  },
+  "phone:TaxRegisterScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which credits, provisions or losses count now, which one waits for me, and what does it rest on?",
+      "leads": "What the register comes to over its entries by the year they are of, whole where one counts and hatched where it waits; for the results the way from each loss through what every year used of it",
+      "why": "Three lists by standing with every sentence of every entry open became a drawing, the one entry that waits with its reason and its steps on lime, and rows named by their year that open. The tax all entries share is said once. The schedule of the losses is drawn, and its five figures a year open under the drawing. What no longer counts is folded with how many there are, and an empty register offers its first entry on the piece that says it is empty"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:HeldBackAbroad": {
+        "words": "Which days and whose books are picks on one line instead of two boxes; a country is a row with what was held back there, its documents open under it and putting them on the register stays in sight",
+        "looked": "ml1, on the credits of a company with nothing held back in the quarter; countries with documents in legal_tax_ledger_test.dart"
+      }
+    }
+  },
   "phone:TaxRegistrationsScreen": {
     "rethought": {
       "by": "ml1",
@@ -239,6 +286,17 @@
       "by": "ml1",
       "on": "2026-12-31",
       "why": "Two panels became one: what was applied, what is left and what was not used, then each credit with its state and its reasons, and the limits; the way to the register stands at its foot."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:DocumentHeldBack": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "A document is a row with the tax held back at its end, and under it the day, the customer and the amount it was taken from, instead of a small table with a frame of its own"
     },
     "seen": {
       "by": "ml1",

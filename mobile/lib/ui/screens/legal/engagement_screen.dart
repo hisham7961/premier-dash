@@ -124,7 +124,7 @@ class _Engagement {
       if (_isLive || reviews.isNotEmpty) _answers(context, reviews, owed, isQuiet: first != null),
       // The engagement opens nothing by itself, so this says what they can see at all.
       AssignedPart(desk: desk, engagement: one),
-      Aside(TermsPanel(one, choices: mapOf(_meta['choices']), isLed: true)),
+      if (_isLive) Aside(TermsPanel(one, choices: mapOf(_meta['choices']), isLed: true)),
       if (_isLive || rowsOf(one['notes']).isNotEmpty) Aside(_notes(context)),
       if (rowsOf(one['documents']) case final papers when papers.isNotEmpty)
         Aside(
@@ -146,6 +146,15 @@ class _Engagement {
       if (_stands && _packTakes.every(_can)) Aside(_pack(context)),
       Aside(
         FoldedParts([
+          // Over, it opens nothing any more: what it could have opened is looked up and no longer weighed.
+          if (!_isLive)
+            (
+              title: strings('legal.adviser.scopeWas'),
+              said: null,
+              children: [
+                TermsPanel(one, choices: mapOf(_meta['choices']), isFolded: true, isLed: true),
+              ],
+            ),
           (title: strings('legal.adviser.howGiven'), said: null, children: _record(context)),
           (
             title: strings('legal.adviser.log.title'),

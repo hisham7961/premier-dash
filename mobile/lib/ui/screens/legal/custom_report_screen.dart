@@ -70,6 +70,12 @@ class CustomReportScreen extends StatelessWidget {
           report,
           desk: desk,
           isFileShown: file != null,
+          notes: [
+            if (report['may_be_run'] == true) ...[
+              for (final sentence in listOf(paper.meta['notes'])) '$sentence',
+              said('draft'),
+            ],
+          ],
           acts: [
             if (isMine) ...[_change(context, report), _remove(context, report)],
           ],

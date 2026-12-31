@@ -59,7 +59,10 @@ Map<int, Json> _endsOf(Json file, String what, ProductFileActs acts) =>
     acts.mayAssign ? endingSoon(file, what) : const {};
 
 List<Widget> _divided(List<Widget> rows) => [
-  for (final (index, row) in rows.indexed) ...[if (index > 0) const Divider(), row],
+  for (final (index, row) in rows.indexed) ...[
+    if (index > 0) const SizedBox(height: Space.two),
+    row,
+  ],
 ];
 
 /// A row inside a folded part, which has its own edge already.

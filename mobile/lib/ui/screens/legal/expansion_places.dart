@@ -49,6 +49,14 @@ class PlacesAsked extends StatelessWidget {
   /// Null where there is but one place and nothing to choose.
   final ValueChanged<int?>? onChoose;
 
+  VoidCallback? _choosing(int id) => switch (onChoose) {
+    final choose? => () {
+      Feel.choose();
+      choose(id == chosen ? null : id);
+    },
+    null => null,
+  };
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -67,14 +75,9 @@ class PlacesAsked extends StatelessWidget {
                 '${strings.isArabic ? '، ' : ', '}'
                 '${strings(isReviewed(one.place) ? 'legal.expansion.onFile' : 'legal.expansion.wants')}',
             excludeSemantics: true,
+            onTap: _choosing(one.id),
             child: InkWell(
-              onTap: switch (onChoose) {
-                final choose? => () {
-                  Feel.choose();
-                  choose(one.id == chosen ? null : one.id);
-                },
-                null => null,
-              },
+              onTap: _choosing(one.id),
               borderRadius: BorderRadius.circular(Corner.small),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 48),

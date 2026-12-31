@@ -114,6 +114,8 @@ class _OfficeApprovalScreenState extends State<OfficeApprovalScreen> {
       if (!isWide) LedPair(above: lead, below: word),
       Sides([
         if (isWide) ...[lead(null), Aside(word(null))],
+        // One that takes the place of another is decided by what is different in it, and that comes before the whole of it.
+        if (about?['kind'] == 'version' && about?['before'] != null) VersionChanges(about!),
         if (!isElsewhere && !isAskedAbove) AskedInFull(request, lines: lines, tap: tap),
         if (about != null && EvidenceCard.hasSome(about))
           EvidenceCard(
@@ -121,7 +123,6 @@ class _OfficeApprovalScreenState extends State<OfficeApprovalScreen> {
             tap: tap,
             asked: isAskedAbove ? AskedInFull.smallOf(context, request, lines) : null,
           ),
-        if (about?['kind'] == 'version' && about?['before'] != null) VersionChanges(about!),
         if (about?['kind'] == 'lesson') LessonTold(about!, isDrawnAbove: about['measure'] != null),
         // Where nobody else could approve it, that is news.
         if (waits)

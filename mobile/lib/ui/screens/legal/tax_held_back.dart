@@ -17,12 +17,11 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/legal_scope.dart' show booksAreKept;
 import '../../widgets/choice_menu.dart';
-import '../../widgets/metrics.dart';
-import '../../widgets/primitives.dart';
+import '../../kit/kit.dart';
+import '../../widgets/primitives.dart' show isolated;
 import '../../widgets/states.dart';
-import 'act_sheet.dart';
-import 'compliance_pieces.dart' show RowsCard;
-import 'filing_pieces.dart' show BookChoice, booksOfEntity;
+import 'area_pieces.dart';
+import 'filing_pieces.dart' show bookInUse, booksOfEntity, chooseBook;
 import 'legal_modules.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
@@ -54,25 +53,51 @@ class _HeldBackAbroadState extends State<HeldBackAbroad> {
     final period = scope.periodIn(_periods);
     final book = desk.book;
 
-    return RowsCard(
+    final books = booksOfEntity(desk.desk);
+
+    return RowPanel(
       title: _said(strings, 'title'),
-      note: _said(strings, 'body'),
-      head: [
-        if (booksOfEntity(desk.desk).length > 1) BookChoice(desk.desk),
-        ChoiceMenu<String>(
-          label: strings('legal.frame.period'),
-          value: period.key,
-          choices: [for (final one in _periods) (one.key, one.label(strings))],
-          onChanged: (key) => key == null ? null : scope.choosePeriod(key),
+      about: _said(strings, 'body'),
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.two),
+          child: ScopeLine([
+            if (books.length > 1)
+              ScopePick(
+                label: strings('legal.filing.books'),
+                value: bookInUse(desk.desk)!.called(strings),
+                onTap: () async {
+                  final key = await showChoiceSheet<int>(
+                    context,
+                    title: strings('legal.filing.books'),
+                    value: bookInUse(desk.desk)!.key,
+                    choices: [for (final one in books) (one.key, one.called(strings), null)],
+                  );
+                  if (key != null) chooseBook(desk.desk, key);
+                },
+              ),
+            ScopePick(
+              label: strings('legal.frame.period'),
+              value: period.label(strings),
+              onTap: () async {
+                final key = await showChoiceSheet<String>(
+                  context,
+                  title: strings('legal.frame.period'),
+                  value: period.key,
+                  choices: [for (final one in _periods) (one.key, one.label(strings), null)],
+                );
+                if (key != null) scope.choosePeriod(key);
+              },
+            ),
+          ]),
         ),
-      ],
-      rows: [
         // Books somebody keeps and this reader may not open are not the same as no books.
         if (book == null && booksAreKept(desk.subject.entity))
-          NothingYet(strings('legal.frame.closedBooks'))
+          SmallWords([strings('legal.frame.closedBooks')])
         else
           AsyncSection<Json>(
             key: ValueKey('${book?.id} ${period.key}'),
+            called: _said(strings, 'title'),
             load: () => desk.api.heldBackAbroad({'company_id': ?book?.id, ...period.span}),
             builder: (context, answer) => _Found(desk, widget.acts, answer),
           ),
@@ -105,48 +130,36 @@ class _Found extends StatelessWidget {
                   .refusalText(strings.isArabic, strings.or, strings('metric.unavailable')) ??
               strings('metric.unavailable');
 
-    if (found['why'] != null) return NothingYet(why(found['why'])!);
-
-    final rows = [
-      if (countries.isEmpty) NothingYet(said('none')),
-      for (final country in countries) _country(context, strings, country, found, meta),
-    ];
+    if (found['why'] != null) return SmallWords([why(found['why'])]);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
       children: [
-        for (final (index, row) in rows.indexed) ...[if (index > 0) const Divider(), row],
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 6,
-            children: [
-              ...remarksOf(context, [
-                count('notListed', found['not_listed']),
-                count('unplaced', found['unplaced']),
-                count('unsorted', unsorted),
-              ]),
-              if (unsorted > 0 && desk.auth.opens(LegalModule.tax))
-                LinkText(
-                  said('sort'),
-                  onTap: () =>
-                      openPage<void>(context, LegalModule.tax.screen(desk.auth, desk.filters)),
-                ),
-              ...remarksOf(context, [
-                why(found['incomplete']),
-                if (countries.isNotEmpty && meta['names_withheld'] == true)
-                  strings('legal.shared.namesWithheld'),
-                inLanguage(strings, meta['note'], meta['note_ar']),
-              ]),
-            ],
+        if (countries.isEmpty) Text(said('none'), style: context.type.bodyLarge),
+        for (final country in countries) _country(context, strings, country, found, meta),
+        SmallWords([
+          count('notListed', found['not_listed']),
+          count('unplaced', found['unplaced']),
+          count('unsorted', unsorted),
+        ]),
+        if (unsorted > 0 && desk.auth.opens(LegalModule.tax))
+          LeadsOn(
+            said('sort'),
+            () => openPage<void>(context, LegalModule.tax.screen(desk.auth, desk.filters)),
           ),
-        ),
+        SmallWords([
+          why(found['incomplete']),
+          if (countries.isNotEmpty && meta['names_withheld'] == true)
+            strings('legal.shared.namesWithheld'),
+          inLanguage(strings, meta['note'], meta['note_ar']),
+        ]),
       ],
     );
   }
 
+  /// A country by its name with what was held back there. The documents open under it; putting them on
+  /// the register stands in sight.
   Widget _country(BuildContext context, Strings strings, Json country, Json found, Json meta) {
     final documents = rowsOf(country['documents']);
     final waiting = (country['waiting'] as num?)?.toInt() ?? 0;
@@ -155,39 +168,44 @@ class _Found extends StatelessWidget {
         meta['may_propose'] == true && desk.mayRecord && !desk.rests && desk.book != null;
     String said(String key) => strings('legal.taxEntry.credits.abroad.$key');
 
-    return RecordRow(
-      title: isolated(nameOf(strings, country) ?? '${country['code']}'),
-      end: country['held_back'] == null
-          ? null
-          : MetricText(Metric.from(country['held_back']), strong: true),
-      lines: [
-        waiting > 0
-            ? strings.plural('legal.taxEntry.credits.abroad.waiting', waiting)
-            : said('allOn'),
-        if (country['income'] != null)
-          strings('legal.taxEntry.credits.income', {
-            'amount': amountIn(strings, country['income']),
-          }),
-      ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!onRecord && waiting > 0) SaidText((text: said('notOnRecord'), tone: Urgency.danger)),
-        FoldedPart(
-          title: strings.plural('legal.taxEntry.credits.documents', documents.length),
-          inset: 0,
-          children: [
-            for (final one in documents)
-              DocumentHeldBack(
-                name: '${one['name']}',
-                on: '${one['on']}',
-                tax: one['held_back'],
-                income: one['income'],
-                currency: '${one['currency']}',
-                lines: [
-                  if (mapOf(one['customer'])['name'] case final customer?) named(customer),
-                  if (one['credit_id'] != null) said('onRegister'),
-                ],
-              ),
-          ],
+        EntryRow(
+          name: isolated(nameOf(strings, country) ?? '${country['code']}'),
+          about: waiting > 0
+              ? strings.plural('legal.taxEntry.credits.abroad.waiting', waiting)
+              : said('allOn'),
+          figure: country['held_back'] == null ? null : Figure(Metric.from(country['held_back'])),
+          state: !onRecord && waiting > 0
+              ? NewsMark(said('notOnRecord'), news: News.critical)
+              : null,
+        ),
+        SmallWords([
+          if (country['income'] != null)
+            strings('legal.taxEntry.credits.income', {
+              'amount': amountIn(strings, country['income']),
+            }),
+        ]),
+        FoldRow(
+          name: strings.plural('legal.taxEntry.credits.documents', documents.length),
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final one in documents)
+                DocumentHeldBack(
+                  name: '${one['name']}',
+                  on: '${one['on']}',
+                  tax: one['held_back'],
+                  income: one['income'],
+                  currency: '${one['currency']}',
+                  lines: [
+                    if (mapOf(one['customer'])['name'] case final customer?) named(customer),
+                    if (one['credit_id'] != null) said('onRegister'),
+                  ],
+                ),
+            ],
+          ),
         ),
         if (mayPut && onRecord && waiting > 0)
           ActRow([
