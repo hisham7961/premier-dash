@@ -417,19 +417,23 @@ class WayOfRun extends StatelessWidget {
     List<(HueStep?, Bead)> beads, {
     int? of,
   }) => PartsBelow(spacing: Space.two, [
-    Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: of == null || of == n
-                ? words.count(n)
-                : words('run.of', {'n': words.count(n), 'most': words.count(of)}),
-            style: context.type.headlineSmall,
-          ),
-          TextSpan(text: '  ${words('run.$name')}', style: context.type.bodyMedium),
-        ],
+    // One find is said by the word for one.
+    if (name == 'finds' && of == null)
+      Text(words.counted('finds.count', n), style: context.type.headlineSmall)
+    else
+      Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: of == null || of == n
+                  ? words.count(n)
+                  : words('run.of', {'n': words.count(n), 'most': words.count(of)}),
+              style: context.type.headlineSmall,
+            ),
+            TextSpan(text: '  ${words('run.$name')}', style: context.type.bodyMedium),
+          ],
+        ),
       ),
-    ),
     if (beads.isNotEmpty) Beads(beads),
   ]);
 }

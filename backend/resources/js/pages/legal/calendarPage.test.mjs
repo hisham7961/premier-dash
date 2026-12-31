@@ -83,7 +83,7 @@ test('what should have a date and has none is listed with the reason, and not as
     const text = await read(calendar({ undated: [letter] }));
 
     assert.match(text, /No date yet\n[^\n]*\nRequest for the sales ledger\nAnswer by, Letter, Kuwait\nNobody has read this letter for a date to answer by\./);
-    assert.match(text, /One record has no date yet/);
+    assert.match(text, /No date yet\n1\nEach of these should have a date/);
     assert.match(text, /No dates in these days/);
 });
 

@@ -13,6 +13,10 @@ import '../../legal/act_sheet.dart';
 /// More answers than this are a list to be searched, not words to be seen at once.
 const int _inSight = 8;
 
+/// How many letters they may have together: some four lines of them. Six long names would push the next question out of
+/// the window.
+const int _letters = 110;
+
 /// What a list shows while [ask] is not answered: the one it names itself (its hint), else everything.
 String unnarrowed(Strings strings, FormAsk ask) => ask.hint ?? strings('legal.view.everything');
 
@@ -21,7 +25,8 @@ List<FormAsk> askedInSight(Strings strings, List<FormAsk> asks) => [
   for (final ask in asks)
     if (!ask.isChoice || ask.choices.isEmpty)
       ask
-    else if (ask.choices.length > _inSight)
+    else if (ask.choices.length > _inSight ||
+        ask.choices.fold(0, (all, one) => all + one.$2.length) > _letters)
       FormAsk.own(
         ask.name,
         ask.label,

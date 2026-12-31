@@ -236,7 +236,7 @@ class _FileRow extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: Space.four),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -249,7 +249,11 @@ class _FileRow extends StatelessWidget {
             title: Text(
               file.withheld ? strings('assistant.fileNameWithheld') : file.name,
               textDirection: file.withheld ? null : TextDirection.ltr,
-              style: theme.textTheme.bodyMedium,
+              // Read from the left, and standing where the page begins.
+              textAlign: Directionality.of(context) == TextDirection.rtl
+                  ? TextAlign.right
+                  : TextAlign.left,
+              style: theme.textTheme.titleSmall,
             ),
             // What was actually read out of the file, not a sentence saying it went well.
             // A reader comparing "5 rows" against the spreadsheet they sent can tell at a
@@ -307,7 +311,6 @@ class _FileRow extends StatelessWidget {
                 ),
               ],
             ),
-          const Divider(height: 8),
         ],
       ),
     );

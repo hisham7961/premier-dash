@@ -104,6 +104,26 @@ Future<Choice?> chooseOne(
   return picked?.firstOrNull;
 }
 
+/// Any number of [choices], without a form around them. Null when it was put away.
+Future<List<Choice>?> chooseSeveral(
+  BuildContext context, {
+  required String title,
+  required List<Choice> choices,
+  Iterable<String> chosen = const [],
+}) => showSheet<List<Choice>>(
+  context,
+  _ChooseSheet(
+    title: title,
+    choices: choices,
+    search: null,
+    chosen: [
+      for (final one in choices)
+        if (chosen.contains(one.$1)) one,
+    ],
+    several: true,
+  ),
+);
+
 /// The same words in both languages, the reader's own first. Neither is filled in from the other: a
 /// translation nobody checked is not what somebody wrote. A [hint] is about the two of them.
 List<FormAsk> inBoth(Strings strings, String name, String label, {int lines = 1, String? hint}) {

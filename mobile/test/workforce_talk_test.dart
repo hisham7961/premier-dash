@@ -293,17 +293,18 @@ void main() {
       final screen = await _open(tester, _meeting);
       int at(String words) => screen.lines.indexWhere((line) => line.contains(words));
 
-      // What is open stands first, then the record in the order it came.
+      // What its reader decides stands under the table, then what is to be done, what is still open, where the sources
+      // differ, and the record in the order it came.
       final order = [
+        at('Order the spring stock'),
+        at('Ask the second supplier for a written'),
         at('Can they deliver before the season?'),
         at('Is the quality the same?'),
+        at('The price alone does not decide it'),
+        at('Two sources give another price'),
         at('We should not depend on one supplier.'),
         at('The signed offer is in the file'),
         at('The second supplier is 4.2% cheaper'),
-        at('The price alone does not decide it'),
-        at('Two sources give another price'),
-        at('Order the spring stock'),
-        at('Ask the second supplier for a written'),
       ];
       expect(order, isNot(contains(-1)));
       expect([...order]..sort(), order);
@@ -341,7 +342,7 @@ void main() {
         expect(screen.says('11:01 to 11:10'), isTrue);
         expect(screen.says('at 11:30'), isTrue);
         expect(screen.says('since 11:40'), isTrue);
-        final invited = screen.lines.lastIndexOf('Faisal Example');
+        final invited = screen.lines.indexOf('Faisal Example');
         expect(screen.lines.sublist(invited, invited + 4).join(' '), contains('Invited'));
         expect(
           screen.lines.sublist(invited, invited + 4).join(' '),
@@ -507,19 +508,18 @@ void main() {
           },
         );
 
-        await screen.tap('Choose who takes part');
-        expect(screen.times('This is needed first.'), 2);
-        await screen.enter('Subject', 'Freight');
-        await screen.enter('What it should come to', 'To choose the carrier.');
-        await screen.tap('Choose who takes part');
         expect(screen.says('Nobody is chosen yet.'), isTrue);
-        await screen.tap('Begin now');
-        expect(sentTo(screen, 'POST', '$office/meetings'), isEmpty);
-        await screen.tap('Who takes part');
+        await screen.tap('Choose who takes part');
         expect(find.text('Salem'), findsNothing, reason: 'it is held and can work on nothing');
         await screen.tap('Nour');
         await screen.tap('Rana Example');
         await screen.tap('Apply');
+        await screen.tap('Begin now');
+        expect(screen.times('This is needed first.'), 2);
+        expect(sentTo(screen, 'POST', '$office/meetings'), isEmpty);
+        await screen.enter('Subject', 'Freight');
+        await screen.enter('What it should come to', 'To choose the carrier.');
+        expect(screen.says('Begins now. Asked in: one person, one AI employee'), isTrue);
         await screen.enter('What should Nour find out?', 'Which carrier is cheaper?');
         await screen.tap('Begin now');
 
