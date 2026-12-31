@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show EntryRow, FoldRow;
 import 'package:premier_dashboard/ui/screens/strategy/chances/papers_screens.dart' show added;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
@@ -37,6 +38,17 @@ Map<String, Object> _answers() => {
   '$_at/3': centerAnswer('opportunities-3'),
   '$_at/7': centerAnswer('opportunities-7'),
   '$_at/1/follow-up': centerAnswer('opportunities-one-follow-up'),
+  // Nothing was agreed for these yet.
+  for (final id in const [2, 3, 7])
+    '$_at/$id/follow-up': const {
+      'data': {
+        'measures': <dynamic>[],
+        'reviews': <dynamic>[],
+        'paper_version': null,
+        'is_followed': false,
+        'withheld': false,
+      },
+    },
   '$_at/papers': centerAnswer('opportunities-papers'),
   '$_at/papers/1': centerAnswer('opportunities-papers-one'),
   '$_at/papers/3': centerAnswer('opportunities-papers-3'),
@@ -112,6 +124,7 @@ void main() {
           textScale: 1.6,
           brightness: Brightness.dark,
         );
+        await _unfoldAll(tester);
         expect(tester.takeException(), isNull, reason: '$page $at');
         expect(screen.driftingFigures(), isEmpty, reason: '$page $at');
         for (final line in screen.lines) {
@@ -148,6 +161,7 @@ void main() {
             }),
           },
         );
+        await _unfoldAll(tester);
         expect(screen.asked.where((one) => one.path.endsWith('/choices')), isEmpty);
         expect(
           screen.lines.toSet().intersection(const {
@@ -257,7 +271,6 @@ void main() {
           'POST $_at': const {'data': <String, dynamic>{}},
         },
       );
-      await screen.tap('Actions');
       await screen.tap('Write one down');
       await screen.enter('What it is', 'شاي للمكاتب');
       await screen.enter('Why you think of it', 'Three offices asked.');
@@ -403,6 +416,7 @@ void main() {
           '$_at/1': _changed('opportunities-one', {'says': says}),
         },
       );
+      await _unfoldAll(tester);
       expect(screen.lines, contains('Not open to you'));
       expect(screen.lines, contains('Not judged yet'));
       expect(screen.lines, contains('20,000.000 KWD to 30,000.000 KWD'));
@@ -635,6 +649,7 @@ void main() {
 
     testWidgets('sets its ways beside doing nothing, with why a figure is missing', (tester) async {
       final screen = await _open(tester, 'strategy.paper', at: const {'paper': '1'});
+      await _unfoldAll(tester);
       expect(screen.lines, contains('Do nothing'));
       expect(screen.lines, contains('12 months from 1 Sep 2026, in KWD'));
       expect(
@@ -646,7 +661,6 @@ void main() {
       // Whoever answers for it is not among the people of the paper: not known, and not nobody.
       expect(screen.lines, contains('Not known'));
 
-      await screen.tap('Every month in figures');
       expect(screen.lines, contains('At the start'));
       expect(screen.lines, contains('Cash so far'));
     });
@@ -662,6 +676,7 @@ void main() {
         at: const {'paper': '1'},
         answers: {'$_at/papers/1': paper},
       );
+      await _unfoldAll(tester);
       expect(screen.lines, contains('What the law says of it is not open to you.'));
       expect(screen.lines, contains('Part of this is not open to you.'));
       expect(screen.lines, isNot(contains('Nothing in the way')));
@@ -687,4 +702,16 @@ void main() {
     expect(added('-3.5', '1'), '-2.5');
     expect(added(null, '1.000'), isNull);
   });
+}
+
+/// Every row that opens in its place, also those within others.
+Future<void> _unfoldAll(WidgetTester tester) async {
+  for (var at = 0; at < find.byType(FoldRow).evaluate().length; at++) {
+    final fold = find.byType(FoldRow).at(at);
+    if (tester.widget<FoldRow>(fold).isOpen) continue;
+    final row = find.descendant(of: fold, matching: find.byType(EntryRow));
+    await tester.ensureVisible(row.first);
+    await tester.tap(row.first);
+    await tester.pumpAndSettle();
+  }
 }

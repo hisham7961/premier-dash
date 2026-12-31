@@ -25,6 +25,7 @@ import '../parts/words.dart' show beside;
 import '../strategy_page.dart';
 import 'chance_desk.dart';
 import 'chance_way.dart';
+import 'paper_lead.dart' show quietly;
 
 class PipelineScreen extends StatefulWidget {
   const PipelineScreen({
@@ -91,6 +92,7 @@ class _PipelineScreenState extends State<PipelineScreen> {
   Widget _whole(BuildContext context, ChanceDesk desk, Json around, Json board) {
     final stages = rowsOf(board['data']);
     final first = firstOnTheWay(stages);
+    final begin = _begin(desk);
     Widget lead(Cuts? grip) => ChancesOnTheWay(
       stages,
       desk: desk,
@@ -113,6 +115,11 @@ class _PipelineScreenState extends State<PipelineScreen> {
             lead(null),
             next(null),
           ],
+        if (desk.mayPrepare)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Act(begin.label, sign: Signs.add, onPressed: () => begin.form!(context)),
+          ),
         _list(desk, around),
         RowPanel(
           title: desk.t('phone.beside'),
@@ -132,8 +139,6 @@ class _PipelineScreenState extends State<PipelineScreen> {
 
   Widget _list(ChanceDesk desk, Json around) {
     String t(String key) => desk.t('pipeline.$key');
-    final begin = _begin(desk);
-
     return CenterList(
       key: ValueKey(_stage),
       title: t('list'),
@@ -171,11 +176,6 @@ class _PipelineScreenState extends State<PipelineScreen> {
         return desk.strings('strategy.parts.region.narrowed');
       },
       notes: _notes(desk),
-      act: desk.mayPrepare
-          ? Builder(
-              builder: (context) => WordLink.on(begin.label, onPressed: () => begin.form!(context)),
-            )
-          : null,
       row: (one) => ChanceRow(desk, one),
       together: (rows, filters) => ChanceRows(
         rows,
@@ -252,7 +252,7 @@ Widget _look(BuildContext context, ChanceDesk desk, Json? its) {
         : wordOf(its['state']) == 'running'
         ? t('running')
         : t('last', {'when': desk.time(its['done_at'] ?? its['started_at'])}),
-    under: open > 0 ? desk.many('look.open', open) : null,
+    beneath: open > 0 ? quietly(context, [desk.many('look.open', open)]) : null,
     within: (context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,

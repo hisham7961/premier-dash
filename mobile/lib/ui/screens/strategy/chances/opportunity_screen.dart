@@ -4,33 +4,36 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/money.dart' show Decimal;
 import '../../../../data/strategy/chances_repository.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/compliance_forms.dart' show figureTyped;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/choosing.dart' show Choice, severalAsk;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
+import '../office/brief_points.dart' show LargeSentence, PointLight;
 import '../parts/coded.dart';
 import '../parts/decide.dart';
 import '../parts/figures.dart' show daysNamed;
-import '../parts/listing.dart';
-import '../parts/project.dart' show changeText;
+import '../parts/project.dart' show changeText, placesOfCurrency;
 import '../parts/record.dart';
 import '../parts/said.dart';
-import '../parts/score.dart';
 import '../parts/standing_of.dart';
 import '../parts/statement.dart' show EvidenceList, evidenceChoice;
 import '../strategy_page.dart';
 import '../../workforce/parts/behind_it.dart' show BehindIt;
 import 'chance_desk.dart';
+import 'chance_lead.dart';
+import 'paper_lead.dart' show inOneLine, lightsOf, quietly;
+import 'paper_parts.dart' show hueOfLaw;
+import 'papers_lead.dart' show PaperRow;
 
 class OpportunityScreen extends StatefulWidget {
   const OpportunityScreen({
@@ -51,10 +54,6 @@ class OpportunityScreen extends StatefulWidget {
 }
 
 class _OpportunityScreenState extends State<OpportunityScreen> {
-  static const _tabs = ['picture', 'basis', 'money', 'work', 'history'];
-
-  late String _tab = _tabs.contains(widget.tab) ? widget.tab! : 'picture';
-
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.opportunity',
@@ -83,7 +82,7 @@ class _OpportunityScreenState extends State<OpportunityScreen> {
               choices: mapOf(both['choices']),
             );
 
-            return _Chance(desk, one, tab: _tab, onTab: (tab) => setState(() => _tab = tab));
+            return _Chance(desk, one, tab: widget.tab);
           },
         ),
       ];
@@ -92,12 +91,13 @@ class _OpportunityScreenState extends State<OpportunityScreen> {
 }
 
 class _Chance extends StatelessWidget {
-  const _Chance(this.desk, this.one, {required this.tab, required this.onTab});
+  const _Chance(this.desk, this.one, {this.tab});
 
   final ChanceDesk desk;
   final Json one;
-  final String tab;
-  final ValueChanged<String> onTab;
+
+  /// The part a link asks for: it stands open, directly under what leads.
+  final String? tab;
 
   int get _id => idOf(one['id']);
   int get _revision => idOf(one['revision']);
@@ -115,169 +115,141 @@ class _Chance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tabs = [
-      for (final tab in _OpportunityScreenState._tabs)
-        if (tab != 'money' || _seesMoney) tab,
-    ];
-    final shown = tabs.contains(tab) ? tab : 'picture';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        BehindIt.of(
-          'opportunity',
-          idOf(one['id']),
-          auth: desk.auth,
-          filters: desk.filters,
-          child: _standing(context),
-        ),
-        if (mapOrNull(one['waits_for']) case final asked?) _waits(context, asked),
-        if (one['withheld'] == true) const RegionNotes(isWithheld: true),
-        CenterTabs(
-          tabs: [for (final tab in tabs) (tab, desk.t('one.tabs.$tab'))],
-          value: shown,
-          onChanged: onTab,
-        ),
-        ...switch (shown) {
-          'basis' => _basis(context),
-          'money' => _papers(context),
-          'work' => _work(context),
-          'history' => [_history()],
-          _ => _picture(context),
-        },
-      ],
+    final asked = mapOrNull(one['waits_for']);
+    final twins = rowsOf(one['twins']);
+    Widget lead(Cuts? grip) => ChanceHead(
+      one,
+      desk: desk,
+      join: _mayWrite && twins.isNotEmpty ? _join(twins) : null,
+      grip: grip,
     );
+    Widget now(Cuts? grip) => asked == null ? _next(context, grip) : _waits(context, asked, grip);
+    final parts = <String, List<Widget>>{
+      'picture': [
+        ChancePriority(one, desk: desk),
+        ChanceSides(
+          one,
+          desk: desk,
+          isOpen: tab == 'picture',
+          note: _mayWrite ? desk.t('phone.judgingOnTheWeb') : null,
+        ),
+      ],
+      'basis': [_basis(context)],
+      if (_seesMoney) 'money': [_papers()],
+      'work': [_work(context)],
+      'history': [_history(context)],
+    };
+
+    return Sides([
+      BehindIt.of(
+        'opportunity',
+        idOf(one['id']),
+        auth: desk.auth,
+        filters: desk.filters,
+        child: Gripping.isFor(context)
+            ? Gripping(above: lead, below: now, share: 0.57)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [lead(null), now(null)],
+              ),
+      ),
+      if (one['withheld'] == true) const RegionNotes(isWithheld: true),
+      for (final part in {if (parts.containsKey(tab)) tab!, ...parts.keys})
+        for (final piece in parts[part]!) part == 'picture' || part == tab ? piece : Aside(piece),
+    ]);
   }
 
-  // ─── Where it stands ───
+  // ─── What comes next ───
 
-  Widget _standing(BuildContext context) {
+  /// The next step with its day and who sees to it, what the stage ahead wants to have, and the act that leads there. On
+  /// lime for whoever may take it.
+  Widget _next(BuildContext context, Cuts? grip) {
     String t(String key, [Map<String, Object?>? args]) => desk.t('standing.$key', args);
-    final stages = {
-      for (final stage in rowsOf(one['stages'])) '${stage['value']}': desk.label(stage),
-    };
     final isStopped = ended.contains(_stage);
-    // One that ended stands where it was left.
-    final at = isStopped
-        ? rowsOf(one['moves'])
-                  .where(
-                    (move) =>
-                        wordOf(move['to']) == _stage &&
-                        const ['made', 'refused'].contains(wordOf(move['state'])),
-                  )
-                  .map((move) => wordOf(move['from']))
-                  .firstOrNull ??
-              journey.first
-        : _stage;
     final (owner, step, first) = (
       mapOrNull(one['owner']),
       one['next_step'],
       sentenceOf(desk.strings, one['first_step']),
     );
-    final about = {
-      ?desk.label(one['type']),
-      ?desk.label(one['scope']),
-      ?desk.country(one['country']),
-    };
     final next = rowsOf(one['next']);
-    final twins = rowsOf(one['twins']);
     // Only of the nearest one: what those behind it ask is said when it is their turn.
-    final nearest = one['waits_for'] != null ? null : next.where(_isOnward).firstOrNull;
+    final nearest = isStopped ? null : next.where(_isOnward).firstOrNull;
     final conditions = rowsOf(nearest?['conditions']);
+    final day = one['next_step_on'];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Tile(
+      rank: _mayWrite && !_isSettled ? Rank.signal : Rank.usual,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Text(
+                isStopped ? desk.label(one['stage']) ?? desk.notKnown : t('nextStep'),
+                style: context.type.titleMedium,
+              ),
+            ),
+            if (step != null || !isStopped)
+              LargeSentence(
+                step != null ? isolated('$step') : first ?? t('noStep'),
+                style: context.type.headlineSmall,
+              ),
+            if (step == null && first != null && !isStopped)
+              ProseText(t('suggested'), style: context.type.bodySmall),
+            Pairs([
+              if (step != null && day != null) (desk.t('form.nextStepOn'), desk.day(day)),
+              (t('owner'), owner == null ? t('nobody') : isolated('${owner['name']}')),
+              if (one['next_review_on'] case final day?) (t('review'), desk.day(day)),
+              if (one['deferred_until'] case final day?) (t('deferred'), desk.day(day)),
+              (t('found'), t('foundBy.${one['found_by']}', {'day': desk.day(one['found_on'])})),
+            ]),
+            if (conditions.isNotEmpty) ...[
+              Text(
+                t('asks', {'stage': desk.label(nearest?['to'])}),
+                style: context.type.titleSmall,
+              ),
+              for (final its in conditions) _condition(context, its),
+            ],
+            if (_mayWrite) _steps(next),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// One thing the stage ahead wants: with a check where it is there, an open ring where it is not.
+  Widget _condition(BuildContext context, Json its) {
+    final isWithheld = its['withheld'] == true;
+    final isMet = its['is_met'] == true;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: Space.two,
       children: [
-        SectionCard(
-          title: isolated(desk.title(one)),
-          subtitle: desk.formats.facts([...about]),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              StageBar(
-                steps: [for (final stage in journey) stages[stage] ?? stage],
-                at: journey.indexOf(at),
-                isStopped: isStopped,
-              ),
-              if (isStopped)
-                Align(alignment: AlignmentDirectional.centerStart, child: desk.chip(one['stage'])),
-              if (one['reopened'] == true) ProseText(t('reopened')),
-              if (one['joined_to'] case final other?) ...[
-                ProseText(t('joinedTo')),
-                if (desk.tap(context, '/strategy/pipeline/$other') case final open?)
-                  LinkLine(t('toTheOther'), open),
-              ],
-              for (final twin in twins) ...[
-                NoteBox(
-                  tone: Urgency.warning,
-                  title: isolated(desk.title(twin)),
-                  lines: [
-                    desk.t('standing.twin', {'stage': desk.label(twin['stage']) ?? ''}),
-                  ],
-                ),
-                if (desk.tap(context, '${twin['link']}') case final open?)
-                  LinkLine(t('toTheOther'), open),
-              ],
-              SaidLines(
-                one['blockers'],
-                title: desk.strings('strategy.parts.score.blockers'),
-                isInTheWay: true,
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  FactRow(
-                    t('owner'),
-                    value: owner == null ? t('nobody') : named(owner['name']),
-                    quiet: owner == null,
-                  ),
-                  FactRow(
-                    t('nextStep'),
-                    value: step != null
-                        ? desk.formats.facts([
-                            named(step),
-                            if (one['next_step_on'] != null) desk.day(one['next_step_on']),
-                          ])
-                        : first != null
-                        ? '$first ${t('suggested')}'
-                        : t('noStep'),
-                    quiet: step == null,
-                  ),
-                  if (one['next_review_on'] case final day?)
-                    FactRow(t('review'), value: desk.day(day)),
-                  if (one['deferred_until'] case final day?)
-                    FactRow(t('deferred'), value: desk.day(day)),
-                  FactRow(
-                    t('found'),
-                    value: t('foundBy.${one['found_by']}', {'day': desk.day(one['found_on'])}),
-                  ),
-                ],
-              ),
-              if (_mayWrite) _steps(next),
-              if (_mayWrite && twins.isNotEmpty) ActBar(firm: false, first: _join(twins)),
-            ],
+        Icon(
+          isWithheld
+              ? Signs.help
+              : isMet
+              ? Signs.checkCircle
+              : Signs.circle,
+          size: 20,
+          color: context.shades.text,
+          semanticLabel: isWithheld ? null : desk.t(isMet ? 'paper.isMet' : 'paper.isNotMet'),
+        ),
+        Expanded(
+          child: ProseText(
+            [
+              sentenceOf(desk.strings, its['said']) ?? '',
+              if (isWithheld) desk.t('standing.notShown'),
+            ].join(' '),
+            style: isMet ? null : context.type.titleSmall,
           ),
         ),
-        if (conditions.isNotEmpty)
-          RowsCard(
-            title: t('asks', {'stage': desk.label(nearest?['to'])}),
-            rows: [
-              for (final its in conditions)
-                RowTile(
-                  title: sentenceOf(desk.strings, its['said']) ?? '',
-                  chips: [
-                    if (its['withheld'] != true)
-                      its['is_met'] == true
-                          ? StateChip(desk.t('paper.isMet'), Signal.positive)
-                          : StateChip(desk.t('paper.isNotMet'), Signal.warning),
-                  ],
-                  lines: [if (its['withheld'] == true) t('notShown')],
-                ),
-            ],
-          ),
       ],
     );
   }
@@ -300,13 +272,22 @@ class _Chance extends StatelessWidget {
     ];
     final back = next.where(_isBack).toList();
     final onward = open.isNotEmpty && _isOnward(open.first) ? open.first : null;
+    final lacking = rowsOf(next.where(_isOnward).firstOrNull?['conditions'])
+        .where((its) => its['is_met'] == false && its['withheld'] != true)
+        .firstOrNull;
+    // Where something is missing before the next stage, what settles it is the act: a sign of it, else who and when.
+    final needsEvidence = onward == null && lacking?['key'] == 'evidence';
 
     return ActBar(
-      first: onward == null ? null : _step(onward),
+      first: onward != null
+          ? _step(onward)
+          : needsEvidence
+          ? _addEvidence()
+          : _plan(),
       others: [
         for (final step in open)
           if (step != onward) _step(step),
-        _plan(),
+        if (onward != null || needsEvidence) _plan(),
         if (back.isNotEmpty) _goBack(back),
         if (_seesMoney && !_isSettled && _stage != 'outcome_review') _mandate(),
       ],
@@ -486,7 +467,7 @@ class _Chance extends StatelessWidget {
 
   /// A yes is bound to what stands here. What changed since is not said yes to: the digest is the one that
   /// came with it.
-  Widget _waits(BuildContext context, Json asked) {
+  Widget _waits(BuildContext context, Json asked, Cuts? grip) {
     String t(String key, [Map<String, Object?>? args]) => desk.t('waits.$key', args);
     final paper = mapOrNull(asked['paper']);
     final assumptions = listOf(asked['assumptions']);
@@ -534,55 +515,67 @@ class _Chance extends StatelessWidget {
       return null;
     }
 
-    return SectionCard(
-      title: t('title'),
-      subtitle: t(mayAnswer ? 'yours' : 'others'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          if (its != null) ...[
-            // Before the outcome: of a paper from before, that one is not of today either.
-            if (sentenceOf(desk.strings, its['out_of_date']) case final said?)
-              NoteBox(tone: Urgency.warning, lines: [said]),
-            SaidLines(mapOf(its['gaps'])['rows'], title: desk.t('paper.lacks'), isInTheWay: true),
-            if (its['verdict'] != null)
-              Align(alignment: AlignmentDirectional.centerStart, child: desk.chip(its['verdict'])),
-            SaidLines(mapOf(its['verdict'])['because']),
-          ],
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (label, value) in facts)
-                if (value != null) FactRow(t(label), value: value),
+    return Tile(
+      rank: mayAnswer ? Rank.signal : Rank.usual,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Text(t('title'), style: context.type.titleMedium)),
+            ProseText(t(mayAnswer ? 'yours' : 'others'), style: context.type.bodySmall),
+            if (its != null) ...[
+              // Before the outcome: of a paper from before, that one is not of today either.
+              if (sentenceOf(desk.strings, its['out_of_date']) case final said?)
+                NewsMark(said, news: News.watch),
+              if (sentencesOf(desk.strings, mapOf(its['gaps'])['rows']) case final lacks
+                  when lacks.isNotEmpty) ...[
+                Text(desk.t('paper.lacks'), style: context.type.titleSmall),
+                for (final line in lacks) ProseText(line),
+              ],
+              if (desk.label(its['verdict']) case final said?)
+                LargeSentence(said, style: context.type.headlineSmall),
+              for (final line in sentencesOf(desk.strings, mapOf(its['verdict'])['because']))
+                ProseText(line, style: context.type.bodySmall),
             ],
-          ),
-          if (paper != null)
-            if (desk.tap(context, '/strategy/papers/${paper['id']}?version=${paper['version']}')
-                case final open?)
-              LinkLine(desk.t('phone.openPaper'), open),
-          ActBar(
-            first: mayAnswer
-                ? askingAct(
-                    t('approve'),
-                    body: t('approveNote'),
-                    said: t('approved'),
-                    asks: (_) => [FormAsk.words('note', desk.t('form.note'), lines: 2)],
-                    send: (answers) => answer('approve', answers),
-                  )
-                : null,
-            others: [
-              if (mayAnswer)
-                askingAct(
-                  t('refuse'),
-                  body: t('refuseNote'),
-                  said: t('refused'),
-                  danger: true,
-                  reason: true,
-                  send: (answers) => answer('refuse', answers),
+            Pairs([
+              for (final (label, value) in facts)
+                if (value != null) (t(label), value),
+            ]),
+            if (paper != null)
+              if (desk.tap(context, '/strategy/papers/${paper['id']}?version=${paper['version']}')
+                  case final open?)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: WordLink.on(desk.t('phone.openPaper'), onPressed: open),
                 ),
-              if (asked['may_take_back'] == true)
-                askingAct(
+            if (mayAnswer)
+              ActBar(
+                isEven: true,
+                first: askingAct(
+                  t('approve'),
+                  body: t('approveNote'),
+                  said: t('approved'),
+                  asks: (_) => [FormAsk.words('note', desk.t('form.note'), lines: 2)],
+                  send: (answers) => answer('approve', answers),
+                ),
+                others: [
+                  askingAct(
+                    t('refuse'),
+                    body: t('refuseNote'),
+                    said: t('refused'),
+                    danger: true,
+                    reason: true,
+                    send: (answers) => answer('refuse', answers),
+                  ),
+                ],
+              ),
+            if (asked['may_take_back'] == true)
+              ActBar(
+                firm: false,
+                first: askingAct(
                   t('withdraw'),
                   body: t('withdrawNote'),
                   said: t('withdrawn'),
@@ -592,182 +585,100 @@ class _Chance extends StatelessWidget {
                     return null;
                   },
                 ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ─── The picture ───
-
-  List<Widget> _picture(BuildContext context) {
-    String t(String key, [Map<String, Object?>? args]) => desk.t('says.$key', args);
-    final parts = mapOf(one['score_parts']);
-    final trend = mapOf(one['trend']);
-    final points = rowsOf(trend['points']);
-    final last = points.length < 2 ? null : points[points.length - 2];
-    final whyNot = sentenceOf(desk.strings, trend['why_not_compared']);
-    final before = last == null
-        ? null
-        : whyNot == null && last['value'] != null
-        ? t('before', {
-            'value': named(pointsText(desk.strings, last['value'])),
-            'day': desk.day(last['on']),
-          })
-        : whyNot;
-
-    return [
-      SectionCard(
-        title: t('why'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
-          children: [
-            if (listOf(one['why_us']).isEmpty) ProseText(t('noWhy')) else SaidLines(one['why_us']),
-            if (desk.names(rowsOf(one['offers'])) case final offers?)
-              ProseText(t('offers', {'names': offers})),
+              ),
           ],
         ),
       ),
-      ScoreCard(
-        title: desk.t('priority.now'),
-        score: mapOf(one['score']),
-        partName: (key) => sentenceOf(desk.strings, parts[key]) ?? key,
-        confidence: mapOrNull(one['confidence']),
-      ),
-      if (before != null) ProseText(before, style: Theme.of(context).textTheme.bodySmall),
-      if (sentenceOf(desk.strings, one['score_about']) case final about?)
-        ProseText(about, style: Theme.of(context).textTheme.bodySmall),
-      RowsCard(
-        title: t('title'),
-        note: t('note'),
-        rows: [for (final its in rowsOf(one['says'])) _side(context, its)],
-        foot: [
-          if (_mayWrite)
-            ProseText(
-              desk.t('phone.judgingOnTheWeb'),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-        ],
-      ),
-    ];
-  }
-
-  /// One side as somebody judged it. A side nobody spoke of is no nought.
-  Widget _side(BuildContext context, Json its) {
-    String t(String key, [Map<String, Object?>? args]) => desk.t('says.$key', args);
-    final state = '${its['state']}';
-    final isAnswered = state == 'known' || state == 'unknown';
-
-    return RowTile(
-      title: sentenceOf(desk.strings, its['label']) ?? '',
-      chips: [
-        if (state == 'known' && its['basis'] != null)
-          // What is only supposed is never drawn like what is known.
-          desk.chip(its['basis'])
-        else
-          StateChip(t('states.$state'), switch (state) {
-            'known' => Signal.positive,
-            'unknown' => Signal.warning,
-            _ => Signal.none,
-          }),
-      ],
-      lines: [
-        _judged(its),
-        // That nobody said anything yet is on its mark already.
-        if (!isAnswered && state != 'nobody_said') sentenceOf(desk.strings, its['why']),
-        if (listOf(its['evidence_ids']).isNotEmpty) t('rests'),
-        if (isAnswered && its['on'] != null)
-          its['by'] == null
-              ? desk.day(its['on'])
-              : t('by', {'name': named(its['by']), 'day': desk.day(its['on'])}),
-      ],
-      children: [
-        if (its['text'] case final String text) QuoteText(text),
-        for (final item in rowsOf(its['items']))
-          ProseText(
-            desk.formats.facts([
-              [
-                named(item['what']),
-                if (item['level'] != null) '(${t('risk.${item['level']}')})',
-              ].join(' '),
-              if ((item['answer'] ?? item['because']) case final more?) named(more),
-            ]),
-          ),
-      ],
     );
-  }
-
-  /// What somebody judged, in one line, or null where it is told in words or in a list.
-  String? _judged(Json its) {
-    String t(String key, Map<String, Object?> args) => desk.t('says.$key', args);
-    if (its['level'] != null) return desk.label(its['level']);
-    if (its['low'] != null) {
-      final (low, high) = (
-        desk.amount(its['low'], its['currency']),
-        desk.amount(its['high'], its['currency']),
-      );
-      final sum = high != null && high != low
-          ? t('between', {'low': low, 'high': high})
-          : t('about', {'low': low});
-
-      return its['over_months'] == null
-          ? sum
-          : t('over', {'sum': sum, 'n': desk.count(its['over_months'])});
-    }
-    final (from, until) = (its['from'], its['until']);
-    if (from == null && until == null) return null;
-
-    return from != null && until != null
-        ? daysNamed(desk.strings, {'start': from, 'end': until})
-        : t(from != null ? 'from' : 'until', {'day': desk.day(from ?? until)});
   }
 
   // ─── What it rests on ───
 
-  List<Widget> _basis(BuildContext context) {
+  HueStep? _hueOfSign(Json sign, Spectrum hues) => switch (wordOf(sign['strength'])) {
+    'strong' => hues.teal,
+    'fair' => hues.sky,
+    _ => null,
+  };
+
+  Widget _basis(BuildContext context) {
     String t(String key, [Map<String, Object?>? args]) => desk.t('basis.$key', args);
     String? say(Json sign, String key) => inLanguage(desk.strings, sign[key], sign['${key}_ar']);
     final law = mapOf(one['law']);
+    final signs = rowsOf(one['signs']);
+    final evidence = mapOrNull(one['evidence']);
+    final count = rowsOf(evidence?['rows']).length;
+    final isOpen = tab == 'basis';
 
-    return [
-      RowsCard(
-        title: t('signs'),
-        note: t('signsNote'),
-        empty: t('noSigns'),
-        rows: [
-          for (final sign in rowsOf(one['signs']))
-            RowTile(
-              title: say(sign, 'title') ?? '',
-              chips: [desk.chip(sign['strength'])],
-              lines: [
-                say(sign, 'body'),
-                say(sign, 'method'),
-                if (listOf(sign['days']) case [final start, final end])
-                  t('days', {
-                    'days': daysNamed(desk.strings, {'start': start, 'end': end}),
-                  }),
-                sign['data_as_of'] != null
-                    ? t('asOf', {'when': desk.time(sign['data_as_of'])})
-                    : t('seen', {'day': desk.day(sign['seen_on'])}),
-                ...sentencesOf(desk.strings, sign['limitations']),
+    return RowPanel(
+      title: desk.t('one.tabs.basis'),
+      foot: _mayWrite ? ActBar(firm: false, first: _addEvidence()) : null,
+      children: [
+        if (signs.isEmpty)
+          EntryRow(name: t('signs'), about: t('noSigns'))
+        else
+          FoldRow(
+            name: t('signs'),
+            figureText: isolated(desk.count(signs.length)),
+            beneath: lightsOf([for (final sign in signs) _hueOfSign(sign, context.hues)]),
+            isOpen: isOpen,
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                quietly(context, [t('signsNote')]),
+                for (final sign in signs)
+                  EntryRow(
+                    name: say(sign, 'title') ?? '',
+                    lead: PointLight(_hueOfSign(sign, context.hues)),
+                    about: desk.label(sign['strength']),
+                    beneath: quietly(context, {
+                      // What only says its name again is left out.
+                      if (say(sign, 'body') != say(sign, 'title')) say(sign, 'body'),
+                      say(sign, 'method'),
+                      if (listOf(sign['days']) case [final start, final end])
+                        t('days', {
+                          'days': daysNamed(desk.strings, {'start': start, 'end': end}),
+                        }),
+                      sign['data_as_of'] != null
+                          ? t('asOf', {'when': desk.time(sign['data_as_of'])})
+                          : t('seen', {'day': desk.day(sign['seen_on'])}),
+                      ...sentencesOf(desk.strings, sign['limitations']),
+                    }),
+                    goesOn: sign['link'] != null,
+                    onTap: sign['link'] == null ? null : desk.tap(context, '${sign['link']}'),
+                  ),
               ],
-              onTap: sign['link'] == null ? null : desk.tap(context, '${sign['link']}'),
             ),
-        ],
-      ),
-      EvidenceList(mapOrNull(one['evidence'])),
-      if (_mayWrite) ActBar(firm: false, first: _addEvidence()),
-      LawCard(
-        law,
-        title: law['country'] == null
-            ? t('law')
-            : t('lawOf', {'country': desk.country(law['country'])}),
-        opens: (link) => link == null ? null : desk.tap(context, link),
-      ),
-      ProseText(t('lawNote'), style: Theme.of(context).textTheme.bodySmall),
-    ];
+          ),
+        if (count == 0 && evidence?['withheld'] != true)
+          EntryRow(
+            name: desk.t('phone.one.evidence'),
+            about: desk.strings('strategy.parts.evidence.none'),
+          )
+        else
+          FoldRow(
+            name: desk.t('phone.one.evidence'),
+            figureText: count == 0 ? null : isolated(desk.count(count)),
+            isOpen: isOpen,
+            within: (_) => EvidenceList(evidence),
+          ),
+        FoldRow(
+          name: law['country'] == null
+              ? t('law')
+              : t('lawOf', {'country': desk.country(law['country'])}),
+          lead: PointLight(hueOfLaw(law['state'], context.hues)),
+          about: desk.strings('strategy.parts.law.states.${law['state'] ?? 'not_researched'}'),
+          isOpen: isOpen,
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              quietly(context, [t('lawNote')]),
+              LawCard(law, opens: (link) => link == null ? null : desk.tap(context, link)),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   PageAct _addEvidence() => askingAct(
@@ -793,61 +704,78 @@ class _Chance extends StatelessWidget {
 
   // ─── Papers ───
 
-  List<Widget> _papers(BuildContext context) => [
-    RowsCard(
+  Widget _papers() {
+    final papers = rowsOf(one['papers']);
+
+    return RowPanel(
       title: desk.t('papers.ofThis'),
-      note: desk.t('papers.ofThisNote'),
-      empty: desk.t('papers.noneOfThis'),
-      rows: [for (final paper in rowsOf(one['papers'])) PaperRow(desk, paper, ofOne: true)],
-      foot: [
-        if (_mayWrite && !_isSettled)
-          ProseText(desk.t('phone.papersOnTheWeb'), style: Theme.of(context).textTheme.bodySmall),
-      ],
-    ),
-  ];
+      about: desk.t(papers.isEmpty ? 'papers.noneOfThis' : 'papers.ofThisNote'),
+      foot: _mayWrite && !_isSettled
+          ? Builder(builder: (context) => quietly(context, [desk.t('phone.papersOnTheWeb')]))
+          : null,
+      children: [for (final paper in papers) PaperRow(desk, paper, ofOne: true)],
+    );
+  }
 
   // ─── Work and outcome ───
 
-  List<Widget> _work(BuildContext context) => [
-    RowsCard(
-      title: desk.t('work.tasks'),
-      note: desk.t('work.tasksNote'),
-      empty: desk.t('work.noTasks'),
-      rows: [
-        for (final task in rowsOf(one['tasks']))
-          RowTile(
-            title: isolated('${task['title']}'),
-            quiet: task['state'] == 'done',
-            chips: [
-              if (task['state'] == 'done') StateChip(desk.t('phone.taskDone'), Signal.positive),
-            ],
-            lines: [
-              desk.formats.facts([
-                task['assigned_to'] == null
-                    ? desk.t('work.forNobody')
-                    : desk.t('work.forWhom', {'name': named(task['assigned_to'])}),
-                if (task['target_on'] != null)
-                  desk.t('work.due', {'day': desk.day(task['target_on'])}),
-              ]),
-            ],
-            onTap: task['is_mine'] == true
-                ? desk.tap(context, '/legal/inbox?task=${task['id']}')
-                : null,
+  Widget _work(BuildContext context) {
+    final tasks = rowsOf(one['tasks']);
+    bool isDone(Json task) => task['state'] == 'done';
+
+    return RowPanel(
+      title: desk.t('one.tabs.work'),
+      foot: _mayWrite && !_isSettled ? ActBar(firm: false, first: _giveTask()) : null,
+      children: [
+        if (tasks.isEmpty)
+          EntryRow(name: desk.t('work.tasks'), about: desk.t('work.noTasks'))
+        else
+          FoldRow(
+            name: desk.t('work.tasks'),
+            figureText: isolated(desk.count(tasks.length)),
+            beneath: lightsOf([for (final task in tasks) isDone(task) ? context.hues.teal : null]),
+            isOpen: tab == 'work',
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                quietly(context, [desk.t('work.tasksNote')]),
+                for (final task in tasks)
+                  EntryRow(
+                    name: isolated('${task['title']}'),
+                    lead: PointLight(isDone(task) ? context.hues.teal : null),
+                    about: inOneLine(desk, [
+                      if (isDone(task)) desk.t('phone.taskDone'),
+                      task['assigned_to'] == null
+                          ? desk.t('work.forNobody')
+                          : desk.t('work.forWhom', {'name': named(task['assigned_to'])}),
+                      if (task['target_on'] != null)
+                        desk.t('work.due', {'day': desk.day(task['target_on'])}),
+                    ]),
+                    goesOn: task['is_mine'] == true,
+                    onTap: task['is_mine'] == true
+                        ? desk.tap(context, '/legal/inbox?task=${task['id']}')
+                        : null,
+                  ),
+              ],
+            ),
           ),
+        FoldRow(
+          name: desk.t('phone.one.follow'),
+          isOpen: tab == 'work',
+          within: (_) => AsyncSection<Json>(
+            key: ValueKey(_revision),
+            rows: 4,
+            load: () => desk.repository.followUp(_id),
+            builder: (context, follow) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [..._measures(context, follow), _reviews(context, follow)],
+            ),
+          ),
+        ),
       ],
-    ),
-    if (_mayWrite && !_isSettled) ActBar(firm: false, first: _giveTask()),
-    AsyncSection<Json>(
-      key: ValueKey(_revision),
-      rows: 4,
-      load: () => desk.repository.followUp(_id),
-      builder: (context, follow) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [..._measures(context, follow), _reviews(follow)],
-      ),
-    ),
-  ];
+    );
+  }
 
   PageAct _giveTask() => askingAct(
     desk.t('form.task'),
@@ -878,26 +806,27 @@ class _Chance extends StatelessWidget {
     final paper = mapOrNull(follow['paper_version']);
 
     return [
-      SectionCard(
-        title: t('measures'),
-        subtitle: t('measuresNote'),
-        child: measures.isEmpty
-            ? ProseText(
-                follow['withheld'] == true
-                    ? desk.strings('strategy.parts.region.withheld')
-                    : t('noMeasures'),
-              )
-            : RegionNotes(isWithheld: follow['withheld'] == true),
-      ),
-      for (final measure in measures) _measure(measure, isFollowed: follow['is_followed'] == true),
+      Text(t('measures'), style: context.type.titleSmall),
+      quietly(context, [
+        t('measuresNote'),
+        if (follow['withheld'] == true)
+          desk.strings('strategy.parts.region.withheld')
+        else if (measures.isEmpty)
+          t('noMeasures'),
+      ]),
+      for (final measure in measures)
+        _measure(context, measure, isFollowed: follow['is_followed'] == true),
       if (paper != null)
         if (desk.tap(context, '/strategy/papers/${paper['paper_id']}?version=${paper['version']}')
             case final open?)
-          LinkLine(t('toPaper'), open),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: WordLink.on(t('toPaper'), onPressed: open),
+          ),
     ];
   }
 
-  Widget _measure(Json measure, {required bool isFollowed}) {
+  Widget _measure(BuildContext context, Json measure, {required bool isFollowed}) {
     String t(String key, [Map<String, Object?>? args]) => desk.t('work.$key', args);
     final currency = measure['currency'];
     final baseline = mapOf(measure['baseline']);
@@ -910,67 +839,92 @@ class _Chance extends StatelessWidget {
         if (mapOrNull(point['reading'])?['value'] == null) point,
     ];
 
-    return RowsCard(
-      title: isolated('${measure['name']}'),
-      note: [
-        if (baseline['value'] != null && days.length == 2)
-          t('before', {
-            'value': desk.measured(baseline['value'], currency),
-            'days': daysNamed(desk.strings, {'start': days.first, 'end': days.last}),
-          })
-        else
-          sentenceOf(desk.strings, baseline['why_none']) ?? t('noBefore'),
-        desk.many(
-          'work.${isByHand ? 'byHand' : 'byItself'}',
-          (measure['over_days'] as num?)?.toInt() ?? 0,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        EntryRow(
+          name: isolated('${measure['name']}'),
+          beneath: quietly(context, [
+            if (baseline['value'] != null && days.length == 2)
+              t('before', {
+                'value': desk.measured(baseline['value'], currency),
+                'days': daysNamed(desk.strings, {'start': days.first, 'end': days.last}),
+              })
+            else
+              sentenceOf(desk.strings, baseline['why_none']) ?? t('noBefore'),
+            desk.many(
+              'work.${isByHand ? 'byHand' : 'byItself'}',
+              (measure['over_days'] as num?)?.toInt() ?? 0,
+            ),
+          ]),
         ),
-      ].join(' '),
-      rows: [for (final point in checkpoints) _point(point, currency)],
-      foot: [
+        for (final point in checkpoints) _point(context, point, currency),
         if (isByHand && _mayPrepare && _seesMoney && isFollowed && open.isNotEmpty)
           ActBar(firm: false, first: _count(measure, open)),
       ],
     );
   }
 
-  Widget _point(Json point, Object? currency) {
+  /// A day that was agreed: what was measured at its end, and under it where that lies in what was expected. A figure
+  /// that was not read yet is not known, and no nought.
+  Widget _point(BuildContext context, Json point, Object? currency) {
     String t(String key, [Map<String, Object?>? args]) => desk.t('work.$key', args);
     final reading = mapOrNull(point['reading']);
     final variance = mapOrNull(reading?['variance']);
+    Decimal? of(Object? value) => value == null ? null : Decimal.tryParse('$value');
+    final (low, high, came) = (of(point['low']), of(point['high']), of(reading?['value']));
+    final hue = switch (wordOf(reading?['state'])) {
+      'within' || 'better' => context.hues.teal,
+      'worse' => context.hues.coral,
+      _ => null,
+    };
 
-    return RowTile(
-      title: desk.day(point['on']),
-      chips: [if (reading != null) desk.chip(reading['state'])],
-      lines: [
-        sentenceOf(desk.strings, reading?['why_none']),
-        if (variance != null)
-          variance['percent'] == null
-              ? desk.t('phone.apart', {'amount': desk.measured(variance['value'], currency)})
-              : t('apart', {
-                  'amount': desk.measured(variance['value'], currency),
-                  'percent': changeText(variance['percent']),
+    return EntryRow(
+      name: desk.day(point['on']),
+      lead: PointLight(hue),
+      about: reading == null ? null : desk.label(reading['state']),
+      figureText: reading == null
+          ? t('notYet')
+          : desk.measured(reading['value'], currency) ?? desk.notKnown,
+      under: reading == null ? null : t('columns.measured'),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (low != null && high != null && low != high)
+            Reach(
+              low: low,
+              high: high,
+              likely: of(point['expected']),
+              now: came == null ? null : (t('columns.measured'), came),
+              measure: Measure(
+                currency: currency == null ? null : '$currency',
+                decimals: currency == null ? null : placesOfCurrency(currency),
+              ),
+              says: t('columns.expected'),
+            ),
+          quietly(context, [
+            desk.says(
+              t('columns.expected'),
+              desk.formats.facts([
+                desk.measured(point['expected'], currency),
+                t('range', {
+                  'low': desk.measured(point['low'], currency),
+                  'high': desk.measured(point['high'], currency),
                 }),
-      ],
-      children: [
-        FactRow(
-          t('columns.expected'),
-          value: desk.formats.facts([
-            desk.measured(point['expected'], currency),
-            t('range', {
-              'low': desk.measured(point['low'], currency),
-              'high': desk.measured(point['high'], currency),
-            }),
+              ]),
+            ),
+            if (variance != null)
+              variance['percent'] == null
+                  ? desk.t('phone.apart', {'amount': desk.measured(variance['value'], currency)})
+                  : t('apart', {
+                      'amount': desk.measured(variance['value'], currency),
+                      'percent': changeText(variance['percent']),
+                    }),
+            sentenceOf(desk.strings, reading?['why_none']),
           ]),
-        ),
-        FactRow(
-          t('columns.measured'),
-          value: reading == null
-              ? t('notYet')
-              : desk.measured(reading['value'], currency) ?? desk.notKnown,
-          quiet: reading?['value'] == null,
-        ),
-        if (reading?['note'] case final String note) QuoteText(note),
-      ],
+          if (reading?['note'] case final String note) QuoteText(note),
+        ],
+      ),
     );
   }
 
@@ -999,47 +953,63 @@ class _Chance extends StatelessWidget {
     },
   );
 
-  Widget _reviews(Json follow) {
+  Widget _reviews(BuildContext context, Json follow) {
     String t(String key, [Map<String, Object?>? args]) => desk.t('work.$key', args);
     final isTheEnd = const ['abandoned', 'outcome_review'].contains(_stage);
     final mayReview =
         _mayPrepare &&
         const ['in_progress', 'completed', 'abandoned', 'outcome_review'].contains(_stage);
+    final reviews = rowsOf(follow['reviews']);
 
-    return RowsCard(
-      title: t('reviews'),
-      note: t('reviewsNote'),
-      empty: t('noReviews'),
-      rows: [
-        for (final review in rowsOf(follow['reviews']))
-          RowTile(
-            title: t('reviewOf', {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(t('reviews'), style: context.type.titleSmall),
+        quietly(context, [t(reviews.isEmpty ? 'noReviews' : 'reviewsNote')]),
+        for (final review in reviews)
+          EntryRow(
+            name: t('reviewOf', {
               'kind': desk.label(review['kind']),
               'day': desk.day(review['on']),
             }),
-            chips: [if (review['outcome'] != null) desk.chip(review['outcome'])],
-            lines: [
-              if (listOf(review['reasons']).isNotEmpty)
-                t('reasons', {'of': desk.names(listOf(review['reasons']))}),
-              if (desk.label(review['chosen']) case final what?) t('chosen', {'what': what}),
-              if (rowsOf(review['stood']) case final stood when stood.isNotEmpty)
-                desk.many('work.stood', stood.length, {
-                  'of': desk.formats.list([
-                    for (final one in stood)
-                      t('stoodOne', {
-                        'state': desk.label(one['state']),
-                        'day': desk.day(one['on']),
-                      }),
-                  ]),
-                }),
-              if (review['next_review_on'] != null)
-                t('nextReview', {'day': desk.day(review['next_review_on'])}),
-              if (review['by'] != null) t('by', {'name': named(review['by'])}),
-            ],
-            children: [if (review['lesson'] case final String lesson) QuoteText(lesson)],
+            lead: PointLight(switch (wordOf(review['outcome'])) {
+              'reached' => context.hues.teal,
+              'partly' => context.hues.amber,
+              'missed' => context.hues.coral,
+              _ => null,
+            }),
+            about: desk.label(review['outcome']),
+            beneath: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (review['lesson'] case final String lesson) QuoteText(lesson),
+                quietly(context, [
+                  if (listOf(review['reasons']).isNotEmpty)
+                    t('reasons', {'of': desk.names(listOf(review['reasons']))}),
+                  if (desk.label(review['chosen']) case final what?) t('chosen', {'what': what}),
+                  if (rowsOf(review['stood']) case final stood when stood.isNotEmpty)
+                    desk.many('work.stood', stood.length, {
+                      'of': desk.formats.list([
+                        for (final one in stood)
+                          t('stoodOne', {
+                            'state': desk.label(one['state']),
+                            'day': desk.day(one['on']),
+                          }),
+                      ]),
+                    }),
+                  if (review['next_review_on'] != null)
+                    t('nextReview', {'day': desk.day(review['next_review_on'])}),
+                  if (review['by'] != null) t('by', {'name': named(review['by'])}),
+                ]),
+              ],
+            ),
+          ),
+        if (mayReview)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.two),
+            child: ActBar(firm: false, first: _review(isTheEnd: isTheEnd)),
           ),
       ],
-      foot: [if (mayReview) ActBar(firm: false, first: _review(isTheEnd: isTheEnd))],
     );
   }
 
@@ -1097,45 +1067,86 @@ class _Chance extends StatelessWidget {
 
   // ─── History ───
 
-  Widget _history() {
+  Widget _history(BuildContext context) {
     String t(String key, [Map<String, Object?>? args]) => desk.t('history.$key', args);
+    final moves = rowsOf(one['moves']);
 
-    return RowsCard(
-      title: t('title'),
-      note: t('note'),
-      empty: t('none'),
-      most: 12,
-      rows: [
-        for (final move in rowsOf(one['moves']))
-          RowTile(
-            title:
-                wordOf(move['kind']) == 'mandate' ||
-                    move['from'] == null ||
-                    wordOf(move['from']) == wordOf(move['to'])
-                ? desk.label(move[wordOf(move['kind']) == 'step' ? 'to' : 'kind']) ?? ''
-                : t('fromTo', {'from': desk.label(move['from']), 'to': desk.label(move['to'])}),
-            chips: [if (wordOf(move['state']) != 'made') desk.chip(move['state'])],
-            lines: [
-              move['by'] == null
-                  ? t('byCenter', {'when': desk.time(move['at'])})
-                  : t('by', {'name': named(move['by']), 'when': desk.time(move['at'])}),
-              sentenceOf(desk.strings, move['said']),
-              if (desk.sum(move['budget']) case final sum?) t('budget', {'sum': sum}),
-              if (move['is_outside'] == true) t('outside'),
-              if (mapOrNull(move['person']) case final person?)
-                t('person', {'name': named(person['name'])}),
-              if (move['due_on'] != null) t('due', {'day': desk.day(move['due_on'])}),
-              if (move['evidence_id'] != null) t('withEvidence'),
-              if (move['answered_by'] != null)
-                t('answered', {
-                  'name': named(move['answered_by']),
-                  'when': desk.time(move['answered_at']),
-                }),
-              if (((move['round'] as num?) ?? 1) > 1) t('round', {'n': desk.count(move['round'])}),
-            ],
-            children: [if (move['because'] case final String why) QuoteText(why)],
+    return RowPanel(
+      children: [
+        if (moves.isEmpty)
+          EntryRow(name: t('title'), about: t('none'))
+        else
+          FoldRow(
+            name: t('title'),
+            about: inOneLine(desk, [_nameOf(moves.first), desk.time(moves.first['at'])]),
+            figureText: isolated(desk.count(moves.length)),
+            isOpen: tab == 'history',
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                quietly(context, [t('note')]),
+                FirstFew(
+                  count: moves.length,
+                  most: 12,
+                  builder: (context, shown, more) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final move in moves.take(shown)) _moved(context, move),
+                      ...more,
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
       ],
+    );
+  }
+
+  String _nameOf(Json move) =>
+      wordOf(move['kind']) == 'mandate' ||
+          move['from'] == null ||
+          wordOf(move['from']) == wordOf(move['to'])
+      ? desk.label(move[wordOf(move['kind']) == 'step' ? 'to' : 'kind']) ?? ''
+      : desk.t('history.fromTo', {'from': desk.label(move['from']), 'to': desk.label(move['to'])});
+
+  Widget _moved(BuildContext context, Json move) {
+    String t(String key, [Map<String, Object?>? args]) => desk.t('history.$key', args);
+    final state = wordOf(move['state']);
+
+    return EntryRow(
+      name: _nameOf(move),
+      lead: PointLight(switch (state) {
+        'made' || 'approved' => context.hues.teal,
+        'waiting' => context.hues.amber,
+        'refused' => context.hues.coral,
+        _ => null,
+      }),
+      about: state == 'made' ? null : desk.label(move['state']),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          quietly(context, [
+            move['by'] == null
+                ? t('byCenter', {'when': desk.time(move['at'])})
+                : t('by', {'name': named(move['by']), 'when': desk.time(move['at'])}),
+            sentenceOf(desk.strings, move['said']),
+            if (desk.sum(move['budget']) case final sum?) t('budget', {'sum': sum}),
+            if (move['is_outside'] == true) t('outside'),
+            if (mapOrNull(move['person']) case final person?)
+              t('person', {'name': named(person['name'])}),
+            if (move['due_on'] != null) t('due', {'day': desk.day(move['due_on'])}),
+            if (move['evidence_id'] != null) t('withEvidence'),
+            if (move['answered_by'] != null)
+              t('answered', {
+                'name': named(move['answered_by']),
+                'when': desk.time(move['answered_at']),
+              }),
+            if (((move['round'] as num?) ?? 1) > 1) t('round', {'n': desk.count(move['round'])}),
+          ]),
+          if (move['because'] case final String why) QuoteText(why),
+        ],
+      ),
     );
   }
 }
