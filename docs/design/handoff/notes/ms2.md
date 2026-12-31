@@ -54,3 +54,5 @@
 **For the reasons of GapsScreen**: the sentence under the name is in the lead; "n results" became "n gaps"; what is asked for and what speaks against it stand once under the kind where all gaps of it say the same.
 
 **For the reasons of GapScreen**: "Decided by" and "Reason" gave way to the name with its day and the quoted reason under the state of the gap; "Found through" stands in the foot of the lead; the days have no year in the lead and are whole under "Seen".
+
+**The walks of `both.sh` on 31 December, 23:20** (the reasons are in `known/strategy.ms2.json`; `what` there is the line without "gone word:"): GapScreen lost nothing; GapsScreen and EntryScreen have their reasons. MarketScreen was walked on two different markets, so its list says nothing yet (Bahrain holds its number and its paper, seen on `/strategy/markets/1`). MarketsScreen has its list still to be worked through: the numbers of what is known and of gaps under new words, "Country", the headings of the regions, and the fields of the filters, all of which stand behind the sign before the pills.
