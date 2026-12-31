@@ -96,6 +96,7 @@ Future<T?> askedIn<T>(
   bool goesOn = false,
   Map<String, String>? boxes,
   Set<String> mayWait = const {},
+  Set<String> usual = const {},
   String? waitsUnder,
   List<AskFold> folds = const [],
   String? follows,
@@ -115,6 +116,7 @@ Future<T?> askedIn<T>(
     asks: asks,
     boxes: boxes,
     mayWait: mayWait,
+    usual: usual,
     waitsUnder: waitsUnder,
     folds: folds,
     follows: follows,
@@ -141,7 +143,8 @@ Future<T?> askedIn<T>(
 /// [about] tells the record from its neighbours where the same act stands beside each of them and [title] does
 /// not name it. With [goesOn] the sheet stays open over a record that changed: only for words that hold however
 /// it stands by now, sent with what is seen of it at that moment. [boxes] says which question each problem of a
-/// refusal is about, and [folds] names the lines a long form keeps its later questions behind.
+/// refusal is about, [usual] what is answered already and only told on the line of what may wait, and [folds] names
+/// the lines a long form keeps its later questions behind.
 PageAct askAct(
   String label, {
   String? title,
@@ -155,6 +158,7 @@ PageAct askAct(
   bool goesOn = false,
   Map<String, String>? boxes,
   Set<String> mayWait = const {},
+  Set<String> usual = const {},
   String? waitsUnder,
   List<AskFold> folds = const [],
   String? follows,
@@ -178,6 +182,7 @@ PageAct askAct(
     goesOn: goesOn,
     boxes: boxes,
     mayWait: mayWait,
+    usual: usual,
     waitsUnder: waitsUnder,
     folds: folds,
     follows: follows,

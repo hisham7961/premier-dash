@@ -116,14 +116,27 @@ void main() {
       final screen = await memory(tester);
       expect(screen.says('Text not open to you'), isTrue);
       expect(screen.says('Its source says something else now.'), isTrue);
-      expect(screen.says('12 in use'), isTrue);
-      expect(screen.says('0 in use, 1 waits for approval'), isTrue);
+      String layer(String of) => [
+        for (final one in tester.widgetList<Text>(
+          find.descendant(of: find.byKey(ValueKey('layer:$of')), matching: find.byType(Text)),
+        ))
+          one.data ?? one.textSpan!.toPlainText(),
+      ].join(' ');
+      expect(layer('company'), allOf(contains('Company'), contains('12')));
+      expect(layer('employee'), allOf(contains('waits for approval'), endsWith('0')));
     });
 
-    testWidgets('another standing and a layer are asked of the server', (tester) async {
+    testWidgets('another standing is asked of the server', (tester) async {
       final screen = await memory(tester);
+      await screen.tap('In use');
+      await screen.tap('Out of date');
+      expect(screen.asked.last.query, containsPair('view', 'outdated'));
+    });
+
+    testWidgets('what waits is asked for by whose it is as well', (tester) async {
+      final screen = await memory(tester);
+      await screen.tap('In use');
       await screen.tap('Waiting');
-      expect(screen.asked.last.query, containsPair('view', 'waiting'));
       await screen.tap('Departments');
       expect(
         screen.asked.last.query,
@@ -184,6 +197,51 @@ void main() {
         ),
       );
       expect(sent(screen, 'POST').containsKey('deployment_id'), isFalse);
+    });
+  });
+
+  group('what leads the memory', () {
+    final waits = {
+      ...knowledge.first,
+      'id': 41,
+      'about': 'Calls to pharmacies',
+      'text': 'Between ten and twelve.',
+      'state': 'proposed',
+      'flags': <String>[],
+      'may': ['approve', 'refuse'],
+    };
+    Map<String, Object> answers(Map<String, Object?> waiting) => {
+      _kept: (Asked asked) => {
+        'data': asked.query['view'] == 'waiting' ? [waiting] : knowledge,
+        'meta': knowledgeMeta,
+      },
+      'POST $_kept/41/decision': _done,
+    };
+
+    testWidgets('is asked for once, for every look is written down', (tester) async {
+      final screen = await memory(tester, answers: answers(waits));
+      expect(
+        [
+          for (final one in screen.asked)
+            if (one.path == _kept) one.query['view'],
+        ],
+        [null, 'waiting'],
+      );
+    });
+
+    testWidgets('what waits is approved where it stands, with the same questions', (tester) async {
+      final screen = await memory(tester, answers: answers(waits));
+      expect(screen.says('Between ten and twelve.'), isTrue);
+      await screen.tap('Approve');
+      expect(screen.asked.where((one) => one.method == 'POST'), isEmpty);
+      await screen.tap('Approve');
+      expect(sent(screen, 'POST'), containsPair('agrees', true));
+    });
+
+    testWidgets('a reader who may not decide is offered no answer', (tester) async {
+      final screen = await memory(tester, answers: answers({...waits, 'may': <String>[]}));
+      expect(screen.says('Between ten and twelve.'), isTrue);
+      expect(screen.says('Approve'), isFalse);
     });
   });
 
