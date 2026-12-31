@@ -5,28 +5,33 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/api_client.dart' show ApiException;
+import '../../../../data/workforce/office_repository.dart';
 import '../../../../data/workforce/staff_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart' hide Choice, openPage;
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show bothAsks, pickAsk, picked;
 import '../../strategy/parts/record.dart' show RecordSection;
+import '../academy/led_list.dart' show LedPair;
 import '../closed_office.dart' show listOfActs;
+import '../parts/amounts.dart' show levelTold;
 import '../parts/asking.dart';
+import '../parts/faced_row.dart';
 import '../parts/foot.dart';
-import '../parts/moments.dart' show momentOf;
+import '../parts/states.dart';
 import '../parts/who.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
+import 'departments.dart';
 import 'employees_screen.dart' show EmployeesList;
 import 'people_screen.dart' show departmentChoices;
 import 'staff_words.dart';
+import 'team_now.dart' show ifMay, ifOpen, teamOf;
 
 String _t(Strings strings, String key, [Map<String, Object?>? args]) =>
     peopleSay(strings, 'organisation.$key', args);
@@ -191,11 +196,25 @@ class DepartmentScreen extends StatefulWidget {
 class _DepartmentScreenState extends State<DepartmentScreen> {
   final _foot = FootActs();
 
+  /// So many rows are read at a glance. Where more work here, the list is searched and narrowed.
+  static const _few = 8;
+
   @override
   void dispose() {
     _foot.dispose();
     super.dispose();
   }
+
+  VoidCallback? _open(OfficeSubject subject, String? link) => link == null
+      ? null
+      : workforceLink(
+          context,
+          link.contains('office=')
+              ? link
+              : '$link${link.contains('?') ? '&' : '?'}office=${subject.desk.office}',
+          auth: widget.auth,
+          filters: widget.filters,
+        );
 
   @override
   Widget build(BuildContext context) => WorkforcePage(
@@ -204,92 +223,198 @@ class _DepartmentScreenState extends State<DepartmentScreen> {
     auth: widget.auth,
     filters: widget.filters,
     foot: FootBar(_foot),
+    hasSides: true,
     regions: (context, subject) {
-      final strings = Strings.of(context);
       final staff = StaffRepository(subject.desk);
 
       return [
         RecordSection(
-          missing: _t(strings, 'notHere'),
+          missing: _t(Strings.of(context), 'notHere'),
+          shape: const LeadShape(),
           load: () async {
-            final answer = await staff.departments();
+            final (answer, employees, people, now) = await (
+              staff.departments(),
+              ifMay(() => staff.employees({'department': '${widget.id}', 'per_page': '100'}, 1)),
+              ifMay(() => staff.people(department: widget.id)),
+              ifOpen(OfficeRepository(subject.desk).now),
+            ).wait;
             final one = rowsOf(answer['departments'])
                 .where((row) => row['id'] == widget.id)
                 .firstOrNull;
 
             return one == null
                 ? throw ApiException(status: 404, code: 'not_found', message: '')
-                : {'one': one, 'all': answer};
+                : {
+                    'one': one,
+                    'all': answer,
+                    'employees': rowsOf(employees?['data']),
+                    'people': rowsOf(people?['people']),
+                    'now': now,
+                  };
           },
-          builder: (context, told) {
-            final one = mapOf(told['one']);
-
-            return SaysItsActs(
-              _foot,
-              acts: _acts(strings, staff, one, mapOf(told['all'])),
-              child: _head(context, strings, one, mapOf(told['all'])),
-            );
-          },
-        ),
-        EmployeesList(subject, auth: widget.auth, filters: widget.filters, department: widget.id),
-        AsyncSection<Json>(
-          load: () => staff.people(department: widget.id),
-          rows: 2,
-          panel: true,
-          builder: (context, answer) => RowsCard(
-            title: strings('workforce.people.pages.people'),
-            empty: _t(strings, 'noPeople'),
-            rows: [
-              for (final one in rowsOf(answer['people']))
-                ColleagueRow(
-                  one,
-                  onTap: workforceLink(
-                    context,
-                    '/workforce/people/${mapOf(one['person'])['id']}?office=${subject.desk.office}',
-                    auth: widget.auth,
-                    filters: widget.filters,
-                  ),
-                ),
-            ],
-          ),
+          builder: (context, told) => _whole(context, subject, staff, told),
         ),
       ];
     },
   );
 
-  Widget _head(BuildContext context, Strings strings, Json one, Json all) {
-    final above = rowsOf(all['departments']).where((row) => row['id'] == one['under']).firstOrNull;
+  Widget _whole(BuildContext context, OfficeSubject subject, StaffRepository staff, Json told) {
+    final strings = Strings.of(context);
+    final (one, all) = (mapOf(told['one']), mapOf(told['all']));
+    final acts = DepartmentActs(staff, one, all);
+    final may = listOfActs(one);
+    final isMine = may.contains('change');
+    final employees = rowsOf(told['employees']);
+    final departments = rowsOf(all['departments']);
+    final now = {for (final one in teamOf(mapOrNull(told['now']))) one['id']: one};
+    final leader = employees.where((row) => row['id'] == mapOrNull(one['lead'])?['id']).firstOrNull;
+    final isWanted = one['lead'] == null && one['closed_at'] == null && isMine;
 
-    return SectionCard(
-      title: namedIn(strings, one),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (one['closed_at'] case final at?)
-            QuietLine(_t(strings, 'closedAt', {'when': momentOf(context, at)})),
-          FactRow(
-            _t(strings, 'lead'),
-            value: nameOrNobody(strings, one['lead']),
-            quiet: one['lead'] == null,
-          ),
-          FactRow(
-            _t(strings, 'manager'),
-            value: nameOrNobody(strings, one['manager']),
-            quiet: one['manager'] == null,
-          ),
-          if (above != null) FactRow(_t(strings, 'under'), value: namedIn(strings, above)),
-        ],
-      ),
+    final hasChoice = isWanted && employees.isNotEmpty;
+    Widget lead(Cuts? grip) => DepartmentLead(
+      one,
+      isWanted: hasChoice,
+      over: departmentOver(one, departments),
+      leader: {...?leader, 'now': now['d${leader?['id']}']?['state']},
+      open: (link) => _open(subject, link),
+      grip: grip,
+    );
+
+    Widget wanted(Cuts? grip) => LeadWanted(
+      employees,
+      name: (who) => acts.fill(strings, lead: who),
+      grip: grip,
+    );
+    final team = _team(
+      context,
+      subject,
+      employees: employees.length > _few
+          ? null
+          : [
+              for (final row in employees)
+                if (row != leader) row,
+            ],
+      people: rowsOf(told['people']),
+      now: now,
+      isLed: leader != null,
+      isClosed: one['closed_at'] != null,
+    );
+    final under = [
+      for (final row in departments)
+        if (row['under'] == one['id'] && row['closed_at'] == null) row,
+    ];
+    final beneath = [
+      if (under.isNotEmpty)
+        RowPanel(
+          title: _t(strings, 'beneath'),
+          children: [
+            for (final row in under)
+              DepartmentRow(
+                row,
+                onTap: _open(subject, '/workforce/organisation?department=${row['id']}'),
+              ),
+          ],
+        ),
+    ];
+    final isWide = MediaQuery.sizeOf(context).width >= Sides.window;
+
+    return SaysItsActs(
+      _foot,
+      acts: _acts(strings, staff, one, all, acts),
+      isQuiet: true,
+      child: isWide
+          ? Sides([lead(null), if (hasChoice) wanted(null), ...beneath, Aside(team)])
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                if (hasChoice) LedPair(above: lead, below: wanted) else lead(null),
+                team,
+                ...beneath,
+              ],
+            ),
     );
   }
 
-  List<PageAct> _acts(Strings strings, StaffRepository staff, Json one, Json all) {
+  /// Who works here, employees before colleagues. Null [employees] are too many to be read at once and have a list of
+  /// their own.
+  Widget _team(
+    BuildContext context,
+    OfficeSubject subject, {
+    required List<Json>? employees,
+    required List<Json> people,
+    required Map<Object?, Json> now,
+    required bool isLed,
+    required bool isClosed,
+  }) {
+    final strings = Strings.of(context);
+    final level = usualOf([for (final row in employees ?? const <Json>[]) row['level']]);
+    // One by itself says so in its row.
+    final isActive = (employees ?? const []).where((row) => row['state'] == 'active').length > 1;
+    final rows = [
+      for (final row in employees ?? const <Json>[])
+        EmployeeRow(
+          row,
+          isOfDepartment: true,
+          usual: (state: isActive ? 'active' : null, level: level),
+          doing: mapOf(now['d${row['id']}']?['doing'])['title'] as String?,
+          onTap: _open(subject, '/workforce/employees/${row['id']}'),
+        ),
+      for (final row in people)
+        ColleagueRow(
+          row,
+          isOfDepartment: true,
+          onTap: _open(subject, '/workforce/people/${mapOf(row['person'])['id']}'),
+        ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (employees == null)
+          EmployeesList(subject, auth: widget.auth, filters: widget.filters, department: widget.id),
+        if (employees?.isEmpty == true && people.isEmpty && !isLed && !isClosed)
+          RowPanel(
+            children: [
+              EntryRow(
+                name: strings('workforce.people.pages.employees'),
+                about: _t(strings, 'moveHere'),
+                goesOn: true,
+                onTap: _open(subject, '/workforce/employees'),
+              ),
+            ],
+          ),
+        if (rows.isNotEmpty)
+          RowPanel(
+            title: employees == null
+                ? strings('workforce.people.pages.people')
+                : _t(strings, isLed ? 'withThem' : 'team'),
+            foot: isActive || level != null
+                ? UsualLine([
+                    if (isActive) stateWord(strings, StateOf.deployment, 'active'),
+                    if (level != null) levelTold(strings, level, isShort: true),
+                  ])
+                : null,
+            children: rows,
+          ),
+      ],
+    );
+  }
+
+  List<PageAct> _acts(
+    Strings strings,
+    StaffRepository staff,
+    Json one,
+    Json all,
+    DepartmentActs acts,
+  ) {
     final may = listOfActs(one);
     final (id, seen) = (idOf(one['id']), idOf(one['lock_version']));
     final name = namedIn(strings, one) ?? '';
 
     return [
-      if (may.contains('change')) _change(strings, staff, one, all),
+      if (may.contains('change')) acts.change(strings),
       if (may.contains('close'))
         askAct(
           _t(strings, 'close'),
@@ -315,54 +440,5 @@ class _DepartmentScreenState extends State<DepartmentScreen> {
           done: _t(strings, 'reopened'),
         ),
     ];
-  }
-
-  PageAct _change(Strings strings, StaffRepository staff, Json one, Json all) {
-    final id = idOf(one['id']);
-    final lead = mapOrNull(one['lead'])?['id'];
-    final manager = mapOrNull(one['manager'])?['id'];
-
-    return askAct(
-      _t(strings, 'change'),
-      about: id,
-      held: {
-        'name': one['name'],
-        'name_ar': one['name_ar'],
-        'under': one['under'] == null ? null : '${one['under']}',
-        'lead': lead == null ? null : '$lead',
-        'manager': manager == null ? null : '$manager',
-      },
-      asks: () async {
-        // Whoever leads a department works in it.
-        final (employees, people) = await (
-          staff.employees({'department': '$id', 'per_page': '100'}, 1),
-          staff.candidates(),
-        ).wait;
-
-        return (_) => [
-          ...bothAsks(strings, 'name', _t(strings, 'name'), required: true),
-          FormAsk.choice(
-            'under',
-            _t(strings, 'under'),
-            departmentChoices(strings, all, butNot: id),
-          ),
-          FormAsk.choice(
-            'lead',
-            _t(strings, 'lead'),
-            whoChoices(strings, rowsOf(employees['data'])),
-            hint: _t(strings, 'leadHint'),
-          ),
-          FormAsk.choice('manager', _t(strings, 'manager'), whoChoices(strings, people)),
-        ];
-      },
-      send: (answers) => staff.changeDepartment(id, idOf(one['lock_version']), {
-        'name_en': answers['name'],
-        'name_ar': answers['name_ar'],
-        'parent_id': int.tryParse('${answers['under']}'),
-        'lead_deployment_id': int.tryParse('${answers['lead']}'),
-        'manager_user_id': int.tryParse('${answers['manager']}'),
-      }),
-      done: _t(strings, 'changed'),
-    );
   }
 }

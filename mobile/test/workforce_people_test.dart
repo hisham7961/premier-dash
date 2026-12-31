@@ -710,7 +710,7 @@ void main() {
         answers: {'POST $_office/departments/4/close': departmentsAnswer},
       );
 
-      await screen.tap('Close the department');
+      await screen.act('Close the department');
       expect(screen.says('Close Finance?'), isTrue);
       await screen.tap('Where they go');
       await screen.tap('Treasury');
