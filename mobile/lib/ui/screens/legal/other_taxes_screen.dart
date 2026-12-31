@@ -1,8 +1,9 @@
 /// The taxes that are not the sales tax, over one filing period: withholding, payroll, customs,
 /// corporate income and digital services — V4 §10.
 ///
-/// The one that gets furthest leads. One with no figure is named with what it is missing, because a
-/// tax absent from a screen reads as a tax with nothing owed.
+/// The one that gets furthest leads, with what it is charged on as a line and the tax as the part taken out of it. What
+/// waits for a word from somebody here grips into it, or else the rate it was taken at. One with no figure is a row that
+/// says what it is missing, because a tax absent from a screen reads as a tax with nothing owed.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,26 +11,22 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/formats.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
-import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/other_taxes.dart';
 import '../../../models/papers.dart' show inLanguage, nameOf;
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
-import '../../widgets/primitives.dart';
+import '../../kit/kit.dart';
+import '../../widgets/figures.dart' show ExplainNotes, figureNotes;
+import '../../widgets/primitives.dart' show isolated;
 import '../../widgets/states.dart';
+import 'area_pieces.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'legal_rates.dart';
 import 'market_pieces.dart';
-import 'paper_pieces.dart';
 import 'supply_kinds_screen.dart';
 import 'tax_credit_pieces.dart';
-import 'tax_pieces.dart';
 import 'tax_register_screen.dart' show registerOfCredits;
 import 'tax_withholding_screen.dart';
 
@@ -51,6 +48,7 @@ class OtherTaxesScreen extends StatelessWidget {
     entity: true,
     period: true,
     now: now,
+    hasSides: true,
     regions: (context, subject) => [
       AsyncSection<Map<String, dynamic>>(
         rows: 3,
@@ -59,49 +57,46 @@ class OtherTaxesScreen extends StatelessWidget {
           auth.api,
         ).otherTaxes(entityId: subject.entityId, from: subject.period.from, to: subject.period.to),
         builder: (context, payload) => _Taxes(
-          period: subject.period,
           data: mapOf(payload['data']),
           meta: mapOf(payload['meta']),
           // What a sale is called abroad is where the answer to an unclassified service is kept.
-          classify: auth.fromOutside ? null : () => SupplyKindsScreen(auth: auth, filters: filters),
+          classify: auth.fromOutside
+              ? null
+              : () => openAndReturn(context, SupplyKindsScreen(auth: auth, filters: filters)),
+          documents: () =>
+              openAndReturn(context, TaxWithholdingScreen(auth: auth, filters: filters)),
+          ledger: auth.opens(LegalModule.taxLedger)
+              ? () => openAndReturn(context, LegalModule.taxLedger.screen(auth, filters))
+              : null,
           credits: registerOfCredits(context, auth, filters),
         ),
       ),
-      WaysOn([
-        (
-          title: Strings.of(context)('legal.taxWork.tabs.withholding'),
-          figure: null,
-          signal: Signal.none,
-          page: () => TaxWithholdingScreen(auth: auth, filters: filters),
-        ),
-        if (auth.opens(LegalModule.taxLedger))
-          (
-            title: Strings.of(context)('legal.taxWork.openLedger'),
-            figure: null,
-            signal: Signal.none,
-            page: () => LegalModule.taxLedger.screen(auth, filters),
-          ),
-      ]),
     ],
   );
 }
 
 class _Taxes extends StatelessWidget {
   const _Taxes({
-    required this.period,
     required this.data,
     required this.meta,
     required this.classify,
+    required this.documents,
+    required this.ledger,
     required this.credits,
   });
 
-  final FilingPeriod period;
   final Map<String, dynamic> data;
   final Map<String, dynamic> meta;
 
   /// Where somebody says what a service is, which some of these taxes wait for. Null for an adviser
   /// from outside, who reads that it waits.
-  final Widget Function()? classify;
+  final VoidCallback? classify;
+
+  /// What is withheld, document by document.
+  final VoidCallback documents;
+
+  /// What is owed and paid of every tax. Null for a reader it stays closed to.
+  final VoidCallback? ledger;
 
   /// The register of credits. Null for a reader it stays closed to.
   final VoidCallback? credits;
@@ -110,197 +105,304 @@ class _Taxes extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = Formats(strings.locale.languageCode);
-    final small = Theme.of(context).textTheme.bodySmall;
+    String said(String key) => strings('legal.otherTax.$key');
 
     final taxes = OtherTax.all(data);
     final lead = OtherTax.lead(taxes);
-    final changed = [for (final date in lead.changedOn) isolated(formats.date(date))];
     final elsewhere = mapOf(data['sales_tax_is_elsewhere']);
     final worked = taxes.where((tax) => tax != lead && tax.isWorkedOut).toList();
     final others = taxes.where((tax) => tax != lead && !tax.isWorkedOut).toList();
+    // What waits for a word from this reader stands on the signal; the row of its tax does not say it again.
+    final waiting = classify == null
+        ? const <OtherTax>[]
+        : taxes.where((tax) => tax.waiting.isNotEmpty).toList();
 
     // Another silence than having nothing to apply a rate to.
     final withoutRules = [
       for (final tax in others)
-        if (!tax.missing && tax.rules.isEmpty && tax.contested.isEmpty)
-          strings('legal.otherTax.tax.${tax.tax}'),
+        if (!tax.missing && tax.rules.isEmpty && tax.contested.isEmpty) said('tax.${tax.tax}'),
     ];
+    // One that waits and has no rate to show is said whole by the signal.
+    final rows = [
+      for (final tax in others)
+        if (!waiting.contains(tax) || tax.rules.isNotEmpty || tax.contested.isNotEmpty) tax,
+    ];
+    final hasRate = lead.rules.isNotEmpty;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        LeadFigure(
-          label: strings('legal.otherTax.tax.${lead.tax}'),
-          metric: lead.estimated,
-          scope: _scope(context, lead),
+    return Sides([
+      ...gripped(
+        context,
+        above: (grip) => _Lead(lead, grip: grip, documents: documents),
+        below: waiting.isNotEmpty
+            ? (grip) => _Waits(waiting, grip: grip, classify: classify!)
+            : hasRate
+            ? (grip) => _RatesOfLead(lead, grip: grip)
+            : null,
+      ),
+      if (lead.contested.isNotEmpty) ContestedRules(lead.contested),
+      if (hasRate && waiting.isNotEmpty) _RatesOfLead(lead),
+      if (lead.credits case final held?) CreditsHeld(held, open: credits),
+      for (final tax in worked) ...[
+        Aside(_WorkedOut(tax, isSaid: waiting.contains(tax))),
+        if (tax.credits case final held?)
+          Aside(CreditsHeld(held, tax: said('tax.${tax.tax}'), open: credits)),
+      ],
+      if (rows.isNotEmpty || withoutRules.isNotEmpty)
+        Aside(
+          RowPanel(
+            title: said('others'),
+            about: said('othersNote'),
+            foot: withoutRules.isEmpty
+                ? null
+                : SmallWords([
+                    strings('legal.otherTax.noRulesFor', {'taxes': formats.list(withoutRules)}),
+                  ]),
+            children: [for (final tax in rows) _OtherTax(tax, isSaid: waiting.contains(tax))],
+          ),
         ),
-        if (lead.contested.isNotEmpty) ContestedRules(lead.contested),
-        if (lead.credits case final held?) CreditsHeld(held, open: credits),
-        SectionCard(
-          title: strings('legal.tax.ratesInForce'),
-          subtitle: changed.isEmpty
-              ? null
-              : strings('legal.otherTax.rateChanged', {'dates': formats.list(changed)}),
-          child: lead.rules.isEmpty
-              ? Text(strings('legal.otherTax.noRules'), style: small)
-              : RatesInForce(lead.rules),
+      if (elsewhere.isNotEmpty || ledger != null)
+        Aside(
+          RowPanel(
+            title: said('tax.sales_tax'),
+            about: inLanguage(strings, elsewhere['note'], elsewhere['note_ar']),
+            children: [
+              if (ledger case final open?)
+                EntryRow(name: strings('legal.taxWork.openLedger'), goesOn: true, onTap: open),
+            ],
+          ),
         ),
-        for (final tax in worked) ...[
-          _WorkedOut(tax, classify: classify),
-          if (tax.credits case final held?)
-            CreditsHeld(held, tax: strings('legal.otherTax.tax.${tax.tax}'), open: credits),
-        ],
-        if (others.isNotEmpty)
-          SectionCard(
-            title: strings('legal.otherTax.others'),
-            subtitle: strings('legal.otherTax.othersNote'),
-            child: Column(
+      ExplainNotes([
+        // What the two figures of the lead rest on; why one is missing stands on the lead.
+        for (final metric in [lead.estimated, lead.base])
+          if (metric.isEstimate && metric.basis != null)
+            metric.basisText(strings.isArabic, strings.or, strings('metric.estimateNote')),
+        meta['withholding_note'],
+        meta['estimate_note'],
+        meta['unmeasured_note'],
+      ]),
+    ]);
+  }
+}
+
+/// Why figures are missing, each sentence once. What an estimate rests on is none of them.
+Set<String> _refusals(Strings strings, Iterable<Metric> metrics) => {
+  for (final note in figureNotes([for (final one in metrics) ('', one)], strings)) note.text,
+};
+
+double _sized(Metric metric) => double.tryParse('${metric.raw}') ?? 0;
+
+/// What a tax is charged on as one line, and the tax as the part of it that is taken, hatched where it is an estimate.
+class _TakenOf extends StatelessWidget {
+  const _TakenOf(this.base, this.tax, {this.high = 12});
+
+  final Metric base;
+  final Metric tax;
+  final double high;
+
+  static bool isDrawn(Metric base, Metric tax) =>
+      base.isAvailable &&
+      tax.isAvailable &&
+      base.currency == tax.currency &&
+      _sized(base) > 0 &&
+      _sized(tax) >= 0 &&
+      _sized(tax) <= _sized(base);
+
+  @override
+  Widget build(BuildContext context) => Bullet(
+    value: _sized(tax),
+    of: _sized(base),
+    color: context.hues.coral.hue,
+    high: high,
+    isNotYet: tax.isEstimate,
+  );
+}
+
+/// The tax that gets furthest.
+class _Lead extends StatelessWidget {
+  const _Lead(this.tax, {required this.grip, required this.documents});
+
+  final OtherTax tax;
+  final Cuts? grip;
+  final VoidCallback documents;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final excluded = tax.excluded;
+
+    return Tile(
+      title: strings('legal.otherTax.tax.${tax.tax}'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Figure(tax.estimated, size: FigureSize.lead),
+            if (_TakenOf.isDrawn(tax.base, tax.estimated))
+              _TakenOf(tax.base, tax.estimated, high: 28),
+            Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (index, tax) in others.indexed) ...[
-                  if (index > 0) const Divider(),
-                  _OtherTax(tax, classify: classify),
-                ],
-                if (withoutRules.isNotEmpty) ...[
-                  const Divider(),
-                  const SizedBox(height: 10),
-                  ProseText(
-                    strings('legal.otherTax.noRulesFor', {'taxes': formats.list(withoutRules)}),
-                    style: small,
+                EntryRow(name: strings('legal.otherTax.base'), figure: Figure(tax.base)),
+                if (excluded != null)
+                  EntryRow(
+                    name: strings.plural('legal.otherTax.excludedDocuments', excluded.documents),
+                    about: inLanguage(strings, excluded.reason, excluded.reasonAr),
+                    figure: Figure(excluded.amount),
                   ),
-                ],
               ],
             ),
-          ),
-        if (elsewhere.isNotEmpty)
-          ProseText(
-            '${(strings.isArabic ? elsewhere['note_ar'] : null) ?? elsewhere['note']}',
-            style: small,
-          ),
-        ExplainNotes([meta['withholding_note'], meta['estimate_note'], meta['unmeasured_note']]),
-      ],
+            if (_refusals(strings, [tax.estimated, tax.base, ?excluded?.amount]) case final why
+                when why.isNotEmpty || tax.rules.isEmpty)
+              SmallWords([...why, if (tax.rules.isEmpty) strings('legal.otherTax.noRules')]),
+            AboveGrip(grip, child: LeadsOn(strings('legal.taxWork.tabs.withholding'), documents)),
+          ],
+        ),
+      ),
     );
   }
+}
 
-  /// The period, what the tax is charged on, and whoever was left out of that.
-  List<Widget> _scope(BuildContext context, OtherTax lead) {
+/// The rate the tax was taken at, on the hue of what is outside.
+class _RatesOfLead extends StatelessWidget {
+  const _RatesOfLead(this.tax, {this.grip});
+
+  final OtherTax tax;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
-    final excluded = lead.excluded;
+    final formats = Formats(strings.locale.languageCode);
+    final changed = [for (final date in tax.changedOn) isolated(formats.date(date))];
 
-    Set<String> say(List<Metric> metrics) => {
-      for (final note in figureNotes(
-        [for (final metric in metrics) ('', metric)],
-        strings,
-        basis: true,
-      ))
-        note.text,
-    };
-    Widget amount(String label, Metric metric) => FigureRow(
-      start: Text(label, style: theme.textTheme.bodyMedium),
-      end: MetricText(metric, strong: true),
+    return Tile(
+      grip: grip,
+      block: (hues) => hues.sky,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Text(strings('legal.tax.ratesInForce'), style: context.type.titleMedium),
+            ),
+            if (changed.isNotEmpty)
+              SmallWords([
+                strings('legal.otherTax.rateChanged', {'dates': formats.list(changed)}),
+              ]),
+            RatesInForce(tax.rules),
+          ],
+        ),
+      ),
     );
+  }
+}
 
-    return [
-      Text(period.label(strings), style: theme.textTheme.titleMedium),
-      amount(strings('legal.otherTax.base'), lead.base),
-      if (excluded != null) ...[
-        amount(
-          strings.plural('legal.otherTax.excludedDocuments', excluded.documents),
-          excluded.amount,
+/// What was left out of a tax until somebody here says what was supplied.
+class _Waits extends StatelessWidget {
+  const _Waits(this.taxes, {required this.grip, required this.classify});
+
+  final List<OtherTax> taxes;
+  final Cuts? grip;
+  final VoidCallback classify;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String nameOfTax(OtherTax tax) => strings('legal.otherTax.tax.${tax.tax}');
+
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Text(nameOfTax(taxes.first), style: context.type.titleMedium)),
+            for (final (index, tax) in taxes.indexed) ...[
+              if (index > 0) Text(nameOfTax(tax), style: context.type.titleMedium),
+              for (final one in tax.waiting)
+                Text(
+                  inLanguage(strings, one['text'], one['text_ar']) ?? '',
+                  style: context.type.bodyLarge,
+                ),
+            ],
+            Act(strings('legal.otherTax.classify'), kind: ActKind.main, onPressed: classify),
+          ],
         ),
-        ProseText(
-          (strings.isArabic ? excluded.reasonAr : null) ?? excluded.reason ?? '',
-          style: small,
-        ),
-      ],
-      // What the estimate above has said already is not said again.
-      for (final note in say([lead.base, ?excluded?.amount]).difference(say([lead.estimated])))
-        ProseText(note, style: small),
-    ];
+      ),
+    );
   }
 }
 
 /// Another tax that comes to something: country by country where each works out its own, and never
 /// added together.
 class _WorkedOut extends StatelessWidget {
-  const _WorkedOut(this.row, {required this.classify});
+  const _WorkedOut(this.row, {required this.isSaid});
 
   final OtherTax row;
-  final Widget Function()? classify;
+
+  /// What it waits for stands on the signal already.
+  final bool isSaid;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String said(String key) => strings('legal.otherTax.$key');
 
-    List<Widget> figures(Metric base, Metric estimated, [Metric? afterCredits]) => [
-      AmountLine(said('base'), base),
-      AmountLine(said('estimated'), estimated, strong: true),
-      if (afterCredits != null) AmountLine(said('afterCredits'), afterCredits),
-      ...remarksOf(
-        context,
-        figureNotes([('', base), ('', estimated)], strings, basis: true).map((note) => note.text),
+    List<Widget> figures(String name, Metric base, Metric estimated, [Metric? after]) => [
+      EntryRow(
+        name: name,
+        figure: Figure(estimated),
+        beneath: _TakenOf.isDrawn(base, estimated) ? _TakenOf(base, estimated) : null,
       ),
+      EntryRow(
+        name: said('base'),
+        figure: Figure(base, size: FigureSize.dense),
+      ),
+      if (after != null)
+        EntryRow(
+          name: said('afterCredits'),
+          figure: Figure(after, size: FigureSize.dense),
+        ),
+      if (figureNotes([('', base), ('', estimated)], strings, basis: true) case final notes
+          when notes.isNotEmpty)
+        SmallWords([for (final note in notes) note.text]),
     ];
 
-    return Panel(
+    return RowPanel(
       title: said('tax.${row.tax}'),
-      note: row.places.length > 1 ? said('onlyByPlace') : null,
-      rows: [
-        if (row.places.isEmpty) PanelRow(children: figures(row.base, row.estimated)),
+      about: row.places.length > 1 ? said('onlyByPlace') : null,
+      children: [
+        if (row.places.isEmpty) ...figures(said('estimated'), row.base, row.estimated),
         for (final one in row.places)
-          PanelRow(
-            children: [
-              Text(
-                nameOf(strings, one.place) ?? '',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              ...figures(one.base, one.estimated, one.afterCredits),
-            ],
-          ),
-        if (row.contested.isNotEmpty || row.rules.isNotEmpty)
-          PanelRow(
-            children: [
-              if (row.contested.isNotEmpty) ContestedRules(row.contested),
-              if (row.rules.isNotEmpty) RatesInForce(row.rules),
-            ],
-          ),
-        for (final one in row.waiting)
-          PanelRow(
-            children: [
-              ProseText(
-                inLanguage(strings, one['text'], one['text_ar']) ?? '',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              if (classify case final page?) _Classify(page),
-            ],
-          ),
+          ...figures(nameOf(strings, one.place) ?? '', one.base, one.estimated, one.afterCredits),
+        if (row.contested.isNotEmpty) ContestedRules(row.contested),
+        if (row.rules.isNotEmpty) RatesInForce(row.rules),
+        if (!isSaid && row.waiting.isNotEmpty) SmallWords(_waitsFor(strings, row)),
       ],
     );
   }
 }
 
-class _Classify extends StatelessWidget {
-  const _Classify(this.page);
+List<String?> _waitsFor(Strings strings, OtherTax tax) => [
+  for (final one in tax.waiting) inLanguage(strings, one['text'], one['text_ar']),
+];
 
-  final Widget Function() page;
-
-  @override
-  Widget build(BuildContext context) => LinkText(
-    Strings.of(context)('legal.otherTax.classify'),
-    onTap: () => openAndReturn(context, page()),
-  );
-}
-
-/// A tax with no figure of its own here, and why.
+/// A tax with no figure of its own here, and why. Its rates stand at its end, and open under it with the rule and the
+/// days of each.
 class _OtherTax extends StatelessWidget {
-  const _OtherTax(this.row, {required this.classify});
+  const _OtherTax(this.row, {required this.isSaid});
 
   final OtherTax row;
-  final Widget Function()? classify;
+
+  /// What it waits for stands on the signal already.
+  final bool isSaid;
 
   /// In one sentence about this tax.
   String? _whyNone(Strings strings) {
@@ -317,29 +419,31 @@ class _OtherTax extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
+    final name = strings('legal.otherTax.tax.${row.tax}');
     final why = _whyNone(strings);
+    final rates = {
+      for (final rate in row.rules.whereType<Map<dynamic, dynamic>>()) percentOf(rate['rate']),
+    };
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 11),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
-        children: [
-          Text(
-            strings('legal.otherTax.tax.${row.tax}'),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.text,
-              fontWeight: FontWeight.w500,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (row.rules.isEmpty)
+          EntryRow(name: name, about: why)
+        else
+          FoldRow(
+            name: name,
+            about: why,
+            figureText: rates.join(' · '),
+            within: (context) => RatesInForce(row.rules),
           ),
-          if (why != null) ProseText(why, style: theme.textTheme.bodySmall),
-          if (classify case final page? when row.waiting.isNotEmpty) _Classify(page),
-          if (row.contested.isNotEmpty) ContestedRules(row.contested),
-          if (row.rules.isNotEmpty) RatesInForce(row.rules),
-        ],
-      ),
+        if (row.contested.isNotEmpty) ContestedRules(row.contested),
+        // An adviser from outside reads that it waits, where the reason has not said it.
+        if (!isSaid)
+          if (_waitsFor(strings, row).where((one) => one != why).toList() case final waits
+              when waits.isNotEmpty)
+            SmallWords(waits),
+      ],
     );
   }
 }

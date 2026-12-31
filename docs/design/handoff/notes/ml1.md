@@ -10,4 +10,8 @@
 
 **Settled for the pages after these:** on this centre's black a hatched ground is what a rule indicates or nobody checked, a whole one what a person confirmed, an outline what has no answer (`Settled`). The headline of a piece that grips stands under the grip and whole, only its name beside it (`BesideGrip`); a `Tile(title:)` of the lower piece runs under the grip. `PagedList` gives its rows no side room: wrap an `EntryRow` in `Space.four`.
 
-**Left of the first part:** OtherTaxesScreen, TaxWithholdingScreen, TreatiesScreen, TreatyScreen, as they were. The pages of the web for them were looked at: withholding leads with one scale of billed, withheld and to withhold; treaties with the two countries as blocks joined by a band. A treaty opens on `/legal/cross-border/treaties/1` in the app.
+**Stands:** OtherTaxesScreen (`/legal/other-taxes?entity=1`; a row opens with `TAP='Payroll tax'`): the lead draws the tax as the part taken out of what it is charged on (`_TakenOf`); what waits grips in on lime (`_Waits`), else the rate on sky (`_RatesOfLead`).
+- Meant: the filing period is said by the frame alone; what the estimate rests on moved into "How these figures are worked out"; a tax that waits and has no rate is not listed again.
+- Not seen in the running app, only in tests: credits (`CreditsHeld`), several countries of one tax, suppliers left out. `RatesInForce` changed for TaxPositionScreen as well: the rate stands first and large.
+
+**Left of the first part:** TaxWithholdingScreen, TreatiesScreen, TreatyScreen, as they were. The pages of the web for them were looked at: withholding leads with one scale of billed, withheld and to withhold; treaties with the two countries as blocks joined by a band. A treaty opens on `/legal/cross-border/treaties/1` in the app.
