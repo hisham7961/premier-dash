@@ -30,6 +30,8 @@
 
 **Judged (31 December):** every line of the piece that wanted a judge, and `entity` and `decision` again. Mended on the way: the questions of `workspace` are written in `--on` of their hue, and what did not come is said with the way to ask again; what most risks share is one sentence; a document in which nothing was found has its file in the wide column; the box of `entity-day` is called التاريخ; the receipt in `LetterDialog` no longer speaks of a kept document; seven classes no longer fall on parts. `document`, `entity-day`, `risks`, `workspace` and the five pages with new class names were changed after RUN 52946812614 began.
 
+**Handed over by the judge:** RUN 52953341949 with the pages changed since; 52946812614 still waited in the queue then.
+
 **Handed over:** RUN 52946812614, twelve specifications, its words not yet read: workspace, officer, reviews, legalHistory, cases; approvals, calendar, inbox, inbox.everybody; otherTaxes, taxReconciliation, taxPosition, supply-kinds; filing.forms, .form, .taxonomies, .taxonomy, .layout; audit, audit.year, audit.comparison, closing.people (their center in the register is `closing`); entity; decision, entity-day, entities, entity-access, entity-file; expansion, expansionStudy, product-recall, product-report, presence, pricing-file; records and requirements of controls and technology; their modules; change, rule.write, guardrail-policy, guardrail-policy-write, sources, scenario; data-room, agreement, letter, document, documents.
 
 **Left:** `LEFT.md`; the words of the proofs handed over. What `mine.mjs` calls "a look" on approvals, calendar, cases, inbox, everybody, history, reviews and workspace are marks counted on 28 December: a proof takes them away.
