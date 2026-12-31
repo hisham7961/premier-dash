@@ -170,7 +170,16 @@
       "by": "ml4",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {
+      "phonetabs:PortalRoomScreen.build": {
+        "words": "The bar carries the kind of page alone; the name of the room stands on its black piece with the days it has left",
+        "looked": "ml4 opened the room by its address as the adviser, Arabic and English, light and dark, 390, 360 large and 1024"
+      },
+      "phonepart:FiledPaper": {
+        "words": "A sheet of paper that stands in a folder, its head over the foot of the one behind it and its corner turned down",
+        "looked": "ml4 opened the room by its address as the adviser, Arabic and English, light and dark, 390, 360 large and 1024"
+      }
+    }
   },
   "phone:PortalScreen": {
     "rethought": {
@@ -573,6 +582,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:GivenReport": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The report of an adviser in two parts: what it came to with its file in reach, and its lines, side by side on a tablet"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:HoldLane": {
     "rethought": {
       "by": "ml4",
@@ -788,55 +808,70 @@
     "rethought": {
       "by": "ml4",
       "on": "2026-12-31",
-      "why": "Asking the business folds whom it goes to and which closing waits for it, since both may be left alone; a note is one field, a paper its file and its name"
+      "why": "Asking the business folds whom it goes to and which closing waits for it, since both may be left alone; a note is one field, a paper its file and its name",
+      "question": "What do I need from the business, or want to leave with it?",
+      "leads": "The one field without which nothing can be sent: the kind of the wish, the note, the file"
     },
     "seen": {
       "by": "ml4",
       "on": "2026-12-31"
-    }
+    },
+    "with": {}
   },
   "phonesheet:filters.apply@compliance_reports": {
     "rethought": {
       "by": "ml4",
       "on": "2026-12-31",
-      "why": "The sheet that narrows a report keeps its fields in the order of the server and opens from the first line of the lead of a given report too"
+      "why": "The sheet that narrows a report keeps its fields in the order of the server and opens from the first line of the lead of a given report too",
+      "question": "Which lines of the report do I want, and in which columns?",
+      "leads": "The state and the place that narrow it, before the days and the columns"
     },
     "seen": {
       "by": "ml4",
       "on": "2026-12-31"
-    }
+    },
+    "with": {}
   },
   "phonetabs:PortalPartScreen.Doing": {
     "rethought": {
       "by": "ml4",
       "on": "2026-12-31",
-      "why": "What can be added to one of the adviser's lists stands under the thumb and no longer floats over the last row"
+      "why": "What can be added to one of the adviser's lists stands under the thumb and no longer floats over the last row",
+      "question": "What can I add to this list?",
+      "leads": "The one act of the list under the thumb: ask, write or bring a document in"
     },
     "seen": {
       "by": "ml4",
       "on": "2026-12-31"
-    }
+    },
+    "with": {}
   },
   "phonetabs:PortalReportsScreen.build": {
     "rethought": {
       "by": "ml4",
       "on": "2026-12-31",
-      "why": "The bar carries the word Reports; the report itself is chosen on the black piece and the business is named at its foot"
+      "why": "The bar carries the word Reports; the report itself is chosen on the black piece and the business is named at its foot",
+      "question": "Which report of the business is open?",
+      "leads": "The word Reports, and the report by its name on the first line of the black piece"
     },
     "seen": {
       "by": "ml4",
       "on": "2026-12-31"
-    }
+    },
+    "with": {}
   },
   "phonetabs:PortalScreen.ListenableBuilder": {
     "rethought": {
       "by": "ml4",
       "on": "2026-12-31",
-      "why": "The bar carries the name of the start; whose engagement it is is chosen in one pill under it where there are several"
+      "why": "The bar carries the name of the start; whose engagement it is is chosen in one pill under it where there are several",
+      "question": "Whose adviser am I on this page?",
+      "leads": "The name of the start with the engagement that is chosen right under it"
     },
     "seen": {
       "by": "ml4",
       "on": "2026-12-31"
-    }
+    },
+    "with": {}
   }
 }

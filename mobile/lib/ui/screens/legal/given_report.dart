@@ -12,8 +12,8 @@ import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart' show formatsOf;
 import 'area_pieces.dart' show SmallWords;
-import 'compliance_pieces.dart' show LeadWord;
-import 'paper_pieces.dart' show ActRow, RecordAct;
+import 'compliance_pieces.dart' show ActBar, LeadWord, PageAct, restOf;
+import 'paper_pieces.dart' show ActRow, HeldTogether, RecordAct;
 import 'portal_pieces.dart' show leftUntil;
 
 /// How a cell of a report reads, or nothing where it is empty.
@@ -143,6 +143,71 @@ class GivenLines {
     'Not assessed': _mute,
     'Does not count': _mute,
   };
+}
+
+/// The report laid out: what it came to with its file in reach, and the lines, beside each other where there is room.
+class GivenReport extends StatelessWidget {
+  const GivenReport({
+    super.key,
+    required this.lead,
+    required this.lines,
+    required this.total,
+    required this.takes,
+    required this.others,
+    required this.leftOut,
+    required this.onMore,
+    this.waited,
+  });
+
+  final Widget Function(Cuts? grip) lead;
+  final GivenLines lines;
+  final int total;
+
+  /// The ways to take it along. None where it is to be read only.
+  final List<RecordAct> takes;
+  final List<PageAct> others;
+
+  /// What the list does not hold, and why.
+  final List<String> leftOut;
+  final VoidCallback onMore;
+  final Widget? waited;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final usual = lines.usual(context);
+
+    return Sides([
+      if (takes.isEmpty)
+        lead(null)
+      else
+        HeldTogether(
+          above: lead,
+          below: (grip) => TakeAlong(takes, waited: waited, grip: grip),
+        ),
+      Aside(
+        RowPanel(
+          foot: others.isEmpty ? null : ActBar(others: others),
+          children: [
+            if (lines.rows.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.two),
+                child: ProseText(strings('legal.compliance.report.none')),
+              ),
+            for (final row in lines.rows) GivenLine(lines, row, usual: usual),
+            ...restOf(context, shown: lines.rows.length, total: total, onMore: onMore),
+            SmallWords([
+              if (usual.isNotEmpty)
+                strings('legal.adviser.assign.unless', {
+                  'what': together(strings, [for (final one in usual.values) amidLine(one)]),
+                }),
+              ...leftOut,
+            ]),
+          ],
+        ),
+      ),
+    ]);
+  }
 }
 
 /// How many lines the report came to and what they are, a dot for each: whole where it was read, a ring where it follows

@@ -12,7 +12,6 @@ import '../../../models/exports.dart';
 import '../../../models/forecast.dart' show ForecastCandidate;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
-import '../../../models/papers.dart' show amidLine;
 import '../../kit/kit.dart';
 import '../../widgets/choice_menu.dart' show showChoiceSheet;
 import '../../widgets/figures.dart';
@@ -26,7 +25,7 @@ import 'compliance_form.dart';
 import 'compliance_pieces.dart';
 import 'given_report.dart';
 import 'law_pieces.dart' show IfAny;
-import 'paper_pieces.dart' show HeldTogether, RecordAct;
+import 'paper_pieces.dart' show RecordAct;
 
 /// A report built from what is on file: which question, narrowed how, in which columns. The same
 /// choices make the file, so nobody opens a spreadsheet that says more or less than the page did.
@@ -224,13 +223,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
     final report = reports.where((one) => one['key'] == data['dataset']).firstOrNull ?? const {};
     final lines = GivenLines(rowsOf(data['columns']), listOf(data['rows']));
     final total = countOf(meta['total']);
-    final usual = lines.usual(context);
     final formats = _formats(known);
-    final others = _others(strings);
-    final waited = switch (_waited) {
-      final file? when file.format != 'zip' => _WaitedFile(file),
-      _ => null,
-    };
 
     Widget lead(Cuts? grip) => GivenLead(
       name: reports.length > 1 ? null : said(strings, report),
@@ -251,57 +244,31 @@ class _ReportsPanelState extends State<ReportsPanel> {
       grip: grip,
     );
 
-    return Sides([
-      if (formats.isEmpty)
-        lead(null)
-      else
-        HeldTogether(
-          above: lead,
-          below: (grip) => TakeAlong(
-            [
-              for (final (at, format) in formats.indexed)
-                RecordAct(
-                  strings('legal.compliance.report.take', {'format': format.toUpperCase()}),
-                  () async {
-                    await _take(this.context, format);
+    return GivenReport(
+      lead: lead,
+      lines: lines,
+      total: total,
+      takes: [
+        for (final (at, format) in formats.indexed)
+          RecordAct(
+            strings('legal.compliance.report.take', {'format': format.toUpperCase()}),
+            () async {
+              await _take(this.context, format);
 
-                    return null;
-                  },
-                  primary: at == 0,
-                  quiet: at > 0,
-                ),
-            ],
-            waited: waited,
-            grip: grip,
+              return null;
+            },
+            primary: at == 0,
+            quiet: at > 0,
           ),
-        ),
-      Aside(
-        RowPanel(
-          foot: others.isEmpty ? null : ActBar(others: others),
-          children: [
-            if (lines.rows.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: Space.two),
-                child: ProseText(strings('legal.compliance.report.none')),
-              ),
-            for (final row in lines.rows) GivenLine(lines, row, usual: usual),
-            ...restOf(
-              context,
-              shown: lines.rows.length,
-              total: total,
-              onMore: () => _ask(() => _most += _step),
-            ),
-            SmallWords([
-              if (usual.isNotEmpty)
-                strings('legal.adviser.assign.unless', {
-                  'what': together(strings, [for (final one in usual.values) amidLine(one)]),
-                }),
-              ..._leftOut(strings, meta),
-            ]),
-          ],
-        ),
-      ),
-    ]);
+      ],
+      others: _others(strings),
+      waited: switch (_waited) {
+        final file? when file.format != 'zip' => _WaitedFile(file),
+        _ => null,
+      },
+      leftOut: _leftOut(strings, meta),
+      onMore: () => _ask(() => _most += _step),
+    );
   }
 
   /// What the list does not hold, and why: with lines missing it is not to be read as all of them.

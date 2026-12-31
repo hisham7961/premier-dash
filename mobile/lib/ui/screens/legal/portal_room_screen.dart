@@ -135,7 +135,7 @@ class _Room extends StatelessWidget {
                     ProseText(said, style: context.type.bodyMedium),
                 if (isWeb) ProseText(t('inABrowser'), style: context.type.titleSmall),
                 if (papers.isEmpty) ProseText(t('empty'), style: context.type.titleSmall),
-                if (papers.isNotEmpty) const SizedBox(height: _InFolder.lap),
+                if (papers.isNotEmpty) const SizedBox(height: FiledPaper.lap),
               ],
             ),
           ),
@@ -149,7 +149,7 @@ class _Room extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: Space.two),
               child: ShortList([
                 for (final (at, paper) in papers.indexed)
-                  _InFolder(
+                  FiledPaper(
                     isLast: at == papers.length - 1,
                     child: Builder(builder: (context) => _paper(context, paper, saysWeb: !isWeb)),
                   ),
@@ -252,79 +252,4 @@ class _Copies extends StatelessWidget {
             ],
           ),
         );
-}
-
-/// One sheet of those that stand in a folder: its head lies over the foot of what stands behind it, and its corner is
-/// turned down at the end of its first line. It is paper by day and by night.
-class _InFolder extends StatelessWidget {
-  const _InFolder({required this.child, required this.isLast});
-
-  /// How far it lies over what is behind it.
-  static const double lap = Space.five;
-
-  final Widget child;
-  final bool isLast;
-
-  @override
-  Widget build(BuildContext context) => Theme(
-    data: AppTheme.light(),
-    child: CustomPaint(
-      painter: _Paper(isRight: Directionality.of(context) == TextDirection.ltr),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: Space.four)
-            .copyWith(bottom: isLast ? Space.four : lap + Space.four),
-        child: child,
-      ),
-    ),
-  );
-}
-
-class _Paper extends CustomPainter {
-  const _Paper({required this.isRight});
-
-  /// Which upper corner is turned down.
-  final bool isRight;
-
-  @override
-  bool shouldRepaint(_Paper old) => old.isRight != isRight;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const round = Radius.circular(Corner.inner);
-    const fold = Space.six;
-    const top = -_InFolder.lap;
-    if (!isRight) {
-      canvas
-        ..translate(size.width, 0)
-        ..scale(-1, 1);
-    }
-
-    final sheet = Path()
-      ..moveTo(0, top + round.y)
-      ..arcToPoint(Offset(round.x, top), radius: round)
-      ..lineTo(size.width - fold, top)
-      ..lineTo(size.width, top + fold)
-      ..lineTo(size.width, size.height - round.y)
-      ..arcToPoint(Offset(size.width - round.x, size.height), radius: round)
-      ..lineTo(round.x, size.height)
-      ..arcToPoint(Offset(0, size.height - round.y), radius: round)
-      ..close();
-    canvas
-      ..drawShadow(sheet, Shades.light.text, 3, false)
-      ..drawPath(sheet, Paint()..color = Shades.light.tile)
-      ..drawPath(
-        sheet,
-        Paint()
-          ..color = Shades.light.edge.withValues(alpha: 0.4)
-          ..style = PaintingStyle.stroke,
-      )
-      ..drawPath(
-        Path()
-          ..moveTo(size.width - fold, top)
-          ..lineTo(size.width - fold, top + fold)
-          ..lineTo(size.width, top + fold)
-          ..close(),
-        Paint()..color = Shades.light.edge.withValues(alpha: 0.45),
-      );
-  }
 }
