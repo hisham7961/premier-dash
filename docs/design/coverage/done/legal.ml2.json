@@ -749,6 +749,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:CostParts": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "In the sheet of a company the figure leads on black. One tax that moves is drawn right under it, what is paid now over what it would come to, the second hatched because it has not happened; several taxes stand below on one scale. An amount nobody knows has its reason and no bar. Each rule says what becomes of its words and what it applies to, and the changes without an amount stand last with why. Before it was strips of three figures, one like the other."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:Course": {
     "judged": {
       "by": "judge-ml2",
