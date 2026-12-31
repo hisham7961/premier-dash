@@ -2078,3 +2078,44 @@ class _WebWays extends Painted {
     }
   }
 }
+
+/// A name nobody goes to look for: it stands behind a hatched bar, and what kind of thing it is at its end.
+class Barred extends StatelessWidget {
+  const Barred(this.name, {super.key, this.kind});
+
+  final String name;
+  final String? kind;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _Barred(context),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: Space.two),
+      child: Row(
+        mainAxisSize: kind == null ? MainAxisSize.min : MainAxisSize.max,
+        spacing: Space.three,
+        children: [
+          Flexible(
+            fit: kind == null ? FlexFit.loose : FlexFit.tight,
+            child: NameText(name, style: context.type.titleMedium),
+          ),
+          if (kind case final said?) Text(said, style: context.type.bodySmall),
+        ],
+      ),
+    ),
+  );
+}
+
+class _Barred extends Painted {
+  _Barred(super.context);
+
+  @override
+  List<Object?> get drawn => const [];
+
+  @override
+  void paint(Canvas canvas, Size size) => notYet(
+    canvas,
+    RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(Corner.inner / 2)),
+    color: shades.text3.withValues(alpha: 0.4),
+  );
+}
