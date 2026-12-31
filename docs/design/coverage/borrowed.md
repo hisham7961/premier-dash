@@ -187,7 +187,7 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/strategy/parts/charts.dart:766`: a shape with edges that curve (15 lines)
 - finding, `screens/subscriptions_screen.dart:741`: "No movement can be measured yet" (1 lines)
 - finding, `screens/targets_screen.dart:116`: "No target has been set for this period." (5 lines)
-- flow, `screens/workforce/people/org_tree.dart:392`: a shape with edges that curve (2 lines)
+- flow, `screens/workforce/people/org_tree.dart:396`: a shape with edges that curve (2 lines)
 - flow, `screens/workforce/shell/office_doors.dart:106`: a shape with edges that curve (1 lines)
 - flow, `screens/workforce/shell/office_doors.dart:77`: a shape with edges that curve (1 lines)
 - flow, `screens/workforce/shell/office_doors.dart:79`: a shape with edges that curve (1 lines)
@@ -1096,7 +1096,7 @@ Built of the new parts, and not finished:
 - `phonepart:workforce/people/StandingLead`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:HeldLines`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:workforce/people/TermsPanel`: paper ×1; first kit/rows.dart:167
-- `phonepart:WhoWorksForWhom`: flow ×1; first screens/workforce/people/org_tree.dart:392
+- `phonepart:WhoWorksForWhom`: flow ×1; first screens/workforce/people/org_tree.dart:396
 - `phonepart:BookShelf`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:TakesAndGives`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
 - `phonepart:SkillWay`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
