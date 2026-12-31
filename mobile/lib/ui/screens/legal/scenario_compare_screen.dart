@@ -45,7 +45,8 @@ class ScenarioCompareScreen extends StatelessWidget {
 
     return SupposedFigures(
       child: RecordPage<Json>(
-        title: strings('legal.scenario.title'),
+        // That nothing is ranked is said under the lines, with the reason why.
+        title: strings('legal.scenario.side.title'),
         load: () => ScenarioRepository(auth.api).sideBySide(ids),
         words: () async => const {},
         notFound: (
@@ -54,10 +55,6 @@ class ScenarioCompareScreen extends StatelessWidget {
         ),
         open: _scenario,
         regions: (context, beside, _) => [
-          RecordHead(
-            title: strings('legal.scenario.side.title'),
-            lines: [strings('legal.scenario.side.subtitle')],
-          ),
           _Beside(beside, onOpen: (id) => openPage<void>(context, _scenario(id))),
         ],
       ),
