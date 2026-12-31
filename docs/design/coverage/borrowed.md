@@ -52,7 +52,7 @@ A place in a shared part goes from every surface at once.
 - paper, `components/workforce/arrange/ModesPart.vue:64`: li + li has a line of its own (22 lines)
 - paper, `components/workforce/cost/WaitingForMoney.vue:70`: .waits__rows li has a line of its own (22 lines)
 - paper, `components/workforce/gov/TrailDays.vue:45`: .day + .day has a line of its own (22 lines)
-- paper, `components/workforce/people/EmployeeHead.vue:74`: .head__lines > div + div has a line of its own (22 lines)
+- paper, `components/workforce/people/EmployeeHead.vue:75`: .head__lines > div + div has a line of its own (22 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -1560,7 +1560,7 @@ Built of the new parts, and not finished:
 - `part:workforce/ops/RunningWay`: paper ×2; first components/workforce/ops/RunningWay.vue:66
 - `part:workforce/ops/ThisTower`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `part:workforce/ops/TowersBeside`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:workforce/people/EmployeeHead`: paper ×2, flow ×1; first components/workforce/people/EmployeeHead.vue:74
+- `part:workforce/people/EmployeeHead`: paper ×2, flow ×1; first components/workforce/people/EmployeeHead.vue:75
 - `part:workforce/people/FellShort`: paper ×2, flow ×2; first components/workforce/people/FellShort.vue:38
 - `part:workforce/people/NowPart`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/people/StandingNow`: paper ×1; first components/workforce/people/StandingNow.vue:39
