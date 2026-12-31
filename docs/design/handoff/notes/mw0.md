@@ -175,3 +175,15 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - The office says "0 of 25 are at work now" and under it "Working 1": the server counts whoever said themselves that they are busy as working, and not as at work.
 - `PagedRows` asks for the next page by itself within 400 points of the end and keeps "Load more" at the foot while there is more; read in the source, not tried on the three lists.
 - `a press on somebody goes to their floor and to them` fails in the app that is up and passes with `flutter test`.
+
+**Mended in the last hours of 31 December** (what the judges sent back):
+
+- EmployeesScreen: where `now` or `performance` fails its place says so and asks again; only a 403 leaves it out. Three tests hold this and that the last row of the third page is reached by scrolling (`PagedRows` keeps "Load more" at the foot only of a list that has neither a line nor a frame).
+- EmployeeScreen: no panel for work where nothing is in its hands; the lead says so also beside what waits for its review.
+- `momentInRow` and `dayInRow` (`parts/moments.dart`) leave out the year that runs: schedules, meetings, messages, the trail (`EventLine`), what waits for me. `momentOf` and `dayOf` stay for a record.
+- `standings.working` is "Busy", "مشغولون", in the web's dictionary too: the server counts a colleague who said so there, and not among those at work.
+- NewEmployeeScreen: whoever one can be like stands with the department, all of them at once.
+- LimitLines on BudgetsScreen is right as it is: it stands under the name of its budget. FormSheet joins the names in its fold in small letters already.
+- `both.sh` of 20:19: its lines with the reasons of now are in `/tmp/premier-v4/tmp/shots/mw0-both3.txt`. CountScreen gave no answer. The walk opened the acts of another employee than in the release before, so a title with a name proves nothing.
+- The folder for pictures of one's own is `/tmp/premier-v4/tmp/shots/mw0`: the scratchpad is shared, and another piece's `a.jpg` lies there.
+- The key to the signs was not seen in a picture: `TAP='مفتاح العلامات'` does not reach it, the card lies under the fold of a list that builds as it scrolls.

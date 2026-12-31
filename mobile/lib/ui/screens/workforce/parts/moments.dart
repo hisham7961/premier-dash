@@ -26,6 +26,18 @@ String momentOf(BuildContext context, Object? at, [Object? there]) => isolated(s
 /// A day as it was written down. It is a day of the office, whichever clock this phone keeps.
 String dayOf(BuildContext context, Object? on) => isolated(formatsOf(context).date(on as String?));
 
+/// [momentOf] in a row of a list, where the year that runs would say the same in every row.
+String momentInRow(BuildContext context, Object? at, [Object? there]) => isolated(switch (there) {
+  final String wall when wall.isNotEmpty => formatsOf(
+    context,
+  ).dateTimeThere('$wall:00Z', isInList: true),
+  _ => formatsOf(context).momentInList(at as String?),
+});
+
+/// [dayOf] in a row of a list.
+String dayInRow(BuildContext context, Object? on) =>
+    isolated(formatsOf(context).dayInList(on as String?));
+
 /// Only the moments that are known, and in words when they are too old.
 class SinceWhen extends StatelessWidget {
   const SinceWhen({
@@ -129,7 +141,7 @@ class EventLine extends StatelessWidget {
               ProseText(
                 isOfItsDay
                     ? isolated(formatsOf(context).time(event['at'] as String?))
-                    : momentOf(context, event['at']),
+                    : momentInRow(context, event['at']),
                 style: theme.bodySmall,
               ),
               ProseText(_says(strings, event), style: theme.bodyMedium),
