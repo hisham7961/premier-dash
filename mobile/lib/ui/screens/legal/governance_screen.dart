@@ -21,6 +21,7 @@ import 'company_owners.dart';
 import 'company_pieces.dart';
 import 'company_signers.dart';
 import 'company_words.dart';
+import 'compliance_pieces.dart' show LeadWord;
 import 'decision_acts.dart' show writeAndOpen;
 import 'decision_dividend.dart' show dividendLine;
 import 'decision_screen.dart';
@@ -51,13 +52,17 @@ class GovernanceScreen extends StatelessWidget {
       Future<void> written() => Future.wait([SectionedPage.refresh(context), ?onWritten?.call()]);
 
       return [
-        CompanyLine(desk.company),
         AsyncSection<List<Json>>(
           rows: 4,
           panel: true,
           called: Strings.of(context)('legal.governance.register'),
           load: desk.record.decisions,
-          builder: (context, acts) => _Decisions(forms, acts, onWritten: written),
+          builder: (context, acts) => _Decisions(
+            forms,
+            acts,
+            who: CompanyLine(desk.company),
+            onWritten: written,
+          ),
         ),
         AsyncSection<Json>(
           rows: 2,
@@ -188,21 +193,17 @@ class _Owners extends StatelessWidget {
     return HoldingsPanel(
       register,
       rows: [
-        if (holders.isNotEmpty && register['withheld'] != true)
-          PanelRow(
-            children: [
-              for (final fact in holders)
-                if (mapOf(fact['value']) case final value)
-                  Fact(
-                    fact['masked'] == true
-                        ? strings('legal.record.nameWithheld')
-                        : isolated('${value['name']}'),
-                    isWithheld(value['percentage'])
-                        ? strings('legal.shared.withheld')
-                        : shareText(value['percentage']) ?? strings('legal.owners.through.noShare'),
-                  ),
-            ],
-          ),
+        if (register['withheld'] != true)
+          for (final fact in holders)
+            if (mapOf(fact['value']) case final value)
+              EntryRow(
+                name: fact['masked'] == true
+                    ? strings('legal.record.nameWithheld')
+                    : isolated('${value['name']}'),
+                figureText: isWithheld(value['percentage'])
+                    ? strings('legal.shared.withheld')
+                    : shareText(value['percentage']) ?? strings('legal.owners.through.noShare'),
+              ),
       ],
     );
   }
@@ -239,10 +240,13 @@ class _Licences extends StatelessWidget {
 /// The decisions of the company's bodies on the days they were taken, over what an authority did about each. What waits for
 /// somebody grips into it, and the register stands under both.
 class _Decisions extends StatefulWidget {
-  const _Decisions(this.forms, this.acts, {required this.onWritten});
+  const _Decisions(this.forms, this.acts, {required this.who, required this.onWritten});
 
   final RecordForms forms;
   final List<Json> acts;
+
+  /// Whose decisions they are, over the first of them.
+  final Widget who;
   final Future<void> Function() onWritten;
 
   /// A draft or a proposal waits for a second person, and one on record for the authority.
@@ -365,9 +369,6 @@ class _DecisionsState extends State<_Decisions> {
         acts.firstOrNull;
 
     return Tile(
-      title: strings('legal.governance.register'),
-      // What the register keeps is said under its rows, and here only while there are none.
-      about: acts.every(_Decisions.waits) ? strings('legal.decision.registerBody') : null,
       rank: Rank.lead,
       grip: grip,
       child: Builder(
@@ -375,8 +376,10 @@ class _DecisionsState extends State<_Decisions> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
+            widget.who,
+            Headline(strings('legal.governance.register')),
             if (named == null)
-              Text(strings('legal.governance.noActs'), style: context.type.titleLarge)
+              LeadWord(strings('legal.governance.noActs'))
             else
               EntryRow(
                 name: isolated(decisionTitle(strings, named)),
@@ -408,6 +411,12 @@ class _DecisionsState extends State<_Decisions> {
                   final at => at,
                 },
                 onChoose: (at) => setState(() => _chosen = dated[at]['id']),
+              ),
+            // What the register keeps is said under its rows, and here only while there are none.
+            if (acts.every(_Decisions.waits))
+              ProseText(
+                strings('legal.decision.registerBody'),
+                style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
               ),
             ?write,
             // The piece that grips in needs its room under the years.
