@@ -29,3 +29,4 @@ Also meant: the company and the period are no longer in a row of their own; the 
 Kept in `pd_ml0`: two decisions about the tax ledger of company 1 that ml0 made up to see `RegisterAtRest` (the database does not let a decision be deleted); the register itself is on again.
 For whoever has the server: the Arabic for evidence that stands says that it proves the duty was met, also on evidence that shows it was not (duty 12).
 **Proof 52972015023** (31 December): DutyScreen, and StatusScreen and TaxPositionScreen under the changed frame; not read yet.
+**Proof 52976332630** (31 December): CalendarScreen as it was mended; not read yet.
