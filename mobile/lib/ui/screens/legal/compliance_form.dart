@@ -15,7 +15,7 @@ import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
-import '../../../models/papers.dart' show amidLine, calledApart;
+import '../../../models/papers.dart' show amidLine, amidLines, calledApart;
 import '../../../theme/app_theme.dart';
 import '../../kit/field.dart' show FindField;
 import '../../kit/fold.dart' show FoldRow;
@@ -283,7 +283,7 @@ class _QuestionSheetState extends State<QuestionSheet> with Acts {
                 name: strings('legal.frame.mayWait'),
                 about: isWrong
                     ? null
-                    : formatsOf(context).list([for (final one in waits) one.label]),
+                    : formatsOf(context).list(amidLines([for (final one in waits) one.label])),
                 within: (context) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: Space.three,
