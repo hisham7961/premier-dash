@@ -18,10 +18,16 @@
     }
   },
   "dialog:BudgetsPage.act": {
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Approve, turn down and end show the budget whole over their question, so that the yes is given to what was read; approving says nothing is approved if it was changed since."
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The budget itself stands in the window with its amount and its bar against what the whole office may spend, so whoever withdraws it sees which one; what follows is said beside the button",
+      "question": "Is this the budget I mean, and what follows if I withdraw it?",
+      "leads": "The amount of the budget with its bar, over the button and what follows"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "dialog:StopDialog": {
@@ -43,10 +49,16 @@
     }
   },
   "dialog:file.title": {
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "One choice, the format, and beside the press which month and which split goes into the file and that rights are asked again; seen on a desk and as a sheet at 390."
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "One choice, the format; which month and how it is told apart stand beside the button, because they are taken from the page and not asked again",
+      "question": "Which month of costs do I take along, and as what?",
+      "leads": "The one choice, the format, with the month beside the button"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "dialog:useMeetingActs.asks": {
@@ -319,17 +331,29 @@
     }
   },
   "dialog:workforce.cost.lines.billTitle": {
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "The call is named under the title, the estimate stands at the box of the amount it replaces, and the receipt is asked for beside it."
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The work the call was for stands under the question, the estimate under the field it is replaced in, and the month it will count in beside the button",
+      "question": "What did this call really cost, and where is its bill?",
+      "leads": "The amount to be entered, over the estimate it replaces"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.gov.emergency.liftTitle": {
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Whom it lets go on is in the title, the reason is asked for once, and the foot says that nothing begins by this alone and every right and budget is asked again."
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "Who is let go on stands in the title itself, for its row lies under the window; that nothing begins by this alone is said beside the button",
+      "question": "May this one work again, and why?",
+      "leads": "The name of who is let go on, in the title, and the reason"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.office.legend.title": {
@@ -999,10 +1023,16 @@
     }
   },
   "filter:MonthPicker": {
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "December 2026 is a pill of the bar beside the office on the month and on the calls, and leaves the first row to the figure."
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The month is a choice of the whole page and stands in the bar beside the company, so that the figure of the month begins at once under the parts of the costs",
+      "question": "Which month of the office do I read?",
+      "leads": "The month in view, as a pill of the bar"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "filter:MonthsPart": {
@@ -1376,38 +1406,58 @@
     }
   },
   "part:workforce/cost/BudgetCard": {
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "In the lime piece the amount is the largest word with its share of the office drawn under it; in a window it stands plain, without acts; in an opened row without its name, which is over it already."
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The amount leads, its bar is held against the limit of the whole office and hatched while it is only asked for; whom it pays, the reason and who asked follow as lines"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "part:workforce/cost/CostLine": {
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "One call read on one line: the face of the employee, what for, a bar and the amount; one chevron opens who was paid and the receipt."
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The name of the work and the amount are the row. Who was paid is said once under the list, the rest opens in the row, and in a hand the amounts keep a column of their own"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "part:workforce/cost/CostTabs": {
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "The month, budgets, what was paid for, workload: four words under the bar on every page of the costs, the open one underlined, all in sight at 390."
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "Month, budgets, calls and workload of an office are one matter read four ways, so they are parts of a page and share its row with what narrows it"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "part:workforce/cost/RoomOfEach": {
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Twenty employees in three columns with a ring for a free place and an amber disc for what waits; the key at the foot names the marks, the skills open by name."
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "Room for more work is said once for everybody who has as much of it, as a large number at the start, and only what already waits on somebody's table stands at their name"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "part:workforce/cost/StagesDrawn": {
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Stages stand in the order work goes through them, open rings for what has not begun and filled ones after; at 390 they turn into rows and keep their words whole."
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "Open tasks were counted in ten equal cells. A disc for each stands on its stage in the order of the way, so where work piles up is seen before a number is read"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "part:workforce/gov/DecidesPart": {
@@ -1443,24 +1493,36 @@
     }
   },
   "part:workforce/gov/HoldRow": {
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "What rests, why in the words of whoever stopped it, and the press that lets it go on in the same row; who asked and when opens under one chevron."
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "Who rests and why are read at once with the way to let them go on beside them; since when, by whom and what is held stand folded under Details"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "part:workforce/gov/PutToRest": {
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Each step says what stands still and what goes on before its press; what costs money stands apart in a dashed frame, for it is a stop of another kind."
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "Each band is shorter than the one it lies in, from every office to one task, so how far a stop reaches is seen before it is pressed; paying lies across them and is drawn apart"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "part:workforce/gov/SwitchList": {
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Research, provider and model in two columns, each with its one switch; that all of them run is one line under them and no four green words."
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The switches of research, provider and model hold for the whole application and are needed rarely: low under what rests here, with one sentence that all of them run"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "part:workforce/gov/WaitingByCenter": {
@@ -2667,10 +2729,14 @@
     }
   },
   "part:workforce/quality/GiveReview": {
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "The verdict, a note that its maker will read and the one black press, on lime beside the result it is about; the sentence over it asks to read first."
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The verdict stands on lime beside the result it is about, not under it: first what it is, then the note, and that whoever did the work reads it is said before the button"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "part:workforce/quality/MeasureTable": {
