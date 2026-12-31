@@ -268,11 +268,7 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
             spacing: Space.three,
             children: [
               if (!_isRead) _way,
-              FractionallySizedBox(
-                widthFactor: 0.46,
-                alignment: AlignmentDirectional.centerStart,
-                child: foot,
-              ),
+              AboveGrip(grip, child: foot),
             ],
           ),
   );

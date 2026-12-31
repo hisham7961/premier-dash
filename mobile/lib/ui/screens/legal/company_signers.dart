@@ -70,6 +70,7 @@ class SignersPanel extends StatelessWidget {
     final desk = forms.desk;
 
     return AsyncSection<List<Json>>(
+      called: strings('legal.decision.whoSigns'),
       load: desk.record.authorities,
       builder: (context, rows) => RecordPanel(
         title: strings('legal.decision.whoSigns'),

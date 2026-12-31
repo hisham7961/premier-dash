@@ -1923,3 +1923,434 @@ class _Piles extends Painted {
     }
   }
 }
+
+/// How a way to the web stands: what is read comes in by it, something is missing, it was turned off, or everything
+/// is on hold.
+enum Road { ready, broken, off, held }
+
+/// The ways to the web side by side, those that cost nothing first. Those that are ready run together into the one
+/// stream that ends over the figures under it; a broken one stops where something is missing, one that is off is a
+/// thread. The finger chooses one.
+class WebWays extends StatelessWidget {
+  const WebWays(
+    this.roads, {
+    super.key,
+    required this.free,
+    required this.names,
+    required this.says,
+    required this.chosen,
+    required this.onChoose,
+  });
+
+  final List<Road> roads;
+
+  /// How many of them cost nothing. They stand first.
+  final int free;
+
+  /// What stands over those that cost nothing, and over the others.
+  final (String, String) names;
+  final String says;
+  final int chosen;
+  final ValueChanged<int> onChoose;
+
+  static double _apart(WebWays of) => of.free > 0 && of.free < of.roads.length ? Space.four : 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final isRight = Directionality.of(context) == TextDirection.rtl;
+    final head = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4).scale(TypeStep.zero);
+
+    return Semantics(
+      label: says,
+      child: LayoutBuilder(
+        builder: (context, room) {
+          void at(Offset place) {
+            final from = isRight ? room.maxWidth - place.dx : place.dx;
+            final step = (room.maxWidth - _apart(this)) / roads.length;
+            final gap = from > free * step ? _apart(this) : 0.0;
+            final to = ((from - gap) / step).floor().clamp(0, roads.length - 1);
+            if (to != chosen) onChoose(to);
+          }
+
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (press) => at(press.localPosition),
+            onHorizontalDragUpdate: (move) => at(move.localPosition),
+            child: CustomPaint(
+              size: Size(room.maxWidth, 164 + head * 1.5),
+              painter: _WebWays(this, isRight, head * 1.5 + Space.one, context),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _WebWays extends Painted {
+  _WebWays(this.of, this.isRight, this.head, super.context);
+
+  final WebWays of;
+  final bool isRight;
+  final double head;
+
+  @override
+  List<Object?> get drawn => [isRight, of.free, of.chosen, of.names, ...of.roads];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final apart = WebWays._apart(of);
+    final step = (size.width - apart) / of.roads.length;
+    final wide = math.min(step * 0.5, 22.0);
+    final top = head + Space.two;
+    final low = head + (size.height - head) * 0.52;
+    double at(double from) => isRight ? size.width - from : from;
+    double startOf(int index) => index * step + (index >= of.free ? apart : 0);
+    double middleOf(int index) => at(startOf(index) + step / 2);
+
+    for (final (name, from, many) in [
+      (of.names.$1, 0, of.free),
+      (of.names.$2, of.free, of.roads.length - of.free),
+    ]) {
+      if (many < 1) continue;
+      words(
+        canvas,
+        name,
+        Offset(at(startOf(from) + Space.one), 0),
+        align: isRight ? TextAlign.right : TextAlign.left,
+        widest: many * step + (from == 0 ? 0 : apart),
+      );
+    }
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(
+          middleOf(of.chosen) - step / 2 + 1,
+          head,
+          middleOf(of.chosen) + step / 2 - 1,
+          low + Space.two,
+        ),
+        const Radius.circular(Corner.inner / 2),
+      ),
+      Paint()..color = hues.track,
+    );
+
+    // What comes in runs together, each beside the one before it.
+    final ready = [
+      for (final (index, road) in of.roads.indexed)
+        if (road == Road.ready) index,
+    ];
+    for (final (place, index) in ready.indexed) {
+      final from = middleOf(index);
+      final to = at(place * (wide - 0.5) + wide / 2);
+      canvas
+        ..drawPath(
+          Path()
+            ..moveTo(from, top + wide / 2)
+            ..lineTo(from, low - Space.three)
+            ..cubicTo(from, low + (size.height - low) * 0.62, to, low, to, size.height),
+          Paint()
+            ..shader = hues.sky.run().createShader(Rect.fromLTRB(0, head, size.width, size.height))
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = wide,
+        )
+        ..drawCircle(Offset(from, top + wide / 2), wide / 2 + 1, Paint()..color = hues.sky.lit);
+    }
+    for (final (index, road) in of.roads.indexed) {
+      if (road == Road.ready) continue;
+      final middle = middleOf(index);
+      if (road == Road.off) {
+        canvas.drawLine(
+          Offset(middle, top + wide),
+          Offset(middle, low),
+          Paint()
+            ..color = shades.text3
+            ..strokeWidth = 2,
+        );
+      } else {
+        notYet(
+          canvas,
+          RRect.fromRectAndRadius(
+            Rect.fromLTRB(middle - wide / 2, top + wide + 3, middle + wide / 2, low),
+            const Radius.circular(Corner.mark),
+          ),
+          color: road == Road.broken ? hues.coral.hue : null,
+        );
+      }
+      canvas.drawCircle(
+        Offset(middle, top + wide / 2),
+        wide / 2 - 1.5,
+        Paint()
+          ..color = road == Road.broken ? hues.coral.hue : shades.text3
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = road == Road.broken ? 3 : 2,
+      );
+    }
+  }
+}
+
+/// A name nobody goes to look for: it stands behind a hatched bar, and what kind of thing it is at its end.
+class Barred extends StatelessWidget {
+  const Barred(this.name, {super.key, this.kind});
+
+  final String name;
+  final String? kind;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _Barred(context),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: Space.two),
+      child: Row(
+        mainAxisSize: kind == null ? MainAxisSize.min : MainAxisSize.max,
+        spacing: Space.three,
+        children: [
+          Flexible(
+            fit: kind == null ? FlexFit.loose : FlexFit.tight,
+            child: NameText(name, style: context.type.titleMedium),
+          ),
+          if (kind case final said?) Text(said, style: context.type.bodySmall),
+        ],
+      ),
+    ),
+  );
+}
+
+class _Barred extends Painted {
+  _Barred(super.context);
+
+  @override
+  List<Object?> get drawn => const [];
+
+  @override
+  void paint(Canvas canvas, Size size) => notYet(
+    canvas,
+    RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(Corner.inner / 2)),
+    color: shades.text3.withValues(alpha: 0.4),
+  );
+}
+
+/// What somebody said to a thing that was found: yes, nothing yet, or no.
+enum Verdict { yes, waits, no }
+
+/// All that was found on one line from what does not fit to what fits altogether, a ball for each: full where somebody
+/// said yes, a ring where it waits, hatched where it was left out. What cannot be said to fit or not stands apart at the
+/// beginning. The finger chooses those that stand together.
+class FitField extends StatelessWidget {
+  const FitField(
+    this.finds, {
+    super.key,
+    required this.says,
+    required this.ends,
+    required this.onChoose,
+    this.chosen = const {},
+    this.lit,
+  });
+
+  /// How well each fits, of a hundred, or null where nobody can say.
+  final List<(double?, Verdict)> finds;
+  final String says;
+  final ({String least, String most, String unknown}) ends;
+
+  /// Which the finger holds, by their place in [finds].
+  final Set<int> chosen;
+  final ValueChanged<Set<int>> onChoose;
+
+  /// Those that are looked at. The others step back. Null where all of them are.
+  final Set<int>? lit;
+
+  static const double _ball = 20;
+  static const double _step = 23;
+  static const double _apart = 72;
+
+  /// The piles, each with the middle it stands on, counted from where the reader begins.
+  List<(double, List<int>)> _piles(double wide) {
+    final isApart = finds.any((one) => one.$1 == null);
+    final from = isApart ? _apart : 0.0;
+    final room = wide - from - _ball;
+    final places = math.max(1, room ~/ _step);
+    final piles = <int, List<int>>{};
+    for (final (index, (fit, _)) in finds.indexed) {
+      final at = fit == null ? -1 : (fit.clamp(0, 100) / 100 * places).round();
+      piles.putIfAbsent(at, () => []).add(index);
+    }
+    // What was said yes to at the foot, then what waits.
+    for (final pile in piles.values) {
+      pile.sort((one, other) => finds[one].$2.index - finds[other].$2.index);
+    }
+
+    return [
+      for (final MapEntry(key: at, :value) in piles.entries)
+        (at < 0 ? _ball / 2 : from + _ball / 2 + at / places * room, value),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final foot = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4).scale(TypeStep.zero);
+    final isRight = Directionality.of(context) == TextDirection.rtl;
+
+    return Semantics(
+      label: says,
+      image: true,
+      child: LayoutBuilder(
+        builder: (context, room) {
+          final piles = _piles(room.maxWidth);
+          final high = piles.fold(1, (most, pile) => math.max(most, pile.$2.length)).clamp(2, 5);
+          void at(Offset place) {
+            final from = isRight ? room.maxWidth - place.dx : place.dx;
+            var nearest = const <int>[];
+            var least = _step * 1.5;
+            for (final (middle, pile) in piles) {
+              if ((middle - from).abs() < least) (nearest, least) = (pile, (middle - from).abs());
+            }
+            if (nearest.toSet() case final held
+                when held.length != chosen.length || !held.containsAll(chosen)) {
+              onChoose(held);
+            }
+          }
+
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (press) => at(press.localPosition),
+            onHorizontalDragUpdate: (move) => at(move.localPosition),
+            child: CustomPaint(
+              size: Size(room.maxWidth, high * _step + foot * 1.5 + Space.four),
+              painter: _FitField(this, piles, isRight, foot * 1.5 + Space.one, context),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _FitField extends Painted {
+  _FitField(this.of, this.piles, this.isRight, this.foot, super.context);
+
+  final FitField of;
+  final List<(double, List<int>)> piles;
+  final bool isRight;
+  final double foot;
+
+  @override
+  List<Object?> get drawn => [
+    isRight,
+    ...of.chosen,
+    of.lit?.length,
+    ...?of.lit,
+    of.ends,
+    for (final (fit, said) in of.finds) ...[fit, said],
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    double from(double at) => isRight ? size.width - at : at;
+    final ground = size.height - foot - Space.two;
+    final isApart = of.finds.any((one) => one.$1 == null);
+    final start = isApart ? FitField._apart : 0.0;
+    void base(double begin, double end, {bool isKnown = true}) {
+      final area = RRect.fromRectAndRadius(
+        Rect.fromPoints(Offset(from(begin), ground), Offset(from(end), ground + Space.one)),
+        const Radius.circular(Corner.mark),
+      );
+      isKnown ? canvas.drawRRect(area, Paint()..color = hues.track) : notYet(canvas, area);
+    }
+
+    base(start, size.width);
+    if (isApart) base(0, start - Space.three, isKnown: false);
+    final under = ground + Space.two;
+    final (begins, ends) = isRight
+        ? (TextAlign.right, TextAlign.left)
+        : (TextAlign.left, TextAlign.right);
+    if (isApart) words(canvas, of.ends.unknown, Offset(from(0), under), align: begins);
+    words(canvas, of.ends.least, Offset(from(start), under), align: begins);
+    words(canvas, of.ends.most, Offset(from(size.width), under), align: ends);
+
+    for (final (middle, pile) in piles) {
+      const radius = FitField._ball / 2;
+      final top = ground - radius - 2;
+      // More of them than there is room for stand closer, and none is left out.
+      final step = pile.length < 2
+          ? 0.0
+          : math.min(FitField._step, (top - radius - 1) / (pile.length - 1));
+      for (final (at, index) in pile.indexed) {
+        final place = Offset(from(middle), top - at * step);
+        final isQuiet =
+            !(of.lit?.contains(index) ?? true) ||
+            (of.chosen.isNotEmpty && !of.chosen.contains(index));
+        final round = Rect.fromCircle(center: place, radius: radius);
+        switch (of.finds[index].$2) {
+          case Verdict.yes:
+            canvas.drawCircle(
+              place,
+              radius,
+              isQuiet
+                  ? (Paint()..color = hues.teal.hue.withValues(alpha: 0.3))
+                  : (Paint()..shader = hues.teal.run().createShader(round)),
+            );
+          case Verdict.waits:
+            canvas.drawCircle(
+              place,
+              radius - 1.5,
+              Paint()
+                ..color = hues.sky.hue.withValues(alpha: isQuiet ? 0.35 : 1)
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 2.5,
+            );
+          case Verdict.no:
+            notYet(
+              canvas,
+              RRect.fromRectAndRadius(round.deflate(0.5), const Radius.circular(radius)),
+              color: shades.text3.withValues(alpha: isQuiet ? 0.4 : 1),
+            );
+        }
+      }
+    }
+  }
+}
+
+/// One of those balls beside its word.
+class VerdictMark extends StatelessWidget {
+  const VerdictMark(this.said, {super.key});
+
+  final Verdict said;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: const Size.square(12), painter: _VerdictMark(said, context)),
+  );
+}
+
+class _VerdictMark extends Painted {
+  _VerdictMark(this.said, super.context);
+
+  final Verdict said;
+
+  @override
+  List<Object?> get drawn => [said];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final middle = size.center(Offset.zero);
+    switch (said) {
+      case Verdict.yes:
+        canvas.drawCircle(middle, size.width / 2, Paint()..color = hues.teal.hue);
+      case Verdict.waits:
+        canvas.drawCircle(
+          middle,
+          size.width / 2 - 1.25,
+          Paint()
+            ..color = hues.sky.hue
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5,
+        );
+      case Verdict.no:
+        notYet(
+          canvas,
+          RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(size.width / 2)),
+          color: shades.text3,
+        );
+    }
+  }
+}

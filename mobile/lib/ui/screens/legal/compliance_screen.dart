@@ -76,12 +76,14 @@ class ComplianceScreen extends StatelessWidget {
 
       return [
         AsyncSection<Json>(
+          called: Strings.of(context)('legal.compliance.due.title'),
           load: () =>
               desk.repository.due(workspace: workspace.name, withinDays: _within, view: view),
           panel: true,
           builder: (context, answer) => _due(context, desk, answer),
         ),
         AsyncSection<Json>(
+          called: Strings.of(context)('legal.compliance.duties'),
           load: () => desk.repository.areas(workspace.name),
           rows: 5,
           builder: (context, answer) => _areas(context, desk, answer, view),
@@ -188,6 +190,7 @@ class ComplianceScreen extends StatelessWidget {
       children: [
         if (duties.isNotEmpty) _Applies(desk, duties, isNarrowed: view.isNotEmpty),
         AsyncSection<Json>(
+          called: Strings.of(context)('legal.compliance.asked'),
           load: () => desk.repository.requirements(workspace: workspace.name, view: view),
           builder: (context, answer) => RequirementsCard(
             desk,

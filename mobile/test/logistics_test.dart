@@ -409,12 +409,8 @@ void main() {
 
       expect(find.text('Vitalis Multivitamin 60 Caps'), findsOneWidget);
 
-      // The warehouses are one pick on the register's line, and its sheet holds the choices.
-      await tester.tap(find.text('All warehouses'));
-      for (var i = 0; i < 8; i++) {
-        await tester.pump(const Duration(milliseconds: 120));
-      }
-      await tester.tap(find.text('Jebel Ali DC').last);
+      // Each warehouse is a shelf over the rows, and the shelf is what is pressed.
+      await tester.tap(find.text('Jebel Ali DC').first);
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }
