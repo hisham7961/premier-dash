@@ -911,7 +911,11 @@ class _Waiting extends StatelessWidget {
           spacing: Space.three,
           crossAxisAlignment: WrapCrossAlignment.end,
           children: [
-            Digits(Decimal.tryParse('$total'), decimals: 0, style: FigureSize.high.style(context)),
+            Figure(
+              Metric(state: MetricState.ok, raw: total),
+              kind: MetricKind.count,
+              size: FigureSize.high,
+            ),
             Padding(
               padding: const EdgeInsets.only(bottom: Space.one),
               child: Text(strings('orders.anyDay'), style: small),
