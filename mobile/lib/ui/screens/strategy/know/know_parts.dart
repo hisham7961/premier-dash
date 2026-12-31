@@ -20,6 +20,7 @@ import '../../legal/paper_pieces.dart' show QuoteText;
 import '../parts/said.dart';
 import '../strategy_links.dart';
 import '../strategy_page.dart';
+import '../parts/words.dart' show PartsBelow;
 import 'know_words.dart';
 
 /// Whose profile a page reads, in which words, and the way to other pages.
@@ -59,12 +60,14 @@ class KnowPage extends StatelessWidget {
     required this.filters,
     required this.parts,
     this.title,
+    this.hasSides = true,
   });
 
   final String page;
   final AuthController auth;
   final FiltersController filters;
   final String? title;
+  final bool hasSides;
   final List<Widget> Function(BuildContext context, KnowDesk desk) parts;
 
   @override
@@ -73,6 +76,7 @@ class KnowPage extends StatelessWidget {
     auth: auth,
     filters: filters,
     title: title,
+    hasSides: hasSides,
     regions: (context, subject) {
       final repository = KnowRepository(subject.desk);
 
@@ -109,28 +113,6 @@ Signal signalOfRow(Object? state) => switch (state) {
   'confirmed' => Signal.positive,
   _ => Signal.none,
 };
-
-/// Labels with what they say. One that says nothing is left out.
-class FactsCard extends StatelessWidget {
-  const FactsCard({super.key, required this.title, required this.facts, this.note});
-
-  final String title;
-  final String? note;
-  final List<(String, String?)> facts;
-
-  @override
-  Widget build(BuildContext context) => SectionCard(
-    title: title,
-    subtitle: note,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (label, value) in facts)
-          if (value != null && value.isNotEmpty) FactRow(label, value: value),
-      ],
-    ),
-  );
-}
 
 /// What became of a row of a register: each change with who made it, when and why.
 class ChangeHistory extends StatelessWidget {
@@ -178,15 +160,16 @@ class ChangeHistory extends StatelessWidget {
     String t(String key, [Map<String, Object?>? args]) =>
         strings('strategy.know.history.$key', args);
 
-    return RowsCard(
-      title: t('title'),
-      empty: t('none'),
-      most: 5,
-      rows: [
-        for (final one in rowsOf(changes))
-          RowTile(
-            title: words.nameOf('changes', one['what']) ?? '',
-            lines: [
+    final all = rowsOf(changes);
+    if (all.isEmpty) return ProseText(t('none'));
+
+    // The row that opens it is called the history and says how many there are.
+    return FewRows(most: 5, isUnderHead: false, [
+      for (final one in all)
+        PartsBelow(spacing: 0, [
+          EntryRow(
+            name: words.nameOf('changes', one['what']) ?? '',
+            about: [
               for (final MapEntry(key: column, :value) in mapOf(one['changes']).entries)
                 // A number of another record says nothing to a reader.
                 if (!RegExp(r'_id$|^needs$|^proof').hasMatch(column))
@@ -196,12 +179,12 @@ class ChangeHistory extends StatelessWidget {
                       'from': _written(column, moved['from']),
                       'to': _written(column, moved['to']),
                     }),
-              words.byAndAt(one['by'], one['at']),
-            ],
-            children: [if (one['because'] case final String why) QuoteText(why)],
+              ?words.byAndAt(one['by'], one['at']),
+            ].join('\n'),
           ),
-      ],
-    );
+          if (one['because'] case final String why) QuoteText(why),
+        ]),
+    ]);
   }
 }
 
