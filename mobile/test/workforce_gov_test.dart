@@ -237,6 +237,31 @@ void main() {
     },
   );
 
+  testWidgets('the last day of a lent permission is said', (tester) async {
+    final asked = mapOf(kept('gov')['$office/approvals/9'])['data'];
+    final screen = await open(
+      tester,
+      _approval(9),
+      answers: {
+        '$office/approvals/9': {
+          'data': {
+            ...mapOf(asked),
+            'asked': [
+              ...listOf(mapOf(asked)['asked']),
+              {
+                'label': {'en': 'Until', 'ar': 'حتى'},
+                'kind': 'day',
+                'on': '2027-01-12',
+              },
+            ],
+          },
+        },
+      },
+    );
+
+    expect(screen.says('12 Jan 2027'), isTrue);
+  });
+
   testWidgets('a request that is not here any more says so', (tester) async {
     final screen = await open(tester, _approval(77), answers: {'$office/approvals/77': 404});
 
