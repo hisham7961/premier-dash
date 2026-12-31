@@ -72,7 +72,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 259 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 259 pages, not reached: no press led to it |  |
 | rs··· | `phonesheet:list.view@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
-| rs··· | `phonesheet:stock.sortBy@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
+| rs··j | `phonesheet:stock.sortBy@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:targets.company` | sheet | screens/targets_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:targets.deleteAsk` | question | screens/targets_screen.dart, on 2 pages |  |
@@ -88,11 +88,11 @@ Counts of everything are in `web.md`.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···· | `phone:screens/BudgetsScreen` | screen | screens/budgets_screen.dart | loading, error, forbidden, offline, old, empty |
-| r···· | `phone:OutlookScreen` | screen | screens/outlook_screen.dart | loading, error, forbidden, offline, old, empty |
+| r···j | `phone:screens/BudgetsScreen` | screen | screens/budgets_screen.dart | loading, error, forbidden, offline, old, empty |
+| r···j | `phone:OutlookScreen` | screen | screens/outlook_screen.dart | loading, error, forbidden, offline, old, empty |
 | r···· | `phone:ReorderScreen` | screen | screens/reorder_screen.dart | loading, error, forbidden, offline, old, empty, waiting |
 | | `phonepart:BuyingDecision` | part | in it | |
-| r···· | `phone:WhatIfScreen` | screen | screens/what_if_screen.dart | empty, refused |
+| r···j | `phone:WhatIfScreen` | screen | screens/what_if_screen.dart | empty, refused |
 | | `phonepart:BusinessQuestions`, `phonepart:LeverPanel`* | part | in it | |
 
 ## Finance (15 lines, 17 surfaces within them)
@@ -138,39 +138,39 @@ Counts of everything are in `web.md`.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···· | `phone:SalesScreen` | screen | screens/analytics_screens.dart | empty, refused, waiting |
+| r···j | `phone:SalesScreen` | screen | screens/analytics_screens.dart | empty, refused, waiting |
 | r···· | `phone:OrdersScreen` | screen | screens/list_screens.dart | empty, refused, waiting |
 
 ## Customers (3 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···· | `phone:CustomersScreen` | screen | screens/customers_screen.dart | loading, error, forbidden, offline, old, empty |
-| r···· | `phone:CustomerDetailScreen` | screen | screens/customers_screen.dart | loading, error, forbidden, offline, old, empty |
+| r···j | `phone:CustomersScreen` | screen | screens/customers_screen.dart | loading, error, forbidden, offline, old, empty |
+| r···j | `phone:CustomerDetailScreen` | screen | screens/customers_screen.dart | loading, error, forbidden, offline, old, empty |
 | rs··· | `phonesheet:customers.title` | sheet | screens/customers_screen.dart, on 2 pages |  |
 
 ## Stock and products (3 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···· | `phone:InventoryScreen` | screen | screens/analytics_screens.dart | empty, refused |
-| r···· | `phone:screens/ProductsScreen` | screen | screens/list_screens.dart | empty |
-| r···· | `phone:StockScreen` | screen | screens/logistics_screens.dart | empty, sending, waiting |
+| r···j | `phone:InventoryScreen` | screen | screens/analytics_screens.dart | empty, refused |
+| r···j | `phone:screens/ProductsScreen` | screen | screens/list_screens.dart | empty |
+| r···j | `phone:StockScreen` | screen | screens/logistics_screens.dart | empty, sending, waiting |
 
 ## Supply (10 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···· | `phone:DeliveriesScreen` | screen | screens/logistics_screens.dart | empty, refused |
-| r···· | `phone:PurchaseOrdersScreen` | screen | screens/purchase_orders_screen.dart | empty, refused, waiting |
-| r···· | `phone:PurchaseOrderDetailScreen` | screen | screens/purchase_orders_screen.dart | loading, error, forbidden, offline, old, empty |
-| r···· | `phone:SuppliersScreen` | screen | screens/suppliers_screen.dart | empty |
-| r···· | `phone:SupplierDetailScreen` | screen | screens/suppliers_screen.dart | loading, error, forbidden, offline, old, empty, waiting |
-| rs··· | `phonesheet:deliveries.allKinds` | sheet | screens/logistics_screens.dart, on 3 pages |  |
+| r···j | `phone:DeliveriesScreen` | screen | screens/logistics_screens.dart | empty, refused |
+| r···j | `phone:PurchaseOrdersScreen` | screen | screens/purchase_orders_screen.dart | empty, refused, waiting |
+| r···j | `phone:PurchaseOrderDetailScreen` | screen | screens/purchase_orders_screen.dart | loading, error, forbidden, offline, old, empty |
+| r···j | `phone:SuppliersScreen` | screen | screens/suppliers_screen.dart | empty |
+| r···j | `phone:SupplierDetailScreen` | screen | screens/suppliers_screen.dart | loading, error, forbidden, offline, old, empty, waiting |
+| rs··j | `phonesheet:deliveries.allKinds` | sheet | screens/logistics_screens.dart, on 3 pages |  |
 | rs··· | `phonesheet:stock.allWarehouses` | sheet | screens/logistics_screens.dart, on 3 pages |  |
 | rs··· | `phonesheet:stock.sortBy@logistics_screens` | sheet | screens/logistics_screens.dart, on 3 pages |  |
-| rs··· | `phonesheet:list.scopeTitle` | sheet | screens/logistics_screens.dart, on 3 pages |  |
-| rs··· | `phonesheet:list.view@purchase_orders_screen` | sheet | screens/purchase_orders_screen.dart, on 2 pages |  |
+| rs··j | `phonesheet:list.scopeTitle` | sheet | screens/logistics_screens.dart, on 3 pages |  |
+| rs··j | `phonesheet:list.view@purchase_orders_screen` | sheet | screens/purchase_orders_screen.dart, on 2 pages |  |
 
 ## AI assistant and notices (10 lines, 4 surfaces within them)
 

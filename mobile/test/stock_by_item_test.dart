@@ -244,10 +244,7 @@ class _Client extends http.BaseClient {
       '/inventory/by-item' => _json(body, request),
       '/analytics/metrics' => _json(_registry, request),
       // Two warehouses, so the picker appears; the point of these tests is the rows.
-      '/inventory/warehouses' => _json({
-        'data': warehouses,
-        'meta': <String, dynamic>{},
-      }, request),
+      '/inventory/warehouses' => _json({'data': warehouses, 'meta': <String, dynamic>{}}, request),
       _ => _json({'data': <dynamic>[], 'meta': <String, dynamic>{}}, request),
     };
   }
@@ -574,10 +571,7 @@ void main() {
       final asked = client.queriesFor('/inventory/by-item');
       final query = asked.where((one) => one['per_page'] == '25').single;
       final shelves = asked.where((one) => one != query).toList();
-      expect(
-        [for (final one in shelves) one['warehouse_id']],
-        unorderedEquals(['11', '35']),
-      );
+      expect([for (final one in shelves) one['warehouse_id']], unorderedEquals(['11', '35']));
       expect(shelves.every((one) => one['per_page'] == '1' && one['page'] == '1'), isTrue);
       expect(client.queriesFor('/inventory/lots'), hasLength(1));
       expect(query['sort'], 'quantity');

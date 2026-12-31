@@ -4441,7 +4441,7 @@
 {"id":"phonepart:NamedPick","kind":"part","name":"NamedPick","file":"kit/scope.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":12},
 {"id":"phonepart:NamedPicks","kind":"part","name":"NamedPicks","file":"kit/scope.dart","center":"dashboard","why":"no press led to it","met":false,"on":["ReportsScreen","SalesScreen","FinanceScreen","InventoryScreen"]},
 {"id":"phonepart:Segments","kind":"part","name":"Segments","file":"kit/segments.dart","center":"dashboard","why":"no press led to it","met":false,"on":["CallMeetingScreen","GiveWorkScreen"]},
-{"id":"phonepart:kit/Choice","kind":"part","name":"kit/Choice","file":"kit/segments.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":27},
+{"id":"phonepart:kit/Choice","kind":"part","name":"kit/Choice","file":"kit/segments.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":30},
 {"id":"phonepart:SheetFrame","kind":"part","name":"SheetFrame","file":"kit/sheet.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":259},
 {"id":"phonepart:AboveKeys","kind":"part","name":"AboveKeys","file":"kit/sheet.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":259},
 {"id":"phonepart:ChoiceRow","kind":"part","name":"ChoiceRow","file":"kit/sheet.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":259},

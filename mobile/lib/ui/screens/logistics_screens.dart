@@ -1126,7 +1126,8 @@ class _StockScreenState extends State<StockScreen> {
     final waits = oldest != null || (_past == null && !_isPastUnread);
     Widget past(BuildContext context, Cuts? grip) =>
         oldest == null ? _pastDayComing(context, grip) : _pastDay(context, oldest, grip);
-    final isUnread = _areShelvesUnread || _isPastUnread || (_hasShelves && (_held?.isEmpty ?? false));
+    final isUnread =
+        _areShelvesUnread || _isPastUnread || (_hasShelves && (_held?.isEmpty ?? false));
     Widget shelves(BuildContext context, Cuts? own) => _head(
       context,
       grip: own,
@@ -1166,8 +1167,7 @@ class _StockScreenState extends State<StockScreen> {
     return Gripping.isFor(context)
         ? Gripping(
             above: (own) => shelves(context, own),
-            below: (own) =>
-                past(context, Cuts(topStart: own.topStart, bottomEnd: grip?.bottomEnd)),
+            below: (own) => past(context, Cuts(topStart: own.topStart, bottomEnd: grip?.bottomEnd)),
           )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

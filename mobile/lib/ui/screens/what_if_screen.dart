@@ -201,20 +201,19 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
     final arabic = strings.isArabic;
     final result = _result;
 
-    Widget answer(Cuts? grip) =>
-        _Answer(
-          key: _answer,
-          result: result,
-          asks: [
-            for (final lever in catalogue.modelled)
-              if (_whole[lever.id] case final int percent)
-                '${lever.labelText(arabic)} ${percentSaid(percent)}',
-          ],
-          isRunning: _running,
-          failure: _failure,
-          onAgain: _run,
-          grip: grip,
-        );
+    Widget answer(Cuts? grip) => _Answer(
+      key: _answer,
+      result: result,
+      asks: [
+        for (final lever in catalogue.modelled)
+          if (_whole[lever.id] case final int percent)
+            '${lever.labelText(arabic)} ${percentSaid(percent)}',
+      ],
+      isRunning: _running,
+      failure: _failure,
+      onAgain: _run,
+      grip: grip,
+    );
     Widget levers(Cuts? grip) => LeverPanel(
       catalogue: catalogue,
       assumed: _assumed,
