@@ -61,7 +61,7 @@ class _WhatAppliesScreenState extends State<WhatAppliesScreen> {
     filters: widget.filters,
     entity: true,
     follows: const {ViewPart.place, ViewPart.activity},
-    floatingAction: addDutyButton(context, widget.auth, () => _company.currentState?.add),
+    mainAct: addDutyButton(context, widget.auth, () => _company.currentState?.add),
     regions: (context, subject) => [
       AsyncSection<Json>(
         rows: 5,

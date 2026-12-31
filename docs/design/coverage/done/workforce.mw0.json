@@ -676,6 +676,43 @@
       "phonepart:GrantRow": "Who has it, what was lent and what for, how long still; who asked and gave it lies under one row that opens"
     }
   },
+  "phone:workforce/office/OfficeScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Who is at which desk, and does anybody need me?",
+      "leads": "The house itself, with how many work now written large over its sky; in the management view how everybody stands, a line of faces for each state",
+      "why": "The house, the floors and the plan are as they were. The count, the two links and the row of floors stood as three rows over it: the count is the head of the picture now, the floors lie in it, the links went to the rooms. The tools are split, what is shown over the picture, how near under it, where whoever needs somebody grips in on lime."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:OfficeStage": "The picture is as it was; the plate of a floor may be nine tenths of the front wide, for with large letters its count was cut off",
+      "phonepart:FigureCard": "Whoever is chosen takes the place of the lime piece: on black who it is, how they stand and what they are at, then what waits for the reader on lime, then the rest, with pausing and stopping last",
+      "phonepart:OfficeList": "Those who stand alike stand under their one state, and why is said once where it is the same for all; what most of them are is said once under the list",
+      "phonepart:AtWorkNow": "New: the one figure of the page, large, with its sentence beside it and heard as one",
+      "phonepart:NeedsSomebody": "New, out of a white list of eight times the same words: what they wait for is said once over them, on lime where this reader can do something about it, on graphite where not",
+      "phonepart:StandsSo": "New: a sign and its word over those who stand so, in the list, on the lime piece and beside the face of whoever is chosen",
+      "phonepart:HowAllStand": "New, out of eleven capsules of one size: a line for each state with its sign, the faces of those who stand so and their number; a press leaves only them",
+      "phonepart:PeopleCard": "Those of one state after a press on its line, their number beside the name, in the place of the lime piece",
+      "phonepart:MeetingsNow": "A panel of its own under whoever needs somebody, for a meeting that is on needs nobody and does not belong on lime",
+      "phonepart:RoomCard": "Takes the place of the lime piece as a person does: the floor and how many work there, a meeting that is held in it, then its people",
+      "phonepart:RoomsHere": "The rooms by name lie folded, for the picture has them; the ways to the rooms and to the meetings stand with them and no longer over the house",
+      "phonepart:FloorsRow": "Lies in the picture between its sky and its roof; only the open floor says its count, for the plates of the others say theirs",
+      "phonepart:HousesCard": "Opens in the place of the house and not under a second heading; how many work in one of them is not shown beside it as if it were the sum",
+      "phonepart:OfficePlan": "The plan is as it was, and stands within the same head and foot as the picture it takes the place of",
+      "phonesheet:HowAllStand.officeSay": {
+        "words": "The key to the signs, opened from the foot of how everybody stands: each sign with its word and what it means, then what else is seen in the picture",
+        "looked": "mw0 opened it in Arabic by its link under the lines of the states"
+      },
+      "phonesheet:workforce.parts.stop.stopTitle.work": {
+        "words": "Calling off one piece of work names it in its title, says what stopping means and asks for the reason",
+        "looked": "a test of the office opens it by Stop this work and sends the reason"
+      }
+    }
+  },
   "phone:workforce/ops/TowerScreen": {
     "rethought": {
       "by": "mw0",

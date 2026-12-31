@@ -295,6 +295,7 @@ class ActSheet extends StatelessWidget {
     this.danger = false,
     this.other,
     this.doing,
+    this.follows,
   });
 
   final String title;
@@ -306,6 +307,9 @@ class ActSheet extends StatelessWidget {
 
   /// Said while it is under way, where that takes longer than a moment.
   final String? doing;
+
+  /// What the press does, said beside it.
+  final String? follows;
 
   /// Null while there is not enough to go on.
   final VoidCallback? onDone;
@@ -371,6 +375,11 @@ class ActSheet extends StatelessWidget {
                   children: [
                     if (refusals.isNotEmpty) RefusalNote(refusals),
                     if (doing case final words? when busy) UnderWay(words),
+                    if (follows case final words? when !busy || doing == null)
+                      ProseText(
+                        words,
+                        style: theme.textTheme.bodyMedium?.copyWith(color: context.shades.text2),
+                      ),
                     Row(
                       spacing: Space.two,
                       children: [
@@ -1000,6 +1009,9 @@ class FormAsk {
   };
 }
 
+/// Questions of a [FormSheet] that stand behind one line, under a name of their own.
+typedef AskFold = ({String name, Set<String> asks});
+
 /// One act that has to be told something first: its questions, sending them, and why it was refused.
 ///
 /// It answers with whatever [send] did, so the page behind it shows the record as it then stands.
@@ -1023,6 +1035,8 @@ class FormSheet extends StatefulWidget {
     this.mayWait = const {},
     this.usual = const {},
     this.waitsUnder,
+    this.folds = const [],
+    this.follows,
   });
 
   static List<FormAsk> _nothing(Json answers) => const [];
@@ -1059,6 +1073,14 @@ class FormSheet extends StatefulWidget {
 
   /// The name of the line they stand under, where they are not for later but seldom needed.
   final String? waitsUnder;
+
+  /// Several such lines, for a form that asks a dozen things: each stands where the first of its questions would, and
+  /// says what they are set to now. One that has to be answered and is not stands outside of them, and a line
+  /// opens by itself where something in it is wrong.
+  final List<AskFold> folds;
+
+  /// What the press does, said beside it.
+  final String? follows;
 
   /// Changes the other answers that follow from the one just given.
   final void Function(String name, Json answers)? settle;
@@ -1141,10 +1163,17 @@ class _FormSheetState extends State<FormSheet> with Acts {
     if (done && mounted) Navigator.of(context).pop(answer ?? true);
   }
 
-  /// What a question that waits is set to: a choice, a word or several of them. Null where nothing is.
+  /// What a question that waits is set to, in a few words. Null where nothing is.
   String? _setTo(FormAsk ask) => switch (_answers[ask.name]) {
     final set when ask.isChoice => ask.choices.where((one) => one.$1 == '$set').firstOrNull?.$2,
-    final String typed when typed.isNotEmpty => typed,
+    final String typed when typed.trim().isEmpty => null,
+    final String day when ask._kind == _Asks.day => formatsOf(context).date(day),
+    final String typed => switch (typed.replaceAll('\n', ' ').trim()) {
+      final said when said.length > 60 => '${said.substring(0, 58).trimRight()}…',
+      final said => said,
+    },
+    (String _, final String name, String? _) => name,
+    {'amount': final amount?, 'currency': final currency} => '$amount ${currency ?? ''}'.trim(),
     final List<dynamic> all when all.isNotEmpty => formatsOf(
       context,
     ).list([for (final one in all) one is (String, String, String?) ? one.$2 : '$one']),
@@ -1168,6 +1197,23 @@ class _FormSheetState extends State<FormSheet> with Acts {
   Widget _field(FormAsk ask) =>
       ask.field(_answers[ask.name], (answer) => _answer(ask.name, answer), error: _wrongAt(ask));
 
+  Widget _fold(String name, List<FormAsk> waits) {
+    final isWrong = waits.any((ask) => _wrongAt(ask) != null);
+
+    return FoldRow(
+      // What is wrong in it is seen where it stands.
+      key: ValueKey((name, isWrong)),
+      isOpen: isWrong,
+      name: name,
+      about: _waiting(waits),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [for (final ask in waits) _field(ask)],
+      ),
+    );
+  }
+
   void _answer(String name, Object? answer) => setState(() {
     _changed = _changed || _answers[name] != answer;
     _answers[name] = answer;
@@ -1183,13 +1229,20 @@ class _FormSheetState extends State<FormSheet> with Acts {
   Widget build(BuildContext context) {
     final asks = widget.asks(_answers);
     _asked.addAll(asks.map((ask) => ask.name));
+    final folded = {
+      for (final (at, fold) in widget.folds.indexed)
+        for (final ask in asks)
+          if (fold.asks.contains(ask.name) &&
+              !(ask.required && '${widget.held[ask.name] ?? ''}'.trim().isEmpty))
+            ask: at,
+    };
     final waits = [
       for (final ask in asks)
-        if (widget.usual.contains(ask.name) ||
-            widget.mayWait.contains(ask.name) && '${widget.held[ask.name] ?? ''}'.trim().isEmpty)
-          ask,
+        if (!folded.containsKey(ask))
+          if (widget.usual.contains(ask.name) ||
+              widget.mayWait.contains(ask.name) && '${widget.held[ask.name] ?? ''}'.trim().isEmpty)
+            ask,
     ];
-    final isWrong = waits.any((ask) => _wrongAt(ask) != null);
 
     return AsksBeforeLeaving(
       changed: _changed && !busy,
@@ -1200,6 +1253,7 @@ class _FormSheetState extends State<FormSheet> with Acts {
         action: widget.action,
         danger: widget.danger,
         doing: widget.doing,
+        follows: widget.follows,
         busy: busy,
         refusals: refusals,
         onDone: _send,
@@ -1210,20 +1264,16 @@ class _FormSheetState extends State<FormSheet> with Acts {
         children: [
           ...widget.head,
           for (final ask in asks)
-            if (!waits.contains(ask)) _field(ask),
+            if (folded[ask] case final at?) ...[
+              if (folded.keys.firstWhere((one) => folded[one] == at) == ask)
+                _fold(widget.folds[at].name, [
+                  for (final one in asks)
+                    if (folded[one] == at) one,
+                ]),
+            ] else if (!waits.contains(ask))
+              _field(ask),
           if (waits.isNotEmpty)
-            FoldRow(
-              // What is wrong in it is seen where it stands.
-              key: ValueKey(isWrong),
-              isOpen: isWrong,
-              name: widget.waitsUnder ?? Strings.of(context)('legal.frame.mayWait'),
-              about: _waiting(waits),
-              within: (context) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.three,
-                children: [for (final ask in waits) _field(ask)],
-              ),
-            ),
+            _fold(widget.waitsUnder ?? Strings.of(context)('legal.frame.mayWait'), waits),
         ],
       ),
     );

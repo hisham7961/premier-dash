@@ -587,8 +587,9 @@ class OfficeStageState extends State<OfficeStage> with SingleTickerProviderState
             ellipsis: '…',
           )..layout(
             maxWidth: math.min(
-              190 * scaler.clamp(maxScaleFactor: 1.4).scale(1),
-              frame.width * 0.62,
+              190 * scaler.clamp(maxScaleFactor: 1.6).scale(1),
+              // On the front of the house nothing stands beside the plate of a floor.
+              frame.width * (isLarge ? 0.9 : 0.62),
             ),
           );
       final size = Size(text.width + 16, text.height + 8);

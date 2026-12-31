@@ -43,6 +43,9 @@ abstract class _AnalyticsState<T extends _AnalyticsScreen> extends State<T> {
 
   String get titleKey;
 
+  /// What the page waits in, where it is another than the usual.
+  Widget? get shape => null;
+
   Future<Map<String, dynamic>> fetch();
 
   /// Under one another, for a page that has not been given an arrangement of its own in [page].
@@ -102,6 +105,7 @@ abstract class _AnalyticsState<T extends _AnalyticsScreen> extends State<T> {
         load: () => widget.auth.analytics.definitionCatalogue(),
         reader: '${widget.auth.user?.id}',
         child: AsyncView<Map<String, dynamic>>(
+          skeleton: shape,
           key: view,
           load: fetch,
           builder: (context, data, state) {
@@ -517,6 +521,10 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
   @override
   String get titleKey => 'inventory.title';
 
+  /// The layers of the categories come in the first piece.
+  @override
+  Widget? get shape => const PageShape(hasDrawing: true);
+
   @override
   Future<Map<String, dynamic>> fetch() => widget.auth.analytics.inventory(widget.filters.query);
 
@@ -713,7 +721,7 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                     spacing: Space.three,
                     children: [
                       // With none watched there is nothing to tell apart, and the figure says it alone.
-                      if (watched != null && watched > 0)
+                      if (watched != null && watched > 0) ...[
                         CountDots(
                           [
                             (strings('inventory.coverage'), watched, (hues) => hues.lime),
@@ -725,7 +733,6 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                           }),
                           unsure: const {1},
                         ),
-                      if (watched != null)
                         Text(
                           strings('inventory.coverage', {
                             'covered': watched,
@@ -733,6 +740,7 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                           }),
                           style: context.type.titleSmall,
                         ),
+                      ],
                       Text(
                         strings('inventory.noThresholdBody', {'n': unwatched}),
                         style: context.type.bodySmall,
@@ -776,14 +784,20 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                       ),
                     if (rest.isNotEmpty)
                       Basis([for (final (key, metric) in rest) (strings('kpi.$key'), metric)]),
-                    Text(strings('inventory.onHandNote'), style: quiet),
-                    MetricDictionaryScope(
-                      load: () =>
-                          widget.auth.intelligence.metricCatalogue(widget.filters.analyticsQuery),
-                      reader: '${widget.auth.user?.id}',
-                      child: const MetricHintGroup(
-                        metrics: ['stock_quantity', 'reserved_quantity', 'available_quantity'],
-                      ),
+                    // The mark that tells the three quantities apart stands beside the sentence it goes with.
+                    Row(
+                      children: [
+                        Expanded(child: Text(strings('inventory.onHandNote'), style: quiet)),
+                        MetricDictionaryScope(
+                          load: () => widget.auth.intelligence.metricCatalogue(
+                            widget.filters.analyticsQuery,
+                          ),
+                          reader: '${widget.auth.user?.id}',
+                          child: const MetricHintGroup(
+                            metrics: ['stock_quantity', 'reserved_quantity', 'available_quantity'],
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
