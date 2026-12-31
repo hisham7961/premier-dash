@@ -6,7 +6,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/models/papers.dart' show Json;
+import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show LinkLine;
 import 'package:premier_dashboard/ui/screens/workforce/parts/behind_it.dart';
+import 'package:premier_dashboard/ui/widgets/primitives.dart' show isolated;
 
 import 'legal_screen.dart' show Asked;
 import 'workforce_kept.dart';
@@ -99,6 +102,40 @@ void main() {
     expect(closed.says('The plan'), isTrue);
     expect(closed.says('AI employees on this'), isFalse);
     expect(closed.asked.where((one) => one.path.startsWith('/workforce/mine')), isEmpty);
+  });
+
+  testWidgets('one employee of the product in several offices is one row that names each of them', (
+    tester,
+  ) async {
+    Json at(int id, String office) => {
+      ..._layla,
+      'id': 'd$id',
+      'to': '/workforce/employees/$id',
+      'office': {'id': id, 'name': office, 'name_ar': office},
+      'work': null,
+    };
+    await openWorkforce(
+      tester,
+      pages: everyPage,
+      page: (auth, filters) => Scaffold(
+        body: BehindIt.of(
+          'officer',
+          'legal',
+          auth: auth,
+          filters: filters,
+          child: const Text('The officer'),
+        ),
+      ),
+      answers: {
+        '/workforce/mine/who-works-on': {
+          'data': [at(1, 'First Trading'), at(2, 'Second Holding')],
+        },
+      },
+    );
+    expect(find.textContaining('Layla'), findsOneWidget);
+    for (final office in ['First Trading', 'Second Holding']) {
+      expect(find.widgetWithText(LinkLine, isolated(office)), findsOneWidget, reason: office);
+    }
   });
 
   testWidgets('a page of another center stands whole while the workforce does not answer', (

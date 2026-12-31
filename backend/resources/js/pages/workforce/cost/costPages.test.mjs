@@ -57,6 +57,15 @@ test('a limit says what is left and when it opens again, and one of a run counts
     assert.match(waiting, /Employee: Omar, Market Researcher\s*Used up\s*[\d.]+\s*of [\d.]+ USD/, 'and the limit stands among the others');
 });
 
+test('while nothing is used no limit is called the nearest its end, and what the office has left leads', async () => {
+    const fresh = overview().data?.limits ?? overview().limits;
+    const limits = fresh.filter(({ window, share }) => window === 'month' && share !== null).map((one) => ({ ...one, taken: '0', estimated: '0', left: one.limit, share: '0', state: 'open' }));
+    const text = (await costs({ '/costs': overview({ limits, waits_for_a_budget: [], waits_for_a_budget_in_all: 0 }) })).text();
+
+    assert.doesNotMatch(text, /Nearest its end|0\.0 ?%/);
+    assert.match(text, /What is left\s*The whole office[\s\S]*Nothing of it is used yet\.[\s\S]*[\d.]+ ?USD\s*left until Apr 1, 2027/);
+});
+
 test('the month is looked ahead to with what it rests on, or not at all', async () => {
     const page = await costs();
     assert.match(page.text(), /Between 33\.00 USD and 44\.00 USD/);
@@ -264,6 +273,9 @@ test('a group sees its division, and changes it from a day on', async () => {
     assert.match(page.text(), /Gulf Harbour\n2\n0\.83/);
     assert.match(page.text(), /Not divided\n?[\s\S]*1\.00/);
     assert.match(page.text(), /From Apr 1, 2027: in equal parts/);
+    const weights = page.all('svg').filter((one) => one.style?.flexGrow !== undefined).map((one) => Number(one.style.flexGrow)).slice(-3); // the band of the division stands last on the page
+    assert.equal(weights.length, 3);
+    assert.ok(Math.abs(weights.reduce((sum, one) => sum + one, 0) - 100) < 0.01, 'the pieces fill the band however small the amounts are');
     await page.click('Change the division');
     await page.fill('Why', 'Alike');
     await page.click('Divide');

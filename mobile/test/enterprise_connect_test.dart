@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/compliance_forms.dart' show wholeTyped;
+import 'package:premier_dashboard/ui/kit/kit.dart' hide Asked;
 import 'package:premier_dashboard/ui/screens/enterprise/connect/account_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/catalogue_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/connect_parts.dart';
@@ -18,7 +19,7 @@ import 'package:premier_dashboard/ui/screens/enterprise/connect/keeping_screen.d
 import 'package:premier_dashboard/ui/screens/enterprise/connect/provider_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/source_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/stops_screen.dart';
-import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show RowTile;
+import 'package:premier_dashboard/ui/screens/enterprise/connect/what_passes.dart';
 
 import 'enterprise_screen.dart';
 import 'legal_screen.dart' show Asked, LegalScreen;
@@ -111,7 +112,15 @@ void main() {
           answers: _answers(),
         );
         final said = _words(tester);
-        expect(said.length, greaterThan(150), reason: name);
+        if (name == 'changes') {
+          // A short page: every change stands on it by its name, and who made it.
+          for (final one in _told['accounts/1']['data']['changes'] as List) {
+            expect(said, contains('${one[locale == 'ar' ? 'label_ar' : 'label']}'), reason: name);
+            if (one['by'] != null) expect(said, contains('${one['by']}'), reason: name);
+          }
+        } else {
+          expect(said.length, greaterThan(150), reason: name);
+        }
         expect(_code.firstMatch(said)?.group(0), isNull, reason: name);
         expect(tester.takeException(), isNull, reason: name);
       }
@@ -180,6 +189,88 @@ void main() {
     final next = find.widgetWithText(FilledButton, 'Change the right');
     expect(next, findsOneWidget);
   });
+
+  testWidgets('each other part of an account says what it holds and opens on a page of its own', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(1, auth, filters),
+      permissions: _all,
+      size: const Size(390, 5000),
+      answers: _answers(),
+    );
+    bool asksFor(String what) => screen.asked.any((one) => one.path.endsWith(what));
+    expect((asksFor('/runs'), asksFor('/refused-rows')), (false, false));
+
+    await tester.tap(find.text('Readings'));
+    await tester.pumpAndSettle();
+    expect(asksFor('/runs'), isTrue);
+    final last = (_told['runs?account=1']['data'] as List).first;
+    final said = _words(tester);
+    expect(said, contains('${last['dataset']['en']}'));
+    expect(said, contains('${last['state']['en']}'));
+    expect(said, contains('Avenues store'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'what passes is counted as the server counts it, and a step of others is not on lime',
+    (tester) async {
+      final health = _copy(_told['accounts/1/health']);
+      (health['data'] as Map<String, dynamic>).addAll({
+        'next': {
+          'code': 'look_at_the_run',
+          'en': 'Open the last reading.',
+          'ar': 'افتح آخر قراءة.',
+        },
+      });
+      (health['data']['evidence'] as Map<String, dynamic>).addAll({
+        'streams': 9,
+        'well': 4,
+        'late': 2,
+        'with_holes': 0,
+        'broken': 1,
+        'halted': 0,
+      });
+      for (final (permissions, rank) in [
+        (_all, Rank.signal),
+        (const ['enterprise.view'], Rank.usual),
+      ]) {
+        await openEnterprise(
+          tester,
+          page: (auth, filters) => _account(1, auth, filters),
+          permissions: permissions,
+          size: const Size(390, 5000),
+          answers: _answers(viewer: permissions != _all, over: {'$_at/accounts/1/health': health}),
+        );
+        final kinds = find.byType(WhatPasses);
+        for (final (word, count) in const [
+          ('Complete', '4'),
+          ('Late', '2'),
+          ('Broke off', '1'),
+          ('Nothing came yet', '2'),
+        ]) {
+          final one = find.ancestor(
+            of: find.descendant(of: kinds, matching: find.text(word)),
+            matching: find.byType(Row),
+          );
+          expect(
+            tester
+                .widgetList<Text>(find.descendant(of: one.first, matching: find.byType(Text)))
+                .any((it) => (it.data ?? '').contains(count)),
+            isTrue,
+            reason: word,
+          );
+        }
+        final step = find.ancestor(
+          of: find.text('Open the last reading.'),
+          matching: find.byType(Tile),
+        );
+        expect(tester.widget<Tile>(step.first).rank, rank);
+      }
+    },
+  );
 
   testWidgets('a right is typed covered, sent once, and stands in no form afterwards', (
     tester,
@@ -259,8 +350,7 @@ void main() {
     );
     // Nobody knows how often it was read, so no rhythm is told of it.
     expect(_words(tester), isNot(contains('Read: ')));
-    final row = find.widgetWithText(RowTile, 'Orders of a store');
-    await tester.tap(find.descendant(of: row, matching: find.byTooltip('Actions')));
+    await tester.tap(find.text('Orders of a store'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Do not read it any more'));
     await tester.pumpAndSettle();
