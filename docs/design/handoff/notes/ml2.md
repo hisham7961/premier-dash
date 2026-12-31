@@ -82,4 +82,4 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - Seen: controls, screening, workflows, costs, cases, invoices, KYC, reports in Arabic light at 390; controls, screening, cases, privacy in English dark; controls and invoices at 820 dark and at 360; a reader on the controls; the filter of the contracts.
 - Not thought anew: the same page over every company (`RegistersOfEvery`), the budget (`compliance_budget.dart`), the search in the law (`_Knowledge`), the market rows (`_Markets`), the list of cost entries, the package of evidence. `SCALE=1.5` was asked for and not checked for its effect. The first day was not seen.
 - Port 8536 belongs to another tree: for the web beside it take a free one (8671 served).
-- The proofs listed above (from 52957451546 back) are still not read.
+- Handed over on 31 December: 52961272048 (ComplianceAreaScreen). Not read, nor the proofs listed above (from 52957451546 back).
