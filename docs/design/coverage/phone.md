@@ -227,7 +227,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:FileSheet.build` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:FileSheet.ActSheet` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 
-## Legal and compliance (207 lines, 200 surfaces within them)
+## Legal and compliance (207 lines, 198 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -385,7 +385,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:IndustryCoverageScreen` | screen | screens/legal/industry_coverage_screen.dart | empty |
 | r···j | `phone:JurisdictionScreen` | screen | screens/legal/jurisdiction_screen.dart | empty, waiting |
 | | `phonesheet:ask@drafts_from_texts`, `phonesheet:ask@place_walks`, `phonesheet:ask@sources_looked_for` | sheet | in it | |
-| | `phonepart:BesideTheLaw`*, `phonepart:DraftsFromTexts`, `phonepart:FormsOfPlace`, `phonepart:RuleInForce`*, `phonepart:PlaceWalks`, `phonepart:PublishedRates`, `phonepart:SourcesLookedFor` | part | in it | |
+| | `phonepart:BesideTheLaw`*, `phonepart:DraftsFromTexts`, `phonepart:FormsOfPlace`, `phonepart:PlaceWalks`, `phonepart:PublishedRates`, `phonepart:SourcesLookedFor` | part | in it | |
 | r···j | `phone:JurisdictionsScreen` | screen | screens/legal/jurisdictions_screen.dart | empty |
 | | `phonepart:PlacesActs` | part | in it | |
 | ····· | `phone:LawSearchScreen` | screen | screens/legal/law_search_screen.dart | empty, refused |
@@ -448,8 +448,8 @@ Counts of everything are in `web.md`.
 | r···j | `phone:RuleVersionScreen` | screen | screens/legal/rule_version_screen.dart | empty |
 | | `phonesheet:legal.law.tryIt` | sheet | in it | |
 | | `phonepart:StepsTaken`*, `phonepart:RuleTexts`* | part | in it | |
-| ····j | `phone:RulesScreen` | screen | screens/legal/rules_screen.dart | empty, waiting |
-| | `phonepart:BringPack`*, `phonepart:RulesInForce` | part | in it | |
+| r···· | `phone:RulesScreen` | screen | screens/legal/rules_screen.dart | empty, waiting |
+| | `phonepart:BringPack`* | part | in it | |
 | r···· | `phone:ScenarioCompareScreen` | screen | screens/legal/scenario_compare_screen.dart, not reached: no address and no press led to it | empty |
 | ····· | `phone:KindSheet` | sheet | screens/legal/scenario_forms.dart, not reached: its screen was not opened | empty |
 | r···· | `phone:ScenarioScreen` | screen | screens/legal/scenario_screen.dart | empty, waiting |
@@ -546,7 +546,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phonetabs:GuardrailPolicyForm.build` | tabs | screens/legal/guardrail_policy_form.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonetabs:WritingScreen.PopupMenuItem` | filter | screens/legal/letter_writing.dart, on 2 pages, not reached: its screen was not opened |  |
 | ····· | `phonetabs:SourceSheet.ActSheet` | filter | screens/legal/letter_writing.dart, on 2 pages, not reached: its screen was not opened |  |
-| ····· | `phonetabs:LookScreen.build` | tabs | screens/legal/monitoring_screen.dart, on 2 pages |  |
+| rs··· | `phonetabs:LookScreen.build` | tabs | screens/legal/monitoring_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:StatementsPanel._OverDays` | filter | screens/legal/own_books.dart, on 4 pages |  |
 | ····· | `phonetabs:PortalScreen.ListenableBuilder` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonetabs:PortalReportsScreen.build` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
