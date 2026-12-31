@@ -27,7 +27,7 @@ const take = (format) => download(async () => {
 </script>
 
 <template>
-  <DropMenu v-if="mayTake && narrow" look="round" :label="t('strategy.office.brief.acts.takeAlong')">
+  <DropMenu v-if="mayTake && narrow" look="round" :label="t('strategy.office.acts.takeAlong')">
     <template #opener><UiIcon name="exports" :size="20" /></template>
     <template #default="{ close }"><button v-for="format in ['pdf', 'xlsx']" :key="format" type="button" :disabled="fetching !== null" @click="close(); take(format)">{{ word(`as.${format}`) }}</button></template>
   </DropMenu>
