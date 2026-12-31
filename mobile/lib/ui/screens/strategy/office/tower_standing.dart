@@ -137,6 +137,7 @@ class StandingPiles extends StatelessWidget {
     selected: state == chosen,
     label: '${standingSaid(context, state)}: ${countOf(context, many)}',
     excludeSemantics: true,
+    onTap: () => onChoose(state),
     child: InkWell(
       onTap: () => onChoose(state),
       borderRadius: BorderRadius.circular(Corner.inner),

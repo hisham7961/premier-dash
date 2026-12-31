@@ -165,16 +165,19 @@ class _Heap extends StatelessWidget {
       _ => context.hues.mute.hue,
     };
 
+    void choose() {
+      Feel.choose();
+      list.narrow({'direction': isChosen ? '' : direction});
+    }
+
     return Semantics(
       button: true,
       selected: isChosen,
       label: '$name: $figure',
       excludeSemantics: true,
+      onTap: choose,
       child: InkWell(
-        onTap: () {
-          Feel.choose();
-          list.narrow({'direction': isChosen ? '' : direction});
-        },
+        onTap: choose,
         borderRadius: BorderRadius.circular(Corner.inner),
         child: Container(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),

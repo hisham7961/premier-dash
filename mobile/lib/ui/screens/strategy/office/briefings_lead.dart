@@ -113,6 +113,7 @@ class _List extends StatelessWidget {
       selected: isChosen,
       label: '$name: $count',
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: isChosen ? shades.bone : shades.up,
         borderRadius: BorderRadius.circular(Corner.inner),
@@ -154,6 +155,7 @@ class _Lane extends StatelessWidget {
     button: onTap != null,
     label: '$name: $says',
     excludeSemantics: true,
+    onTap: onTap,
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(Corner.inner),

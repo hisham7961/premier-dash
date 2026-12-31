@@ -4,19 +4,19 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 179 | 895 | 659 |
-| A flow in bands (`flow`) | 54 | 1580 | 1101 |
-| A heading that states the finding (`finding`) | 86 | 153 | 114 |
-| Any of the three | 319 | 1778 of 3829 | 1233 |
+| Ruled paper (`paper`) | 179 | 902 | 666 |
+| A flow in bands (`flow`) | 54 | 1583 | 1105 |
+| A heading that states the finding (`finding`) | 87 | 157 | 118 |
+| Any of the three | 320 | 1784 of 3832 | 1240 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1048 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (497 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (497 lines)
-- paper, `kit/rows.dart:167`: a line between one row and the next (328 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (500 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (500 lines)
+- paper, `kit/rows.dart:167`: a line between one row and the next (335 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (97 lines)
@@ -91,8 +91,8 @@ A place in a shared part goes from every surface at once.
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (497 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (497 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (500 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (500 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -186,9 +186,9 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:751`: "This report cannot be answered yet" (1 lines)
 - finding, `screens/strategy/board/war_room_screens.dart:205`: "Questions the board has heard" (2 lines)
-- flow, `screens/strategy/parts/charts.dart:2114`: a shape with edges that curve (2 lines)
-- flow, `screens/strategy/parts/charts.dart:764`: a shape with edges that curve (15 lines)
-- flow, `screens/strategy/parts/charts.dart:766`: a shape with edges that curve (15 lines)
+- flow, `screens/strategy/parts/charts.dart:2117`: a shape with edges that curve (2 lines)
+- flow, `screens/strategy/parts/charts.dart:767`: a shape with edges that curve (15 lines)
+- flow, `screens/strategy/parts/charts.dart:769`: a shape with edges that curve (15 lines)
 - finding, `screens/subscriptions_screen.dart:741`: "No movement can be measured yet" (1 lines)
 - finding, `screens/targets_screen.dart:116`: "No target has been set for this period." (5 lines)
 - flow, `screens/workforce/people/org_tree.dart:396`: a shape with edges that curve (2 lines)
@@ -196,6 +196,7 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/workforce/shell/office_doors.dart:77`: a shape with edges that curve (1 lines)
 - flow, `screens/workforce/shell/office_doors.dart:79`: a shape with edges that curve (1 lines)
 - flow, `screens/workforce/skills/skill_drawings.dart:200`: a shape with edges that curve (4 lines)
+- finding, `screens/workforce/talk/talk_with.dart:419`: "{n} earlier conversations" (4 lines)
 
 ## Entrance (14 of 56 lines)
 
@@ -462,7 +463,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Legal and compliance (384 of 849 lines)
+## Legal and compliance (384 of 850 lines)
 
 Built of the new parts, and not finished:
 
@@ -718,6 +719,7 @@ Built of the new parts, and not finished:
 - `phone:legal/SourcesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/sources_screen.dart:172
 - `phone:StatusScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/searched_list.dart:602
 - `phone:SupplyKindsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:TaxLedgerScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxRegistrationsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxStandingScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxWithholdingScreen`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:167
@@ -788,7 +790,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOn`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WorkHeld`: flow ×2; first kit/draw/drawing.dart:528
 
-And 63 that wait for their redesign.
+And 62 that wait for their redesign.
 
 ## Strategy (236 of 400 lines)
 
@@ -966,7 +968,7 @@ Built of the new parts, and not finished:
 - `phonepart:strategy/office/WaitingCard`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:LinesOverTime`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:ScatterField`: flow ×2; first kit/draw/drawing.dart:528
-- `phonepart:Rose`: flow ×4; first screens/strategy/parts/charts.dart:764
+- `phonepart:Rose`: flow ×4; first screens/strategy/parts/charts.dart:767
 - `phonepart:MarkField`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:StudyMark`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:NearUs`: flow ×2; first kit/draw/drawing.dart:528
@@ -976,7 +978,7 @@ Built of the new parts, and not finished:
 - `phonepart:PageCourse`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:Stone`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:Piles`: flow ×2; first kit/draw/drawing.dart:528
-- `phonepart:WebWays`: flow ×3; first screens/strategy/parts/charts.dart:2114
+- `phonepart:WebWays`: flow ×3; first screens/strategy/parts/charts.dart:2117
 - `phonepart:Barred`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:FitField`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:VerdictMark`: flow ×2; first kit/draw/drawing.dart:528
@@ -988,7 +990,7 @@ Built of the new parts, and not finished:
 - `phonepart:ProjectFigures`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phonepart:ProjectLevers`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:ProjectCash`: flow ×2; first kit/draw/drawing.dart:528
-- `phonepart:ScoreCard`: flow ×4; first screens/strategy/parts/charts.dart:764
+- `phonepart:ScoreCard`: flow ×4; first screens/strategy/parts/charts.dart:767
 - `phonepart:EvidenceList`: paper ×1; first kit/rows.dart:167
 - `phonepart:GoalRow`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WorkRows`: paper ×1, flow ×2; first kit/rows.dart:167
@@ -1001,7 +1003,7 @@ Built of the new parts, and not finished:
 
 And 32 that wait for their redesign.
 
-## AI workforce and virtual office (148 of 302 lines)
+## AI workforce and virtual office (154 of 303 lines)
 
 Built of the new parts, and not finished:
 
@@ -1087,9 +1089,12 @@ Built of the new parts, and not finished:
 - `phone:workforce/office/VersionsScreen`: paper ×1; first kit/rows.dart:167
 - `phone:CountScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:DayScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:workforce/ops/HealthScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:ScheduleScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:SchedulesScreen`: paper ×1; first kit/rows.dart:167
+- `phone:SetScheduleScreen`: paper ×1; first kit/rows.dart:167
 - `phone:workforce/ops/TowerScreen`: paper ×2; first kit/rows.dart:167
-- `phone:EmployeeScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:EmployeeScreen`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:167
 - `phone:OrganisationScreen`: paper ×1, flow ×1; first kit/rows.dart:167
 - `phone:DepartmentScreen`: paper ×1; first kit/rows.dart:167
 - `phone:PersonScreen`: paper ×1, flow ×2; first kit/rows.dart:167
@@ -1109,6 +1114,7 @@ Built of the new parts, and not finished:
 - `phone:TemplateScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:workforce/studio/VersionScreen`: paper ×1; first kit/rows.dart:167
 - `phone:MeetingScreen`: paper ×1; first kit/rows.dart:167
+- `phone:MyAssistantScreen`: finding ×1, paper ×1; first screens/workforce/talk/talk_with.dart:419
 - `phone:MineScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:OrderScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:ResultScreen`: paper ×1, flow ×2; first kit/rows.dart:167
@@ -1131,6 +1137,8 @@ Built of the new parts, and not finished:
 - `phonepart:TakesAndGives`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
 - `phonepart:SkillWay`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
 - `phonepart:StepsCard`: paper ×1; first kit/rows.dart:167
+- `phonepart:TalkWith`: finding ×1, paper ×1, flow ×2; first screens/workforce/talk/talk_with.dart:419
+- `phonepart:EarlierTalks`: finding ×1, paper ×1; first screens/workforce/talk/talk_with.dart:419
 - `phonepart:WorkOfSomebody`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phonepart:WorkLine`: flow ×2; first kit/draw/drawing.dart:528
 
@@ -1251,7 +1259,7 @@ Built of the new parts, and not finished:
 
 And 6 that wait for their redesign.
 
-## Between the centers (622 of 1466 lines)
+## Between the centers (622 of 1467 lines)
 
 Built of the new parts, and not finished:
 
@@ -1324,7 +1332,7 @@ Built of the new parts, and not finished:
 - `dialog:workforce.academy.exercises.add`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:VersionsPage.backTitle`: paper ×1, flow ×1; first pages/workforce/arrange/VersionsPage.vue:254
 - `dialog:workforce.chief.understood.correct`: paper ×3, flow ×2; first components/workforce/plan/MissingPart.vue:74
-- `dialog:workforce.cost.budgets.changeTitle`: flow ×1; first components/ui/FirstShape.vue:43
+- `dialog:workforce.cost.budgets.changeThis`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:BudgetsPage.act`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:file.title`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `dialog:workforce.cost.lines.billTitle`: flow ×1; first components/ui/FirstShape.vue:43

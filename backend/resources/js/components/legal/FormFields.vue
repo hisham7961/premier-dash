@@ -4,7 +4,7 @@
  *
  * What decides comes first and is in sight. Where a form asks for more than a few things, the run of boxes at its end
  * that nobody has to fill waits behind one line that names them, open wherever one of them holds something but what it
- * always begins with (`start`, which that line says) or was not taken. The line says apart which of them hold an answer already. A field says `rest: true` to wait there in any case and `rest: false` to stay in sight.
+ * always begins with (`start`, which that line says) or was not taken. The line says apart which of them hold an answer already. A field says `rest: true` to wait there in any case and `rest: false` to stay in sight; `rest: 'held'` is one whose answer (its `start`) is known and named there, and it opens nothing.
  */
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import FileField from './FileField.vue';
@@ -46,8 +46,8 @@ const parts = computed(() => {
 const restOf = () => parts.value[1]?.fields ?? [];
 /** Opened by what is held in it or was not taken, and by the reader. Nothing but the reader closes it. */
 const isUsual = (field) => field.start !== undefined && field.start !== null && String(values.value[field.key]) === String(field.start);
-const heldAtFirst = new Set(restOf().filter((field) => isFilled(field, values.value) && !isUsual(field)).map(({ key }) => key));
-const isOpen = ref(heldAtFirst.size > 0);
+const heldAtFirst = new Set(restOf().filter((field) => isFilled(field, values.value) && (!isUsual(field) || field.rest === 'held')).map(({ key }) => key));
+const isOpen = ref(restOf().some(({ key, rest }) => heldAtFirst.has(key) && rest !== 'held'));
 watch(() => restOf().some((field) => props.errors[field.key]), (isWrong) => { if (isWrong) isOpen.value = true; });
 /** Refused, the hand is led to the first box that says why: in a long form it may stand far over the button that was pressed. */
 const root = ref(null);

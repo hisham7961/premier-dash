@@ -58,9 +58,81 @@ class TaxBalance {
     return left != null && !left.isZero && !left.negative;
   }
 
+  /// Where nothing is left to pay that anybody knows of, the tax whose day comes first.
+  static TaxBalance? withFirstDay(List<TaxBalance> all) =>
+      (all.where((one) => one.dueOn != null).toList()..sort((a, b) => a.dueOn!.compareTo(b.dueOn!)))
+          .firstOrNull;
+
+  /// What wants its money first: what is owed before what is not, a figure before none, and an early
+  /// day before a later one and before no day.
+  int compareTo(TaxBalance other) {
+    int first(bool mine, bool theirs) => mine == theirs ? 0 : (mine ? -1 : 1);
+
+    return switch ((
+      first(owes, other.owes),
+      first(outstanding.isAvailable, other.outstanding.isAvailable),
+    )) {
+      (0, 0) => (dueOn ?? '9999').compareTo(other.dueOn ?? '9999'),
+      (0, final figure) => figure,
+      (final owing, _) => owing,
+    };
+  }
+
   /// Not of an earlier period that nothing is recorded about: nobody can say that it was late.
   bool lateOn(String day) =>
       owes && mapOf(row['duty'])['untold'] != true && dueOn != null && dueOn!.compareTo(day) < 0;
+}
+
+/// What is on record of one tax: its payments, what changed it, and what was asked back of it.
+class TaxRecords {
+  final payments = <Json>[];
+  final events = <Json>[];
+  final claims = <Json>[];
+
+  bool get isEmpty => payments.isEmpty && events.isEmpty && claims.isEmpty;
+}
+
+/// The ledger of a period tax by tax, the one whose money is wanted first at its head, each with what
+/// is on record of it. What is of no tax in the list is [rest].
+class LedgerByTax {
+  const LedgerByTax._(this.taxes, this.rest);
+
+  factory LedgerByTax.of(Json data) {
+    final balances = TaxBalance.all(data);
+    final ranked = [...balances.indexed]
+      ..sort(
+        (a, b) => switch (a.$2.compareTo(b.$2)) {
+          0 => a.$1.compareTo(b.$1),
+          final order => order,
+        },
+      );
+    final taxes = [for (final (_, one) in ranked) (one, TaxRecords())];
+    final rest = TaxRecords();
+    String place(Json row) => '${mapOf(row['place'])['id']} ${row['tax']}';
+    String days(Json row) =>
+        '${place(row)} ${mapOf(row['period'])['from']} ${mapOf(row['period'])['to']}';
+    // Of the same days first, and where none is, of the same tax in the same place.
+    TaxRecords of(Json row) =>
+        (taxes.where((one) => days(one.$1.row) == days(row)).firstOrNull ??
+                taxes.where((one) => place(one.$1.row) == place(row)).firstOrNull)
+            ?.$2 ??
+        rest;
+
+    for (final one in rowsOf(data['payments'])) {
+      of(one).payments.add(one);
+    }
+    for (final one in rowsOf(data['events'])) {
+      of(one).events.add(one);
+    }
+    for (final one in rowsOf(data['claims'])) {
+      of(one).claims.add(one);
+    }
+
+    return LedgerByTax._(taxes, rest);
+  }
+
+  final List<(TaxBalance, TaxRecords)> taxes;
+  final TaxRecords rest;
 }
 
 /// How a period stands: what is owed, or why nobody can say. Never a sum.
