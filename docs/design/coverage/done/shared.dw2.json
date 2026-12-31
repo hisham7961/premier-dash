@@ -10,6 +10,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Names the act in the question and the rule with its reason under it, asks one reason and says that employees may do it again as far as their level goes"
     }
   },
   "dialog:workforce.gov.acts.grantTitle": {
@@ -23,6 +28,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Employee, permissions, what for, how many days with at most 30 under the field, reason; limits of act and data folded, and that somebody else decides beside Send"
     }
   },
   "dialog:workforce.gov.acts.policyTitle": {
@@ -36,6 +46,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "What it is about and what holds, then the reason; department, brand and data lie under one line that names them, and beside the button from which step on it is in force"
     }
   },
   "dialog:workforce.gov.acts.takeBackTitle": {
@@ -49,6 +64,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Omar in the question and View payables under it; one reason, and beside the red button that work which needs it stops at its next step"
     }
   },
   "dialog:workforce.gov.acts.withdrawTitle": {
@@ -62,6 +82,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Saad and the permission are named under the question, no field at all, and Nobody decides it any more beside a white button, for nothing is lost"
     }
   },
   "dialog:workforce.shell.bar.shownFor": {
@@ -111,6 +136,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Search takes the room, kind stands beside it, department and employee lie behind More; the three layers of the drawing narrow the same list"
     }
   },
   "filter:KnownPart": {
@@ -124,6 +154,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "A subject, where to look and how old at most on one row with the press at its end; under it six subjects of this office to begin with instead of an empty box"
     }
   },
   "filter:OfficeBar": {
@@ -155,6 +190,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "About what, who asks and in which language, in the order one thinks it, with the promise over it that nothing is sent by looking"
     }
   },
   "filter:QuestionForm": {
@@ -168,6 +208,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The choice of employee or of age narrows only what the answer is made of; the answer stands under the bench and the question stays written in it"
     }
   },
   "filter:ReadsPart": {
@@ -181,6 +226,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "What for and through whom stand on the black band beside the count of 133, two of them in one row even in a hand"
     }
   },
   "form:KeptViews": {
@@ -230,6 +280,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "One black bench for looking up and for the preview; at 390 the fields stand over each other, the press runs full width and the subjects are pills under it"
     }
   },
   "part:workforce/ClosedOffice": {
@@ -305,6 +360,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Two ways with a line each on what is found there, under the lime one; low, and it grips itself where nothing waits"
     }
   },
   "part:workforce/memory/ReadsOfDay": {
@@ -316,6 +376,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "What was done leads each hour, or what was asked; six looks at the same eight things are one row that says how often and since when, and a removed text is called so where the row was blank"
     }
   },
   "part:workforce/memory/TermsDrawn": {
@@ -327,6 +392,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "One teal length that never ends beside a grey rest says for seven kinds at once that nothing is removed by itself, with both spans written large under it"
     }
   },
   "part:workforce/memory/WaitsToBeKept": {
@@ -338,6 +408,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The one that has waited longest whole on lime, with who said it and when, answered there; the second is only its name under a rule"
     }
   },
   "part:workforce/shared/LeadTile": {
@@ -384,6 +459,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Seven states in one rail on the line of search and kind; what is in use comes first in black, removed and past texts are a press away and none shows a count of nought"
     }
   },
   "tabs:OfficeBar.store.view": {
