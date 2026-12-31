@@ -681,6 +681,11 @@ void main() {
       page.inOrder(['Licence A', 'Expired', 'Valid until 31 Jan 2020']);
       page.inOrder(['Licence B', 'Valid until 31 Jan 2099']);
       expect(page.says('Not checked'), isFalse, reason: 'somebody checked both');
+
+      // Of one that is in force and was checked nothing else is told: no word comes between its name and its day.
+      final read = page.lines.toList();
+      final after = read.indexWhere((line) => line.contains('Licence B')) + 1;
+      expect(read[after], contains('Valid until 31 Jan 2099'));
     });
   });
 
