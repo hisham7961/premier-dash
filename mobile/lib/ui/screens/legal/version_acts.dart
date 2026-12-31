@@ -135,10 +135,10 @@ class VersionActs {
     if (made != null && context.mounted) await openRule(context, desk, made);
   }
 
-  RecordAct tryOut({bool again = false}) => RecordAct(
+  RecordAct tryOut({bool again = false, bool isNext = true}) => RecordAct(
     strings(again ? 'legal.law.tryAgain' : 'legal.law.tryOut'),
     () => _step('dry-run'),
-    primary: !again,
+    primary: isNext,
   );
 
   /// What each step of its way takes.
