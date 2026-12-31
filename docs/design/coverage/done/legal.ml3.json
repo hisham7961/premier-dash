@@ -122,7 +122,11 @@
     },
     "with": {
       "phonepart:ContractWords": "The clauses are read in one language at a time on one ground; only a clause that waits, unwritten or in a model's words, has a ground of its own with its acts, and older versions are folded with their count.",
-      "phonesheet:Clause._askModel": "Asked from the clause itself; what the model is told and not told stands over the one field."
+      "phonesheet:Clause._askModel": "Asked from the clause itself; what the model is told and not told stands over the one field.",
+      "phonepart:RecordNote": {
+        "words": "What the server says beside a text, one sentence without a box between its way and its words",
+        "looked": "read in the source; no text of the invented world has such a sentence"
+      }
     }
   },
   "phone:ContractTextsScreen": {
@@ -404,6 +408,29 @@
       "phonepart:TurningWords": "A button that was pressed keeps its words and turns a small mark before them until the answer is here."
     }
   },
+  "phone:RedactedCopyScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which words leave this paper, and how will the copy read?",
+      "leads": "How many places are taken out, beside the sheets of the paper seen from afar with a black bar where each of them stood",
+      "why": "The paper stands on sheets of its own right under the lead instead of below a form; a word is marked on it and one lime piece under the thumb says the next step. The page that showed the words once more is now the same sheets turned into the copy, and how often words stand in the paper is said before they are taken out"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:legal.redaction.choose": {
+        "words": "Typing words and the list of what was taken out were a card and a sheet, and are one: the field with the number of places first, then each passage with its kind and the way to leave it in",
+        "looked": "opened from the corner of the lead and from the words under the act, in both languages"
+      },
+      "phonepart:PaperLeaf": {
+        "words": "A whole sheet of the paper, white by day and by night, with its page at the foot, so that what is read is told from what the app says",
+        "looked": "seen on the paper and on the copy, 390, 360 with large letters and 1024"
+      }
+    }
+  },
   "phone:RelatedPartiesScreen": {
     "rethought": {
       "by": "ml3",
@@ -610,6 +637,17 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:LogPart": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "why": "The log of a room or an engagement stays a part that is asked for only once somebody opens it, page after page, and says in one line when nothing was done yet"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:RecordFold": {
     "rethought": {
       "by": "ml3",
@@ -630,6 +668,17 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    }
+  },
+  "phonepart:RecordShape": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "why": "A record that is on its way stands in the shape it will have: the black piece, what grips into it, and its rows, so that nothing moves when it comes"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
     }
   },
   "phonepart:SaidInstead": {

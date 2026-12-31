@@ -1,12 +1,13 @@
 /// Making a copy of a paper without some of its words.
 ///
-/// The passages are chosen from the words as they were read, because those are what the copy is made
-/// of. Each is marked wherever it stands, and what is left is read once more before anything is made,
-/// so that whoever chooses sees what the copy will not hold, and what it still will.
+/// The paper itself leads: its sheets lie on the page, and what is taken out of them is a black bar over the words, wherever
+/// they stand. One piece on lime lies under the thumb and says the next step: how a word is marked, what was marked and how
+/// often it stands there, then the copy as it will read, and only out of that the making of it.
 ///
 /// Nothing of the words is kept on the phone: whoever leaves the page leaves them behind.
 library;
 
+import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api_client.dart';
@@ -15,16 +16,16 @@ import '../../../core/redaction.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
-import '../../kit/panes.dart';
-import '../../kit/signs.dart';
-import '../../widgets/primitives.dart';
-import '../../widgets/states.dart';
+import '../../kit/kit.dart';
+import '../../widgets/choice_menu.dart';
+import '../../widgets/primitives.dart' show ProseText, ScreenTitle, directionOf, isolated;
+import '../../widgets/states.dart' show AsyncView, LoadState, StateBlock;
 import 'act_sheet.dart';
 import 'choosing.dart' show inBoth, sendable;
 import 'document_screen.dart';
 import 'paper_pieces.dart';
+
+part 'redacted_copy_parts.dart';
 
 /// Words to leave out, and what they are, which is kept with the copy.
 typedef _Passage = ({String text, String kind});
@@ -62,6 +63,9 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
   /// In the order they were chosen.
   final _passages = ValueNotifier<List<_Passage>>(const []);
 
+  /// What the next passage is. It stays as it was said last: names are taken out one after another.
+  final _kind = ValueNotifier('person');
+
   /// The paper as far as this page needs it, with what the server says about a copy of it.
   Json _paper = const {};
   Json _meta = const {};
@@ -73,30 +77,37 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
   /// What the passages cover together.
   List<Stretch> _parts = const [];
 
-  String _kind = 'person';
-  String _typed = '';
-  String? _wrongTyped;
-
   /// What was marked in the words and not decided about yet.
   String? _held;
   String? _wrongHeld;
+
+  final _scroll = ScrollController();
+  final _foot = GlobalKey();
+
+  /// The words stand as the copy will have them, from which alone it can be made.
+  bool _isCopy = false;
 
   @override
   void initState() {
     super.initState();
     _passages.addListener(_mark);
+    _kind.addListener(_redraw);
   }
 
   @override
   void dispose() {
     _passages.dispose();
+    _kind.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
-  void _mark() => setState(
-    () =>
-        _parts = _read?.partsOf([for (final passage in _passages.value) passage.text]) ?? const [],
-  );
+  void _redraw() => setState(() {});
+
+  void _mark() => setState(() {
+    _parts = _read?.partsOf([for (final passage in _passages.value) passage.text]) ?? const [];
+    if (_parts.isEmpty) _isCopy = false;
+  });
 
   /// The paper with its words, or nothing where it is not among this entity's.
   Future<Json> _ask() async {
@@ -137,24 +148,16 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
     if (_read!.placesOf(passage).isEmpty) return strings('legal.redaction.notThere');
     if (!chosen.any((one) => one.text == passage)) {
       if (chosen.length >= most) return strings('legal.redaction.most', {'n': most});
-      _passages.value = [...chosen, (text: passage, kind: _kind)];
+      _passages.value = [...chosen, (text: passage, kind: _kind.value)];
     }
+    Feel.choose();
     _unmark();
 
     return null;
   }
 
-  /// Puts away the keyboard, behind which the foot of the page is, and whatever is marked in words
-  /// that are about to be drawn anew.
+  /// Puts away whatever is marked in words that are about to be drawn anew.
   void _unmark() => FocusScope.of(context).unfocus();
-
-  void _takeTyped() {
-    final wrong = _takeOut(_onOneLine(_typed));
-    setState(() {
-      _wrongTyped = wrong;
-      if (wrong == null) _typed = '';
-    });
-  }
 
   void _takeHeld(String held) {
     final wrong = _takeOut(held);
@@ -164,34 +167,41 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
     });
   }
 
-  void _hold(String words) => setState(() {
-    _held = words.isEmpty ? null : words;
-    _wrongHeld = null;
-  });
+  void _hold(String words, [double Function()? end]) {
+    final isFirst = _held == null && words.isNotEmpty;
+    setState(() {
+      _held = words.isEmpty ? null : words;
+      _wrongHeld = null;
+    });
 
-  Future<void> _readOnceMore(Redaction read) async {
-    final strings = Strings.of(context);
-    final left = read.without(_parts);
-    final means = mapOf(_meta['means']);
-    final copy = await openPage<Object>(
-      context,
-      _WhatIsLeft(
-        desk: widget.desk,
-        paper: _paper,
-        passages: _passages.value,
-        places: _parts.length,
-        means: inLanguage(strings, means['text'], means['text_ar']),
-        sheets: [for (final (from, to) in sheetsOf(left)) left.substring(from, to)],
-      ),
-    );
-
-    if (copy case final Json made when mounted) {
-      await Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) => DocumentScreen(desk: widget.desk, id: idOf(made['id'])),
-        ),
-      );
+    // The piece at the foot grows with what is said of them, and must not come to lie over them.
+    if (isFirst && end != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final foot = _foot.currentContext?.findRenderObject() as RenderBox?;
+        if (!mounted || foot == null || !_scroll.hasClients) return;
+        final under = end() + Space.six - foot.localToGlobal(Offset.zero).dy;
+        if (under <= 0) return;
+        final there = _scroll.offset + under;
+        if (MediaQuery.disableAnimationsOf(context)) return _scroll.jumpTo(there);
+        _scroll.animateTo(there, duration: Time.base, curve: Curves.easeOut);
+      });
     }
+  }
+
+  /// Turns the same sheets into the copy, or back into the paper.
+  void _turn({required bool isCopy}) {
+    _unmark();
+    setState(() {
+      _held = null;
+      _isCopy = isCopy;
+    });
+  }
+
+  /// The way back goes from the copy to the paper first, and leaves what was chosen only when told to.
+  Future<void> _back() async {
+    if (_isCopy) return _turn(isCopy: false);
+    final leaves = await askToLeave(context);
+    if (leaves && mounted) Navigator.of(context).pop();
   }
 
   _Kinds _kinds(Strings strings) => [
@@ -199,360 +209,285 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
       ('${kind['key']}', nameOf(strings, kind) ?? '${kind['key']}', null),
   ];
 
-  Widget _kindField(Strings strings) => ChoiceField(
-    label: strings('legal.redaction.kind'),
-    value: _kind,
-    choices: _kinds(strings),
-    required: true,
-    onChanged: (kind) => setState(() => _kind = kind ?? _kind),
+  Widget _choosing(Strings strings, {bool onSheet = false}) => _Choosing(
+    passages: _passages,
+    kind: _kind,
+    read: _read!,
+    kinds: _kinds(strings),
+    takeOut: _takeOut,
+    onSheet: onSheet,
   );
+
+  Future<void> _choose() {
+    final strings = Strings.of(context);
+    _unmark();
+    if (_held != null) _hold('');
+
+    return openSheet<void>(
+      context,
+      title: strings('legal.redaction.choose'),
+      half: 0.72,
+      // The name of its field stands on the edge of it, and wants room under the head of the sheet.
+      builder: (_) => Padding(
+        padding: const EdgeInsets.only(top: Space.two),
+        child: _choosing(strings, onSheet: true),
+      ),
+      acts: [
+        Builder(
+          builder: (sheet) =>
+              Act(strings('app.close'), isWide: true, onPressed: () => Navigator.of(sheet).pop()),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _made(Object copy) async {
+    if (!mounted) return;
+    toast(context, Strings.of(context)('legal.redaction.made'));
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => DocumentScreen(desk: widget.desk, id: idOf(mapOf(copy)['id'])),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final isWide = MediaQuery.sizeOf(context).width >= Sides.window;
+    final step = _read == null ? null : _step(strings, isWide: isWide);
 
-    return Scaffold(
-      appBar: HeadBar(title: ScreenTitle(strings('legal.redaction.title'))),
-      bottomNavigationBar: _foot(strings),
-      body: AsyncView<Json>(
-        load: _ask,
-        builder: (context, paper, _) {
-          final head = paper.isEmpty
-              ? [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 28),
-                    child: StateBlock(
+    return PopScope<Object>(
+      canPop: _passages.value.isEmpty && !_isCopy,
+      onPopInvokedWithResult: (left, _) {
+        if (!left) _back();
+      },
+      child: Scaffold(
+        extendBody: true,
+        appBar: HeadBar(title: ScreenTitle(strings('legal.redaction.title'))),
+        bottomNavigationBar: isWide || step == null ? null : ReachBar(key: _foot, child: step),
+        body: AsyncView<Json>(
+          load: _ask,
+          builder: (context, paper, _) {
+            final room = pageRoom(context, hasSides: isWide);
+            if (_read == null) {
+              return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: room,
+                children: [
+                  if (paper.isEmpty)
+                    StateBlock(
                       state: LoadState.empty,
                       title: strings('legal.document.notFoundTitle'),
                       body: strings('legal.document.notFoundBody'),
-                    ),
-                  ),
-                ]
-              : [
-                  RecordHead(
-                    title: _titleOf(strings, paper),
-                    lines: [
-                      named(widget.desk.entityName(strings)),
-                      strings('legal.redaction.subtitle'),
-                    ],
-                  ),
-                  if (_read == null)
-                    NoteBox(
-                      tone: Urgency.warning,
-                      lines: [
+                    )
+                  else
+                    _InTheWay(
+                      name: _titleOf(strings, paper),
+                      whose: widget.desk.entityName(strings),
+                      why: [
                         for (final why in rowsOf(_meta['in_the_way']))
                           ?inLanguage(strings, why['text'], why['text_ar']),
                       ],
-                    )
-                  else ...[
-                    if (mapOrNull(_meta['recognised']) case final warning?)
-                      NoteBox(
-                        tone: Urgency.warning,
-                        title: strings('legal.document.file.recognised'),
-                        lines: [?inLanguage(strings, warning['text'], warning['text_ar'])],
-                      ),
-                    _choosing(strings),
-                    _WordsHead(_said(strings, _parts.length)),
-                  ],
-                ];
+                    ),
+                ],
+              );
+            }
 
-          return _InSheets(
-            head: head,
-            count: _sheets.length,
-            sheet: (context, index) => _sheet(context, _sheets[index]),
-          );
-        },
+            final head = [
+              _lead(strings, opens: !isWide),
+              if (_cautions(strings) case final said when said.isNotEmpty) StateLine(said),
+            ];
+            if (!isWide) {
+              return _Paper(head: head, room: room, scroll: _scroll, sheets: _drawn(strings));
+            }
+
+            return Padding(
+              padding: EdgeInsets.only(left: room.left, right: room.right),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.three,
+                children: [
+                  Expanded(
+                    child: _Paper(
+                      room: EdgeInsets.only(top: room.top, bottom: room.bottom),
+                      scroll: _scroll,
+                      sheets: _drawn(strings),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 372,
+                    child: ListView(
+                      primary: false,
+                      padding: EdgeInsets.only(top: room.top, bottom: room.bottom),
+                      children: [
+                        for (final piece in [
+                          ...head,
+                          ?step,
+                          Tile(title: strings('legal.redaction.choose'), child: _choosing(strings)),
+                        ])
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: Space.two),
+                            child: piece,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _choosing(Strings strings) => SectionCard(
-    title: strings('legal.redaction.choose'),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        Text(strings('legal.redaction.hold'), style: Theme.of(context).textTheme.bodyMedium),
-        _kindField(strings),
-        WordsField(
-          label: strings('legal.redaction.typed'),
-          value: _typed,
-          error: _wrongTyped,
-          onChanged: (words) => setState(() {
-            _typed = words;
-            _wrongTyped = null;
-          }),
-        ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: OutlinedButton(
-            onPressed: _typed.trim().isEmpty ? null : _takeTyped,
-            child: Text(strings('legal.redaction.take')),
-          ),
-        ),
-      ],
-    ),
-  );
-
-  /// A stretch of the words, in which whatever is taken out stands struck through.
-  Widget _sheet(BuildContext context, Stretch stretch) {
-    final theme = Theme.of(context);
-    final color = PremierColors.of(context).negative;
-    final out = TextStyle(
-      color: color,
-      backgroundColor: color.withValues(alpha: 0.12),
-      decoration: TextDecoration.lineThrough,
-    );
-    final words = _read!.words.substring(stretch.$1, stretch.$2);
-    final shown = TextSpan(
-      children: [
-        const TextSpan(text: _open),
-        for (final piece in _read!.pieces(_parts, stretch))
-          TextSpan(text: _eachLine(piece.text), style: piece.out ? out : null),
-        const TextSpan(text: _close),
-      ],
-    );
-
-    return SelectableText.rich(
-      shown,
-      textDirection: directionOf(words),
-      style: theme.textTheme.bodyLarge?.copyWith(height: 1.7),
-      // What was marked is acted on from the foot of the page. It is not offered to be copied.
-      contextMenuBuilder: null,
-      onSelectionChanged: (marked, _) =>
-          _hold(marked.isValid ? _onOneLine(marked.textInside(shown.toPlainText())) : ''),
-    );
-  }
-
-  /// What is within reach of a thumb: the words just marked, or else what was taken out so far and
-  /// the way to what is left.
-  Widget? _foot(Strings strings) {
-    final theme = Theme.of(context);
-
-    if (_held case final held?) {
-      return ReachBar(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    isolated(held),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Signs.close),
-                  tooltip: strings('legal.redaction.keep'),
-                  onPressed: () {
-                    _unmark();
-                    _hold('');
-                  },
-                ),
-              ],
-            ),
-            _kindField(strings),
-            if (_wrongHeld case final why?) RefusalNote([why]),
-            FilledButton(
-              onPressed: () => _takeHeld(held),
-              child: Text(strings('legal.redaction.takeSelected'), textAlign: TextAlign.center),
-            ),
-          ],
-        ),
-      );
-    }
-
-    final read = _read;
-    if (read == null || _passages.value.isEmpty) return null;
-
-    return ReachBar(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+  /// How much is taken out, and where on its sheets it stood.
+  Widget _lead(Strings strings, {required bool opens}) => Tile(
+    rank: Rank.lead,
+    onOpen: opens ? (_) => _choose() : null,
+    openSays: strings('legal.redaction.choose'),
+    child: Builder(
+      builder: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
         children: [
-          Semantics(
-            liveRegion: true,
-            child: LinkText(
-              _said(strings, _parts.length),
-              onTap: () => showSheet<void>(
-                context,
-                _Chosen(passages: _passages, read: read, kinds: _kinds(strings)),
-              ),
-            ),
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: opens ? Tile.besideTheButton : 0),
+            child: _Named(_titleOf(strings, _paper), whose: widget.desk.entityName(strings)),
           ),
-          FilledButton(
-            onPressed: () => _readOnceMore(read),
-            child: Text(strings('legal.redaction.asCopied'), textAlign: TextAlign.center),
+          _TakenOut(
+            onOpen: opens ? _choose : null,
+            said: _parts.isEmpty
+                ? strings('legal.redaction.nothingYet')
+                : strings.plural('legal.redaction.places', _parts.length),
+            sheets: [
+              for (final sheet in _sheets)
+                (
+                  pieces: _read!.pieces(_parts, sheet),
+                  way: directionOf(_read!.words.substring(sheet.$1, sheet.$2)),
+                ),
+            ],
           ),
         ],
       ),
-    );
-  }
-}
-
-/// How many places are taken out, however many passages that took.
-String _said(Strings strings, int places) => places == 0
-    ? strings('legal.redaction.nothingYet')
-    : strings.plural('legal.redaction.places', places);
-
-String _titleOf(Strings strings, Json paper) =>
-    titleOf(strings, paper) ?? strings('legal.document.nameWithheld');
-
-class _WordsHead extends StatelessWidget {
-  const _WordsHead(this.said);
-
-  final String said;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 3,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            Strings.of(context)('legal.redaction.words'),
-            style: theme.textTheme.titleMedium,
-          ),
-        ),
-        ProseText(said, style: theme.textTheme.bodySmall),
-      ],
-    );
-  }
-}
-
-/// A page that is mostly the words of a paper. They can run to hundreds of pages, so they are laid
-/// out as they are reached.
-class _InSheets extends StatelessWidget {
-  const _InSheets({required this.head, required this.count, required this.sheet});
-
-  final List<Widget> head;
-  final int count;
-  final Widget Function(BuildContext context, int index) sheet;
-
-  @override
-  Widget build(BuildContext context) => ListView.builder(
-    // Short words can still be pulled down to ask for them again.
-    physics: const AlwaysScrollableScrollPhysics(),
-    padding: pageRoom(context),
-    itemCount: head.length + count,
-    itemBuilder: (context, index) => Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: index < head.length ? head[index] : sheet(context, index - head.length),
     ),
   );
-}
-
-/// What was chosen so far, each passage with how often it stands, to call it something else or to
-/// leave it in after all.
-class _Chosen extends StatelessWidget {
-  const _Chosen({required this.passages, required this.read, required this.kinds});
-
-  final ValueNotifier<List<_Passage>> passages;
-  final Redaction read;
-  final _Kinds kinds;
-
-  void _leaveIn(BuildContext context, _Passage passage) {
-    final left = [
-      for (final one in passages.value)
-        if (one != passage) one,
-    ];
-
-    // With the last of them the sheet has nothing more to show.
-    if (left.isEmpty) Navigator.of(context).pop();
-    passages.value = left;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
-      child: ValueListenableBuilder(
-        valueListenable: passages,
-        builder: (context, chosen, _) => ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          children: [
-            ProseText(
-              _said(strings, read.partsOf([for (final one in chosen) one.text]).length),
-              style: theme.textTheme.titleLarge,
-            ),
-            for (final passage in chosen)
-              Padding(
-                key: ValueKey(passage.text),
-                padding: const EdgeInsets.only(top: 18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 6,
-                  children: [
-                    Text(isolated(passage.text), style: theme.textTheme.titleMedium),
-                    ProseText(switch (read.placesOf(passage.text).length) {
-                      0 => strings('legal.redaction.notThere'),
-                      final times => strings.plural('legal.redaction.stands', times),
-                    }, style: theme.textTheme.bodySmall),
-                    const SizedBox(height: 2),
-                    ChoiceField(
-                      label: strings('legal.redaction.kind'),
-                      value: passage.kind,
-                      choices: kinds,
-                      required: true,
-                      onChanged: (kind) => passages.value = [
-                        for (final one in passages.value)
-                          one == passage ? (text: one.text, kind: kind ?? one.kind) : one,
-                      ],
-                    ),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton(
-                        onPressed: () => _leaveIn(context, passage),
-                        child: Text(strings('legal.redaction.keep')),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(strings('app.close')),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The words as the copy will have them, read once more before it is made. Answers with the copy.
-class _WhatIsLeft extends StatelessWidget {
-  const _WhatIsLeft({
-    required this.desk,
-    required this.paper,
-    required this.passages,
-    required this.places,
-    required this.means,
-    required this.sheets,
-  });
-
-  final Desk desk;
-  final Json paper;
-  final List<_Passage> passages;
-  final int places;
 
   /// What a redacted copy is and what it is not, as the server says it.
-  final String? means;
-  final List<String> sheets;
+  Json get _means => mapOf(_meta['means']);
+
+  List<Caution> _cautions(Strings strings) => [
+    if (mapOrNull(_meta['recognised']) case final warning?)
+      Caution(
+        title: strings('legal.document.file.recognised'),
+        body: inLanguage(strings, warning['text'], warning['text_ar']) ?? '',
+      ),
+    if (_isCopy)
+      if (inLanguage(strings, _means['text'], _means['text_ar']) case final said?)
+        Caution(title: strings('legal.redaction.means'), body: said, news: News.calm),
+  ];
+
+  /// The sheets of the paper, or of the copy.
+  List<Widget Function(BuildContext context)> _drawn(Strings strings) {
+    final read = _read!;
+    final words = _isCopy ? read.without(_parts) : read.words;
+    final sheets = _isCopy ? sheetsOf(words) : _sheets;
+    final has = words.trim().contains('');
+
+    return [
+      for (final (index, sheet) in sheets.indexed)
+        (context) {
+          final own = words.substring(sheet.$1, sheet.$2);
+          // A long page lies on several sheets, and is named at the foot of the last.
+          final ends =
+              index == sheets.length - 1 ||
+              words.substring(sheet.$2, sheets[index + 1].$1).contains('');
+
+          return PaperLeaf(
+            way: directionOf(own),
+            place: has && ends
+                ? strings('legal.document.place.page', {
+                    'page': ''.allMatches(words.substring(0, sheet.$1)).length + 1,
+                  })
+                : null,
+            child: _isCopy
+                ? _CopyWords(own)
+                : _PaperWords(own, pieces: read.pieces(_parts, sheet), onMarked: _hold),
+          );
+        },
+    ];
+  }
+
+  /// The next step, on lime under the thumb.
+  Widget _step(Strings strings, {required bool isWide}) {
+    final Widget Function(BuildContext context) within;
+
+    if (_held case final held?) {
+      within = (context) => _Held(
+        held,
+        places: _read!.placesOf(held).length,
+        kind: _KindPick(
+          kinds: _kinds(strings),
+          kind: _kind.value,
+          onPick: (kind) => _kind.value = kind,
+        ),
+        wrong: _wrongHeld,
+        onTake: () => _takeHeld(held),
+        onKeep: () {
+          _unmark();
+          _hold('');
+        },
+      );
+    } else if (_isCopy) {
+      within = (context) => _Steps([
+        ActRow(
+          [
+            RecordAct.asking(
+              strings('legal.redaction.make'),
+              () => _making(strings),
+              primary: true,
+            ),
+          ],
+          fill: true,
+          done: _made,
+        ),
+        Act(
+          strings('legal.redaction.choose'),
+          kind: ActKind.plain,
+          onPressed: () => _turn(isCopy: false),
+        ),
+      ]);
+    } else {
+      final types = isWide
+          ? null
+          : Act(
+              strings(_parts.isEmpty ? 'legal.redaction.typed' : 'legal.redaction.choose'),
+              kind: _parts.isEmpty ? ActKind.usual : ActKind.plain,
+              onPressed: _choose,
+            );
+      within = (context) => _parts.isEmpty
+          ? _Steps([
+              ProseText(strings('legal.redaction.hold'), style: context.type.bodyMedium),
+              ?types,
+            ])
+          : _Steps([
+              Act(
+                strings('legal.redaction.asCopied'),
+                kind: ActKind.main,
+                isWide: true,
+                onPressed: () => _turn(isCopy: true),
+              ),
+              ?types,
+            ]);
+    }
+
+    return Tile(
+      rank: Rank.signal,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      child: Builder(builder: within),
+    );
+  }
 
   List<FormAsk> _asks(Strings strings) => [
     FormAsk.words(
@@ -570,76 +505,27 @@ class _WhatIsLeft extends StatelessWidget {
     ),
   ];
 
-  Widget _making(Strings strings) => FormSheet(
-    title: strings('legal.redaction.makeOne'),
-    action: strings('legal.redaction.make'),
-    doing: strings('legal.document.upload.saving'),
-    asks: (_) => _asks(strings),
-    // The name goes out with the copy, and the reason is read by whoever may read the copy here.
-    wrong: (name, answers) =>
-        says(answers[name] as String?, [for (final passage in passages) passage.text])
-        ? strings('legal.redaction.stillSaid')
-        : null,
-    send: (answers) => desk.papers.makeCopy(idOf(paper['id']), {
-      'passages': [
-        for (final (:text, :kind) in passages) {'text': text, 'kind': kind},
-      ],
-      ...sendable(_asks(strings), answers),
-    }),
-  );
+  Widget _making(Strings strings) {
+    final passages = _passages.value;
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-
-    return Scaffold(
-      appBar: HeadBar(title: ScreenTitle(strings('legal.redaction.title'))),
-      bottomNavigationBar: ReachBar(
-        child: ActRow(
-          [
-            RecordAct.asking(
-              strings('legal.redaction.make'),
-              () => _making(strings),
-              primary: true,
-            ),
-          ],
-          fill: true,
-          done: (copy) async {
-            if (!context.mounted) return;
-            sayDone(context, strings('legal.redaction.made'));
-            Navigator.of(context).pop(copy);
-          },
-        ),
-      ),
-      body: _InSheets(
-        head: [
-          RecordHead(title: _titleOf(strings, paper), lines: [_said(strings, places)]),
-          NoteBox(tone: Urgency.info, title: strings('legal.redaction.means'), lines: [?means]),
+    return FormSheet(
+      title: strings('legal.redaction.makeOne'),
+      about: _titleOf(strings, _paper),
+      body: strings('legal.redaction.subtitle'),
+      action: strings('legal.redaction.make'),
+      doing: strings('legal.document.upload.saving'),
+      asks: (_) => _asks(strings),
+      // The name goes out with the copy, and the reason is read by whoever may read the copy here.
+      wrong: (name, answers) =>
+          says(answers[name] as String?, [for (final passage in passages) passage.text])
+          ? strings('legal.redaction.stillSaid')
+          : null,
+      send: (answers) => widget.desk.papers.makeCopy(idOf(_paper['id']), {
+        'passages': [
+          for (final (:text, :kind) in passages) {'text': text, 'kind': kind},
         ],
-        count: sheets.length,
-        sheet: (context, index) => Text.rich(
-          TextSpan(
-            children: [
-              const TextSpan(text: _open),
-              for (final (index, words) in _eachLine(
-                sheets[index],
-              ).split(redactionMark).indexed) ...[
-                if (index > 0)
-                  TextSpan(
-                    text: redactionMark,
-                    semanticsLabel: strings('legal.redaction.removed'),
-                    style: const TextStyle(letterSpacing: -1),
-                  ),
-                TextSpan(text: words),
-              ],
-              const TextSpan(text: _close),
-            ],
-          ),
-          textDirection: directionOf(sheets[index]),
-          style: theme.textTheme.bodyLarge?.copyWith(height: 1.7),
-        ),
-      ),
+        ...sendable(_asks(strings), answers),
+      }),
     );
   }
 }

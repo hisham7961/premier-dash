@@ -155,7 +155,8 @@ void main() {
         then: ['Appoint a representative'],
       );
 
-      page.inOrder(['Its term begins', '1 Jun 2026', 'Its term ends', '31 May 2027']);
+      // The day it ends leads, and the day it began stands under it.
+      page.inOrder(['Its term ends', '31 May 2027', 'Its term begins', '1 Jun 2026']);
       expect(page.lines.join(' '), isNot(matches(RegExp('in force|in effect'))));
     });
 
@@ -186,11 +187,12 @@ void main() {
         ),
         then: ['No longer signs'],
       );
-      page.inOrder(['First day without it', '15 Jun 2024', 'Takes back', 'Signs for the branch']);
+      // A row is named by the other decision, and says under it how the two are connected.
+      page.inOrder(['First day without it', '15 Jun 2024', 'Signs for the branch', 'Takes back']);
       expect(page.says('Its term begins'), isFalse, reason: 'what ends one has no term');
 
       await page.tap('Signs for the branch');
-      page.inOrder(['Its term begins', 'Its term ends', 'Taken back by', 'No longer signs']);
+      page.inOrder(['Its term begins', 'Its term ends', 'No longer signs', 'Taken back by']);
     });
 
     testWidgets('every kind, body and state is a word and never a key', (tester) async {
@@ -311,7 +313,7 @@ void main() {
         'Whether there was a quorum is not known',
         'No approved rule says how many it takes.',
       ]);
-      page.inOrder(['Present', 'Owner One', '60%', 'represented by Example Attorney']);
+      page.inOrder(['Present', 'Owner One', 'represented by Example Attorney', '60%']);
     });
 
     testWidgets('what it replaced opens on its own page', (tester) async {
@@ -327,7 +329,7 @@ void main() {
         ),
         then: ['Appoint a representative'],
       );
-      page.inOrder(['Connected with it', 'Replaces', 'Move the registered address']);
+      page.inOrder(['Connected with it', 'Move the registered address', 'Replaces']);
 
       await page.tap('Move the registered address');
       expect(page.says('An authority has registered this.'), isTrue);
