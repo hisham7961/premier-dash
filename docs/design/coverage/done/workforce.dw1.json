@@ -108,15 +108,15 @@
   },
   "web:workforce.lesson": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-30",
-      "question": "What was expected, what came, and did the advice cause it?",
-      "leads": "Before, expected and came on one scale with the difference under them; on the signal the step that moves the lesson on",
-      "why": "Five boxes of words of one weight became a drawing and a thread: advised, decided, whether it was the cause, the better way. A part nobody answered yet hangs on a broken thread"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What did we expect, what came, and does this lesson hold?",
+      "leads": "The difference between what was expected and what came, over its bars, under the one line that says what moves the lesson on.",
+      "why": "The four steps of the thought stand side by side on one thread instead of under each other, the unanswered one with a broken thread, so the page ends where it was only half read before; who wrote and settled it stays beside."
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:workforce.academy.lessons.act.reviewTitle": "Whether the advice was the cause as cards, why one thinks so, then what to do next time",
@@ -124,31 +124,21 @@
       "dialog:workforce.academy.lessons.act.endTitle": "The reason in a box, and that the lesson stays here to be read",
       "dialog:workforce.academy.lessons.act.offerTitle": "Asks for the words without names or figures, since every office reads them",
       "dialog:workforce.academy.lessons.act.changeTitle": "In the order it is told: what was noticed, why, what to do, what should come of it"
-    },
-    "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "Before 40, expected 55, came 61 per cent on one scale and +6 points beside them is the answer the page was made for; the thread from advice over decision and cause to the better way breaks where nobody answered. The step that moves it on, propose or review, lies on lime"
     }
   },
   "web:workforce.lessons": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-29",
+      "by": "rw0",
+      "on": "2026-12-31",
       "question": "What did the office learn from what came of its advice, and which lesson waits?",
-      "leads": "What was expected against what came as bars, in every line of the list and large in the lesson beside it",
-      "why": "Figures stood as three words in a row. They are drawn on one scale now, a lesson is read and moved on beside its list, and a draft says that nothing is known yet"
+      "leads": "By how much what came differs from what was expected, large beside the name of what was measured, over the bars of both on one scale.",
+      "why": "The difference stood last, under three bars, and the thread of the lesson was a tall column half empty. The difference leads now and the thread runs across: advised, decided, whether it was the cause, the better way, so a whole lesson is read in the first window beside its list."
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-29"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
-    "with": {},
-    "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "The bars of one row now share a scale and an edge, so 2 days against 3 and 61 per cent against 55 are read without the figures. The state is chosen and a lesson written on the same line; the first lesson stands beside the list on lime with what to do next."
-    }
+    "with": {}
   },
   "web:workforce.look": {
     "rethought": {

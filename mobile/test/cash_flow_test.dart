@@ -96,6 +96,18 @@ class _CashClient extends http.BaseClient {
       };
     }
 
+    // A case somebody asked for comes back with what it means.
+    if (request.url.queryParameters['scenario'] case final asked? when name == 'cash-flow') {
+      body = {
+        ...body,
+        'data': {...(body['data'] as Map).cast<String, dynamic>(), 'scenario': asked},
+        'meta': {
+          ...(body['meta'] as Map).cast<String, dynamic>(),
+          'scenario_definition': {'en': 'What $asked means.', 'ar': 'معنى $asked.'},
+        },
+      };
+    }
+
     return http.StreamedResponse(
       Stream.value(utf8.encode(jsonEncode(body))),
       200,
@@ -289,6 +301,16 @@ void main() {
       expect(find.text('optimistic'), findsOneWidget);
       expect(find.text('conservative'), findsOneWidget);
       expect(find.textContaining('settle at the median of their measured delay'), findsOneWidget);
+    });
+
+    testWidgets('a scenario says what it means as soon as it is chosen', (tester) async {
+      await start(basis: 'expected');
+      await open(tester);
+      await openWays(tester);
+      await press(tester, find.text('optimistic'));
+
+      expect(find.text('What optimistic means.'), findsOneWidget);
+      expect(find.textContaining('settle at the median of their measured delay'), findsNothing);
     });
 
     testWidgets('the confirmed basis offers no scenario, and says why', (tester) async {

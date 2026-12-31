@@ -319,8 +319,8 @@ class _Record extends StatelessWidget {
       below: (grip) => WorksWith(one, tap: tap, grip: grip),
     ),
     if (one['officer'] != null) OfficerPart(staff, deployment: idOf(one['id']), tap: tap),
-    // Where nothing is in its hands the piece that leads has said so.
-    if (handsOf(one) == (0, 0))
+    // Where nothing is in its hands the piece that leads has said so, whether or not something waits for its review.
+    if (handsOf(one).$1 == 0)
       ...ofWork.skip(1)
     else
       Sides([ofWork.first, for (final made in ofWork.skip(1)) Aside(made)]),

@@ -36,7 +36,7 @@ export default {
     },
     order: {
         notThere: 'هذا العمل غير موجود هنا', notThereBody: 'يخص مكتباً آخر أو أنه غير متاح لك.', closed: 'هذا العمل يخص سجلاً غير متاح لك. تظهر حالته ولا يظهر مضمونه.',
-        stands: 'أين وصل', steps: 'ما تم وما سيأتي', stepsNone: 'لم يبدأ أي موظف بعد.', stepsHand: 'يقوم شخص بهذا العمل، لذلك لا تُسجل له خطوات.', results: 'النتائج', noResults: 'لم ينتج عنه شيء بعد.',
+        stands: 'أين وصل', steps: 'ما تم وما سيأتي', noStep: 'لم تُنجَز أي خطوة بعد.', stepsNone: 'لم يبدأ أي موظف بعد.', stepsHand: 'يقوم شخص بهذا العمل، لذلك لا تُسجل له خطوات.', results: 'النتائج', noResults: 'لم ينتج عنه شيء بعد.',
         around: 'العمل المرتبط به', aim: 'ما طُلب', stated: 'كيف أُسند', said: 'ما سُئل وما أُجيب وما سُلّم', trail: 'ما حدث', before: { one: 'محاولة سابقة واحدة', two: 'محاولتان سابقتان', few: '{n} محاولات سابقة', many: '{n} محاولة سابقة', other: '{n} محاولة سابقة' },
         stoodHere: { one: 'هدف سابق واحد', two: 'هدفان سابقان', few: '{n} أهداف سابقة', many: '{n} هدفاً سابقاً', other: '{n} هدف سابق' }, elsewhere: 'فتحه في مركزه', again: 'آخر قراءة {when}',
     },
@@ -64,7 +64,7 @@ export default {
         aim: 'الهدف {n}', method: 'الإصدار {n} من الموظف', takenUp: { one: 'استؤنفت مرة', two: 'استؤنفت مرتين', few: 'استؤنفت {n} مرات', many: 'استؤنفت {n} مرة', other: 'استؤنفت {n} مرة' }, kinds: { recall: 'من الذاكرة', gather: 'مما وجده غيره', skill: 'مهارة', words: 'صياغة نموذج', result: 'النتيجة', check: 'الفحوص' },
     },
     runs: { number: 'المحاولة', began: 'بدأت', ended: 'كيف انتهت', steps: 'الخطوات', aim: 'الهدف', cost: 'الكلفة', never: 'لم تبدأ', of: '{done} من {known}', costUnknown: 'غير معروفة' },
-    around: { parent: 'جزء من', children: 'أجزاؤه', needs: 'ينتظر', holds_up: 'ينتظر هذا العمل', none: 'عمل قائم بذاته.' },
+    around: { awaited: 'أجزاؤه التي ينتظرها', parent: 'جزء من', children: 'أجزاؤه', needs: 'ينتظر', holds_up: 'ينتظر هذا العمل', none: 'عمل قائم بذاته.' },
     aim: {
         purpose: 'المطلوب والغرض منه', detail: 'تفاصيل إضافية', result: 'المتوقع منه', question: 'السؤال', instructions: 'التعليمات', period: 'أرقام الفترة', kind: 'كيف نشأ', asked_by: 'طلبه', on_behalf_of: 'لصالح', responsible: 'المسؤول عنه', reviewer: 'يراجع النتيجة',
         due: 'الموعد', dueZone: '{day}، {clock}', given: 'أُسند', department: 'القسم', priority: 'الأولوية', risk: 'درجة الحساسية', expected_outcome: 'الأثر المتوقع', look_on: 'تُراجع نتيجته', plan: 'الهدف', planOf: 'رقم {n}', why: 'سبب التغيير', number: 'الهدف {n}، {when}', from: 'من {from} إلى {to}', since: 'من {from}', upTo: 'حتى {to}',

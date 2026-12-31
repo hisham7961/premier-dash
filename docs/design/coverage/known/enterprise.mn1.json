@@ -1,0 +1,34 @@
+{
+  "reasons": [
+    {
+      "page": "^enterprise/keep/PlanScreen$",
+      "what": "خلال ساعتان",
+      "why": "The time of a step reads المهلة: ساعتان now, the wording of the web's dictionary, in the same line as who does it."
+    },
+    {
+      "page": "^enterprise/keep/PlanScreen$",
+      "what": "^التجارب$|ما جُرِّب، وما وُجد، وما تقرر",
+      "why": "The trials have a piece only where there is one; without any, the piece that grips into the steps says that nobody tried the plan and takes the first trial down."
+    },
+    {
+      "page": "^enterprise/keep/PlanScreen$",
+      "what": "لم يجربها أحد بعد",
+      "why": "Said by the piece beside the steps as لم تُجرَّب قط with what follows from it, and by the hatching of the hours; where something else is next it stands at the foot of the steps."
+    },
+    {
+      "page": "^enterprise/keep/PlanScreen$",
+      "what": "continuity/plans/1/versions",
+      "why": "The same version is sent; the minutes of the first step go back as the number they came as, since the walk did not open that step this time."
+    },
+    {
+      "page": "^enterprise/keep/PlansScreen$",
+      "what": "العودة خلال .* أقصى ما يُفقد",
+      "why": "The time work goes on is the figure at its lane in the drawing متى يعود العمل, and what is lost at most stays in the row of the plan."
+    },
+    {
+      "page": "^enterprise/keep/PlansScreen$",
+      "what": "^The day .* ليوم يغيب فيه",
+      "why": "The row still opens its plan. Never tried and who answers are said once under the list since most plans share them, and the time to go on stands in the drawing."
+    }
+  ]
+}

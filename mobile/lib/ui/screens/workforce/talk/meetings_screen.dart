@@ -264,7 +264,7 @@ class _AtTheTable extends StatelessWidget {
                     Text(
                       at == null
                           ? talkSay(strings, 'meetings.noTime')
-                          : talkSay(strings, 'meetings.$key', {'when': momentOf(context, at)}),
+                          : talkSay(strings, 'meetings.$key', {'when': momentInRow(context, at)}),
                       style: context.type.bodyMedium,
                       textAlign: TextAlign.center,
                     ),
@@ -313,7 +313,7 @@ class _HeldLast extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final day = dayOfMeeting(context, meeting);
-    final when = momentOf(context, meeting['ended_at']);
+    final when = momentInRow(context, meeting['ended_at']);
 
     return Tile(
       rank: Rank.lead,

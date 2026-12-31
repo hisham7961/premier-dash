@@ -854,9 +854,12 @@ class WhoseLine extends StatelessWidget {
 /// What a reader looks for once in a while, each part behind a line that says what it comes to, so
 /// that most readers need not open it.
 class FoldedParts extends StatelessWidget {
-  const FoldedParts(this.parts, {super.key, this.rows = false});
+  const FoldedParts(this.parts, {super.key, this.rows = false, this.foot});
 
   final List<({String title, String? said, List<Widget> children})> parts;
+
+  /// What holds for all of them, in sight under the last one.
+  final Widget? foot;
 
   /// What each part holds are rows of a panel.
   final bool rows;
@@ -867,7 +870,7 @@ class FoldedParts extends StatelessWidget {
     child: Column(
       children: [
         for (final (index, part) in parts.indexed) ...[
-          if (index > 0) const RowLine(),
+          if (index > 0) const SizedBox(height: Space.one),
           // Not a storage key: whatever scrolls inside would read "open" as how far it had
           // scrolled, and fail.
           FoldedPart(
@@ -877,6 +880,10 @@ class FoldedParts extends StatelessWidget {
             rows: rows,
             children: part.children,
           ),
+        ],
+        if (foot case final foot?) ...[
+          const RowLine(),
+          Padding(padding: const EdgeInsets.fromLTRB(18, Space.three, 18, 18), child: foot),
         ],
       ],
     ),

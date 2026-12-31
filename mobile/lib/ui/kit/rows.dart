@@ -456,6 +456,10 @@ class _RenderNameAndFigure extends RenderBox
     final name = firstChild!.getMaxIntrinsicWidth(double.infinity);
     // A name of two lines, or what is said under it, keeps some four tenths of the line.
     if (name > room && room < wide * 0.42) return null;
+    // A count of a digit or two takes nothing the name would miss: however much is said under the name, it stays at the end.
+    if (room >= wide * 0.75 && firstChild!.getMinIntrinsicWidth(double.infinity) <= room) {
+      return figure;
+    }
 
     // Two lines at the most, counted and not guessed from the width: three long words of one and a half times the room
     // take three.
