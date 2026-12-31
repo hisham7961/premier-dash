@@ -16,6 +16,7 @@
 ///     no due date to schedule it on, and the screen says where dated cash lives instead.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show setEquals;
@@ -55,6 +56,7 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
   WhatIfResult? _result;
   bool _running = false;
   String? _failure;
+  final _answer = GlobalKey();
 
   @override
   void initState() {
@@ -156,6 +158,16 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
       _failure = failure;
       _running = false;
     });
+    // It was asked from anywhere among the levers, and the answer stands over them.
+    if (_answer.currentContext case final answer? when answer.mounted) {
+      unawaited(
+        Scrollable.ensureVisible(
+          answer,
+          duration: MediaQuery.disableAnimationsOf(answer) ? Duration.zero : Time.base,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        ),
+      );
+    }
   }
 
   @override
@@ -181,17 +193,6 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
         (null, _) => const PageShape(),
         (final LeverCatalogue ready, _) => _page(context, ready),
       },
-      // Asked under the thumb wherever the levers were read to, and asked again as often as it is pressed.
-      bottomNavigationBar: catalogue == null || _catalogueFailure != null
-          ? null
-          : ThumbBar([
-              Doing(
-                strings(_running ? 'whatIf.running' : 'whatIf.run'),
-                Signs.flask,
-                _assumed.isEmpty || _running ? null : _run,
-                isUnderWay: _running,
-              ),
-            ], isMain: true),
     );
   }
 
@@ -202,6 +203,7 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
 
     Widget answer(Cuts? grip) =>
         _Answer(
+          key: _answer,
           result: result,
           asks: [
             for (final lever in catalogue.modelled)
@@ -229,6 +231,16 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
 
     return PageBody(
       hasSides: true,
+      // Asked under the thumb wherever the levers were read to, and asked again as often as it is pressed.
+      doings: [
+        Doing(
+          strings(_running ? 'whatIf.running' : 'whatIf.run'),
+          Signs.flask,
+          _assumed.isEmpty || _running ? null : _run,
+          isUnderWay: _running,
+        ),
+      ],
+      isMain: true,
       pieces: [
         Sides([
           if (Gripping.isFor(context))
@@ -316,6 +328,7 @@ String? _leading(WhatIfResult result) => [
 /// levers do.
 class _Answer extends StatelessWidget {
   const _Answer({
+    super.key,
     required this.result,
     required this.asks,
     required this.isRunning,
