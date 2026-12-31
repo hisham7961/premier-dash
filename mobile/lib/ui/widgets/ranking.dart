@@ -225,43 +225,34 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
     final everything = ValueNotifier(false);
     final more = result.totalGroups > result.rows.length;
 
-    final format = await openBareSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 20, end: 20, bottom: 6),
-              child: Text(
-                strings('ranking.export'),
-                style: Theme.of(sheetContext).textTheme.titleMedium,
-              ),
-            ),
-            if (more)
-              ValueListenableBuilder<bool>(
-                valueListenable: everything,
-                builder: (_, all, _) => SwitchListTile.adaptive(
-                  value: all,
-                  onChanged: (value) => everything.value = value,
-                  title: Text(
-                    strings('ranking.exportAll', {
-                      'total': Formats(strings.isArabic ? 'ar' : 'en').count(result.totalGroups),
-                    }),
-                  ),
+    final format = await openSheet<String>(
+      context,
+      title: strings('ranking.export'),
+      fits: true,
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (more)
+            ValueListenableBuilder<bool>(
+              valueListenable: everything,
+              builder: (_, all, _) => SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                value: all,
+                onChanged: (value) => everything.value = value,
+                title: Text(
+                  strings('ranking.exportAll', {
+                    'total': Formats(strings.isArabic ? 'ar' : 'en').count(result.totalGroups),
+                  }),
                 ),
               ),
-            for (final format in const ['csv', 'xlsx', 'pdf'])
-              EntryRow(
-                name: format.toUpperCase(),
-                lead: const SignMark(Signs.download),
-                onTap: () => Navigator.of(sheetContext).pop(format),
-              ),
-            const SizedBox(height: 8),
-          ],
-        ),
+            ),
+          for (final format in const ['csv', 'xlsx', 'pdf'])
+            EntryRow(
+              name: format.toUpperCase(),
+              lead: const SignMark(Signs.download),
+              onTap: () => Navigator.of(sheet).pop(format),
+            ),
+        ],
       ),
     );
 
