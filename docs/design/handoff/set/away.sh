@@ -33,7 +33,7 @@ P
   rm -f "$z"
   case $key in phone-*) f=-phone;; *) f=;; esac
   for k in says held pictures; do
-    for b in before before-phone; do [ -d "$d/$b/$k" ] && { mkdir -p $A/$b/$k; cp -a "$d/$b/$k/." $A/$b/$k/; }; done
+    for b in before before-phone; do [ -d "$d/$b/$k" ] && python3 -I /tmp/premier-v4/tools/lay.py "$d/$b/$k" $A/$b/$k; done
     for c in "$d"/after/*/; do [ -d "$c$k" ] && { t=$A/after-design$f/$(basename "$c")/$k; mkdir -p $t; cp -a "$c$k/." $t/; }; done
   done
   mkdir -p $A/found/$key; [ -d "$d/found" ] && cp -a "$d/found/." $A/found/$key/
