@@ -76,6 +76,11 @@
       "page": "^(SettingsScreen|SecondFactorScreen)$",
       "what": "^POST /analytics/query$|^GET /(customers/payment-behaviour|analytics/metrics|analytics/dimensions)\\?companies\\[\\]=1",
       "why": "Asked by the sales and the money, which the release before built behind this page. They ask when the reader comes to them, and nothing here is made of their answers."
+    },
+    {
+      "page": "^SecondFactorScreen$",
+      "what": "^/SecondFactorScreen$",
+      "why": "On a tablet the page of the second factor opens beside the settings. It was opened there by hand in Arabic: both gates, the press that turns it on, and the devices with their way out."
     }
   ],
   "renamed": [
