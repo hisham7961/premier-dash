@@ -10,6 +10,7 @@ import EvidenceList from '../../../components/strategy/EvidenceList.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OptionStanding from '../../../components/strategy/group/OptionStanding.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import PageSection from '../../../components/PageSection.vue';
 import ProjectFigures from '../../../components/strategy/ProjectFigures.vue';
 import RecordFacts from '../../../components/records/RecordFacts.vue';
@@ -81,6 +82,7 @@ const facts = computed(() => [
 
 <template>
   <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[320, 150]" @retry="again" /></template>
     <StrategyPage v-if="one" :title="one.title" :subtitle="about">
       <template v-if="writes && one.may_be_written" #actions><UiButton :loading="forms.dialog.opening.value !== null" @click="forms.write(one)">{{ word('change') }}</UiButton></template>
       <Gripping form="step" :wide="8" :rows="one.worked_out ? [320, 150] : [320, 0]" :stacked="Boolean(one.worked_out)">

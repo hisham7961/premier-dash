@@ -37,7 +37,7 @@ const why = computed(() => inLocale(props.order.why, 'text', locale.value));
       <h3><OpenableName :to="inOffice(order.to, order.office.id)"><bdi>{{ inLocale(order, 'title', locale) }}</bdi></OpenableName></h3>
       <WhoLine v-if="!own" :who="order.who ?? null" :size="60" />
       <div class="first__says">
-        <p v-if="order.note"><bdi>{{ isolateFigures(noteOf(order, locale)) }}</bdi></p>
+        <p v-if="order.note" class="first__note"><bdi>{{ isolateFigures(noteOf(order, locale)) }}</bdi></p>
         <p v-if="why">{{ isolateFigures(why) }}</p>
         <p class="first__about"><StateMark of="order" :state="order.stage" /><DueDay v-if="order.due" :on="order.due" :late="order.is_overdue" /><bdi>{{ inLocale(order.office, 'name', locale) }}</bdi><bdi v-if="order.accepted_at">{{ isolateFigures(word('accepted', { when: formatDateTime(order.accepted_at, locale) })) }}</bdi></p>
       </div>
@@ -53,5 +53,7 @@ const why = computed(() => inLocale(props.order.why, 'text', locale.value));
 .first h3 { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); overflow-wrap: anywhere; }
 .first__says { display: grid; gap: var(--space-2); }
 .first__says p { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; }
+/* On a desk the matter fills the piece as high as the kinds beside it. */
+@media (min-width: 1080px) { .first__says { gap: var(--space-4); } .first__says .first__note { font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); } }
 .first__says .first__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-1); }
 </style>

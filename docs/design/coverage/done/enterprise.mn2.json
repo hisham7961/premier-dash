@@ -60,6 +60,29 @@
       "phonepart:WayThere": "The numbers before the titles and the words Done, Now, Waits and Later over groups became one cable: plugged, lit, with a clock, in outline; a finger reads each step, and at rest it tells where the way ends."
     }
   },
+  "phone:EventScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What is this one, how did we come to know of it, and what came of it?",
+      "leads": "The amount it is about, and under it its way drawn in time from where it happened to a thread for everybody who heard",
+      "why": "Three boxes of labels became one black piece: the amount leads, when and how it came are stops on one drawn way, and who heard grips into it in the hue of how it ended, on lime with the act in the first window where this reader has to help"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:EventWay": {
+        "words": "The two rows of a box named How it came became a drawing from left to right, whose threads are whole where something came of it and broken where not",
+        "looked": "mn2, on events 13, 14, 28 and 30 of company 1, two of them with answers given for a message, a failure and a stop"
+      },
+      "phonepart:HeardBy": {
+        "words": "Whoever heard is named with the state and the failures beside the name and what came of it under it; the state is said once where all agree",
+        "looked": "mn2, on event 14 of company 1 as it is and with one set aside and one under way"
+      }
+    }
+  },
   "phone:EventsScreen": {
     "rethought": {
       "by": "mn2",
@@ -84,6 +107,25 @@
       "phonepart:HubHealth": {
         "words": "Two chips in two boxes became one piece: teal while all is worked off, lime with the way to those set aside where this reader can play them again, amber or coral for anybody else",
         "looked": "mn2, fine with the answer of the server, set aside with an answer given by hand, behind and nothing yet in the tests"
+      }
+    }
+  },
+  "phone:FollowsScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What does each kind of event set off in this company, and did anybody change it?",
+      "leads": "Twenty kinds over four lines of beads, a line for each effect, so that what sets off much, little or nothing is a shape",
+      "why": "A list of twenty rows of five lines became one drawing read by the finger, whose choice it is grips into it, and the kinds that set off the same stand together under what they set off; a kind opens its form from its row, and going back to the usual stands with those that were changed"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:KindsSetOff": {
+        "words": "New: every kind keeps its place on all lines, the gravest first where the reader begins, and the finger names the kind and how grave it usually is",
+        "looked": "mn2, on what follows for company 1 and, with two kinds changed in the given answer, for company 5"
       }
     }
   },
