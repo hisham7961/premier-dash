@@ -148,7 +148,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/SubscriptionsPage.vue:481`: "Amounts no rate could convert" (1 lines)
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:96`: "The test has begun" (20 lines)
 - finding, `pages/workforce/academy/TrialPage.vue:72`: "It is at work on them" (20 lines)
-- finding, `pages/workforce/quality/PerformancePage.vue:72`: "Nothing was counted yet" (21 lines)
+- finding, `pages/workforce/quality/PerformancePage.vue:76`: "Nothing was counted yet" (21 lines)
 - finding, `pages/workforce/skills/SkillsPage.vue:64`: "Skills nobody has yet" (22 lines)
 - flow, `screens/access_gates.dart:79`: a shape with edges that curve (1 lines)
 - flow, `screens/access_gates.dart:82`: a shape with edges that curve (1 lines)
@@ -1048,7 +1048,7 @@ Built of the new parts, and not finished:
 - `web:workforce.emergency`: paper ×2, flow ×1; first components/workforce/gov/HoldRow.vue:66
 - `web:workforce.trail`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.quality`: paper ×5, flow ×1; first pages/workforce/quality/QualityPage.vue:139
-- `web:workforce.performance`: finding ×1, paper ×1, flow ×1; first pages/workforce/quality/PerformancePage.vue:72
+- `web:workforce.performance`: finding ×1, paper ×1, flow ×1; first pages/workforce/quality/PerformancePage.vue:76
 - `web:workforce.models`: paper ×1, flow ×1; first components/workforce/quality/ModelEvidence.vue:66
 - `phone:PaperSheet`: flow ×2; first kit/draw/drawing.dart:522
 - `phone:AcademyScreen`: paper ×1, flow ×2; first kit/rows.dart:167
@@ -1337,7 +1337,7 @@ Built of the new parts, and not finished:
 - `filter:SchedulesPage`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:EmployeesPage`: paper ×3, flow ×2; first components/workforce/people/FellShort.vue:38
 - `filter:EmployeePage`: flow ×1; first components/ui/FirstShape.vue:43
-- `filter:PerformancePage`: finding ×1, paper ×1, flow ×1; first pages/workforce/quality/PerformancePage.vue:72
+- `filter:PerformancePage`: finding ×1, paper ×1, flow ×1; first pages/workforce/quality/PerformancePage.vue:76
 - `filter:ReviewsPage`: paper ×1, flow ×1; first pages/workforce/quality/ReviewsPage.vue:115
 - `filter:SkillsPage`: finding ×1, flow ×1; first pages/workforce/skills/SkillsPage.vue:64
 - `filter:ComparePage@ComparePage~2`: flow ×1; first components/ui/FirstShape.vue:43
