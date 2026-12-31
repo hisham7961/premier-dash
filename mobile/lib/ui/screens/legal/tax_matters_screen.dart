@@ -114,6 +114,9 @@ String _said(Strings strings, String key, [Json? args]) =>
 String _nameOf(Strings strings, Json one) =>
     inLanguage(strings, one['label'], one['label_ar']) ?? '';
 
+String _stateOf(Strings strings, Object? state) =>
+    strings('legal.taxRegister.matters.state.$state');
+
 const _groups = ['taxes', 'levels', 'reliefs', 'standing', 'afterwards'];
 
 /// From what is answered for to what nobody has said anything of, each with its mark. A ring is what no rule answers.
@@ -221,7 +224,7 @@ class _Lead extends StatelessWidget {
               for (final MapEntry(key: state, value: hue) in _states.entries)
                 if (count(state) case final n when n > 0)
                   LeadPress(
-                    _said(strings, 'state.$state'),
+                    _stateOf(strings, state),
                     formats.count(n),
                     hue: hue,
                     isChosen: state == kept,
@@ -341,7 +344,7 @@ class _Lacking extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.one,
           children: [
-            BesideGrip(grip, child: Headline(_said(strings, 'state.no_source'))),
+            BesideGrip(grip, child: Headline(_stateOf(strings, 'no_source'))),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -380,7 +383,7 @@ class _Group extends StatelessWidget {
 
     return RowPanel(
       title: _said(strings, 'group.$group'),
-      about: shared == null ? null : _said(strings, 'state.$shared'),
+      about: shared == null ? null : _stateOf(strings, shared),
       children: [
         for (final matter in rows)
           _Matter(
@@ -437,7 +440,7 @@ class _MatterState extends State<_Matter> {
               children: [
                 Flexible(
                   child: Text(
-                    _said(strings, 'state.${matter['state']}'),
+                    _stateOf(strings, matter['state']),
                     style: context.type.bodySmall?.copyWith(color: context.shades.text2),
                   ),
                 ),
