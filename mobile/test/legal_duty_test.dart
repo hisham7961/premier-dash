@@ -528,6 +528,50 @@ void main() {
     expect(page.asked.map((one) => one.path), contains('$_duty/escalations/8/answer'));
   });
 
+  testWidgets('asking somebody to step in sends whom and why, and the work itself is handed on', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      dutyAnswer(
+        'at_risk',
+        over: {
+          'assignees': [
+            {
+              'task_id': 31,
+              'kind': 'obligation_filing',
+              'title': 'File the return',
+              'name': 'Fixture Reviewer',
+              'assigned_to': 6,
+              'target_on': '2026-12-28',
+              'may_hand_on': true,
+            },
+          ],
+        },
+      ),
+      more: {
+        '/legal/tasks/people': _people,
+        'POST $_duty/escalate': <String, dynamic>{},
+        'POST /legal/tasks/31/assignment': <String, dynamic>{},
+      },
+    );
+
+    await page.tap('Ask somebody to step in');
+    await page.tap('Ask them');
+    expect(page.asked.where((one) => one.method == 'POST'), isEmpty);
+    await _choose(page, 'To', 'Fixture Clerk');
+    await page.enter('Reason', 'The figures are not ready.');
+    await page.tap('Ask them');
+    expect(_sent(page, 'escalate'), {'raised_to': 5, 'reason': 'The figures are not ready.'});
+
+    await page.tap('Give to somebody else');
+    await _choose(page, 'Who does it', 'Fixture Clerk');
+    await page.tap('Give it to them');
+    expect(page.asked.lastWhere((one) => one.path == '/legal/tasks/31/assignment').body, {
+      'assigned_to': 5,
+    });
+  });
+
   testWidgets('closing needs a reason and says that it is not the same as meeting the duty', (
     tester,
   ) async {

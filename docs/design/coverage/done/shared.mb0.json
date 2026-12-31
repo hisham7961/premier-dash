@@ -12,7 +12,7 @@
     "judged": {
       "by": "judge-mb0",
       "on": "2026-12-31",
-      "words": "Three in one answer, with an answer by hand: a file that can be made, a draft that is made, a contract this reader may not begin. Name, what it holds and act read as one entry each, in both languages and grounds, at 360 with large letters and beside the list on a tablet. The boxes of before were mended by the judge."
+      "words": "What could be made, for whom and for which period, with one press; a failure stands right under it in words, and what this role may not record says so without a button."
     }
   },
   "phonepart:AsyncSection": {
@@ -214,7 +214,7 @@
     "judged": {
       "by": "judge-mb0",
       "on": "2026-12-31",
-      "words": "Closed, doubt comes first, in amber, before who wrote it and whose it is; open, two readings with their law, what was assumed and what is missing, and a reading that rests on no record says so in every field. Held at 360 with large letters and on a tablet. Its head was mended by the judge."
+      "words": "Approved rules and that nobody reviewed it stand open; behind one line lie the duties, the law with its version and since when, what was assumed, how fresh it is and what stays uncertain, in that order."
     }
   },
   "phonepart:MetricDefinitionBody": {
@@ -528,6 +528,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Seen on the first page of the assistant at 390, at 360 with large letters and on a tablet: each thread leaves its question at the middle of its lines and arrives in the act beneath, whichever way the page reads."
     }
   },
   "phonepart:TradingCalendar": {
@@ -658,16 +663,9 @@
     }
   },
   "phonesheet:ranking.exportAll": {
-    "rethought": {
-      "by": "mb0",
-      "on": "2026-12-31",
-      "why": "The kinds of file for the ranking with one switch for all rows instead of the shown ones, under the thumb and without a second step",
-      "question": "In which kind of file, and only what is shown or all of it?",
-      "leads": "The switch that takes all rows with their number, then the three kinds of file"
-    },
-    "seen": {
-      "by": "mb0",
-      "on": "2026-12-31"
+    "joined": {
+      "into": "phonesheet:ranking.export",
+      "why": "All rows, with their number, is a switch over the kinds of file in the same sheet, and no sheet of its own."
     }
   },
   "phonesheet:ranking.order": {
@@ -748,12 +746,6 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
-    }
-  },
-  "phonesheet:ranking.exportAll": {
-    "joined": {
-      "into": "phonesheet:ranking.export",
-      "why": "All rows, with their number, is a switch over the kinds of file in the same sheet, and no sheet of its own."
     }
   }
 }

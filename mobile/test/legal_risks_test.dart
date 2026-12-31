@@ -476,6 +476,29 @@ void main() {
     expect(page.says('The return and the ledger differ.'), isTrue);
   });
 
+  testWidgets('a correction sends what was changed and why, and nothing else', (tester) async {
+    Object? sent;
+    final page = await _register(
+      tester,
+      more: {
+        'POST $risksPath/1/corrections': (Asked asked) {
+          sent = asked.body;
+
+          return (200, oneRisk());
+        },
+        '$risksPath/1': oneRisk(),
+        ...aroundRisk(1),
+      },
+    );
+    await page.tap('Tax was paid short');
+    await page.tap('Correct or complete');
+    await page.enter('Title, in English', 'Tax was paid late');
+    await page.enter('Why it is being changed', 'The ledger was read again.');
+    await page.tap('Save');
+
+    expect(sent, {'title': 'Tax was paid late', 'reason': 'The ledger was read again.'});
+  });
+
   testWidgets('in Arabic nothing is left in English and no figure drifts', (tester) async {
     final page = await _register(tester, locale: 'ar');
     await _unfold(tester, page);
