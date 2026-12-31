@@ -5278,7 +5278,7 @@
 {"id":"phonepart:GiveRemark","kind":"part","name":"GiveRemark","file":"screens/workforce/academy/give_remark.dart","center":"workforce","on":["OrderScreen","ResultScreen"]},
 {"id":"phonepart:TrialRow","kind":"part","name":"TrialRow","file":"screens/workforce/academy/learner_screen.dart","center":"workforce","within":"phone:LearnerScreen","why":"no press led to it","met":false,"on":["LearnerScreen"]},
 {"id":"phonepart:LedList","kind":"part","name":"LedList","file":"screens/workforce/academy/led_list.dart","center":"workforce","on":["FeedbackScreen","LessonsScreen","workforce/academy/PapersScreen"]},
-{"id":"phonepart:LedPair","kind":"part","name":"LedPair","file":"screens/workforce/academy/led_list.dart","center":"workforce","why":"no press led to it","met":false,"onPages":34},
+{"id":"phonepart:LedPair","kind":"part","name":"LedPair","file":"screens/workforce/academy/led_list.dart","center":"workforce","why":"no press led to it","met":false,"onPages":31},
 {"id":"phonepart:InFoot","kind":"part","name":"InFoot","file":"screens/workforce/academy/led_list.dart","center":"workforce","why":"no press led to it","met":false,"onPages":37},
 {"id":"phonepart:LessonForm","kind":"part","name":"LessonForm","file":"screens/workforce/academy/lesson_form.dart","center":"workforce","within":"phone:LessonsScreen","why":"no press led to it","met":false,"on":["LessonsScreen"]},
 {"id":"phonepart:LessonTold","kind":"part","name":"LessonTold","file":"screens/workforce/academy/lesson_told.dart","center":"workforce","within":"phone:OfficeApprovalScreen","on":["OfficeApprovalScreen"]},
