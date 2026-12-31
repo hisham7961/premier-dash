@@ -568,6 +568,176 @@
       "page": "^ExecutiveReviewScreen$",
       "what": "^GET /(legal/(inbox|obligations|rule-versions|standing-tasks)|workforce/mine/work-behind)",
       "why": "Asked for by the page behind a finding of a step, which its row inside the opened step leads to as before."
+    },
+    {
+      "page": "^(LawSearchScreen|CompanyLawSearchScreen)$",
+      "what": "^\"(الدول والقواعد|المصادر الرسمية|القواعد|Jurisdictions & rules|Official sources|Rules)\" (is \"|\\(button\\)|to /RulesScreen)|^الدول والأماكن$|^GET /legal/packs|^/(LawSearchScreen|CompanyLawSearchScreen)",
+      "why": "The group and the page in it are one press; the rules, the places and the sources beside this page are rows of the list it opens, and the search is a part of the sources reached by its own name."
+    },
+    {
+      "page": "^LawSearchScreen$",
+      "what": "^الكويت$",
+      "why": "The place of a site stands in the line under the name of the site, after what is published there."
+    },
+    {
+      "page": "^CompanyLawSearchScreen$",
+      "what": "^(Yes|نعم)$",
+      "why": "That searching is on is said by the subjects themselves, a mark for each on the black piece, and no longer by a Yes beside a label."
+    },
+    {
+      "page": "^(CompanyLawSearchScreen|RisksScreen|WhatAppliesScreen|legal/CasesScreen)$",
+      "what": "^\"(الكيان القانوني|Legal entity)[^\"]*\" is \"",
+      "why": "The company is under the name of the page and is chosen there, its books are named at the foot."
+    },
+    {
+      "page": "^(RisksScreen|legal/CasesScreen)$",
+      "what": "^\"(المخاطر والقضايا|المخاطر|القضايا|الضوابط والسجلات|Risks & cases|Risks|Cases|Controls & registers)\" (is \"|\\(button\\)|to /)|^GET /legal/(compliance-modules|entities/\\d+/(compliance-due-items|compliance-requirements|cases|risks|risk-heatmap|penalty-exposure|penalty-forecast)\\?)",
+      "why": "Risks, cases and the controls are rows of the list that the press with the name of their group opens; they stood beside each other in a second row, and what each asks is asked once it is opened."
+    },
+    {
+      "page": "^RisksScreen$",
+      "what": "^GET /legal/entities/1/risks/4(/|\\?)",
+      "why": "Asked for by the page of this risk, which its row in the register opens; the tour opened the risk that stands first under its severity."
+    },
+    {
+      "page": "^RisksScreen$",
+      "what": "^\"(If penalties keep arriving|إذا استمرت الغرامات)[^\"]*\"",
+      "why": "The forecast is a piece of its own with its three stretches as presses, and says in it that there is nothing to project from; it was one press with all of its words."
+    },
+    {
+      "page": "^RisksScreen$",
+      "what": "^\"(Open Cedarline Medical|افتح شركة خط الأرز)[^\"]*\" is \"",
+      "why": "The company with a grave breach is pressed by its own name on the piece about grave breaches."
+    },
+    {
+      "page": "^RisksScreen$",
+      "what": "^\"(How these figures are worked out|كيف تُحسب هذه الأرقام)\" \\(button\\)$|^(الغرامة المحتملة تقدير مبني|لا يُحتسب هذا الرقم بعد|A possible penalty is an estimate|This figure is not measured yet)",
+      "why": "How the amounts are reached stands with the amounts, in the first line after the register and at the foot; where no risk was ever recorded there is no amount to explain, and the page says that alone."
+    },
+    {
+      "page": "^RisksScreen$",
+      "what": "^(تجاوزت موعدها القانوني|مقترحة لم تُؤكَّد|Past their legal deadline|Proposed, not confirmed)$",
+      "why": "The late and the proposed are keys of the grid with their number, and are not named where there are none."
+    },
+    {
+      "page": "^RisksScreen$",
+      "what": "^\"(عوامل التصفية|Filters)\" \\(button\\)$|^(السجل|The register|مفروضة أو متفق عليها|Imposed or agreed|غير متاح|Not available)$",
+      "why": "Where no risk was ever recorded for a company the black piece says so in large words, and neither a register to narrow nor an amount stands under it; with one on record all of them are there."
+    },
+    {
+      "page": "^legal/CasesScreen$",
+      "what": "^0 \"(القضايا المفتوحة|تجاوزت موعدها|مفتوحة بلا موعد مسجَّل|مقترحة لم تُؤكَّد|Open cases|Open no deadline recorded|Past their deadline|Proposed not confirmed)\"$|^(أقرب موعد|Next deadline|تجاوزت موعدها|Past their deadline|لا توجد قضية مفتوحة|No case is open|مفتوحة بلا موعد مسجَّل|Open, no deadline recorded|مقترحة لم تُؤكَّد|Proposed, not confirmed|سجل القضايا|The case file)$|^\"(عوامل التصفية|Filters)\" \\(button\\)$",
+      "why": "A company for which no case was ever recorded says that in large words; four counts of nought, a next day that is none and an empty file to narrow stood in its place."
+    },
+    {
+      "page": "^legal/CaseScreen$",
+      "what": "^أقمناها$",
+      "why": "Who brought the case is part of the one line under its name, with the kind and the other side."
+    },
+    {
+      "page": "^WhatAppliesScreen$",
+      "what": "^\"(What applies|ما ينطبق( علينا)?|نظرة عامة|Overview|برج التحكم|Control tower)\" (is \"|\\(button\\)|to /)",
+      "why": "The pages of the overview are rows of the list the name of the group opens, each with what it is for."
+    },
+    {
+      "page": "^WhatAppliesScreen$",
+      "what": "^\"(Nobody can say yet|لا أحد يستطيع الجزم بعد)[^\"]*\" is \"|^0 \"(Added by a person|Let go by an exemption|Do not apply|أضافها شخص|أُسقطت بإعفاء|لا تنطبق)\"",
+      "why": "How the duties fall is one band on black with a key for each part that has any; what nobody can say has its own number on amber, and counts of nought are not named."
+    },
+    {
+      "page": "^WhatAppliesScreen$",
+      "what": "^\"[^\"]*(It applies|Nobody can say yet|No date|Due \\d|ينطبق|بلا موعد|يستحق في|لا أحد يستطيع)[^\"]*\" (is \"|\\(button\\)$)|^2027-01-30 \"Due\" stands|^\"(How it came to this answer|كيف وصلت إلى هذا الجواب)\" \\(button\\)$",
+      "why": "A duty is its name, its place and period, and its day at the end of the row; why it applies, what is missing and the rules open under the row, and there The duty in full leads to its page."
+    },
+    {
+      "page": "^WhatAppliesScreen$",
+      "what": "^GET /legal/(changes|obligations|rule-versions|sources)[/?]",
+      "why": "Asked for by the pages of the duty, its rule and its source, which are reached from inside the opened row of the duty as they were from its card."
+    },
+    {
+      "page": "^OfficerRunScreen$",
+      "what": "^(How it ended|كيف انتهت|Set off|ما أطلقها)$",
+      "why": "The ending in large words is the head of the run, and what set it off is the line under the name of the run; neither has a label."
+    },
+    {
+      "page": "^OfficerRunScreen$",
+      "what": "^تعذّر إنجاز # أمور\\.$|^\\d+ things could not be done",
+      "why": "What it could not do is the amber piece with its number at the head and each thing with its reason beneath."
+    },
+    {
+      "page": "^OfficerRunScreen$",
+      "what": "^(Purchases|Sales) |^(اتفاق المطلوب|مبيعات فُوتِرت|مشتريات استُلِمت)",
+      "why": "A record the run read is named inside its own step, and records that have one name are one line with their count."
+    },
+    {
+      "page": "^OfficerRunScreen$",
+      "what": "to /legal/OfficerScreen$|^GET /(legal/entities/1/officer|workforce/mine/who-works-on)",
+      "why": "What the run found leads to the officer's page from the step that found it, where the link stood among the records read; the way back leads there as well."
+    },
+    {
+      "page": "^RiskScreen$",
+      "what": "^GET /legal/entities/1/cases/1|to /legal/CaseScreen$",
+      "why": "The case that decides the risk is named with the cases about it further down the page and opens from there; the tour pressed another of them."
+    },
+    {
+      "page": "^RiskScreen$",
+      "what": "^\"(About this risk|عن هذه المخاطرة)[^\"]*\" \\(button\\)$",
+      "why": "What was folded under About this risk lies open: the square of severity and likelihood, how sure it is, and that none is worked out from the others."
+    },
+    {
+      "page": "^RiskScreen$",
+      "what": "^(Closing it|إغلاقها|Standing|الثبوت|What is being done|ما يجري عمله|المعالجة|مفتوح|Responsible|المسؤول|Nobody yet|لا أحد بعد|Nobody has been given anything to do about it yet\\.|لم يُكلَّف أحد بشيء بشأنها بعد\\.)$",
+      "why": "What the risk waits for is named once, on the piece that asks for it with its act; who deals with it and how it stands are one line at the foot of the penalty, and a thing said there is not said again below."
+    },
+    {
+      "page": "^RiskScreen$",
+      "what": "^2026-12-28 \"Owner\"$",
+      "why": "Who filed the evidence and when is said once under the pieces where all of them agree."
+    },
+    {
+      "page": "^ExecutiveReviewScreen$",
+      "what": "^(المتبقي للسداد، في #|المصدر: (أرصدة الضرائب|الدفاتر في أودو)|الفرق بين القواعد والدفاتر|تقدير$|السداد المسجَّل هنا بلا مستند|لا يوجد هنا سداد مسجَّل|لم تُحدَّد من السجلات النسبة)|^20 \"لم تُحدَّد من السجلات",
+      "why": "Where a figure of a step comes from and why one is missing stands with the figures, under What it rests on inside that step."
+    },
+    {
+      "page": "^ExecutiveReviewScreen$",
+      "what": "^(التحقق من انطباق الآتي:|السلع المبيعة تحت تسجيل في الخارج|بموجب:|بانتظار القرار$|فتحته هذه المراجعة$|مشاركة مستند مع جهة خارجية:)",
+      "why": "What a step made, by which rule and how it stands is read inside that step, under what it found."
+    },
+    {
+      "page": "^LegalHistoryScreen$",
+      "what": "^GET /legal/approvals\\?companies\\[\\]=1&status=pending",
+      "why": "Asked for by the page of approvals behind a decision on the thread, which its row opens as before."
+    },
+    {
+      "page": "^RisksScreen$",
+      "what": "^\"تاريخ الاكتشاف في أي وقت\" is ",
+      "why": "When the risks were found is the round press at the head of the black piece until something is chosen; then it says the stretch."
+    },
+    {
+      "page": "^RisksScreen$",
+      "what": "^\"فتح شركة خط الأرز[^\"]*\" is ",
+      "why": "The press names the company and how many grave breaches it has, where it said open and the name alone."
+    },
+    {
+      "page": "^RisksScreen$",
+      "what": "^0 \"(تجاوزت موعدها القانوني|مقترحة لم تُؤكَّد)\" stands",
+      "why": "The late and the proposed are keys of the grid and are not named where there are none."
+    },
+    {
+      "page": "^WhatAppliesScreen$",
+      "what": "^0 \"أعفاها استثناء معتمد\" stands|^2027-01-30 \"يستحق في\" stands",
+      "why": "The day of a duty is the end of its row and has no label; an exemption is named beside the band only where there is one."
+    },
+    {
+      "page": "^WhatAppliesScreen$",
+      "what": "^the link to /DutyScreen was called \"",
+      "why": "The row of a duty opens why it applies, and there the press called The duty in full leads to its page."
+    },
+    {
+      "page": "^legal/CasesScreen$",
+      "what": "^0 \"تجاوزت موعدها\" is 1 now$",
+      "why": "With no case on record the page has no counts; the one that is read there is of the company with a late case, chosen after it."
     }
   ]
 }
