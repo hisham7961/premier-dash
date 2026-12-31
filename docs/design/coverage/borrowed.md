@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 181 | 871 | 626 |
+| Ruled paper (`paper`) | 180 | 870 | 625 |
 | A flow in bands (`flow`) | 52 | 1572 | 1069 |
 | A heading that states the finding (`finding`) | 84 | 148 | 109 |
-| Any of the three | 317 | 1757 of 3810 | 1185 |
+| Any of the three | 316 | 1756 of 3809 | 1184 |
 
 ## Where mending reaches furthest
 
@@ -775,7 +775,7 @@ Built of the new parts, and not finished:
 
 And 75 that wait for their redesign.
 
-## Strategy (235 of 399 lines)
+## Strategy (234 of 398 lines)
 
 Built of the new parts, and not finished:
 
@@ -893,7 +893,7 @@ Built of the new parts, and not finished:
 - `phonesheet:CenterSwitch.t`: paper ×1; first kit/rows.dart:167
 - `phonesheet:makeTitle`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phonesheet:BriefActs.RoundAct`: flow ×2; first kit/draw/drawing.dart:522
-- `phonesheet:strategy.parts.evidence.openOf`: paper ×2; first screens/strategy/parts/statement.dart:67
+- `phonesheet:strategy.parts.evidence.openOf`: paper ×1; first kit/rows.dart:167
 - `phonesheet:phone.case`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phonepart:OptionsPanel`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phonepart:DecisionContent`: paper ×1, flow ×2; first kit/rows.dart:167
@@ -969,7 +969,6 @@ Built of the new parts, and not finished:
 - `phonepart:ProjectLevers`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:ProjectCash`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:ScoreCard`: flow ×4; first screens/strategy/parts/charts.dart:764
-- `phonepart:StatementTile`: paper ×1; first screens/strategy/parts/statement.dart:67
 - `phonepart:EvidenceList`: paper ×1; first kit/rows.dart:167
 - `phonepart:GoalRow`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:WorkRows`: paper ×1, flow ×2; first kit/rows.dart:167
