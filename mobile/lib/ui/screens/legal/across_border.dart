@@ -247,9 +247,9 @@ class _Name extends StatelessWidget {
           spacing: Space.two,
           children: [
             SizedBox.square(
-              dimension: 12,
+              dimension: HueMark.usual,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(HueMark.usual * .34),
                 child: switch (part.side) {
                   Lies.abroad => ColoredBox(color: context.hues.sky.hue.withValues(alpha: shade)),
                   Lies.unplaced => Hatched(color: context.hues.amber.hue),
