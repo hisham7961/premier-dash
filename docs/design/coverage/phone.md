@@ -726,7 +726,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:sources_screens._ask` | gone | screens/strategy/fetch/sources_screens.dart |  |
 | ····· | `phonesheet:ViewBar.ChoiceCell` | gone | screens/strategy/view_bar.dart |  |
 
-## AI workforce and virtual office (93 lines, 150 surfaces within them)
+## AI workforce and virtual office (93 lines, 153 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -803,9 +803,11 @@ Counts of everything are in `web.md`.
 | r···j | `phone:PeopleScreen` | screen | screens/workforce/people/people_screen.dart | empty, sending, refused |
 | r···j | `phone:PersonScreen` | screen | screens/workforce/people/person_screen.dart | empty |
 | | `phonepart:PersonLead`*, `phonepart:AroundThem`*, `phonepart:MaySayYes`* | part | in it | |
-| ····· | `phone:AskScreen` | screen | screens/workforce/plan/ask_screen.dart | empty |
+| r···· | `phone:AskScreen` | screen | screens/workforce/plan/ask_screen.dart | empty, refused |
+| | `phoneform:ask_screen` | form | in it | |
+| | `phonepart:PlanWaits`*, `phonepart:WaysAtOnce`* | part | in it | |
 | r···· | `phone:ProjectScreen` | screen | screens/workforce/plan/project_screen.dart | empty |
-| ····· | `phone:PlanVersionScreen` | screen | screens/workforce/plan/project_screen.dart, not reached: no address and no press led to it |  |
+| r···· | `phone:PlanVersionScreen` | screen | screens/workforce/plan/project_screen.dart, not reached: no address and no press led to it | empty, refused |
 | r···· | `phone:ProjectsScreen` | screen | screens/workforce/plan/projects_screen.dart | empty |
 | | `phonepart:ProjectsAlong`* | part | in it | |
 | ····· | `phone:workforce/quality/AdviceScreen` | screen | screens/workforce/quality/advice_screen.dart | empty |

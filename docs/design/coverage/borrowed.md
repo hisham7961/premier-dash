@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 177 | 895 | 657 |
+| Ruled paper (`paper`) | 177 | 895 | 658 |
 | A flow in bands (`flow`) | 52 | 1574 | 1091 |
 | A heading that states the finding (`finding`) | 85 | 150 | 111 |
-| Any of the three | 314 | 1771 of 3821 | 1221 |
+| Any of the three | 314 | 1771 of 3822 | 1222 |
 
 ## Where mending reaches furthest
 
@@ -995,7 +995,7 @@ Built of the new parts, and not finished:
 
 And 33 that wait for their redesign.
 
-## AI workforce and virtual office (148 of 303 lines)
+## AI workforce and virtual office (148 of 304 lines)
 
 Built of the new parts, and not finished:
 
@@ -1087,6 +1087,7 @@ Built of the new parts, and not finished:
 - `phone:OrganisationScreen`: paper ×1, flow ×1; first kit/rows.dart:167
 - `phone:DepartmentScreen`: paper ×1; first kit/rows.dart:167
 - `phone:PersonScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:AskScreen`: paper ×1; first kit/rows.dart:167
 - `phone:ProjectScreen`: paper ×1; first kit/rows.dart:167
 - `phone:PlanVersionScreen`: paper ×1; first kit/rows.dart:167
 - `phone:ProjectsScreen`: paper ×1; first kit/rows.dart:167
@@ -1127,7 +1128,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOfSomebody`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phonepart:WorkLine`: flow ×2; first kit/draw/drawing.dart:522
 
-And 21 that wait for their redesign.
+And 20 that wait for their redesign.
 
 ## Enterprise center (V7) (114 of 254 lines)
 
