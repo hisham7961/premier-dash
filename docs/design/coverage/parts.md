@@ -143,7 +143,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:NamedPick` | part | kit/scope.dart, on 12 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:NamedPicks` | part | kit/scope.dart, on 4 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Segments` | part | kit/segments.dart, on 3 pages, not reached: no press led to it |  |
-| ····· | `phonepart:InSight` | part | kit/segments.dart, on 258 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:InSight` | part | kit/segments.dart, on 258 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:kit/Choice` | part | kit/segments.dart, on 255 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:SheetFrame` | part | kit/sheet.dart, on 298 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:AboveKeys` | part | kit/sheet.dart, on 298 pages, not reached: no press led to it |  |
