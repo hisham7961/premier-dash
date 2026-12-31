@@ -103,8 +103,9 @@ test('a draft is changed, asked for or thrown away, and a reader who may not pla
     says(page, 'The last request was refused', 'No version of it holds yet');
     await page.click('Ask for approval');
     await page.click('Ask for approval', 1);
+    await page.click('More: Ad spend');
     await page.click('Throw away');
-    await page.click('Throw away', 1);
+    await page.click('Throw away');
     page.close();
     assert.deepEqual(sent, [['ask', { lock_version: 2 }], ['gone', { lock_version: 2 }]]);
 
