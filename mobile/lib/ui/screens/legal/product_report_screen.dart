@@ -194,7 +194,7 @@ class _Harm extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: Space.one,
           children: [
-            Text(said('howSerious.${report['severity']}'), style: FigureSize.high.style(context)),
+            Text(said('howSerious.${report['severity']}'), style: FigureSize.high.words(context)),
             NameText(isolated('${report['product']}'), style: context.type.titleSmall),
           ],
         ),

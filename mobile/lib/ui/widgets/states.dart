@@ -379,6 +379,7 @@ class AsyncSection<T> extends StatefulWidget {
     this.shape,
     this.beside,
     this.isFrame = false,
+    this.grip,
   });
 
   final Future<T> Function() load;
@@ -398,6 +399,10 @@ class AsyncSection<T> extends StatefulWidget {
   /// What the part is called, where several stand on one page: it comes in its shape as every other, and
   /// a failure is one low piece that says which part is missing.
   final String? called;
+
+  /// The corner that is out of it, where a [called] part is the lower one of two that grip into each other: it keeps clear of the
+  /// upper one while it comes and where it fails as well.
+  final Cuts? grip;
 
   /// An answer already in hand, drawn at once instead of asked for.
   final T? initial;
@@ -463,19 +468,22 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
     // Where a question may be answered with nothing, that is an answer too, and no failure.
     if (result.hasValue || (result.state == LoadState.ready && null is T)) {
       // As high as what it says: a sheet that waits for its choices stands at the foot of the window, its act under the thumb.
+      final old = result.isStale
+          ? StaleNotice(
+              state: result.notRefreshed!,
+              onRetry: result.isLoading ? null : refresh,
+              margin: EdgeInsets.zero,
+            )
+          : null;
+      final isBelow = widget.grip != null;
+
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (result.isStale) ...[
-            StaleNotice(
-              state: result.notRefreshed!,
-              onRetry: result.isLoading ? null : refresh,
-              margin: EdgeInsets.zero,
-            ),
-            const SizedBox(height: 12),
-          ],
+          if (old != null && !isBelow) ...[old, const SizedBox(height: 12)],
           widget.builder(context, result.value as T),
+          if (old != null && isBelow) ...[const SizedBox(height: 12), old],
         ],
       );
     }
@@ -484,7 +492,21 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
       return widget.title != null
           ? const SizedBox.shrink()
           : widget.shape ??
-                PanelSkeleton(rows: widget.rows, panel: widget.panel, scrollable: false);
+                (widget.grip == null
+                    ? PanelSkeleton(rows: widget.rows, panel: widget.panel, scrollable: false)
+                    : ExcludeSemantics(
+                        child: _below(
+                          const Skeleton(width: 120),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: Space.five,
+                            children: [
+                              for (var at = 0; at < widget.rows; at++)
+                                Skeleton(width: at.isEven ? 220 : 160),
+                            ],
+                          ),
+                        ),
+                      ));
     }
 
     return switch (_page) {
@@ -500,19 +522,31 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
     };
   }
 
+  /// The lower piece of a pair, its name beside the foot that grips into it.
+  Widget _below(Widget name, Widget child) => Tile(
+    grip: widget.grip,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        BesideGrip(widget.grip, child: name),
+        child,
+      ],
+    ),
+  );
+
   /// What went wrong with this part, or with all of the page where it speaks for the others too.
   Widget _failed(BuildContext context, {Future<void> Function()? forAll}) {
     final result = _result;
     if ((forAll == null ? widget.called : null) case final name?) {
-      return Tile(
-        title: name,
-        child: StateBlock(
-          state: result.state,
-          body: result.error?.whyClosed,
-          onRetry: refresh,
-          isLine: true,
-        ),
+      final block = StateBlock(
+        state: result.state,
+        body: result.error?.whyClosed,
+        onRetry: refresh,
+        isLine: true,
       );
+
+      return widget.grip == null ? Tile(title: name, child: block) : _below(Headline(name), block);
     }
 
     return Padding(

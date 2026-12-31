@@ -398,13 +398,22 @@ Widget? stepOf(LookWords words, Json change) {
 /// What changed: the sentence of it, the step where it is an amount, and when it was seen. The rest of what is known of it, and what it
 /// rests on, open under it.
 class ChangeRow extends StatelessWidget {
-  const ChangeRow(this.change, {super.key, required this.repository, this.onOpen});
+  const ChangeRow(
+    this.change, {
+    super.key,
+    required this.repository,
+    this.onOpen,
+    this.tellsStep = true,
+  });
 
   final Json change;
   final LookRepository repository;
 
   /// To what it changed at. On its own page that would lead nowhere.
   final VoidCallback? onOpen;
+
+  /// Not where a drawing over the row has its step.
+  final bool tellsStep;
 
   @override
   Widget build(BuildContext context) {
@@ -432,7 +441,7 @@ class ChangeRow extends StatelessWidget {
         words('changes.observed', {'when': words.moment(change['observed_at'])}),
         for (final doubt in rowsOf(change['doubts'])) ?words.said(doubt),
       ].join('\n'),
-      beneath: stepOf(words, change),
+      beneath: tellsStep ? stepOf(words, change) : null,
       within: (context) => Padding(
         padding: const EdgeInsets.only(bottom: Space.three),
         child: PartsBelow(spacing: Space.one, [

@@ -1,4 +1,17 @@
 {
+  "phone:ActivityScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "May this business do this, does it do it, and what follows?",
+      "leads": "The standing in words over two lanes of the same days: what the licence allows and what is done",
+      "why": "Licence and practice were two panels of sentences; they are two lanes now, and the gap between them is the lead. The step that closes it stands on lime and grips in. Requirements joined the country that brings them; countries nobody looked at are one line; subjects and pages are folded."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:ApprovalsScreen": {
     "rethought": {
       "by": "ml0",
@@ -169,6 +182,19 @@
       "phonesheet:Recurring._add": "What is to be repeated, by whom and how often",
       "phonepart:FigureBeside": "The count and its dots share one line in the lead",
       "phonepart:NarrowedTo": "What the list is narrowed to, and the way back to all of it"
+    }
+  },
+  "phone:LawSearchScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Does it look for the law by itself, and how much of what a day may take has today taken?",
+      "leads": "On or off in one word, over a bar for each limit of a day with what today has taken of it",
+      "why": "Nine lines of names and numbers were one list; the four that are used up in a day are bars on the black piece with the act to change them, the named sites grip into it, and who named a site and where it begins opens under its line. The other limits are pairs, and the three ways on are rows."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
     }
   },
   "phone:LegalHistoryScreen": {

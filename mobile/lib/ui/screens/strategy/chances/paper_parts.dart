@@ -23,53 +23,55 @@ import 'chance_desk.dart';
 import 'paper_lead.dart';
 import 'papers_screens.dart' show added, spanOf;
 
+const _measures = {
+  'net_cash': MetricKind.money,
+  'lowest_cash': MetricKind.money,
+  'payback_months': MetricKind.count,
+  'npv': MetricKind.money,
+  'irr': MetricKind.percent,
+  'roi': MetricKind.percent,
+  'profit': MetricKind.money,
+  'break_even_revenue': MetricKind.money,
+};
+
+/// What any of the cases of a way was worked out for.
+List<String> _worksOut(Json its) => [
+  for (final measure in _measures.keys)
+    if (mapOf(its['cases']).keys.any((one) => figureIn(its, one, measure).isNotEmpty)) measure,
+];
+
+String _project(ChanceDesk desk, String key, [Map<String, Object?>? args]) =>
+    desk.strings('strategy.parts.project.$key', args);
+
 /// The ways of the paper, doing nothing among them, and the money of the one that is in view.
-class PaperWays extends StatefulWidget {
-  const PaperWays(this.ways, {super.key, required this.worked, required this.desk});
+class PaperWays extends StatelessWidget {
+  const PaperWays(
+    this.ways, {
+    super.key,
+    required this.worked,
+    required this.shown,
+    required this.onShow,
+    required this.desk,
+  });
 
   final List<Json> ways;
 
   /// The figures of each, by its key. One without any is not in there.
   final Json worked;
+
+  /// The way whose money is in view. Null where none has figures.
+  final Json? shown;
+  final void Function(Json way) onShow;
   final ChanceDesk desk;
 
-  @override
-  State<PaperWays> createState() => _PaperWaysState();
-}
+  /// Only where two or more have figures is there one to bring up.
+  bool get _isToChoose => ways.where((way) => worked[way['key']] != null).length > 1;
 
-class _PaperWaysState extends State<PaperWays> {
-  static const _measures = {
-    'net_cash': MetricKind.money,
-    'lowest_cash': MetricKind.money,
-    'payback_months': MetricKind.count,
-    'npv': MetricKind.money,
-    'irr': MetricKind.percent,
-    'roi': MetricKind.percent,
-    'profit': MetricKind.money,
-    'break_even_revenue': MetricKind.money,
-  };
-
-  Object? _picked;
-
-  ChanceDesk get _desk => widget.desk;
-
-  List<Json> get _worked => [
-    for (final way in widget.ways)
-      if (widget.worked[way['key']] != null) way,
-  ];
-
-  String _t(String key, [Map<String, Object?>? args]) => _desk.t('paper.$key', args);
-
-  String _project(String key, [Map<String, Object?>? args]) =>
-      _desk.strings('strategy.parts.project.$key', args);
+  String _t(String key, [Map<String, Object?>? args]) => desk.t('paper.$key', args);
 
   @override
   Widget build(BuildContext context) {
-    final worked = _worked;
-    final shown =
-        worked.where((way) => way['key'] == _picked).firstOrNull ??
-        worked.where((way) => way['is_chosen'] == true).firstOrNull ??
-        worked.firstOrNull;
+    final shown = this.shown;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -77,10 +79,9 @@ class _PaperWaysState extends State<PaperWays> {
       children: [
         RowPanel(
           title: _t('ways'),
-          about: worked.isEmpty ? _t('waysNoFigures') : _t('waysNote'),
+          about: shown == null ? _t('waysNoFigures') : _t('waysNote'),
           children: [
-            for (final way in widget.ways)
-              _way(context, way, isShown: worked.length > 1 && way == shown),
+            for (final way in ways) _way(context, way, isShown: _isToChoose && way == shown),
           ],
         ),
         if (shown == null)
@@ -93,7 +94,7 @@ class _PaperWaysState extends State<PaperWays> {
 
   /// A press on a way that has figures brings them up under it.
   Widget _way(BuildContext context, Json way, {required bool isShown}) {
-    final its = mapOrNull(widget.worked[way['key']]);
+    final its = mapOrNull(worked[way['key']]);
     final isChosen = way['is_chosen'] == true;
 
     return Semantics(
@@ -101,17 +102,17 @@ class _PaperWaysState extends State<PaperWays> {
       child: EntryRow(
         name: isolated('${way['title']}'),
         lead: PointLight(isChosen ? context.hues.teal : null),
-        about: inOneLine(_desk, [if (isChosen) _t('chosen'), _terms(its) ?? _t('noFigures')]),
+        about: inOneLine(desk, [if (isChosen) _t('chosen'), _terms(its) ?? _t('noFigures')]),
         figure: its == null
             ? null
             : Figure(Metric.from(figureIn(its, 'base', 'net_cash')), marked: false),
-        under: its == null ? null : _project('figures.net_cash'),
+        under: its == null ? null : _project(desk, 'figures.net_cash'),
         beneath: quietly(context, [isolated('${way['what']}')]),
-        onTap: its == null || _worked.length < 2
+        onTap: its == null || !_isToChoose
             ? null
             : () {
                 Feel.choose();
-                setState(() => _picked = way['key']);
+                onShow(way);
               },
       ),
     );
@@ -120,116 +121,131 @@ class _PaperWaysState extends State<PaperWays> {
   /// Over which months and in which currency a way is told: two that differ in them are not alike.
   String? _terms(Json? its) => its == null
       ? null
-      : _desk.many('paper.overMonths', (its['months'] as num?)?.toInt() ?? 0, {
-          'from': _desk.day(its['starts_on']),
+      : desk.many('paper.overMonths', (its['months'] as num?)?.toInt() ?? 0, {
+          'from': desk.day(its['starts_on']),
           'currency': named(its['currency']),
         });
 
   List<Widget> _money(BuildContext context, Json way) {
-    final its = mapOf(widget.worked[way['key']]);
+    final its = mapOf(worked[way['key']]);
     final cases = mapOf(its['cases']);
-    final has = [
-      for (final measure in _measures.keys)
-        if (cases.keys.any((one) => figureIn(its, one, measure).isNotEmpty)) measure,
-    ];
-    final lines = rowsOf(mapOf(way['plan'])['lines']);
 
     return [
       ProjectCash(its, title: _t('cashTitle')),
       RowPanel(
         key: ValueKey(way['key']),
         title: isolated('${way['title']}'),
-        about: _desk.t('phone.paper.cases'),
+        about: desk.t('phone.paper.cases'),
         foot: quietly(context, [
           _t('moneyNote'),
           for (final which in const ['worst', 'best'])
             if (mapOf(mapOf(cases[which])['case'])['why'] case final String why when why.isNotEmpty)
-              _desk.says(_project('cases.$which'), named(why)),
+              desk.says(_project(desk, 'cases.$which'), named(why)),
         ]),
-        children: [for (final measure in has) _figure(context, its, measure)],
-      ),
-      RowPanel(
-        title: _desk.t('phone.paper.behind'),
-        children: [
-          FoldRow(
-            name: _t('lines.title'),
-            figureText: isolated(_desk.count(lines.length)),
-            beneath: lightsOf([for (final line in lines) hueOfBasis(line['basis'], context.hues)]),
-            within: (context) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [for (final line in lines) _line(context, line)],
-            ),
-          ),
-          FoldRow(name: _t('months.title'), within: (context) => _months(context, its)),
-          if (rowsOf(its['sensitivity']).isNotEmpty)
-            FoldRow(name: _project('sensitivity'), within: (_) => ProjectLevers(its)),
-          FoldRow(
-            name: _desk.t('phone.paper.how'),
-            within: (context) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                for (final line in [
-                  ...notesOfProject(_desk.strings, its),
-                  _t('cashHow'),
-                  _t('cashEstimate'),
-                ])
-                  ProseText(line),
-                for (final measure in has)
-                  if (_desk.strings.or('strategy.parts.project.figures.${measure}Note', '')
-                      case final said when said.isNotEmpty)
-                    ProseText(_desk.says(_project('figures.$measure'), said)),
-              ],
-            ),
-          ),
-        ],
+        children: [for (final measure in _worksOut(its)) _figure(context, its, measure)],
       ),
     ];
   }
 
   /// As planned at its end, and under it from the worse to the better case.
   Widget _figure(BuildContext context, Json its, String measure) {
-    final name = _project('figures.$measure');
+    final name = _project(desk, 'figures.$measure');
     final metric = Metric.from(figureIn(its, 'base', measure));
 
     return EntryRow(
       name: name,
       figure: Figure(metric, kind: _measures[measure]!, marked: false),
       about: measure == 'lowest_cash' && metric.isAvailable && metric.meta['month'] is String
-          ? isolated(_desk.formats.bucket(metric.meta['month'] as String, 'month'))
+          ? isolated(desk.formats.bucket(metric.meta['month'] as String, 'month'))
           : null,
       beneath: quietly(context, [
-        spanOfCases(_desk, its, measure),
+        spanOfCases(desk, its, measure),
         // Why the plan has none, and where one of the other cases has none.
         for (final note in {
           for (final which in const ['base', 'worst', 'best'])
             if (figureIn(its, which, measure) case final one when one.isNotEmpty)
-              for (final note in figureNotes([(name, Metric.from(one))], _desk.strings)) note.text,
+              for (final note in figureNotes([(name, Metric.from(one))], desk.strings)) note.text,
         })
           note,
       ]),
+    );
+  }
+}
+
+/// What the money of the way in view comes out of: its amounts, its months, what would change it most, how it is worked
+/// out. Folded, for the figures are read first.
+class PaperBehind extends StatelessWidget {
+  const PaperBehind(this.way, this.its, {super.key, required this.desk});
+
+  final Json way;
+
+  /// The figures of [way].
+  final Json its;
+  final ChanceDesk desk;
+
+  String _t(String key, [Map<String, Object?>? args]) => desk.t('paper.$key', args);
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = rowsOf(mapOf(way['plan'])['lines']);
+
+    return RowPanel(
+      title: desk.t('phone.paper.behind'),
+      children: [
+        FoldRow(
+          name: _t('lines.title'),
+          figureText: isolated(desk.count(lines.length)),
+          beneath: lightsOf([for (final line in lines) hueOfBasis(line['basis'], context.hues)]),
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [for (final line in lines) _line(context, line)],
+          ),
+        ),
+        FoldRow(name: _t('months.title'), within: (context) => _months(context, its)),
+        if (rowsOf(its['sensitivity']).isNotEmpty)
+          FoldRow(name: _project(desk, 'sensitivity'), within: (_) => ProjectLevers(its)),
+        FoldRow(
+          name: desk.t('phone.paper.how'),
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              for (final line in [
+                ...notesOfProject(desk.strings, its),
+                _t('cashHow'),
+                _t('cashEstimate'),
+              ])
+                ProseText(line),
+              for (final measure in _worksOut(its))
+                if (desk.strings.or('strategy.parts.project.figures.${measure}Note', '')
+                    case final said when said.isNotEmpty)
+                  ProseText(desk.says(_project(desk, 'figures.$measure'), said)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
   Widget _line(BuildContext context, Json line) => EntryRow(
     name: isolated('${line['name']}'),
     lead: PointLight(hueOfBasis(line['basis'], context.hues)),
-    about: inOneLine(_desk, [
-      _project('bases.${line['basis']}'),
-      _project('kinds.${line['kind']}'),
+    about: inOneLine(desk, [
+      _project(desk, 'bases.${line['basis']}'),
+      _project(desk, 'kinds.${line['kind']}'),
     ]),
     beneath: quietly(context, [
-      spanOf(_desk, line),
+      spanOf(desk, line),
       line['source'] == null
           ? _t('lines.noSource')
-          : _desk.says(_t('lines.source'), named(line['source'])),
+          : desk.says(_t('lines.source'), named(line['source'])),
     ]),
   );
 
   /// A month in which an amount is not known has no sum, and that is no nought.
   Widget _months(BuildContext context, Json its) {
     final months = rowsOf(mapOf(mapOf(its['cases'])['base'])['months']);
-    String said(Object? amount) => _desk.amount(amount, its['currency']) ?? _desk.notKnown;
+    String said(Object? amount) => desk.amount(amount, its['currency']) ?? desk.notKnown;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -241,7 +257,7 @@ class _PaperWaysState extends State<PaperWays> {
             child: ProseText(
               month['month'] == null
                   ? _t('months.begin')
-                  : isolated(_desk.formats.bucket(month['month'] as String?, 'month')),
+                  : isolated(desk.formats.bucket(month['month'] as String?, 'month')),
               style: context.type.titleSmall,
             ),
           ),

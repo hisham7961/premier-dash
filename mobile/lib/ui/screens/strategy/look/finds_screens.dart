@@ -154,15 +154,8 @@ class _FindsScreenState extends State<FindsScreen> with NamedByItsList {
                 : (grip) => BestThatWaits(
                     waiting.first,
                     others: waiting.length - 1,
-                    repository: repository,
                     may: may,
                     onOpen: open(waiting.first),
-                    onAnswered: (code) => setState(
-                      () => _found[whose]?[idOf(waiting.first['id'])] = {
-                        ...waiting.first,
-                        'decision': {'code': code},
-                      },
-                    ),
                     grip: grip,
                   ),
           ),

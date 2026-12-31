@@ -62,7 +62,6 @@ const covers = computed(() => {
     return [
         tn('legal.calendar.ahead', counts.entries, between),
         counts.uncertain > 0 && tn('legal.calendar.notCertain', counts.uncertain),
-        counts.undated > 0 && tn('legal.calendar.withoutADate', counts.undated),
     ].filter(Boolean).map(isolateFigures);
 });
 
@@ -125,6 +124,7 @@ const chooseSpan = (span) => list.set(span === OWN
       </template>
       <Tile v-if="meta.counts.undated > 0" class="undatedBlock" :title="t('legal.calendar.noDate')" hue="sky" :wide="12">
         <p class="missed__figure big"><FigureText :value="meta.counts.undated" kind="count" /></p>
+        <DotCount :count="0" :of="meta.counts.undated" large />
         <p class="undatedBlock__says">{{ t('legal.calendar.noDateIntro') }}</p>
       </Tile>
     </Gripping>
@@ -190,7 +190,7 @@ const chooseSpan = (span) => list.set(span === OWN
 <style scoped>
 .covers { margin: 0; padding: 0; list-style: none; color: var(--text-3); }
 .missed__figure { margin: 0 0 var(--space-3); font-size: var(--type-6); }
-.undatedBlock__says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.undatedBlock__says { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .narrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .lists { display: grid; gap: var(--space-5); min-width: 0; }
 .undatedPart__whose { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); }

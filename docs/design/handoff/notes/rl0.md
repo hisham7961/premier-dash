@@ -42,6 +42,21 @@
 - `scenario`: the subjects of the duties are `h4`. Eight page classes got names of their own, on pages of other centres too.
 - `product-recall`, `product-report` were pressed to their end (task, text, letter, markets, move, correction, conclusion) in `pd_rl0`, whose two records differ from the invented world since. A recall opened out of a report was refused, rightly, for repeating words the report keeps.
 
+**Mended (31 December, night), after a look at 25 pages in both languages and grounds at 1440 and 390:**
+- `change`: what differs is set as large as an answer (30 up to 140 letters, 21 up to 280; `TextComparison leads`), and a kind all places share is said once over them.
+- `calendar`: the days nobody can name are rings; their count stands once in the window. `product`: what one company holds is drawn (`DotCount`), one country without a file is written large.
+- `layout/RecordHead`: where the drawing at the foot is nearly as tall as the corner, what is said over it has the whole width (`isClear`). The head of a letter is 100 px lower.
+- `letters/MoveDialog`: closing or withdrawing is called so in the title and on the button, and names the letter.
+- Seen and left as they are: officer, approvals, cases, inbox, everybody, reviews, workspace (also with the assistant on), entity-day, jurisdiction, monitoring, sources, governance, the requirements and modules, decision, data-room and its six windows, agreement and its four, document, pricing-file, the assistant with a full answer (answers written into the browser), `ReadInItsPaper` with five clauses, `LeftOut` with both lines.
+- `legal.calendar.withoutADate` is asked for by no page any more; it stays in the dictionaries until they are swept.
+
+**Mended (31 December, last):**
+- `closing.period`: the cells of the way take the room of the lead, and all three parts share their rows (`legal/closing/TheWay`).
+- `portal.reports`: the piece that asks the business lists what was asked already, the nearest day first.
+- `taxWorkings`: "Not known" stands as large as a figure would; what the lines are charged on and their rates stand under each other in every row; a total of nought is no louder than its lines; the sign of an open line stays beside its name at 390.
+- `StateBlock`: a page that is not there, seen without the body of a page, has edges of 16 px on a phone (`.shell__content`, `.center__page`), in every centre.
+- Seen and left as they are: `portal` and its papers, `entity` (year and accounts) of three companies, the ten filing pages at 390 (the answer begins between 180 and 300 px and is a word, a day or a drawing: the exception for `late` is theirs), `product-recall`, `product-report`, both states of `risks` the judge named, 36 records with `LegalTrail` at 390 in both languages.
+
 **Handed over by the judge:** RUN 52953341949 with the pages changed since; 52946812614 still waited in the queue then.
 
 **Handed over:** RUN 52946812614, twelve specifications, its words not yet read: workspace, officer, reviews, legalHistory, cases; approvals, calendar, inbox, inbox.everybody; otherTaxes, taxReconciliation, taxPosition, supply-kinds; filing.forms, .form, .taxonomies, .taxonomy, .layout; audit, audit.year, audit.comparison, closing.people (their center in the register is `closing`); entity; decision, entity-day, entities, entity-access, entity-file; expansion, expansionStudy, product-recall, product-report, presence, pricing-file; records and requirements of controls and technology; their modules; change, rule.write, guardrail-policy, guardrail-policy-write, sources, scenario; data-room, agreement, letter, document, documents.

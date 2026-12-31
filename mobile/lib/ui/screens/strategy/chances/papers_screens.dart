@@ -162,11 +162,22 @@ class PaperScreen extends StatelessWidget {
   );
 }
 
-class _Paper extends StatelessWidget {
+class _Paper extends StatefulWidget {
   const _Paper(this.desk, this.one);
 
   final ChanceDesk desk;
   final Json one;
+
+  @override
+  State<_Paper> createState() => _PaperState();
+}
+
+class _PaperState extends State<_Paper> {
+  /// The key of the way whose money is asked for. The one that was chosen otherwise.
+  Object? _picked;
+
+  ChanceDesk get desk => widget.desk;
+  Json get one => widget.one;
 
   Json get _shown => mapOf(one['shown']);
   Json get _content => mapOf(_shown['content']);
@@ -187,6 +198,14 @@ class _Paper extends StatelessWidget {
     final versions = rowsOf(one['versions']);
     final isNewest = versions.isEmpty || _shown['version'] == versions.first['version'];
     final chosen = _ways.where((way) => way['is_chosen'] == true).firstOrNull;
+    final withFigures = [
+      for (final way in _ways)
+        if (_worked[way['key']] != null) way,
+    ];
+    final shown =
+        withFigures.where((way) => way['key'] == _picked).firstOrNull ??
+        withFigures.where((way) => way['is_chosen'] == true).firstOrNull ??
+        withFigures.firstOrNull;
     Widget lead(Cuts? grip) =>
         PaperOutcome(one, desk: desk, chosen: mapOrNull(_worked[chosen?['key']]), grip: grip);
     Widget stands(Cuts? grip) => PaperStanding(
@@ -207,7 +226,17 @@ class _Paper extends StatelessWidget {
       ],
       if (summary is String && summary.isNotEmpty)
         Aside(Tile(title: desk.t('phone.paper.summary'), child: ProseText(isolated(summary)))),
-      PaperWays(_ways, worked: _worked, desk: desk),
+      PaperWays(
+        _ways,
+        worked: _worked,
+        shown: shown,
+        onShow: (way) => setState(() => _picked = way['key']),
+        desk: desk,
+      ),
+      if (shown != null)
+        Aside(
+          PaperBehind(key: ValueKey(shown['key']), shown, mapOf(_worked[shown['key']]), desk: desk),
+        ),
       Aside(PaperTakes(_shown, desk: desk, person: _person)),
       Aside(PaperKept(one, desk: desk)),
     ]);

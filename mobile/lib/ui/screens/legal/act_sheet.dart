@@ -340,11 +340,13 @@ class ActSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(title, style: theme.textTheme.titleLarge),
-                    if (about case final what?)
+                    if (about case final what?) ...[
+                      const SizedBox(height: Space.one),
                       ProseText(
                         what,
                         style: theme.textTheme.titleSmall?.copyWith(color: context.shades.text2),
                       ),
+                    ],
                     if (body case final words?) ...[
                       const SizedBox(height: Space.one),
                       ProseText(words, style: theme.textTheme.bodyMedium),
