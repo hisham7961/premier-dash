@@ -10562,6 +10562,7 @@ const Map<String, String> _en = {
   'assistant.attaching': 'Sending the file…',
   'assistant.filesTitle': 'Files on this conversation',
   'assistant.filesHint': 'Tick the ones this question is about — up to {n}.',
+  'assistant.filesHintOne': 'Tick the one this question is about.',
   'assistant.filesManage': 'Manage files',
   'assistant.filesOn': '{n} files',
   'assistant.filesOnOne': '1 file',
@@ -10584,7 +10585,9 @@ const Map<String, String> _en = {
   'assistant.fileRemoveAsk': 'Delete {name} from this conversation? The file is deleted for good.',
   'assistant.fileRemoved': 'The file was deleted.',
   'assistant.filesFull': 'This conversation already holds the most files it can.',
-  'assistant.tooManyCarried': 'A question can be about {n} files at most.',
+  'assistant.tooManyCarried':
+      'A question can be about {n} files at most. Untick one to take another.',
+  'assistant.tooManyCarriedOne': 'A question takes one file. Untick it to take another.',
   'assistant.delete': 'Delete this conversation',
   'assistant.deleted': 'Conversation deleted.',
   'assistant.deleteAsk': 'Delete this conversation and every turn in it? This cannot be undone.',
@@ -26801,6 +26804,8 @@ const Map<String, String> _ar = {
   'assistant.attaching': 'يُرسَل الملف…',
   'assistant.filesTitle': 'ملفات هذه المحادثة',
   'assistant.filesHint': 'اختر الملفات التي يدور حولها هذا السؤال — حتى {n}.',
+  'assistant.filesHintOne': 'اختر الملف الذي يدور حوله هذا السؤال.',
+  'assistant.filesHintTwo': 'اختر الملفات التي يدور حولها هذا السؤال — ملفان على الأكثر.',
   'assistant.filesManage': 'إدارة الملفات',
   'assistant.filesOn': '{n} ملفاً',
   'assistant.filesOnZero': 'بلا ملفات',
@@ -26842,7 +26847,13 @@ const Map<String, String> _ar = {
   'assistant.fileRemoveAsk': 'هل تحذف {name} من هذه المحادثة؟ سيُحذف الملف نهائياً.',
   'assistant.fileRemoved': 'حُذف الملف.',
   'assistant.filesFull': 'بلغت هذه المحادثة أقصى عدد من الملفات.',
-  'assistant.tooManyCarried': 'يمكن أن يدور السؤال الواحد حول {n} ملفات كحدّ أقصى.',
+  'assistant.tooManyCarried':
+      'يمكن أن يدور السؤال الواحد حول {n} ملفاً كحدّ أقصى. ألغِ اختيار واحد لتختار غيره.',
+  'assistant.tooManyCarriedOne': 'يأخذ السؤال الواحد ملفاً واحداً. ألغِ اختياره لتختار غيره.',
+  'assistant.tooManyCarriedTwo':
+      'يمكن أن يدور السؤال الواحد حول ملفين كحدّ أقصى. ألغِ اختيار واحد لتختار غيره.',
+  'assistant.tooManyCarriedFew':
+      'يمكن أن يدور السؤال الواحد حول {n} ملفات كحدّ أقصى. ألغِ اختيار واحد لتختار غيره.',
   'assistant.delete': 'احذف هذه المحادثة',
   'assistant.deleted': 'حُذفت المحادثة.',
   'assistant.deleteAsk': 'حذف هذه المحادثة وكل أدوارها؟ لا يمكن التراجع عن ذلك.',

@@ -1052,9 +1052,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         _carried.remove(file.id);
       } else if (_carried.length >= _limits.perQuestion) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(strings('assistant.tooManyCarried', {'n': '${_limits.perQuestion}'})),
-          ),
+          SnackBar(content: Text(strings.plural('assistant.tooManyCarried', _limits.perQuestion))),
         );
       } else {
         _carried.add(file.id);
@@ -1145,7 +1143,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     await openSheet<void>(
       context,
       title: strings('assistant.filesTitle'),
-      about: strings('assistant.filesHint', {'n': '${_limits.perQuestion}'}),
+      about: strings.plural('assistant.filesHint', _limits.perQuestion),
       fits: true,
       builder: (sheet) => StatefulBuilder(
         builder: (_, redraw) => AttachmentSheet(
