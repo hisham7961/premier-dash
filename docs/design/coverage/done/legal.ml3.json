@@ -377,6 +377,38 @@
       "on": "2026-12-31"
     }
   },
+  "phone:legal/AgreementScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "What did this agreement come to in the period, and does its file hold?",
+      "leads": "The amount of the period large on black, and for a loan how much of it is still owed as a bar of what was lent",
+      "why": "The state of the file led and the amount came after nine rows; now the amount leads, what the file lacks grips in on lime with the proof to attach, the terms are pairs, how it was worked out is in sight, taking an entry out lies under its row, and the tax withheld is drawn step by step on the scale of the payment"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ReliefHere": {
+        "words": "what the own country gives back stays under the steps of the tax withheld, as it answers for them",
+        "looked": "held by legal_cross_border_test with a payment that was received"
+      }
+    }
+  },
+  "phone:legal/AgreementsScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which agreements between our companies and related parties lack something, and what?",
+      "leads": "How many lack something, on black, with a bar for each thing lacking by how many agreements lack it",
+      "why": "The count stood alone over rows of five lines each; now what is lacking is drawn once for all, the agreement that lacks most grips in on lime with the act that attaches a proof, and the others are rows without it"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
   "phone:legal/DecisionScreen": {
     "rethought": {
       "by": "ml3",

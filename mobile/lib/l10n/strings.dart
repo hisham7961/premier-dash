@@ -13388,6 +13388,9 @@ const Map<String, String> _en = {
   'legal.crossBorder.agreement.lead': 'Agreements with something missing',
   'legal.crossBorder.agreement.outOf': 'Out of {n} agreements on record.',
   'legal.crossBorder.agreement.outOfOne': 'Out of {n} agreement on record.',
+  'legal.crossBorder.agreement.lacksMost': 'What lacks most',
+  'legal.crossBorder.agreement.others': 'The other agreements',
+  'legal.crossBorder.agreement.agreed': 'What was agreed',
   'legal.crossBorder.agreement.list': 'Agreements on record',
   'legal.crossBorder.agreement.none':
       'No loan, shared cost, fee, royalty or dividend between related parties is on record.',
@@ -29460,6 +29463,9 @@ const Map<String, String> _ar = {
   'legal.crossBorder.agreement.outOfOne': 'من اتفاق واحد مسجَّل.',
   'legal.crossBorder.agreement.outOfTwo': 'من اتفاقين مسجَّلين.',
   'legal.crossBorder.agreement.outOfFew': 'من {n} اتفاقات مسجَّلة.',
+  'legal.crossBorder.agreement.lacksMost': 'أكثرها نقصاً',
+  'legal.crossBorder.agreement.others': 'سائر الاتفاقات',
+  'legal.crossBorder.agreement.agreed': 'ما اتُّفق عليه',
   'legal.crossBorder.agreement.list': 'الاتفاقات المسجَّلة',
   'legal.crossBorder.agreement.none':
       'لا يوجد قرض أو تكلفة مشتركة أو أتعاب أو إتاوة أو توزيع أرباح مسجَّل بين أطراف ذات علاقة.',
