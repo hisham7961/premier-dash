@@ -73,7 +73,7 @@ export default {
         sample: '{n} looked at, of {all}', byWhom: 'By people: {people}, by AI: {ai}', toNought: { one: '{n} was estimated and came to nothing', other: '{n} were estimated and came to nothing' },
     },
     performance: {
-        missing: 'What cannot be said yet, by name', counted: 'What was counted', ofRole: 'Of this role:', notYet: 'Cannot be said yet', allWhole: 'Nothing fell short', tables: 'On their tables now', free: 'With nothing open: {names}.', silent: 'Nothing was counted yet',
+        missing: 'What cannot be said yet, by name', counted: 'What was counted', ofRole: 'Of this role:', notYet: 'Cannot be said yet', countedSays: 'Every measure of every AI employee, side by side', fellShort: 'What fell short', allWhole: 'Nothing fell short', tables: 'On their tables now', free: 'With nothing open: {names}.', silent: 'Nothing was counted yet',
         subtitle: 'How the work of the AI employees turns out, by the measures of each role.', days: 'Days', last: { one: 'The last {n} day', other: 'The last {n} days' },
         how: 'Only the results of the work are measured. How many tasks somebody had or how long a machine was busy is no measure.', fewer: 'Too few for a share: below {n} results the counts stand alone.', none: 'No AI employee works here yet.', noDepartment: 'Without a department',
     },

@@ -2,6 +2,7 @@
 /* How the work of the AI employees of an office turns out, each by the measures of its own role. They stand in the order of their departments and are not ranked. */
 import { computed } from 'vue';
 import BarField from '../../../components/frame/BarField.vue';
+import FellShort from '../../../components/workforce/quality/FellShort.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import MeasuresOfAll from '../../../components/workforce/quality/MeasuresOfAll.vue';
@@ -66,13 +67,15 @@ const toOne = (one) => ({ path: `/workforce/performance/${one.who.id.slice(1)}`,
     <BarField v-if="!narrow && !isFirst" :label="word('days')" for-id="performance-days"><UiSelect id="performance-days" :model-value="list.filters.value.days" :options="lengths" @update:model-value="setDays" /></BarField>
     <WorkforceRegion :title="t('workforce.quality.pages.performance')" plain quiet :resource="list.resource" :is-empty="(answer) => answer.data.staff.length === 0" :empty="word('none')" :rows="8">
       <template #empty><OpenableLink v-if="isFirst" to="/workforce/studio">{{ t('workforce.office.toStudio') }}</OpenableLink></template>
-      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="lead" :rows="[900]" @retry="again" /></template>
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="lead" :rows="[narrow ? 900 : 640]" @retry="again" /></template>
       <div v-if="now" class="turned">
-<Gripping v-if="told.length > 0" form="step" :wide="9">
-          <template #lead="{ grips }"><MeasuresOfAll :departments="departments" :to-one="toOne" :grips="grips" /></template>
+        <template v-if="told.length > 0 && narrow"><MeasuresOfAll :departments="departments" :to-one="toOne" /><OnTheirTables :staff="now.staff" /></template>
+        <Gripping v-else-if="told.length > 0" form="step" :wide="7">
+          <template #lead="{ grips }"><FellShort :staff="told" :to-one="toOne" :grips="grips" /></template>
           <template #beside="{ grips }"><OnTheirTables :staff="now.staff" :grips="grips" /></template>
         </Gripping>
         <OnTheirTables v-else :staff="now.staff" />
+        <FoldedPart v-if="told.length > 0 && !narrow" :label="word('counted')" :says="word('countedSays')"><MeasuresOfAll :departments="departments" :to-one="toOne" /></FoldedPart>
         <Tile v-if="silent.length > 0" :title="word('silent')"><ul class="silent"><li v-for="one in silent" :key="one.who.id"><WhoFace :who="one.who" :size="40" /><span><OpenableName :to="toOne(one)"><bdi>{{ inLocale(one.who, 'name', locale) }}</bdi></OpenableName><small>{{ inLocale(one.who, 'title', locale) }}</small></span></li></ul></Tile>
         <p class="note">{{ isolateFigures(daysOf({ start: now.from, end: now.until }, locale)) }}. {{ word('how') }}{{ fewer === null ? '' : ` ${isolateFigures(word('fewer', { n: formatNumber(fewer) }))}` }}{{ leftOut > 0 ? ` ${isolateFigures(tn('workforce.quality.measures.leftOut', leftOut))}` : '' }}</p>
         <div v-if="missing.length > 0"><FoldedPart :label="word('missing')"><ul class="missing"><li v-for="{ one, says } in missing" :key="one.who.id"><b><bdi>{{ inLocale(one.who, 'name', locale) }}</bdi></b> {{ says }}</li></ul></FoldedPart></div>
