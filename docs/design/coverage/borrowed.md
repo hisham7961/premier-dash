@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 200 | 924 | 525 |
+| Ruled paper (`paper`) | 201 | 924 | 525 |
 | A flow in bands (`flow`) | 42 | 1425 | 860 |
 | A heading that states the finding (`finding`) | 82 | 138 | 96 |
-| Any of the three | 324 | 1699 of 3677 | 967 |
+| Any of the three | 325 | 1699 of 3677 | 967 |
 
 ## Where mending reaches furthest
 
@@ -826,7 +826,7 @@ Built of the new parts, and not finished:
 - `web:workforce.schedules`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.health`: paper ×2, flow ×1; first components/workforce/ops/RunningWay.vue:66
 - `web:workforce.meetings`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:workforce.assistant`: paper ×2, flow ×2; first components/workforce/talk/WaitsForMe.vue:31
+- `web:workforce.assistant`: paper ×3, flow ×2; first pages/workforce/talk/AssistantPage.vue:70
 - `web:workforce.messages`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.academy`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:116
 - `web:workforce.lessons`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
