@@ -194,6 +194,21 @@
       "what": "^تحتاج هذه الطريقة إلى تاريخ أطول مما لدى هذا السؤال\\.$",
       "after": "^تكرار آخر قيمة$",
       "why": "The sentence leads the page where the chosen way needs a longer history, seen with Repeat the last value, and the choice of another way stands right under it. The walk chose three other ways this time, which had days enough."
+    },
+    {
+      "page": "^ReorderScreen$",
+      "what": "^\"(Out of stock|Critical|At risk) 0\" \\(button\\)$|^\"All\" is \"All companies\" now$|^(Adequate|Could not be assessed|كافٍ) #$|^\"تعذّر تقييمه 0\"( \\(button\\)$| is \")",
+      "why": "A band with nought in it narrows nothing: where no product is suggested the page says so in one sentence and offers none, and where some are, only the bands that hold one stand on the black piece, worst first."
+    },
+    {
+      "page": "^ReorderScreen$",
+      "what": "^0 \"(Actionable|Out of stock|Critical|At risk|Adequate|Could not be assessed)\" stands under another name: \"(Worth ordering now|Products examined)\"$|^Actionable: #$",
+      "why": "How many can be acted on is the figure that leads, called worth ordering now. The noughts of the bands are not said again over a list that is empty."
+    },
+    {
+      "page": "^ReorderScreen$",
+      "what": "^\"What this list does not do How these figures are measured Nothing here writes to Odoo .*\" is \"How these figures are measured\" now$",
+      "why": "In English as in Arabic: the line that opens is named by its question, and that nothing is written to Odoo is the first thing read once it is open."
     }
   ]
 }

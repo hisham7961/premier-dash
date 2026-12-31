@@ -22,7 +22,7 @@ import 'package:premier_dashboard/ui/screens/enterprise/connect/stops_screen.dar
 import 'package:premier_dashboard/ui/screens/enterprise/connect/what_passes.dart';
 
 import 'enterprise_screen.dart';
-import 'legal_screen.dart' show Asked, LegalScreen;
+import 'legal_screen.dart' show Asked;
 
 final _told = jsonDecode(
   File('../backend/resources/js/testing/enterpriseConnect.json').readAsStringSync(),
@@ -567,7 +567,7 @@ void main() {
     await screen.tap('Everything');
     await screen.enter('Why', 'Something is wrong with what comes in');
     await screen.send('Stop for every company');
-    await _actOf(screen, 'Let it go on');
+    await screen.tap('Let it go on');
     await screen.send('Let it go on');
     final sent = [
       for (final one in screen.asked)
@@ -603,11 +603,4 @@ void main() {
       [null, null, null, 365, 365, '365.5', '1e'],
     );
   });
-}
-
-/// What may be done about a row stands behind the mark at its end.
-Future<void> _actOf(LegalScreen screen, String act) async {
-  await screen.tester.tap(find.byTooltip('Actions').first);
-  await screen.settle();
-  await screen.tap(act);
 }

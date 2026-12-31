@@ -52,7 +52,12 @@ const _asItIs = {
 };
 
 /// `GET /tax/settings` for one company, whose tax this reader may change as [may] says.
-Json _taxOf({required Json may, List<Json> waiting = const [], Json meta = const {}}) => {
+Json _taxOf({
+  required Json may,
+  List<Json> waiting = const [],
+  List<Json> taxes = const [],
+  Json meta = const {},
+}) => {
   'data': [
     {
       'company_id': 1,
@@ -74,7 +79,7 @@ Json _taxOf({required Json may, List<Json> waiting = const [], Json meta = const
       'earlier_registrations': <Json>[],
       'may': may,
       'waiting': waiting,
-      'taxes': <Json>[],
+      'taxes': taxes,
     },
   ],
   'meta': {
@@ -405,6 +410,60 @@ void main() {
       expect(reader.lines, isNot(contains('Edit')));
     },
   );
+
+  testWidgets('a tax with no line stands first and is decided from the piece that waits', (
+    tester,
+  ) async {
+    Json tax(int id, String name, String? line) => {
+      'id': id,
+      'name': name,
+      'rate': '5.0000',
+      'amount_type': 'percent',
+      'type_tax_use': 'sale',
+      'category': line,
+      'category_candidates': ['standard'],
+      'active': true,
+    };
+    Future<LegalScreen> open({bool mayDivide = true}) => openLegalScreen(
+      tester,
+      LegalModule.tax,
+      permissions: _taxReader,
+      answers: {
+        '/tax/settings': _taxOf(
+          may: {'registrations': false, 'settings': mayDivide},
+          taxes: [tax(1, 'Settled tax', 'standard'), tax(2, 'Open tax', null)],
+        ),
+        '/tax/consistency': _agreement,
+        'PUT /tax/taxes/2/category': {'data': <String, dynamic>{}},
+      },
+    );
+
+    final page = await open();
+    for (final words in [
+      'Registered for tax',
+      'EX-100',
+      'One tax has no line decided',
+      'Return lines in use',
+      'Reported on: Example line',
+      'Nothing here changes an amount.',
+    ]) {
+      expect(page.says(words), isTrue, reason: words);
+    }
+    expect(
+      page.lines.lastIndexOf('Open tax'),
+      lessThan(page.lines.lastIndexOf('Settled tax')),
+      reason: 'the one that waits comes first',
+    );
+
+    await page.tap('Decide: Open tax');
+    await page.tap('Save');
+    expect(_written(page).single.path, '/tax/taxes/2/category');
+    expect(_written(page).single.body, {'category': null});
+
+    final reader = await open(mayDivide: false);
+    expect(reader.says('One tax has no line decided'), isTrue);
+    expect(reader.says('Decide: Open tax'), isFalse);
+  });
 
   testWidgets('a change of tax that waits is decided where it stands, over what was read', (
     tester,

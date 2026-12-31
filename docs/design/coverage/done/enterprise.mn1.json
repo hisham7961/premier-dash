@@ -372,6 +372,44 @@
       }
     }
   },
+  "phone:enterprise/tech/PlanScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What of this plan stands, what does nobody know, and what can I say of it now?",
+      "leads": "how far the plan is, from what is shown to what may be, over its items as houses as wide as they weigh and as high as the steps they need",
+      "why": "Five sentences under each of five items became one drawing with the steps as floors; the finger reads a house under it. The item nobody has said was seen at work grips in on lime with its act; the items open one by one for what shows them and who saw them, and why the plan exists, by whom and its end stand last."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Skyline": {
+        "words": "The items of one plan by weight and by step, the chosen one read under the drawing while the others step back.",
+        "looked": "drawn by phone.sh for plans 1, 2, 5, 6 and 7 of looks/tp.mjs and pressed at PAY-2"
+      }
+    }
+  },
+  "phone:enterprise/tech/PlansScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "How far is each of our projects of what was agreed, and which has nothing to be measured by?",
+      "leads": "every project on one ground, filled as high as its plan is shown to be done, plots beside them for those without a plan",
+      "why": "Three lists by state became one street of projects; a project without a plan was not on the page at all and is now a plot that is pressed to write its first one. The plan that waits stands on lime with the way to the approvals; who wrote a plan and why opens under its row, and the ended ones are folded with their count."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Street": {
+        "words": "The projects side by side: grey bars for what nobody tells, an outline for what waits, a broken plot with a plus where no plan was written; each is a press.",
+        "looked": "drawn by phone.sh with the server of the tree and with looks/tp.mjs, plot pressed in enterprise_tech_test"
+      }
+    }
+  },
   "phonepart:NextOfTrial": {
     "rethought": {
       "by": "mn1",
