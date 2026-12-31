@@ -123,7 +123,7 @@ const facts = computed(() => {
     const { next_filing: filing, opened_at: at, opened_by: by, version } = props.one;
 
     return [
-        filing && { key: 'filing', label: t('legal.closing.filing'), value: day(filing.due_on), note: inLocale(filing, 'title', locale.value) },
+        filing && !filingLeads.value && { key: 'filing', label: t('legal.closing.filing'), value: day(filing.due_on), note: inLocale(filing, 'title', locale.value) },
         version > 1 && { key: 'version', label: t('legal.closing.versions.label'), value: formatNumber(version, { locale: locale.value }) },
         { key: 'reviewer', label: t('legal.closing.signing.reviewer'), value: readiness.value.approval.reviewer?.name ?? t('legal.closing.signing.nobody') },
         { key: 'opened', label: t('legal.closing.opened'), value: by ? t('legal.closing.openedBy', { date: day(at), name: asWritten(by) }) : day(at), sentence: true },
@@ -141,6 +141,8 @@ const readyToAsk = computed(() => mayAsk.value !== null && readiness.value.holdi
 
 /** What holds it stands on a block of its own beside it, wherever this reader has nothing to answer first. */
 const isHeld = computed(() => !mayAnswer.value && !readyToAsk.value && readiness.value.holding_the_close.length > 0);
+/** Nothing waits and nothing holds it: the next filing has the piece beside the lead, and is not said again among the facts. */
+const filingLeads = computed(() => !mayAnswer.value && !readyToAsk.value && !isHeld.value);
 /** The steps that are still open, by name, those the books themselves hold first: what stands between today and the review. */
 const openSteps = computed(() => (isHeld.value ? readiness.value.checklist.items.filter(({ complete }) => !complete)
     .sort((a, b) => Number(Boolean(b.held_by)) - Number(Boolean(a.held_by))) : []));
