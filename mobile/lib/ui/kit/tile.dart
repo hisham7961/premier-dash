@@ -455,15 +455,17 @@ class Gripping extends StatelessWidget {
     this.beneath = const [],
   });
 
-  /// What follows the two: under both of them in a narrow window, and in a wide one under the lower of them, so that no
-  /// hole stands beside a tall first piece.
+  /// What follows the two: under both of them in a narrow window. In a wide one each stands under whichever of the two
+  /// columns ends higher, so that no hole is left beside a tall piece; there it stays, also when a piece is opened.
   final List<Widget> beneath;
 
   /// In a wide window they come beside each other. Not where the lower one holds a third with its own foot.
   final bool isBeside;
 
   final Widget Function(Cuts? cuts) above;
-  final Widget Function(Cuts? cuts) below;
+
+  /// Null where nothing waits: the first piece stands whole, and what follows beside it where there is room.
+  final Widget Function(Cuts? cuts)? below;
 
   /// From here on a piece has the width of a phone beside another.
   static const double beside = 680;
@@ -481,16 +483,15 @@ class Gripping extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, room) {
       const gap = CutCorner.gap;
-      if (isBeside && room.maxWidth >= beside) {
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: gap,
-          children: [
-            Expanded(child: above(null)),
-            Expanded(child: _with(below(null))),
-          ],
+      if (isBeside && room.maxWidth >= beside && (below != null || beneath.isNotEmpty)) {
+        return _Beside(
+          gap: gap,
+          way: Directionality.of(context),
+          children: [above(null), ?below?.call(null), ...beneath],
         );
       }
+      final lower = below;
+      if (lower == null) return _with(above(null));
       final foot = ((room.maxWidth - gap) * share).roundToDouble();
 
       return _with(
@@ -498,7 +499,7 @@ class Gripping extends StatelessWidget {
           overlap: deep - gap,
           children: [
             above(Cuts(bottomEnd: Size(room.maxWidth - foot, deep))),
-            below(Cuts(topStart: Size(foot + gap, deep))),
+            lower(Cuts(topStart: Size(foot + gap, deep))),
           ],
         ),
       );
@@ -541,6 +542,10 @@ class AboveGrip extends StatelessWidget {
   final Cuts? grip;
   final Widget? child;
 
+  /// Whether this stands beside the corner that is taken out: a quiet act there has half the line, and is words at the edge of the text.
+  static bool isAround(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Narrowed>() != null;
+
   @override
   Widget build(BuildContext context) => switch (grip?.bottomEnd) {
     null => child ?? const SizedBox.shrink(),
@@ -548,9 +553,90 @@ class AboveGrip extends StatelessWidget {
       constraints: BoxConstraints(minHeight: notch.height - Tile.room.bottom),
       alignment: AlignmentDirectional.topStart,
       padding: EdgeInsetsDirectional.only(end: notch.width - Tile.room.right + Space.one),
-      child: child,
+      child: switch (child) {
+        null => null,
+        final words => _Narrowed(child: words),
+      },
     ),
   };
+}
+
+class _Narrowed extends InheritedWidget {
+  const _Narrowed({required super.child});
+
+  @override
+  bool updateShouldNotify(_Narrowed old) => false;
+}
+
+/// Two columns of one width: the first two pieces head them, and each one after goes where there is most room above it.
+class _Beside extends MultiChildRenderObjectWidget {
+  const _Beside({required this.gap, required this.way, required super.children});
+
+  final double gap;
+  final TextDirection way;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderBeside(gap, way);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderBeside object) => object
+    ..gap = gap
+    ..way = way
+    ..markNeedsLayout();
+}
+
+class _BesideData extends ContainerBoxParentData<RenderBox> {
+  /// The column it was laid into first. A piece that is opened later moves nothing to the other side.
+  int? column;
+}
+
+class _RenderBeside extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _BesideData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _BesideData> {
+  _RenderBeside(this.gap, this.way);
+
+  double gap;
+  TextDirection way;
+
+  /// The width the columns were chosen for.
+  double? _chosenFor;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _BesideData) child.parentData = _BesideData();
+  }
+
+  @override
+  void performLayout() {
+    final all = constraints.maxWidth;
+    final own = (all - gap) / 2;
+    final isNew = _chosenFor != all;
+    _chosenFor = all;
+    final down = [0.0, 0.0];
+    for (final (index, child) in getChildrenAsList().indexed) {
+      final data = child.parentData! as _BesideData;
+      child.layout(BoxConstraints.tightFor(width: own), parentUsesSize: true);
+      final column = switch (index) {
+        0 || 1 => index,
+        _ when !isNew && data.column != null => data.column!,
+        _ => down[0] < down[1] ? 0 : 1,
+      };
+      data.column = column;
+      final top = down[column] == 0 || child.size.height == 0 ? down[column] : down[column] + gap;
+      final isRight = (column == 0) == (way == TextDirection.rtl);
+      data.offset = Offset(isRight ? own + gap : 0, top);
+      down[column] = top + child.size.height;
+    }
+    size = constraints.constrain(Size(all, math.max(down[0], down[1])));
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
 }
 
 class _Hooked extends MultiChildRenderObjectWidget {

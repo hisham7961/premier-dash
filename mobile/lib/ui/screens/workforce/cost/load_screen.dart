@@ -10,6 +10,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' show RowSides;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
@@ -101,7 +102,8 @@ class LoadScreen extends StatelessWidget {
           empty: t('noNext'),
           most: 5,
           rows: [
-            for (final one in rowsOf(now['next'])) WaitingOrder(one, tap: tap, isStaged: true),
+            for (final one in rowsOf(now['next']))
+              RowSides(18, child: WaitingOrder(one, tap: tap, isStaged: true)),
           ],
         ),
         RowsCard(

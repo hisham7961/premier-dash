@@ -46,8 +46,9 @@ const stateOptions = computed(() => ['drafted', 'recorded', 'withdrawn', 'supers
 const rows = computed(() => (acts.data.value?.data ?? [])
     .filter((act) => props.kinds === null || props.kinds.includes(act.kind))
     .map((act) => ({
-        id: act.id, act, waits: act.record_state === 'drafted' || act.effect.state === 'awaiting_registration', title: titleOfAct(act, words.value), chip: chipOf(act, words.value),
-        about: [t(`legal.governance.kind.${act.kind}`), whenDecided(act, words.value), dividendLine(act, words.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '),
+        /* A title that is withheld names nothing: the kind of the decision stands in its place, and that it is withheld beside the day. */
+        id: act.id, act, waits: act.record_state === 'drafted' || act.effect.state === 'awaiting_registration', title: act.masked ? t(`legal.governance.kind.${act.kind}`) : titleOfAct(act, words.value), chip: chipOf(act, words.value),
+        about: [act.masked ? titleOfAct(act, words.value) : t(`legal.governance.kind.${act.kind}`), whenDecided(act, words.value), dividendLine(act, words.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '),
     })));
 watch(rows, (all) => emit('read', all), { immediate: true });
 const narrowed = computed(() => kind.value !== '' || state.value !== '');

@@ -29,8 +29,10 @@ const label = computed(() => props.term.body.percent ? share(props.term.body.per
   <div v-if="its" class="promise" :class="[`promise--${its.form}`, inked ? 'is-inked' : `hue-${hue}`]">
     <ol v-if="its.form === 'steps'" :style="{ '--n': its.steps.length }">
       <li v-for="(one, at) in its.steps" :key="at" :style="{ '--high': `${one.high}%` }">
-        <p class="promise__gives num">{{ gives(term, one.step) }}</p>
-        <span v-if="inked" class="promise__ink" aria-hidden="true" /><Stretch v-else class="promise__column" :look="one.isReached ? 'full' : 'open'" :hue="hue" :round="8" />
+        <div class="promise__stand">
+          <p class="promise__gives num">{{ gives(term, one.step) }}</p>
+          <span v-if="inked" class="promise__ink" aria-hidden="true" /><Stretch v-else class="promise__column" :look="one.isReached ? 'full' : 'open'" :hue="hue" :round="8" />
+        </div>
         <p class="promise__from">{{ word(one.step.is_over ? 'above' : 'fromStep', { from: `\u2068${reached(term, one.step.from)}\u2069` }) }}</p>
       </li>
     </ol>
@@ -51,8 +53,10 @@ const label = computed(() => props.term.body.percent ? share(props.term.body.per
 <style scoped>
 .promise { inline-size: 100%; }
 .promise p { margin: 0; }
-.promise ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--space-2); block-size: var(--promise, 210px); margin: 0; padding: 0; list-style: none; }
-.promise li { display: flex; flex-direction: column; justify-content: flex-end; min-inline-size: 0; }
+.promise ol { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: var(--space-2); block-size: var(--promise, 210px); margin: 0; padding: 0; list-style: none; }
+/* All columns stand on one ground, however many lines the words under them take. */
+.promise li { display: grid; grid-template-rows: subgrid; grid-row: span 2; min-inline-size: 0; }
+.promise__stand { display: flex; flex-direction: column; justify-content: flex-end; min-block-size: 0; }
 .promise__column, .promise__ink { flex: 0 1 var(--high); min-block-size: 10px; inline-size: 100%; }
 .promise__ink { background: currentcolor; border-radius: var(--corner-mark); opacity: .85; }
 .promise .promise__gives { margin-block-end: var(--space-1); font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); }

@@ -4,13 +4,13 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/formats.dart' show Formats;
 import '../../../../data/workforce/gov_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide openPage;
+import '../../../widgets/office_time.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -413,7 +413,7 @@ class GrantRow extends StatelessWidget {
     final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
     // Days of the calendar, as the web counts them.
     final ends = DateTime.tryParse('${grant['ends_at']}');
-    DateTime day(DateTime at) => DateUtils.dateOnly(Formats.toBusiness(at));
+    DateTime day(DateTime at) => DateUtils.dateOnly(OfficeTime.of(context).there(at));
     final left = ends == null ? null : day(ends).difference(day(DateTime.now())).inDays;
     final open = tap('/workforce/employees/${mapOf(grant['employee'])['id']}');
     Widget way(String link, String words) => switch (tap(link)) {

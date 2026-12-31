@@ -1,0 +1,127 @@
+{
+  "phone:OtherTaxesScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "What do the taxes that are not the sales tax come to this period, and what do the others lack?",
+      "leads": "The tax that gets furthest, over a line of what it is charged on with the part that is taken out of it",
+      "why": "The share taken is drawn instead of told in two sentences; what waits for the reader left its row and grips into the lead on lime with its act; the rate stands large on the sky block; the taxes with no figure are one row each with their rates at the end, and the rule, the days and the pack open under them; the sales tax and the way to what is owed are one piece; what the figures rest on is folded once. The page went from three screens of text to one and a half."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:TaxRegistrationsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Where is the company registered for tax, under which number, and does Odoo hold the same?",
+      "leads": "Each registration in force as a plate with its number large, hatched until somebody held it against its certificate; what does not agree with Odoo grips into it on lime",
+      "why": "The three counts and the list of the same registration became one black piece with the plates; the comparison came up from the foot onto lime, the setting that is still open first with the press that settles it. What is not in force and what the settings said before are folds of one piece, and in force has no word"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RegistrationPlate": {
+        "words": "Tax and place over the number, then since when, and what Odoo holds; whole once it was checked, hatched before",
+        "looked": "ml1 drew the plate of the Emirates, not yet checked, in both languages"
+      }
+    }
+  },
+  "phone:TaxStandingScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Where may the company owe tax or be resident, and which of it has an adviser concluded?",
+      "leads": "A black board: a line for each country, a field for each question in it, whole once concluded, hatched where a rule indicates it, an outline where none does",
+      "why": "The long blocks country under country became one board, and the question that is pressed is read under it, on lime where this reader can take it further; the first that waits is open from the start. What the rules read lies in a piece of its own beside it. Before the first question the two that can be asked are the board"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:QuestionsToAsk.Column": {
+        "words": "An empty field of the board opens the form on the question it is named for",
+        "looked": "ml1, in Arabic, by pressing the field of the dealings on a company nothing was asked about"
+      },
+      "phonepart:StandingBoard": {
+        "words": "The board of the countries, with its key counting how many questions stand where",
+        "looked": "ml1, drawn in both languages"
+      },
+      "phonepart:BoardField": {
+        "words": "One question; pressed, its answer stands below the board",
+        "looked": "ml1 pressed the residence in the Emirates"
+      },
+      "phonepart:QuestionsToAsk": {
+        "words": "The two questions as empty fields while nothing was asked",
+        "looked": "ml1 opened a company without a question"
+      },
+      "phonepart:AnswerHead": {
+        "words": "Country and question beside the grip, so that the large answer keeps the whole width",
+        "looked": "ml1, by pressing a field"
+      },
+      "phonepart:AnswerSaid": {
+        "words": "The conclusion, or what the rules indicate, is the largest line of the piece",
+        "looked": "ml1, by pressing a field"
+      },
+      "phonepart:AnswerWords": {
+        "words": "The adviser's own reasons come first, then those of the rules, then for whom it waits",
+        "looked": "ml1, by pressing a field"
+      },
+      "phonepart:RulesAsked": {
+        "words": "The rules came out of a fold in every row into one piece about the answer that is read, with the act that asks again at its foot",
+        "looked": "ml1, by pressing two fields one after the other"
+      }
+    }
+  },
+  "phone:TaxWithholdingScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "What do I hold back from suppliers abroad, from whom, and may one of them claim less?",
+      "leads": "The tax to hold back, with each supplier it is held back from as a body as large as its part",
+      "why": "Whom it is held back from was read down a list and is drawn under the figure now; the first supplier whose treaty nobody has asked about grips into it on lime with the question; the strip of three figures joined the lead; a document is a row by its supplier with what is held back at its end, and the amount, the rate and the reason open under it; the field that chose the documents became the round press at the head of one register, whose foot holds the documents at home and the way to what is owed."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CreditsHeld": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "Two panels became one: what was applied, what is left and what was not used, then each credit with its state and its reasons, and the limits; the way to the register stands at its foot."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:EarlierRegistration": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "A number the tax settings held before is a row of two or three quiet lines, and the rows lie in a fold that says how many there are, since they are read once in a long while"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:RatesInForce": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "The rate leads the line at the size of a figure with the rule beside it, over it where letters are large; a rule nobody could answer for carries a mark, one that applies says it quietly."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  }
+}

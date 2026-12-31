@@ -2202,6 +2202,129 @@
       "page": "^strategy/chances/PapersScreen$",
       "what": "^POST /strategy/companies/1/views\\?.*\"page\":\"strategy\\.papers\"",
       "why": "Keep this view opens from the round bookmark beside the name of the group and sends the page it was opened on, the papers here; the walk kept a view on the plans. Read in the source, not sent."
+    },
+    {
+      "page": "^AccountabilityScreen$",
+      "what": "GET /strategy/companies/\\d+/office/briefs\\?companies\\[\\]=1&page=1, by a press",
+      "why": "The press was the link to the briefings in the row of the centre's pages; they are opened from the sheet of all pages now, and ask the same there."
+    },
+    {
+      "page": "^(AnalysesScreen|AnalysisScreen)$",
+      "what": "GET /strategy/companies/\\d+/capital-options\\?companies\\[\\]=1&page=1&state=open, by a press",
+      "why": "The press was the link to the uses of capital in the row of the centre's pages; they are opened from the sheet of all pages now, and ask the same there."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "GET /strategy/companies/\\d+/coverage\\?companies\\[\\]=1, by a press",
+      "why": "The press was the link to the coverage in the row of the centre's pages; it is opened from the sheet of all pages now, and asks the same there."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^\"(الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)\" is \"\\d+, ",
+      "after": "كيف أُبلَّغ",
+      "why": "The days of the week are chosen in the sheet of the daily brief as before (كيف أُبلَّغ, then the row of the brief, then change); the walk laid them beside the days of a calendar."
+    },
+    {
+      "page": "^AnalysesScreen$",
+      "what": "^\"النوع (القوى التنافسية الخمس|مصفوفة النمو والحصة|الموقع في السوق|مقارنة السيناريوهات|أوجه استخدام رأس المال)\" is ",
+      "why": "The kind of an analysis is chosen by its shape at the head of the page, which says its name and how many of it are in use, and in the pick of the kind over the list as well."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^\"(الشهر التالي|\\d+, [^\"]+ يناير 2027)\" cannot be pressed now",
+      "after": "كما في يوم",
+      "why": "A brief is asked for as of a day that is over: the server refuses a day to come (the_days_are_not_over), so the calendar ends with today and nobody fills in a form in vain."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^20(2[7-9]|3\\d) \"(حسنًا|الإلغاء|الجمعة)\"",
+      "after": "كما في يوم",
+      "why": "The years to come in the calendar of the day a brief is asked for: the calendar ends with today, for the server writes none for days that are not over."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^(الطريق الذي سلكته كل رسالة، وهل وصلت\\.|لم تُقرأ بعد|داخل التطبيق: سُلّمت|الهاتف: غير مُعد هنا|الموجز عن من # إلى # \\.|اختر كيف أُبلَّغ)$",
+      "after": "ما أُرسل إليّ",
+      "why": "What was sent is a list of rows that open: the row says its day and that it was not read, and opens to the brief it speaks of and the way it took; the note of the list lies under What is counted, and the way to the settings stands at its foot."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^\"(لم يستجب أحد بعد: |أمر في شركة )شركة خط الأرز لتجارة المستلزمات الطبية ذ\\.م\\.م .*\" is \"",
+      "after": "ما أُرسل إليّ",
+      "why": "A critical message is called by what happened and no longer by the company twice; its row opens to the whole message with Open under it."
+    },
+    {
+      "page": "^strategy/office/TowerScreen$",
+      "what": "^\"غير معروف بعد \\(1\\)\"|^\"الأحداث الحرجة مضى على آخر مراجعة[^\"]*\"",
+      "why": "What is not known is the last of the five piles at the head: a press on it lays its matters under the lead, the critical events among them with the same sentence and the same way to the briefing."
+    },
+    {
+      "page": "^strategy/office/TowerScreen$",
+      "what": "GET /strategy/companies/\\d+/(budget|office/today)\\?companies\\[\\]=1, by a press|GET /(strategy/center/research|ai/profiles/advice)\\?companies\\[\\]=1, by a press",
+      "why": "Asked by the budget of the research and by the briefing, which are opened from the piles In order and Not known; the walk opened other rows of the piles."
+    },
+    {
+      "page": "^AnalysisScreen$",
+      "what": "^إضافة إلى سياسية$",
+      "after": "إضافة نقطة",
+      "why": "One button adds a point to the analysis and the sheet asks for its place first; with a place held at the head of the page its title is Add to and the name of that place."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^عرض المزيد$",
+      "after": "ما أُرسل إليّ",
+      "why": "The next page of the messages comes by itself while the reader nears the end of those above it; a press stands there only where a page did not come."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^(هو قيد التنفيذ وقد تغيّر ما يستند إليه: Do we open a counter in the south\\?|متأخر: Gross profit in a month)$",
+      "after": "عرض المزيد",
+      "why": "Messages of the second page of what was sent: they follow the first page as the reader goes on, in rows of the same shape."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^2026-12-(26|27|28|30) \"(متأخر Pharmacies there that ordered|عُمان تغيّرت المتطلبات القانونية|الكويت تغيّرت المتطلبات القانونية|تغيّر ما يقوله ملف الشركة|في old cedarline example|الإيراد منخفض|يُتوقع نفاد النقد بحلول|The serum of Tirazel|لم يشترِ Delta Care Pharmacy)|^37\\.8% \"الإيراد منخفض\"$|^2027-01-01 \"يُتوقع نفاد النقد بحلول\"$",
+      "why": "A critical message stood with what happened as its title and once more in its text; its row says it once, with its day, and the whole message lies in the row."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "GET /strategy/companies/\\d+/accountability\\?companies\\[\\]=1, by a press",
+      "why": "The press was the link to the accountability in the row of the centre's pages; it is opened from the sheet of all pages now, and asks the same there."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^POST /strategy/companies/\\d+/office/briefs\\?companies\\[\\]=1 sends \\{\"kind\":\"daily\"\\} and sent \\{\"kind\":\"daily\",\"on\":\"2027-01-01\"\\}$",
+      "why": "The walk filled in the first of January, a day to come that the server refuses; the calendar ends with today, and a day chosen there is sent under the same name (write_brief.dart)."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^\"يُتوقع نفاد النقد بحلول 1 يناير 2027 حرج منذ 17 أكتوبر 2026\"|^the link to /IncidentScreen was called \"يُتوقع نفاد النقد",
+      "why": "The matter that presses most leads What waits for you on lime, with its sentence large, how grave it is and since when, and Open leads to the same incident."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^\"ما الخطوة؟ (مهمة|سؤال يحتاج إلى قرار)\"",
+      "why": "A task and a question for a decision stand side by side at the head of the sheet Make something of it, in place of a field that opened on the two."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "GET /strategy/companies/\\d+/guard/incidents/16(/course)?\\?companies\\[\\]=1, by a press",
+      "why": "Asked by the page of the incident about late deliveries, to which Open under the opened row of that matter still leads; the walk opened the incident of the cash from the lead."
+    },
+    {
+      "page": "^strategy/know/OnboardingScreen$",
+      "what": "^\"(قراءة السجلات|بأي نوع من الشركات تقارن نفسها؟ مفتوح|إلى أي نطاق تريد أن تصل؟ مفتوح|ما المبلغ الذي يمكن تجميده في المخزون والبيع الآجل؟ مفتوح|ما الذي لا تستطيع زيادته اليوم؟ مفتوح|كيف تصل البضاعة إلى عملائها؟ مفتوح|ما أنشطة التسويق القائمة اليوم؟ مفتوح|من يصنع منتجاتها؟ مفتوح|عرض الكل \\(1[15]\\))\"$",
+      "why": "The questions to come, the settled ones and Read the records stand once on the page and stay as they are while another question is answered; before, every answer drew them anew and the walk counted them again."
+    },
+    {
+      "page": "^strategy/know/OnboardingScreen$",
+      "what": "^\"يحسّن النتيجة (بأي نوع من الشركات تقارن نفسها|ما المبلغ الذي يمكن تجميده)",
+      "why": "Each question that improves the result is a row of its own to press, where two of them were read as one button before."
+    },
+    {
+      "page": "^strategy/know/OnboardingScreen$",
+      "what": "^\"في أي دولة سُجلت أو يُخطط لتسجيلها؟ الهوية [^\"]*\" is \"هذا صحيح\"",
+      "why": "The question leads with its finding under it, and It is so and It is not so are buttons of their own; before, the whole piece was read as one."
     }
   ]
 }

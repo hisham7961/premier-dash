@@ -85,6 +85,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The name and the portrait of the lead open it; where nobody leads, those who could stand on lime and a press names one. The rest of the team is one card. Search, state and kind come back whole with the press at its foot, with the work in hand in each row and the department said once, above."
     }
   },
   "phone:EmergencyScreen": {
@@ -512,6 +517,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The team of whoever leads the house on black, two rows of faces with how many each leads, and under it on lime the nine departments nobody leads, each with its press to fill the place. Departments follow with their faces. Large letters keep three faces in a row; on a tablet both pieces stand beside each other."
     }
   },
   "phone:PeopleScreen": {
@@ -989,6 +999,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The state of today large on black with its date, then the days as headings and under each the hour, who and what changed; the reason somebody gave keeps its own language and direction."
     }
   },
   "phonepart:LeadWanted": {
@@ -1071,6 +1086,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Four parts of one review under each other: state and day on one line, reason and name below, those called off in grey. The bar of steps under the fifth is as wide as its words."
     }
   },
   "phonepart:PlacesToFill": {
@@ -1125,6 +1145,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Title, state only where it is another than most, the figure it answers with, then who and when: read on the list of results in both languages without a line that repeats the day over it."
     }
   },
   "phonepart:ScheduleRow": {
@@ -1163,6 +1188,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Two of four steps as a bar that begins where reading begins, with the count in words under it; seen in the row of the work another one belongs to."
     }
   },
   "phonepart:TimesAhead": {
@@ -1233,6 +1263,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "In the held up column each piece says what it waits for in one sentence under its name, with the sign of its state only where the sentence does not say it."
     }
   },
   "phonepart:workforce/gov/EvidenceCard": {
@@ -1318,6 +1353,62 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:CostOf": {
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "On a piece of work it says that nothing was paid, then the limits of this work as three plain lines. Quiet, last on the page, and true where nothing was used."
+    }
+  },
+  "phonepart:DayHead": {
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The day as a large number with weekday and month small beside it, over the results of that day, so that a row tells its hour alone."
+    }
+  },
+  "phonepart:DuePick": {
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Seven days as pills, a calendar beside them and a cross that takes the day away; a press on Saturday turned it black, wrote 2 January 2027 over the row and into the line above the button."
+    }
+  },
+  "phonepart:EventLine": {
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Hour, then who did what, then the state it led to with its sign; on a piece of work with the full date, in the history of an employee with the hour under its day."
+    }
+  },
+  "phonepart:HeldLines": {
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Measures as discs up to about ten and as a bar beyond, with the count at the end; nought of ten draws nothing and says 0. Three of three beside 76 of 76 is not mistaken for as much."
+    }
+  },
+  "phonepart:TalkWith": {
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The greeting of the employee leads on lime, the five questions under it each begin the talk, and one dark press opens it empty. It says where no language model answers. Read in both languages, in the dark and with letters at 1.5."
+    }
+  },
+  "phonepart:WhoseHead": {
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "A small portrait, the name and the title at the head of the four parts of an employee behind the first; it tells whose limits, talk or measures these are and takes no more than one line."
+    }
+  },
+  "phonepart:workforce/people/StandingLead": {
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Seen for Khalid, a reviewer, one suspended with the reason in the words of whoever did it, and a draft: portrait, state, since when, purpose, then work in hand and measures, and only what there is."
     }
   }
 }

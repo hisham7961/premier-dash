@@ -317,6 +317,7 @@ class _Parts extends StatelessWidget {
                       strings('legal.products.one.retire'),
                       () => AskSheet(
                         title: strings('legal.products.one.retire'),
+                        about: isolated(inLanguage(strings, claim['text'], claim['text_ar']) ?? ''),
                         body: strings('legal.products.one.retireIntro'),
                         action: strings('legal.products.one.retireDo'),
                         send: (_) => _then(_api.retireClaim(idOf(claim['id']))),

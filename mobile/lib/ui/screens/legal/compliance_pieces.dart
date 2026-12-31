@@ -521,7 +521,7 @@ class LeadWord extends StatelessWidget {
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 1.25,
     child: Text(
-      words,
+      Strings.bound(words),
       style: FigureSize.lead.words(context).copyWith(color: late ? context.hues.coral.ink : null),
     ),
   );
