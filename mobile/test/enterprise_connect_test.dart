@@ -401,6 +401,99 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a source is complete up to the kind that is furthest behind, and says when it is read next',
+    (tester) async {
+      Map<String, dynamic> streams({Object? why, String? late, int aside = 0}) {
+        final told = _copy(_told['sources/12/streams']);
+        final first = (told['data'] as List).first as Map<String, dynamic>;
+        told
+          ..['data'] = [
+            for (final (nth, to) in ['2026-12-22T11:00:00Z', late].indexed)
+              {
+                ...first,
+                'next_at': '2026-12-2${4 + nth}T09:00:00Z',
+                'coverage': {
+                  ...first['coverage'] as Map<String, dynamic>,
+                  'state': {'code': 'whole', 'en': 'Complete', 'ar': 'مكتمل'},
+                  'to': to,
+                  'to_there': null,
+                  'kept_aside': nth == 0 ? aside : 0,
+                },
+              },
+          ]
+          ..['why_not'] = why;
+
+        return told;
+      }
+
+      Future<String> open(
+        Map<String, dynamic> streams, {
+        Map<String, Object?> source = const {},
+      }) async {
+        final told = _copy(_told['sources/12']);
+        (told['data'] as Map<String, dynamic>).addAll(source);
+        await openEnterprise(
+          tester,
+          page: (auth, filters) => SourceScreen(12, auth: auth, filters: filters),
+          permissions: _all,
+          size: const Size(390, 5000),
+          answers: _answers(over: {'$_at/sources/12/streams': streams, '$_at/sources/12': told}),
+        );
+
+        return _words(tester);
+      }
+
+      var said = await open(streams(late: '2026-12-20T11:00:00Z', aside: 3));
+      expect(said, contains('Complete up to'));
+      expect(find.textContaining('20 Dec 2026'), findsWidgets);
+      expect(said, contains('Next reading'));
+      expect(said, contains('24 Dec 2026'));
+      expect(said, contains('Not taken in 3'));
+
+      said = await open(streams());
+      expect(said, contains('Not everything has come yet'));
+      expect(said, isNot(contains('Complete up to\n')));
+
+      // What stands in the way takes the place of the next time, with what holds it back and whose account it is unsaid.
+      said = await open(
+        streams(why: {'code': 'stopped', 'en': 'Somebody stopped it.', 'ar': 'أوقفه شخص.'}),
+        source: {
+          'account': null,
+          'held_back_why': 'Its currency is not known.',
+          'held_back_why_ar': 'عملته غير معروفة.',
+        },
+      );
+      for (final words in [
+        'Not read now',
+        'Somebody stopped it.',
+        'Its currency is not known.',
+        'another company',
+      ]) {
+        expect(said, contains(words));
+      }
+      expect(said, isNot(contains('Next reading')));
+
+      // What comes by hand leads to where files are brought.
+      said = await open({
+        'data': <Object>[],
+        'why_not': {'code': 'brought_by_hand', 'en': 'It comes with files.', 'ar': 'يأتي بملفات.'},
+      });
+      expect(said, contains('It comes with files.'));
+      expect(said, contains('Bring it by file'));
+
+      await tester.tap(find.text('The source itself'));
+      await tester.pumpAndSettle();
+      final source = _told['sources/12']['data'] as Map<String, dynamic>;
+      for (final fact in ['key', 'currency', 'zone']) {
+        expect(_words(tester), contains('${source[fact]}'), reason: fact);
+      }
+      await tester.tap(find.text('Not taken in'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('an account whose sources belong to other companies is not told as never read', (
     tester,
   ) async {
