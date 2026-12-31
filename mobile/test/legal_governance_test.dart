@@ -505,6 +505,24 @@ void main() {
       );
       withheld.inOrder(['Who may sign for it', 'Name withheld', 'Not in force yet', 'May sign']);
     });
+
+    testWidgets('who may no longer sign is not listed with those who may', (tester) async {
+      final over = {
+        ...signer,
+        'holder': 'Example Treasurer',
+        'to': '2025-01-31',
+        'state': 'ended',
+        'state_name': called('Ended', 'انتهى'),
+      };
+      final page = await open(tester, recordOf(authorities: [over, signer]));
+
+      page.inOrder(['Who may sign for it', 'Example Director', 'May sign', '1 earlier record']);
+      expect(page.says('Not in force yet'), isFalse, reason: 'one may sign and the other did');
+      expect(page.says('Example Treasurer'), isFalse);
+
+      await page.tap('1 earlier record');
+      page.inOrder(['1 earlier record', 'Example Treasurer', 'Ended']);
+    });
   });
 
   group('What the page asks and offers', () {
