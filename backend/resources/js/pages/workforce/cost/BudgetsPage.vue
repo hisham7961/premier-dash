@@ -86,7 +86,7 @@ async function send(body) {
 </script>
 
 <template>
-  <WorkforcePage :title="t('workforce.cost.pages.budgets')" :subtitle="say('subtitle')">
+  <WorkforcePage parted :title="t('workforce.cost.pages.budgets')" :subtitle="say('subtitle')">
     <template v-if="mayAsk" #actions><UiButton variant="primary" :loading="opening === 'begin'" @click="begin()">{{ say(how.words) }}</UiButton></template>
     <CostTabs />
     <ResourceState :resource="budgets" :rows="5">

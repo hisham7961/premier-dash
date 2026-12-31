@@ -130,3 +130,13 @@ The run of the seventh part is 52872238339 (`governance`).
 **Left.** The proofs named under "Left" of the seventh part are still read by nobody, and the words for the parts of `memory` and the shell of the centre are still missing. `settings` says "On" under every office although all of them are.
 
 The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every line has its reason, and it named no fault and no old clothes; 52867873769, 52862220943, 52856827936 and 52850622980 are still to be read.
+
+## 31 December, ninth part: the shell of the centre, the parts of `memory`, the windows of the rules
+
+**Stands now.** An office that rests says so on a low piece over every page (`HeldNote`: amber paused, coral stopped) with since when and why; `state_reason` is the field of the server, `reason` was none. A kept view tells its page and how much of the office, the one in view is marked, and what the next one keeps stands over its name (`KeptViews` takes `shows`, the words of the bar). In `memory`: the answer of `preview` leads with its four measures in a row; `ReadsOfDay` lets the names run on in lines; the terms stand on the piece that leads; `KnownRow` says neither its name nor "a person" twice. The five windows of `useGovernanceActs` were looked at on both grounds and left. Every line of `mine.mjs dw2` has its words; all of them want a judge.
+
+**Settled.** A `Tile` alone in a grid of one column spans four columns of its own making and leaves what stands under it 48 px narrower: a part with a leading `Tile` is a flex column.
+
+**How to look.** `LeadTile`, `ResultCard` and `ReviewNote` are carried by no page (a test and the README hold them): mounted by themselves they stand. Whether they go is for the lead to say.
+
+**Left.** The five proofs were fetched and looked over, and no reason was written. What they name that is a fault and no move: `memory`: the beads of `marks/Arches` open by the mouse and by no key at 390; `quality.reviews`: the dots of `ReviewDays` are 16 px wide at 390, too near each other for a finger. To be asked of the page before a reason is written: `memoryItem`, the acts End, Forget and Hold were not reached by the tour (in the head or on the piece beside), and the fields of the correction that are folded; `memory`, the log opened with 10 rows where it had 25 or 39. `emergency` and `quality`: a first figure under the window, and names of tiles that carry a figure. The leftovers named in the task of this part (`memoryItem` with a short sentence, `preferences` Take back in two lines, the first figure of `publicKnowledge` on a phone and its empty tab, the length of `quality.rules` at 390, the foot of `assistant`, "On" in `settings`) were not begun.
