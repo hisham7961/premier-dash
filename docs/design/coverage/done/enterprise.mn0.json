@@ -1,4 +1,23 @@
 {
+  "phone:AlertScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "What is this matter, how long has it stood, and who has it?",
+      "leads": "The matter in its own words over what it is worth, or over the days it has stood where nobody can say so; with a day it is due, that day on a line against today. Who has it grips into it on lime with what may be done",
+      "why": "Nine rows of label and value became one black piece and one of lime: taking, putting off, bringing back and closing stand in sight under the name they change and no longer behind a word for acts; where it cannot be taken here the way to where it is kept is the act. Whoever saw it says only what the head does not say, with the moment at the end of the line, so that the same sentence stands once and not three times. Why it stands where it does and the score it comes from are one piece, with the way to the weights at its foot"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The matter is told in a sentence and the figure of its days stands under that sentence: without the words nobody knows what the days are of"
+      }
+    ]
+  },
   "phone:AreaScreen": {
     "rethought": {
       "by": "mn0",
@@ -116,6 +135,44 @@
       },
       "phonepart:CoverageLine": "one line under the lead: how whole the data are, on how many sources and until when; it opens on the sources"
     }
+  },
+  "phone:WeightsScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "What counts how much in the scores of the tower, and does anybody want to change it?",
+      "leads": "The health of a company by its kind: five bands under each other out of the same seven areas, each area in one colour and in one place through all of them, its weight written in it; a touch on an area holds it in every band",
+      "why": "Ten white pieces with forty rows of a name and a digit became one drawing and one register. The kinds of company lie under each other because they differ only in how the same areas are weighed; what decides which matter comes first stands open as bars, the sides of the business say their weights in one line and open. Version and the least that has to be known are said once where all agree. Other weights that wait for approval stand before the drawing on lime with the way to the request, and the drawing grips into them"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a drawing of proportions: no single figure answers what counts how much"
+      }
+    ]
+  },
+  "phone:enterprise/tower/RequestScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "What am I asked to agree to, what would it change, and who asks?",
+      "leads": "What would change by its own name, with the figures and days it turns on beside each other on black; why it is asked and by whom grip into it on lime with the way to read it in full and decide",
+      "why": "The request was one white row under two sentences of caution, with every line of what was signed in the same size. The name leads now, or what is asked where the server only gives a number; that nothing has changed yet stands beside the act it is about. Whom it is for and its version lie at the end, since the company stands over the page. To somebody who may not decide the piece is plain and says why. One that has its answer still shows what it was about and says which answer, by whom and when, with the way to what still waits"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The answer of this page is a name and what would change about it, and most requests of the center carry no amount"
+      }
+    ]
   },
   "phonepart:CaseLane": {
     "rethought": {

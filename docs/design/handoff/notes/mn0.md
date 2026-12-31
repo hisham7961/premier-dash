@@ -27,7 +27,15 @@
 - **Expect in a proof:** the sentence what a question works out stands in the line under the forms; "Now", "As of" and "Estimated" of every lever: the day is said once on the lead, the reason in the line at the foot of the piece; "Name" for another part is asked in a sheet; "What may come of it" is the answer itself at the head; the two seldom acts of a kept one are round buttons.
 - Not looked at: the sheets, a failed answer, a kept one in English at 360.
 
-**Left of part 3:** `AlertScreen`, `RequestScreen`, `WeightsScreen` (`enterprise/tower/`), old layout, sources not read yet but for the first lines of `alert_screen.dart`. The web has them at `docs/design/pages/enterprise.md:263` to 284.
+**Stands (part 4 of 5):** `AlertScreen`, `RequestScreen`, `WeightsScreen` (`enterprise/tower/`).
+
+- A matter: its words over what it is worth, or the days it has stood; who has it on lime with every act in sight (`ActBar(isEven:)`). Those who saw it say only what the head does not say (`_besides`). A closed one (404) says that it no longer wants a hand.
+- A request: what it is about is large, what is asked where the server gives only a number; `decidedOf` puts its lines in order, whom it is for and its version lie last. `TowerRepository.request` hands over the whole answer that `waiting` read before (same address), so that one that has its answer says which, by whom and when.
+- The weights: the kinds of company on one drawing, the rest a register. Weights that wait stand before the drawing on lime.
+- **To look at it:** `/enterprise/tower/alerts/guard.incident-43?entity=1` (days), `enterprise.case-51?entity=5` (worth, a day gone), `/enterprise/tower/requests/447?entity=1` (to decide; `AS=enterprise_chief` made it himself), `442` (answered), `/enterprise/tower/weights?entity=1`; weights that wait: `SHOT_GIVE="/companies/1/score-models=/tmp/premier-v4/tmp/shots/mn0/t/models.json"` where the app is started.
+- **Expect in a proof:** the facts of a matter that stood in rows; "Open" of a request to somebody who may decide is "Read and decide" as before; the sentence over a request stands under its act in other words (`changesWhen`); weights that stood in rows are written in the bands and said in one line.
+- **For the lead:** `enterprise_keep.minutes` has no Arabic words where a request says how soon a plan has it back (server, request 447): the key is printed. Not of the app.
+- Not looked at: a matter somebody has already or that is put off, a request at 1024.
 
 **Left for ViewPage:** `SourceRow` (`trust`) is a row of the old kind; `treasury.outlook`, `tower.*`, `technology.*` were not looked at one by one after the change.
 
