@@ -12,7 +12,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../kit/kit.dart';
+import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'expansion_words.dart' show dayOf;
 import 'legal_rates.dart' show percentOf;
@@ -403,7 +403,7 @@ ScenarioTable _profitOf(Reading reading, Json part, List<String> unknown) {
 
 // ─── What nobody has stated ───
 
-/// What is missing, once and together, beside the way back to the question that asks for it.
+/// What is missing, beside the way back to the question that asks for it.
 class NotKnownYet extends StatelessWidget {
   const NotKnownYet(this.unknown, {super.key, this.change});
 
@@ -416,20 +416,14 @@ class NotKnownYet extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Tile(
+    return Panel(
       title: strings('legal.scenario.effect.unknown'),
-      block: (hues) => hues.amber,
-      child: Builder(
-        builder: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.three,
-          children: [
-            for (final one in unknown) ProseText(one, style: context.type.titleSmall),
-            ProseText(strings('legal.scenario.effect.unknownNote'), style: context.type.bodySmall),
-            if (change != null) ActRow([change]),
-          ],
-        ),
-      ),
+      note: strings('legal.scenario.effect.unknownNote'),
+      rows: [
+        for (final one in unknown)
+          PanelRow(children: [ProseText(one, style: Theme.of(context).textTheme.bodyLarge)]),
+      ],
+      foot: change == null ? null : ActRow([change]),
     );
   }
 }

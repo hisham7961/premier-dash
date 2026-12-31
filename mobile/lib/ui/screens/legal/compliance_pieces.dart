@@ -103,7 +103,6 @@ class ComplianceDesk {
     required List<Question> questions,
     required Future<Json> Function(Json sent) save,
     List<Json> held = const [],
-    String? about,
     String? note,
     String? action,
     bool danger = false,
@@ -123,7 +122,6 @@ class ComplianceDesk {
         ],
         held: held,
         save: save,
-        about: about,
         note: note,
         action: action,
         danger: danger,
@@ -267,11 +265,7 @@ class ActBar extends StatefulWidget {
     this.others = const [],
     this.firm = true,
     this.isEven = false,
-    this.isFolded = false,
   });
-
-  /// Even one of them stands behind the word for what else can be done: seldom wanted, and not to be pressed by chance.
-  final bool isFolded;
 
   /// All of them stand in one line and are as wide as each other: a yes and a no.
   final bool isEven;
@@ -352,13 +346,13 @@ class _ActBarState extends State<ActBar> with Acts {
                     child: Text(one.label, textAlign: TextAlign.center),
                   ),
               // One more is as short as the word it would be hidden behind.
-              if (others.length == 1 && widget.firm && !widget.isFolded)
+              if (others.length == 1 && widget.firm)
                 OutlinedButton(
                   style: outlined,
                   onPressed: busy ? null : () => _do(others.single),
                   child: Text(others.single.label, textAlign: TextAlign.center),
                 )
-              else if (others.length == 1 && !widget.isFolded)
+              else if (others.length == 1)
                 TextButton(
                   style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
                   onPressed: busy ? null : () => _do(others.single),

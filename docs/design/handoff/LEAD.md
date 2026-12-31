@@ -10,7 +10,7 @@ Make the tree of the piece (`set/fresh.sh KEY`), then in it `git apply --3way do
 |---|---|---|---|
 | `dn3` | `1d23a71c5` | web, part 5 of 6: the agreements and one agreement (`terms/`: `HoldingStairs`, `PromiseDrawing`, `TermDays`, `TermRows`), `keep/HangsOnPage` and `keep/PlansPage` with `BackInTime`, `ThingRow`, `WithoutIt`; the guards name `HoldingStairs`, `TermRows` and `TermDays` still | the rest of part 5 (what hangs on what, plans for the day something stops, procedures) and part 6 (`set/waves.py`), then two judges |
 | `dw2` | `09da94ffd` | small mends of its first judge: schedules, health, costs, budgets, load (26 lines) | its judging from the beginning: all eight parts are built and none is judged |
-| `ml2` | `336ffecd2` | app, the mending after its second judge: compliance (form, record, requirement, run), governance, a new drawing `kit/draw/lanes.dart` | the list "Judged on 31 December" in `notes/ml2.md`, then the third judging |
+| `ml2` | `7bbe2d533` | app, the mending after its second judge: the simulator, one scenario, scenarios beside each other and a run of a workflow are thought anew; compliance (form, record, requirement) and governance had begun; a new drawing `kit/draw/lanes.dart`. `legal_simulator_test.dart` still looks for the pages of before (sixteen of its tests) | that test held to what the pages say now, nothing taken out of it; then the list "Judged on 31 December" in `notes/ml2.md`, then the third judging |
 | `ml3` | `a1ef17c0b` | app, part 3 of 4: who may see a company, the file of a company, related parties, the way in of a new company, with four files of tests | the tests of those four files, then part 4 (industries and what they ask), then the judges |
 | `ms0` | `a592e9b6e` | app, the mending after its judge: `PipelineScreen` with the new `chance_way.dart` | `OpportunityScreen`, `PaperScreen`, `PapersScreen`, then the judge again |
 | `mw1` | `29f3b9cb9` | app, small mends for every page: sheets as high as what they hold, a count over a list that leads | look at it once and join it; the piece itself has passed its fourth judge whole |
@@ -22,7 +22,7 @@ Make the tree of the piece (`set/fresh.sh KEY`), then in it `git apply --3way do
 - **`dw2`**: built whole, to be judged (two judges, `set/waves.py`).
 - **`dn3`**: four parts of six are built.
 - **`rl0`** (what is left of the law): workspace, risks and officer are built, part 2 had begun (words for `DocumentChoice` and `FinishWork` are joined). `/legal/workspace` at 390 in Arabic light moves by 0.064 while it comes: the matters under the questions stand at 656 first and at 539 then.
-- **`ms0`**: twenty-four screens have passed, four go back. **`ml2`**: twenty have passed, nine go back and four were never built anew. **`ml3`**: two parts of four are built.
+- **`ms0`**: twenty-four screens have passed, four go back. **`ml2`**: twenty have passed, nine go back and four were never built anew; the patch holds most of them. **`ml3`**: two parts of four are built.
 - **Not begun, app:** `mw0 mw2 ms1 ms2 mb0 mc0 ml0 ml1 ml4 mn0 mn1`, about 320 screens of 455. **Not begun, web:** `rh0` (can begin once `dp0` is closed; its base is run 52864642539), `rs0` (can begin), `rw0` (after `dw2`), `rn0` (after `dn3`); `rp0` last of all.
 
 ## How the work was led

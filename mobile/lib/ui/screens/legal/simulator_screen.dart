@@ -8,7 +8,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../kit/kit.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../what_if_screen.dart';
@@ -17,6 +17,7 @@ import 'expansion_words.dart' show dayOf, wordsOf;
 import 'form_asks.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'main_button.dart';
 import 'paper_pieces.dart';
 import 'scenario_compare_screen.dart';
 import 'scenario_forms.dart';
@@ -35,6 +36,8 @@ class SimulatorScreen extends StatefulWidget {
 }
 
 class _SimulatorScreenState extends State<SimulatorScreen> {
+  final _list = GlobalKey<_ScenariosState>();
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -45,12 +48,20 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
       title: strings('legal.scenario.title'),
       auth: widget.auth,
       filters: widget.filters,
+      floatingAction: widget.auth.user?.can('legal.manage_entities') ?? false
+          ? MainButton(strings('legal.scenario.start'), () => _list.currentState?.start)
+          : null,
       regions: (context, _) => [
         AsyncSection<(List<Json>, Json)>(
           load: () => bothOf(scenarios.all(), scenarios.kinds()),
           rows: 4,
-          builder: (context, read) =>
-              _Scenarios(read.$1, catalogue: read.$2, auth: widget.auth, filters: widget.filters),
+          builder: (context, read) => _Scenarios(
+            read.$1,
+            key: _list,
+            catalogue: read.$2,
+            auth: widget.auth,
+            filters: widget.filters,
+          ),
         ),
       ],
     );
@@ -60,6 +71,7 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
 class _Scenarios extends StatefulWidget {
   const _Scenarios(
     this.scenarios, {
+    super.key,
     required this.catalogue,
     required this.auth,
     required this.filters,
@@ -126,7 +138,7 @@ class _ScenariosState extends State<_Scenarios> with Acts {
     final chosen = await showSheet<List<String>>(
       context,
       PickSheet(
-        title: strings('legal.scenario.side.title'),
+        title: strings('legal.scenario.compare'),
         note: strings('legal.scenario.chooseTwo'),
         action: strings('legal.scenario.compare'),
         least: 2,
@@ -149,288 +161,110 @@ class _ScenariosState extends State<_Scenarios> with Acts {
     );
   }
 
-  /// What was agreed to is one step from the plan; then what has to be asked again.
-  Json? get _first => _can('legal.manage_entities')
-      ? [
-          for (final stage in const ['approved', 'blocked'])
-            for (final one in widget.scenarios)
-              if (one['may_edit'] == true && standingOf(one) == stage) one,
-        ].firstOrNull
-      : null;
-
-  Future<Object?> _moveOn(Json scenario) async {
-    final scenarios = ScenarioRepository(widget.auth.api);
-    standingOf(scenario) == 'approved'
-        ? await scenarios.adopt(idOf(scenario['id']), mapOf(scenario['adoption'])['approval_id'])
-        : await scenarios.save(restated(scenario, asOf: today()));
-
-    return true;
-  }
-
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final first = _first;
-    final plans = [
-      for (final one in widget.scenarios)
-        if (standingOf(one) == 'adopted') one,
-    ];
-    final others = [
-      for (final one in widget.scenarios)
-        if (one != first && !plans.contains(one)) one,
-    ];
+    final theme = Theme.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
         if (widget.scenarios.isEmpty)
-          Blank(
-            room: Room.page,
-            title: strings('legal.scenario.none'),
-            body: strings(
-              _can('legal.manage_entities')
-                  ? 'legal.scenario.noneNote'
-                  : 'legal.scenario.noneShared',
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 28),
+            child: StateBlock(
+              state: LoadState.empty,
+              title: strings('legal.scenario.none'),
+              body: strings(
+                _can('legal.manage_entities')
+                    ? 'legal.scenario.noneNote'
+                    : 'legal.scenario.noneShared',
+              ),
             ),
-            act: _can('legal.manage_entities')
-                ? Act(strings('legal.scenario.start'), kind: ActKind.main, onPressed: start)
-                : null,
           )
-        else
-          Sides([
-            if (first != null && Gripping.isFor(context))
-              Gripping(
-                above: (grip) => _lead(context, first, grip),
-                below: (grip) => _next(context, first, grip),
-              )
-            else ...[
-              _lead(context, first, null),
-              if (first != null) _next(context, first, null),
+        else ...[
+          ProseText(strings('legal.scenario.subtitle'), style: theme.textTheme.bodyMedium),
+          // Above the rows: a long list would leave it out of sight.
+          if (widget.scenarios.length > 1)
+            ActRow([
+              RecordAct(strings('legal.scenario.compare'), () async {
+                await _compare();
+
+                return null;
+              }),
+            ]),
+          Panel(
+            title: strings('legal.scenario.many'),
+            rows: [
+              for (final one in widget.scenarios) _Scenario(one, onTap: () => _read(one['id'])),
             ],
-            if (plans.isNotEmpty) _plan(context, plans),
-            if (others.isNotEmpty) Aside(_Others(others, onOpen: _read)),
-          ]),
+          ),
+        ],
         if (_can('finance.view_simulations'))
-          Tile(
-            rank: Rank.quiet,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: Space.one),
-            child: EntryRow(
-              name: strings('legal.scenario.openWhatIf'),
-              about: strings('legal.scenario.financeOnly').replaceFirst(RegExp(r':$'), ''),
-              goesOn: true,
-              onTap: () =>
-                  openPage<void>(context, WhatIfScreen(auth: widget.auth, filters: widget.filters)),
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ProseText(strings('legal.scenario.financeOnly'), style: theme.textTheme.bodySmall),
+              LinkText(
+                strings('legal.scenario.openWhatIf'),
+                onTap: () => openPage<void>(
+                  context,
+                  WhatIfScreen(auth: widget.auth, filters: widget.filters),
+                ),
+              ),
+            ],
           ),
       ],
     );
   }
-
-  /// Everything that is weighed, as far along its thread as its decision has come.
-  Widget _lead(BuildContext context, Json? first, Cuts? grip) {
-    final strings = Strings.of(context);
-    final groups = [
-      for (final group in threadsOfScenarios.keys)
-        if (widget.scenarios.any((one) => groupOf(one['scenario_type']) == group)) group,
-    ];
-    final stages = [
-      for (final aside in const ['blocked', 'rejected'])
-        if (widget.scenarios.any((one) => standingOf(one) == aside)) aside,
-      ...const ['not_asked', 'waiting', 'approved', 'adopted'],
-    ];
-    final waits = widget.scenarios.indexWhere((one) => standingOf(one) == 'waiting');
-
-    return Tile(
-      title: strings('legal.scenario.many'),
-      rank: Rank.lead,
-      grip: grip,
-      child: Builder(
-        builder: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.three,
-          children: [
-            Roads(
-              [
-                for (final one in widget.scenarios)
-                  RoadBead(
-                    named(one['name']),
-                    thread: groups.indexOf(groupOf(one['scenario_type'])),
-                    stage: stages.indexOf(standingOf(one)),
-                    onOpen: () => _read(one['id']),
-                  ),
-              ],
-              threads: [
-                for (final group in groups)
-                  (strings('legal.scenario.group.$group'), threadsOfScenarios[group]!),
-              ],
-              stages: [
-                for (final stage in stages)
-                  (strings('legal.scenario.standing.$stage'), roadOf(stage)),
-              ],
-              opensOn: waits < 0 ? 0 : waits,
-            ),
-            FractionallySizedBox(
-              widthFactor: grip == null ? 1 : 0.46,
-              alignment: AlignmentDirectional.centerStart,
-              child: ActRow([
-                if (_can('legal.manage_entities'))
-                  RecordAct(strings('legal.scenario.start'), () async {
-                    await start();
-
-                    return null;
-                  }),
-                if (widget.scenarios.length > 1)
-                  RecordAct(strings('legal.scenario.compare'), () async {
-                    await _compare();
-
-                    return null;
-                  }),
-              ]),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// The one its author moves on with now.
-  Widget _next(BuildContext context, Json scenario, Cuts? grip) {
-    final strings = Strings.of(context);
-    final isAgreed = standingOf(scenario) == 'approved';
-    final problem = rowsOf(scenario['problems']).firstOrNull;
-
-    return Tile(
-      rank: Rank.signal,
-      grip: grip,
-      child: Builder(
-        builder: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.three,
-          children: [
-            BesideGrip(
-              grip,
-              child: Headline(strings('legal.scenario.standing.${standingOf(scenario)}')),
-            ),
-            NameText('${scenario['name']}', style: context.type.titleLarge),
-            if (isAgreed)
-              ProseText(_decided(strings, scenario), style: context.type.bodyMedium)
-            else ...[
-              if (inLanguage(strings, problem?['en'], problem?['ar']) case final why?)
-                ProseText(why, style: context.type.bodyMedium),
-              ProseText(strings('legal.scenario.askTodayMeans'), style: context.type.bodySmall),
-            ],
-            ActRow([
-              RecordAct(
-                strings(isAgreed ? 'legal.scenario.plan.adopt' : 'legal.scenario.askToday'),
-                () => _moveOn(scenario),
-                primary: true,
-              ),
-              RecordAct(strings('legal.scenario.open'), () async {
-                await _read(scenario['id']);
-
-                return null;
-              }, quiet: true),
-            ], done: (_) => SectionedPage.refresh(context)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// What was chosen.
-  Widget _plan(BuildContext context, List<Json> plans) {
-    final strings = Strings.of(context);
-
-    return Tile(
-      title: strings('legal.scenario.standing.adopted'),
-      block: (hues) => hues.teal,
-      child: Builder(
-        builder: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final one in plans)
-              EntryRow(
-                name: named(one['name']),
-                about: _decided(strings, one),
-                goesOn: true,
-                onTap: () => _read(one['id']),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _decided(Strings strings, Json scenario) {
-    final plan = mapOf(scenario['adoption']);
-
-    return together(strings, [
-      if (plan['decided_by'] case final by?) named(by),
-      if (plan['decided_at'] case final at?) isolated(formatsOf(context).dateTime('$at')),
-    ]);
-  }
 }
 
-/// The rest of them, thread by thread as they hang above. What most of them share is said over them and not in each.
-class _Others extends StatelessWidget {
-  const _Others(this.scenarios, {required this.onOpen});
+class _Scenario extends StatelessWidget {
+  const _Scenario(this.scenario, {required this.onTap});
 
-  final List<Json> scenarios;
-  final void Function(Object? id) onOpen;
+  final Json scenario;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final days = <String, int>{};
-    String? day(Json one) => one['last_run_at'] == null ? null : dayOf(strings, one['last_run_at']);
-    for (final one in scenarios) {
-      days.update(day(one) ?? '', (times) => times + 1, ifAbsent: () => 1);
-    }
-    final usual = days.entries.reduce((most, one) => one.value > most.value ? one : most).key;
-    String worked(String? on) => on == null || on.isEmpty
-        ? strings('legal.scenario.notWorkedOut')
-        : strings('legal.scenario.workedOutOn', {'date': on});
+    final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall;
+    final standing = standingOf(scenario);
+    final workedOut = scenario['last_run_at'];
 
-    return RowPanel(
-      title: strings('legal.scenario.weighed'),
-      about: scenarios.length > 1 ? worked(usual) : null,
+    return PanelRow(
+      onTap: onTap,
       children: [
-        for (final group in threadsOfScenarios.keys)
-          for (final one in scenarios)
-            if (groupOf(one['scenario_type']) == group)
-              _row(context, strings, one, group, [
-                if (scenarios.length == 1 || (day(one) ?? '') != usual) worked(day(one)),
-              ]),
+        Text(
+          written('${scenario['name']}'),
+          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+        ),
+        Text(wordsOf(strings, scenario, 'scenario_type_label') ?? '', style: small),
+        Text(
+          together(strings, [
+            // One about nobody on file yet is told apart by its places.
+            if (scenario['is_about_a_prospect'] != true) aboutWhom(strings, scenario),
+            placesOf(strings, scenario),
+          ]),
+          style: theme.textTheme.bodyMedium,
+        ),
+        FigureRow(
+          start: Text(
+            together(strings, [
+              workedOut == null
+                  ? strings('legal.scenario.notWorkedOut')
+                  : strings('legal.scenario.workedOutOn', {'date': dayOf(strings, workedOut)}),
+              if (scenario['is_mine'] != true)
+                strings('legal.scenario.writtenBy', {'name': named(scenario['author'])}),
+            ]),
+            style: small,
+          ),
+          // Most are drafts, and a word on every row is one nobody reads.
+          end: standing == 'not_asked' ? const SizedBox.shrink() : StandingChip(standing),
+        ),
       ],
-    );
-  }
-
-  Widget _row(BuildContext context, Strings strings, Json one, String group, List<String> day) {
-    final standing = standingOf(one);
-
-    return EntryRow(
-      lead: RoadMark(
-        threadsOfScenarios[group]!,
-        lies: roadOf(standing),
-        isDecided: standing != 'not_asked',
-      ),
-      name: named(one['name']),
-      about: [
-        ?wordsOf(strings, one, 'scenario_type_label'),
-        together(strings, [
-          // One about nobody on file yet is told apart by its places.
-          if (one['is_about_a_prospect'] != true) aboutWhom(strings, one),
-          placesOf(strings, one),
-        ]),
-        if (one['is_mine'] != true)
-          strings('legal.scenario.writtenBy', {'name': named(one['author'])}),
-        ...day,
-      ].where((line) => line.isNotEmpty).join('\n'),
-      // Most are drafts, and a word on every row is one nobody reads.
-      state: standing == 'not_asked' ? null : standingMark(strings, standing),
-      goesOn: true,
-      onTap: () => onOpen(one['id']),
     );
   }
 }
