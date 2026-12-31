@@ -9,6 +9,7 @@ export 'columns.dart';
 export 'current.dart';
 export 'dates.dart';
 export 'drawing.dart';
+export 'exchange.dart';
 export 'falls.dart';
 export 'fields.dart';
 export 'flow.dart';

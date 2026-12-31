@@ -9,10 +9,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -83,8 +81,7 @@ class _AssignedPartState extends State<AssignedPart> {
   int get _id => idOf(widget.engagement['id']);
   bool get _open => _isLive(widget.engagement);
 
-  Future<void> _ask(BuildContext context, Widget sheet) async {
-    if (await showSheet<Object>(context, sheet) == null || !context.mounted) return;
+  Future<void> _again(BuildContext context) async {
     await _list.currentState?.refresh();
     // Taking a record back takes back a question about it, which the page shows.
     if (context.mounted) await RecordPage.of(context).again();
@@ -104,75 +101,98 @@ class _AssignedPartState extends State<AssignedPart> {
       final over = rows.where((one) => !_isLive(one)).toList();
       final meta = mapOf(answer['meta']);
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          FirstFew(
-            count: live.length,
-            most: 6,
-            builder: (context, shown, more) => RowsCard(
-              title: t('title'),
-              note: _open ? t('subtitle') : null,
-              empty: t(_open ? 'none' : 'noneStands'),
-              action: _open && _offered(strings, meta).isNotEmpty
-                  ? (
-                      t('act'),
-                      () => _ask(
-                        context,
-                        _assignSheet(context, widget.desk, widget.engagement, meta),
-                      ),
-                    )
-                  : null,
-              rows: [
-                for (final one in live.take(shown))
-                  RowTile(
-                    title: _nameOf(strings, one),
-                    chips: [
-                      if (one['state'] == 'not_begun')
-                        StateChip(nameOf(strings, one['state_label']) ?? '', Signal.none),
-                    ],
-                    lines: _about(context, one),
-                    acts: [
-                      if (_wayTo(context, widget.desk, one) case final open?)
-                        PageAct.asking(t('open'), (_) => open()),
-                      if (_open)
-                        PageAct.asking(
-                          t('takeBack'),
-                          (context) => _ask(
-                            context,
-                            whySheet(
-                              strings,
-                              title: t('takeBack'),
-                              body: t('takeBackBody'),
-                              send: (why) =>
-                                  engagementsOf(widget.desk)
-                                      .takeAssignedBack(_id, idOf(one['id']), why),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-              ],
-              foot: more,
-            ),
-          ),
-          if (over.isNotEmpty)
-            FoldedParts([
-              (
-                title: strings.plural('legal.adviser.assign.over', over.length),
-                said: null,
-                children: [
-                  for (final one in over)
-                    RowTile(
-                      title: _nameOf(strings, one),
-                      quiet: true,
-                      chips: [StateChip(nameOf(strings, one['state_label']) ?? '', Signal.none)],
-                      lines: _about(context, one),
+      // What most of them agree on is said once under the rows, and a row says only where it differs.
+      bool isUsual(Json one) =>
+          one['copies'] != true &&
+          '${one['until']}'.split('T').first == '${widget.engagement['until']}';
+      String terms(Json one) => together(strings, [
+        amidLine(t(one['copies'] == true ? 'mayTake' : 'toRead')),
+        amidLine(
+          strings('legal.adviser.assign.until', {
+            'date': isolated(formatsOf(context).dayInList('${one['until'] ?? ''}')),
+          }),
+        ),
+      ]);
+      Widget row(Json one) => FoldRow(
+        name: _nameOf(strings, one),
+        state: one['state'] == 'standing' || !_isLive(one)
+            ? null
+            : NewsMark(nameOf(strings, one['state_label']) ?? ''),
+        about: together(strings, [
+          nameOf(strings, one['kind_label']),
+          if (!_isLive(one))
+            amidLine(nameOf(strings, one['state_label']) ?? '')
+          else if (!isUsual(one))
+            terms(one),
+        ]),
+        beneath: one['purpose'] is String
+            ? NameText('${one['purpose']}', style: context.type.bodyMedium)
+            : null,
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: [
+            // What it was given for stands in the row already.
+            for (final line in _about(context, one).skip(one['purpose'] is String ? 2 : 1))
+              if (line != null && line.isNotEmpty) ProseText(line, style: context.type.bodyMedium),
+            if (!_isLive(one))
+              ProseText(_about(context, one).first ?? '', style: context.type.bodySmall),
+            if (_isLive(one))
+              ActRow([
+                if (_wayTo(context, widget.desk, one) case final open?)
+                  RecordAct(t('open'), () async {
+                    await open();
+
+                    return null;
+                  }),
+                if (_open)
+                  RecordAct.asking(
+                    t('takeBack'),
+                    () => whySheet(
+                      strings,
+                      title: t('takeBack'),
+                      body: t('takeBackBody'),
+                      send: (why) =>
+                          engagementsOf(widget.desk).takeAssignedBack(_id, idOf(one['id']), why),
                     ),
-                ],
+                    quiet: true,
+                  ),
+              ], done: (_) => _again(this.context)),
+          ],
+        ),
+      );
+
+      return RowPanel(
+        title: t('title'),
+        about: _open ? t('subtitle') : null,
+        foot: _open && _offered(strings, meta).isNotEmpty
+            ? ActRow([
+                RecordAct.asking(
+                  t('act'),
+                  () => _assignSheet(context, widget.desk, widget.engagement, meta),
+                ),
+              ], done: (_) => _again(this.context))
+            : null,
+        children: [
+          if (live.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.three),
+              child: ProseText(t(_open ? 'none' : 'noneStands')),
+            ),
+          if (live.isNotEmpty) ShortList([for (final one in live) row(one)], first: 5),
+          if (live.where(isUsual).firstOrNull case final one?)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.two),
+              child: ProseText(
+                strings('legal.adviser.assign.unless', {'what': terms(one)}),
+                style: context.type.bodySmall,
               ),
-            ], rows: true),
+            ),
+          if (over.isNotEmpty)
+            FoldRow(
+              name: strings.plural('legal.adviser.assign.over', over.length),
+              within: (context) => Column(children: [for (final one in over) row(one)]),
+            ),
         ],
       );
     },
