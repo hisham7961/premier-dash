@@ -189,7 +189,7 @@ class _InHand extends StatelessWidget {
     final (hand, review) = handsOf(one);
     if (hand + review == 0) return Text(_t(strings, 'workNone'), style: context.type.titleMedium);
 
-    return Wrap(
+    final counts = Wrap(
       spacing: Space.six,
       runSpacing: Space.three,
       children: [
@@ -222,6 +222,20 @@ class _InHand extends StatelessWidget {
           ),
       ],
     );
+
+    return hand > 0
+        ? counts
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              counts,
+              Text(
+                _t(strings, 'workNone'),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+              ),
+            ],
+          );
   }
 }
 

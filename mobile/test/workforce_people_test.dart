@@ -646,6 +646,71 @@ void main() {
     expect(screen.says('Huda'), isFalse);
   });
 
+  testWidgets(
+    'where the office did not come its place says so and asks again, and the rows stand',
+    (tester) async {
+      var asked = 0;
+      final screen = await open(
+        tester,
+        'employees',
+        answers: {
+          '$_office/now': (Asked _) async => ++asked <= 1
+              ? 500
+              : {
+                  'data': {
+                    'counts': {'employees': 1},
+                    'figures': [
+                      {'id': 'd12', 'being': 'ai', 'name': 'Basma', 'state': 'available'},
+                    ],
+                  },
+                },
+        },
+      );
+      expect(screen.says('In the office now'), isTrue);
+      expect(screen.says('Layla'), isTrue);
+      expect(screen.says('Basma'), isFalse);
+
+      await screen.tap('Try again');
+      expect(screen.says('Basma'), isTrue);
+
+      // Whoever may not see it is told nothing of it.
+      final closed = await open(tester, 'employees', answers: {'$_office/now': 403});
+      expect(closed.says('In the office now'), isFalse);
+      expect(closed.says('Layla'), isTrue);
+    },
+  );
+
+  testWidgets('where the measures did not come their place says so, and the team stands', (
+    tester,
+  ) async {
+    const office = {
+      'data': {
+        'counts': {'employees': 1},
+        'figures': [
+          {'id': 'd12', 'being': 'ai', 'name': 'Basma', 'state': 'available'},
+        ],
+      },
+    };
+    final screen = await open(
+      tester,
+      'employees',
+      pages: const {..._pages, 'workforce.performance': 'open'},
+      answers: {'$_office/now': office, '$_office/performance': 500},
+    );
+    expect(screen.says('Basma'), isTrue);
+    expect(screen.says('Quality to watch'), isTrue);
+    expect(screen.says('Try again'), isTrue);
+
+    final closed = await open(
+      tester,
+      'employees',
+      pages: const {..._pages, 'workforce.performance': 'open'},
+      answers: {'$_office/now': office, '$_office/performance': 403},
+    );
+    expect(closed.says('Basma'), isTrue);
+    expect(closed.says('Quality to watch'), isFalse);
+  });
+
   testWidgets('an answer of the office that was left is dropped', (tester) async {
     final late = Completer<Object>();
     final screen = await open(
