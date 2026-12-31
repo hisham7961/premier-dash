@@ -14,7 +14,7 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - Forecasts and planning: `dialog:enterprise.whatif.keepTitle`, `dialog:enterprise.whatif.board`, `dialog:reorder.record.*`, `filter:OutlookAsk`
 - Treasury: `dialog:cashFlow.planned.takeOut`
 - AI assistant and notices: `dialog:assistant.delete`
-- Dashboard and analysis: `dialog:builder.settings`, `dialog:builder.reset`, `filter:SizePicker`, `filter:WidgetSettings`, `filter:WhichPart`, `panel:Workbench`, `phonesheet:sheet`, `phonesheet:kit.day.title`, `phonesheet:SheetFoot.Act`
+- Dashboard and analysis: `dialog:builder.settings`, `dialog:builder.reset`, `filter:SizePicker`, `filter:WidgetSettings`, `filter:WhichPart`, `panel:Workbench`, `phonesheet:sheet`, `phonesheet:kit.day.title`, `phonesheet:SheetFoot.askToLeave`
 - Strategy: `phonesheet:LookFirst.due`, `phonesheet:requests.title`, `phonesheet:open.title`, `phonesheet:advice.acceptTitle`
 - AI workforce and virtual office: `phonesheet:legal.view.everything@led_list`, `phonesheet:workforce.parts.stop.stopTitle.work`
 - Entrance: `phonesheet:filters.companies`
