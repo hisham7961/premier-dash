@@ -941,7 +941,7 @@ A part that only one page uses stands in the line of that page.
 | rs··· | `phonepart:LimitLine` | part | screens/workforce/parts/amounts.dart, on 8 pages |  |
 | rs··· | `phonepart:SpentParts` | part | screens/workforce/parts/amounts.dart, on 9 pages |  |
 | ····· | `phonepart:CountedDisc` | part | screens/workforce/parts/amounts.dart, on 40 pages, not reached: no press led to it |  |
-| ····· | `phonepart:QuietLine` | part | screens/workforce/parts/asking.dart, on 75 pages |  |
+| ····· | `phonepart:QuietLine` | part | screens/workforce/parts/asking.dart, on 100 pages |  |
 | ····· | `phonepart:BehindIt` | part | screens/workforce/parts/behind_it.dart, on 10 pages |  |
 | rs··j | `phonepart:FacedRow` | part | screens/workforce/parts/faced_row.dart, on 32 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:UsualLine` | part | screens/workforce/parts/faced_row.dart, on 16 pages, not reached: no press led to it |  |
@@ -953,7 +953,7 @@ A part that only one page uses stands in the line of that page.
 | ····j | `phonepart:EventLine` | part | screens/workforce/parts/moments.dart, on 5 pages |  |
 | rs··j | `phonepart:Foreseen` | part | screens/workforce/parts/put_to_rest.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonepart:AskHead` | part | screens/workforce/parts/questions.dart, on 3 pages, not reached: no press led to it |  |
-| ····· | `phonepart:SaidMark` | part | screens/workforce/parts/said_mark.dart, on 39 pages |  |
+| ····· | `phonepart:SaidMark` | part | screens/workforce/parts/said_mark.dart, on 91 pages |  |
 | ····· | `phonepart:workforce/parts/StateMark` | part | screens/workforce/parts/states.dart, on 91 pages, not reached: no press led to it |  |
 | ····· | `phonepart:workforce/parts/WaysOut` | part | screens/workforce/parts/ways_out.dart, on 30 pages |  |
 | ····· | `phonepart:WhoFace` | part | screens/workforce/parts/who.dart, on 88 pages |  |
