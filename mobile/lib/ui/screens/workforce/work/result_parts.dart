@@ -73,7 +73,8 @@ class ResultOpens extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(saidIn(strings, leading['label']) ?? '', style: quiet),
-                  _LeadingValue(leading),
+                  // It stands where its name begins, in both directions.
+                  Align(alignment: AlignmentDirectional.centerStart, child: _LeadingValue(leading)),
                   Text(_aboutFigure(context, leading), style: quiet),
                 ],
               ),
@@ -514,7 +515,11 @@ class ResultFolds extends StatelessWidget {
     };
     // How much of it was read is seen without opening anything.
     final read = together(strings, [
-      if (sources.isEmpty) _t(strings, 'noSources'),
+      // More words follow it on the line.
+      if (sources.isEmpty)
+        coverage.isEmpty
+            ? _t(strings, 'noSources')
+            : _t(strings, 'noSources').replaceFirst(RegExp(r'\.$'), ''),
       if (coverage.isNotEmpty)
         '${_t(strings, 'coverage')}: ${formatsOf(context).list(coverage.toList())}',
     ]);
