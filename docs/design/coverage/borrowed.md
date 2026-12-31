@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 175 | 952 | 730 |
-| A flow in bands (`flow`) | 57 | 2326 | 1662 |
-| A heading that states the finding (`finding`) | 88 | 158 | 119 |
-| Any of the three | 320 | 2406 of 3880 | 1696 |
+| Ruled paper (`paper`) | 175 | 954 | 733 |
+| A flow in bands (`flow`) | 57 | 2326 | 1665 |
+| A heading that states the finding (`finding`) | 89 | 159 | 120 |
+| Any of the three | 321 | 2406 of 3880 | 1699 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1255 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1255 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:167`: a line between one row and the next (388 lines)
+- paper, `kit/rows.dart:167`: a line between one row and the next (390 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -162,6 +162,7 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/enterprise/keep/road_of_steps.dart:232`: a shape with edges that curve (4 lines)
 - flow, `screens/enterprise/keep/road_of_steps.dart:234`: a shape with edges that curve (4 lines)
 - flow, `screens/enterprise/threads.dart:217`: a shape with edges that curve (6 lines)
+- finding, `screens/enterprise/ties/cases_screen.dart:189`: "{n} open cases" (1 lines)
 - finding, `screens/enterprise/tower/weights_screen.dart:76`: "There is no score with weights here." (1 lines)
 - finding, `screens/enterprise/treasury/accounts_screen.dart:215`: "{n} that ended" (1 lines)
 - finding, `screens/exports_screen.dart:302`: "You have not exported anything yet." (1 lines)
@@ -1618,6 +1619,9 @@ Built of the new parts, and not finished:
 - `phone:CostRulesScreen`: paper ×1, flow ×3; first kit/rows.dart:167
 - `phone:enterprise/tech/PlanScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:enterprise/tech/PlansScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:enterprise/terms/AgreementScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:enterprise/terms/AgreementsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:enterprise/ties/CasesScreen`: finding ×1, paper ×1, flow ×2; first screens/enterprise/ties/cases_screen.dart:189
 - `phone:TolerancesScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:AlertScreen`: paper ×1, flow ×4; first kit/rows.dart:167
 - `phone:enterprise/tower/RequestScreen`: paper ×1, flow ×2; first kit/rows.dart:167
@@ -1663,7 +1667,7 @@ Built of the new parts, and not finished:
 - `phonepart:ToldBlocks`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phonepart:AgainstIt`: flow ×2; first kit/draw/drawing.dart:528
 
-And 60 that wait for their redesign.
+And 57 that wait for their redesign.
 
 ## Settings and administration (42 of 53 lines)
 
