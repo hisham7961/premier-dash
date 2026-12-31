@@ -190,7 +190,7 @@ List<ScenarioTable> scenarioTables(Reading reading) => [
   for (final table in [
     ..._employment(reading),
     _destinations(reading),
-    if (borderCharges(reading).isNotEmpty) _border(reading),
+    if (borderCharges(reading).isNotEmpty) borderTable(reading),
     _withheld(reading),
     _limits(reading),
     _rates(reading),
@@ -308,7 +308,7 @@ ScenarioTable _destinations(Reading reading) {
 /// What is charged as goods come in.
 List<Json> borderCharges(Reading reading) => rowsOf(mapOf(reading.answer['tax'])['components']);
 
-ScenarioTable _border(Reading reading) {
+ScenarioTable borderTable(Reading reading) {
   final charges = borderCharges(reading);
   final whereIs = reading.whereOf(charges);
   final oneTotal = charges.length > 1 && whereIs(charges.first) == null;

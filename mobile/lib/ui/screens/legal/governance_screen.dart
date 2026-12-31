@@ -11,7 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -52,6 +52,11 @@ class GovernanceScreen extends StatelessWidget {
 
       return [
         CompanyLine(desk.company),
+        AsyncSection<List<Json>>(
+          rows: 4,
+          load: desk.record.decisions,
+          builder: (context, acts) => _Decisions(forms, acts, onWritten: written),
+        ),
         AsyncSection<Json>(
           rows: 2,
           load: desk.record.standing,
@@ -80,11 +85,6 @@ class GovernanceScreen extends StatelessWidget {
           },
           builder: (context, read) => _Licences(read.$1, rowsOf(read.$2['data'])),
         ),
-        AsyncSection<List<Json>>(
-          rows: 4,
-          load: desk.record.decisions,
-          builder: (context, acts) => _Decisions(forms, acts, onWritten: written),
-        ),
       ];
     },
   );
@@ -103,7 +103,6 @@ class _Standing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final existence = mapOf(standing['existence']);
     final supported = existence['supported'] == true;
     String why(Object? problems) => [
@@ -123,52 +122,49 @@ class _Standing extends StatelessWidget {
       }
     }
 
-    Widget line(List<String> names, String says) => PanelRow(
-      children: [
-        if (names.isNotEmpty)
-          Text(formatsOf(context).list(names), style: theme.textTheme.titleSmall),
-        ProseText(says, style: theme.textTheme.bodyMedium),
-      ],
+    final problems = why(existence['problems']);
+    final says = strings(
+      supported ? 'legal.governance.existenceSupported' : 'legal.governance.existenceUnsupported',
+    );
+    final hasMoves = !isPlanned && (open.isNotEmpty || held.isNotEmpty);
+    Widget moves(BuildContext context) => Padding(
+      padding: const EdgeInsets.only(bottom: Space.three),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          if (open.isNotEmpty) _move(context, open, strings('legal.governance.moveReady')),
+          for (final MapEntry(key: says, value: names) in held.entries)
+            _move(context, held.length == 1 && open.isEmpty ? const [] : names, says),
+        ],
+      ),
     );
 
-    return Panel(
-      title: strings('legal.governance.standing'),
-      rows: [
-        PanelRow(
+    // The proof is the usual state. Where it is missing the piece has the hue of what wants attention.
+    return Tile(
+      block: supported ? null : (hues) => hues.amber,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
           children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: StandingChip((
-                label: strings(
-                  supported
-                      ? 'legal.governance.existenceSupported'
-                      : 'legal.governance.existenceUnsupported',
-                ),
-                mark: supported ? Mark.good : Mark.warning,
-              )),
-            ),
-            if (why(existence['problems']) case final words when words.isNotEmpty)
-              ProseText(words, style: theme.textTheme.bodyMedium),
+            Headline(strings('legal.governance.standing')),
+            Text(says, style: supported ? context.type.bodyMedium : context.type.titleLarge),
+            if (problems.isNotEmpty) ProseText(problems, style: context.type.bodyMedium),
+            if (hasMoves) FoldRow(name: strings('legal.governance.moves'), within: moves),
           ],
         ),
-        if (!isPlanned && (open.isNotEmpty || held.isNotEmpty)) ...[
-          PanelRow(
-            children: [
-              Semantics(
-                header: true,
-                child: Text(strings('legal.governance.moves'), style: theme.textTheme.titleSmall),
-              ),
-              if (held.length == 1 && open.isEmpty)
-                ProseText(held.keys.single, style: theme.textTheme.bodyMedium),
-            ],
-          ),
-          if (open.isNotEmpty) line(open, strings('legal.governance.moveReady')),
-          if (held.length > 1 || open.isNotEmpty)
-            for (final MapEntry(key: says, value: names) in held.entries) line(names, says),
-        ],
-      ],
+      ),
     );
   }
+
+  Widget _move(BuildContext context, List<String> names, String says) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (names.isNotEmpty) Text(formatsOf(context).list(names), style: context.type.titleSmall),
+      ProseText(says, style: context.type.bodyMedium),
+    ],
+  );
 }
 
 /// How much of the company is accounted for, and by whom, the largest holding first.
@@ -235,54 +231,207 @@ class _Licences extends StatelessWidget {
   }
 }
 
-/// The decisions of the company's bodies, the latest first, each opening on its own page.
-class _Decisions extends StatelessWidget {
+/// The decisions of the company's bodies on the days they were taken, over what an authority did about each. What waits for
+/// somebody grips into it, and the register stands under both.
+class _Decisions extends StatefulWidget {
   const _Decisions(this.forms, this.acts, {required this.onWritten});
 
   final RecordForms forms;
   final List<Json> acts;
   final Future<void> Function() onWritten;
 
+  /// A draft or a proposal waits for a second person, and one on record for the authority.
+  static bool waits(Json act) => switch (act['record_state']) {
+    'recorded' => mapOf(act['effect'])['state'] == 'awaiting_registration',
+    'drafted' => true,
+    _ => false,
+  };
+
+  @override
+  State<_Decisions> createState() => _DecisionsState();
+}
+
+class _DecisionsState extends State<_Decisions> {
+  Object? _chosen;
+
+  Future<void> _open(Json act) => openPage<void>(
+    context,
+    DecisionScreen(desk: widget.forms.desk, id: idOf(act['id']), onWritten: widget.onWritten),
+  );
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-
-    return Panel(
-      title: strings('legal.governance.register'),
-      note: strings('legal.decision.registerBody'),
-      rows: [
-        if (acts.isEmpty) SaidInstead(strings('legal.governance.noActs')),
+    final acts = widget.acts;
+    // What a second person has to agree to comes first, then what the authority has not answered, then what is still written.
+    int rank(Json act) => act['record_state'] == 'recorded'
+        ? 1
+        : const {'proposed', 'agreed'}.contains(mapOf(act['stage'])['key'])
+        ? 0
+        : 2;
+    final waiting = [
+      for (final of in const [0, 1, 2])
         for (final act in acts)
-          PanelRow(
-            onTap: () => openPage<void>(
-              context,
-              DecisionScreen(desk: forms.desk, id: idOf(act['id']), onWritten: onWritten),
-            ),
-            children: [
-              FigureRow(
-                start: Text(
-                  isolated(decisionTitle(strings, act)),
-                  style: theme.textTheme.titleSmall,
-                ),
-                end: StandingChip(decisionStanding(strings, act)),
-              ),
-              ProseText(
-                together(strings, [
-                  decisionKind(strings, act),
-                  decidedWhen(strings, act),
-                  dividendLine(strings, act),
-                ]),
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
-          ),
+          if (_Decisions.waits(act) && rank(act) == of) act,
+    ];
+    final settled = [
+      for (final act in acts)
+        if (!_Decisions.waits(act)) act,
+    ];
+    final write = widget.forms.desk.mayWrite
+        ? ActRow([
+            RecordAct(strings('legal.decision.write'), () => writeAndOpen(context, widget.forms)),
+          ], done: (_) => widget.onWritten())
+        : null;
+    if (acts.isEmpty) return _lead(context, null, write);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (waiting.isEmpty)
+          _lead(context, null, write)
+        else if (Gripping.isFor(context))
+          Gripping(
+            above: (grip) => _lead(context, grip, null),
+            below: (grip) => _next(context, waiting, write, grip),
+          )
+        else ...[
+          _lead(context, null, null),
+          _next(context, waiting, write, null),
+        ],
+        if (settled.isNotEmpty) RowPanel(children: [for (final act in settled) _row(act)]),
       ],
-      foot: forms.desk.mayWrite
-          ? ActRow([
-              RecordAct(strings('legal.decision.write'), () => writeAndOpen(context, forms)),
-            ], done: (_) => onWritten())
-          : null,
     );
   }
+
+  Widget _lead(BuildContext context, Cuts? grip, Widget? write) {
+    final strings = Strings.of(context);
+    final acts = widget.acts;
+    final dated = [
+      for (final act in acts)
+        if (DateTime.tryParse('${act['decided_on']}') != null) act,
+    ];
+    // Until one is touched, the latest of those that wait for nothing is named: what waits is named beside it.
+    final named =
+        acts.where((act) => act['id'] == _chosen).firstOrNull ??
+        acts.where((act) => !_Decisions.waits(act)).firstOrNull ??
+        acts.firstOrNull;
+
+    return Tile(
+      title: strings('legal.governance.register'),
+      about: strings('legal.decision.registerBody'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (named == null)
+              Text(strings('legal.governance.noActs'), style: context.type.titleLarge)
+            else
+              EntryRow(
+                name: isolated(decisionTitle(strings, named)),
+                about: '${_about(strings, named)}\n${decisionStanding(strings, named).label}',
+                goesOn: true,
+                onTap: () => _open(named),
+              ),
+            if (dated.isNotEmpty)
+              TwoLanes(
+                [
+                  for (final act in dated)
+                    LaneBead(
+                      DateTime.parse('${act['decided_on']}'),
+                      isHeld: act['record_state'] == 'recorded',
+                      answer: act['record_state'] != 'recorded'
+                          ? LaneAnswer.none
+                          : switch (mapOf(act['effect'])['state']) {
+                              'registered' => LaneAnswer.yes,
+                              'awaiting_registration' => LaneAnswer.awaited,
+                              'refused' => LaneAnswer.no,
+                              _ => LaneAnswer.none,
+                            },
+                    ),
+                ],
+                above: strings('legal.governance.state.recorded'),
+                below: strings('legal.decision.registered'),
+                chosen: switch (dated.indexWhere((act) => act['id'] == named?['id'])) {
+                  -1 => null,
+                  final at => at,
+                },
+                onChoose: (at) => setState(() => _chosen = dated[at]['id']),
+              ),
+            ?write,
+            // The piece that grips in needs its room under the years.
+            if (grip != null) const SizedBox(height: Space.seven),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _next(BuildContext context, List<Json> waiting, Widget? write, Cuts? grip) {
+    final strings = Strings.of(context);
+    final first = waiting.first;
+
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(decisionStanding(strings, first).label)),
+            ProseText(isolated(decisionTitle(strings, first)), style: context.type.titleLarge),
+            ProseText(_about(strings, first), style: context.type.bodyMedium),
+            Wrap(
+              spacing: Space.two,
+              runSpacing: Space.two,
+              children: [
+                Act(
+                  strings('legal.decision.open'),
+                  kind: ActKind.main,
+                  onPressed: () => _open(first),
+                ),
+                ?write,
+              ],
+            ),
+            for (final act in waiting.skip(1)) _row(act),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _row(Json act) {
+    final strings = Strings.of(context);
+    final standing = decisionStanding(strings, act);
+
+    return EntryRow(
+      name: isolated(decisionTitle(strings, act)),
+      about: _about(strings, act),
+      // One that is registered, or that asks for no registering, is as it should be.
+      state: switch (standing.mark) {
+        Mark.good => null,
+        final mark => NewsMark(
+          standing.label,
+          news: switch (mark) {
+            Mark.bad => News.critical,
+            Mark.warning => News.watch,
+            _ => News.calm,
+          },
+        ),
+      },
+      goesOn: true,
+      onTap: () => _open(act),
+    );
+  }
+
+  String _about(Strings strings, Json act) => together(strings, [
+    decisionKind(strings, act),
+    decidedWhen(strings, act),
+    dividendLine(strings, act),
+  ]);
 }

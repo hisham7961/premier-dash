@@ -32,7 +32,7 @@ const days = computed(() => [...Map.groupBy(props.reads, ({ at }) => todayIn(clo
           <p class="day__asked"><bdi v-if="row.about">{{ row.about }}</bdi><span v-else class="quiet">{{ word('noQuestion') }}</span></p>
           <p class="quiet"><bdi>{{ isolateFigures(by(row)) }}</bdi></p>
         </div>
-        <ul :aria-label="word('items')">
+        <ul class="day__told" :aria-label="word('items')">
           <li v-for="one in named(row)" :key="one.id"><OpenableName :to="`/workforce/memory/${one.id}`"><bdi>{{ one.about }}</bdi></OpenableName></li>
           <li v-for="line in others(row)" :key="line" class="quiet">{{ isolateFigures(line) }}</li>
           <li v-if="row.items.length === 0" class="quiet">{{ word('nothing') }}</li>
@@ -52,6 +52,8 @@ const days = computed(() => [...Map.groupBy(props.reads, ({ at }) => todayIn(clo
 .day p { margin: 0; overflow-wrap: anywhere; }
 .day .day__asked { font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .day ul { grid-column: 2; }
+/* What was told of runs on in lines, one name after the other: a look at everything names many. */
+.day__told { display: flex; flex-wrap: wrap; align-content: start; gap: 0 var(--space-5); }
 .quiet { color: var(--text-3); }
-@media (min-width: 1000px) { .day { grid-template-columns: minmax(140px, 1fr) minmax(0, 6fr); } .day ol > li { grid-template-columns: 3.4em minmax(0, 1.3fr) minmax(0, 1fr); } .day ul { grid-column: 3; } }
+@media (min-width: 1000px) { .day { grid-template-columns: minmax(140px, 1fr) minmax(0, 6fr); } .day ol > li { grid-template-columns: 3.4em minmax(0, 1fr) minmax(0, 2.4fr); } .day ul { grid-column: 3; } }
 </style>

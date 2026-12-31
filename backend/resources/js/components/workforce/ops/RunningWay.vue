@@ -74,11 +74,12 @@ const stops = computed(() => {
 .way__places .is-taken { border-color: var(--lime-hue); background: var(--lime-hue); }
 @container way (max-width: 619px) {
     .way ol { grid-template-columns: minmax(0, 1fr); padding-block-start: 0; }
-    .way li { grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: 0 0 var(--space-4); }
+    .way li { grid-template-columns: auto minmax(0, 1fr); padding: 0 0 var(--space-5); }
+    .way__says { padding-block-start: var(--space-2); }
     .way li:last-child { padding: 0; }
     .way__disc { min-inline-size: 64px; block-size: 64px; }
     .way__disc b { font-size: var(--type-5); }
-    .way li:not(:last-child)::before { inset-block: calc(50% + 32px) calc(32px - 50%); inset-inline: 29px auto; inline-size: 6px; block-size: auto; }
+    .way li:not(:last-child)::before { inset-block: 64px 0; inset-inline: 29px auto; inline-size: 6px; block-size: auto; }
     .way li.is-broken::before { background: repeating-linear-gradient(180deg, var(--hue) 0 6px, transparent 6px 14px); }
 }
 </style>

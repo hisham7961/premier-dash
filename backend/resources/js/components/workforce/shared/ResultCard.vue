@@ -46,9 +46,9 @@ const count = computed(() => props.result.evidence?.rows?.length ?? 0);
 </template>
 
 <style scoped>
-.result { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.result { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); }
 .result > * { min-width: 0; }
 .result__head h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
-.result__when { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.result__when { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
 .result__says { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 </style>

@@ -56,21 +56,24 @@ export function useTermForm() {
         const ids = [...(one.body.articles ?? []), ...(one.body.not_articles ?? [])];
         const [{ data: offered }, known] = await Promise.all([api.get('/terms/choices'), ids.length === 0 ? [] : api.get('/terms/articles', { ids }).then(({ data }) => named(data))]);
         const held = heldOf(one);
+        /** What few contracts say stands under the rest, unless this one says it. */
+        const rare = (key) => (held[key] === null || held[key] === undefined ? { rest: true } : {});
         const partner = { type: 'pick', hint: word('partHint') };
 
         return {
-            title: word('changeTitle'), action: word('keep'), body: word('changeMeans'), said: word('kept'), held,
+            about: one.partner ? `${say(one.kind.title)}: ${one.partner}` : say(one.kind.title), note: one.passage.words, title: word('changeTitle'), action: word('keep'), body: word('changeMeans'), said: word('kept'), held,
             fields: [
                 ...(offered.forms[one.kind.value] ?? []).map((its) => field(its, known)),
                 ...(one.kind.value === 'price_list' ? [{ key: 'table', type: 'choice', label: word('table'), hint: one.prices > 0 ? word('tableHeld', { n: one.prices }) : word(offered.tables.length > 0 ? 'tableHint' : 'noTable'), options: named(offered.tables) }] : []),
-                { key: 'supplier', label: word('supplier'), search: (words) => partners(words, 'suppliers'), options: one.supplier ? named([one.supplier]) : [], ...partner },
-                { key: 'source', label: word('source'), search: (words) => partners(words, 'sources'), options: one.source ? named([one.source]) : [], ...partner },
-                ...(one.kind.value === 'service_level' ? [{ key: 'service', type: 'text', label: word('service'), hint: word('serviceHint'), options: named(one.source?.services) }] : []),
-                { key: 'partner', type: 'text', label: word('partner'), hint: word('partnerHint') },
                 { key: 'owes', type: 'choice', label: word('owes'), options: named(offered.owes) },
                 { key: 'from', type: 'date', label: word('from') }, { key: 'to', type: 'date', label: word('to'), hint: word('toHint') },
-                { key: 'notice_days', type: 'number', label: word('noticeDays') }, { key: 'claim_days', type: 'number', label: word('claimDays'), hint: word('claimHint') },
-                ...(one.could_replace.length > 0 ? [{ key: 'replaces', type: 'choice', label: word('replaces'), hint: word('replacesHint'), options: named(one.could_replace) }] : []),
+                { key: 'notice_days', type: 'number', label: word('noticeDays') },
+                { key: 'supplier', label: word('supplier'), search: (words) => partners(words, 'suppliers'), options: one.supplier ? named([one.supplier]) : [], ...partner },
+                { key: 'source', label: word('source'), search: (words) => partners(words, 'sources'), options: one.source ? named([one.source]) : [], ...partner, ...rare('source') },
+                ...(one.kind.value === 'service_level' ? [{ key: 'service', type: 'text', label: word('service'), hint: word('serviceHint'), options: named(one.source?.services) }] : []),
+                { key: 'partner', type: 'text', label: word('partner'), hint: word('partnerHint'), ...rare('partner') },
+                { key: 'claim_days', type: 'number', label: word('claimDays'), hint: word('claimHint'), ...rare('claim_days') },
+                ...(one.could_replace.length > 0 ? [{ key: 'replaces', type: 'choice', label: word('replaces'), hint: word('replacesHint'), options: named(one.could_replace), ...rare('replaces') }] : []),
             ],
             send: (typed) => send({ ...sentOf(typed), version: one.version }),
         };

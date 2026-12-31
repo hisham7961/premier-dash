@@ -49,10 +49,10 @@ const groups = computed(() => besideWhatDisagrees(found.data.value?.data ?? []))
 </template>
 
 <style scoped>
-.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.part { display: flex; flex-direction: column; gap: var(--frame-gap); }
 ul { list-style: none; margin: 0; padding: 0; }
 .apart ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0 var(--space-6); }
-.apart { padding: var(--space-4); background: var(--up); border-radius: var(--corner-inner); }
-.apart__title { margin: 0;  font-size: var(--type-1); font-weight: 500; color: var(--warning-text); }
-.apart__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.apart { padding: var(--space-4) var(--space-5); background: var(--up); border-radius: var(--corner-inner); }
+.apart__title { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--watch); }
+.apart__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

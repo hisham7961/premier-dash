@@ -119,6 +119,7 @@ class QuestionSheet extends StatefulWidget {
     required this.questions,
     required this.save,
     this.held = const [],
+    this.about,
     this.note,
     this.action,
     this.danger = false,
@@ -131,6 +132,9 @@ class QuestionSheet extends StatefulWidget {
   /// What an entry's fields say, or what the form starts from: `{key, value, withheld}`.
   final List<Json> held;
   final Future<Json> Function(Json sent) save;
+
+  /// What it is done to, by name, under the title.
+  final String? about;
   final String? note;
 
   /// What its button says, where that is more than to save.
@@ -191,6 +195,7 @@ class _QuestionSheetState extends State<QuestionSheet> with Acts {
 
       return ActSheet(
         title: widget.title,
+        about: widget.about,
         body: widget.note,
         action: widget.action ?? strings('app.save'),
         danger: widget.danger,

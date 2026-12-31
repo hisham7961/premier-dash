@@ -110,7 +110,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
     BuildContext context,
     AcademyRepository academy,
     List<Json> rows,
-    Widget line,
+    Widget Function(int above) line,
     Widget? add,
   ) {
     final strings = Strings.of(context);
@@ -148,7 +148,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            line,
+            line(rows.length - others.length),
             if (others.isEmpty)
               ?add
             else

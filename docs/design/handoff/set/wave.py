@@ -2,8 +2,8 @@
 """wave.py OUT.js LANES KEY… — writes the workflow for these pieces, in this order, out of tools/design-wave.js. LANES as 'web,web,phone,web+phone'."""
 import json, sys
 P = {}
-def piece(key, center, port, title, parts=(), judge=(), say='', runs=(), phone=False, effort=None):
-    P[key] = {k: v for k, v in dict(key=key, center=center, port=port, title=title, say=say, runs=list(runs), phone=phone, effort=effort,
+def piece(key, center, port, title, parts=(), judge=(), say='', runs=(), phone=False, effort=None, left=(), settled=()):
+    P[key] = {k: v for k, v in dict(key=key, center=center, port=port, title=title, say=say, runs=list(runs), phone=phone, effort=effort, left=list(left), settled=list(settled),
         parts=[dict(pages=a, say=b) for a, b in parts], judge=[dict(pages=a, say=b) for a, b in judge]).items() if v not in ('', None, False, [])}
 
 L = 'The names here are without `legal.`.'

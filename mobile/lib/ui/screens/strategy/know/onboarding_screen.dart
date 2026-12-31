@@ -191,6 +191,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         context,
         title: title,
         about: desk.strings('strategy.know.onboarding.purposeHint'),
+        fits: all.length < 9,
         builder: (sheet) => Choices<String>(
           choices: [for (final (key, name, _) in all) (key, name, null)],
           chosen: chosen,

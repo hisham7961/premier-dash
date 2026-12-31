@@ -223,12 +223,14 @@
   "dialog:workforce.memory.terms.title": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "Opened from the kind itself under the way it shares with others; three fields, and what a change does is said beside the button"
+      "on": "2026-12-31",
+      "why": "It names the kind in its title and asks first whether an employee may add it without a person, then the two spans; left empty is explained at each field, and what a change does to text already there stands beside the button.",
+      "question": "How long should this kind be kept?",
+      "leads": "The kind by its name, and what is agreed for it now in the fields"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "filter:HeardPart": {
@@ -273,7 +275,10 @@
   "form:WhatItMaySee": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-31"
+      "on": "2026-12-31",
+      "question": "What may my assistant see and do for me?",
+      "leads": "The permissions, each with what it opens",
+      "why": "Each permission is a tick with what it opens, and threads lead from it to the skills that need it; Save and Undo come once something was changed, with what is given, what is taken and what stops because of it. It stood before an assistant put to work by hand when it was built; the world has none."
     },
     "seen": {
       "by": "dw2",
@@ -783,12 +788,14 @@
   "tabs:MemoryPage.part": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
-      "why": "The five parts stay in one row over the lead, and each opens with a piece of its own: arches, question, log by days, terms as a way"
+      "on": "2026-12-31",
+      "why": "Five questions about the memory that nobody asks at once: what is kept, what is known of something, what an employee would be told, who was told, how long it stays. Each is a part with an address, and what a reader may not open is no tab.",
+      "question": "Which question do I have about the memory?",
+      "leads": "What is kept, the part most come for"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     }
   },
   "tabs:PublicKnowledgePage.state": {
