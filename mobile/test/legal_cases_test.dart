@@ -279,6 +279,32 @@ void main() {
     expect(page.says('What was decided'), isFalse);
   });
 
+  testWidgets('a case that moves on sends its stage and the last day it keeps, and nothing else', (
+    tester,
+  ) async {
+    Object? sent;
+    final page = await _case(
+      tester,
+      oneCase({
+        'may_move_to': ['under_review', 'decided'],
+        'action_deadline': '2027-01-12',
+      }),
+      more: {
+        'POST $casesPath/3/stage': (Asked asked) {
+          sent = asked.body;
+
+          return oneCase({'stage': 'under_review'});
+        },
+      },
+    );
+    await page.tap('Record what happened next');
+    await page.tap('The case is now');
+    await page.tap('Under review');
+    await page.tap('Record it');
+
+    expect(sent, {'stage': 'under_review', 'action_deadline': '2027-01-12'});
+  });
+
   testWidgets('the next step against a decision opens knowing what it contests', (tester) async {
     Object? sent;
     final page = await _case(

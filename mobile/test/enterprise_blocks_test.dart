@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/enterprise_view.dart';
 import 'package:premier_dashboard/ui/kit/signs.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/views/opening.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/views/figures.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/views/view_block.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/views/view_page.dart';
@@ -135,7 +136,9 @@ void main() {
 
       expect(screen.says('A map of the sky'), isTrue);
       expect(screen.says('How it sounds'), isTrue);
-      expect(find.byType(ViewBlockCard), findsNWidgets(partsOf(answer).length));
+      // The figures lead the page, and every other part stands by itself.
+      expect(find.byType(ViewOpening), findsOneWidget);
+      expect(find.byType(ViewBlockCard), findsNWidgets(partsOf(answer).length - 1));
       expect(screen.says('Its figures stand here as rows'), isTrue);
       expect(screen.says('A newer version of the app shows it'), isTrue);
       expect(screen.says('Ordered'), isTrue);

@@ -321,6 +321,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The deliveries with their counts failed: 220 stays on black, the rest did not load stands under it with Try again, and the rows below go on in both grounds"
     }
   },
   "phonepart:MoneyText": {

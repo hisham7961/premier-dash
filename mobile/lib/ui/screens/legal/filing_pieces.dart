@@ -164,14 +164,15 @@ class BookChoice extends StatelessWidget {
       value: bookInUse(desk, onOdoo: onOdoo)!.key,
       label: strings('legal.filing.books'),
       choices: [for (final book in books) (book.key, book.called(strings))],
-      onChanged: (key) => switch (key) {
-        null => null,
-        ownBooks => desk.filters.legal.chooseOwnBooks(desk.entityId),
-        final company => desk.filters.legal.chooseBooks(company),
-      },
+      onChanged: (key) => key == null ? null : chooseBook(desk, key),
     );
   }
 }
+
+/// Reads the entity's own books from here on, or those of one of its companies.
+void chooseBook(Desk desk, int key) => key == ownBooks
+    ? desk.filters.legal.chooseOwnBooks(desk.entityId)
+    : desk.filters.legal.chooseBooks(key);
 
 /// Opens a report of the centre on one set of books and these days, which are chosen there first. The
 /// own books of an entity are in it whichever companies are chosen, so those stay as they are.
