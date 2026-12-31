@@ -286,7 +286,7 @@ class _RegisterState extends State<_Register> with Acts {
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
-                  isolated(formatsOf(context).date(due).replaceAll(' ', '\u00A0')),
+                  formatsOf(context).date(due).replaceAll(' ', '\u00A0'),
                   style: FigureSize.lead.words(context),
                   softWrap: false,
                   overflow: TextOverflow.visible,
