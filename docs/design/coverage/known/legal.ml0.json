@@ -944,6 +944,17 @@
       "page": "^CenterSettingsScreen$",
       "what": "^\"(Risks|Cases) On\" \\(button\\)$",
       "why": "Risks and Cases stand in the fold of the parts that are on for everybody, where being on is the usual state and has no word."
+    },
+    {
+      "page": "^RisksScreen$",
+      "what": "^\"(إضافة الدولة والالتزام والمبلغ والخطة|Add the country, the duty, the amount and the plan)\" \\(switch\\)$",
+      "why": "The switch became named folds of the same sheet: how sure it is and what it follows from (certainty, country, duty), what it may cost, the plan and what closing it needs. Each opens by a press on its name and asks what the switch brought."
+    },
+    {
+      "page": "^ApprovalsScreen$",
+      "what": "^(بشأن|لصالح)$",
+      "after": "^اقرأ واتخذ القرار$",
+      "why": "The two labels are gone over their values: what the request is about leads the sheet in large words, and whose it is stands right under it."
     }
   ]
 }

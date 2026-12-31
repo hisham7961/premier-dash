@@ -212,8 +212,6 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts, AutomaticKeepAlive
             children: [
               Act(
                 strings(switch (_address?[2]) {
-                  // It says that it is asked for, and not once more what can be asked for.
-                  _ when busy => 'assistant.offer.underWay',
                   _ when isWork => 'assistant.offer.giveWork',
                   'advisor-packs' => 'assistant.offer.make',
                   'contract-texts' => 'legal.contractText.begin.draftDo',

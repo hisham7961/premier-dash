@@ -85,11 +85,7 @@ class _LevelsToStandOnState extends State<LevelsToStandOn> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.one,
           children: [
-            // With its number: the note under it and a request for approval call a level by that.
-            Text(
-              '${one['level']}. ${nameIn(strings, one) ?? ''}',
-              style: FigureSize.high.words(context),
-            ),
+            Text(nameIn(strings, one) ?? '', style: FigureSize.high.words(context)),
             Text(
               inLanguage(strings, one['says'], one['says_ar']) ?? '',
               style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
@@ -143,7 +139,6 @@ class _LevelsToStandOnState extends State<LevelsToStandOn> {
                 }),
               ].join(strings.isArabic ? '، ' : ', '),
               excludeSemantics: true,
-              onTap: () => setState(() => _chosen = one['level'] as int?),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => setState(() => _chosen = one['level'] as int?),

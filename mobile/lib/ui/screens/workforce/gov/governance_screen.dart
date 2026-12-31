@@ -213,9 +213,6 @@ class GovernanceScreen extends StatelessWidget {
       title: t('policyTitle'),
       body: t('policyBody'),
       action: t('policyAct'),
-      // Whom and what it is for holds for everything unless it is said.
-      mayWait: const {'department', 'brand', 'activity', 'data'},
-      waitsUnder: strings('workforce.phone.gov.rulePart'),
       asks: () async {
         final choices = await gov.choices();
         List<(String, String, String?)> named(Object? many) => [
@@ -272,8 +269,6 @@ class GovernanceScreen extends StatelessWidget {
       title: t('grantTitle'),
       body: t('grantBody'),
       action: t('grantAct'),
-      mayWait: const {'acts', 'fields'},
-      waitsUnder: strings('workforce.phone.gov.grantPart'),
       asks: () async {
         final choices = await gov.choices();
 

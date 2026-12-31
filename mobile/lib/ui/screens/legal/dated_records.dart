@@ -133,20 +133,18 @@ class RecordActs {
 
   /// A suggestion nobody accepts stops on the day it is refused, or on its first day if that is
   /// later.
-  RecordAct refuse(Json record, Future<Object?> Function(Json body) send, {String? about}) =>
-      RecordAct.asking(
-        strings('legal.shared.refuse'),
-        () => AskSheet(
-          title: strings('legal.shared.refuseTitle'),
-          about: about,
-          body: strings('legal.shared.refuseIntro'),
-          action: strings('legal.shared.refuse'),
-          send: (_) {
-            final from = '${record['effective_from'] ?? ''}';
+  RecordAct refuse(Json record, Future<Object?> Function(Json body) send) => RecordAct.asking(
+    strings('legal.shared.refuse'),
+    () => AskSheet(
+      title: strings('legal.shared.refuseTitle'),
+      body: strings('legal.shared.refuseIntro'),
+      action: strings('legal.shared.refuse'),
+      send: (_) {
+        final from = '${record['effective_from'] ?? ''}';
 
-            return send({'last_day': from.compareTo(today) > 0 ? from : today});
-          },
-        ),
-        quiet: true,
-      );
+        return send({'last_day': from.compareTo(today) > 0 ? from : today});
+      },
+    ),
+    quiet: true,
+  );
 }
