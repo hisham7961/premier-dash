@@ -13,6 +13,7 @@ import WhoFace from '../shared/WhoFace.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { numberOf } from '../../../lib/workforce/talk.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 
 const props = defineProps({
     assistant: { type: Object, required: true },
@@ -23,6 +24,8 @@ const props = defineProps({
     grips: { type: Object, default: () => ({}) },
 });
 const { t, locale } = useI18n();
+/** In a hand the name stands beside the picture, so that the questions and the box to write in come sooner. */
+const isInHand = useNarrow('row');
 const word = (key) => t(`workforce.talk.assistant.${key}`);
 const said = (key) => asWritten(inLocale(props.assistant, key, locale.value));
 
@@ -35,7 +38,7 @@ const stops = computed(() => WAY.map((state, n) => ({ key: state, name: t(`workf
   <Tile rank="lead" :title="said('title')" :period="said('department')" :grips="grips">
     <div class="meet">
       <div class="meet__who">
-        <WhoFace class="meet__face" :who="assistant" :size="148" />
+        <WhoFace class="meet__face" :who="assistant" :size="isInHand ? 88 : 148" />
         <p><OpenableName :to="assistant.to"><bdi>{{ said('name') }}</bdi></OpenableName></p>
         <StateMark v-if="assistant.state && assistant.state !== 'active' && (isReady || at < 0)" of="deployment" :state="assistant.state" />
       </div>
@@ -59,6 +62,10 @@ const stops = computed(() => WAY.map((state, n) => ({ key: state, name: t(`workf
 .meet__records { margin: 0; max-inline-size: 72ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 @media (max-width: 640px) {
     .meet { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+    .meet__who { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-1) var(--space-4); }
+    .meet__who :deep(.meet__face) { grid-row: span 2; }
+    .meet__who p { margin-block-start: 0; }
+    .meet__who p:last-child { grid-row: span 2; }
     .meet__early > p { font-size: var(--type-4); }
 }
 </style>
