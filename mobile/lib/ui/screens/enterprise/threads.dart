@@ -27,12 +27,15 @@ class Thread {
 
 /// Where threads come together.
 class ThreadEnd {
-  const ThreadEnd(this.name, this.hue, this.threads, {this.about});
+  const ThreadEnd(this.name, this.hue, this.threads, {this.about, this.goesOn = false});
 
   final String name;
   final String? about;
   final HueStep Function(Spectrum hues) hue;
   final List<Thread> threads;
+
+  /// What comes together here is divided and goes on to several.
+  final bool goesOn;
 }
 
 /// Names at the edge the reader begins at, each on its thread to what it belongs to. A thread is whole where a rule holds, thin where
@@ -52,7 +55,7 @@ class Threads extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, room) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.one,
+      spacing: Space.two,
       children: [for (final end in ends) _end(context, end, room.maxWidth)],
     ),
   );
@@ -60,9 +63,11 @@ class Threads extends StatelessWidget {
   Widget _end(BuildContext context, ThreadEnd end, double wide) {
     final (type, shades) = (context.type, context.shades);
     final hue = end.hue(context.hues);
-    final named = wide * 0.44;
-    final ended = wide * 0.32;
     final scaler = MediaQuery.textScalerOf(context);
+    // Large letters take from the threads what a long word needs to stay whole.
+    final isLarge = scaler.scale(10) > 12.5;
+    final named = wide * (isLarge ? 0.42 : 0.44);
+    final ended = wide * (isLarge ? 0.44 : 0.32);
     final way = Directionality.of(context);
     TextStyle style(Thread one) => one.look == ThreadLook.usual
         ? type.bodySmall!.copyWith(color: shades.text2)
@@ -159,7 +164,9 @@ class Threads extends StatelessWidget {
                 children: [
                   Text(
                     end.name,
-                    style: type.titleSmall!.copyWith(color: isAway ? shades.text3 : shades.text),
+                    style: (isLarge ? type.bodyMedium : type.titleSmall)!.copyWith(
+                      color: isAway ? shades.text3 : shades.text,
+                    ),
                   ),
                   if (end.about case final about?)
                     Text(about, style: type.bodySmall!.copyWith(color: shades.text2)),
@@ -195,7 +202,7 @@ class _Threads extends Painted {
   @override
   void paint(Canvas canvas, Size size) {
     double x(double at) => isTurned ? size.width - at : at;
-    final (from, to) = (4.0, size.width - 8);
+    final (from, to) = (4.0, size.width - (end.goesOn ? 20 : 8));
     final middle = size.height / 2;
     var top = 0.0;
     for (final (at, one) in end.threads.indexed) {
@@ -246,5 +253,15 @@ class _Threads extends Painted {
       7,
       Paint()..color = (isSaid ? hue.hue : shades.text3).withValues(alpha: isAway ? 0.3 : 1),
     );
+    if (!end.goesOn) return;
+    for (final off in const [-9.0, 0.0, 9.0]) {
+      final tip = Offset(x(to + 18), middle + off);
+      final brush = Paint()
+        ..color = (isSaid ? hue.hue : shades.text3).withValues(alpha: isAway ? 0.3 : 1)
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 2;
+      canvas.drawLine(Offset(x(to), middle), tip, brush);
+      canvas.drawCircle(tip, 2, brush);
+    }
   }
 }

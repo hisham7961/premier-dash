@@ -64,6 +64,14 @@
 - **Expect in a proof:** the lines of a period (other versions, what it is measured against) open under "What each version says of each period"; "Change" and "Throw away" stand behind "Actions" on lime; the amount of a budget stands in its lane and no longer in the row under it; "Approved" is the usual state and is said once; currency and warnings of a version are folded with what they are set to; the later months of "Keep this outlook" are folded.
 - Not looked at: an answer that fails, the first day of a house, a reader without acts.
 
-**Next:** `SupplyRulesScreen`, `CostRulesScreen`, `tech/PlansScreen`, `tech/PlanScreen`, then part 8.
+**Stands (part 8 of 9, begun):** `SupplyRulesScreen` (each bill on its thread to its measure, what waits or the count furthest from the books on lime, the weights as columns on teal) and `CostRulesScreen` (each cost on its thread to its project, shared ones forking after what divides them, the labels of nobody among them).
+
+- `enterprise/threads.dart` (`Threads`, `ThreadEnd`, `Thread`): whole where a rule holds, thin where nobody spoke (not pressed), broken where it waits; `goesOn` forks. A pressed thread is read in the same piece, with its ending.
+- Supply: the lead and the list of counts share one answer (`counts`); where it fails the lead stands and the list asks again.
+- States by hand: `FILL=waits|look|all node docs/design/handoff/looks/su.mjs ANSWER.json DIR [en]` (ANSWER of `supply-rules`) and `node …/cr.mjs ANSWER.json DIR` (ANSWER of `cost-rules`); both print what `SHOT_GIVE` takes. The invented world has no supply rule and one cost rule that waits. Answers are at `/api/v1/enterprise/companies/1/…`.
+- **Expect in a proof:** "Holds" is the usual state and has no word; a rule for every consignment, its reason, who and "End it" open where its thread is pressed; "Until then a bill is shared out as it says itself…" is the threads to "As the bill says itself" with the hatched usual weights and "No limit is said of"; "Shares for one consignment" stands under "Rules about supply", "Say what a store holds" under the stores, "Weigh the score" on teal; a store row opens to "Change" (its sheet, filled in); the subtitle stands in the sheet of all pages.
+- Not looked at: supply with a count on lime (`FILL=look`), a count's sheet, an answer that fails, a reader without acts, the sheets of the cost rules.
+
+**Next:** `tech/PlansScreen`, `tech/PlanScreen`, then part 9. For them: the web is `pages/enterprise/tech/PlansPage.vue` with `components/enterprise/tech/HowFar.vue` and `WithoutPlan.vue`; "from 0.000000 to 60.000000" is to read 0 to 60 and "Not available" of a plan wants its reason; the words `howFar`, `withoutPlan`, `withoutPlanMeans`, `noneInForce` are in the app; `inHeaps` and `stateChip` of `tech_parts.dart` are used by the two plans alone now.
 
 RUN 53036923918 (asked 31 December): the seven pages before and the two of the procedures. Not read yet.
