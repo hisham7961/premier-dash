@@ -712,6 +712,19 @@
       }
     }
   },
+  "phone:workforce/parts/QuestionsScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What does this step ask, how far am I, and what becomes of it when I press?",
+      "leads": "The question of the step on black, under the line of the steps, with what has come together so far in the ink of that piece",
+      "why": "What becomes of it was read over the first field and was forgotten at the last; it stands over the button that sends now, and before that the button says which question comes next by its name. The button takes the line, the way back stands beside it. A piece of the line that was gone through is pressed and leads back to its question. The title that had come together was black on black in the light theme and is read now."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:workforce/talk/MessagesScreen": {
     "rethought": {
       "by": "mw0",

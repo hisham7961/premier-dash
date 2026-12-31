@@ -411,6 +411,22 @@ void main() {
       expect(screen.says('Confirm the words'), isTrue);
     });
 
+    testWidgets('says what comes after a step, and goes back to one by its piece of the line', (
+      tester,
+    ) async {
+      final screen = await open(tester, _papers);
+      await screen.tap('Add a paper');
+      await screen.tap('The words themselves');
+      await screen.enter('Words', 'Shelves are counted.');
+      expect(screen.says('After this: What it is'), isTrue);
+      await screen.tap('Go on');
+      expect(screen.says('After this:'), isFalse);
+
+      await tester.tap(find.bySemanticsLabel('What you have'));
+      await tester.pumpAndSettle();
+      expect(find.text('Shelves are counted.'), findsOneWidget, reason: 'the first step is open');
+    });
+
     testWidgets('is sent as a file with what was said of it', (tester) async {
       handsOver(ChosenFile(path: fileHere('count.pdf').path, name: 'count.pdf', bytes: 17));
       final screen = await open(
