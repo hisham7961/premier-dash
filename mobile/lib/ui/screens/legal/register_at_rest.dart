@@ -9,14 +9,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/tax_repository.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show StateChip;
 import 'legal_modules.dart';
 import 'paper_pieces.dart';
 
@@ -71,54 +70,51 @@ class RestNotice extends StatelessWidget {
     String said(String key, [Json? args]) => strings('legal.atRest.$key', args);
     Json when(Object? on, Object? by) => {'on': isolated(formats.date('$on')), 'name': named(by)};
 
-    return SectionCard(
-      title: said('title', {'register': named(nameOf(strings, state))}),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StateChip(said('off'), Signal.warning),
-          ),
+    // One line in the place of the lead: that it is off, since when, and what is so nevertheless. Why, and every time before,
+    // open under it.
+    return Tile(
+      padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.two),
+      child: FoldRow(
+        name: said('title', {'register': named(nameOf(strings, state))}),
+        lead: Icon(Signs.power, size: 20, color: context.shades.watch),
+        about: [
           if (state['since'] case final since?)
-            ProseText(
-              said(state['by'] == null ? 'since' : 'sinceBy', when(since, state['by'])),
-              style: small,
-            ),
-          if (state['reason'] case final reason?) QuoteText('$reason'),
-          ProseText(
-            [
-              inLanguage(strings, mapOf(state['note'])['text'], mapOf(state['note'])['text_ar']),
-              said('still.${takes.name}'),
-            ].nonNulls.join(' '),
-            style: small,
-          ),
-          if (history.length > 1)
-            FoldedPart(
-              title: said('history'),
-              inset: 0,
-              children: [
-                for (final one in history) ...[
-                  ProseText(
-                    said('line', {
-                      'act': nameOf(strings, one['act']),
-                      'whom': named(
-                        nameOf(strings, mapOf(one['decided_for'])['place'] ?? one['decided_for']),
-                      ),
-                    }),
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  ProseText(
-                    said(one['by'] == null ? 'when' : 'whenBy', when(one['at'], one['by'])),
-                    style: small,
-                  ),
-                  if (one['reason'] case final reason?) QuoteText('$reason'),
-                  const SizedBox(height: 8),
-                ],
-              ],
-            ),
-        ],
+            said(state['by'] == null ? 'since' : 'sinceBy', when(since, state['by'])),
+          ?inLanguage(strings, mapOf(state['note'])['text'], mapOf(state['note'])['text_ar']),
+          said('still.${takes.name}'),
+        ].join(' '),
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            // The latest of the history gives the same reason.
+            if (history.length <= 1)
+              if (state['reason'] case final reason?) QuoteText('$reason'),
+            if (history.length > 1) ...[
+              Text(said('history'), style: context.type.titleSmall),
+              for (final one in history)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ProseText(
+                      said('line', {
+                        'act': nameOf(strings, one['act']),
+                        'whom': named(
+                          nameOf(strings, mapOf(one['decided_for'])['place'] ?? one['decided_for']),
+                        ),
+                      }),
+                      style: context.type.bodyMedium,
+                    ),
+                    ProseText(
+                      said(one['by'] == null ? 'when' : 'whenBy', when(one['at'], one['by'])),
+                      style: small,
+                    ),
+                    if (one['reason'] case final reason?) QuoteText('$reason'),
+                  ],
+                ),
+            ],
+          ],
+        ),
       ),
     );
   }
