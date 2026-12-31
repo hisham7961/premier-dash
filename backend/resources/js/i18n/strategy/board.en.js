@@ -42,10 +42,10 @@ export default {
     list: {
         along: 'Not settled yet, by their day', openIt: 'Open the question',
         heading: 'Questions', subtitle: 'The gravest and the soonest first.', title: 'Question', severity: 'How grave', state: 'State', holder: 'Who has it', by: 'To be decided by', whose: 'Whose',
-        live: 'Not over yet', everything: 'All, with those that are over', mine: 'Mine', nobody: 'Nobody', noDay: 'No day', until: 'Put off until {day}', again: 'What it rests on has changed', none: 'No question is open.',
+        live: 'Not over yet', everything: 'All, with those that are over', mine: 'Mine', nobody: 'Nobody', noDay: 'No day', untaken: 'Nobody has taken', until: 'Put off until {day}', again: 'What it rests on has changed', none: 'No question is open.',
     },
     requests: {
-        along: 'How long each has waited', yoursFirst: 'Waits for your answer', othersFirst: 'Waits for somebody else', openIt: 'Open the request',
+        along: 'How long each has waited', yoursFirst: 'Waits for your answer', othersFirst: 'Waits for somebody else', allYours: 'All that wait for your answer', allWaiting: 'All that wait', openIt: 'Open the request',
         title: 'Requests for approval', subtitle: 'Budgets, plans, guardians, remedies and decisions of the center that need a yes.', state: 'State', operation: 'For what', what: 'What', by: 'Asked by', on: 'Asked on', yours: 'Whose turn',
         states: { pending: 'Waits', approved: 'Approved', rejected: 'Refused', withdrawn: 'Taken back', superseded: 'No longer holds' },
         withheld: 'Not open to you', itself: 'The center', waitsForYou: 'Yours', waitsForOthers: 'Somebody else', none: 'No request is on record.',

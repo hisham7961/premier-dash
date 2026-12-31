@@ -69,9 +69,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:SubscriptionsScreen` | screen | screens/subscriptions_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | r···j | `phone:TargetsScreen` | screen | screens/targets_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | rs··j | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | empty, refused |
-| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 308 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 308 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 308 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 310 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 310 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 310 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:list.view@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:stock.sortBy@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
@@ -485,11 +485,11 @@ Counts of everything are in `web.md`.
 | ····· | `phone:TaxAlternativesScreen` | screen | screens/legal/tax_alternatives_screen.dart | empty, refused |
 | r···· | `phone:TaxLedgerScreen` | screen | screens/legal/tax_ledger_screen.dart | empty, refused |
 | | `phonepart:BalancesOfEvery`*, `phonepart:TaxInLedger`*, `phonepart:RecordsOfTax`*, `phonepart:LatenessPanels` | part | in it | |
-| ····· | `phone:TaxMattersScreen` | screen | screens/legal/tax_matters_screen.dart | empty |
+| r···· | `phone:TaxMattersScreen` | screen | screens/legal/tax_matters_screen.dart | empty |
 | | `phonepart:CompanyFileLink` | part | in it | |
 | ····· | `phone:TaxPositionScreen` | screen | screens/legal/tax_position_screen.dart | empty, refused |
 | | `phonepart:MissingData`, `phonepart:SalesTaxedAbroad`*, `phonepart:TaxesAbroad`*, `phonepart:TaxReports`* | part | in it | |
-| ····· | `phone:TaxReconciliationScreen` | screen | screens/legal/tax_reconciliation_screen.dart | empty |
+| r···· | `phone:TaxReconciliationScreen` | screen | screens/legal/tax_reconciliation_screen.dart | empty |
 | r···· | `phone:TaxRegisterScreen` | screen | screens/legal/tax_register_screen.dart | empty, waiting |
 | | `phonepart:HeldBackAbroad` | part | in it | |
 | r···· | `phone:TaxRegistrationsScreen` | screen | screens/legal/tax_registrations_screen.dart | empty |
@@ -549,7 +549,7 @@ Counts of everything are in `web.md`.
 | rs··· | `phonesheet:WritingScreen._cite` | sheet | screens/legal/letter_writing.dart, on 2 pages, not reached: its screen was not opened |  |
 | rs··j | `phonesheet:PortalPartScreen._press` | sheet | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:file` | sheet | screens/legal/pricing_acts.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 192 pages |  |
+| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 191 pages |  |
 | ····· | `phonesheet:legal.owners.transfer.body` | sheet | screens/legal/share_transfer.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:signing_pieces.askOver` | sheet | screens/legal/signing_pieces.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phoneform:act_sheet` | form | screens/legal/act_sheet.dart, on 2 pages |  |
@@ -641,10 +641,10 @@ Counts of everything are in `web.md`.
 | ····· | `phone:EntryScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
 | ····· | `phone:GapsScreen` | screen | screens/strategy/markets/gaps_screens.dart | empty |
 | ····· | `phone:GapScreen` | screen | screens/strategy/markets/gaps_screens.dart | empty |
-| ····· | `phone:MarketListsPage` | screen | screens/strategy/markets/market_desk.dart |  |
-| ····· | `phone:MarketRecordPage` | screen | screens/strategy/markets/market_desk.dart |  |
+| r···· | `phone:MarketListsPage` | screen | screens/strategy/markets/market_desk.dart |  |
+| r···· | `phone:MarketRecordPage` | screen | screens/strategy/markets/market_desk.dart |  |
 | r···· | `phone:MarketsScreen` | screen | screens/strategy/markets/markets_screens.dart | empty |
-| ····· | `phone:MarketScreen` | screen | screens/strategy/markets/markets_screens.dart | empty |
+| r···· | `phone:MarketScreen` | screen | screens/strategy/markets/markets_screens.dart | empty |
 | ····· | `phone:PartnersScreen` | screen | screens/strategy/markets/partners_screens.dart |  |
 | ····· | `phone:PartnerScreen` | screen | screens/strategy/markets/partners_screens.dart | empty |
 | r···j | `phone:BriefingScreen` | screen | screens/strategy/office/briefing_screen.dart | empty, refused, waiting |
@@ -1035,9 +1035,9 @@ Counts of everything are in `web.md`.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| rs··· | `phonesheet:hint.index` | sheet | widgets/metric_hint.dart, on 494 pages |  |
-| rs··· | `phonesheet:ranking.export` | sheet | widgets/ranking.dart, on 3 pages |  |
-| rs··· | `phonesheet:ranking.order` | sheet | widgets/ranking.dart, on 3 pages |  |
-| rs··· | `phonetabs:OwnPage.build` | tabs | widgets/own_page.dart, on 22 pages |  |
+| rs··j | `phonesheet:hint.index` | sheet | widgets/metric_hint.dart, on 494 pages |  |
+| rs··j | `phonesheet:ranking.export` | sheet | widgets/ranking.dart, on 3 pages |  |
+| rs··j | `phonesheet:ranking.order` | sheet | widgets/ranking.dart, on 3 pages |  |
+| rs··j | `phonetabs:OwnPage.build` | tabs | widgets/own_page.dart, on 22 pages |  |
 | rswkj | `phonesheet:ranking.exportAll` | gone | widgets/ranking.dart |  |
 | ····· | `phonesheet:RankingPanel._metricName` | gone | widgets/ranking.dart |  |

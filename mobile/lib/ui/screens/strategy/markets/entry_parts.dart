@@ -44,56 +44,52 @@ class EntryRow extends StatelessWidget {
     String? supposed(Metric metric) =>
         metric.isEstimate ? amidLine(desk.strings('metric.estimate')) : null;
 
-    // The lists it stands in let their rows run from edge to edge.
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.four),
-      child: kit.EntryRow(
-        name: isolated('${entry['name']}'),
-        lead: PointLight(
-          held.isNotEmpty
-              ? context.hues.amber
-              : switch (signalOfCode(wordOf(entry['state']))) {
-                  Signal.positive => context.hues.teal,
-                  Signal.danger => context.hues.coral,
-                  Signal.warning => context.hues.amber,
-                  Signal.info => context.hues.sky,
-                  Signal.none => null,
-                },
-        ),
-        about: beside(desk.strings, [state, desk.name(entry['market'])]),
-        figure: Figure(net, marked: false),
-        under: beside(desk.strings, [label('net'), ?supposed(net)]),
-        beneath: quietly(context, [
-          if (held.isNotEmpty) ...[label('heldNow'), ...held],
-          for (final (key, which, metric) in others)
-            if (metric.isAvailable)
-              desk.says(
-                label(key),
-                beside(desk.strings, [
-                  isolated(
-                    measureOf(which, metric.currency).write(Decimal.tryParse('${metric.raw}')),
-                  ),
-                  ?supposed(metric),
-                ]),
-              ),
-          for (final note in figureNotes([
-            (label('net'), net),
-            for (final (key, _, metric) in others) (label(key), metric),
-          ], desk.strings))
-            note.all ? note.text : '${desk.names(note.labels)}: ${note.text}',
-          if (open != null)
-            desk.says(
-              label('open'),
-              open > 0 ? desk.many('entries.openAsks', open) : label('allSettled'),
-            ),
-          desk.t('entries.version', {
-            'n': desk.count(entry['version']),
-            'day': desk.day(entry['changed_at']),
-          }),
-        ]),
-        onTap: desk.tap(context, '/strategy/expansion/${entry['id']}'),
-        goesOn: true,
+    return kit.EntryRow(
+      name: isolated('${entry['name']}'),
+      lead: PointLight(
+        held.isNotEmpty
+            ? context.hues.amber
+            : switch (signalOfCode(wordOf(entry['state']))) {
+                Signal.positive => context.hues.teal,
+                Signal.danger => context.hues.coral,
+                Signal.warning => context.hues.amber,
+                Signal.info => context.hues.sky,
+                Signal.none => null,
+              },
       ),
+      about: beside(desk.strings, [state, desk.name(entry['market'])]),
+      figure: Figure(net, marked: false),
+      under: beside(desk.strings, [label('net'), ?supposed(net)]),
+      beneath: quietly(context, [
+        if (held.isNotEmpty) ...[label('heldNow'), ...held],
+        for (final (key, which, metric) in others)
+          if (metric.isAvailable)
+            desk.says(
+              label(key),
+              beside(desk.strings, [
+                isolated(
+                  measureOf(which, metric.currency).write(Decimal.tryParse('${metric.raw}')),
+                ),
+                ?supposed(metric),
+              ]),
+            ),
+        for (final note in figureNotes([
+          (label('net'), net),
+          for (final (key, _, metric) in others) (label(key), metric),
+        ], desk.strings))
+          note.all ? note.text : '${desk.names(note.labels)}: ${note.text}',
+        if (open != null)
+          desk.says(
+            label('open'),
+            open > 0 ? desk.many('entries.openAsks', open) : label('allSettled'),
+          ),
+        desk.t('entries.version', {
+          'n': desk.count(entry['version']),
+          'day': desk.day(entry['changed_at']),
+        }),
+      ]),
+      onTap: desk.tap(context, '/strategy/expansion/${entry['id']}'),
+      goesOn: true,
     );
   }
 }

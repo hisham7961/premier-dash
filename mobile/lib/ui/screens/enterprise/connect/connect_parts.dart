@@ -223,6 +223,7 @@ class SecretField extends StatelessWidget {
     onChanged: onChanged,
     decoration: InputDecoration(
       labelText: label,
+      alignLabelWithHint: hasLines,
       helperText: hint,
       helperMaxLines: 4,
       errorText: error,

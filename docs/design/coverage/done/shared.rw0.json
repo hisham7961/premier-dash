@@ -4,6 +4,17 @@
       "by": "judge-rw0",
       "on": "2026-12-31",
       "words": "Turn on: Research on the web, for every company? asks for the reason alone and says that work may use it from its next step; the press is not red as it is for turning off. Seen with the switch set off by hand."
+    },
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Do I let this run again, and for whom?",
+      "leads": "what is turned on, by name, in the title",
+      "why": "Turning on asks for the reason alone and is not red, because nothing is stopped by it; when work may use it again is said beside the button, and the warnings belong to turning off."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "dialog:workforce.quality.review.asideTitle": {
@@ -11,6 +22,17 @@
       "by": "judge-rw0",
       "on": "2026-12-31",
       "words": "The two checks that may be passed over, ticked, under the name of the work, and a reason that stays beside the result; it says that nothing is sent or paid by it. Seen with an answer changed by hand."
+    },
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Which checks do I take on myself for this result?",
+      "leads": "the checks that may be passed over, ticked",
+      "why": "The work is named under the title because its row lies under the window; only checks a person may pass over are offered, then the reason, and beside the button that nothing is sent or paid by it."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "panel:AdviceReasons": {
@@ -18,6 +40,17 @@
       "by": "judge-rw0",
       "on": "2026-12-31",
       "words": "Opened with an advice given by hand: two reasons beside an upright line over the test, and that the decision stays with the reader. The grey box with bullets it was is gone."
+    },
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Why was this suggested to me?",
+      "leads": "the reasons, a line each",
+      "why": "What speaks for an advice stands in the form it opened, along an upright line and without a ground, so it reads as brought from elsewhere; the last line says that the decision stays with the reader."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "part:workforce/gov/VersionChanges": {
@@ -25,6 +58,17 @@
       "by": "judge-rw0",
       "on": "2026-12-31",
       "words": "Noura's version says that nothing which governs her changes, Ziad's that it is the first and nothing went before; the cost stands under it in one line. A version with another level was read in its source alone, the invented world has none."
+    },
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What do I let in with this version?",
+      "leads": "each thing that differs, from what to what",
+      "why": "Only what differs from the version in force is told, before and after or added and taken away; what it may cost stands beside it now, for both are weighed in one look, and amounts are told as they were set."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "steps:StepsOf": {
@@ -32,6 +76,17 @@
       "by": "judge-rw0",
       "on": "2026-12-31",
       "words": "Four steps folded under the work Fahad waits with, in the narrow panel beside the floor; the panel keeps its acts at its foot however long they are."
+    },
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "How far is the work this employee has in hand?",
+      "leads": "how many steps there are, on the fold",
+      "why": "In the narrow panel over the floor the steps are folded under their number, because the work itself is what is asked for there; the one that runs is set heavier, every other has the sign of how it stands."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "steps:StepsTaken": {
@@ -39,6 +94,17 @@
       "by": "judge-rw0",
       "on": "2026-12-31",
       "words": "Asked and approved, each with who and when on one thin line at the foot of the request; a note stands under the step it was written for."
+    },
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What has happened with this request so far?",
+      "leads": "the act of each step in a word",
+      "why": "From the asking to the last answer in one thread along an upright line: the act leads, who and when stand under it, and the reasons a try was refused for stand at that try and not over the page."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   }
 }

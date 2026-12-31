@@ -136,7 +136,11 @@ const ends = computed(() => {
         if (!one || known(one.middle) === null) return null;
         const [head, end] = [down(one.high ?? one.middle, scale.value), down(one.low ?? one.middle, scale.value)];
 
-        return { x: 1, y: head < 0.14 ? end : head, isUnder: head < 0.14, isAhead: true, text: say.short(one.middle) };
+        // A span from the head to the foot of the drawing leaves room neither over nor under it, and the words stand over its middle.
+        const middle = down(one.middle, scale.value), isWhole = head < 0.14 && end > 0.84;
+        const isUnder = isWhole ? middle < 0.14 : head < 0.14;
+
+        return { x: 1, y: isWhole ? middle : isUnder ? end : head, isUnder, isAhead: true, text: say.short(one.middle) };
     }
     const values = whole(props.lines[0].values);
     const index = values.findLastIndex((value) => known(value) !== null);
