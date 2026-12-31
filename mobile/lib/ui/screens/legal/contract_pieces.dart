@@ -54,12 +54,76 @@ String versionLine(BuildContext context, Json version) =>
       'when': formatsOf(context).dateTime('${version['written_at'] ?? ''}'),
     });
 
-/// One of a list: what it is, how it stands, and what is still missing in it.
+/// How far a draft has come: written, agreed by a second person, signed.
+List<String> wayOf(Json text) => switch (toneOfText(text)) {
+  ContractTone.waits => const ['done', 'now', 'open'],
+  ContractTone.sentBack => const ['done', 'failed', 'open'],
+  ContractTone.stands => const ['done', 'done', 'now'],
+  null => const ['now', 'open', 'open'],
+};
+
+/// What a text is and what it was made from: its kind and its language, and the template.
+List<String> _isOf(BuildContext context, Json text) {
+  final strings = Strings.of(context);
+
+  return [
+    nameOf(strings, text['contract_type_label']) ?? '',
+    nameOf(strings, text['language_label']) ?? '',
+    if (mapOrNull(text['template']) case final template?)
+      strings('legal.contractText.madeFrom', {
+        'title': named(titleOf(strings, template)),
+        'n': formatsOf(context).count(template['version'] as num?),
+      }),
+  ];
+}
+
+/// What all of several texts are, said once under them and in no row.
+List<String> agreedOf(BuildContext context, List<Json> texts) {
+  if (texts.length < 2) return const [];
+  final each = [for (final text in texts) _isOf(context, text).toSet()];
+
+  return each
+      .reduce((held, one) => held.intersection(one))
+      .where((said) => said.isNotEmpty)
+      .toList();
+}
+
+/// The kind and the language on one line, and the template on the next.
+List<String> _onTwoLines(Strings strings, List<String> are, bool Function(int at) isSaid) => [
+  together(strings, [
+    for (final (at, said) in are.take(2).indexed)
+      if (isSaid(at)) said,
+  ]),
+  for (final (at, said) in are.indexed)
+    if (at > 1 && isSaid(at)) said,
+].where((line) => line.isNotEmpty).toList();
+
+/// What still keeps a draft from being approved: its open places, and what a model worded.
+List<String> stillOpenIn(Strings strings, Json text) {
+  int count(String name) => (text[name] as num?)?.toInt() ?? 0;
+
+  return [
+    if (text['kind'] == 'draft' && !isEnded(text) && count('open_places') > 0)
+      strings.plural('legal.contractText.openCount', count('open_places')),
+    if (count('by_model') > 0) strings.plural('legal.contractText.modelCount', count('by_model')),
+  ];
+}
+
+/// One of a list: what it is, how it stands, and what is still missing in it. A draft shows how far it has come.
 class ContractRow extends StatelessWidget {
-  const ContractRow(this.text, {super.key, required this.onTap, this.onItsEntry = false});
+  const ContractRow(
+    this.text, {
+    super.key,
+    required this.onTap,
+    this.agreed = const [],
+    this.onItsEntry = false,
+  });
 
   final Json text;
   final VoidCallback onTap;
+
+  /// What [agreedOf] says of the whole list.
+  final List<String> agreed;
 
   /// It stands on the entry of its contract, which says already what kind of contract it is.
   final bool onItsEntry;
@@ -68,8 +132,8 @@ class ContractRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final title = titleOf(strings, text);
-    final (version, inUse) = (text['version'], text['version_in_use'] as num?);
-    int count(String name) => (text[name] as num?)?.toInt() ?? 0;
+    final inUse = text['version_in_use'] as num?;
+    final are = _isOf(context, text);
 
     final state = nameOf(strings, text['state_label']) ?? '';
     // What waits, came back or was agreed is news. That one is still being written is what most of them are.
@@ -80,47 +144,24 @@ class ContractRow extends StatelessWidget {
       _ => null,
     };
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: Tile.room.left),
-      child: EntryRow(
-        name: title == null ? strings('legal.document.nameWithheld') : named(title),
-        state: news == null ? null : NewsMark(state, news: news),
-        beneath: isEnded(text)
-            ? null
-            : InHue((hues) => hues.teal, child: WayMarks(_way(text), high: 8)),
-        about: [
-          if (news == null) state,
-          if (!onItsEntry)
-            together(strings, [
-              nameOf(strings, text['contract_type_label']),
-              nameOf(strings, text['language_label']),
-            ]),
-          if (text['kind'] == 'draft' && !isEnded(text) && count('open_places') > 0)
-            strings.plural('legal.contractText.openCount', count('open_places')),
-          if (count('by_model') > 0)
-            strings.plural('legal.contractText.modelCount', count('by_model')),
-          if (inUse != null && inUse != version)
-            strings('legal.contractText.says.stillUsed', {'n': formatsOf(context).count(inUse)}),
-          if (mapOrNull(text['template']) case final template?)
-            strings('legal.contractText.madeFrom', {
-              'title': named(titleOf(strings, template)),
-              'n': formatsOf(context).count(template['version'] as num?),
-            }),
-          versionLine(context, text),
-        ].where((line) => line.isNotEmpty).join('\n'),
-        goesOn: true,
-        onTap: onTap,
-      ),
+    return EntryRow(
+      name: title == null ? strings('legal.document.nameWithheld') : named(title),
+      state: NewsMark(state, news: news ?? News.calm, isQuiet: news == null),
+      beneath: isEnded(text) || text['kind'] != 'draft'
+          ? null
+          : InHue((hues) => hues.teal, child: WayMarks(wayOf(text), high: 8)),
+      about: [
+        if (stillOpenIn(strings, text) case final open when open.isNotEmpty)
+          together(strings, open),
+        if (inUse != null && inUse != text['version'])
+          strings('legal.contractText.says.stillUsed', {'n': formatsOf(context).count(inUse)}),
+        ..._onTwoLines(strings, are, (at) => !agreed.contains(are[at]) && !(onItsEntry && at < 2)),
+        versionLine(context, text),
+      ].join('\n'),
+      goesOn: true,
+      onTap: onTap,
     );
   }
-
-  /// How far it has come: written, agreed by a second person, and for a draft signed.
-  static List<String> _way(Json text) => switch (toneOfText(text)) {
-    ContractTone.waits => ['done', 'now', if (text['kind'] == 'draft') 'open'],
-    ContractTone.sentBack => ['done', 'failed', if (text['kind'] == 'draft') 'open'],
-    ContractTone.stands => ['done', 'done', if (text['kind'] == 'draft') 'now'],
-    null => ['now', 'open', if (text['kind'] == 'draft') 'open'],
-  };
 }
 
 /// How far the writing of a contract has come, on its entry in the register.
@@ -176,7 +217,10 @@ class ItsDraft extends StatelessWidget {
           empty: w('noDraft'),
           rows: [
             for (final one in drafts)
-              ContractRow(one, onItsEntry: true, onTap: () => _open(context, one)),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: Tile.room.left),
+                child: ContractRow(one, onItsEntry: true, onTap: () => _open(context, one)),
+              ),
           ],
         );
       },
