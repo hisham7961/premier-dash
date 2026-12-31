@@ -445,10 +445,19 @@ class PriceLead extends StatelessWidget {
             InkWell(
               onTap: desk.tap(context, '/strategy/knowledge?fact=${price['id']}'),
               child: PartsBelow(spacing: Space.one, [
-                Text(
-                  words.price(price['value'], price['market']) ??
-                      strings('strategy.parts.notKnown'),
-                  style: at == 0 ? context.type.headlineMedium : context.type.titleMedium,
+                Row(
+                  spacing: Space.two,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        words.price(price['value'], price['market']) ??
+                            strings('strategy.parts.notKnown'),
+                        style: at == 0 ? context.type.headlineMedium : context.type.titleMedium,
+                      ),
+                    ),
+                    // What the price rests on lies behind it.
+                    Icon(Signs.onward, size: 18, color: context.shades.text3),
+                  ],
                 ),
                 Wrap(
                   spacing: Space.two,

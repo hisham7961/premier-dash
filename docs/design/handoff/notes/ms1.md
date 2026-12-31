@@ -10,7 +10,7 @@
 
 **Settled for our places, the sites and their pages**
 - A place is a `Door`: ajar where the last visit read it, crossed where nobody comes in. The first nobody can open is asked on lime with "Read it now", coral for whoever may only read.
-- A visit is a stone: full where the page was read, coral where it failed, an empty outline where nothing was asked (`cameOf`). What is changed only on the web stands on amber and says so; lime is for a step that can be taken here.
+- A visit is a stone: full where the page was read, coral where it failed, low and grey where nothing was asked (`cameOf`). What is changed only on the web stands on amber and says so; lime is for a step that can be taken here.
 - What a page says stands large (price and stock, or its title) over `PageCourse`; the words of what is large lie behind a press, and stay in sight where something is doubted or translated.
 - Everything painted stands in `parts/charts.dart`: a test holds it.
 
@@ -34,8 +34,8 @@
 - What a page asks besides its record goes through `AskedBeside` (`parts/asked_beside.dart`): its place is kept while it comes, says so with "again" where it failed, and is not there where it is closed.
 - Two answers that wait to be settled are said on the closed line of "Who they are to us".
 
-**Handed over, words not read yet:** RUN 52973775811 (CompareScreen of several companies), 52969433156 (the rivals), 52975833770 (BrandsScreen, BrandScreen, OfferScreen).
+**Handed over:** the words of 52973775811, 52969433156 and 52975833770 are worked through; the reasons are in `docs/design/coverage/known/strategy.ms1.json`. Kept until eight screens gather: AssetsScreen, AssetScreen, SiteScreen of the sources, ReadPageScreen.
 
-**Not yet:** The words of the proof 52969433156 are not read. the rows of what was seen (`_Sightings`) and of our answers (`_AnswerList`) are still `RowTile`; `EffectFigures` still swipes its cases (`CompareCards`).
+**Not yet:** The rows of what was seen (`_Sightings`) and of our answers (`_AnswerList`) are still `RowTile`; `EffectFigures` still swipes its cases (`CompareCards`).
 
 **To look at:** `/strategy/portfolio/compare?entities=1%2C2%2C3%2C4` (a comma ends a page for `drawn.sh`; `&span=own&from=2026-12-01&to=2027-01-31` is refused), `/strategy/competitors`, `/strategy/competitors/2`, `/strategy/competitors/1?tab=items&item=5` (a match nobody checked), `/strategy/comparisons?offer=offer:1`, `/strategy/changes?change=16`, `/strategy/changes?view=answers&response=2`.

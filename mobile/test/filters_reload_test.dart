@@ -278,11 +278,19 @@ void main() {
 
     testWidgets('the purchase orders start again at page one', (tester) async {
       await open(tester, PurchaseOrdersScreen(auth: auth, filters: filters));
-      expect(client.matching('/purchase-orders'), hasLength(1));
+      // What has not come is of any day and is asked beside the register, by what of it has arrived and never by the days.
+      Iterable<Uri> register() => client
+          .matching('/purchase-orders')
+          .where((one) => !one.queryParameters.containsKey('receipt_status'));
+      expect(register(), hasLength(1));
+      for (final beside in client.matching('/purchase-orders')) {
+        if (register().contains(beside)) continue;
+        expect(beside.queryParameters.containsKey('range'), isFalse);
+      }
 
       await moveTheWindow(tester);
 
-      final asked = client.matching('/purchase-orders');
+      final asked = register();
       expect(asked, hasLength(2));
       expect(asked.last.queryParameters['range'], 'last_90_days');
       expect(

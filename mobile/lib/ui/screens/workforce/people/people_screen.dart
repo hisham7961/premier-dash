@@ -10,6 +10,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../widgets/states.dart';
+import '../../../kit/kit.dart' show RowSides;
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart' show ActBar, PageAct, RowsCard;
 import '../../legal/form_asks.dart' show bothAsks;
@@ -82,13 +83,16 @@ class _PeopleScreenState extends State<PeopleScreen> {
       ),
       rows: [
         for (final one in rowsOf(answer['people']))
-          ColleagueRow(
-            one,
-            onTap: workforceLink(
-              context,
-              '/workforce/people/${mapOf(one['person'])['id']}?office=${subject.desk.office}',
-              auth: widget.auth,
-              filters: widget.filters,
+          RowSides(
+            18,
+            child: ColleagueRow(
+              one,
+              onTap: workforceLink(
+                context,
+                '/workforce/people/${mapOf(one['person'])['id']}?office=${subject.desk.office}',
+                auth: widget.auth,
+                filters: widget.filters,
+              ),
             ),
           ),
       ],
