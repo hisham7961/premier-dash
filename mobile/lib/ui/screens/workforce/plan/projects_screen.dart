@@ -255,7 +255,7 @@ class _ProjectRow extends StatelessWidget {
               if (!isOver)
                 TextSpan(
                   text: stateWord(strings, StateOf.project, project['state']),
-                  style: small?.copyWith(color: context.shades.text, fontWeight: FontWeight.w600),
+                  style: context.type.labelMedium?.copyWith(color: context.shades.text),
                 ),
               TextSpan(
                 text:
