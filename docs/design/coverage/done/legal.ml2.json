@@ -39,6 +39,56 @@
       "words": "The best page of the piece: the passages themselves lead, what went out struck in coral and what came in marked, readable at one and a half times the text on 360. What it means waits on lime, once accepted what to do about it takes that place, and a reader sees no lime at all."
     }
   },
+  "phone:ComplianceEntryScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "question": "Does this paper still hold, and which day of it comes first?",
+      "leads": "Its standing in one word on black over its time from issue to end, today marked on it; the nearest day grips into it",
+      "why": "The name, its kind and the company moved from above the page onto the black piece. The clock of a country that runs out before any day of the entry itself took the place of the first day, with what it is counted from. What was read in its paper, the decision that was taken and the evidence are folded lines that say what lies in them. Editing stands beside the other acts and no longer behind them."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:NoticesCard": "The notices of a breach stand directly under its clock, the drafted words in full with the act that asks for their approval",
+      "phonepart:ReadInItsPaper": "One folded line that says how many readings are still to be compared, how many are settled, or that nothing was found; open by itself while one waits",
+      "phonepart:EntryDates": "The days of an entry kept under another one, in its row, the one that passed in words and coral",
+      "phonepart:ItsDraft": "The draft of a contract is one short piece under what the contract says, with its one act beside the name",
+      "phonepart:ReadRow": "One reading of the paper: what it says, what the entry says now, and taking it over or leaving it out under it"
+    }
+  },
+  "phone:ComplianceRecordPage": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "question": "Which record is this, and is it still there?",
+      "leads": "The black piece of the record itself, which carries its name; the bar names only the list it is from",
+      "why": "The frame of an entry, a requirement and a run no longer sets a heading of three lines before the answer: name, kind and company stand on the black piece, so that the answer begins a whole block higher."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:compliance_pieces.ask": "Every form of a record: what decides stands in sight, what can be added later is one line that names its fields and opens where one of them is wrong; the record it is done to stands under the title",
+      "phonetabs:ComplianceRecordPage.build": "The parts of a record lie one under another on one page; what is seldom wanted is folded with what lies in it said"
+    }
+  },
+  "phone:ComplianceRequirementScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "question": "Do we meet this, who looked last, and when is it looked at again?",
+      "leads": "Met or not in one word on black over the lane from the last look to the next; the next look grips into it, on lime once it is due",
+      "why": "The day of the next look left the sentences of the black piece and became a piece of its own that carries the assessment: teal while all is in order, amber or coral for a day to be done by, lime when a look is due. The last look names who and when over its words. Controls and evidence are two folded lines that say how they stand."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
   "phone:ComplianceRunScreen": {
     "rethought": {
       "by": "ml2",
@@ -486,6 +536,22 @@
       "words": "The rule stands above and changes while its steps are answered; a condition is a line with pencil and cross, and the bar at the foot leads back to the whole. Looked at on version 132, the whole read through in both languages and the step of whom it reaches in Arabic."
     }
   },
+  "phone:legal/GovernanceScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "question": "What has the company decided, and which decision still waits for somebody?",
+      "leads": "The decisions on their days over the lane of what an authority registered; what waits grips into it, on lime for whoever may act",
+      "why": "Filters and a list became two lanes of days that name a decision when it is touched. What waits for a second person or an authority was taken out of the list. The rest says once how most of them stand, three in sight and the others in a line that names them. The proof of its existence is amber only where it is missing, and the changes of standing are folded under it."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:TwoLanes": "Each decision is a bead on its day, joined to the lane below by what the authority answered; a touch names it above"
+    }
+  },
   "phone:legal/PresenceScreen": {
     "rethought": {
       "by": "ml2",
@@ -781,6 +847,17 @@
       "words": "A ring of fourteen fields with its count in the middle, large for one place and small in a set of seven; it stays readable with one field lit."
     }
   },
+  "phonepart:LeadWord": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The one word or distance that answers a record, set large and grown by a quarter at most, so that no Arabic word breaks"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:LookInFull": {
     "rethought": {
       "by": "ml2",
@@ -824,6 +901,17 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:PageHead": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The heading over a page is left to those of the strategy that have no black piece; the records of the law carry their name themselves"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PartOfPlace": {
     "judged": {
       "by": "judge-ml2",
@@ -852,6 +940,17 @@
       "by": "judge-ml2",
       "on": "2026-12-30",
       "words": "The one sky block of a policy: whose operations across the whole line, the operation and the severity beside each other; with a rule instead it takes a line of its own. Nothing in it repeats the gate above."
+    }
+  },
+  "phonepart:RecordName": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The name of a record on its black piece with its kind and company in one quiet line, in place of a heading before the page"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
     }
   },
   "phonepart:RequirementsCard": {

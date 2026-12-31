@@ -1,7 +1,8 @@
 <script setup>
 /*
  * A finished result: what it is, who made it and when, how much of what it needed was there, what stayed
- * unknown, what a review said, and what it rests on. The result itself opens on its own page.
+ * unknown, what a review said, and what it rests on: folded where there is something, one line where there is
+ * nothing. The result itself opens on its own page.
  */
 import { computed } from 'vue';
 import CoverageNote from '../../strategy/CoverageNote.vue';
@@ -40,8 +41,9 @@ const count = computed(() => props.result.evidence?.rows?.length ?? 0);
     <CoverageNote :percent="result.coverage ?? null" />
     <GapsNote v-if="result.unknown?.length" :gaps="result.unknown" />
     <ReviewNote :review="result.review ?? null" />
-    <FoldedPart v-if="result.evidence" :label="count > 0 ? tn('workforce.parts.result.evidence', count) : t('workforce.parts.result.noEvidence')"><EvidenceList :evidence="result.evidence" /></FoldedPart>
-    <slot name="acts" />
+    <FoldedPart v-if="count > 0" :label="tn('workforce.parts.result.evidence', count)"><EvidenceList :evidence="result.evidence" /></FoldedPart>
+    <EvidenceList v-else-if="result.evidence" :evidence="result.evidence" />
+    <div v-if="$slots.acts" class="result__acts"><slot name="acts" /></div>
   </article>
 </template>
 
@@ -51,4 +53,5 @@ const count = computed(() => props.result.evidence?.rows?.length ?? 0);
 .result__head h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 .result__when { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
 .result__says { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+.result__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

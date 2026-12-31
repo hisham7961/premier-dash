@@ -11,6 +11,7 @@ import Register from '../../layout/Register.vue';
 import SearchField from '../../legal/SearchField.vue';
 import SegmentedTabs from '../../SegmentedTabs.vue';
 import TablePager from '../../TablePager.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
@@ -56,6 +57,8 @@ const isWaiting = computed(() => Object.values(meta.value?.counts.waiting ?? {})
 const waits = useWorkforceResource((ask) => ask('/knowledge', { view: 'waiting', per_page: MOST }), { also: () => isWaiting.value, ready: () => isWaiting.value });
 /** One that was decided since then is no longer among them. */
 const waiting = computed(() => (isWaiting.value ? waits.data.value?.data ?? [] : []).filter(({ state }) => state === 'proposed'));
+/** The place of what waits is kept from the first moment that the counts say so. */
+const isWaitAwaited = computed(() => isWaiting.value && ['idle', 'loading'].includes(waits.state.value) && waits.data.value === null);
 const drawn = computed(() => [...(last.value ?? held.data.value?.data ?? []), ...waiting.value]);
 const near = ref(null);
 /** After an act of this page the list is asked again by the page, and what is drawn beside it here. */
@@ -75,8 +78,8 @@ const clear = () => set({ layer: null, kind: null, department_id: null, deployme
     <PageComing v-if="isComing && !meta" state="loading" form="step" :wide="8" :rows="[330, 140]" />
     <Gripping v-else-if="meta && !isBare" form="step" stacked :wide="8" :rows="[330, 140]">
       <template #lead="{ grips }"><WhoHolds v-model:near="near" :layer="filters.layer" :counts="meta.counts" :items="drawn" :today="meta.today" :grips="grips" @update:layer="set({ layer: $event || null })" /></template>
-      <template #beside="{ grips }"><WaitsToBeKept v-if="waiting.length > 0" :waiting="waiting" :grips="grips" @act="(name, item) => emit('act', name, item)" /><KeptElsewhere v-else :grips="grips" /></template>
-      <KeptElsewhere v-if="waiting.length > 0" />
+      <template #beside="{ grips }"><WaitsToBeKept v-if="waiting.length > 0" :waiting="waiting" :grips="grips" @act="(name, item) => emit('act', name, item)" /><Tile v-else-if="isWaitAwaited" :title="word('stands.waiting')" :loading="240" :grips="grips" /><KeptElsewhere v-else :grips="grips" /></template>
+      <KeptElsewhere v-if="waiting.length > 0 || isWaitAwaited" />
     </Gripping>
     <div v-if="isBare" class="stands"><SegmentedTabs :options="stands" :model-value="stand" :aria-label="word('stand')" @update:model-value="choose" /></div>
     <WorkforceRegion v-if="isBare" quiet :title="word('title')" :resource="resource" :rows="6" :is-empty="(answer) => answer.data.length === 0" :empty="word(`none.${stand}`)">

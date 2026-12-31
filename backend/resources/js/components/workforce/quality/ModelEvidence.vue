@@ -49,7 +49,7 @@ const hasNever = computed(() => told.value.some(({ isAsked }) => !isAsked));
     <section v-for="{ one, name, isAsked, figures, lines } in told" :key="one.id">
       <header><b><bdi>{{ name }}</bdi></b><small v-if="one.provider"><bdi>{{ one.provider }}</bdi></small></header>
       <StateMark :told="markOf('fit', one.state)" :why="one.why ? { text: one.why.en, text_ar: one.why.ar } : null" />
-      <div v-if="one.cases < least" class="rests__cases"><DotCount :count="one.cases" :of="least" :large="models.length === 1 ? 3 : false" /><small>{{ isolateFigures(word('casesAsked', { n: count(one.cases), all: count(least) })) }}</small></div>
+      <div v-if="one.cases < least" class="rests__cases"><DotCount :count="one.cases" :of="least" :large="models.length === 1 ? (isAsked ? 3 : 4) : false" :most="isAsked ? 36 : 60" /><small>{{ isolateFigures(word('casesAsked', { n: count(one.cases), all: count(least) })) }}</small></div>
       <template v-if="isAsked">
         <dl class="rests__figures"><div v-for="each in figures" :key="each.key"><dt>{{ each.label }}</dt><dd>{{ isolateFigures(each.said) }}<small v-if="each.under">{{ isolateFigures(each.under) }}</small></dd><i v-if="each.part" aria-hidden="true"><i :style="{ inlineSize: each.part }" /></i></div></dl>
         <dl class="rests__lines"><div v-for="each in lines" :key="each.key"><dt>{{ each.label }}</dt><dd>{{ isolateFigures(each.said) }}</dd></div></dl>

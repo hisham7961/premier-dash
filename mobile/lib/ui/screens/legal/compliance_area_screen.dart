@@ -29,6 +29,7 @@ import 'compliance_register.dart';
 import 'each_company.dart';
 import 'law_pieces.dart' show IfAny;
 import 'legal_modules.dart';
+import 'scenario_words.dart' show liesIn;
 import 'legal_page.dart';
 
 class ComplianceAreaScreen extends StatefulWidget {
@@ -138,6 +139,19 @@ class _ComplianceAreaScreenState extends State<ComplianceAreaScreen> {
   );
 }
 
+/// The parts that lead their area, and every way to work.
+const _opens = {
+  'screening',
+  'controls',
+  'invoice_readiness',
+  'cases',
+  'workflows',
+  'knowledge',
+  'reports',
+  'cost',
+  'evidence',
+};
+
 class _Area extends StatelessWidget {
   const _Area({required this.desk, required this.answer, required this.period, required this.view});
 
@@ -168,31 +182,34 @@ class _Area extends StatelessWidget {
           kind,
     ];
 
+    Widget? panelOf(Object? panel) => compliancePanel(
+      '$panel',
+      desk: desk,
+      area: area,
+      meta: mapOf(answer['meta']),
+      period: period,
+    );
+    // An area whose own matter is more than whether it applies opens with that matter, as on the web.
+    final opens = listOf(area['panels']).where(_opens.contains).firstOrNull;
+    final opening = opens == null ? null : panelOf(opens);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (tool)
-          ProseText(said(strings, area, 'about'), style: context.type.bodyMedium)
-        else
+        ?opening,
+        if (!tool)
           // Its dates are drawn in the piece that says whether it applies, so both come together.
           AsyncSection<Json>(
             load: () => desk.repository.due(area: key, view: view),
             rows: 6,
             panel: true,
-            builder: (context, due) => _lead(context, area, due),
+            builder: (context, due) => _lead(context, area, due, leads: opening == null),
           ),
         // An area whose law reads as it did says nothing of it.
         if (!tool && hasPanel(area, 'changes')) LawChanged(desk, area),
         for (final panel in listOf(area['panels']))
-          if (tool || panel != 'changes')
-            ?compliancePanel(
-              '$panel',
-              desk: desk,
-              area: area,
-              meta: mapOf(answer['meta']),
-              period: period,
-            ),
+          if (panel != opens && (tool || panel != 'changes')) ?panelOf(panel),
         for (final kind in used)
           RegisterCard(
             desk,
@@ -204,39 +221,50 @@ class _Area extends StatelessWidget {
             view: view,
           ),
         if (unused.isNotEmpty)
-          RowsCard(
-            title: strings(
-              used.isEmpty ? 'legal.compliance.registers' : 'legal.compliance.otherRegisters',
-            ),
-            rows: [
-              for (final kind in unused)
-                RowTile(
-                  title: said(strings, kind, 'plural'),
-                  lines: [
-                    said(strings, kind, 'about'),
-                    if (!desk.mayWrite) strings('legal.compliance.noEntries'),
-                  ],
-                  action: desk.mayWrite
-                      ? (
+          Tile(
+            padding: EdgeInsets.symmetric(horizontal: Tile.room.left),
+            child: FoldRow(
+              name: strings(
+                used.isEmpty ? 'legal.compliance.registers' : 'legal.compliance.otherRegisters',
+              ),
+              about: liesIn(strings, [for (final kind in unused) said(strings, kind, 'plural')]),
+              isOpen: used.isEmpty,
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final kind in unused) ...[
+                    EntryRow(
+                      name: said(strings, kind, 'plural'),
+                      about: [
+                        said(strings, kind, 'about'),
+                        if (!desk.mayWrite) strings('legal.compliance.noEntries'),
+                      ].join('\n'),
+                    ),
+                    if (desk.mayWrite)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Act(
                           strings('legal.compliance.addTo'),
-                          () => addEntry(context, desk, kind, registers: registers),
-                        )
-                      : null,
-                ),
-            ],
+                          onPressed: () => addEntry(context, desk, kind, registers: registers),
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
           ),
-        if (!tool) ...[
-          _Asked(desk, area, view: view),
-          ExplainNotes([
-            said(strings, answer['meta'], 'absence_note'),
-          ], title: strings('legal.compliance.howToRead')),
-        ],
+        if (!tool) _Asked(desk, area, view: view),
+        // What the area is for, and how its answer is to be taken: the same on every visit.
+        ExplainNotes([
+          said(strings, area, 'about'),
+          if (!tool) said(strings, answer['meta'], 'absence_note'),
+        ], title: strings('legal.compliance.howToRead')),
       ],
     );
   }
 
   /// Whether it applies and why, over everything that has a day in it; what has passed or comes next grips into it.
-  Widget _lead(BuildContext context, Json area, Json answer) {
+  Widget _lead(BuildContext context, Json area, Json answer, {required bool leads}) {
     final strings = Strings.of(context);
     final state = applicabilityOf(area);
     final items = rowsOf(answer['data']);
@@ -253,8 +281,7 @@ class _Area extends StatelessWidget {
           notes: leftOutOfDues(context, mapOf(answer['meta'])),
           lead: (grip) => Tile(
             title: strings('legal.compliance.appliesHere'),
-            about: said(strings, area, 'about').ifAny,
-            rank: Rank.lead,
+            rank: leads ? Rank.lead : Rank.usual,
             grip: grip,
             child: Builder(
               builder: (context) => Column(
@@ -263,7 +290,7 @@ class _Area extends StatelessWidget {
                 children: [
                   Text(
                     strings(appliesKey(state, planned: desk.planned)),
-                    style: FigureSize.lead.style(context),
+                    style: (leads ? FigureSize.lead : FigureSize.head).style(context),
                   ),
                   ProseText(
                     said(strings, area['applicability'], 'basis'),

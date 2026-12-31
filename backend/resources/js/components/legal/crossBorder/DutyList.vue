@@ -31,12 +31,12 @@ const rows = computed(() => [...props.duties].sort((a, b) => String(a.due_on ?? 
 
 <template>
   <FindingRows :rows="rows">
-    <template #act="{ row }"><span class="due"><template v-if="row.due"><span class="due__word">{{ t('legal.industries.due') }}</span> <DateDue :on="row.due" /></template></span></template>
+    <template #act="{ row }"><span class="falls"><template v-if="row.due"><span class="falls__word">{{ t('legal.industries.due') }}</span> <DateDue :on="row.due" /></template></span></template>
   </FindingRows>
 </template>
 
 <style scoped>
-.due { min-inline-size: calc(var(--space-8) * 3); display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); padding-inline-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.falls { min-inline-size: calc(var(--space-8) * 3); display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); padding-inline-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 
-.due__word { color: var(--text-2); }
+.falls__word { color: var(--text-2); }
 </style>

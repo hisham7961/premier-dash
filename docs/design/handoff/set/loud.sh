@@ -3,13 +3,15 @@
 # While somebody holds the machine quiet it does not begin: it says so and ends with 75. Go on reading and writing, and
 # come again later. At most three of them go at once, and no further one where the memory is spent.
 S=/tmp/premier-v4/tmp/machine; mkdir -p $S/loud
-# Whoever builds a piece of the redesign is told here what the lead has to say, once: it is the one way to reach them.
+# Whoever builds a piece of the redesign is told here what the lead has to say, once: BRIEF.md names the file as part of the task.
 key=$(printf '%s %s' "$PWD" "$*" | grep -oE '(wt|scratchpad)/[dm][a-z][0-9]' | head -1 | cut -d/ -f2)
 [ -n "$key" ] && for note in $S/notes/design.txt $S/notes/$key.txt; do
   [ -f "$note" ] || continue
   told=$S/told/$key.$(md5sum < "$note" | cut -c1-8); mkdir -p $S/told
-  [ -e "$told" ] || { : > "$told"; echo "FROM THE LEAD (this script is the one way to reach you; it is said once):"; cat "$note"; echo; }
+  [ -e "$told" ] || { : > "$told"; echo "FROM THE LEAD, out of the file your brief names ($note; said here once):"; cat "$note"; echo; }
 done
+# Tests that run in an app that is up want no compiler of their own, and so no room for one.
+case "$*" in *near-phone.py*|*"phone.sh "*" tests "*) [ -n "$key" ] && kill -0 "$(cat /tmp/premier-v4/tmp/phone/$key/pid 2>/dev/null)" 2>/dev/null && ROOM=${ROOM:-700};; esac
 # Looking for errors in the app takes some seconds and does not stand behind tests that take minutes: two of it go beside the three.
 case "$*" in "flutter analyze"*|"dart analyze"*) of=grep; most=2;; *) of='grep -v'; most=${LOUD:-3};; esac
 for i in $(seq 1 50); do

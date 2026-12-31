@@ -10,6 +10,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The title of the text is the question and one line says that every office may be told it; approving needs no field and gets none"
     }
   },
   "dialog:acts.*Title": {
@@ -120,6 +125,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The words come first, their subject second, then kind, confidence and whose they are in one row; who reads it and the days are folded by name"
     }
   },
   "dialog:workforce.memory.act.approveTitle": {
@@ -133,6 +143,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "As what and until when beside each other under the name of the thing, a note, and that the employees it concerns are told it from then on"
     }
   },
   "dialog:workforce.memory.act.correctTitle": {
@@ -146,6 +161,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The text stands written in its field ready to be changed, five further facts folded with their names, and that the former stays among its versions"
     }
   },
   "dialog:workforce.memory.act.endTitle": {
@@ -159,6 +179,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "One field for why it no longer holds under the quoted name; the line beside the button parts it from removing, for the text stays with the former ones"
     }
   },
   "dialog:workforce.memory.act.forgetTitle": {
@@ -172,6 +197,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "A choice of reasons and no free text; over the red button in coral light stands that every version goes for good and what alone is left to read"
     }
   },
   "dialog:workforce.memory.act.holdTitle": {
@@ -185,6 +215,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Why it has to be kept is the only question, and the sentence at the foot says that neither a person nor the agreed time removes it meanwhile"
     }
   },
   "dialog:workforce.memory.act.refuseTitle": {
@@ -198,6 +233,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "At 390 a sheet from below with the name in the question, a note that need not be written, and the red press over the edge of the thumb"
     }
   },
   "dialog:workforce.memory.act.releaseTitle": {
@@ -211,6 +251,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Two lines high with no field: the text by its name and that a person or the agreed time may remove it again, answered in red"
     }
   },
   "dialog:workforce.memory.common.formTitle": {
@@ -224,6 +269,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "English and Arabic side by side for title and text, source with its two days in one row, and at the foot that no company or person may be named"
     }
   },
   "dialog:workforce.memory.preferences.changeTitle": {
@@ -237,6 +287,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Time of the briefing under the title, the wish written in its box with an example under it, then the office it holds in; Save alone is white"
     }
   },
   "dialog:workforce.memory.preferences.removeTitle": {
@@ -250,6 +305,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The wish is read back under the question before it is erased, which the release before did not do; one sentence and a red press"
     }
   },
   "dialog:workforce.memory.terms.title": {
@@ -263,6 +323,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Two numbers beside each other under Agree on Fact, each with what an empty field means, and beside Change that text past its time goes within the hour"
     }
   },
   "filter:HeardPart": {
@@ -294,6 +359,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Four states as a rail with kind, verdict and reviewer after it on one line; at 390 the three lie behind one round press under the rail"
     }
   },
   "filter:SchedulesPage": {
@@ -326,7 +396,12 @@
       "by": "dw2",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Ticks at the start, threads to the skills that live by them, dashed where not allowed; after a tick a bar at the foot of the window says what it does from now on beside Save and Undo"
+    }
   },
   "part:marks/Arches": {
     "rethought": {
@@ -337,6 +412,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Eight beads and two rings on three nested bands with the count in their mouth; pressed at 390 one bead stays bright and is named under it, and since today the arrow keys walk them in the order of days"
     }
   },
   "part:workforce/cost/DivisionPart": {
@@ -362,6 +442,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Saad's request is a dashed band until 13 January with its state beside it, Omar's a band run half down with 16 days left; reason and asker fold, taking back is a quiet press"
     }
   },
   "part:workforce/gov/LentNow": {
@@ -373,6 +458,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Orchid beside the flight: two employees, each permission large over the band of its days; asking for more stands in its head and the rule of the second person at its foot"
     }
   },
   "part:workforce/gov/LevelsPart": {
@@ -384,6 +474,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Four treads that climb with the faces of 17, 3 and 1 on them; narrowed acts are black on their tread with the sign of the rule. At 390 the levels stand under one another and the pale step keeps its indent"
     }
   },
   "part:workforce/gov/NeverDone": {
@@ -395,6 +490,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Eighteen acts in six columns on graphite, from paying to writing in Odoo, with one sentence that no level or approval changes it; no row says no by itself"
     }
   },
   "part:workforce/gov/PolicyRow": {
@@ -406,6 +506,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The act is the name, only with approval or forbidden stands under it, then the reason somebody typed; End is a quiet word at the edge and the sign is the one its tread wears"
     }
   },
   "part:workforce/gov/RulesHere": {
@@ -417,6 +522,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Three rules on amber gripping into the flight, the press that adds one in its head, and once at the foot for whom they hold, who set them and that a rule only narrows"
     }
   },
   "part:workforce/memory/CommonRead": {
@@ -428,6 +538,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The text on late containers whole on lime with its source as a link and its day, Approve in black at its foot; on a phone it comes before the shelf, for it asks for a yes"
     }
   },
   "part:workforce/memory/CommonShelf": {
@@ -439,6 +554,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Two dashed books over the boards of their kinds, the one being read is white; empty kinds keep a grey board and their name, and at 390 the boards run across the hand"
     }
   },
   "part:workforce/memory/ItemStanding": {
@@ -450,6 +570,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The sentence about calling pharmacies at 46 px over its hatched band; the word that it waits is left to the lime beside it, while ended and corrected ones keep their mark over the words"
     }
   },
   "part:workforce/memory/KnowledgeRow": {
@@ -461,6 +586,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Name, the words at reading size, then kind, source and day on one quiet line; two neighbours of unlike length now begin on the same line"
     }
   },
   "part:workforce/memory/KnownOfIt": {
@@ -472,6 +602,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Who may read it and what it rests on, two facts and no more, with one sentence for never corrected, nothing built on it, told to nobody"
     }
   },
   "part:workforce/memory/KnownRow": {
@@ -483,6 +618,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Forty-five days against thirty stand side by side under These do not agree, the answer larger than its name, authority beside the name and the day under it"
     }
   },
   "part:workforce/memory/LifeOfIt": {
@@ -494,6 +634,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "One band for a text never corrected, a grey one over a blue one where a correction followed, a 3 on the day three were told; an ended one stops short of today"
     }
   },
   "part:workforce/memory/MayItBeRelied": {
@@ -505,6 +650,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Seen three ways: lime with Approve and Refuse, amber for its last day is over, teal whose corner leads to the correction; one sentence large, never two matters at once"
     }
   },
   "part:workforce/memory/TermsPart": {
@@ -516,6 +666,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The shared span is drawn, then seven kinds with whether a person must approve them and Change at each; three columns on a desk and one in a hand"
     }
   },
   "part:workforce/memory/WhoHolds": {
@@ -527,6 +682,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "4, 2 and 2 as presses beside three arches round an 8; a chosen layer turns white and the other arches fade, and at 390 the drawing comes first and the figures under it"
     }
   },
   "part:workforce/memory/WhoWasTold": {
@@ -538,6 +698,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "A 3 on orchid with Noura, Ghada and Khalid, for whom and at what minute; its cut corner opens the log narrowed to this one text"
     }
   },
   "part:workforce/memory/WhoseWord": {
@@ -549,6 +714,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "A filled station for Nasser who said it and an open one where the decision is missing; with a record behind it the first station is the way to that record"
     }
   },
   "part:workforce/memory/WishesKept": {
@@ -560,6 +730,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "An orchid thread runs from the round sign of the reader to the wish at 30 px, its office and day under it, 1 of 40 at the foot; Change and Take back stand on the wish"
     }
   },
   "part:workforce/memory/WishesOpen": {
@@ -571,6 +746,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Five dashed rings with an example each, language to a decision taken; pressing one opens the form with that kind already chosen"
     }
   },
   "part:workforce/ops/ComingLine": {
@@ -813,6 +993,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Seven rooms from Sunday at the left to Saturday, Monday blue, in the place of the marks a schedule does not have before its first time; at 390 all seven still fit under the sentence"
     }
   },
   "part:workforce/quality/AdviceDrawn": {
@@ -824,6 +1009,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Fourteen amber dots here against one there between Nour and Salem; for training four coral of twelve with the rest as rings, small beside its sentence in the lower blocks"
     }
   },
   "part:workforce/quality/AdviceFollowed": {
@@ -835,6 +1025,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Paused is the largest word on teal with the face over it, then why and who did it at which minute; alone it now fills its block, several stand in rows under a rule"
     }
   },
   "part:workforce/quality/ModelEvidence": {
@@ -846,6 +1041,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Thirty rings as large as the block lets them say that nothing was asked yet; with answers in it 2.3 against 0.7 seconds and the two costs are lengths under their figures"
     }
   },
   "part:workforce/quality/ModelLevels": {
@@ -857,6 +1057,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Five rails from 70 to 100 %, teal from 95 for the law and from 80 for other work; invented answers put a teal mark behind the line and a coral one before it"
     }
   },
   "part:workforce/quality/QualityTabs": {
@@ -868,6 +1073,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Three words under the row of the centre, two for performance, underlined where one is; no count and no box, on the phone in full without scrolling"
     }
   },
   "part:workforce/quality/ReviewDays": {
@@ -879,6 +1089,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Thirty-nine dots on their days, two lime ones on the 28th; at 390 only days with a review stand, 40 px each with day and month under them, and the pressed day is told in words"
     }
   },
   "part:workforce/talk/AssistantTalk": {
@@ -890,6 +1105,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The face beside its first sentence at 30 px, six questions as pills and the box; where the server failed the same place says so with Try again, and the missing model is a line at the foot"
     }
   },
   "part:workforce/talk/WaitsForMe": {
@@ -901,6 +1121,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "1, 3, 1 and 2 as large as a lead on lime, each line a way to where it is answered, ruled in the ink of the block"
     }
   },
   "tabs:ComingPart.days": {
@@ -950,6 +1175,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Five parts in one rail over the lead, each with an address of its own; on the phone it scrolls and the open one is brought into sight"
     }
   },
   "tabs:PublicKnowledgePage.state": {
@@ -963,6 +1193,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "In use, waiting, refused, withdrawn, replaced on the line of the search; at 390 the rail runs on past the edge and search and kind take the next line"
     }
   },
   "tabs:SchedulesPage.tab": {
@@ -1001,7 +1236,12 @@
         "what": "old clothes",
         "why": "The page is led by a face and what it says; without an assistant by the sentence that there is none, never by a figure"
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Before, four boxes in two columns. Now it meets the reader with its face and first sentence, 1, 3, 1 and 2 on lime beside it, and its permissions as threads to its skills across the page; without one, a single window with the press that asks for it"
+    }
   },
   "web:workforce.governance": {
     "rethought": {
@@ -1042,7 +1282,12 @@
         "what": "old clothes",
         "why": "The page is led by a drawing of names and holds no figure: the flight of steps opens the first window, and the only numbers are the levels and the days a loan still has."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Before, four lists named the same acts under four levels over 2,361 px. Now a flight of steps on which each act lies once, three of them black where a rule narrows it, amber rules and orchid loans gripping beside it: read in one window in both languages, and at 390 level by level"
+    }
   },
   "web:workforce.health": {
     "rethought": {
@@ -1084,7 +1329,12 @@
       "by": "dw2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Before, five equal cells over a list with the two that wait behind a tab. Now three arches round an 8, what waits longest answered on lime, and the rows under whose they are; the parts for looking up, preview, log and terms were each opened"
+    }
   },
   "web:workforce.memoryItem": {
     "rethought": {
@@ -1098,7 +1348,12 @@
       "by": "dw2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Before, five headings that mostly said there was nothing. Now the sentence itself at 46 px over the days it held, and beside it the one matter that decides whether to rely on it; seen waiting, corrected, out of date, removed, told three times and with a record"
+    }
   },
   "web:workforce.models": {
     "rethought": {
@@ -1111,6 +1366,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Before, None yet five times and a second table of Not known. Now one sentence over five rails where 95 and 80 are places on a scale, and the chosen kind told on sky with the thirty cases still to be asked"
     }
   },
   "web:workforce.performance.advice": {
@@ -1124,6 +1384,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Before, three boxes of which two were empty. Now Move work to another is the largest line, with both faces and 14 dots against 1, lime for choosing the work, and what was carried out on teal; with nothing to change it is one quiet window that says so"
     }
   },
   "web:workforce.preferences": {
@@ -1138,7 +1403,12 @@
       "by": "dw2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Before, one box in an empty page. Now a thread from the reader to the wish and on orchid the five kinds not said yet, so the page asks for what is missing; it stands whole at 1440 and at 390"
+    }
   },
   "web:workforce.publicKnowledge": {
     "rethought": {
@@ -1158,7 +1428,12 @@
         "what": "old clothes",
         "why": "On a phone the proposal that waits is read before the shelf and its counts: the page is led by a text and its yes, not by a figure"
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Before, it opened on Nothing is common yet while two waited behind a tab. Now both lie dashed on the shelf of their kind and the first is read on lime with its source and its two answers"
+    }
   },
   "web:workforce.quality.reviews": {
     "rethought": {
@@ -1174,6 +1449,11 @@
     },
     "with": {
       "filter:ReviewsPage": "Kind, verdict and reviewer in one line beside the four states; the reviewer a link brought is called by name"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Before, 25 alike rows under four fields, 3,289 px. Now 39 dots on their days with the three that wait for the reader on lime in the corner; a pressed day lights its rows and the others step back into ink that is still read"
     }
   },
   "web:workforce.schedules": {
