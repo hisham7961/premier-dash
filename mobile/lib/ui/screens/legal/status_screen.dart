@@ -25,6 +25,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'add_duty.dart';
 import 'area_pieces.dart';
+import 'compliance_pieces.dart' show LeadWord;
 import 'duty_pieces.dart';
 import 'duty_screen.dart';
 import 'each_company.dart';
@@ -313,11 +314,23 @@ class _ReportState extends State<_Report> {
     return Sides([
       if (nothing) ...[
         if (isWrong) wrong(),
-        Blank(
-          title: strings(widget.view.isEmpty ? 'legal.duty.nothingYet' : 'legal.view.nothing'),
-          body: widget.view.isEmpty ? strings('legal.duty.nothingYetBody') : null,
-          room: Room.page,
-        ),
+        // That nobody can say is the answer, and leads as the share would.
+        if (widget.view.isEmpty)
+          Tile(
+            rank: isWrong ? Rank.usual : Rank.lead,
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  LeadWord(strings('legal.duty.nothingYet')),
+                  SmallWords([strings('legal.duty.nothingYetBody')]),
+                ],
+              ),
+            ),
+          )
+        else
+          Blank(title: strings('legal.view.nothing'), room: Room.page),
       ] else ...[
         // A share says nothing about the breach it left out, so what is known to be wrong stands above it and holds on to
         // it. Where nothing is, the day that comes next does.
@@ -830,7 +843,7 @@ class _DutyRow extends StatelessWidget {
       figureText: due == null
           ? null
           : settled
-          ? formatsOf(context).date(due)
+          ? isolated(formatsOf(context).date(due))
           : howFar(strings, daysBetween(today, due)),
       under: due == null || settled ? null : isolated(formatsOf(context).date(due)),
       beneath: said.isEmpty
