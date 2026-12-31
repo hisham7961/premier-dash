@@ -1,0 +1,35 @@
+{
+  "part:legal/entity/BookDays": {
+    "rethought": {
+      "by": "rl0",
+      "on": "2026-12-31",
+      "why": "Two boxes for the first and the last day beside the statements they cut, one alone where only the end of a day counts; a day that is not taken says why right under them and leaves the figures as they were."
+    },
+    "seen": {
+      "by": "rl0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:legal/letters/ProofFields": {
+    "rethought": {
+      "by": "rl0",
+      "on": "2026-12-31",
+      "why": "One place for what shows that something was done, in the order of what is nearest: on file, a new file, a receipt. The three boxes of a receipt stand beside each other on a desk and fold under each other in a hand."
+    },
+    "seen": {
+      "by": "rl0",
+      "on": "2026-12-31"
+    }
+  },
+  "tabs:ProofFields.modelValue.from": {
+    "rethought": {
+      "by": "rl0",
+      "on": "2026-12-31"
+    },
+    "seen": {
+      "by": "rl0",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  }
+}

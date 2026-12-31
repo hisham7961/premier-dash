@@ -57,8 +57,8 @@ const lenses = computed(() => [
 const named = (rows, code) => said(rows?.find((row) => row.code === code) ?? { en: code, ar: code }, locale.value);
 /** When it falls due, a board for each time with a box for each piece: what is late, what comes, and what nobody gave a day. */
 const falls = computed(() => DUE_STATES.filter((code) => counts.value[code] !== undefined).map((code) => ({ key: code, name: named(meta.value?.due_states, code), held: counts.value[code] })));
-/** One time alone needs no drawing, and then the lenses say how many. */
-const isDrawn = computed(() => falls.value.filter(({ held }) => held > 0).length > 1);
+/** One time alone, or fewer pieces than there are shelves, needs no drawing, and then the lenses say how many. */
+const isDrawn = computed(() => falls.value.filter(({ held }) => held > 0).length > 1 && counts.value.total > falls.value.length);
 const due = computed({ get: () => filters.value.due || null, set: (code) => ask({ due: code ?? '' }) });
 const isOn = (shows) => ['person', 'due', 'state'].every((name) => (filters.value[name] || '') === (shows[name] ?? ''));
 const look = (key) => ask({ person: '', due: '', state: '', ...lenses.value.find((lens) => lens.key === key)?.shows });
@@ -98,6 +98,7 @@ const cut = computed(() => (meta.value?.is_cut
       :noun="t('legal.everybody.stillToDo')"
       :held="narrowed > 0 ? (meta.total ?? items.length) : counts.total"
       :exception="unassigned.held > 0 ? unassigned : null"
+      :opening="isDrawn ? 'corner' : 'band'"
       :lenses="lenses"
       :on="lenses.find(({ shows }) => isOn(shows))?.key ?? null"
       @lens="look"

@@ -397,21 +397,17 @@
   },
   "panel:RegimePanel": {
     "rethought": {
-      "by": "dl2",
-      "on": "2026-12-30",
+      "by": "rl0",
+      "on": "2026-12-31",
       "why": "Whether the European regulation reaches this business: somebody's recorded answer, and never a guess from an address.",
       "question": "Does this regulation reach us, and who says so?",
       "leads": "whether the European regulation reaches this business: somebody's recorded answer, and never a guess from an address"
     },
     "seen": {
-      "by": "dl2",
-      "on": "2026-12-30"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
-    "judged": {
-      "by": "judge-dl2",
-      "on": "2026-12-30",
-      "words": "Whether the European rules reach the company is asked as a question with nobody has determined it as the answer, and the button to record the answer right under."
-    }
+    "with": {}
   },
   "panel:RegistrationsPanel": {
     "rethought": {

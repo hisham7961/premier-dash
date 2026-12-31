@@ -118,7 +118,8 @@ test('an item is found only with a document, and a list with nothing on it claim
         await press(page, 'Save');
         assert.ok(dialog(page).text().includes(NEEDED) && sent(page).length === 0, 'nothing is chosen yet, and the box says so');
 
-        await answer(page, 'Document', '4');
+        const paper = dialog(page).all('input').find((one) => one.props.type === 'radio' && String(one.props.value) === '4');
+        await page.fire(paper, 'change');
         await press(page, 'Save');
         assert.deepEqual(last(page, `${THEIRS}/requirements/7`, 'PATCH').body, { state: 'satisfied', legal_document_id: 4, note: null });
     }, { [`${ENTITY}/documents`]: papers([paperRow({ id: 4, title: 'Audit report' })]), [`PATCH ${THEIRS}/requirements/7`]: letter() });
