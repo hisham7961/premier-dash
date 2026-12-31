@@ -124,6 +124,23 @@
       }
     }
   },
+  "phone:QualityRulesScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "Who looks at a result here before it counts, and how strict is that for each kind of work?",
+      "leads": "Stairs of four steps for each kind of work and each risk, blue while checks or a second look are enough and orchid from where a person looks, with the percent drawn under the three risks",
+      "why": "Fifteen sentences over five kinds became stairs beside each other, kinds under the same rule are one line and each height is told once; the three numbers stand large on teal; twenty-one checks are three lines by what a failure weighs"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:StrictStairs": "New: the same drawing serves all kinds of work and the departments that are stricter; whoever hears the page gets each line as its sentence",
+      "phoneform:QualityRulesScreen": "The form of the change keeps each risk and the numbers behind a line that says what they are set to"
+    }
+  },
   "phone:QualityScreen": {
     "rethought": {
       "by": "mw2",

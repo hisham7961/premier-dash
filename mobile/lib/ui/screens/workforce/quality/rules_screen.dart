@@ -9,24 +9,25 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart' hide openPage;
+import '../../../widgets/primitives.dart' show isolated;
 import '../../../widgets/states.dart';
-import '../../legal/act_sheet.dart' show FormAsk;
+import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show rowsAsk;
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../strategy/parts/words.dart' show countOf;
 import '../closed_office.dart' show listOfActs;
 import '../parts/asking.dart';
+import '../parts/few_rows.dart' show PanelOfFew;
 import '../parts/foot.dart';
 import '../parts/further_pages.dart';
 import '../parts/moments.dart';
 import '../parts/who.dart';
 import '../workforce_page.dart';
+import 'how_strict.dart';
 import 'quality_words.dart';
 
-const _risks = ['routine', 'moderate', 'sensitive'];
 const _numbers = ['least_sample', 'books_days', 'public_days'];
 
 class QualityRulesScreen extends StatefulWidget {
@@ -51,6 +52,7 @@ class _QualityRulesScreenState extends State<QualityRulesScreen> {
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.quality.rules',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     foot: FootBar(_foot),
@@ -87,6 +89,14 @@ class _QualityRulesScreenState extends State<QualityRulesScreen> {
       body: t('changeBody'),
       action: t('changeAct'),
       held: rulesHeld(mapOf(now['rules'])),
+      folds: [
+        for (final risk in risksOfWork)
+          (
+            name: Strings.of(context)('workforce.parts.risk.$risk'),
+            asks: {'look_$risk', 'sample_$risk'},
+          ),
+        (name: t('numbers'), asks: _numbers.toSet()),
+      ],
       asks: () async =>
           (_) => ruleAsks(context, now),
       send: (answers) =>
@@ -98,7 +108,7 @@ class _QualityRulesScreenState extends State<QualityRulesScreen> {
 
 /// The rules of an office as a form holds them: what holds for all work, and a line for each exception.
 Json rulesHeld(Json rules) => {
-  for (final risk in _risks) ...{
+  for (final risk in risksOfWork) ...{
     'look_$risk': mapOf(rules['look'])[risk],
     'sample_$risk': '${mapOf(rules['sample'])[risk] ?? ''}',
   },
@@ -106,7 +116,7 @@ Json rulesHeld(Json rules) => {
   'exceptions': [
     for (final where in const ['kinds', 'departments'])
       for (final MapEntry(:key, value: its) in mapOf(rules[where]).entries)
-        for (final risk in _risks)
+        for (final risk in risksOfWork)
           if (mapOf(mapOf(its)['look'])[risk] != null || mapOf(mapOf(its)['sample'])[risk] != null)
             {
               'of': '$where:$key',
@@ -134,8 +144,8 @@ Json rulesSaid(Json answers) {
   }
 
   return {
-    'look': {for (final risk in _risks) risk: answers['look_$risk']},
-    'sample': {for (final risk in _risks) risk: number(answers['sample_$risk'])},
+    'look': {for (final risk in risksOfWork) risk: answers['look_$risk']},
+    'sample': {for (final risk in risksOfWork) risk: number(answers['sample_$risk'])},
     ...of,
     for (final key in _numbers) key: number(answers[key]),
   };
@@ -164,7 +174,7 @@ List<FormAsk> ruleAsks(BuildContext context, Json now) {
       all.where((one) => one.$1 == value).firstOrNull?.$2 ?? '';
 
   return [
-    for (final risk in _risks) ...[
+    for (final risk in risksOfWork) ...[
       FormAsk.choice('look_$risk', t('lookAt', {'risk': riskName(risk)}), levels, required: true),
       FormAsk.words(
         'sample_$risk',
@@ -196,7 +206,7 @@ List<FormAsk> ruleAsks(BuildContext context, Json now) {
       of: (_) => [
         FormAsk.choice('of', t('exceptionFor'), works, required: true),
         FormAsk.choice('risk', t('risk'), [
-          for (final risk in _risks) (risk, riskName(risk), null),
+          for (final risk in risksOfWork) (risk, riskName(risk), null),
         ], required: true),
         FormAsk.choice('look', t('look'), levels),
         FormAsk.words('sample', t('sample'), number: true),
@@ -221,114 +231,198 @@ class _Rules extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => qualitySay(strings, 'rules.$key', args);
-    String many(String key, Object? n) =>
-        strings.plural('workforce.quality.rules.$key', n as int? ?? 0);
     final rules = mapOf(now['rules']);
-    final choices = mapOf(now['choices']);
-    String? word(String of, Object? code) =>
-        saidIn(strings, rowsOf(choices[of]).where((one) => one['code'] == code).firstOrNull);
-    String looks(String risk, String? level, Object? sample) => together(strings, [
-      '${strings('workforce.parts.risk.$risk')}: ${level ?? t('drawn', {'n': countOf(context, sample)})}',
-      if (level != null && sample != null) t('drawn', {'n': countOf(context, sample)}),
-    ]);
+    final levels = rowsOf(mapOf(now['choices'])['levels']);
     final departments = mapOf(rules['departments']);
-    final versions = rowsOf(now['versions']);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        RowsCard(
-          title: t('who'),
-          note: t('whoHow'),
-          rows: [
-            for (final one in rowsOf(now['holds']))
-              RowTile(
-                title: saidIn(strings, one) ?? '',
-                lines: [
-                  for (final risk in _risks)
-                    looks(
-                      risk,
-                      saidIn(strings, mapOf(one['look'])[risk]),
-                      mapOf(one['sample'])[risk],
-                    ),
-                ],
-              ),
+    Widget who(Cuts? grip) => Tile(
+      rank: Rank.lead,
+      title: t('who'),
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            StrictStairs(strictnessOf(strings, rowsOf(now['holds'])), levels: levels),
+            Text(t('whoHow'), style: context.type.bodySmall),
+            if (grip != null) AboveGrip(grip),
           ],
         ),
-        if (departments.isNotEmpty)
-          RowsCard(
-            title: t('ofDepartments'),
-            rows: [
-              for (final MapEntry(:key, value: its) in departments.entries)
-                RowTile(
-                  title: switch (rowsOf(now['departments'])
+      ),
+    );
+    Widget numbers(Cuts? grip) => _Numbers(rules, grip: grip);
+
+    return Sides([
+      if (MediaQuery.sizeOf(context).width < Sides.window && Gripping.isFor(context))
+        Gripping(above: who, below: numbers)
+      else ...[
+        who(null),
+        Aside(numbers(null)),
+      ],
+      if (departments.isNotEmpty)
+        Tile(
+          title: t('ofDepartments'),
+          child: StrictStairs([
+            for (final MapEntry(:key, value: its) in departments.entries)
+              (
+                names: [
+                  switch (rowsOf(now['departments'])
                       .where((one) => one['key'] == key)
                       .firstOrNull) {
                     final row? => isolated(namedIn(strings, row)),
                     null => t('unnamed'),
                   },
-                  lines: [
-                    for (final risk in _risks)
-                      if (mapOf(mapOf(its)['look'])[risk] != null ||
-                          mapOf(mapOf(its)['sample'])[risk] != null)
-                        looks(
-                          risk,
-                          word('levels', mapOf(mapOf(its)['look'])[risk]),
-                          mapOf(mapOf(its)['sample'])[risk],
-                        ),
+                ],
+                look: {
+                  for (final risk in risksOfWork)
+                    risk: levels
+                        .where((one) => one['code'] == mapOf(mapOf(its)['look'])[risk])
+                        .firstOrNull,
+                },
+                sample: {
+                  for (final risk in risksOfWork) risk: mapOf(mapOf(its)['sample'])[risk] as num?,
+                },
+              ),
+          ], levels: levels),
+        ),
+      _Checks(now),
+      Aside(_Versions(rowsOf(now['versions']))),
+    ]);
+  }
+}
+
+/// From how many results a share is given, and how old the books and a page from outside may be.
+class _Numbers extends StatelessWidget {
+  const _Numbers(this.rules, {this.grip});
+
+  final Json rules;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    block: (hues) => hues.teal,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        String t(String key) => qualitySay(strings, 'rules.$key');
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(t('numbers'))),
+            for (final (key, counts) in const [
+              ('least_sample', 'results'),
+              ('books_days', 'days'),
+              ('public_days', 'days'),
+            ])
+              MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      strings.plural('workforce.quality.rules.$counts', rules[key] as int? ?? 0),
+                      style: FigureSize.high.words(context),
+                    ),
+                    Text(t(key), style: context.type.bodySmall),
                   ],
                 ),
-            ],
-          ),
-        SectionCard(
-          title: t('numbers'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FactRow(t('least_sample'), value: many('results', rules['least_sample'])),
-              FactRow(t('books_days'), value: many('days', rules['books_days'])),
-              FactRow(t('public_days'), value: many('days', rules['public_days'])),
-            ],
-          ),
-        ),
-        RowsCard(
-          title: qualitySay(strings, 'checks.title'),
-          note: t('checksHow'),
-          most: 5,
-          rows: [
-            for (final one in rowsOf(now['checks']))
-              RowTile(
-                title: namedIn(strings, one),
-                lines: [
-                  howIn(strings, one),
-                  if (word('severities', one['severity']) case final weight?)
-                    '${t('ifNot')}: $weight',
-                  '${t('aside')}: ${t(one['may_be_set_aside'] == true ? 'maySetAside' : 'neverSetAside')}',
-                ],
               ),
           ],
-        ),
-        RowsCard(
-          title: t('versions'),
-          empty: t('noVersions'),
-          most: 5,
-          rows: [
-            for (final one in versions)
-              RowTile(
-                title: t('version', {'n': countOf(context, one['number'])}),
-                lines: [
-                  together(strings, [
-                    nameOrNobody(strings, one['by']),
-                    momentOf(context, one['at']),
-                  ]),
-                ],
+        );
+      },
+    ),
+  );
+}
+
+/// The checks every result goes through, by what a failure weighs: a line for each weight that names its checks and
+/// opens to what each of them looks at.
+class _Checks extends StatelessWidget {
+  const _Checks(this.now);
+
+  final Json now;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String t(String key) => qualitySay(strings, 'rules.$key');
+    final checks = rowsOf(now['checks']);
+    // The gravest first.
+    final weights = [...rowsOf(mapOf(now['choices'])['severities']).reversed, null];
+    final known = {for (final one in weights.nonNulls) one['code']};
+    String aside(Json one) =>
+        '${t('aside')}: ${amidLine(t(one['may_be_set_aside'] == true ? 'maySetAside' : 'neverSetAside'))}';
+
+    return RowPanel(
+      title: qualitySay(strings, 'checks.title'),
+      about: t('checksHow'),
+      children: [
+        for (final weight in weights)
+          if ([
+                ...checks.where(
+                  (one) => weight == null
+                      ? !known.contains(one['severity'])
+                      : one['severity'] == weight['code'],
+                ),
+              ]
+              case final some when some.isNotEmpty)
+            FoldRow(
+              name: saidIn(strings, weight) ?? strings('strategy.parts.notKnown'),
+              about: formatsOf(context).list([for (final one in some) namedIn(strings, one)]),
+              figureText: countOf(context, some.length),
+              isAboutKept: false,
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (one['why'] case final String why when why.isNotEmpty) QuoteText(why),
+                  if (some.map(aside).toSet().length == 1)
+                    Text(aside(some.first), style: context.type.titleSmall),
+                  for (final one in some)
+                    EntryRow(
+                      name: namedIn(strings, one),
+                      about: howIn(strings, one),
+                      beneath: some.map(aside).toSet().length == 1
+                          ? null
+                          : Text(aside(one), style: context.type.bodySmall),
+                    ),
                 ],
               ),
-          ],
-        ),
+            ),
+      ],
+    );
+  }
+}
+
+/// Who changed the rules, when and why, the last one first.
+class _Versions extends StatelessWidget {
+  const _Versions(this.versions);
+
+  final List<Json> versions;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => qualitySay(strings, 'rules.$key', args);
+
+    return PanelOfFew(
+      title: t('versions'),
+      rows: [
+        if (versions.isEmpty) Text(t('noVersions'), style: context.type.bodyMedium),
+        for (final one in versions)
+          EntryRow(
+            name: t('version', {'n': countOf(context, one['number'])}),
+            about: switch (Somebody.from(one['by'])) {
+              final who? when !who.isAi => isolated(who.name(strings)),
+              _ => nameOrNobody(strings, one['by']),
+            },
+            figureText: dayInRow(context, one['at']),
+            under: isolated(formatsOf(context).time(one['at'] as String?)),
+            beneath: switch (one['why']) {
+              final String why when why.isNotEmpty => QuoteText(why),
+              _ => null,
+            },
+          ),
       ],
     );
   }

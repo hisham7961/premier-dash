@@ -97,6 +97,7 @@ Future<T?> askedIn<T>(
   Map<String, String>? boxes,
   Set<String> mayWait = const {},
   String? waitsUnder,
+  List<AskFold> folds = const [],
   required List<FormAsk> Function(Json answers) asks,
   required Future<Object?> Function(Json answers) send,
 }) => askedOver<T>(
@@ -114,6 +115,7 @@ Future<T?> askedIn<T>(
     boxes: boxes,
     mayWait: mayWait,
     waitsUnder: waitsUnder,
+    folds: folds,
     send: (answers) async {
       Object? done;
       await doneOrReadAgain(page, () async {
@@ -137,7 +139,7 @@ Future<T?> askedIn<T>(
 /// [about] tells the record from its neighbours where the same act stands beside each of them and [title] does
 /// not name it. With [goesOn] the sheet stays open over a record that changed: only for words that hold however
 /// it stands by now, sent with what is seen of it at that moment. [boxes] says which question each problem of a
-/// refusal is about.
+/// refusal is about, and [folds] names the lines a long form keeps its later questions behind.
 PageAct askAct(
   String label, {
   String? title,
@@ -152,6 +154,7 @@ PageAct askAct(
   Map<String, String>? boxes,
   Set<String> mayWait = const {},
   String? waitsUnder,
+  List<AskFold> folds = const [],
   required Future<List<FormAsk> Function(Json answers)> Function() asks,
   required Future<void> Function(Json answers) send,
   required String done,
@@ -173,6 +176,7 @@ PageAct askAct(
     boxes: boxes,
     mayWait: mayWait,
     waitsUnder: waitsUnder,
+    folds: folds,
     asks: questions,
     send: (answers) async {
       await send(answers);
