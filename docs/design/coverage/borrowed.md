@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 182 | 871 | 626 |
-| A flow in bands (`flow`) | 52 | 1572 | 1068 |
+| Ruled paper (`paper`) | 182 | 872 | 627 |
+| A flow in bands (`flow`) | 52 | 1572 | 1069 |
 | A heading that states the finding (`finding`) | 85 | 144 | 105 |
-| Any of the three | 319 | 1758 of 3818 | 1185 |
+| Any of the three | 319 | 1758 of 3816 | 1186 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
 - flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (491 lines)
 - flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (491 lines)
-- paper, `kit/rows.dart:159`: a line between one row and the next (284 lines)
+- paper, `kit/rows.dart:159`: a line between one row and the next (285 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (97 lines)
@@ -984,7 +984,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## AI workforce and virtual office (148 of 298 lines)
+## AI workforce and virtual office (148 of 296 lines)
 
 Built of the new parts, and not finished:
 
@@ -1062,6 +1062,7 @@ Built of the new parts, and not finished:
 - `phone:OfficeApprovalsScreen`: paper ×1, flow ×2; first kit/rows.dart:159
 - `phone:EmergencyScreen`: paper ×2; first screens/legal/paper_pieces.dart:851
 - `phone:workforce/gov/GovernanceScreen`: paper ×1; first screens/legal/paper_pieces.dart:851
+- `phone:workforce/office/OfficeScreen`: paper ×1, flow ×2; first kit/rows.dart:159
 - `phone:workforce/office/VersionsScreen`: paper ×1; first kit/rows.dart:159
 - `phone:CountScreen`: paper ×1, flow ×2; first kit/rows.dart:159
 - `phone:DayScreen`: paper ×1, flow ×2; first kit/rows.dart:159
@@ -1104,7 +1105,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOfSomebody`: paper ×1, flow ×2; first kit/rows.dart:159
 - `phonepart:WorkLine`: flow ×2; first kit/draw/drawing.dart:522
 
-And 33 that wait for their redesign.
+And 32 that wait for their redesign.
 
 ## Enterprise center (V7) (106 of 255 lines)
 
