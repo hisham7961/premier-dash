@@ -641,10 +641,9 @@ class _FindingState extends State<_Finding> {
                 children: [
                   // A finding about one Odoo account leads to that account.
                   if (follow != null) WordLink.on(strings('insights.look'), onPressed: follow),
-                  Act(
+                  WordLink.folds(
                     strings('insights.how'),
-                    kind: ActKind.plain,
-                    after: _method ? Signs.up : Signs.down,
+                    isOpen: _method,
                     onPressed: () => setState(() => _method = !_method),
                   ),
                 ],

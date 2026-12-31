@@ -86,4 +86,45 @@
 
 **Settled.** Every GET of `knowledge` is written into the log of reading: a page of the memory asks for nothing twice, and what waits only where the counts say so. Whose a thing is stands over its rows (`KnowledgeRow placed`), and that a person said it once under the list.
 
+**Proof.** 52862220943 holds `memory`; not read.
+
 **Left.** `memoryItem`, `preferences` (its window that takes back a wish still names none), `publicKnowledge`, `governance`: untouched. What an employee is told (`part=preview`) was not looked at with an answer in it. Proofs 52850622980 (quality) and 52856827936 (models, advice) are not read.
+
+## 30 December, sixth part: `memoryItem`, `preferences`, `publicKnowledge`
+
+**Stands now.**
+- `memoryItem`: the sentence itself, as large as its length allows, over the days it held (`memory/LifeOfIt`: a band for each version, a bead for a day it was told). Beside it what is in the way with the acts that answer it (`MayItBeRelied`: lime for what waits, amber for what is out of date, teal for the way to its correction), else who was told (`WhoWasTold`), else whose word it is (`WhoseWord`). `whatStandsBetween` in `lib/workforce/memory.js` says which. An act stands in one place: on that piece or in the head.
+- `preferences`: threads from the reader to each wish (`WishesKept`), beside them the kinds nothing was said of, which begin the form with the kind chosen (`WishesOpen`). Over three wishes the lead takes the whole width and the kinds stand under it. The window that takes one back names it.
+- `publicKnowledge`: books on the shelf of their kind (`CommonShelf`), one read beside it (`CommonRead`). What waits lies on the same shelves as an outline: `state=proposed` is asked for beside what is in use, only where the server lists that state for the reader. The first one this reader may approve is open.
+
+**Settled.** In a form of the memory what should be remembered is the first field. A wish is told by what it is about, the general one before the one for an office. A record that waits is a dashed outline wherever those in use are whole.
+
+**How to look.** `/workforce/memory/14` (waits), `/3` (corrected), `/7` (its day is over), `/8` (text removed), `/10` (told three times, two versions), `/16` (with a source). The world has one wish and nothing in use for every office: many, none, forty of forty, a full shelf, a source that moved and a hold were seen with invented answers put in by the browser.
+
+**Proofs not read yet.** 52862220943 (`memory`), 52856827936 (models, performance, advice), 52850622980 (the four pages of quality), and the one of this part, named under this line.
+
+The run of this part is 52867873769.
+
+## 31 December, seventh part: `governance`
+
+**Stands now.** The acts of an employee are one flight of steps (`gov/LevelsPart`, `stepsOf` in `lib/workforce/gov.js`): an act lies once, by its name, on the step it is begun by itself from; the pale tread before it is where it is done only when asked; faces stand on the highest step their level reaches. Beside it the rules on amber (`gov/RulesHere`) and what is lent on orchid with a band of its days (`gov/LentNow`); under them on graphite what nobody ever does (`gov/NeverDone`), which moves up beside the flight where there are no rules or nothing is lent.
+
+**Settled.** An act a rule narrows is black on its step with the mark of the rule (`markOfRule`), and leads to it; a rule for a part of the office says "in part" there. In the forms of the rules and of what is lent, whatever left empty means "all of it" is folded (`rest`). What this page has none of is never on a hue.
+
+**Where things went.** The lists Does when asked, Begins by itself and Works at this level are the flight and its key; names of more than three at a level are read at their faces. In force has no word (the band and the days left say it). Title of the employee, reason, acts, data, who asked and who gave are behind "Why, and who asked". The whole office, and who set the rules, stand once under them.
+
+**How to look.** `/workforce/governance`; as `workforce_colleague` nothing can be pressed. No rules, nothing lent, nobody employed, many rules, one's own request: seen with invented answers put in by the browser.
+
+**Left.** No reason is written yet for what moved in `quality`, `models`, `performance.advice`, `memory`, `memoryItem`, `preferences`, `publicKnowledge` and `governance`; the answers of 52862220943, 52856827936 and 52850622980 are there (`told.sh`), read by nobody. Words of the register are still missing for the parts, tabs, filters and forms of `memory` (`mine.mjs dw2` names them), for the shell of the centre (`OfficeBar`, `OfficeSheet`, `KeptViews`, `ClosedOffice`, `HeldNote`, `WorkforceNav`, `WorkforceCenter`) and for `assistant`, which nobody has thought anew.
+
+The run of the seventh part is 52872238339 (`governance`).
+
+## 31 December, eighth part: `assistant`; `emergency`, `trail`, `settings` stood already
+
+**Stands now.** `assistant`: its face on black and the talk beside it (`talk/AssistantTalk`; `TalkWith bare` is the talk without a ground of its own), what waits on lime (`talk/WaitsForMe`), what holds always under it, and across the page the permissions on threads to the skills that need them (`talk/WhatItMaySee`). Not at work yet: the five stations of its approval stand in the place of the talk. Without one: `StateBlock`. `emergency`, `trail` and `settings` were looked at in both languages, both grounds and at 390 and left as dw0 and dp0 built them.
+
+**Where things went.** The banner that no language model is ready is the foot of the lead. Save and Undo come once something was changed, with what it does, at the foot of the window. "It needs this for" is the thread where there is room, and words at 390 and for whoever hears the page. Department and title are the head of the lead.
+
+**How to look.** `pd_dw2` has two assistants asked for by hand: the owner's (`d70`, set to work in the database) and that of `workforce_counsel` (a draft); `workforce_manager` has none. The world of the proof has none at all, so it sees the empty state alone. Many waits, nothing waits, nothing to allow, paused, in review, three pieces of open work and a failed answer were seen with invented answers put in by the browser.
+
+**Left.** The proofs named under "Left" of the seventh part are still read by nobody, and the words for the parts of `memory` and the shell of the centre are still missing. `settings` says "On" under every office although all of them are.

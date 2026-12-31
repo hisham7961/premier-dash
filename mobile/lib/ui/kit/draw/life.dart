@@ -1,0 +1,113 @@
+/// The time something has existed, and what happened to it on the way.
+library;
+
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../theme/app_theme.dart';
+import 'drawing.dart';
+
+/// From the day it began to the last day drawn as one lane, with a bead on every day something happened, those of one stretch
+/// stood on each other. Where one day is looked at ([on]) the lane is whole up to it and hatched after, since what came later
+/// had not happened then, and a stem on the signal stands on that day. Time runs from left to right in both languages.
+class LifeLine extends StatelessWidget {
+  const LifeLine({
+    super.key,
+    required this.from,
+    required this.to,
+    required this.starts,
+    required this.ends,
+    this.happened = const [],
+    this.on,
+  });
+
+  final DateTime from;
+  final DateTime to;
+
+  /// The first day and the last, in words.
+  final String starts;
+  final String ends;
+  final List<DateTime> happened;
+  final DateTime? on;
+
+  @override
+  Widget build(BuildContext context) {
+    final small = context.type.bodySmall?.copyWith(color: context.shades.text3);
+    final days = math.max(1, to.difference(from).inDays);
+    double at(DateTime day) => (day.difference(from).inDays / days).clamp(0, 1);
+
+    return ExcludeSemantics(
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            CustomPaint(
+              painter: _Life(
+                context,
+                [for (final day in happened) at(day)]..sort(),
+                on == null ? null : at(on!),
+              ),
+              size: Size(double.infinity, happened.isEmpty ? 44 : 84),
+            ),
+            Row(
+              spacing: Space.three,
+              children: [
+                Expanded(child: Text(starts, style: small)),
+                Text(ends, style: small),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Life extends Painted {
+  _Life(super.context, this.beads, this.on);
+
+  final List<double> beads;
+  final double? on;
+
+  @override
+  List<Object?> get drawn => [...beads, on];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const lane = 14.0;
+    const round = Radius.circular(lane / 2);
+    final top = on == null ? size.height - lane : (size.height - lane) / (beads.isEmpty ? 2 : 1);
+    final until = on == null ? size.width : (on! * size.width).clamp(lane, size.width);
+
+    if (until < size.width) {
+      notYet(
+        canvas,
+        RRect.fromLTRBR(until, top, size.width, top + lane, round),
+        color: hues.mute.hue,
+      );
+    }
+    canvas.drawRRect(RRect.fromLTRBR(0, top, until, top + lane, round), Paint()..color = own.hue);
+
+    const bead = 6.0;
+    var (last, high) = (-100.0, 0);
+    for (final one in beads) {
+      final x = (one * size.width).clamp(bead, size.width - bead);
+      high = x - last < bead * 2 + 1 ? high + 1 : 0;
+      if (high == 0) last = x;
+      final y = top - bead - 5 - high * (bead * 2 + 2);
+      if (y < bead) continue;
+      canvas.drawCircle(Offset(last, y), bead, Paint()..color = own.hue);
+    }
+
+    if (on != null) {
+      final x = until.clamp(2.0, size.width - 2);
+      canvas.drawRRect(
+        RRect.fromLTRBR(x - 2, 0, x + 2, size.height, const Radius.circular(2)),
+        Paint()..color = hues.lime.hue,
+      );
+    }
+  }
+}

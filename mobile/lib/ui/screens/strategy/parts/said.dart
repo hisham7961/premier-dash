@@ -229,18 +229,20 @@ class Coverage extends StatelessWidget {
     final strings = Strings.of(context);
     final known = shareOf(percent);
 
+    final says = Text(
+      known == null
+          ? strings('strategy.parts.coverage.unknown')
+          : strings('strategy.parts.coverage.says', {'share': shareText(known)}),
+      style: Theme.of(context).textTheme.bodySmall,
+    );
+    if (isPlain || known == null) return says;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
       children: [
-        Text(
-          known == null
-              ? strings('strategy.parts.coverage.unknown')
-              : strings('strategy.parts.coverage.says', {'share': shareText(known)}),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        if (known != null && !isPlain)
-          ExcludeSemantics(child: ProgressBar(percent: known.toDouble())),
+        says,
+        ExcludeSemantics(child: ProgressBar(percent: known.toDouble())),
       ],
     );
   }

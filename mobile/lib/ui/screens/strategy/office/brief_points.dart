@@ -177,16 +177,19 @@ List<Json> byGravity(List<Json> facts) => [
 Widget waitingEntry(BuildContext context, Json one, OfficeDesk desk) {
   final strings = Strings.of(context);
   final isDue = one['due_on'] != null;
+  final grave = one['severity'] is String && one['severity'] != 'low'
+      ? gravitySaid(strings, one['severity'] as String)
+      : null;
+  final when = say(context, isDue ? 'waiting.due' : 'waiting.since', {
+    'day': isolated(dayOf(context, isDue ? one['due_on'] : one['since']) ?? notKnown(context)),
+  });
 
   return EntryRow(
     name: asSaid(strings, sentence(context, one['title']) ?? ''),
     about: beside(strings, [
-      if (one['severity'] case final String severity when severity != 'low')
-        gravitySaid(strings, severity),
-      say(context, isDue ? 'waiting.due' : 'waiting.since', {
-        'day': isolated(dayOf(context, isDue ? one['due_on'] : one['since']) ?? notKnown(context)),
-      }),
-      if (one['is_theirs'] == false) say(context, 'waiting.others'),
+      ?grave,
+      grave == null ? when : amidLine(when),
+      if (one['is_theirs'] == false) amidLine(say(context, 'waiting.others')),
     ]),
     lead: PointLight(hueOfGravity(gravityOf(one), context.hues)),
     goesOn: true,

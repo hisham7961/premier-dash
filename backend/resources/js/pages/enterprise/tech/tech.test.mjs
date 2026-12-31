@@ -33,7 +33,7 @@ test('what shows an item is told by its kind and its number', () => {
 
 test('plans that wait, hold and held stand apart, and one that holds says how far it is', async () => {
     const page = await open('plans', { [plans]: { data: [plan(1, { ...waiting, progress: null }), plan(2), plan(3, { state: word('replaced', 'Replaced by a later one'), progress: null, version: 2 })], meta: planMeta } });
-    says(page, 'Waits for a second person', 'Lantern · Second generation', '50%', 'Second Person', 'No longer in force', 'Version 2', 'Open the software work');
+    says(page, 'How far each project is', 'Waits for a second person', 'Lantern', 'Second generation', '50%', 'Second Person', 'No longer in force', 'Replaced by a later one', 'Version 2', 'Open the software work');
     page.close();
 });
 
@@ -59,10 +59,10 @@ test('a plan is written item by item, each with what shows it, and goes to a sec
 test('one plan tells each step of each item, and who saw it at work signs for it', async () => {
     const sent = [];
     const page = await open('plans/2', { [`${plans}/2`]: { data: plan(2, { items }), meta: { may_propose: true } }, [`POST ${plans}/2/items/1/seen`]: ({ body }) => { sent.push(body); return { data: plan(2) }; } });
-    says(page, 'Second generation', 'A-1 The first part', 'Shown by: change 12', 'merged: shown', 'committed: follows from the days', 'tested: not told', 'released: not yet', 'Nothing was named that would show it', 'Seen by Third Person', 'Not told');
-    await page.click('Say it was seen');
+    says(page, 'Second generation', 'A-1 The first part', 'Shown by: change 12', 'Shown: merged', 'Follows from the days: committed', 'Not told: tested', 'Not yet: released', 'Nothing was named that would show', 'Seen by Third Person', 'Not told');
+    await page.click('Say it was seen: A-1');
     await page.fill('How it was seen', 'Opened it with a customer');
-    await page.click('Say it was seen', 1);
+    await page.click('Say it was seen');
     page.close();
     assert.deepEqual(sent, [{ how: 'Opened it with a customer' }]);
 });
@@ -74,8 +74,8 @@ test('whose a cost is and how shared ones are divided is proposed, and ended by 
         [`POST ${costs}`]: ({ body }) => { sent.push(body); return { data: rule(3) }; }, [`POST ${costs}/2/end`]: () => { sent.push('ended'); return { data: rule(2) }; },
     });
     says(page, 'Costs labelled team = light · Lantern', 'Grows with use', 'Divided by: Shares written down', 'Lantern: 2 · Compass: 1', 'Waits for a second person');
+    await page.click('End it: Shared costs: Network');
     await page.click('End it');
-    await page.click('End it', 1);
     await page.click('Say whose a cost is');
     await page.fill('Project', 9);
     await page.fill('Label', 'team\nlight');

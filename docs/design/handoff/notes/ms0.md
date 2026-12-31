@@ -77,9 +77,22 @@
 
 **The server answers 500** to `POST analyses/{id}/look` of a forces analysis, and to any `bcg` analysis, as soon as the company has sales: `Planning/AnalysisLook.php` and `Planning/AnalysisDrawn.php` read a `ResultRow` as an array.
 
-**Proofs nobody has read yet:** 52839894303 (HealthScreen, InitiativesScreen, StrategySettingsScreen, OnboardingScreen), 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen), 52794309837, 52781535638, 52784941540, 52767387546, 52756711580, 52751638655.
+**Judged by somebody else, before beside after:** the first ten (StrategyPage, TowerScreen, OfficerScreen, WorkspaceScreen, OfficeScreen, BriefingScreen, BriefingsScreen, BriefScreen, WarRoomScreen, SessionScreen) with their parts and sheets.
 
-**Not looked at in a picture yet:** StrategySettingsScreen at 360 with large text and on a tablet; the sheets of turning, of the purpose and of an answer; HealthScreen withheld or without a score; InitiativesScreen narrowed, or with no plan; all four for a reader who may do nothing.
+- The war room leads with how many questions were heard, a piece for each in `hueOfStage`; a stage opens on its questions, and the way to all questions is the foot of that piece.
+- The tower says each question of the centre once over its matters. `StandingPiles` measures the names of its piles, so that no word breaks and the piles stand on one line under large letters.
+- The reasons for what moved on these ten are in `known/strategy.ms0.json`.
+- 52767387546 (WorkspaceScreen, OfficeScreen) broke off before it drew anything; both go through a new proof.
+
+**Proofs nobody has read yet:** 52839894303 (HealthScreen, InitiativesScreen, StrategySettingsScreen, OnboardingScreen), 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen), 52794309837.
+
+**Judged as well, before beside after:** DecisionsScreen, DecisionScreen, RequestScreen, AccountabilityScreen, PlansScreen, PlanScreen, ObjectivesScreen, HealthScreen, InitiativesScreen, OnboardingScreen, StrategySettingsScreen, AnalysesScreen, AnalysisScreen, BudgetScreen, at 390, 360 with large letters and 1024, for a company with nothing (`?entity=2`) and for `onlooker`.
+
+- The lists of the three proofs above were held against the sources: nothing was found gone for good, what is named lies in a fold, under another name or in the frame. The reasons are not written yet. `strategy.plans.health.howNote` is said by `strategy.parts.score.note` in the fold "How it is counted".
+- A sheet that answers a request, keeps or leaves out a finding or ends an analysis names it over its note (`body`).
+- `atStart` (`models/papers.dart`) gives a capital to words written for the middle of a line that begin one.
+
+**Not looked at in a picture yet:** the drawings of the four methods with figures (`MarkField`, no such analysis in `pd_ms0`), a lesson (`LessonRows`), the notes of an outcome (`OutcomeFacts`), HealthScreen withheld.
 
 **Slow machine:** a file written while the app is first being built is not taken in: `touch` it and draw again. where `phone.sh` says that it did not come up, wait until `ask.json.done` stands before asking again; a second start while the first is still ending takes its `pid` away.
 

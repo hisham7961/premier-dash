@@ -165,26 +165,10 @@ class AsksBeforeLeaving extends StatelessWidget {
   final Widget child;
 
   Future<void> _ask(BuildContext context) async {
-    final strings = Strings.of(context);
-    final leaves = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        content: Text(strings('legal.letter.write.leave')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(strings('app.cancel')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(strings('legal.letter.write.discard')),
-          ),
-        ],
-      ),
-    );
+    final leaves = await askToLeave(context);
 
     // Not by the way back, which would ask again.
-    if (leaves == true && context.mounted) Navigator.of(context).pop();
+    if (leaves && context.mounted) Navigator.of(context).pop();
   }
 
   @override

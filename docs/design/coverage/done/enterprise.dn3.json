@@ -25,6 +25,84 @@
       "on": "2026-12-30"
     }
   },
+  "dialog:useBudgetForms.after": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "How much, and how is it spread over the year?",
+      "leads": "What belongs to it, the way it is spread and the amount of the year",
+      "why": "The second step names the figure and the year it was opened for under its title; the warnings and the counted pieces open with what usually holds and are folded."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:useBudgetForms.amounts": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "How much, and how is it spread over the year?",
+      "leads": "The way it is spread and the amount, one for each period where it is written by hand",
+      "why": "One order of fields for a new budget, a revision and a changed draft: spread, amount, currency, why; what seldom changes is folded and says what it holds."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:useBudgetForms.changeTitle": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "What of this draft is to be different?",
+      "leads": "The budget and its year under the title, then everything the draft says, ready to be written over",
+      "why": "It opens with what the draft holds, and what usually stays is folded with its answers in sight."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:useBudgetForms.reviseTitle": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "What is to hold instead?",
+      "leads": "The budget and its year under the title, then the way it is spread and the new amount",
+      "why": "The window covers the lane it was opened from, so it names the budget and its year itself and opens with what holds now."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:useBudgetForms.revising": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "What is to hold instead?",
+      "leads": "The budget and its year under the title, then the way it is spread and the new amount",
+      "why": "Opened from a budget without versions it begins empty, from one that holds with its amount, and names it either way."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:useBudgetForms.writeTitle": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "What is this budget for?",
+      "leads": "The figure and whom it is for, then its periods and the first day of its year",
+      "why": "The amounts depend on what the budget is for, so that is asked first and alone; what each answer decides stands beside the button."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
   "dialog:useExperimentActs.change": {
     "rethought": {
       "by": "dn3",
@@ -62,6 +140,155 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/marketing/DaysOfTrial": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "why": "An experiment along its days with where today stands, in place of two dates in a sentence"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/marketing/NextOfTrial": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "why": "The one step an experiment waits for, on lime only where it can be taken today by this reader"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/marketing/SpanOfDifference": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "why": "The spans of what was tried on one scale around nought, so that what chance decided is told from what was only observed"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/Threads": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "why": "Two pages draw by it now, what we need to go on and by what bills are divided; its rows are pressed and read beside it"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "web:enterprise.budget": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "How will the year of this budget end, or what would it change if it were approved?",
+      "leads": "One that holds: what it is seen to come to, with planned, happened and bound on one scale under it. One that waits or is written: its amount and its periods against the line of what holds; on lime asking for its approval, or answering it",
+      "why": "It opened with a list of facts and a table while where the year is going stood far below. That leads now for a budget that holds, its periods are columns against the planned line, and what the difference is made of stands beside them; a draft is read against what it would replace, and throwing it away is behind More. The tables are kept, folded."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "dialog:BudgetPage.askTitle": {
+        "words": "Names the budget and the version that will not change from then on",
+        "looked": "Opened from the lime piece of a draft, Arabic and dark at 1440"
+      },
+      "dialog:BudgetPage.throwTitle": {
+        "words": "Names the draft that goes and says what stays",
+        "looked": "Opened from More, light at 1440"
+      },
+      "dialog:WhereItGoes.keepTitle": {
+        "words": "Names the budget and asks for the periods still to come, each by its name",
+        "looked": "Opened Arabic and light at 390"
+      },
+      "part:enterprise/plan/AmountBars": {
+        "words": "Amounts of one matter on one scale, one under nought told without a bar",
+        "looked": "Four budgets that hold, with amounts known, unknown and under nought"
+      },
+      "part:enterprise/plan/PeriodColumns": {
+        "words": "Time runs from left to right in both languages, the plan is a line and what nobody can tell is low and grey",
+        "looked": "Twelve and four periods, happened, seen to come and unknown; 1440 and 390"
+      },
+      "part:enterprise/plan/WhereItGoes": {
+        "words": "Opens the page of a budget that holds instead of closing it",
+        "looked": "Four budgets that hold, light and dark, 1440 and 390"
+      }
+    }
+  },
+  "web:enterprise.budgets": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "Which year does each budget cover, what does it say, and which does nobody stand behind yet?",
+      "leads": "The budgets as lanes over the same months with today across all of them, cut into their periods: full where they hold, hatched where they wait; on lime the one that waits for a second person or the draft nobody was asked about",
+      "why": "Heaps of sentences by state gave the same place to every budget and hid that two of them cover different years. The lanes put years, periods, amounts and state on one line of time; those one person set without versions have their lane as well and the press that brings them in; each version as it was written follows once with its states as lenses."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "part:enterprise/plan/BudgetYears": {
+        "words": "A lane for each budget on one line of months, since what differs between them is the year and how it is cut",
+        "looked": "As it is, only drafts, a reader without acts and none at all; both languages, light and dark, 1440 and 390"
+      }
+    }
+  },
+  "web:enterprise.cost_rules": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "Where does each cost go, and which of them belongs to nobody?",
+      "leads": "The costs as streams into whose they are: whole into a project, parted where they are shared, running out where a mark has no owner; on lime what waits for a second person or the marks without an owner",
+      "why": "Three headed lists of sentences became one drawing of where the costs go. The marks without an owner stood only within a choice of the form and are now on the page, each to be given an owner by a press; the rules with their reasons follow under it with one list and its states as lenses."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:CostRulesPage.propose": {
+        "words": "Asks for the cost first and then whose it is, and opens with the mark that was pressed",
+        "looked": "Opened from a mark without an owner and from the act for shared costs, light and dark at 1440"
+      },
+      "dialog:CostRulesPage.endTitle": {
+        "words": "Names the rule and what it makes of the cost under its title",
+        "looked": "Opened from the row of a shared cost, Arabic and light at 1440"
+      },
+      "part:marks/Streams": {
+        "words": "One stream for each cost, as strands where it is shared and as wide as the shares written down, broken while it waits",
+        "looked": "Seen as it is and with every state through changed answers, 1440 and 390"
+      }
+    }
+  },
+  "web:enterprise.creative_themes": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "What do our ads talk about, and which of them has nobody said anything about?",
+      "leads": "How many of the creatives have a theme, each word of the company with its creatives as dots and those without one as rings; on lime the text most of them without a word share",
+      "why": "Fourteen rows of two texts became two rows: a platform counts each form of a text apart, so the forms stand under the text by account and one window gives all of them their word. The black band with a count alone became the drawing of the words, and a word that is pressed narrows the list."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.marketing.themes.say": "Names the text, asks the word first with those in use suggested, and has every form ticked that has none yet",
+      "part:enterprise/marketing/WordsOfCreatives": {
+        "words": "The words as dots in the hue each keeps in the rows, pressed to keep the list to them",
+        "looked": "Seen on the page as it is and with six and eight words through changed answers, light and dark, 1440 and 390"
+      }
     }
   },
   "web:enterprise.experiment": {
@@ -224,5 +451,148 @@
         "looked": "dn3 looked at three stores in both languages at 1440 and 390"
       }
     }
+  },
+  "web:enterprise.processes": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "How does this process run as it was agreed, and what is to change about it?",
+      "leads": "The way itself: its steps from the first to the last, work and waiting between them, the agreed times as brackets over the stretch they hold for; on lime the change, the target or the thought that waits for somebody",
+      "why": "What was agreed was a list of labels, some of them the names the server uses. The agreed way is drawn, a proposal stands against what holds, targets and thoughts follow where they are worked on, and every process there is stands below with what it has and what it lacks."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "steps:AgreedWay": {
+        "words": "The way is a line with its stretches, since an agreed time is about a stretch and not about a step",
+        "looked": "Agreed, waiting and nothing agreed, both languages, 1440 and 390"
+      },
+      "part:enterprise/ops/AgreedVersion": {
+        "words": "What holds in words, by whom and why; beside its proposal it says it shorter",
+        "looked": "Agreed and waiting, light and dark"
+      },
+      "part:enterprise/ops/EveryProcess": {
+        "words": "All processes as presses, with what is written of each",
+        "looked": "As it is and with none agreed, 1440 and 390"
+      },
+      "part:enterprise/ops/EvidenceSides": {
+        "words": "What speaks for a thought faces what speaks against it, and a side without any says so",
+        "looked": "A thought with both and with one of them, light and dark"
+      },
+      "part:enterprise/ops/ProcessNext": {
+        "words": "The one thing this process needs next, on lime where the reader can do it",
+        "looked": "Each of its states through changed answers"
+      },
+      "part:enterprise/ops/ProcessTargets": {
+        "words": "Each target with what it was, what it is to be and its acts called by its name",
+        "looked": "Holding and waiting, 1440"
+      },
+      "part:enterprise/ops/ThoughtRows": {
+        "words": "Each thought with how it is tried and its two sides, its acts called by its name",
+        "looked": "Open, answered and none, 1440 and 390"
+      }
+    }
+  },
+  "web:enterprise.project_plan": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "Which parts of this plan are really there, and what is missing for the next one?",
+      "leads": "The items as houses: as wide as their weight, as high as the steps they need, built as far as each step is shown; on lime the approval, or the items nobody has seen at work yet",
+      "why": "Each item told five steps in a sentence, and the weight that decides how far the plan is stood as a number at the end. The skyline shows the weight, the steps and what is missing at once. The items follow in words with their act, the plan itself stands beside it, and ending it is behind More."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "dialog:PlanPage.endTitle": {
+        "words": "Names the plan and its project and says what ending it means",
+        "looked": "Opened from More, light at 1440"
+      },
+      "dialog:PlanPage.seenTitle": {
+        "words": "Names the item and the step it needs, and asks how it was seen",
+        "looked": "Opened from an item, Arabic and dark at 390"
+      },
+      "part:marks/Skyline": {
+        "words": "Houses in place of a table of steps, because the weight and the steps of an item belong to one reading",
+        "looked": "Built, done, long and as it is, both languages, 1440 and 390"
+      }
+    }
+  },
+  "web:enterprise.project_plans": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "question": "How far is each project, and which one has no plan by which it could be told?",
+      "leads": "A lane for each project whose plan holds, full as far as its items are shown and hatched where they only follow from the days; on lime the plan that waits for a second person, and beside it the projects without a plan",
+      "why": "The plans were heaps of sentences by their state, so how far a project is had to be read out of a line. It is one drawing now over all of them; the projects without a plan, which stood only in the choice of the form, are on the page and open the form with the project held; what was written and by whom follows once, with its states as lenses."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "dialog:PlansPage.writeTitle": {
+        "words": "Asks for the project first, then the items, and why at the end; opened from a project it holds that project",
+        "looked": "Opened from a project without a plan, light at 1440"
+      },
+      "part:enterprise/tech/HowFar": {
+        "words": "One lane for each project on one scale, its share at the end of it",
+        "looked": "Many, a few, one and none through changed answers, both languages, 1440 and 390"
+      },
+      "part:enterprise/tech/WithoutPlan": {
+        "words": "Names each project without a plan as a press of its own",
+        "looked": "Seen as it is and with none, 1440 and 390"
+      }
+    }
+  },
+  "web:enterprise.supply_rules": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "By what is our supply reckoned today, and does any of it want me?",
+      "leads": "Each kind of bill on its thread to what it is divided by, those nobody spoke of running to the bill itself; beside it the four weights of a supplier, and on lime what waits for an answer or the count furthest from the books",
+      "why": "A list of sentences told what somebody once said; the page now shows what holds today, the usual among it, so it answers before a first rule is written. Each of the four acts moved to the matter it changes, the stores stand beside each other in a table, and the rules as they were said come last."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.supply.store.title": "Opens from the row of a store with what holds of it filled in, for it takes the place of that",
+      "dialog:enterprise.supply.bill.title": "Opens with the kind of bill that was pressed in the drawing",
+      "dialog:enterprise.supply.score.title": "Opens on the weights that hold and says what they come to of a hundred while they are typed",
+      "dialog:enterprise.supply.shares.title": "The first of two steps: the kind of bill and the consignment, found by its number",
+      "dialog:enterprise.supply.shares.shareTitle": {
+        "words": "The second step names the consignment and says what the shares come to while they are typed",
+        "looked": "Opened from the first step with a consignment answered on its way, English and light at 1440"
+      },
+      "dialog:enterprise.supply.end.title": "Names the rule under its title and what it said, for its row lies under the window",
+      "dialog:enterprise.supply.look.title": {
+        "words": "Says both numbers under the name, which the answer is about",
+        "looked": "Opened from the lime piece with a count that differs, dark at 1440"
+      },
+      "part:enterprise/supply/BillsShared": {
+        "words": "Threads at a desk; in a hand the measures lead and the bills stand under them as buttons",
+        "looked": "Seen with nothing said and with rules that hold and wait, 1440 and 390"
+      },
+      "part:enterprise/supply/CountsApart": {
+        "words": "Count and books face to face on one scale, what the lesser one lacks hatched, in place of three figures in a sentence",
+        "looked": "Seen with three counts apart through changed answers, one of them looked at"
+      },
+      "part:enterprise/supply/ScoreWeights": {
+        "words": "Four columns on one floor, hatched while they are only the usual ones",
+        "looked": "Seen usual on the page as it is and approved through changed answers"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "In a hand the answer is by what each bill is divided, in words: the measures lead as names with their bills under them, and the first figure, a weight of the score, stands in the second piece."
+      }
+    ]
   }
 }

@@ -44,13 +44,16 @@ class GuardrailDecisionScreen extends StatelessWidget {
     );
   }
 
+  /// Whether somebody still has to answer it.
+  static bool _waits(Json decision) =>
+      decision['effect'] == 'held' &&
+      decision['asked'] != null &&
+      rowsOf(decision['releases']).isEmpty;
+
   List<Widget> _parts(BuildContext context, Json decision, GuardrailWords words) {
     final strings = Strings.of(context);
 
-    final waits =
-        decision['effect'] == 'held' &&
-        decision['asked'] != null &&
-        rowsOf(decision['releases']).isEmpty;
+    final waits = _waits(decision);
     AtTheGate lead(Cuts? grip) => AtTheGate(
       name: words.subject(strings, decision),
       about: decision['what'] == null ? null : words.operation(strings, decision['operation']),
@@ -163,8 +166,11 @@ class GuardrailDecisionScreen extends StatelessWidget {
                   case final period?)
                 (t('period'), period),
               if (summary['format'] case final format?) (t('format'), '$format'.toUpperCase()),
-              (t('who'), named(whoTried(strings, words, decision))),
-              (t('when'), formats.dateTime('${decision['decided_at']}')),
+              // While it waits, who asks and since when stand with the answer.
+              if (!_waits(decision)) ...[
+                (t('who'), named(whoTried(strings, words, decision))),
+                (t('when'), formats.dateTime('${decision['decided_at']}')),
+              ],
               if (nameOf(strings, decision['entity']) case final entity?)
                 (t('entity'), named(entity)),
               if (companies.isNotEmpty) (t('companies'), namesOf(context, companies)),

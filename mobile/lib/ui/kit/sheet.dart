@@ -343,12 +343,14 @@ Future<DateTime?> pickDay(
 }
 
 /// Asks before something that nothing brings back: what it is, what goes with it, and the act by its own name. True
-/// only where the act was pressed. It rises from where the thumb is, and closing it is no answer.
+/// only where the act was pressed. It rises from where the thumb is, and closing it is no answer. Where the way back is
+/// what most people want, it has a name of its own in [stay] and stands first.
 Future<bool> askSure(
   BuildContext context, {
   required String title,
   required String act,
   String? body,
+  String? stay,
   IconData? sign,
   bool harms = true,
 }) async =>
@@ -362,6 +364,13 @@ Future<bool> askSure(
         children: [
           if (body != null)
             ProseText(body, style: sheet.type.bodyMedium?.copyWith(color: sheet.shades.text2)),
+          if (stay != null)
+            Act(
+              stay,
+              kind: ActKind.main,
+              isWide: true,
+              onPressed: () => Navigator.of(sheet).pop(false),
+            ),
           Act(
             act,
             kind: harms ? ActKind.usual : ActKind.main,
@@ -370,16 +379,30 @@ Future<bool> askSure(
             isWide: true,
             onPressed: () => Navigator.of(sheet).pop(true),
           ),
-          Act(
-            Strings.of(sheet)('app.cancel'),
-            kind: ActKind.plain,
-            isWide: true,
-            onPressed: () => Navigator.of(sheet).pop(false),
-          ),
+          if (stay == null)
+            Act(
+              Strings.of(sheet)('app.cancel'),
+              kind: ActKind.plain,
+              isWide: true,
+              onPressed: () => Navigator.of(sheet).pop(false),
+            ),
         ],
       ),
     ) ??
     false;
+
+/// Asks before something written is lost, in the words of the web: going on is the main way.
+Future<bool> askToLeave(BuildContext context) {
+  final strings = Strings.of(context);
+
+  return askSure(
+    context,
+    title: strings('app.leaving.title'),
+    body: strings('app.leaving.lost'),
+    stay: strings('app.leaving.stay'),
+    act: strings('app.leaving.go'),
+  );
+}
 
 /// A sheet with a head of its own, from before [openSheet]. What stands on it knows its ground.
 Future<T?> openBareSheet<T>({

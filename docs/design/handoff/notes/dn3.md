@@ -16,5 +16,21 @@ Stands (part 2 of 5, begun): `experiments` (the spans of what was read on one sc
 
 - Settled: more is teal, less is coral on the other side of nought; solid only where chance decided, hatched where it was observed, plain hatching where the span holds nought, an outline for too few people (`SpanOfDifference`). `awaitsOf` (`lib/enterprise/experiments.js`) names what stands in the way before the step the server would refuse.
 - To look at it: no experiment exists in the invented world; `look.mjs` with `ex.mjs?many|calm|open|none`, and `/enterprise/marketing/experiments/1` to `9`, whose head names their states.
-- Left: `creative_themes`, `supply_rules`, `cost_rules`, thought through and not built. `creative_themes`: the invented world has 14 creatives of 2 texts, and PUT takes several `creatives` of one `source` at once, so one row for a text with its forms and one window with all of them ticked; lime with the text most of them share, dots for those that have a word. `cost_rules`: four rules exist (one waits, three hold); threads from what is marked to the project, and what is shared by what it is divided.
-- Not looked at: experiments at 768 and 1280, an answer that fails, shift.mjs.
+- Not looked at: experiments at 768 and 1280, an answer that fails.
+
+Stands (part 3 of 6): `creative_themes` (the words as dots, one row for a text with all its forms), `supply_rules` (each bill on its thread to its measure, the four weights beside it, stores in a table, counts face to face), `cost_rules` (costs as streams into whose they are).
+
+- Settled: such a page shows what holds today, the usual among it, and the rules as they were said stand last with their states as lenses. A form opens with what was pressed. `spec.tally` of `useDialog` says what boxes that make a hundred come to. A row's button is called "End it: name", so a test presses that and then the window's "End it".
+- `filters` of `listOver` is a ref: in a script it is `filters.value.x`. `ExperimentsPage` had read it without (its lens never showed as chosen) and is mended; `pages/legal/FilingsPage.vue` lines 71 and 86 still do.
+- To look at it: `look.mjs` with `th.mjs?mixed|many|all`, `sr.mjs?many|look|calm` (`srx.mjs` with a consignment to choose), `cr.mjs?marks|calm|many|none`.
+- RUN 52865607375: creative_themes, supply_rules, cost_rules. RUN 52860782310: experiments, experiment. 52865607375 is read in part (see part 4), the other two not yet.
+- Not looked at: 768 and 1280, a reader without acts, an answer that fails, a company with nothing.
+
+Stands (part 4 of 6): `project_plans` (a lane for each project, the projects without a plan beside it), `project_plan` (the items as houses, a floor for each step), `processes` (the way as it was agreed, its times as brackets), `budgets` (a lane for each budget on one line of months), `budget` (where the year ends, or what a draft would change).
+
+- Settled: what holds is full and what nobody approved is hatched, on lanes and on columns alike; what comes in is violet, what goes out coral. A plan is a line across a column (`PeriodColumns`), an unknown period a low grey hatching. A period and a lane of time run from left to right in both languages, houses of a plan with the reading.
+- Settled: a word the server sends as a key is translated by its family (`ops.lines`, `ops.roles`, `ops.evidence.no`, `tech.stepWords`). A `yes_no` field sends true and false. Fields that seldom change carry `rest: true` and a `start`.
+- To look at it: `look.mjs` with `pl.mjs?many|calm|one|none` and `?built|done|long|read|ended` on a plan, `ps.mjs?agreed|waits|only|target|thought|calm|read|told`, `bu.mjs?calm|draft|read|none|one`. Of company 1 budget 5 holds without an outlook, 1 and 10 with one, 8 waits, 4 is a draft of three versions.
+- Not looked at: a budget of a department, one that counts pieces, an answer that fails, `processes` and `project_plans` at 768 and 1280.
+- RUN 52873173431: project_plans, project_plan, processes, budgets, budget. Not read yet.
+- RUN 52865607375 read in part: the command bar, the purposes and the texts with their forms have reasons in `known/enterprise.dn3.json`, and the one on the command bar covers every page of dn3 so far. Still to be settled by `still.mjs enterprise '^enterprise\.(creative_themes|supply_rules|cost_rules)$'`: on `creative_themes` the choice "All creatives", the word "Not said" and the columns of the account and the theme for a reader who may not write; on `cost_rules` the word "Holds", and "cloud_hours", a code a person reads.

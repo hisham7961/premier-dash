@@ -57,11 +57,12 @@ A window has one lime block, one to three others, and the rest quiet. A page has
 
 | Part | What for | Example |
 |---|---|---|
-| `RowPanel`, `EntryRow` | names and figures; the figure goes under a name it would break. A panel: one hairline under the head, no rule between the rows | `RowPanel(title: 'Position', children: [EntryRow(name: 'Cash', figure: Figure(cash))])` |
+| `RowPanel`, `EntryRow` | names and figures; the figure goes under a name it would break. A panel: one hairline under the head, which ends before the button where one stands in the corner; no rule between the rows, nor before the foot | `RowPanel(title: 'Position', children: [EntryRow(name: 'Cash', figure: Figure(cash))])` |
+| `NameText` | a name that keeps the way of its own script; what is set apart in it (`isolated`) does not turn the words around it | `NameText('Method: ${isolated(name)}')` |
 | `NameAndFigure` | that rule on its own, for a line that is not a row: the figure beside a name that would read there in two lines, under it otherwise | `NameAndFigure(least: column, way: Directionality.of(context), children: [name, figure])` |
 | `MatterRow`, `Swipe` | a row that is answered where it stands | `MatterRow(what: 'Rent', due: 'Today', acts: [...])` |
 | `Statement`, `StatementLine` | heads, lines, sums, a total; two periods beside each other where there is room; a line breaks the way a row does | `Statement(currency: 'KWD', about: 'As of 15 May', lines: [StatementLine('Revenue', figures: [m])])` — a panel keeps a head of a day and a currency without a title |
-| `Pairs` | the facts of a record | `Pairs([('Number', '114'), ('Due', '3 March')])` |
+| `Pairs` | the facts of a record; a number and a period take the whole line rather than break | `Pairs([('Number', '114'), ('Due', '3 March')])` |
 | `Figure`, `Digits`, `Delta`, `Moved` | a metric with its state, bare digits, a movement, a movement with what it was before | `Figure(metric, size: FigureSize.head)` |
 | `Basis` | what the estimates of a tile rest on, folded; a sentence true of several is said once | `Basis([('Gross profit', metric)])` |
 | `NewsMark`, `EstimateMark` | a state in shape and word; the usual one stays plain | `NewsMark('Overdue', news: News.critical)` |
@@ -82,7 +83,7 @@ Each has a sentence for whoever hears the page, a readout under the finger and a
 
 | Part | What for | Example |
 |---|---|---|
-| `Act`, `WordLink`, `RoundAct` | a button; `ActKind.main` for the one act of the page. Words that lead on carry the arrow: `WordLink.on`, `Act(after:)` | `Act('Send', kind: ActKind.main, onPressed: send)` |
+| `Act`, `WordLink`, `RoundAct` | a button; `ActKind.main` for the one act of the page. Words that lead on carry the arrow: `WordLink.on`, `Act(after:)`; words that open something in its place say whether it is open: `WordLink.folds` | `Act('Send', kind: ActKind.main, onPressed: send)` |
 | `Doing`, `ThumbBar` | what can be done with a page, under the thumb; the third and the next behind "more" | `doings: [Doing('Approve', Signs.check, approve)]` |
 | `Segments`, `Choice`, `Choices`, `ChoiceRow` | one of few, and with `isWide` over the whole line, each by the length of its name; on and off; one of several with a line on each; in a sheet | `Segments(choices: [(1, 'Month')], chosen: 1, onChoose: ...)` |
 | `ScopeLine`, `ScopePick` | whom and what a page is shown for | `ScopePick(label: 'Company', value: 'All', onTap: ...)` |

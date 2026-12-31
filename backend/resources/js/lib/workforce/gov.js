@@ -49,6 +49,21 @@ export function byLevel(acts, level) {
     return { asked: acts.filter((one) => one.from === level), itself: acts.filter((one) => one.by_itself_from === level) };
 }
 
+/**
+ * The acts as the steps of a flight, the highest first: those a level begins by itself lie on one step, parted by the level somebody may ask them from.
+ * What nobody ever begins unasked is the ground under all of them.
+ *
+ * @returns {{ from: number, itself: number|null, acts: object[] }[]}
+ */
+export function stepsOf(acts) {
+    const steps = [...Map.groupBy(acts, (one) => `${one.from}/${one.by_itself_from}`).values()].map((its) => ({ from: its[0].from, itself: its[0].by_itself_from, acts: its }));
+
+    return steps.sort((one, other) => (other.itself ?? 0) - (one.itself ?? 0) || other.from - one.from);
+}
+
+/** The mark of what a rule asks: a yes before, or nothing at all. */
+export const markOfRule = (rule) => (rule.key === 'forbid' ? 'blocked' : 'permissions');
+
 /** The page of what an entry of the trail is about, where it has one. */
 const PAGES = {
     WorkforceDeployment: (id) => `/workforce/employees/${id}`, WorkforceOrder: (id) => `/workforce/work/${id}`, WorkforceDeliverable: (id) => `/workforce/results/${id}`,
