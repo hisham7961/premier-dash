@@ -201,3 +201,12 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - Already true when looked at, no change: ScenarioScreen's shared names, PackScreen, RulesScreen, the entry and requirement of company 2 (the places of the bar ask, see above).
 - Not come to: AboveGrip in write_rule_screen.dart, ActRow beside a cut corner, GovernanceScreen's sentence on the first day, report builder and package of evidence in the area, repeats in GuardianScreen and GuardiansScreen, `isFrame` in the frames of the other centres.
 
+
+**The last rests, 31 December (late night)**
+- GuardianScreen (`guard/guardian_parts.dart`: `GuardianQuestions`, `GuardianPast`): one group for each outcome of the last look, open where it has something to say, else a line of names. What it watches by, its earlier looks, how it was set and what was asked are a line each; a change that waits stands open. GuardiansScreen: three or more with nothing open, or that were never turned on, are one line of names.
+- ComplianceAreaScreen: the report builder (`/legal/controls/compliance_reports?entity=1`) and the evidence (`compliance_evidence`) have the shape of the report an adviser is given (`GivenReport`): a dot for each line, its file on lime, the package and the kept reports before the lines (`besides:`). `GivenLine` says up to three things of a line and leaves a company's name its capital; the adviser reads the same.
+- Kit: `AboveGrip.isAround(context)`: a quiet act of `ActRow` beside the cut corner is words at the edge of the text, with no line around it (`test/kit_test.dart`).
+- Governance on the first day (company 4): the name stands over its sentence; nothing to mend. write_rule_screen.dart has AboveGrip already. The other files with 0.46 are left to `rp0`, as the lead wrote.
+- New in the proof of these pages: "Told from:" is said once over the questions, "Actions" of a report is gone (its files stand in sight), the lines of a report say their day first.
+- Not seen: a report with a file being written, a guardian with judged incidents, one with a change that waits (tests only), large letters of the evidence.
+- Not opened: ComplianceEntryScreen, ComplianceRequirementScreen, DiscoveryScreen, EntitiesScreen, legal/ProductsScreen, GuardrailPolicyScreen, WriteRuleScreen, ComplianceRunScreen, ScenarioCompareScreen. IndustriesScreen, PresenceScreen, SimulatorScreen were seen in Arabic, light, 390, and not changed.
