@@ -140,6 +140,9 @@ class RowPanel extends StatefulWidget {
 }
 
 class _RowPanelState extends State<RowPanel> {
+  /// Where there are no rows, its head has said why, and a rule under it would part it from nothing.
+  bool get _isHeadAlone => widget.children.isEmpty && widget.foot == null;
+
   @override
   Widget build(BuildContext context) => Tile(
     title: widget.title,
@@ -148,7 +151,12 @@ class _RowPanelState extends State<RowPanel> {
     onOpen: widget.onOpen,
     rank: widget.rank,
     gap: Space.one,
-    padding: EdgeInsets.fromLTRB(18, widget.title == null ? Space.one : 18, 18, Space.two),
+    padding: EdgeInsets.fromLTRB(
+      18,
+      widget.title == null ? Space.one : 18,
+      18,
+      _isHeadAlone ? 18 : Space.two,
+    ),
     child: _FigureColumn(
       width: _widest(context),
       child: Column(
@@ -156,7 +164,7 @@ class _RowPanelState extends State<RowPanel> {
         children: [
           // The one hairline of the panel, under its head, where there is a head for it to stand under. It ends where
           // the head does: under a head of one line it would run into the corner that is cut for the button.
-          if (widget.title != null)
+          if (widget.title != null && !_isHeadAlone)
             Divider(
               height: 1,
               endIndent: widget.onOpen == null ? 0 : Tile.besideTheButton,
