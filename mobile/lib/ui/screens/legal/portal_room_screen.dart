@@ -135,7 +135,7 @@ class _Room extends StatelessWidget {
                     ProseText(said, style: context.type.bodyMedium),
                 if (isWeb) ProseText(t('inABrowser'), style: context.type.titleSmall),
                 if (papers.isEmpty) ProseText(t('empty'), style: context.type.titleSmall),
-                if (papers.isNotEmpty) const SizedBox(height: _Sheet.lap),
+                if (papers.isNotEmpty) const SizedBox(height: _InFolder.lap),
               ],
             ),
           ),
@@ -149,7 +149,7 @@ class _Room extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: Space.two),
               child: ShortList([
                 for (final (at, paper) in papers.indexed)
-                  _Sheet(
+                  _InFolder(
                     isLast: at == papers.length - 1,
                     child: Builder(builder: (context) => _paper(context, paper, saysWeb: !isWeb)),
                   ),
@@ -256,8 +256,8 @@ class _Copies extends StatelessWidget {
 
 /// One sheet of those that stand in a folder: its head lies over the foot of what stands behind it, and its corner is
 /// turned down at the end of its first line. It is paper by day and by night.
-class _Sheet extends StatelessWidget {
-  const _Sheet({required this.child, required this.isLast});
+class _InFolder extends StatelessWidget {
+  const _InFolder({required this.child, required this.isLast});
 
   /// How far it lies over what is behind it.
   static const double lap = Space.five;
@@ -292,7 +292,7 @@ class _Paper extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const round = Radius.circular(Corner.inner);
     const fold = Space.six;
-    const top = -_Sheet.lap;
+    const top = -_InFolder.lap;
     if (!isRight) {
       canvas
         ..translate(size.width, 0)

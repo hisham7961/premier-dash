@@ -144,6 +144,34 @@
       }
     }
   },
+  "phone:PortalReportsScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What do the registers of this business say on what I was asked about, and can I take it with me?",
+      "leads": "How many lines the report came to, a dot for each by where it stands, a ring for those further down",
+      "why": "Taking the report as a file left the menu of acts for the lime piece under the lead; which report and what it is narrowed to are the first line of the lead; a line says its day and how far it is, and what most lines share is said once under them"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:PortalRoomScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "How long may I still look at these papers, and what may I do with each of them?",
+      "leads": "The days until the room closes, large on black, with the room, its purpose and who shares it; the folder of papers grips into it",
+      "why": "The warning about copies became the amber folder the papers stand in, so it is read before one is taken; each paper is a sheet with its version, what is allowed and its copies left as marks, and that they are read on the web is said once where it holds for all"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phone:PortalScreen": {
     "rethought": {
       "by": "ml4",
@@ -380,11 +408,44 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:AskedRow": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "A question they were asked is one row: what it is about, its words, and how far its day is or what was answered"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:AssignedToYou": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Records and pages given for one purpose stand together at one line that says the purpose once; a report is opened by its own name"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:BesideAnswers": {
     "rethought": {
       "by": "ml4",
       "on": "2026-12-31",
       "why": "The second and third count of a page stood as cells as large as the first. They are small beside the figure that leads, coral only where something is wrong."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:BetweenUs": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The engagement and the start of the adviser read one drawing: what one side asked over the band of its days, the other under it"
     },
     "seen": {
       "by": "ml4",
@@ -435,6 +496,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:ClosedHouse": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "An engagement that opens nothing says its state large, the reason under it, and its days with where they were cut off"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:CostText": {
     "rethought": {
       "by": "ml4",
@@ -457,11 +529,44 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:FindList": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "A list whose lead is drawn out of its own rows and stays while they are narrowed; search and segments moved into the head of the rows"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:ForClosing": {
     "rethought": {
       "by": "ml4",
       "on": "2026-12-31",
       "why": "One line that names the closing which waits for this answer and opens it; it stands on lime with the answer to be given, and in the ink of the piece it is on"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:GivenLead": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The count of a report over a dot for each line, by its state or by its day, with rings for what was not read yet"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:GivenLine": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "A line of a report says what happens on which day and how far that is, then only what sets it apart from most others"
     },
     "seen": {
       "by": "ml4",
@@ -490,11 +595,55 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:HouseLead": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Name, field and days of the engagement joined into one black piece with the drawing of what passed between both sides"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:LeftUntil": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "A day at the end of a row is told by how far it is, and one that passed carries the mark of what is late"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:LinkOnce": {
     "rethought": {
       "by": "ml4",
       "on": "2026-12-31",
       "why": "What was a paragraph over a grey box is one black piece with the link and its copy; what must be known before it is passed on stands under it"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:LogByDay": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "What was logged is grouped under its day, so that a row holds only what was done and at which hour"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:LoggedDays": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The days somebody was at work in the engagement, dots over the line for the adviser and under it for the business"
     },
     "seen": {
       "by": "ml4",
@@ -512,11 +661,33 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:NoteTalk": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Notes became a conversation: orchid for the adviser at one side, sky for the business at the other, the last one first"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PapersAlong": {
     "rethought": {
       "by": "ml4",
       "on": "2026-12-31",
       "why": "Papers that end stood as rows with a date each. They hang on one line of days, the soonest first, what is over left of today; the pages of the products and of the makers draw it."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ReportsPanel": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "It serves the centre as before and, given to an adviser, puts the count, the dots and the file in reach instead of a menu"
     },
     "seen": {
       "by": "ml4",
@@ -545,11 +716,44 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:TakeAlong": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The forms a report may be taken in stand on lime beside the count, with what the file will hold said over them"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:TextOnFile": {
     "rethought": {
       "by": "ml4",
       "on": "2026-12-31",
       "why": "It stands under where the answer was read, as the way to the official text and whether that was accepted, no longer behind a row of labels"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WantsAnswer": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The question whose day comes first left the list for a lime piece with its days, its words and the way to the answer"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WishRow": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "What they asked for is one row whose mark says who has to move next, with the days left at its end"
     },
     "seen": {
       "by": "ml4",
@@ -574,6 +778,61 @@
       "why": "The link lies on the black piece with the button that copies it, for that is all the sheet is for; leaving it by the cross, the button or the way back of the phone asks once before the link is lost",
       "question": "How do I pass this link on before it is gone for good?",
       "leads": "The link itself on the black piece, with the button that copies it"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:PortalPartScreen._press": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Asking the business folds whom it goes to and which closing waits for it, since both may be left alone; a note is one field, a paper its file and its name"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:filters.apply@compliance_reports": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The sheet that narrows a report keeps its fields in the order of the server and opens from the first line of the lead of a given report too"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonetabs:PortalPartScreen.Doing": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "What can be added to one of the adviser's lists stands under the thumb and no longer floats over the last row"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonetabs:PortalReportsScreen.build": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The bar carries the word Reports; the report itself is chosen on the black piece and the business is named at its foot"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonetabs:PortalScreen.ListenableBuilder": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The bar carries the name of the start; whose engagement it is is chosen in one pill under it where there are several"
     },
     "seen": {
       "by": "ml4",
