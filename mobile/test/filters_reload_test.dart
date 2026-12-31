@@ -317,11 +317,21 @@ void main() {
 
     testWidgets('the orders of the days are asked with the days', (tester) async {
       await open(tester, OrdersScreen(auth: auth, filters: filters));
+      // What waits to be invoiced is of any day and is asked beside the register, never by the days.
+      Iterable<Uri> register() => client
+          .matching('/orders')
+          .where((one) => !one.queryParameters.containsKey('invoice_status'));
+      expect(register(), hasLength(1));
+
       await moveTheWindow(tester);
 
-      final asked = client.matching('/orders').last.queryParameters;
-      expect(asked['range'], 'last_90_days');
-      expect(asked.containsKey('invoice_status'), isFalse);
+      expect(register(), hasLength(2));
+      expect(register().last.queryParameters['range'], 'last_90_days');
+      for (final beside in client.matching('/orders')) {
+        if (register().contains(beside)) continue;
+        expect(beside.queryParameters['invoice_status'], 'to invoice');
+        expect(beside.queryParameters.containsKey('range'), isFalse);
+      }
     });
 
     testWidgets('what waits to be invoiced is of any day, the oldest first', (tester) async {
