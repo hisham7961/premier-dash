@@ -688,6 +688,86 @@
       "page": "^WriteRuleScreen$",
       "what": "^GET /legal/(rule-versions/134|packs/64/versions/38)\\?|^2027 \"|^(مدة حفظ السجلات|How long records are kept|صحّحها|Put it right)$",
       "why": "The tour of the release before came to this page by correcting rule 134 of pack 64, and now by a new rule of pack 147: the words are those of that rule. Correcting one opens the page as before, with its name, its kind and the version it goes into on the black piece; seen on rule 132."
+    },
+    {
+      "page": "^RulesScreen$",
+      "what": "^\"(عرض أقل|Show fewer)\"",
+      "why": "A subject opens on its places and closes by the same press on its row; there is no longer list to be cut back."
+    },
+    {
+      "page": "^RulesScreen$",
+      "what": "^\"(المصادر الرسمية|الدول والأماكن|Official sources|Countries & places)\"|^\"Rules\" is \"Jurisdictions & rules\"",
+      "why": "The three pages of the group were a row of chips; they stand in the sheet the pill at the head opens (Jurisdictions & rules), each with what it is for."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "^(# مصادر قُرئت في موعدها|# sources were read on time)$|\"(مصادر قُرئت في موعدها|sources were read on time)\"",
+      "why": "The count leads the page as the large figure under its name, \"Read on time\", out of the seven that are watched, over the lane of each of them."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "^(قارنه شخص # من #|Compared by a person # of #)$",
+      "why": "Under each country the two counts are figures with their name beneath, \"Compared by a person\", and no longer a sentence."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "(آخر قراءة في|Last read on)|\" now, without \"(read on time|last on|read( last)?|not watched|لا يراقب|.*آخر قراءة|.*قرئ)|لا يُراقَب\"|قُرئ في موعده|لم يُقرأ (في موعده|قط)",
+      "why": "A source says the day it was last read at the end of its row, or Never; that one was read on time is the usual state and has no word, and that a source without a day is watched by nobody is said once over the list."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "^\"(تنتظر|أُعلنت|حُسمت|Waiting|Announced|Decided)\"",
+      "why": "What waits stands on the lime piece at once; what was announced and what was decided are the two folded lines \"Changed texts announced, not in force yet\" and \"Changed texts already decided\", instead of three chips that swapped one list."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "^\"(نصوص تغيّرت مكتب|Changed texts Example)",
+      "why": "The changed text that waits is the lime piece: its source, what changed, since when, whom it concerns and by when, with one button that opens it."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "^\"(قواعد سارية على نص لم يقارنه أحد تبقى|Rules in force on a text nobody has compared They)",
+      "why": "A folded line of that name says whose texts they are; its sentence on what to do stands in it, over the sources."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "^\"(القواعد|المصادر الرسمية|الدول والأماكن|Rules|Official sources|Countries & places)\"|^(الدول والأماكن|Countries & places)$|^GET /legal/packs(/in-hand)?\\?",
+      "why": "The three pages of the group were a row of chips; they stand in the sheet the pill at the head opens, by the same names, and the rules ask for their packs when they are opened."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "^(أبوظبي|عجمان|دبي|الفجيرة|الشارقة|البحرين|العراق|عُمان|سوريا|ديلاوير|نيوجيرسي|رأس الخيمة|أم القيوين|قطر|لبنان|الأردن|مصر|تركيا)$",
+      "why": "The places without a source of their own are named in one line, joined by commas, under \"البلدان والأماكن\", and are no longer a mark each."
+    },
+    {
+      "page": "^legal/SourceScreen$",
+      "what": "^\"(عن هذا المصدر|About this source) |^\"(صحّح|Correct)\"|^(لغة النص|وزن الاستشهاد به|يجوز حفظ نسخة من نصه|العنوان على الشبكة|Language of the text|What a citation from it weighs|A copy of its text may be kept|Web address|https://tax\\.example\\.gov/\\S+)$",
+      "why": "What the source is lies behind one line, \"About this source\", which says its language and its weight; opened it has the four facts, the address and the button that corrects them. Seen on sources 113 and 119."
+    },
+    {
+      "page": "^legal/SourceScreen$",
+      "what": "^\"(أحضر النص|Bring the text)\"|^\"(28 ديسمبر 2026، 23:04|28 Dec 2026, 23:04) |^(23:04|2026-12-28) \"(النصوص المسجَّلة|Texts on record)\"|^\"(النسخ الواردة|Copies that came in) ",
+      "why": "The copies that came in lie behind one line of that name with the hour of the last; opened, each is a row with its hour and how it came, and the button that brings a text stands under them."
+    },
+    {
+      "page": "^legal/SourceScreen$",
+      "what": "^\"(ما عُثر عليه من تغييرات|Changes found in it) |^the link to /ChangeScreen was called",
+      "why": "The change that waits is the lime piece of the page: what changed, when it was found, whom it concerns, with whom and by when, and the button \"Read\" that opens it."
+    },
+    {
+      "page": "^legal/SourceScreen$",
+      "what": "^2026-01-01 \"(يسري من|Applies from)\"|^يسري من #$",
+      "why": "The first day of a text stands under its name as \"From 1 January 2026\"."
+    },
+    {
+      "page": "^legal/SourceScreen$",
+      "what": "^(قراءته|Reading it)$",
+      "why": "The piece is called \"How it is looked after\" and begins with whether it may be quoted; whether the platform may read it follows under \"Over the network\"."
+    },
+    {
+      "page": "^legal/SourceScreen$",
+      "what": "^\"اقرأ\" to /TextScreen$|^GET /legal/sources/119/texts/10\\?",
+      "why": "The button \"Read\" stands with each text on record, first of the three acts under it; the text is asked for when it is opened."
     }
   ]
 }
