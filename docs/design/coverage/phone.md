@@ -153,7 +153,7 @@ Counts of everything are in `web.md`.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `phone:InventoryScreen` | screen | screens/analytics_screens.dart | empty, refused |
+| r···· | `phone:InventoryScreen` | screen | screens/analytics_screens.dart | empty, refused |
 | ····· | `phone:screens/ProductsScreen` | screen | screens/list_screens.dart | empty |
 | ····· | `phone:StockScreen` | screen | screens/logistics_screens.dart | empty, sending, waiting |
 
