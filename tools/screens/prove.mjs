@@ -36,7 +36,7 @@ import { CENTERS } from '../../docs/design/surfaces.mjs';
 import { comparedAll, knownIn, reasonFor, written } from './compare.mjs';
 import { lookAfter } from './standstill.mjs';
 import { lost } from './tour/compared.mjs';
-import { fileName, keep, keptBefore, toldIn } from './tour/kept.mjs';
+import { fileName, filesOf, keep, keptBefore, toldIn } from './tour/kept.mjs';
 import { draw, paired, sizeIn } from './tour/sheets.mjs';
 
 const OWN = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -191,7 +191,7 @@ if (!flags.compare) {
                 return now.filter((one) => one.reader === reader && one.language === language && one.width === width)
                     .filter((one, at) => mine.some(({ address, page }) => address === one.address || (page === 'frame' && at === 0)));
             });
-            for (const one of again) rmSync(join(AFTER, 'says', `${fileName(one)}.json`), { force: true });
+            for (const file of filesOf(toldIn(AFTER), again)) rmSync(join(AFTER, 'says', file), { force: true });
             await tour(AFTER, TREE, copy, waysTo(again), { corners: [...windows.keys()].join(','), more: [...(PHONE ? [] : ['--press', '--judged']), '--go-on=all', `--as=${reader}`] }, extra);
         }
     }
