@@ -253,3 +253,26 @@
 - `gone page` was the tour's and is mended: 53011765061 proves the eight pages anew. If it still names one there, it is a loss.
 - An amount in a sentence may leave its currency to the next line: the place is `_fence` in `ui/widgets/figure_text.dart`. A space that does not break changes the words every proof compares, so it wants one round over the whole app and is not done in a piece.
 
+
+
+**The first day of a house** (31 December, after 18:00)
+
+- `first-day.sh ms0 8538` made `pd_first` and `pd_second` on this machine. Look: `XDB=pd_second xserve.sh ms0 8538`, then `SHOT_TOKENS=/tmp/premier-v4/tmp/design/tokens-first.json phone.sh ms0 8538`. All 20 pages of ms0 with an address of their own were seen so, once, in Arabic; no note before this one tells of it.
+- `NothingYet` (`strategy/parts/nothing_yet.dart`): a register that never held anything is one black piece, with its sentence, the act that begins it on lime (`begins`, shut while its form asks) and three rows in outline. The list with its picks stays away. WarRoomScreen, PlansScreen, PapersScreen and PipelineScreen have it; a list narrowed to nothing keeps its line. BriefingsScreen no longer says twice that no brief was written.
+- "Ask a question" stands on the first day of WarRoomScreen as well as on DecisionsScreen: the same form, the same right, the same body.
+- The tower says "Nothing that is known calls for action" where a pile is not known.
+- Left on the first day: DecisionsScreen (an empty list with its picks over the two rows), AnalysesScreen (the drawing leads, then an empty list), RivalsScreen (no lead; five lines of what we do not know of ourselves).
+- `byItsNumber` did nothing where a number was set apart twice, by the desk and by the line (PapersScreen, English, 390): it holds now. A `RowPanel` without rows has no rule under its head.
+- Nobody has built IncidentScreen, IncidentsScreen, EntryScreen, MarketScreen, CapitalOptionScreen and PortfolioScreen anew: they are of ms2, as the lead wrote at 17:23. `still.mjs` names nothing for them but `gone page` of EntryScreen, from an old proof.
+- The server writes "1 things keep customers out." on the tower (`backend/lang/en/strategy_presence.php`): PHP, left.
+- **Where to go on:** the lead's word of 18:16. `still.mjs` called pages whole too early, so "names nothing" above does not hold any more; the open lines are listed there, OfficeScreen, DecisionsScreen and PlanScreen first. "Retire" of an approved lesson was pressed (AccountabilityScreen, `TAP='Ask for the numbers|Retire'`): row, button, form with its note. The four parts of DecisionScreen were not looked at.
+- 53015759693 holds ten pages, PaperScreen and PlanScreen of before with it.
+
+**The open lines of 18:16, first half** (31 December, night)
+
+- The proofs of 30 December for the office, the briefs, the workspace and the adviser were not on this machine: `told.sh 52751638655 52756711580 52778373017 52781535638 52784941540 52817357671` brings them. They write over newer answers, so keep a copy of `after-design-phone/strategy` and lay it back over them.
+- OfficeScreen, DecisionsScreen, DecisionScreen, WorkspaceScreen, BudgetScreen, ObjectivesScreen: each was laid beside the release before and nothing is lost; `still.mjs` names nothing for them, but for the chip of the companies of WorkspaceScreen (the shared reason).
+- OfficerScreen: left are the picker of days (shared reason) and nothing else that was read; the list of its days by page (`officer_day.dart`) rests on the source and wants one look.
+- StrategySettingsScreen was opened (the switch of a company asks its question, with sentence and reason); its nine lines have no reason yet.
+- AccountabilityScreen: seven lines about Retire. An earlier note says it was pressed; whoever writes the reason opens it first (`TAP='Ask for the numbers|Retire'`).
+- `phone.sh draw` does not send: an act that writes ends in "could not be done", which says nothing of the act.

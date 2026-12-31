@@ -129,4 +129,21 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - Two tests of `workforce_settings_test.dart` press what stands in sight now ("Let it go on", the row of a company without an office) and no longer the mark behind which it lay. What is sent is held as before.
 - For the comparison, no reason is written yet: "Colleague" beside each name of the trail (heard at the face), the full date in every row (the head of the day has it), the same act over several things in a row said once; "On" under every office where all of them are (drawn and heard), "Not opened" in each row (the head of the list), "Actions" as the title of the sheet (the name of the office).
 
-**OfficeScreen: not looked at, no words yet** (keeps its design), nor its parts.
+**OfficeScreen** stands (31 December). The house, the floors, the plan and the signs are as they were; what tells of them was thought anew.
+
+- `office/office_people.dart`: `AtWorkNow` (the count over the sky), `NeedsSomebody` (lime where a `may` of one of them is this reader's, graphite where not), `HowAllStand` (a line of faces for each state; leads the management view on ink), `StandsSo` and `alike` (those beside each other who say the same, taken together).
+- Whoever is chosen, a room or a state takes the place of the lime piece and grips into the foot of the picture (`grip` of `ChosenCard`). Over all houses nothing of one house is said.
+- The class `_Sheet` of the plan is called `_Floor`: it was never an opened page.
+- "Changed between by hand and by itself" is "switched between manual and automatic arrangement", in both dictionaries, with its reason under `renamed`.
+- One test changed: the count is found as its figure, its words and the one sentence that is heard.
+- To look: `/workforce/office?office=1` with `TAP='wait:10|…|wait:8'`, since the picture comes after the page: `الطابق الأرضي`, `ليان`, `كل المقرات`, `من في كل غرفة|المالية`, `tip:workforce.office.tools.plan`, `tip:workforce.office.tools.full`, `مفتاح العلامات`; `AS=workforce_colleague`. Nobody in it: `SHOT_GIVE=/offices/1/now=FILE.json` with `figures` empty.
+- Not seen in a picture: a meeting that is on, an answer grown old, a house being built, a round through the work, pictures that are missing (tests hold all but the look).
+
+**Judged on the evening of 31 December** (tower, day, my work, department, organisation, lists behind a number, one piece of work, giving work):
+
+- The tower has the numbers of the projects to decide and of the proposed schedules under the rows of what needs somebody: no other piece says them.
+- `ScheduleRow(usual:)` with `usualTimeOf` leaves out what most of the schedules say of their last time.
+- `CostOf` tells the limits under the name of whose they are; one nothing was used of is a line. Five pages have it.
+- `sinceSaid`, `dueTold` and the rows of requests write a day without the year (`momentInList`, `dayInList`).
+- A department of eight and fewer has the way to search and filters at the foot of its team (`key:seek`): whoever left it is listed only when narrowed by state.
+- OrderScreen goes back: work it waits for and its parts are the same rows told twice. `still.mjs` has open lines yet for GiveWorkScreen, OrderScreen and EmployeeScreen; the lines of CountScreen are of a walk that found the list still coming.

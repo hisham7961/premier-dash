@@ -452,7 +452,12 @@ class Gripping extends StatelessWidget {
     this.share = 0.5,
     this.deep = 62,
     this.isBeside = true,
+    this.beneath = const [],
   });
+
+  /// What follows the two: under both of them in a narrow window, and in a wide one under the lower of them, so that no
+  /// hole stands beside a tall first piece.
+  final List<Widget> beneath;
 
   /// In a wide window they come beside each other. Not where the lower one holds a third with its own foot.
   final bool isBeside;
@@ -482,21 +487,31 @@ class Gripping extends StatelessWidget {
           spacing: gap,
           children: [
             Expanded(child: above(null)),
-            Expanded(child: below(null)),
+            Expanded(child: _with(below(null))),
           ],
         );
       }
       final foot = ((room.maxWidth - gap) * share).roundToDouble();
 
-      return _Hooked(
-        overlap: deep - gap,
-        children: [
-          above(Cuts(bottomEnd: Size(room.maxWidth - foot, deep))),
-          below(Cuts(topStart: Size(foot + gap, deep))),
-        ],
+      return _with(
+        _Hooked(
+          overlap: deep - gap,
+          children: [
+            above(Cuts(bottomEnd: Size(room.maxWidth - foot, deep))),
+            below(Cuts(topStart: Size(foot + gap, deep))),
+          ],
+        ),
       );
     },
   );
+
+  Widget _with(Widget first) => beneath.isEmpty
+      ? first
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: CutCorner.gap,
+          children: [first, ...beneath],
+        );
 }
 
 /// What stands in the head of a lower piece beside the foot that grips into it.

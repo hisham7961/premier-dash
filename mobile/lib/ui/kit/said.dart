@@ -347,7 +347,12 @@ class Again extends StatelessWidget {
 ///
 /// A number set apart (`isolated`) is let go of by the space that should hold it: it loses its marks here, which a bare
 /// number does not need. Whatever else is set apart, a name or a day, stays as it is.
+/// One that was set apart twice, by who wrote the number and by who wrote the line, loses both pairs.
 String byItsNumber(String words) => words.replaceAllMapped(
-  RegExp('(?<=[^ ]) (?:[\u2066-\u2068]([0-9]+(?:[.,][0-9]+)*)\u2069|(?=[0-9]))'),
-  (its) => '\u00a0${its[1] ?? ''}',
+  RegExp(
+    '(?<=[^ ]) (?:[\u2066-\u2068]{2}($_bareNumber)\u2069{2}|[\u2066-\u2068]($_bareNumber)\u2069|(?=[0-9]))',
+  ),
+  (its) => '\u00a0${its[1] ?? its[2] ?? ''}',
 );
+
+const _bareNumber = '[0-9]+(?:[.,][0-9]+)*';

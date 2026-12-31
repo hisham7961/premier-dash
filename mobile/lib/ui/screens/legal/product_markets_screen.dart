@@ -62,7 +62,6 @@ class ProductMarketsScreen extends StatelessWidget {
       open: (id) => ProductMarketsScreen(auth: auth, filters: filters, id: id),
       regions: (context, product, _) => [
         _Markets(product, auth: auth, filters: filters),
-        _Parts(product, auth: auth, filters: filters),
         if (auth.opensPage('product'))
           WaysOn([
             (
@@ -193,7 +192,6 @@ class _Markets extends StatelessWidget {
         strings('legal.products.one.openFile'),
         () => _sheet(context, sold),
         primary: primary,
-        quiet: sold != null,
       ),
     ], done: (answer) => toFile((answer as Json)['id']));
     final mayOpen = auth.may('legal.manage_documents');
@@ -212,8 +210,8 @@ class _Markets extends StatelessWidget {
             opener: mayOpen ? opener(primary: files.isEmpty) : null,
           ),
           below: open.isEmpty ? null : (grip) => _open(context, grip, open),
+          beneath: [_Parts(product, auth: auth, filters: filters)],
         ),
-        SoldRestsOn(product),
       ],
     );
   }

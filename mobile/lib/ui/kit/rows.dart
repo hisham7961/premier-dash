@@ -140,6 +140,9 @@ class RowPanel extends StatefulWidget {
 }
 
 class _RowPanelState extends State<RowPanel> {
+  /// Where there are no rows, its head has said why, and a rule under it would part it from nothing.
+  bool get _isHeadAlone => widget.children.isEmpty && widget.foot == null;
+
   @override
   Widget build(BuildContext context) => Tile(
     title: widget.title,
@@ -148,7 +151,12 @@ class _RowPanelState extends State<RowPanel> {
     onOpen: widget.onOpen,
     rank: widget.rank,
     gap: Space.one,
-    padding: EdgeInsets.fromLTRB(18, widget.title == null ? Space.one : 18, 18, Space.two),
+    padding: EdgeInsets.fromLTRB(
+      18,
+      widget.title == null ? Space.one : 18,
+      18,
+      _isHeadAlone ? 18 : Space.two,
+    ),
     child: _FigureColumn(
       width: _widest(context),
       child: Column(
@@ -156,7 +164,7 @@ class _RowPanelState extends State<RowPanel> {
         children: [
           // The one hairline of the panel, under its head, where there is a head for it to stand under. It ends where
           // the head does: under a head of one line it would run into the corner that is cut for the button.
-          if (widget.title != null)
+          if (widget.title != null && !_isHeadAlone)
             Divider(
               height: 1,
               endIndent: widget.onOpen == null ? 0 : Tile.besideTheButton,
@@ -258,7 +266,7 @@ class EntryRow extends StatelessWidget {
     final wide = _FigureColumn.of(context);
     final end = figures == null
         ? null
-        : Column(
+        : _FigureLines(
             crossAxisAlignment: figureText != null && isRight
                 ? CrossAxisAlignment.start
                 : CrossAxisAlignment.end,
@@ -355,6 +363,41 @@ class EntryRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A figure and what is said under it: they end together beside a name, and begin together where [NameAndFigure] puts
+/// them under it.
+class _FigureLines extends Column {
+  const _FigureLines({super.crossAxisAlignment, super.mainAxisSize, required super.children});
+
+  @override
+  RenderFlex createRenderObject(BuildContext context) => _RenderFigureLines(
+    direction: Axis.vertical,
+    mainAxisSize: mainAxisSize,
+    crossAxisAlignment: crossAxisAlignment,
+    textDirection: Directionality.of(context),
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderFigureLines renderObject) {
+    renderObject.beside = crossAxisAlignment;
+    super.updateRenderObject(context, renderObject);
+  }
+}
+
+class _RenderFigureLines extends RenderFlex {
+  _RenderFigureLines({
+    super.direction,
+    super.mainAxisSize,
+    required super.crossAxisAlignment,
+    super.textDirection,
+  }) : beside = crossAxisAlignment;
+
+  /// How its lines stand beside a name.
+  CrossAxisAlignment beside;
+
+  void stand({required bool isUnder}) =>
+      crossAxisAlignment = isUnder ? CrossAxisAlignment.start : beside;
 }
 
 /// A name at the beginning of a line and its figure at the end. Where the figure would leave the name so little that
@@ -454,7 +497,12 @@ class _RenderNameAndFigure extends RenderBox
           top,
         );
 
-    if (_beside(wide) case final own?) {
+    final beside = _beside(wide);
+    if (figure is _RenderFigureLines) {
+      invokeLayoutCallback((_) => figure.stand(isUnder: beside == null));
+    }
+
+    if (beside case final own?) {
       figure.layout(
         BoxConstraints(minWidth: math.min(least, own), maxWidth: own),
         parentUsesSize: true,

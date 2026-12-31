@@ -10,9 +10,10 @@ part of 'live_tour.dart';
 
 /// Of one page no more than this is pressed, for no longer than this. Of a second record of a kind,
 /// less: it holds what the first held, with other figures.
-const _mostTold = 90;
+/// `TOUR_MOST` and `TOUR_MINUTES` give a page more of both, for whoever looks for one press on a machine of their own.
+final _mostTold = int.parse(_env['TOUR_MOST'] ?? '90');
 const _mostToldAgain = 8;
-const _longestTold = Duration(minutes: 6);
+final _longestTold = Duration(minutes: int.parse(_env['TOUR_MINUTES'] ?? '6'));
 const _mostForPages = 40;
 const _longestForPages = Duration(minutes: 2);
 
@@ -538,9 +539,8 @@ class _Teller {
       if (_open.length > depth) {
         await _whole();
         final places = _free();
-        final choice =
-            places.where((one) => one.words == words.okButtonLabel).firstOrNull ??
-            places.firstOrNull;
+        final takes = _takes(words);
+        final choice = places.where((one) => one.words == takes).firstOrNull ?? places.firstOrNull;
         if (choice != null) await tester.tapAt(choice.at);
         await tour._settle();
       }
@@ -548,6 +548,20 @@ class _Teller {
       await _whole();
     }
   }
+
+  /// What takes the day a calendar stands at, or the hour of a clock: the app may call it by what it is for.
+  String _takes(MaterialLocalizations words) =>
+      tour._parts
+          .map(
+            (one) => switch (one.widget) {
+              DatePickerDialog(:final confirmText) ||
+              TimePickerDialog(:final confirmText) => confirmText,
+              _ => null,
+            },
+          )
+          .nonNulls
+          .firstOrNull ??
+      words.okButtonLabel;
 
   /// The same words into the same field each time, so that two releases are given the same.
   Future<void> _fill() async {

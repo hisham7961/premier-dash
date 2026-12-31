@@ -88,6 +88,7 @@ class Door extends StatelessWidget {
                         child: HouseCurrent(
                           reach: reach,
                           isCut: isCut,
+                          words: _wordsEnd(context),
                           beneath: EdgeInsetsDirectional.only(
                             // Larger words take more of the room over it.
                             top:
@@ -118,6 +119,20 @@ class Door extends StatelessWidget {
       );
 
   static const double _under = 96;
+
+  /// Down to where the head stands: the word of the house, the way back, or one under the other.
+  double _wordsEnd(BuildContext context) {
+    final words = MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.25) * 78;
+
+    return MediaQuery.viewPaddingOf(context).top +
+        Space.five +
+        switch (head) {
+          DoorBack(title: null) => 44 + Space.three + words,
+          DoorBack() => 44,
+          HouseWords() => words,
+          _ => 0,
+        };
+  }
 
   Widget _beside(BuildContext context, BoxConstraints room) => Stack(
     children: [

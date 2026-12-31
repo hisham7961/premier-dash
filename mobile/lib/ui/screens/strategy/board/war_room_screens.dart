@@ -16,6 +16,7 @@ import '../../legal/compliance_pieces.dart' show LinkLine;
 import '../look/look_words.dart' show WhileUnderWay;
 import '../office/brief_points.dart' show PointLight;
 import '../parts/listing.dart';
+import '../parts/nothing_yet.dart';
 import '../parts/record.dart';
 import '../parts/said.dart' show nothingHere;
 import '../parts/words.dart' show beside;
@@ -27,7 +28,7 @@ import 'session_lead.dart';
 import 'session_parts.dart';
 
 /// Which of the questions the board heard are not settled, and where each of the others stands by now.
-class WarRoomScreen extends StatelessWidget {
+class WarRoomScreen extends StatefulWidget {
   const WarRoomScreen({super.key, required this.auth, required this.filters, this.at = const {}});
 
   final AuthController auth;
@@ -35,24 +36,46 @@ class WarRoomScreen extends StatelessWidget {
   final Map<String, String> at;
 
   @override
+  State<WarRoomScreen> createState() => _WarRoomScreenState();
+}
+
+class _WarRoomScreenState extends State<WarRoomScreen> {
+  /// The board never met: one piece says so and begins the first question, in place of an empty list.
+  bool _hasNone = false;
+
+  @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.warRoom',
-    auth: auth,
-    filters: filters,
+    auth: widget.auth,
+    filters: widget.filters,
     regions: (context, subject) {
       final words = BoardWords(context);
-      final desk = BoardDesk(auth: auth, filters: filters, subject: subject);
+      final desk = BoardDesk(auth: widget.auth, filters: widget.filters, subject: subject);
 
       return [
         AsyncSection<Json>(
           key: const ValueKey('stands'),
-          load: () => desk.repository.sessions(const {}, 1),
+          load: () async {
+            final answer = await desk.repository.sessions(const {}, 1);
+            final hasNone = rowsOf(answer['data']).isEmpty;
+            if (mounted && hasNone != _hasNone) setState(() => _hasNone = hasNone);
+
+            return answer;
+          },
           shape: const LeadShape(),
           builder: (context, answer) {
             final heard = heardQuestions(rowsOf(answer['data']));
             final open = heard.where(isUnsettled).toList();
             // The way to all questions stands in the piece that leads, and by itself where no question was heard.
             final all = desk.tap(context, '/strategy/decisions?view=decisions');
+            if (_hasNone) {
+              return NothingYet(
+                words('room.none'),
+                more: words('room.subtitle'),
+                begins: desk.can(mayPrepare) ? beginQuestion(desk, words) : null,
+                act: all == null ? null : Act(words('room.toDecisions'), onPressed: all),
+              );
+            }
             if (heard.isEmpty) {
               return all == null
                   ? const SizedBox.shrink()
@@ -83,21 +106,22 @@ class WarRoomScreen extends StatelessWidget {
                 : Column(spacing: Space.two, children: [lead(), waits()]);
           },
         ),
-        CenterList(
-          title: words('room.list'),
-          ask: desk.repository.sessions,
-          start: at,
-          filters: [
-            FormAsk.choice('state', words('room.state'), [
-              for (final one in sessionStates) (one, words('sessions.$one'), null),
-            ]),
-          ],
-          head: (rows, _) => WhileUnderWay(isOn: rows.any(isUnderWay)),
-          row: (one) => _SessionRow(one, desk: desk),
-          none: (_, {required isNarrowed}) =>
-              nothingHere(words.strings, isNarrowed: isNarrowed, otherwise: words('room.none')),
-          notes: (_) => [words('room.subtitle'), words('room.listNote')],
-        ),
+        if (!_hasNone)
+          CenterList(
+            title: words('room.list'),
+            ask: desk.repository.sessions,
+            start: widget.at,
+            filters: [
+              FormAsk.choice('state', words('room.state'), [
+                for (final one in sessionStates) (one, words('sessions.$one'), null),
+              ]),
+            ],
+            head: (rows, _) => WhileUnderWay(isOn: rows.any(isUnderWay)),
+            row: (one) => _SessionRow(one, desk: desk),
+            none: (_, {required isNarrowed}) =>
+                nothingHere(words.strings, isNarrowed: isNarrowed, otherwise: words('room.none')),
+            notes: (_) => [words('room.subtitle'), words('room.listNote')],
+          ),
       ];
     },
   );

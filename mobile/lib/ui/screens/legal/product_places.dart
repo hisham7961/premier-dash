@@ -145,6 +145,7 @@ class SellsWhere extends StatelessWidget {
                 scale: scale,
                 saysWhose: sellers.length > 1 || files.length == 1,
               ),
+            SoldRestsOn(product),
             AboveGrip(grip, child: opener),
           ],
         ),

@@ -149,7 +149,7 @@ String? sinceSaid(BuildContext context, Object? since, Object? asOf, {bool isAft
     switch (ageOf(Strings.of(context), since, asOf)) {
       final age? => opsPhone(Strings.of(context), 'since', {
         'age': isAfter ? age : asALine(age),
-        'when': momentOf(context, since),
+        'when': formatsOf(context).momentInList(since as String?),
       }),
       null => null,
     };

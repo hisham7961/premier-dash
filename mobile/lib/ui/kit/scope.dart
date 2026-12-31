@@ -7,6 +7,7 @@ import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
 import 'more.dart';
 import 'page/bento.dart' show Sides;
+import 'segments.dart' show Choice;
 import 'signs.dart';
 import 'tile.dart';
 
@@ -121,7 +122,7 @@ class ScopePick extends StatelessWidget {
 
 /// The choices of a page beside each other. The line runs on under the finger where they are wider than
 /// the page; what narrows it now stands first, so that it and its way back are in sight. [notes] say under it what a
-/// choice does not.
+/// choice does not. A [Choice] that is on stands first the same way.
 class ScopeLine extends StatelessWidget {
   const ScopeLine(this.picks, {super.key, this.notes = const []});
 
@@ -131,7 +132,11 @@ class ScopeLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (picks.isEmpty && notes.isEmpty) return const SizedBox.shrink();
-    bool isSet(Widget pick) => pick is ScopePick && pick.onClear != null;
+    bool isSet(Widget pick) => switch (pick) {
+      ScopePick(:final onClear) => onClear != null,
+      Choice(:final isOn) => isOn,
+      _ => false,
+    };
     final line = [...picks.where(isSet), ...picks.where((pick) => !isSet(pick))];
 
     return Column(
@@ -156,7 +161,7 @@ class ScopeLine extends StatelessWidget {
                 : MoreAside(
                     child: SingleChildScrollView(
                       // Another choice brings the line back to its beginning.
-                      key: ValueKey(picks.where(isSet).length),
+                      key: ValueKey(Object.hashAll([for (final pick in picks) isSet(pick)])),
                       scrollDirection: Axis.horizontal,
                       clipBehavior: Clip.none,
                       child: Row(

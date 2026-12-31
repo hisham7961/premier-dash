@@ -218,6 +218,7 @@ class _RowsState extends State<_Rows> {
           usualState: usual,
           usualWhy: why,
           usualAsker: _askerOf(all),
+          usualTime: kind == 'schedules' ? usualTimeOf(context, all) : null,
         ),
     ];
   }
@@ -236,6 +237,8 @@ class _RowsState extends State<_Rows> {
       if (_askerOf(rows) case final id?)
         Somebody.from(rows.firstWhere((row) => mapOf(row['asked_by'])['id'] == id)['asked_by'])
             ?.name(strings),
+      if (kind == 'schedules')
+        if (usualTimeOf(context, rows) case final time) ...[?time.day, ?time.cameTo, ?time.inARow],
     ];
     if (said.isEmpty && !hasMore) return null;
 
@@ -481,6 +484,7 @@ class CountedRow extends StatelessWidget {
     required this.asOf,
     required this.tap,
     this.usualState,
+    this.usualTime,
     this.usualWhy,
     this.usualAsker,
   });
@@ -493,6 +497,7 @@ class CountedRow extends StatelessWidget {
 
   /// What nearly all of them say, which the list tells once.
   final Object? usualState;
+  final LastTime? usualTime;
   final String? usualWhy;
   final Object? usualAsker;
 
@@ -512,7 +517,9 @@ class CountedRow extends StatelessWidget {
           since: row['since'] == null
               ? null
               : sinceSaid(context, row['since'], asOf, isAfter: true) ??
-                    opsSay(strings, 'list.since', {'when': momentOf(context, row['since'])}),
+                    opsSay(strings, 'list.since', {
+                      'when': formatsOf(context).momentInList(row['since'] as String?),
+                    }),
           children: [
             if (others.isNotEmpty)
               QuietLine(
@@ -535,7 +542,7 @@ class CountedRow extends StatelessWidget {
           onTap: tap('/workforce/employees/${row['id']}'),
         );
       case 'schedules':
-        return ScheduleRow(row, tap: tap);
+        return ScheduleRow(row, tap: tap, usual: usualTime);
       case 'approvals':
         return RequestRow(
           row,

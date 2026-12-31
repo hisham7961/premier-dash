@@ -288,6 +288,21 @@ class _Lead extends StatelessWidget {
   final VoidCallback? onShowAll;
   final Cuts? grip;
 
+  /// A dot for each product that was looked at, in the hue of its band.
+  Widget _dots(Strings strings, Formats formats, List<(String, int)> counted) => CountDots(
+    [
+      for (final (band, count) in counted)
+        (strings('reorder.risk.$band'), count, (hues) => _hueOf(hues, band)),
+    ],
+    says: formats.facts([
+      for (final (band, count) in counted) '${strings('reorder.risk.$band')} $count',
+    ]),
+    unsure: {
+      for (final (at, (band, _)) in counted.indexed)
+        if (band == 'not_assessable') at,
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -312,23 +327,17 @@ class _Lead extends StatelessWidget {
                 _LeadSentence(strings('reorder.emptyTitle'), about: strings('reorder.emptyBody'))
               else ...[
                 Text(strings('reorder.worthOrdering'), style: context.type.titleSmall),
-                Text(formats.count(list.actionable), style: FigureSize.hero.style(context)),
-              ],
-              if (counted.isNotEmpty) ...[
-                const SizedBox(height: Space.three),
-                CountDots(
-                  [
-                    for (final (band, count) in counted)
-                      (strings('reorder.risk.$band'), count, (hues) => _hueOf(hues, band)),
+                Row(
+                  spacing: Space.four,
+                  children: [
+                    Text(formats.count(list.actionable), style: FigureSize.hero.style(context)),
+                    Expanded(child: _dots(strings, formats, counted)),
                   ],
-                  says: formats.facts([
-                    for (final (band, count) in counted) '${strings('reorder.risk.$band')} $count',
-                  ]),
-                  unsure: {
-                    for (final (at, (band, _)) in counted.indexed)
-                      if (band == 'not_assessable') at,
-                  },
                 ),
+              ],
+              if (isEmpty && counted.isNotEmpty) ...[
+                const SizedBox(height: Space.three),
+                _dots(strings, formats, counted),
               ],
               const SizedBox(height: Space.three),
               if (onShowAll case final leave?) ...[
@@ -338,20 +347,19 @@ class _Lead extends StatelessWidget {
                   child: WordLink(strings('reorder.showAll'), onPressed: leave),
                 ),
               ] else if (counted.isNotEmpty || risk != 'all') ...[
-                Wrap(
-                  spacing: Space.one,
-                  runSpacing: Space.one,
-                  children: [
-                    for (final band in _risks)
-                      Choice(
-                        band == 'all'
-                            ? strings('reorder.risk.all')
-                            : '${strings('reorder.risk.$band')} ${list.byRisk[band] ?? 0}',
-                        isOn: band == risk,
-                        onChange: (_) => onRisk(band),
-                      ),
-                  ],
-                ),
+                // Worst first, on one line: what is out of sight at its end is what has enough. Its colours are the
+                // key of the dots.
+                ScopeLine([
+                  for (final band in _risks)
+                    Choice(
+                      band == 'all'
+                          ? strings('reorder.risk.all')
+                          : '${strings('reorder.risk.$band')} ${list.byRisk[band] ?? 0}',
+                      hue: band == 'all' ? null : (hues) => _hueOf(hues, band),
+                      isOn: band == risk,
+                      onChange: (_) => onRisk(band),
+                    ),
+                ]),
                 const SizedBox(height: Space.two),
               ],
               AboveGrip(
