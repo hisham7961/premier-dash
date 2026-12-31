@@ -243,8 +243,9 @@ class ThumbBar extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [page.withValues(alpha: 0), page.withValues(alpha: 0.94), page],
-          stops: const [0, 0.38, 1],
+          // Nothing of a row is seen beside the act or under it.
+          colors: [page.withValues(alpha: 0), page],
+          stops: const [0, 0.42],
         ),
       ),
       child: SafeArea(
