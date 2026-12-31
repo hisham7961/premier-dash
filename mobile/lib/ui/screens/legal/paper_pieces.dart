@@ -515,8 +515,7 @@ class _ActRowState extends State<ActRow> with Acts {
     Widget button(RecordAct one, {bool wide = false}) {
       final size = Size(wide ? double.infinity : 0, wide ? 48 : 44);
       const padding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
-      // Words without a ground keep to the edge of the text where they break as well.
-      final isAtEdge = one.quiet && !one.primary && !wide;
+      final isAtEdge = one.quiet && !one.primary && AboveGrip.isAround(context);
       final said = Text(one.label, textAlign: isAtEdge ? TextAlign.start : TextAlign.center);
       final words = busy && _pressed == one.label ? TurningWords(said) : said;
       final press = busy ? null : () => _do(one);
@@ -531,8 +530,8 @@ class _ActRowState extends State<ActRow> with Acts {
         RecordAct(quiet: true) => TextButton(
           style: TextButton.styleFrom(
             minimumSize: size,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            side: BorderSide(color: context.shades.edge),
+            padding: EdgeInsets.symmetric(horizontal: isAtEdge ? 0 : 14, vertical: 8),
+            side: isAtEdge ? null : BorderSide(color: context.shades.edge),
           ),
           onPressed: press,
           child: words,
