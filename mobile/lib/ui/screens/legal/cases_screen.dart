@@ -52,7 +52,7 @@ class _CasesScreenState extends State<CasesScreen> {
       several: true,
       hasSides: true,
       follows: const {ViewPart.place, ViewPart.form},
-      floatingAction: widget.auth.user?.can('legal.manage_obligations') ?? false
+      mainAct: widget.auth.user?.can('legal.manage_obligations') ?? false
           ? MainButton(strings('legal.case.open'), () => _file.currentState?.open)
           : null,
       regions: (context, subject) {

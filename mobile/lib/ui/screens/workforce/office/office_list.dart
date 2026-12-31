@@ -8,10 +8,14 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/office/picture.dart';
 import '../../../../models/papers.dart' show inLanguage, together;
+import '../../../kit/kit.dart' hide Figure, SignMark;
 import '../../../office/office_session.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/searched_list.dart' show SearchField;
+import '../parts/faced_row.dart';
+import '../parts/who.dart' show Somebody;
+import 'office_people.dart' show StandsSo, alike;
 import 'office_pieces.dart';
 import 'office_words.dart';
 
@@ -57,48 +61,93 @@ class _OfficeListState extends State<OfficeList> {
           ).contains(term))
             one,
     ];
-    // Of those who press equally the names decide, so that the list does not jump while it is read.
+    // Those who stand alike are together, and among them the names decide, so that the list does not jump while it is read.
     rows.sort((a, b) {
       final by = urgencyOf(a) - urgencyOf(b);
       String name(Figure one) => inLanguage(strings, one['name'], one['name_ar']) ?? '';
 
-      return by != 0 ? by : name(a).compareTo(name(b));
+      final said = '${a['state']}'.compareTo('${b['state']}');
+
+      return by != 0
+          ? by
+          : said != 0
+          ? said
+          : name(a).compareTo(name(b));
     });
 
-    return SectionCard(
-      padding: EdgeInsets.zero,
+    final since = usualOf([for (final one in rows) one['since']]);
+    final kind = usualOf([for (final one in rows) one['being']]);
+
+    return Tile(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-            child: SearchField(
-              label: strings('workforce.phone.office.find'),
-              hint: officeSay(strings, 'list.search'),
-              value: _term,
-              onChanged: (term) => setState(() => _term = term),
-            ),
+          SearchField(
+            label: strings('workforce.phone.office.find'),
+            hint: officeSay(strings, 'list.search'),
+            value: _term,
+            onChanged: (term) => setState(() => _term = term),
           ),
           if (rows.isEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-              child: QuietWords(
-                officeSay(strings, _term.isEmpty ? 'list.nobody' : 'list.notFound'),
+            QuietWords(officeSay(strings, _term.isEmpty ? 'list.nobody' : 'list.notFound'))
+          else ...[
+            FirstFew(
+              count: rows.length,
+              most: 15,
+              builder: (context, shown, more) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
+                children: [
+                  for (final (said, some) in alike(
+                    rows.take(shown),
+                    (one) => saidIn(strings, one['said']) ?? '',
+                  ))
+                    ..._group(strings, said, some, kind: kind, since: since),
+                  ...more,
+                ],
               ),
-            )
-          else
-            FewRows([
-              for (final one in rows)
-                PersonTile(
-                  one,
-                  isFull: true,
-                  place: _placeOf(strings, one),
-                  isChosen: session.picked == one['id'],
-                  onTap: () => session.choose('${one['id']}'),
-                ),
-            ], most: 15),
+            ),
+            UsualLine([
+              if (rows.where((one) => one['being'] == kind).firstOrNull case final one?)
+                Somebody.from(one)?.being(strings),
+              if (since != null) sinceInList(context, since),
+            ]),
+          ],
         ],
       ),
     );
+  }
+
+  /// Those who stand alike, under the word for it and, where it is the same for all of them, why.
+  List<Widget> _group(
+    Strings strings,
+    String said,
+    List<Figure> some, {
+    required Object? kind,
+    required Object? since,
+  }) {
+    final whys = {for (final one in some) saidIn(strings, one['why'])};
+    final why = some.length > 1 && whys.length == 1 ? whys.single : null;
+
+    return [
+      Padding(
+        padding: const EdgeInsets.only(top: Space.three),
+        child: StandsSo(signOf(some.first), said),
+      ),
+      if (why != null) QuietWords(why),
+      for (final one in some)
+        PersonTile(
+          one,
+          isFull: true,
+          isStateSaid: true,
+          isKindSaid: one['being'] == kind,
+          isWhySaid: why != null,
+          place: _placeOf(strings, one),
+          usualSince: since,
+          isChosen: widget.session.picked == one['id'],
+          onTap: () => widget.session.choose('${one['id']}'),
+        ),
+    ];
   }
 }

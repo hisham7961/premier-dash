@@ -73,7 +73,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       entity: true,
       several: true,
       follows: const {ViewPart.place, ViewPart.form},
-      floatingAction: widget.auth.user?.can('legal.manage_documents') ?? false
+      mainAct: widget.auth.user?.can('legal.manage_documents') ?? false
           ? MainButton(strings('legal.document.add'), () => _register.currentState?.add)
           : null,
       regions: (context, subject) {
