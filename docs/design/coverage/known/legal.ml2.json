@@ -1162,6 +1162,16 @@
       "what": "\\(مثال\\)\" is \"[^\"]* \\(مثال\\) (ما يلزم المنتج|مدة حفظ السجلات|من يسري عليه القانون|إقرار واجب التقديم|إعفاء أو تخفيف)",
       "after": "قل إن قاعدتين واجب واحد",
       "why": "In the choice of the two rules that are one duty each rule has its kind and the number of its cases under its name, so that two of one name can be told apart."
+    },
+    {
+      "page": "^ComplianceAreaScreen$",
+      "what": "^284 \"تجديد الإفصاح قبل بعد يوماً\"",
+      "why": "How far off the declaration is stands once, at the end of its row, with its day under the name; the release before said it in the row and once more among what falls due."
+    },
+    {
+      "page": "^ComplianceAreaScreen$",
+      "what": "^\"إجراءات\"",
+      "why": "The two acts of a control, to record a test and to change it, stand as buttons in its open row and no longer behind this one."
     }
   ],
   "renamed": [
