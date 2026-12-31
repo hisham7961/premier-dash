@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 179 | 898 | 662 |
 | A flow in bands (`flow`) | 54 | 1582 | 1103 |
 | A heading that states the finding (`finding`) | 86 | 153 | 114 |
-| Any of the three | 319 | 1781 of 3830 | 1236 |
+| Any of the three | 319 | 1781 of 3831 | 1236 |
 
 ## Where mending reaches furthest
 
@@ -1254,7 +1254,7 @@ Built of the new parts, and not finished:
 
 And 6 that wait for their redesign.
 
-## Between the centers (622 of 1466 lines)
+## Between the centers (622 of 1467 lines)
 
 Built of the new parts, and not finished:
 
@@ -1327,7 +1327,7 @@ Built of the new parts, and not finished:
 - `dialog:workforce.academy.exercises.add`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:VersionsPage.backTitle`: paper ×1, flow ×1; first pages/workforce/arrange/VersionsPage.vue:254
 - `dialog:workforce.chief.understood.correct`: paper ×3, flow ×2; first components/workforce/plan/MissingPart.vue:74
-- `dialog:workforce.cost.budgets.changeTitle`: flow ×1; first components/ui/FirstShape.vue:43
+- `dialog:workforce.cost.budgets.changeThis`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:BudgetsPage.act`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:file.title`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `dialog:workforce.cost.lines.billTitle`: flow ×1; first components/ui/FirstShape.vue:43
