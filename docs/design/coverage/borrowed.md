@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 177 | 932 | 702 |
-| A flow in bands (`flow`) | 57 | 1608 | 1141 |
+| Ruled paper (`paper`) | 176 | 932 | 703 |
+| A flow in bands (`flow`) | 57 | 1608 | 1143 |
 | A heading that states the finding (`finding`) | 87 | 157 | 118 |
-| Any of the three | 321 | 1823 of 3858 | 1292 |
+| Any of the three | 320 | 1823 of 3858 | 1294 |
 
 ## Where mending reaches furthest
 
@@ -623,6 +623,7 @@ Built of the new parts, and not finished:
 - `phone:AdvisersScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:legal/AgreementScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:legal/AgreementsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:AmountPartsScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:ApprovalsScreen`: finding ×1, paper ×1; first screens/legal/approvals_screen.dart:158
 - `phone:CalendarScreen`: paper ×1; first kit/rows.dart:167
 - `phone:legal/CaseScreen`: paper ×1, flow ×2; first kit/rows.dart:167
@@ -724,6 +725,7 @@ Built of the new parts, and not finished:
 - `phone:SupplyKindsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxLedgerScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxMattersScreen`: paper ×1; first kit/rows.dart:167
+- `phone:TaxPositionScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxReconciliationScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxRegisterScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxRegistrationsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
@@ -800,7 +802,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOn`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WorkHeld`: flow ×2; first kit/draw/drawing.dart:528
 
-And 57 that wait for their redesign.
+And 55 that wait for their redesign.
 
 ## Strategy (242 of 407 lines)
 
