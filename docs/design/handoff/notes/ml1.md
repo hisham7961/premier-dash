@@ -89,6 +89,10 @@
 - Meant: a step is drawn only where every part has a figure in the money of the whole; ranges and what is unknown are written alone.
 - Not seen in the running app, only in tests: papers withheld, lines of the books, more parts than are listed, no part at all.
 
+**Stands:** TaxAlternativesScreen (`/legal/tax-position/alternatives?entity=1`, `entity=2` with none named, `4` without books). One that takes something off, one that would and one under a treaty are an answer by hand: `SHOT_GIVE="/entities/3/tax-alternatives=/tmp/premier-v4/tmp/shots/ml1/alt.json"` where the app starts.
+- Meant: the review nobody has done is said once in the piece that grips in (sky where the record holds everything, lime where a paper is missing and this reader has `tax.prepare_calculations`); that nothing here is guaranteed stands in "How these figures are worked out"; the period is said by the frame.
+- A test of a page over books gives the entity `own_books`, or it finds them closed.
+
 **Asked:** proof 53044830803 over FilingsScreen, FilingScreen, FilingAdjustmentsScreen, FilingReportsScreen, TaxLedgerScreen, TaxRegisterScreen, TaxWorkingsScreen, TaxWorkingScreen; nobody has read it.
 
 **Next:** the pages of the last part (TaxAlternativesScreen, TaxSettingsScreen, AccountRolesScreen, PricingFilesScreen, PricingFileScreen, DealingsScreen, DealingRecordsScreen). `BookChoice`, `NoBooks` and `RulesBehind` still want their words. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.
