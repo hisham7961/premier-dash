@@ -130,6 +130,8 @@ onBeforeUnmount(() => {
 .overlay--above { z-index: 70; }
 .panel {
     --table-ground: var(--float);
+    /* A window lies higher than a piece, so that the shape of what is awaited wants a step more to be seen on it. */
+    --waiting: var(--line);
     --table-inset: var(--space-2);
     --control-ground: var(--up);
     width: 100%;

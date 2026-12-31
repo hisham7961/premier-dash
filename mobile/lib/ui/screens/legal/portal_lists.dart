@@ -196,6 +196,13 @@ class NoteTalk extends StatelessWidget {
   final List<RecordAct> Function(Json note) actsOf;
   final Future<void> Function(Object answer) done;
 
+  /// What a note leaves free on the side of the other: on a tablet a third, so that a line stays as long as one reads.
+  static double _inset(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width;
+
+    return wide >= Sides.window ? wide / 3 : Space.six;
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -212,8 +219,8 @@ class NoteTalk extends StatelessWidget {
             for (final note in notes)
               Padding(
                 padding: note['by_the_adviser'] == true
-                    ? const EdgeInsetsDirectional.only(start: Space.six)
-                    : const EdgeInsetsDirectional.only(end: Space.six),
+                    ? EdgeInsetsDirectional.only(start: _inset(context))
+                    : EdgeInsetsDirectional.only(end: _inset(context)),
                 child: Tile(
                   block: (hues) => note['by_the_adviser'] == true ? hues.orchid : hues.sky,
                   child: Builder(
@@ -284,9 +291,22 @@ class LoggedDays extends StatelessWidget {
               DateTime(busy.first.year, busy.first.month, busy.first.day + i),
           ];
     final small = context.type.bodySmall;
-    Widget dots(Map<DateTime, int> of, DateTime day, HueStep hue, double size) => Column(
+    // A day with more than there is room for says how many there were.
+    Widget dots(
+      Map<DateTime, int> of,
+      DateTime day,
+      HueStep hue,
+      double size, {
+      required bool isUp,
+    }) => Column(
       spacing: size / 4,
+      verticalDirection: isUp ? VerticalDirection.down : VerticalDirection.up,
       children: [
+        if ((of[day] ?? 0) > _most)
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(formats.count(of[day]!), style: small),
+          ),
         for (var i = 0; i < math.min(of[day] ?? 0, _most); i++)
           DecoratedBox(
             decoration: BoxDecoration(color: hue.hue, shape: BoxShape.circle),
@@ -313,18 +333,20 @@ class LoggedDays extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, room) {
               final size = math.min(14.0, room.maxWidth / days.length * .7);
-              Widget side(Map<DateTime, int> of, HueStep hue, CrossAxisAlignment at) => Row(
+              Widget side(Map<DateTime, int> of, HueStep hue, {required bool isUp}) => Row(
                 textDirection: TextDirection.ltr,
-                crossAxisAlignment: at,
-                children: [for (final day in days) Expanded(child: dots(of, day, hue, size))],
+                crossAxisAlignment: isUp ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                children: [
+                  for (final day in days) Expanded(child: dots(of, day, hue, size, isUp: isUp)),
+                ],
               );
 
               return Column(
                 spacing: Space.one,
                 children: [
-                  side(mine, context.hues.orchid, CrossAxisAlignment.end),
+                  side(mine, context.hues.orchid, isUp: true),
                   Divider(height: 1, color: context.shades.text3),
-                  side(theirs, context.hues.sky, CrossAxisAlignment.start),
+                  side(theirs, context.hues.sky, isUp: false),
                 ],
               );
             },
