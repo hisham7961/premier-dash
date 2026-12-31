@@ -307,6 +307,7 @@ class WaitingCard extends StatelessWidget {
     required this.acts,
     this.children = const [],
     this.isForemost = true,
+    this.grip,
   });
 
   final Json request;
@@ -316,6 +317,9 @@ class WaitingCard extends StatelessWidget {
   /// It is the one of several that comes first. Only one block of a page is lime.
   final bool isForemost;
 
+  /// What a piece above it takes out of its head.
+  final Cuts? grip;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -324,18 +328,23 @@ class WaitingCard extends StatelessWidget {
 
     return Tile(
       rank: mayAnswer && isForemost ? Rank.signal : Rank.usual,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
       child: Builder(
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              spacing: Space.two,
-              children: [
-                Icon(mayAnswer ? Signs.bell : Signs.clock, size: 20),
-                Expanded(
-                  child: Text(titleIn(strings, request['what']), style: context.type.labelLarge),
-                ),
-              ],
+            BesideGrip(
+              grip,
+              child: Row(
+                spacing: Space.two,
+                children: [
+                  Icon(mayAnswer ? Signs.bell : Signs.clock, size: 20),
+                  Expanded(
+                    child: Text(titleIn(strings, request['what']), style: context.type.labelLarge),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: Space.three),
             if (about.isNotEmpty) LargeSentence(about, style: context.type.headlineSmall),

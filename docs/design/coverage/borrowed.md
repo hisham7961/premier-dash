@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 189 | 1001 | 688 |
-| A flow in bands (`flow`) | 49 | 1556 | 1043 |
+| Ruled paper (`paper`) | 189 | 1002 | 689 |
+| A flow in bands (`flow`) | 49 | 1556 | 1044 |
 | A heading that states the finding (`finding`) | 84 | 138 | 99 |
-| Any of the three | 322 | 1830 of 3797 | 1200 |
+| Any of the three | 322 | 1830 of 3797 | 1201 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
 - flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (476 lines)
 - flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (476 lines)
-- paper, `kit/rows.dart:158`: a line between one row and the next (274 lines)
+- paper, `kit/rows.dart:158`: a line between one row and the next (275 lines)
 - paper, `screens/legal/searched_list.dart:762`: a line over each row (252 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
@@ -1182,11 +1182,12 @@ Built of the new parts, and not finished:
 - `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
 - `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
 - `part:enterprise/opening/ViewOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
+- `phone:TolerancesScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:ViewBlockCard`: flow ×2; first kit/draw/drawing.dart:522
 
-And 52 that wait for their redesign.
+And 51 that wait for their redesign.
 
 ## Settings and administration (28 of 53 lines)
 
