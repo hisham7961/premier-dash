@@ -212,6 +212,7 @@ class _Face extends StatelessWidget {
       button: true,
       selected: isChosen,
       label: toldOf(Strings.of(context), figure),
+      onTap: () => session.choose(id),
       child: ExcludeSemantics(
         child: GestureDetector(
           onTap: () => session.choose(id),
