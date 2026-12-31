@@ -313,7 +313,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:ContractWritingScreen` | screen | screens/legal/contract_writing.dart, not reached: no address and no press led to it | empty, sending, refused, waiting |
 | ····· | `phone:ControlTowerScreen` | screen | screens/legal/control_tower_screen.dart | empty |
 | | `phonepart:NeedsYou`, `phonepart:ShareFold`, `phonepart:CompaniesOwing`, `phonepart:AmountFold`, `phonepart:WorkInHand`, `phonepart:PlacesInScope`, `phonepart:NotMeasured`, `phonepart:FoldedFigure`, `phonepart:FoldEnd`, `phonepart:FoldSays`*, `phonepart:PartName`, `phonepart:NamedFigure`*, `phonepart:CountedRows`* | part | in it | |
-| ····· | `phone:CorrespondenceScreen` | screen | screens/legal/correspondence_screen.dart | empty, waiting |
+| r···· | `phone:CorrespondenceScreen` | screen | screens/legal/correspondence_screen.dart | empty, waiting |
 | | `phonesheet:Inbox.record` | sheet | in it | |
 | | `phonepart:LetterRow`* | part | in it | |
 | ····· | `phone:CrossBorderScreen` | screen | screens/legal/cross_border_screen.dart | empty |
@@ -333,8 +333,8 @@ Counts of everything are in `web.md`.
 | | `phonesheet:PaperField.PressField`* | sheet | in it | |
 | | `phonepart:PaperChooser`* | part | in it | |
 | ····· | `phone:DocumentScreen` | screen | screens/legal/document_screen.dart | empty, waiting |
-| ····· | `phone:DocumentsScreen` | screen | screens/legal/documents_screen.dart | empty, waiting |
-| | `phonesheet:BeingWritten.Text`, `phonesheet:Register.add` | sheet | in it | |
+| r···· | `phone:DocumentsScreen` | screen | screens/legal/documents_screen.dart | empty, waiting |
+| | `phonesheet:BeingWritten.RowPanel`, `phonesheet:Register.add` | sheet | in it | |
 | ····· | `phone:LoadedSheet` | sheet | screens/legal/duty_pieces.dart, not reached: its screen was not opened | empty, refused |
 | ····· | `phone:DutyScreen` | screen | screens/legal/duty_screen.dart | empty, refused |
 | ····· | `phone:EngagementScreen` | screen | screens/legal/engagement_screen.dart | empty, waiting |
