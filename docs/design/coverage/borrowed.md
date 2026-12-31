@@ -170,7 +170,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/compliance_run_screen.dart:88`: "{done} of {of} steps done" (1 lines)
 - finding, `screens/legal/everybodys_work_screen.dart:243`: "There is no work to do" (1 lines)
 - finding, `screens/legal/governance_screen.dart:334`: "Nothing waits in these" (1 lines)
-- finding, `screens/legal/inbox_screen.dart:238`: "Nothing waits for you in the selected companies" (1 lines)
+- finding, `screens/legal/inbox_screen.dart:240`: "Nothing waits for you in the selected companies" (1 lines)
 - finding, `screens/legal/jurisdiction_screen.dart:224`: "Percentages of something the platform cannot read" (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:230`: "No place has that name." (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:99`: "No country is on record yet" (1 lines)
@@ -665,7 +665,7 @@ Built of the new parts, and not finished:
 - `phone:GuardrailPolicyScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:WhyScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:GuardrailsScreen`: paper ×2, flow ×2; first kit/rows.dart:158
-- `phone:InboxScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/inbox_screen.dart:238
+- `phone:InboxScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/inbox_screen.dart:240
 - `phone:IndustriesScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:IndustryCoverageScreen`: flow ×2; first kit/draw/drawing.dart:522
 - `phone:JurisdictionScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/jurisdiction_screen.dart:224
