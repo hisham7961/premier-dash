@@ -1751,7 +1751,7 @@
     {
       "page": "^strategy/office/OfficeScreen$",
       "what": "^POST /strategy/companies/1/office/(meetings/2/end|briefs/71/report)\\?",
-      "why": "End the meeting and Make a file of the brief stand at the foot of the open meeting, on a piece of their own and with the reports: opened by hand, and a test holds what each sends."
+      "why": "End the meeting and Make a file of the brief stand at the foot of the open meeting, on a piece of their own and with the reports. The sheet that ends a meeting was opened; the file was pressed in a drawing that does not send, so that it is sent rests on the source."
     },
     {
       "page": "^strategy/board/DecisionsScreen$",
@@ -1761,7 +1761,7 @@
     {
       "page": "^strategy/board/DecisionsScreen$",
       "what": "^(عرض المزيد|Load more)$",
-      "why": "The matters after the first fifty come by themselves as the reader nears the end of the list, which says 50 of 131; the press stands there where a page failed."
+      "why": "The matters after the first fifty come by themselves as the reader nears the end of the list, which says 50 of 131, as every list of this kind does; the second page itself was not drawn here."
     },
     {
       "page": "^strategy/board/DecisionsScreen$",
@@ -1771,7 +1771,7 @@
     {
       "page": "^strategy/board/DecisionsScreen$",
       "what": "^(\"(إجراءات|أتولاه|تأجيل|اطّلعت عليه|Actions|Take it)\"|\"تحويله إلى سؤال\" \\(button\\)|تحويله إلى سؤال|يُفتح سؤال عنه لتُوزن الخيارات\\. ويبقى الأمر نفسه منتظراً في مكانه\\.|يعود في ذلك اليوم، أو قبله إذا ازداد خطورة\\. لا يتغير إلا ما في قائمتك\\.|ملاحظة لنفسك|\"ملاحظة لنفسك\" \\(long text\\))$",
-      "why": "What can be done to a matter stands in its open row: Seen beside Actions, and in Actions putting it off (until when, a note to oneself) and making a question of it, with the sentences they had; each was opened by hand."
+      "why": "What can be done to a matter stands in its open row: Seen beside Actions, and in Actions putting it off (until when, a note to oneself) and making a question of it, with the sentences they had; the sheets of putting off and of the question were opened, Seen was seen and not pressed."
     },
     {
       "page": "^strategy/board/DecisionsScreen$",
@@ -1807,7 +1807,7 @@
     {
       "page": "^strategy/board/DecisionsScreen$",
       "what": "^PUT /strategy/companies/1/inbox/marks\\?companies\\[\\]=1 with \\{\"kind\":\"guard\\.incident\",\"note\":null,\"put_off_until\":null",
-      "why": "Seen stands in the opened row of the matter and sends the same mark; the walk pressed other rows first."
+      "why": "Seen stands in the opened row of the matter; it was seen there and not pressed, and that it sends the same mark rests on the source."
     },
     {
       "page": "^strategy/board/DecisionsScreen$",
@@ -1889,7 +1889,7 @@
     {
       "page": "^strategy/board/DecisionScreen$",
       "what": "^POST /strategy/companies/1/decisions/2/reopen\\?|^GET /strategy/companies/1/decisions/people\\?",
-      "why": "Open again stands at the foot of a closed decision with the piece on the question, and in What comes next where it was turned down; the sheet asks its reason and sends it, and who may hold a decision is asked by the sheet that changes it."
+      "why": "Open again stands at the foot of a closed decision with the piece on the question, and in What comes next where it was turned down; its sheet with the reason was opened on decision 3 and not sent, and the sheet that changes who holds a decision was opened there too."
     },
     {
       "page": "^strategy/board/DecisionScreen$",
@@ -1919,12 +1919,62 @@
     {
       "page": "^strategy/cso/OfficerScreen$",
       "what": "^(نظر ولم يجد جديداً|Looked, nothing new)$|^\\d+ \"(ما بدأه الدقائق|جزئياً تم لا جديد)\"|^20\\d\\d-1[01]-\\d\\d \"تم\"$|^عرض المزيد$",
-      "why": "Each day of its work is a column that says under it how much was done, asked, left and without anything new, and opens on what was begun with its minutes; the days before the ten drawn are the line beneath them that opens further back."
+      "why": "Each day of its work is a column that says under it how much was done, asked, left and without anything new, and opens on what was begun with its minutes; the days before the ten drawn are a list by page in the source (officer_day.dart), which was not opened for this."
     },
     {
       "page": "^strategy/cso/OfficerScreen$",
       "what": "^GET /strategy/companies/1/officer/runs\\?companies\\[\\]=1&page=2&per_page=10, by a press$",
-      "why": "The next ten days are asked for by the line under the columns that opens the days before them; the walk pressed a day in its place."
+      "why": "The list of the days by page asks for the next ten in the source (officer_day.dart); it was not pressed for this."
+    },
+    {
+      "page": "^strategy/spend/BudgetScreen$",
+      "what": "^(سارية|سارٍ|Holds)$",
+      "why": "A budget in force is the usual state and has no word: it is the one with a measure of what is left, one that asks stands on lime above it, and those that ended lie under Earlier budgets."
+    },
+    {
+      "page": "^strategy/spend/BudgetScreen$",
+      "what": "^\"(بحسب نوع العمل هذا الشهر|By kind of work this month|المصادر إذا|Sources When|قراءة الصفحات العامة لا تكلّف|Reading public pages costs)[^\"]*\" \\((button|link)\\)$",
+      "why": "The kinds of work, the sources and the limits of free reading lie open on the page as measures and rows, each of which opens to its figures, where one fold hid each of them before."
+    },
+    {
+      "page": "^strategy/spend/BudgetScreen$",
+      "what": "^\\S+( USD)? \"(USD منذ وأعلى ما صُرف|USD since The most in one day|التكلفة بحسب اليوم هذا الشهر|Cost by day this month)",
+      "why": "What each day cost is drawn as columns under what is left to spend, with the day and its amount over them following the finger, and every day in the table behind the sign beside it."
+    },
+    {
+      "page": "^strategy/spend/BudgetScreen$",
+      "what": "^\"(ما يُسمح باستخدامه الصفحات المقروءة|What may be taken Pages read): [^\"]*\" is |^(6000|51) \"",
+      "why": "What may be taken stands as five measures, how much of how much, and Pages read, 51 of 6,000, is one of them with its limits a run, a day and a month in its fold."
+    },
+    {
+      "page": "^strategy/spend/BudgetScreen$",
+      "what": "^\"النسخ والمحاولات وحالات الفشل هذا الشهر حالات فشل: 2\" is |^2 \"(حالات فشل|Failures)\"$",
+      "why": "How often something failed stands in the fold Copies, attempts and failures beside the three other counts of the month, and no longer on its closed line as well."
+    },
+    {
+      "page": "^strategy/spend/BudgetScreen$",
+      "what": "^لن يُدفع منها شيء بعد ذلك\\. ويستمر البحث المجاني ضمن الحدود\\.$|^POST /strategy/companies/1/budgets/1/end\\?",
+      "why": "End this budget stands in the opened row of the budget; its sheet says this sentence under its title, then the whole budget, above the red press: the sheet was opened, and not sent."
+    },
+    {
+      "page": "^ObjectivesScreen$",
+      "what": "^(2026-1[12]-\\d\\d|[\\d.]+( KWD)?) \"Grow at home begin in Oman\" stands under another name",
+      "why": "The key results of all plans stand together on the black piece, the one furthest behind first; each opens to where it is, where it should be, its aim, what is expected and where it began, and the plan stands under them with its aims."
+    },
+    {
+      "page": "^ObjectivesScreen$",
+      "what": "^(قُطع # من الطريق|# of the way)$",
+      "why": "How much of the way is done is the figure at the end of the row of a key result, 23%, over the measure that draws it with a stroke where it should be by today."
+    },
+    {
+      "page": "^ObjectivesScreen$",
+      "what": "^\"(فتح الخطة|Open the plan)\" \\(link\\)$|^the link to /strategy/plans/PlanScreen was called ",
+      "why": "The plan is opened by the round button in the corner of its piece, which is called Open and the name of the plan for whoever hears it."
+    },
+    {
+      "page": "^ObjectivesScreen$",
+      "what": "^GET /strategy/companies/1/plans\\?companies\\[\\]=1&page=1, by a press$",
+      "why": "The page of the plans asked this when it was pressed in the row of pages; it is a line of the sheet of all pages now."
     }
   ]
 }
