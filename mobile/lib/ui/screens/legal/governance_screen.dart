@@ -300,10 +300,47 @@ class _DecisionsState extends State<_Decisions> {
           _lead(context, null, null),
           _next(context, waiting, write, null),
         ],
-        if (settled.isNotEmpty)
-          RowPanel(
-            foot: ProseText(strings('legal.decision.registerBody'), style: context.type.bodySmall),
-            children: [for (final act in settled) _row(act)],
+        if (settled.isNotEmpty) _settled(context, settled),
+      ],
+    );
+  }
+
+  /// What waits for nobody. How most of them stand is said once over them; past the third they lie in one line that names them.
+  Widget _settled(BuildContext context, List<Json> settled) {
+    final strings = Strings.of(context);
+    final standing = <String, int>{};
+    for (final act in settled) {
+      final it = decisionStanding(strings, act);
+      if (it.mark != Mark.good) standing.update(it.label, (many) => many + 1, ifAbsent: () => 1);
+    }
+    final usual = standing.entries
+        .where((one) => one.value > 1)
+        .fold<MapEntry<String, int>?>(
+          null,
+          (most, one) => most == null || one.value > most.value ? one : most,
+        );
+    final ordered = [
+      for (final isUsual in const [false, true])
+        for (final act in settled)
+          if ((decisionStanding(strings, act).label == usual?.key) == isUsual) act,
+    ];
+    final rest = ordered.skip(3).toList();
+
+    return RowPanel(
+      title: strings('legal.governance.settled'),
+      about: usual == null ? null : strings('legal.governance.unlessSaid', {'state': usual.key}),
+      foot: ProseText(strings('legal.decision.registerBody'), style: context.type.bodySmall),
+      children: [
+        for (final act in ordered.take(rest.length == 1 ? 4 : 3)) _row(act, usual: usual?.key),
+        if (rest.length > 1)
+          FoldRow(
+            name: strings.plural('legal.governance.more', rest.length),
+            about: formatsOf(context)
+                .list([for (final act in rest) isolated(decisionTitle(strings, act))]),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final act in rest) _row(act, usual: usual?.key)],
+            ),
           ),
       ],
     );
@@ -410,7 +447,7 @@ class _DecisionsState extends State<_Decisions> {
     );
   }
 
-  Widget _row(Json act) {
+  Widget _row(Json act, {String? usual}) {
     final strings = Strings.of(context);
     final standing = decisionStanding(strings, act);
 
@@ -420,6 +457,7 @@ class _DecisionsState extends State<_Decisions> {
       // One that is registered, or that asks for no registering, is as it should be.
       state: switch (standing.mark) {
         Mark.good => null,
+        _ when standing.label == usual => null,
         final mark => NewsMark(
           standing.label,
           news: switch (mark) {
