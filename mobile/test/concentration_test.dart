@@ -310,6 +310,7 @@ void main() {
       answer['ranked_entities'] = 52;
       await start(abc: abc);
       await open(tester);
+      expect(find.text('Top 48 of 52 ranked.'), findsOneWidget);
 
       for (final (id, name) in [('zero', 'Brought nothing'), ('unmeasured', 'Cost not known')]) {
         expect(find.text(name), findsNothing);

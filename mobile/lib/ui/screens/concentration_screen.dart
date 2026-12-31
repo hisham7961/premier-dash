@@ -247,7 +247,7 @@ class _Body extends StatelessWidget {
             Tile(
               title: strings('abc.rankingTitle'),
               about: strings('abc.curveSubtitle', {
-                'n': counted(result.entries.length),
+                'n': counted(result.entries.where((one) => one.ranked).length),
                 'total': counted(result.rankedEntities),
               }),
               matter: (hues) => hues.violet,

@@ -1163,9 +1163,9 @@ class _RecordList extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: Space.three,
                 children: [
-                  Expanded(child: Text(names)),
+                  Expanded(flex: 2, child: Text(names)),
                   if (figure != null)
-                    Flexible(child: Text(figure.name(arabic), textAlign: TextAlign.end)),
+                    Expanded(child: Text(figure.name(arabic), textAlign: TextAlign.end)),
                 ],
               ),
             ),
