@@ -434,6 +434,7 @@ class ObjectivesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.objectives',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {

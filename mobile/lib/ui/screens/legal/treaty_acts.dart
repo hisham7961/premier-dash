@@ -28,6 +28,12 @@ class TreatyActs {
 
   String _said(String key) => strings('legal.crossBorder.treaty.$key');
 
+  /// Which treaty a sheet is about, and which version of it.
+  String _about(Json treaty, [Json? version]) => together(strings, [
+    named(titleOf(strings, treaty)),
+    if (version != null) named(version['version_label']),
+  ]);
+
   Future<Object?> _read(Future<Json> answer) async {
     await answer;
 
@@ -57,6 +63,7 @@ class TreatyActs {
     _said('addVersion'),
     () => _version(
       _said('addVersion'),
+      about: _about(treaty),
       held: {'effective_from': today},
       send: (body) => api.draft(idOf(treaty['id']), body),
     ),
@@ -67,6 +74,7 @@ class TreatyActs {
 
     return _version(
       _said('changeVersion'),
+      about: _about(treaty, version),
       held: {
         for (final name in const [
           'version_label',
@@ -95,12 +103,23 @@ class TreatyActs {
     );
   });
 
-  Widget _version(String title, {required Json held, required Future<Json> Function(Json) send}) {
+  /// What decides comes first: the version, its text, its days and its rates. The relief and a note are asked
+  /// for seldom and say in their line what they are set to.
+  Widget _version(
+    String title, {
+    required String about,
+    required Json held,
+    required Future<Json> Function(Json) send,
+  }) {
     final kinds = asking.named(paymentKinds, 'legal.crossBorder.payment');
 
     return AskSheet(
       title: title,
+      about: about,
       body: _said('versionIntro'),
+      folds: [
+        (name: _said('reliefAndNote'), asks: const {'relief_method', 'relief_article', 'notes'}),
+      ],
       action: strings('app.save'),
       held: held,
       asks: (_) => [
@@ -188,6 +207,7 @@ class TreatyActs {
     name,
     () => AskSheet(
       title: name,
+      about: _about(treaty, version),
       body: why,
       action: action ?? name,
       danger: danger,
