@@ -36,6 +36,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/odoo_admin.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/act.dart' show Act;
 import 'package:premier_dashboard/ui/screens/login_screen.dart';
 import 'package:premier_dashboard/ui/screens/odoo_accounts_screen.dart';
 import 'package:premier_dashboard/ui/widgets/company_chip.dart';
@@ -848,7 +849,7 @@ void main() {
 
       await tester.enterText(find.byType(TextField).first, 'ali');
       await tester.enterText(find.byType(TextField).last, '1234');
-      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      await tester.tap(find.widgetWithText(Act, 'Sign in'));
       await tester.pump();
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 120));

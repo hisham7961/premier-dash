@@ -16,13 +16,15 @@ import 'touch.dart';
 /// Opens a sheet over the page. It stops half way and high up and follows the finger between the two; a drag
 /// below the first stop closes it.
 ///
-/// With [fits] it is as high as what it holds and has no stops: a few choices, a question.
+/// With [fits] it is as high as what it holds and has no stops: a few choices, a question. [below] stands at its foot under
+/// the thumb and over the keys, where a page has its acts: the field that looks through a long one.
 Future<T?> openSheet<T>(
   BuildContext context, {
   required Widget Function(BuildContext context) builder,
   String? title,
   String? about,
   List<Widget> acts = const [],
+  Widget? below,
   bool fits = false,
   double half = 0.56,
 }) => showModalBottomSheet<T>(
@@ -42,7 +44,7 @@ Future<T?> openSheet<T>(
       );
     }
     final head = _SheetHead(title: title, about: about);
-    final foot = acts.isEmpty ? null : _SheetFoot(acts);
+    final foot = below == null && acts.isEmpty ? null : _SheetFoot([?below, ...acts]);
 
     return Ground(
       isSheet: true,
@@ -54,7 +56,7 @@ Future<T?> openSheet<T>(
           initialChildSize: half,
           minChildSize: 0.36,
           maxChildSize: 0.96,
-          snapSizes: [half],
+          snapSizes: [if (half < 0.96) half],
           builder: (context, scroll) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
