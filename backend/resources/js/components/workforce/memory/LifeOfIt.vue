@@ -52,7 +52,7 @@ const edges = computed(() => ({ marginInlineStart: `${Math.min(50, place(its.val
 </script>
 
 <template>
-  <div class="life" :class="`hue-${hue}`">
+  <div class="life" :class="[`hue-${hue}`, { 'life--one': lanes.length === 1 }]">
     <ol class="life__lanes">
       <li v-for="lane in lanes" :key="lane.one.id" :class="{ 'is-this': lane.isThis, 'is-over': lane.isOver }">
         <p v-if="!lane.isThis" class="life__words"><OpenableName :to="`/workforce/memory/${lane.one.id}`"><bdi>{{ lane.one.withheld ? t(`workforce.memory.withheld.${lane.one.withheld}`) : lane.one.text }}</bdi></OpenableName></p>
@@ -91,4 +91,9 @@ const edges = computed(() => ({ marginInlineStart: `${Math.min(50, place(its.val
 .life__days dd { margin: 0; font-weight: var(--weight-name); }
 .life__now { position: absolute; transform: translateX(-50%); color: var(--text-2); }
 .life__note { margin-block-start: var(--space-3) !important; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+/* One band alone is as high as the room a short sentence leaves it. */
+.life--one { display: grid; flex: 1 1 auto; max-block-size: 208px; margin-block-start: auto; }
+.life--one .life__lanes, .life--one .is-this { min-block-size: 0; }
+.life--one .is-this { display: flex; flex-direction: column; }
+.life--one .is-this .life__line { flex: 1 1 52px; min-block-size: 52px; }
 </style>

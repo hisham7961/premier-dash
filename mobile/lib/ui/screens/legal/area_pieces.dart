@@ -17,11 +17,12 @@ List<Widget> gripped(
   BuildContext context, {
   required Widget Function(Cuts? grip) above,
   required Widget Function(Cuts? grip)? below,
+  double deep = 62,
 }) => [
   if (below == null)
     above(null)
   else if (Gripping.isFor(context))
-    Gripping(above: above, below: below)
+    Gripping(above: above, below: below, deep: deep)
   else ...[
     above(null),
     below(null),
@@ -84,6 +85,26 @@ class LeadCount extends StatelessWidget {
             style: context.type.titleLarge?.copyWith(color: context.shades.text2),
           ),
       ],
+    ),
+  );
+}
+
+/// Words that lead on, their first letter on the edge the page is read from and not where the ground of a button begins.
+class LeadsOn extends StatelessWidget {
+  const LeadsOn(this.words, this.onPressed, {super.key});
+
+  final String words;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: Transform.translate(
+      offset: Offset(
+        Directionality.of(context) == TextDirection.rtl ? Space.three : -Space.three,
+        0,
+      ),
+      child: WordLink.on(words, onPressed: onPressed),
     ),
   );
 }

@@ -1,13 +1,17 @@
 <script setup>
 /*
  * The checks every result goes through, by what it means when one does not hold: the critical ones first. Whether
- * anybody may set them aside is said once over those it is true of.
+ * anybody may set them aside is said once over those it is true of. In a hand each weight is one line that names its checks, and opens to how
+ * they are looked at.
  */
 import { computed } from 'vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
 import StateMark from '../shared/StateMark.vue';
-import { inLocale } from '../../../lib/bilingual.js';
 import { markOf } from '../../../lib/workforce/quality.js';
 import { useI18n } from '../../../i18n/index.js';
+import { formatList, formatNumber } from '../../../lib/format.js';
+import { inLocale, inOneLine, saidIn } from '../../../lib/bilingual.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 
 const props = defineProps({
     checks: { type: Array, required: true },
@@ -23,17 +27,23 @@ const weights = computed(() => [...Map.groupBy(props.checks, ({ severity }) => s
     code: code ?? 'none', told: code === null ? null : markOf('severity', props.severities.find((one) => one.code === code)),
     parts: [false, true].map((may) => ({ may, some: some.filter((one) => Boolean(one.may_be_set_aside) === may) })).filter((part) => part.some.length > 0),
 })).sort((one, other) => place(one.code) - place(other.code)));
+const isNarrow = useNarrow('row');
+const allOf = (one) => one.parts.flatMap(({ some }) => some);
+const labelOf = (one) => inOneLine([one.told ? saidIn(one.told, locale.value) : t('workforce.quality.overview.check'), formatNumber(allOf(one).length, { locale: locale.value })], locale.value);
+const namesOf = (one) => formatList(allOf(one).map((check) => inLocale(check, 'name', locale.value)), locale.value);
 const asideOf = (may) => word(may ? 'maySetAside' : 'neverSetAside');
 </script>
 
 <template>
   <div class="weights">
     <section v-for="one in weights" :key="one.code" class="weight">
-      <h3><StateMark v-if="one.told" :told="one.told" /><template v-else>{{ t('workforce.quality.overview.check') }}</template></h3>
-      <template v-for="part in one.parts" :key="String(part.may)">
-        <p class="weight__aside">{{ word('aside') }}: {{ asideOf(part.may) }}</p>
-        <ul><li v-for="check in part.some" :key="check.key"><strong>{{ inLocale(check, 'name', locale) }}</strong><span>{{ inLocale(check, 'how', locale) }}</span></li></ul>
-      </template>
+      <h3 v-if="!isNarrow"><StateMark v-if="one.told" :told="one.told" /><template v-else>{{ t('workforce.quality.overview.check') }}</template></h3>
+      <component :is="isNarrow ? FoldedPart : 'div'" v-bind="isNarrow ? { label: labelOf(one), says: namesOf(one) } : {}">
+        <template v-for="part in one.parts" :key="String(part.may)">
+          <p class="weight__aside">{{ word('aside') }}: {{ asideOf(part.may) }}</p>
+          <ul><li v-for="check in part.some" :key="check.key"><strong>{{ inLocale(check, 'name', locale) }}</strong><span>{{ inLocale(check, 'how', locale) }}</span></li></ul>
+        </template>
+      </component>
     </section>
   </div>
 </template>
@@ -48,4 +58,5 @@ const asideOf = (may) => word(may ? 'maySetAside' : 'neverSetAside');
 .weight li { display: grid; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .weight li strong { font-size: var(--type-2); font-weight: var(--weight-name); }
 .weight li span { color: var(--text-2); }
+@media (max-width: 640px) { .weights { gap: var(--space-2); } .weight :deep(.fold--part) { --table-inset: 0; background: none; } .weight :deep(summary) { padding-block: var(--space-2); } }
 </style>
