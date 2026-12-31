@@ -1,4 +1,32 @@
 {
+  "phone:EntryScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "How deep does going in take our cash, and what still keeps us from deciding?",
+      "leads": "The lowest cash of the plan with its month, its months stepped under it, and what is left in the end; the step grips into it",
+      "why": "The paper opened with its state and a caution, and the money stood four pieces down as a card of its own. Now the lowest cash leads over the drawing of its months, and what has to be settled first grips into it with the act on its line. The heading of the figures became the name of their rows; offers, note and versions are one piece at the foot, the versions folded."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:GapsScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "What do people ask us for that they do not get, and which of it should I judge first?",
+      "leads": "Every kind of gap in its lane, a bead for each gap by how it stands; the first nobody has judged grips into it with both its sides",
+      "why": "Twenty-four rows of seven lines said the same two sentences over and over. The gaps are now drawn in lanes by kind that narrow the list, the first one waiting stands beside them, and under the line of the list they are grouped by kind, which says once what all of them share. The sentence on the bare ground went into the lead, and adding a gap onto the line of the list."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phone:MarketListsPage": {
     "rethought": {
       "by": "ms2",
@@ -64,11 +92,110 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:EntryLead": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: one black piece for the depth of the cash, its month, why it does not come back, its course and what is left, in place of a card of state and a card of cash"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:EntryPaper": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "What one version says under its lead: the cases of the end, the figures as rows, the lines of the plan as lanes and what would stop us; the card of the cash went up into the lead"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:EntryRows": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The papers of a list or a market stand under each other on one scale for each currency, so that two can be held against each other; what all of them lack is said once in the foot"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:EntryStep": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: joins the state, who decided it, what is in the way and the acts; an open point is given out on the line that names it, and is lime only for who can do that"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:EntryWeighs": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: what speaks for care before a decision stands apart from what is in the way, each with its light; a paper that is no draft has both here"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FirstGap": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: the first gap nobody has judged with what is asked for and what speaks against it; lime for who may judge, and it leads to the page where that is done"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:FrontOne": {
     "rethought": {
       "by": "ms2",
       "on": "2026-12-31",
       "why": "The market in front, or the one nearest to a place, with what still has to hold and the way to where it is written down; lime for whoever may write, a usual piece for a reader"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:GapLanes": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: a bead for each gap in the lane of its kind, ring, full or petrol by its state, so that what is still to be judged is seen before any row is read"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:GapRow": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "A gap in two lines, its mark, name, state, market and day; its two sides stand under it only where they differ from those of the others of its kind"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:GapsOfKind": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: joins the gaps of one kind in one piece and lifts out of the rows what all of them say alike, for it was read again in every row"
     },
     "seen": {
       "by": "ms2",
@@ -108,6 +235,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:MonthLane": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: the months of one line of a plan as columns on the scale of all its lines, so that a single outlay and a monthly rent are told apart at a glance"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:NumbersBeside": {
     "rethought": {
       "by": "ms2",
@@ -141,11 +279,33 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:PartFields": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "A score unrolled in a row of the comparison: each part keeps its place and its hue in every row, so that markets are held against each other part by part"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PartsLead": {
     "rethought": {
       "by": "ms2",
       "on": "2026-12-31",
       "why": "The order of the markets is read off one row of fields that keep place and hue in every row and in the rose behind the press, so what is missing is seen and no longer said eight times"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PlanLanes": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: every line of a plan has its months drawn on one scale, income violet, cost coral, an assumption hatched, where a sentence alone told from which month to which"
     },
     "seen": {
       "by": "ms2",

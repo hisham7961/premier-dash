@@ -28,7 +28,7 @@ const groups = computed(() => [...new Set(props.incident.connected.map(({ how })
   <CenterRegion :title="word('connected')" :subtitle="note">
     <section v-for="group in groups" :key="group.how" class="beside">
       <h3>{{ inOneLine([word(group.how), group.all && t(`strategy.parts.severity.${group.all}`)].filter(Boolean), locale) }}</h3>
-      <FirstFew v-slot="{ rows }" :rows="group.rows" :most="5">
+      <FirstFew v-slot="{ rows }" :rows="group.rows" :most="6">
         <ul><li v-for="row in rows" :key="row.id"><OpenableName :to="incidentAt(row.id)">{{ isolateFigures(sentenceOf(row.title, locale)) }}</OpenableName><SeverityChip v-if="!group.all" :severity="row.severity" /></li></ul>
       </FirstFew>
     </section>
@@ -36,6 +36,9 @@ const groups = computed(() => [...new Set(props.incident.connected.map(({ how })
 </template>
 
 <style scoped>
+/* Alone it has the whole row: its incidents stand in two columns then, each with its gravity near its name. */
+.beside { container-type: inline-size; }
+@container (min-width: 56rem) { .beside ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-7); } }
 .beside + .beside { margin-block-start: var(--space-4); }
 .beside h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .beside ul { margin: 0; padding: 0; list-style: none; }

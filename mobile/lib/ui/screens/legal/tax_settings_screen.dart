@@ -470,7 +470,10 @@ class _Company extends StatelessWidget {
       action: strings('app.save'),
       folds: [
         if (_mayRegister && _mayDivide)
-          (name: said('reportsVisible'), asks: {'enabled_categories', 'reports_visible'}),
+          (
+            name: strings('legal.tax.reports.title'),
+            asks: {'enabled_categories', 'reports_visible'},
+          ),
       ],
       mayWait: const {'note'},
       held: {

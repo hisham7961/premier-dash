@@ -26,6 +26,7 @@ import { basisText } from '../../../lib/metric.js';
 import { formatDecimal } from '../../../lib/money.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { useAuthStore } from '../../../stores/auth.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource, useStrategyView } from '../../../composables/useStrategyView.js';
 
@@ -76,18 +77,21 @@ const limits = computed(() => now.value.units.filter(({ month }) => month.most >
     return { key: unit, name: t(`strategy.spend.units.${unit}`), count: amount(month.taken), used: month.taken, most: month.most, expected: expected.state === 'unavailable' ? null : expected.value, says: month.most === null ? null : t('strategy.spend.limits.ofMost', { most: amount(month.most), left: amount(month.left) }) };
 }));
 
+/** In a hand the row of the company is full: stopping the reading stands at the head of what it would keep. */
+const narrow = useNarrow('row');
 const mayAdvise = computed(() => auth.can('ai.manage'));
 </script>
 
 <template>
   <StrategyPage :title="t('strategy.spend.title')" :subtitle="t('strategy.spend.subtitle')">
-    <template #actions><UiButton v-if="mayPause" size="sm" @click="isPausing = true">{{ t('strategy.spend.still.pause') }}</UiButton></template>
+    <template #actions><UiButton v-if="mayPause && !narrow" size="sm" @click="isPausing = true">{{ t('strategy.spend.still.pause') }}</UiButton></template>
     <ResourceState :resource="budget" :rows="6">
       <CompaniesBeside v-if="isSeveral" :rows="budget.data.value.data" />
       <template v-else-if="now">
         <Gripping form="step" :rows="[230, 170]" :wide="8">
           <template #lead="{ grips }">
             <Tile rank="lead" :title="lead.label" :wide="12" :grips="grips">
+              <template v-if="mayPause && narrow" #acts><UiButton size="sm" @click="isPausing = true">{{ t('strategy.spend.still.pause') }}</UiButton></template>
               <p v-if="lead.metric" class="big lead"><FigureText :metric="lead.metric" /></p>
               <p v-else class="lead lead--says">{{ lead.statement }}</p>
               <p class="note">{{ isolateFigures(lead.note ?? '') }}</p>
