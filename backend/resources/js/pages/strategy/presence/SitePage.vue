@@ -7,6 +7,7 @@ import FindingRecord from '../../../components/strategy/presence/FindingRecord.v
 import Gripping from '../../../components/layout/Gripping.vue';
 import LookNow from '../../../components/strategy/presence/LookNow.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import SiteAnswers from '../../../components/strategy/presence/SiteAnswers.vue';
 import SiteBeside from '../../../components/strategy/presence/SiteBeside.vue';
@@ -35,6 +36,7 @@ const about = computed(() => formatFacts([countryName(one.value.country, locale.
 
 <template>
   <RecordState page :resource="site" :title="t('strategy.presence.missing')" :body="t('strategy.presence.missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="7" :rows="[232, 214]" @retry="again" /></template>
     <StrategyPage v-if="one" :title="name">
       <template #ways><OpenableLink class="way" :to="`/strategy/presence-advice?place=${one.id}`">{{ t('strategy.presence.site.advice') }}</OpenableLink></template>
       <template #actions><LookNow :place="one.id" /></template>

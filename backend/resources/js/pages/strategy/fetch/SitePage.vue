@@ -10,6 +10,7 @@ import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import DataTable from '../../../components/DataTable.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import RowList from '../../../components/legal/RowList.vue';
@@ -107,6 +108,7 @@ const done = () => { open.value = null; site.load(); };
 
 <template>
   <RecordState page :resource="site" :title="t('strategy.fetch.site.missing')" :body="t('strategy.fetch.site.missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[230, 140]" @retry="again" /></template>
     <StrategyPage v-if="one" :title="one.host" :subtitle="t('strategy.fetch.site.subtitle')">
       <Gripping form="step" stacked :wide="8" :rows="[230, 140]">
         <template #lead="{ grips }"><SiteVisits :site="one" :about="standing" :grips="grips" /></template>

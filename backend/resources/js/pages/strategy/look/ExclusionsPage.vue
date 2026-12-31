@@ -81,7 +81,7 @@ const lifted = computed(() => rest.rows.value.filter((one) => one.lifted_at).map
   <StrategyPage :title="t('strategy.look.pages.exclusions')" :subtitle="word('subtitle')">
     <RefusalNote :reasons="refusals" />
     <ResourceState :resource="left" :rows="6">
-      <NothingYet v-if="rows.length === 0" shape="cards" :text="word('none')" :means="word('addNote')"><UiButton v-if="mayWatch" :disabled="answer === null" @click="add">{{ word('add') }}</UiButton></NothingYet>
+      <NothingYet v-if="rows.length === 0" shape="cards" :text="word('none')" :means="word('noneNote')"><UiButton v-if="mayWatch" :disabled="answer === null" @click="add">{{ word('add') }}</UiButton></NothingYet>
       <Gripping v-else form="step" :rows="[176, 150]" :wide="8">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('title')" :wide="12" :grips="grips">

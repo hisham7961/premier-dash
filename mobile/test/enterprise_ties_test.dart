@@ -201,10 +201,12 @@ void main() {
       'Cash of the month',
       'It could be one of these',
       'REF 5512',
-      'Opened',
     ]) {
       expect(screen.says(words), isTrue, reason: words);
     }
+    // What happened to it lies under its own name.
+    await screen.tap('What happened');
+    expect(screen.says('Opened'), isTrue);
     await screen.tap('Accept the difference');
     await screen.enter('Why', 'The bank keeps it');
     await screen.send('Accept the difference');

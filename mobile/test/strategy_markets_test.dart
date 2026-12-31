@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Balance, Finger;
 import 'package:premier_dashboard/ui/screens/strategy/markets/expansion_drawn.dart' show PartsLead;
+import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart' show WayThreads;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
 import 'legal_screen.dart';
@@ -758,12 +759,48 @@ void main() {
         },
       );
       expect(screen.says('It would be new to the company.'), isFalse);
+      expect(
+        screen.lines,
+        containsAllInOrder([
+          'What speaks against it',
+          startsWith('Nobody has written anything against it.'),
+          startsWith('Found through: '),
+          'Confirm',
+        ]),
+      );
       await screen.tap('Confirm');
       expect(_sent(screen).single.body, {'decision': 'confirmed'});
     });
   });
 
   group('the partners', () {
+    testWidgets('hang on the way at the place they could take, and an open place narrows nothing', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.partners');
+      final way = tester.widget<WayThreads>(find.byType(WayThreads));
+      final meant = [
+        for (final one in (centerAnswer('partners')['data'] as List).cast<Map>())
+          if (!const ['rejected', 'excluded'].contains((one['state'] as Map)['value'])) one,
+      ];
+      for (final stop in way.stops) {
+        expect(stop.beads, hasLength(way.places.length));
+        expect(stop.onTap == null, stop.beads.every((some) => some.isEmpty), reason: stop.name);
+        final there = [
+          for (final one in meant)
+            if ((one['roles'] as List).any(
+              (role) => ((role as Map)['label'] as Map)['text'] == stop.name,
+            ))
+              one,
+        ];
+        expect(stop.about, there.isEmpty ? 'Nobody yet' : isNull, reason: stop.name);
+      }
+      final taken = way.stops.firstWhere((stop) => stop.onTap != null);
+      await tester.tap(find.text(taken.name).first);
+      await screen.settle();
+      expect(screen.asked.last.query, contains('role'));
+    });
+
     testWidgets('narrow by a country of their own', (tester) async {
       final screen = await _open(
         tester,

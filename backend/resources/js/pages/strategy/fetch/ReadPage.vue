@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import FactList from '../../../components/legal/FactList.vue';
 import FirstFew from '../../../components/FirstFew.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import PageSection from '../../../components/PageSection.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
@@ -88,6 +89,7 @@ const translate = async () => { if (await run(() => center.post(`/sources/pages/
 
 <template>
   <RecordState page :resource="read" :title="t('strategy.fetch.page.missing')" :body="t('strategy.fetch.page.missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[124, 150]" words @retry="again" /></template>
     <StrategyPage v-if="one" :title="one.title || one.host" :within="{ label: one.host }">
       <template #actions><UiButton v-if="mayTranslate" :loading="busy" @click="translate">{{ t('strategy.fetch.page.translate') }}</UiButton></template>
       <Gripping form="step" :rows="[124, 150]" :wide="8">

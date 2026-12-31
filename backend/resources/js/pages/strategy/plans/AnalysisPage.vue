@@ -10,6 +10,7 @@ import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import KindShape from '../../../components/marks/KindShape.vue';
 import LawCard from '../../../components/strategy/LawCard.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import PointBody from '../../../components/strategy/plans/PointBody.vue';
 import PointField from '../../../components/strategy/plans/PointField.vue';
 import PointRows from '../../../components/strategy/plans/PointRows.vue';
@@ -107,6 +108,7 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
 
 <template>
   <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[260, 190]" @retry="again" /></template>
     <StrategyPage v-if="one" :title="one.name" :subtitle="[t(`strategy.plans.kinds.${kind}.name`), one.state.value === 'ended' ? sentenceOf(one.state.label, locale) : null].filter(Boolean)">
       <template v-if="one.plan" #ways><OpenableLink class="way" :to="planAt(one.plan.id)"><bdi>{{ one.plan.name }}</bdi></OpenableLink></template>
       <template #actions>
