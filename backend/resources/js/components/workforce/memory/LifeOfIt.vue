@@ -58,7 +58,7 @@ const edges = computed(() => ({ marginInlineStart: `${Math.min(50, place(its.val
         <p v-if="!lane.isThis" class="life__words"><OpenableName :to="`/workforce/memory/${lane.one.id}`"><bdi>{{ lane.one.withheld ? t(`workforce.memory.withheld.${lane.one.withheld}`) : lane.one.text }}</bdi></OpenableName></p>
         <p v-else-if="lanes.length > 1" class="life__words">{{ word('now') }}</p>
         <div class="life__line" aria-hidden="true">
-          <span :style="lane.held"><Stretch :look="lane.waits ? 'open' : 'full'" :hue="lane.isThis ? hue : 'graphite'" :round="lane.isThis ? 16 : 8" /></span>
+          <span :class="{ 'goes-on': !lane.isOver && !lane.waits && !lane.one.valid_until }" :style="lane.held"><Stretch :look="lane.waits ? 'open' : 'full'" :hue="lane.isThis ? hue : 'graphite'" :round="lane.isThis ? 16 : 8" /></span>
           <span v-if="lane.ahead" class="is-ahead" :style="lane.ahead"><Stretch look="open" :hue="lane.isThis ? hue : 'graphite'" :round="lane.isThis ? 16 : 8" /></span>
           <template v-if="lane.isThis"><b v-for="one in told" :key="one.on" :style="{ insetInlineStart: `${one.at}%` }">{{ one.n > 1 ? formatNumber(one.n, { locale }) : '' }}</b></template>
         </div>
@@ -82,6 +82,8 @@ const edges = computed(() => ({ marginInlineStart: `${Math.min(50, place(its.val
 .life__line { position: relative; direction: ltr; block-size: 16px; }
 .is-this .life__line { block-size: 52px; }
 .life__line > * { position: absolute; inset-block: 0; }
+/* With no last day it is not cut off at today: its end is left open. */
+.life__line .goes-on { mask-image: linear-gradient(to right, #000 72%, transparent); }
 .life__line :deep(.stretch) { block-size: 100%; }
 .life__line b { display: grid; place-items: center; inset-block: 50% auto; inline-size: 24px; block-size: 24px; translate: -50% -50%; border-radius: var(--corner-pill); font-size: var(--type-0); font-weight: var(--weight-figure); color: var(--on-bone); background: var(--bone); }
 .life__line b:empty { inline-size: 12px; block-size: 12px; }
