@@ -106,6 +106,7 @@ Future<void> showInvitationLink(BuildContext context, Answered invited) {
 /// Taking an invitation back, which is asked about because the link stops working at once.
 Widget withdrawInvitationSheet(Strings strings, AuthController auth, Json adviser) => FormSheet(
   title: strings('legal.adviser.invite.takeBack'),
+  about: isolated('${adviser['name'] ?? ''}'),
   body: strings('legal.adviser.invite.takeBackBody', {'name': named(adviser['name'])}),
   action: strings('legal.adviser.invite.takeBack'),
   danger: true,
@@ -157,6 +158,7 @@ Widget removeLicenceSheet(Strings strings, AuthController auth, Json adviser, Js
     whySheet(
       strings,
       title: strings('legal.adviser.licence.takeOff'),
+      about: isolated('${adviser['name'] ?? ''}'),
       body: strings('legal.adviser.licence.takeOffBody', {
         'body': named(inLanguage(strings, licence['body'], licence['body_ar'])),
       }),
@@ -171,6 +173,7 @@ Widget vouchSheet(Strings strings, AuthController auth, Json adviser) {
 
   return FormSheet(
     title: t('act'),
+    about: isolated('${adviser['name'] ?? ''}'),
     body: [
       t('body'),
       for (final one in rowsOf(mapOf(adviser['vouching'])['linked'])) ?saidIn(strings, one),
@@ -188,6 +191,7 @@ Widget vouchSheet(Strings strings, AuthController auth, Json adviser) {
 Widget takeVouchingBackSheet(Strings strings, AuthController auth, Json adviser) => whySheet(
   strings,
   title: strings('legal.adviser.vouch.takeBack'),
+  about: isolated('${adviser['name'] ?? ''}'),
   body: strings('legal.adviser.vouch.takeBackBody', {'name': named(adviser['name'])}),
   send: (why) => AdvisersRepository(auth.api).takeVouchingBack(idOf(adviser['id']), why),
 );
@@ -197,9 +201,11 @@ Widget whySheet(
   Strings strings, {
   required String title,
   required String body,
+  String? about,
   required Future<void> Function(String why) send,
 }) => FormSheet(
   title: title,
+  about: about,
   body: body,
   action: title,
   danger: true,
@@ -432,7 +438,7 @@ Widget answerRequestSheet(BuildContext page, Desk desk, Json request) {
 
   return AskSheet(
     title: t('title'),
-    body: written('${request['title'] ?? ''}'),
+    about: written('${request['title'] ?? ''}'),
     action: t('act'),
     oneOf: const [
       {'answer', 'document_id'},

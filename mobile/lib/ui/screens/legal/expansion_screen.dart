@@ -42,10 +42,12 @@ class ExpansionScreen extends StatelessWidget {
       title: strings('legal.expansion.title'),
       auth: auth,
       filters: filters,
+      hasSides: true,
       regions: (context, _) => [
         AsyncSection<List<Json>>(
           load: ExpansionRepository(auth.api).studies,
           rows: 4,
+          panel: true,
           builder: (context, studies) => _Studies(studies, auth: auth, filters: filters),
         ),
       ],
@@ -120,19 +122,15 @@ class _StudiesState extends State<_Studies> with Acts {
         if (!isReviewed(one.place)) one,
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        ...gripped(
-          context,
-          above: (grip) =>
-              _lead(context, places, chosen, grip, isFirst: wanted.isEmpty || !_mayReview),
-          below: wanted.isEmpty ? null : (grip) => _wanted(context, wanted, grip),
-        ),
-        _studies(context, places, chosen),
-      ],
-    );
+    return Sides([
+      ...gripped(
+        context,
+        above: (grip) =>
+            _lead(context, places, chosen, grip, isFirst: wanted.isEmpty || !_mayReview),
+        below: wanted.isEmpty ? null : (grip) => _wanted(context, wanted, grip),
+      ),
+      Aside(_studies(context, places, chosen)),
+    ]);
   }
 
   /// How many of the places can be compared at all, and which studies ask about each.
