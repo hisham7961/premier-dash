@@ -430,6 +430,29 @@
       }
     }
   },
+  "phone:OfficeSettingsScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Which offices are open, does the center work, and what can I do about either?",
+      "leads": "The offices as doors on black: open with the light on while they work, barred in amber or coral while they rest",
+      "why": "Nine equal rows became doors for the four offices there are and a short list for the companies without one, where a press opens it. An office that rests or is off comes first with its reason and the one act it waits for in sight. The switch of the whole center moved from the first place under the doors, on teal; while it is off it comes first on lime. That every office works is drawn and heard, no longer written four times."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:DoorMark": {
+        "words": "Open, shut, barred or a dashed plan, with two leaves for the office of a group; its state stands in words beside it wherever one differs",
+        "looked": "mw0 saw on, off, paused and planned on /workforce/settings"
+      },
+      "phonepart:OfficeDoors": {
+        "words": "The whole door is the press; its sheet says under each act what it brings about, for stopping and turning off bear one name in Arabic",
+        "looked": "mw0 pressed the group and opened Turn off"
+      }
+    }
+  },
   "phone:OrderScreen": {
     "rethought": {
       "by": "mw0",

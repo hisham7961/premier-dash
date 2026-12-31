@@ -10,10 +10,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../state/workforce_view.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/passage.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/choice_menu.dart' show legalEntityName;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -23,9 +20,8 @@ import '../../legal/form_asks.dart' show bothAsks, pickAsk, picked;
 import '../../users_screen.dart' show UsersScreen;
 import '../closed_office.dart' show listOfActs;
 import '../parts/asking.dart';
-import '../parts/moments.dart' show momentOf;
-import '../parts/states.dart';
 import '../workforce_page.dart';
+import 'office_doors.dart';
 
 class OfficeSettingsScreen extends StatelessWidget {
   const OfficeSettingsScreen({super.key, required this.auth, required this.filters});
@@ -51,6 +47,7 @@ class OfficeSettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.settings',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, _) => [
@@ -59,13 +56,9 @@ class OfficeSettingsScreen extends StatelessWidget {
         load: _read,
         rows: 5,
         panel: true,
-        builder: (context, answer) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.two,
-          children: [_whole(context, answer), _offices(context, answer)],
-        ),
+        builder: _offices,
       ),
-      _elsewhere(context),
+      ?_elsewhere(context),
     ],
   );
 
@@ -75,45 +68,19 @@ class OfficeSettingsScreen extends StatelessWidget {
   String Function(String key, [Map<String, Object?>? args]) _words(Strings strings) =>
       (key, [args]) => strings('workforce.shell.settings.$key', args);
 
-  Widget _whole(BuildContext context, Json answer) {
-    final strings = Strings.of(context);
-    final t = _words(strings);
-    final isOn = answer['on'] == true;
-    final way = isOn ? 'turnOff' : 'turnOn';
-
-    return SectionCard(
-      title: t('center'),
-      subtitle: t('centerNote'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          StateMark(StateOf.office, isOn ? 'on' : 'off'),
-          if (listOfActs(answer).contains('turn'))
-            ActBar(
-              firm: !isOn,
-              first: askAct(
-                t(way),
-                title: t('${way}Title'),
-                body: t('${way}Body'),
-                danger: isOn,
-                asks: () async =>
-                    (_) => [reasonAsk(strings, required: false)],
-                send: (answers) =>
-                    _then(() => _center.turnCenter(on: !isOn, reason: reasonIn(answers))),
-                done: t(isOn ? 'turnedOff' : 'turnedOn'),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
   Widget _offices(BuildContext context, Json answer) {
     final strings = Strings.of(context);
     final t = _words(strings);
     final isOn = answer['on'] == true;
     final offices = rowsOf(answer['offices']);
+    final opened = [
+      for (final one in offices)
+        if (one['id'] != null) one,
+    ];
+    final planned = [
+      for (final one in offices)
+        if (one['id'] == null) one,
+    ];
     // Every company somebody holds completely stands in the list, with an office or without.
     final whole = [
       for (final one in offices)
@@ -132,13 +99,93 @@ class OfficeSettingsScreen extends StatelessWidget {
           'workforce.view_group',
           'reports.view_combined',
         ].every((permission) => auth.user?.can(permission) ?? false);
+    final hasMore = planned.isNotEmpty || mayGroup;
 
-    return RowsCard(
+    Widget center(Cuts? grip) => _Center(
+      isOn: isOn,
+      turn: listOfActs(answer).contains('turn') ? _turnCenter(strings, isOn: isOn) : null,
+      grip: grip,
+    );
+    Widget doors(Cuts? grip) => Tile(
+      rank: Rank.lead,
       title: t('offices'),
-      note: t(isOn ? 'officesNote' : 'waits'),
-      empty: t('none'),
-      rows: [for (final office in offices) _office(context, office, isOn: isOn)],
-      foot: [if (mayGroup) ActBar(firm: false, first: _openGroup(strings, whole))],
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              if (!isOn) Text(t('waits'), style: quiet),
+              if (offices.isEmpty)
+                Text(t('none'), style: context.type.titleLarge)
+              else if (opened.isEmpty)
+                Text(t('without'), style: context.type.titleLarge)
+              else
+                OfficeDoors(
+                  opened,
+                  isOn: isOn,
+                  actsOf: (office) => _acts(strings, office, isOn: isOn),
+                ),
+              if (offices.isNotEmpty) AboveGrip(grip, child: Text(t('officesNote'), style: quiet)),
+            ],
+          );
+        },
+      ),
+    );
+
+    final others = [
+      if (hasMore)
+        RowPanel(
+          title: t('without'),
+          about: planned.isEmpty ? t('eachHas') : null,
+          children: [
+            for (final one in planned)
+              _Planned(
+                legalEntityName(strings, one),
+                open: _acts(strings, one, isOn: isOn).firstOrNull?.act,
+              ),
+            if (mayGroup)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.two),
+                child: ActBar(firm: false, first: _openGroup(strings, whole)),
+              ),
+          ],
+        ),
+    ];
+
+    // Until the center is on there is one thing to do, and it is read before the doors that wait for it.
+    return isOn && MediaQuery.sizeOf(context).width < Sides.window && Gripping.isFor(context)
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              Gripping(above: doors, below: center),
+              ...others,
+            ],
+          )
+        : Sides(
+            isOn
+                ? [doors(null), Aside(center(null)), for (final one in others) Aside(one)]
+                : [center(null), doors(null), for (final one in others) Aside(one)],
+          );
+  }
+
+  PageAct _turnCenter(Strings strings, {required bool isOn}) {
+    final t = _words(strings);
+    final way = isOn ? 'turnOff' : 'turnOn';
+
+    return askAct(
+      t(way),
+      title: t('${way}Title'),
+      body: t('${way}Body'),
+      danger: isOn,
+      asks: () async =>
+          (_) => [reasonAsk(strings, required: false)],
+      send: (answers) => _then(() => _center.turnCenter(on: !isOn, reason: reasonIn(answers))),
+      done: t(isOn ? 'turnedOff' : 'turnedOn'),
     );
   }
 
@@ -171,34 +218,8 @@ class OfficeSettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _office(BuildContext context, Json office, {required bool isOn}) {
-    final strings = Strings.of(context);
-    final t = _words(strings);
-    final isGroup = WorkforceView.isGroup(office);
-    final at = office['state_at'];
-    final isHeld = const {'paused', 'stopped'}.contains(office['state']);
-
-    return RowTile(
-      title: isolated(legalEntityName(strings, office)),
-      chips: [StateMark(StateOf.office, office['state'])],
-      lines: [
-        if (isGroup)
-          together(strings, [
-            t('kinds.group'),
-            for (final one in WorkforceView.companiesOf(office))
-              isolated(legalEntityName(strings, one)),
-          ]),
-        if (isHeld && at != null)
-          strings('workforce.parts.when.since', {'when': momentOf(context, at)}),
-        if (isHeld)
-          if (office['state_reason'] case final String why) isolated(why),
-      ],
-      acts: _acts(strings, office, isOn: isOn),
-    );
-  }
-
   /// What the server lets this reader do about it, the likeliest first.
-  List<PageAct> _acts(Strings strings, Json office, {required bool isOn}) {
+  List<OfficeAct> _acts(Strings strings, Json office, {required bool isOn}) {
     final t = _words(strings);
     final may = listOfActs(office);
     final name = legalEntityName(strings, office);
@@ -206,15 +227,18 @@ class OfficeSettingsScreen extends StatelessWidget {
     if (office['id'] == null) {
       return [
         if (isOn && may.contains('open'))
-          askAct(
-            t('open'),
-            title: t('openFor', {'company': isolated(name)}),
-            body: t('openForBody'),
-            asks: _nothingAsked,
-            send: (_) => _then(
-              () => _center.open([idOf(mapOf(listOf(office['companies']).firstOrNull)['id'])]),
+          (
+            act: askAct(
+              t('open'),
+              title: t('openFor', {'company': isolated(name)}),
+              body: t('openForBody'),
+              asks: _nothingAsked,
+              send: (_) => _then(
+                () => _center.open([idOf(mapOf(listOf(office['companies']).firstOrNull)['id'])]),
+              ),
+              done: t('opened'),
             ),
-            done: t('opened'),
+            means: t('openForBody'),
           ),
       ];
     }
@@ -222,36 +246,45 @@ class OfficeSettingsScreen extends StatelessWidget {
     final id = idOf(office['id']);
     Future<void> to(String state, String? reason) =>
         _then(() => _center.turnOffice(id, state, reason: reason));
-    PageAct turn(String to_, {required bool isDanger}) => askAct(
-      t(isDanger ? 'turnOff' : 'turnOn'),
-      title: t(isDanger ? 'turnOffFor' : 'turnOnFor', {'office': isolated(name)}),
-      body: t(isDanger ? 'turnOffForBody' : 'turnOnForBody'),
-      danger: isDanger,
-      asks: () async =>
-          (_) => [reasonAsk(strings, required: false)],
-      send: (answers) => to(to_, reasonIn(answers)),
-      done: t(isDanger ? 'turnedOff' : 'turnedOn'),
+    OfficeAct turn(String to_, {required bool isDanger}) => (
+      act: askAct(
+        t(isDanger ? 'turnOff' : 'turnOn'),
+        title: t(isDanger ? 'turnOffFor' : 'turnOnFor', {'office': isolated(name)}),
+        body: t(isDanger ? 'turnOffForBody' : 'turnOnForBody'),
+        danger: isDanger,
+        asks: () async =>
+            (_) => [reasonAsk(strings, required: false)],
+        send: (answers) => to(to_, reasonIn(answers)),
+        done: t(isDanger ? 'turnedOff' : 'turnedOn'),
+      ),
+      means: t(isDanger ? 'turnOffForBody' : 'turnOnForBody'),
     );
-    PageAct hold({required bool isPause}) => holdAct(
-      strings,
-      HoldOf.office,
-      name: name,
-      isPause: isPause,
-      send: (reason) => to(isPause ? 'paused' : 'stopped', reason),
-      done: strings('workforce.phone.settings.${isPause ? 'paused' : 'stopped'}'),
+    OfficeAct hold({required bool isPause}) => (
+      act: holdAct(
+        strings,
+        HoldOf.office,
+        name: name,
+        isPause: isPause,
+        send: (reason) => to(isPause ? 'paused' : 'stopped', reason),
+        done: strings('workforce.phone.settings.${isPause ? 'paused' : 'stopped'}'),
+      ),
+      means: strings('workforce.parts.stop.${isPause ? 'pause' : 'stop'}Body.office'),
     );
 
     return [
       if (const {'paused', 'stopped'}.contains(state) && may.contains('lift'))
-        askAct(
-          strings('workforce.phone.settings.goOn'),
-          title: strings('workforce.phone.settings.goOnFor', {'office': isolated(name)}),
-          body: strings('workforce.phone.settings.goOnBody.$state'),
-          // A stop is lifted with a reason. Behind a pause none is needed.
-          asks: () async =>
-              (_) => [reasonAsk(strings, required: state == 'stopped')],
-          send: (answers) => to('on', reasonIn(answers)),
-          done: strings('workforce.phone.settings.wentOn'),
+        (
+          act: askAct(
+            strings('workforce.phone.settings.goOn'),
+            title: strings('workforce.phone.settings.goOnFor', {'office': isolated(name)}),
+            body: strings('workforce.phone.settings.goOnBody.$state'),
+            // A stop is lifted with a reason. Behind a pause none is needed.
+            asks: () async =>
+                (_) => [reasonAsk(strings, required: state == 'stopped')],
+            send: (answers) => to('on', reasonIn(answers)),
+            done: strings('workforce.phone.settings.wentOn'),
+          ),
+          means: strings('workforce.phone.settings.goOnBody.$state'),
         ),
       if (state == 'off' && isOn && may.contains('turn')) turn('on', isDanger: false),
       if (state == 'on' && may.contains('stop')) hold(isPause: true),
@@ -260,18 +293,96 @@ class OfficeSettingsScreen extends StatelessWidget {
     ];
   }
 
-  Widget _elsewhere(BuildContext context) {
+  Widget? _elsewhere(BuildContext context) {
     final t = _words(Strings.of(context));
-    if (!auth.opensPage('admin.users')) return const SizedBox.shrink();
+    if (!auth.opensPage('admin.users')) return null;
 
-    return SectionCard(
+    return RowPanel(
       title: t('elsewhere'),
-      padding: EdgeInsets.zero,
-      child: ListTile(
-        title: Text(t('links.users')),
-        trailing: const Icon(Signs.onward),
-        onTap: () => openPage<void>(context, UsersScreen(auth: auth)),
+      children: [
+        EntryRow(
+          name: t('links.users'),
+          goesOn: true,
+          onTap: () => openPage<void>(context, UsersScreen(auth: auth)),
+        ),
+      ],
+    );
+  }
+}
+
+/// The switch of the whole center. It is lime while everything waits for this reader to turn it on.
+class _Center extends StatelessWidget {
+  const _Center({required this.isOn, required this.turn, this.grip});
+
+  final bool isOn;
+  final PageAct? turn;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final page = context;
+    final strings = Strings.of(context);
+    String t(String key) => strings('workforce.shell.settings.$key');
+    final asks = !isOn && turn != null;
+
+    return Tile(
+      rank: asks ? Rank.signal : Rank.usual,
+      block: asks ? null : (hues) => isOn ? hues.teal : hues.mute,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final head = Headline(t('center'));
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              if (grip case final cut?) BesideGrip(cut, child: head) else head,
+              Text(t(isOn ? 'on' : 'off'), style: FigureSize.head.words(context)),
+              Text(t('centerNote'), style: context.type.bodyMedium),
+              if (turn case final act?)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Act(
+                    act.label,
+                    kind: asks ? ActKind.main : ActKind.usual,
+                    onPressed: () => act.form!(page),
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
+  }
+}
+
+/// A company that has no office yet. A press on it opens one, where this reader may.
+class _Planned extends StatelessWidget {
+  const _Planned(this.name, {required this.open});
+
+  final String name;
+  final PageAct? open;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = RowTouch(
+      onTap: open == null ? null : () => open!.form!(context),
+      child: Row(
+        spacing: Space.three,
+        children: [
+          const DoorMark('none', size: 34),
+          Expanded(child: NameText(name, style: context.type.titleSmall)),
+          if (open != null) Icon(Signs.add, size: 20, color: context.shades.text2),
+        ],
+      ),
+    );
+
+    return open == null
+        ? row
+        : Tooltip(
+            message: open!.label,
+            child: MergeSemantics(child: Semantics(button: true, child: row)),
+          );
   }
 }
