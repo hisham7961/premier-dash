@@ -5,6 +5,7 @@
 #                             PAGES as 'legal:^legal\.(risk|risks)$', 'phone/legal:^Risk', 'sales customers', several with a space between
 #   proof.sh --wait RUN       waits up to nine minutes for it and fetches what came; ends with 75 while it goes on (a run takes 15 to 30)
 #   proof.sh --join KEY       hands over without a proof
+# Its last line is PROOF.SH HAS ENDED (n), whatever became of it: 0 handed over, 3 or 4 something to put right, 75 try again later. Whoever lets it run beside other work looks for that line.
 # What comes lies in /tmp/premier-v4/tmp/design/away: pictures in after-design[-phone]/CENTER/pictures and before[-phone]/pictures, and
 # whole.md, faults.md, clothes.md and the sheets in found/PART. After writing reasons into known/ look again without opening anything:
 #   PROOF_HOME=/tmp/premier-v4/tmp/design/away node tools/screens/prove.mjs CENTER --compare --only='^(…)$'      (in your own tree)
@@ -21,7 +22,7 @@ if [ "${1:-}" = --wait ]; then
 fi
 only=; [ "${1:-}" = --join ] && { only=yes; shift; }
 key=$1; pages=${2:-}; W=$S/wt/$key
-[ -d "$W" ] && { [ -n "$only" ] || [ -n "$pages" ]; } || { sed -n 2,12p "$0"; exit 2; }
+[ -d "$W" ] && { [ -n "$only" ] || [ -n "$pages" ]; } || { sed -n 2,13p "$0"; exit 2; }
 [ -z "$(git -C "$W" status --porcelain)" ] || { echo "Commit first; this is open in wt/$key:"; git -C "$W" status --short | head; exit 4; }
 take_in() {
   if [ "$(git log --oneline HEAD..claude/premier-design-system | wc -l)" != 0 ]; then
@@ -41,7 +42,7 @@ cd "$W"
 # What others have joined is taken in and looked at before anybody is held up; only the joining itself goes one at a time.
 take_in || exit 3
 # What the pipeline asks of every joining and one machine answers in seconds: evidence, names of tests, words of codes.
-side=$(mktemp -d); trap 'rm -rf "$side"' EXIT
+side=$(mktemp -d); trap 'ended=$?; rm -rf "$side"; echo "PROOF.SH HAS ENDED ($ended)"' EXIT
 (python3 tools/v4/record.py --all 2>&1 | grep -v 'nothing wrong' > "$side/1") &
 (python3 tools/v5/matrix.py --all 2>&1 | grep -v 'nothing wrong' > "$side/2") &
 (python3 tools/release/tests_gone.py | tail -n +2 | grep -v 'None is gone' > "$side/3") &
@@ -62,7 +63,15 @@ theirs=$(git diff --name-only claude/premier-design-system...HEAD | grep -E '^mo
 now=$(git ls-tree HEAD $theirs | md5sum | cut -c1-32); theirs=$(echo "$theirs" | sed 's#.*/##' | sort -u)
 # Asked again when a file of its own has changed; the rest is asked on GitHub at every push.
 if [ -n "$theirs" ] && [ "$now" != "$(cat $S/tmp/guards-phone-$key.ok 2>/dev/null)" ]; then
-  (cd mobile && PATH=/opt/flutter/bin:$PATH timeout 400 flutter test --no-pub -r failures-only $(cat $S/tmp/guards-phone.txt) > $S/tmp/guards-phone-$key.txt 2>&1); ended=$?
+  # With them the nearest tests of what it changed, asked the way GitHub asks them: while it was being built they ran in the app that is up, where letters are as wide
+  # as on a phone; here each is as wide as it is high, and what just fitted there may run over.
+  near=$(python3 $T/near-phone.py --list 2>/dev/null | awk '/^   test\//{print $1}')
+  (cd mobile && PATH=/opt/flutter/bin:$PATH timeout 560 flutter test --no-pub -r failures-only $(printf '%s\n' $(cat $S/tmp/guards-phone.txt) $near | sort -u) > $S/tmp/guards-phone-$key.txt 2>&1); ended=$?
+  q=$(awk -v names="$(echo "$near" | tr '\n' ' ')" 'BEGIN{n=split(names,a," ")} /\[E\]/{on=0; for(i=1;i<=n;i++) if(index($0,a[i])){on=14; sub(/.*\/mobile\//,""); print; break}; next} on>0 && NF && !/package:|dart:|═|╞|╚|main\.<fn>|The test description|When the exception|^ *#[0-9]/{print; on--}' $S/tmp/guards-phone-$key.txt | cut -c1-240)
+  [ -z "$q" ] || wrong="${wrong:-}
+$q
+(all of it: $S/tmp/guards-phone-$key.txt)"
+  [ $ended -lt 100 ] || echo "The app's tests did not come to their end here in nine minutes: GitHub asks them over the joined head, and what fails there is told to you."
   p=$(awk -v names="$(echo "$theirs" | tr '\n' ' ')" 'BEGIN{n=split(names,a," ")} /\[E\]/{t=$0;next} /main\.<fn>|package:/{next} {for(i=1;i<=n;i++) if(index($0,a[i])){ if(t!=""){sub(/.*\/mobile\//,"",t); print t;t=""} print; break }}' $S/tmp/guards-phone-$key.txt | cut -c1-240 | awk '!seen[$0]++')
   [ $ended = 0 ] && echo "$now" > $S/tmp/guards-phone-$key.ok
   [ -z "$p" ] || wrong="${wrong:-}

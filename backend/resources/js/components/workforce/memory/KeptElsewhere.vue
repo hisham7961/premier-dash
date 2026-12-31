@@ -12,11 +12,16 @@ const others = [{ key: 'person', to: '/workforce/preferences' }, { key: 'public'
 
 <template>
   <Tile :title="word('elsewhere')" :grips="grips">
-    <ul class="else"><li v-for="one in others" :key="one.key"><OpenableName :to="one.to">{{ word(`names.${one.key}`) }}</OpenableName><p>{{ word(`says.${one.key}`) }}</p></li></ul>
+    <ul class="else" :class="{ 'is-beside': Object.keys(grips).length > 0 }"><li v-for="one in others" :key="one.key"><OpenableName :to="one.to">{{ word(`names.${one.key}`) }}</OpenableName><p>{{ word(`says.${one.key}`) }}</p></li></ul>
   </Tile>
 </template>
 
 <style scoped>
 .else { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); font-weight: var(--weight-name); }
 .else p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-2); }
+/* Where nothing waits the two ways are all that stands beside the arches, and have the height of it. */
+.else.is-beside { flex: 1 1 auto; align-content: space-evenly; gap: var(--space-5); font-size: var(--type-5); line-height: var(--leading-head); }
+.else.is-beside p { margin-block-start: var(--space-2); font-size: var(--type-2); }
+.else.is-beside li + li { padding-block-start: var(--space-5); border-block-start: 1px solid var(--line); }
+@media (max-width: 1240px) { .else.is-beside { font-size: var(--type-3); } }
 </style>

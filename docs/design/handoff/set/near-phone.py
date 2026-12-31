@@ -3,6 +3,7 @@
   cd /tmp/premier-v4/wt/KEY; python3 /tmp/premier-v4/tools/near-phone.py           what this tree has changed since it last took in the design branch
   … near-phone.py lib/ui/kit/sheet.dart lib/ui/screens/risk_screen.dart            what speaks of these files
   … --list                                                                         only says which they are
+  … --alone                                                                        each file in a process of its own, as GitHub asks it, though the app is up
 A test speaks of a file when it takes it in by name or names something it declares. Parts that stand everywhere are in too many: of those only the
 tests with the part's own name are run here, all others on GitHub's machines over every joined head (what fails there is told to whoever wrote it)."""
 import os,re,subprocess,sys,glob
@@ -42,11 +43,29 @@ if '--list' in sys.argv:
     for t in T: print('  ',t,'←',', '.join(run[t][:4]))
     sys.exit()
 if not T: sys.exit()
+def said(out,err=''):
+    L=out.replace('\r','\n').split('\n'); on=0
+    for l in L:
+        if '[E]' in l: on=22; print(re.sub(r'^[0-9: +~-]+','',l)[:220]); continue
+        if re.match(r'^\d\d:\d\d ',l): on=0
+        if on>0 and l.strip() and not re.search(r'package:(flutter|test_api|matcher|stack_trace)|dart:|^\s*(═|╞|╚|The test description|When the exception|This was caught|#\d+ )',l): print('   '+l.strip()[:200]); on-=1
+    print([l for l in L if re.search(r'All tests passed|Some tests failed',l)][-1:] or err[-800:])
+# Where the app of this tree is up (phone.sh KEY PORT) it runs them itself: it has read everything already, and half a minute does instead of three. Those that only
+# hold in a process of their own (tools/alone.txt), and all of them where it is not up or with --alone, are asked the way GitHub asks them.
+S='/tmp/premier-v4'; key=os.path.basename(root); ended=0
+def is_up():
+    try: os.kill(int(open(f'{S}/tmp/phone/{key}/pid').read()),0); return True
+    except Exception: return False
+alone=set(open(S+'/tools/alone.txt').read().split()) if os.path.exists(S+'/tools/alone.txt') else set()
+here=[t for t in T if t not in alone] if '--alone' not in sys.argv and is_up() else []
+if here:
+    r=subprocess.run(['bash',S+'/tools/phone.sh',key,'tests',*here],capture_output=True,text=True,timeout=560)
+    if r.returncode in (0,1):
+        print(f'{len(here)} files in the app that is up:'); said(r.stdout); ended=r.returncode; T=[t for t in T if t not in here]
+        if ended: print('What fails here and has nothing to do with your change is asked once more by itself: near-phone.py --alone, or flutter test FILE through loud.sh.')
+    else: print('The app that is up did not run them:',r.stdout[-1200:])
+    if 'Error: ' in r.stdout and r.returncode==3: sys.exit(1)
+if not T: sys.exit(ended)
 e=dict(os.environ,PATH=os.environ['PATH']+':/opt/flutter/bin')
 r=subprocess.run(['flutter','test','--no-pub','--concurrency=2','--reporter=expanded',*T],cwd=M,env=e,capture_output=True,text=True,timeout=560)
-L=r.stdout.replace('\r','\n').split('\n'); on=0
-for l in L:
-    if '[E]' in l: on=22; print(re.sub(r'^[0-9: +~-]+','',l)[:220]); continue
-    if re.match(r'^\d\d:\d\d ',l): on=0
-    if on>0 and l.strip() and not re.search(r'package:(flutter|test_api|matcher|stack_trace)|dart:|^\s*(═|╞|╚|The test description|When the exception|This was caught|#\d+ )',l): print('   '+l.strip()[:200]); on-=1
-print([l for l in L if re.search(r'All tests passed|Some tests failed',l)][-1:] or r.stderr[-800:]); sys.exit(r.returncode)
+said(r.stdout,r.stderr); sys.exit(r.returncode or ended)

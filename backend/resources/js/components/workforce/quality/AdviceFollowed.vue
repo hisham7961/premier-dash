@@ -29,9 +29,9 @@ const parts = computed(() => [{ key: 'now', rows: told.value.slice(0, MOST) }, {
 
 <template>
   <component :is="part.key === 'older' ? FoldedPart : 'div'" v-for="part in parts" :key="part.key" :label="part.key === 'older' ? tn('workforce.quality.advice.older', part.rows.length) : undefined">
-    <ul class="followed">
+    <ul class="followed" :class="{ 'is-one': told.length === 1 }">
       <li v-for="{ one, id, about, done, why } in part.rows" :key="id">
-        <WhoFace v-if="one.who" :who="one.who" :size="40" />
+        <WhoFace v-if="one.who" :who="one.who" :size="told.length === 1 ? 72 : 40" />
         <div>
           <OpenableName :to="one.to">{{ isolateFigures(saidIn(one.did, locale)) }}</OpenableName>
           <p>{{ isolateFigures(about) }}</p>
@@ -49,4 +49,9 @@ const parts = computed(() => [{ key: 'now', rows: told.value.slice(0, MOST) }, {
 .followed li + li { border-block-start: 1px solid var(--line); }
 .followed li > div { display: grid; min-inline-size: 0; line-height: var(--leading-body); font-size: var(--type-2); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .followed p, .followed small { margin: 0; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
+/* One alone has the block: what was done is as large as what is advised beside it. */
+.followed.is-one li { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.followed.is-one li > div { gap: var(--space-1); font-size: var(--type-5); line-height: var(--leading-head); }
+.followed.is-one p { font-size: var(--type-2); line-height: var(--leading-body); }
+.followed.is-one small { margin-block-start: var(--space-3); }
 </style>

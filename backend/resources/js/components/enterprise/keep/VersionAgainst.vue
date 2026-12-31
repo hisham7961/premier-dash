@@ -5,8 +5,9 @@
  */
 import { computed } from 'vue';
 import PapersOf from './PapersOf.vue';
-import { directionOf, inOneLine } from '../../../lib/bilingual.js';
-import { formatNumber } from '../../../lib/format.js';
+import StepsAgainst from './StepsAgainst.vue';
+import { inOneLine } from '../../../lib/bilingual.js';
+import { stepsAgainst } from '../../../lib/enterprise/written.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useSpans } from './useSpans.js';
 
@@ -18,20 +19,7 @@ const aims = computed(() => [['back_within_minutes', 'backWithinIs'], ['loses_at
     key, label: word(label), said: span(props.version[key]), held: props.now && props.now[key] !== props.version[key] ? word('heldBefore', { span: span(props.now[key]) }) : null,
 })));
 const lineOf = (step) => inOneLine([step.who, step.within_minutes ? word('within', { span: span(step.within_minutes) }) : null], locale.value);
-const same = (one, other) => one.text.trim() === other.text.trim();
-const steps = computed(() => {
-    const held = props.now?.steps ?? null;
-    const written = props.version.steps.map((step, at) => {
-        const before = held?.find((one) => same(one, step)) ?? null;
-        const how = held === null ? null : before === null ? 'new' : (before.who ?? '') !== (step.who ?? '') || (before.within_minutes ?? null) !== (step.within_minutes ?? null) ? 'other' : null;
-
-        return { key: `at-${at}`, n: formatNumber(at + 1, { locale: locale.value }), text: step.text, line: lineOf(step), how, was: how === 'other' ? word('heldBefore', { span: lineOf(before) }) : null };
-    });
-    const left = (held ?? []).filter((one) => !props.version.steps.some((step) => same(one, step))).map((step, at) => ({ key: `gone-${at}`, n: '', text: step.text, line: lineOf(step), how: 'gone', was: null }));
-
-    return [...written, ...left];
-});
-const WORDS = { new: 'stepNew', other: 'stepOther', gone: 'stepGone' };
+const steps = computed(() => stepsAgainst(props.version.steps, props.now?.steps ?? null, ['who', 'within_minutes']));
 const isAsBefore = computed(() => props.now !== null && steps.value.every(({ how }) => how === null));
 </script>
 
@@ -44,17 +32,7 @@ const isAsBefore = computed(() => props.now !== null && steps.value.every(({ how
       <p v-if="version.says" class="against__says" dir="auto">{{ version.says }}</p>
       <PapersOf v-if="version.papers.length > 0" class="against__papers" :papers="version.papers" />
       <p v-if="isAsBefore" class="against__same">{{ word('steps') }}: {{ word('asBefore') }}</p>
-      <ol>
-        <li v-for="step in steps" :key="step.key" :class="[`is-${step.how ?? 'same'}`, { 'hue-teal': step.how === 'new', 'hue-amber': step.how === 'other', 'hue-coral': step.how === 'gone' }]">
-          <b aria-hidden="true">{{ step.n }}</b>
-          <div>
-            <p class="against__text"><component :is="step.how === 'gone' ? 's' : 'bdi'" :dir="directionOf(step.text, locale)">{{ step.text }}</component></p>
-            <p v-if="step.line">{{ step.line }}</p>
-            <p v-if="step.was">{{ step.was }}</p>
-          </div>
-          <span v-if="step.how" class="against__mark">{{ word(WORDS[step.how]) }}</span>
-        </li>
-      </ol>
+      <StepsAgainst class="against__steps" :rows="steps" :line-of="lineOf" />
     </div>
   </div>
 </template>
@@ -67,14 +45,7 @@ const isAsBefore = computed(() => props.now !== null && steps.value.every(({ how
 .against__aims .against__held { margin-block-start: var(--space-1); font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-2); }
 .against p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 .against .against__says { max-inline-size: 72ch; font-size: var(--type-2); white-space: pre-wrap; color: var(--text); }
-.against__papers, .against ol { margin-block: var(--space-3) 0; }
-.against ol { padding: 0; list-style: none; }
-.against li { display: grid; grid-template-columns: var(--space-5) minmax(0, 1fr) auto; gap: var(--space-3); align-items: start; padding-block: var(--space-3); border-block-start: 1px solid var(--border); }
-.against li:first-child { border-block-start: 0; }
-.against li b { font-size: var(--type-2); font-variant-numeric: tabular-nums; color: var(--text-2); }
-.against .against__text { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
-.against .is-gone .against__text { font-weight: 400; color: var(--text-2); }
-.against__mark { font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); color: var(--hue-ink); }
+.against .against__papers, .against .against__steps { margin-block: var(--space-3) 0; }
 @media (max-width: 900px) {
     .against { grid-template-columns: minmax(0, 1fr); }
     .against__aims { grid-template-columns: repeat(2, minmax(0, 1fr)); }
