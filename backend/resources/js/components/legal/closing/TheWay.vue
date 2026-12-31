@@ -47,10 +47,12 @@ const all = computed(() => props.parts.map((part) => ({ key: part.step, state: p
 </template>
 
 <style scoped>
-.passage { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.passage li { min-inline-size: 0; }
+/* The three parts share the rows: their cells are of one height however long a name under them is. */
+.passage { display: grid; grid-template: minmax(84px, 1fr) auto auto / minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); column-gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.passage li { display: grid; grid-row: span 3; grid-template-rows: subgrid; min-inline-size: 0; }
 .passage p { margin: 0; overflow-wrap: anywhere; }
-.passage__cells { display: flex; gap: var(--space-1); block-size: 84px; margin-block-end: var(--space-3); }
+/* Where there is more room than it needs the cells take it. */
+.passage__cells { display: flex; gap: var(--space-1); margin-block-end: var(--space-3); }
 .passage__cells i { flex: 1; border-radius: var(--corner-small); }
 .cell-done { background: var(--sky-fill); }
 .cell-held { background: var(--coral-hue); }
@@ -58,5 +60,5 @@ const all = computed(() => props.parts.map((part) => ({ key: part.step, state: p
 .passage__name small { margin-inline-start: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
 .is-now .passage__name small { font-weight: var(--weight-name); color: var(--text); }
 .passage__who { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-@media (max-width: 640px) { .passage { grid-template-columns: 1fr; } .passage__cells { block-size: 44px; margin-block-end: var(--space-2); } }
+@media (max-width: 640px) { .passage { grid-template: none / 1fr; row-gap: var(--space-3); } .passage li { grid-row: auto; grid-template-rows: 44px auto auto; } .passage__cells { margin-block-end: var(--space-2); } }
 </style>

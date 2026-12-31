@@ -37,18 +37,21 @@ class UpdateScreen extends StatelessWidget {
         children: [
           // Both numbers, so whoever is asked for help does not have to guess which side moved. Latin digits
           // either way: these are identifiers, not quantities.
-          Row(
-            spacing: Space.two,
-            children: [
-              Expanded(child: _Side(strings('update.app'), Env.contract, isBehind: appIsTooOld)),
-              Expanded(
-                child: _Side(
-                  strings('update.server'),
-                  _serverContract(error) ?? strings('update.notSaid'),
-                  isBehind: !appIsTooOld,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                Expanded(child: _Side(strings('update.app'), Env.contract, isBehind: appIsTooOld)),
+                Expanded(
+                  child: _Side(
+                    strings('update.server'),
+                    _serverContract(error) ?? strings('update.notSaid'),
+                    isBehind: !appIsTooOld,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           // The only thing that can help: ask again, in case the server was the one mid-deploy. Nothing here
           // signs anyone out.

@@ -250,6 +250,8 @@ FormSheet findingSheet(
       if (about != null) 'place': '$about',
       if (cell != null) ..._onFile(strings, cell, currency),
     },
+    // What narrows an answer or proves it further. What is on file of it stands with the rest.
+    mayWait: const {'entity_form', 'assumptions', 'legal_source_version_id'},
     // The answers to one subject are not answers to another.
     settle: (name, answers) {
       if (name != 'subject') return;
@@ -654,7 +656,8 @@ Json _onFile(Strings strings, Json cell, String currency) {
       key: cell[key],
     for (final key in const ['activities', 'zone', 'entity_form', 'requirements'])
       key: conditions[key],
-    'assumptions': cell['assumptions'],
+    if (rowsOf(cell['assumptions']) case final assumed when assumed.isNotEmpty)
+      'assumptions': assumed,
     // It stays with the answer, accepted or not, until somebody chooses another.
     if (mapOrNull(cell['source']) case final text?)
       'legal_source_version_id': (

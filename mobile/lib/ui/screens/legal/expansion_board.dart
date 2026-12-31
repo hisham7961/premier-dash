@@ -53,7 +53,7 @@ class PlacesBoard extends StatelessWidget {
               spacing: Space.one,
               children: [
                 if (isEven)
-                  _beside(places.length, [
+                  besideEach(places.length, [
                     for (final place in places)
                       NameText(
                         wordsOf(strings, place, 'name') ?? '',
@@ -61,7 +61,7 @@ class PlacesBoard extends StatelessWidget {
                       ),
                   ], gap: Space.three),
                 Text(strings('legal.expansion.board.known'), style: context.type.bodySmall),
-                _beside(isEven ? places.length : 2, [
+                besideEach(isEven ? places.length : 2, [
                   for (final place in places) _Known(comparison, place: place, isNamed: !isEven),
                 ], gap: Space.three),
               ],
@@ -83,7 +83,7 @@ class PlacesBoard extends StatelessWidget {
                     spacing: Space.one,
                     children: [
                       Text(subjectName(strings, subject), style: context.type.bodySmall),
-                      _beside(isEven ? places.length : 2, [
+                      besideEach(isEven ? places.length : 2, [
                         for (final place in places)
                           _Answer(
                             cellOf(subject, place),
@@ -101,24 +101,38 @@ class PlacesBoard extends StatelessWidget {
       },
     );
   }
+}
 
-  /// [across] of them on a line, equally wide and equally high.
-  Widget _beside(int across, List<Widget> these, {double gap = Space.one}) => Column(
-    spacing: Space.one,
-    children: [
-      for (var from = 0; from < these.length; from += across)
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: gap,
-            children: [
-              for (var at = from; at < from + across; at++)
-                Expanded(child: at < these.length ? these[at] : const SizedBox.shrink()),
-            ],
-          ),
+/// [across] of them on a line, equally wide and equally high.
+Widget besideEach(int across, List<Widget> these, {double gap = Space.one}) => Column(
+  spacing: Space.one,
+  children: [
+    for (var from = 0; from < these.length; from += across)
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: gap,
+          children: [
+            for (var at = from; at < from + across; at++)
+              Expanded(child: at < these.length ? these[at] : const SizedBox.shrink()),
+          ],
         ),
-    ],
-  );
+      ),
+  ],
+);
+
+/// The hue of what a place answers for the study, and none where that is neither a yes nor a no. An audit is owed or
+/// not: nothing is refused by one.
+HueStep? hueOfAnswer(BuildContext context, Json cell) {
+  final isAudit = cell['dimension'] == 'audit_requirements';
+
+  return switch (mapOf(cell['for_this_study'])['outcome']) {
+    _ when !isAnswered(cell) => null,
+    'not_permitted' => isAudit ? context.hues.amber : context.hues.coral,
+    'capped' => context.hues.amber,
+    'permitted' when !isAudit => context.hues.teal,
+    _ => null,
+  };
 }
 
 /// A place, and a mark for every subject: whole where something is on file, hatched where nothing is.
@@ -189,14 +203,7 @@ class _Answer extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final isKnown = isAnswered(cell);
-    final isAudit = cell['dimension'] == 'audit_requirements';
-    final HueStep? hue = switch (mapOf(cell['for_this_study'])['outcome']) {
-      _ when !isKnown => null,
-      'not_permitted' => isAudit ? context.hues.amber : context.hues.coral,
-      'capped' => context.hues.amber,
-      'permitted' when !isAudit => context.hues.teal,
-      _ => null,
-    };
+    final hue = hueOfAnswer(context, cell);
     final radius = BorderRadius.circular(Corner.small);
 
     return Container(

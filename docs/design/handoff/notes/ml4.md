@@ -42,4 +42,11 @@ ProductMakersScreen (`product_makers_screen.dart`), ProductReportsScreen and Pro
 - Not seen: the first day (`Blank`), a reader without rights (tests hold it), a study of five places or more, advice that fails beside a comparison that comes.
 - Weak: the taxes of a study are still a long list of rates under the drawing; a group of one subject carries its name twice (`Risks`).
 
-**Next: ExpansionSubjectScreen**, untouched: it still stands on `RecordHead`, `ChoiceMenu` and `Panel`. Opened from a field or a row of `/legal/expansion/2?entity=1` (TAP='الملكية الأجنبية'). `RiskMarks` is seen only in it. Lead with the answer of each place in its colour, then what each rests on.
+**ExpansionSubjectScreen stands (31 December, night).** `expansion_answers.dart` draws the answers by the shape of the subject (`SubjectAnswers`): `AnswerField` as wide as the share that may be owned, the expected turnover against the limit of an audit, costs on one scale only where the server compares them (otherwise the parts or the range of each, on no common scale), the days of the way out, risks as blocks, taxes as rates. `SilentPlaces` are hatched under them. The page lays the lead, the lime piece of the places nobody looked into, and one panel of what each answer rests on.
+- `besideEach` and `hueOfAnswer` in `expansion_board.dart` serve the board and this page. `OutcomeChip` had no user left and is gone.
+- The form of a finding folds the form of company, the assumptions and the official text (`mayWait`); what is on file of them stands open.
+- Meant to be gone by its name: the labels `What was found`, `Who says so`, `Read on` as rows (now one line each under the statement); `Record what was found` is `Record what was found about Dubai` where several places are missing. Reasons are to be written once the proof has answered.
+- Look: `/legal/expansion/2?entity=1`, English TAP='Formation cost' ('Foreign ownership', 'Risks', 'Dissolution', 'Taxes'); in Arabic the import page opens by its statement and not by its name, which stands in the advice as well. On a tablet TAP='فوق الحدّ'.
+- Not seen: a reader without rights and costs withheld (tests hold both), limits by form of company, a share under 45 % at usual letters, a rate for a unit that is no percent.
+
+**Next: AdvisersScreen, AdviserScreen, EngagementScreen, PackScreen, ReviewScreen, RequestScreen and the four of the portal**, untouched. The proof 52989050331 (the pages of the products) has answered and nobody has read its words: `told.sh 52989050331`, then `left.py phone-legal-6dd3c635`.

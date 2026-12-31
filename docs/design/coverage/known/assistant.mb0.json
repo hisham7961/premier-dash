@@ -1,0 +1,24 @@
+{
+  "reasons": [
+    {
+      "page": "^(AssistantScreen|NotificationsScreen)$",
+      "what": "POST /analytics/query|GET /customers/payment-behaviour\\?|GET /analytics/(metrics|dimensions)\\?",
+      "why": "Not of this page: the places of the bar lie behind it, and the walk counted what sales and finance asked while they were built under it. The slow payers stand on the finance page and their question is asked when that part is come to; the page itself asks what it asked."
+    },
+    {
+      "page": "^NotificationsScreen$",
+      "what": "غير مقروء|Unread|للعلم|For information",
+      "why": "The day a notice came on stands once over all that came on it, for information is the usual weight and has no word, and that a notice is unread is a point before its hour (heard as the word), with their number leading the page."
+    },
+    {
+      "page": "^NotificationsScreen$",
+      "what": "^figure: .*(الموجز عن|في old cedarline|البضائع المرتجعة)|^2026-12-\\d\\d \"(الموجز عن|في old cedarline|Cedarline Medical)",
+      "why": "The day inside the sentence of a notice stands there as the server wrote it; the walk counted it a second time as the day of the row, and that day is the heading over the rows now."
+    },
+    {
+      "page": "^NotificationsScreen$",
+      "what": "(حرج|تحذير) .+…\" is \".+(حرج|تحذير) .+…\" now, without",
+      "why": "The row of this notice holds what it held but for its date: the day is the heading over the rows that came on it, and the hour stands on the row."
+    }
+  ]
+}

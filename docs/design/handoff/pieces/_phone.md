@@ -62,4 +62,6 @@ Who judges holds the piece beside the page of the thing for this. Each such plac
 - a page that asks several questions says of an answer that did not come *which* it was: `AsyncSection(called: …)` with the name of the piece; without it every piece shows the same full error;
 - without a connection the page says it once, in its frame: the section that only asks whose the parts are says `isFrame: true` (`LegalPage` has it; the frames of the strategy, the workforce and the connected companies are to be looked at for it);
 - a section whose first piece is black says `panel: true`, or it comes as white rows;
+- a row in a list says its day without the year that everybody knows: `formats.dayInList`, and `formats.momentInList` where it has an hour (from the judge of `mb0`);
+- a round press with a sign and no words has a key, so that a proof and `phone.sh` can press it and draw the sheet behind it;
 - a nought leads only where something was counted. Where nothing was ever read, `LeadWord` says that it is not known yet, and the first day of a house (`pd_first`) is where that is seen.

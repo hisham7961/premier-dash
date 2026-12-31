@@ -769,6 +769,206 @@
       "page": "^AnalysesScreen$",
       "what": "^\"الفرص\" is \"",
       "why": "Opportunities was a page in the row of pages, which is in the sheet of all pages now, opened by the button Opportunities and strategy."
+    },
+    {
+      "page": "^StrategySettingsScreen$",
+      "what": "^\"?(أين يعمل المركز، ومن يحق له ماذا فيه|Where the center works, and who may do what in it)\\.",
+      "why": "What the page is for is said by the sheet of all pages, under the name Settings and permissions, and with the button that opens it for whoever hears the page."
+    },
+    {
+      "page": "^StrategySettingsScreen$",
+      "what": "^(متوقف|Off)$",
+      "why": "A company the center is off for says it by its switch, which is told as switched off to whoever hears the row; the two companies that work keep their day."
+    },
+    {
+      "page": "^StrategySettingsScreen$",
+      "what": "^\"(إيقاف|Turn off)\"$",
+      "why": "The button Turn off stands once, for the whole center; a single company is turned off by the switch in its row, which asks first in the same window."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"الفرص\" is \"الفرص والاستراتيجية\" now",
+      "why": "The page Opportunities is a row of the sheet of all pages, under its group; the button on the page names the group and the page that is open."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"(أكثر ما يغيّر النتيجة|What would change it most)\"$",
+      "why": "Every option with a calculation holds it in its own fold The whole calculation, the last line of it. With large letters the page is longer than one look of the tour, so the two options are opened one after the other and the line is noted once."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^2 \"(البنود بحسب مدى التأكد منها بعرض سعر ومفترض|Lines by how sure they are)",
+      "why": "How many lines are quoted and how many assumed is said once, in Behind the figures for the way that is pressed; it stood under the money of each way before."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^1 \"(من|of)\"$",
+      "why": "The count under the swiped cards, 1 of 2: the two ways stand under each other now and nothing is swiped."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^Show fewer$",
+      "after": "folded",
+      "why": "The duties of the law are one fold in What it takes that shuts by a press on its own row, so it needs no Show fewer."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^\"الفرص\" is \"الفرص والاستراتيجية",
+      "why": "The page Opportunities is a row of the sheet of all pages, under its group; the button on the paper names the group and the page that is open."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^\"(رجوع|Back)\"$",
+      "why": "The way back is the round arrow at the head of the page, once in every look at it; the paper has one card less to turn to, so it was looked at fewer times."
+    },
+    {
+      "page": "^EntryScreen$",
+      "what": "^-[\\d.]+ KWD \"(المحصلة|What it comes to)\" stands under another name: \"(لا يتبقى شيء عند|Nothing is left at)",
+      "why": "What the plan comes to when one figure turns out otherwise is drawn in What would change it most: each figure stands at the end of its stretch, and the line under it says at how much nothing is left."
+    },
+    {
+      "page": "^EntryScreen$",
+      "what": "^\"المهام تسوية ما يلزم لـ",
+      "why": "The word Tasks is the heading over the row now and no longer part of the link; the row says the task, whom it is given to and its day."
+    },
+    {
+      "page": "^EntryScreen$",
+      "what": "^1 \"(النسخة|Version)\"$",
+      "why": "The number of the version was repeated over the tasks; it stands in the plan the tasks belong to."
+    },
+    {
+      "page": "^EntryScreen$",
+      "what": "^2 \"(من|of)\"$",
+      "why": "The count under the swiped cards, 2 of 3: the cases stand under each other on one scale and nothing is swiped."
+    },
+    {
+      "page": "^FindScreen$",
+      "what": "^(0 \"(من|of)\"$|لا يوجد بعد ما يستند إليه|الدول$|خيط ضعيف\\. ما يدعمه|لا يوجد سعر للطرفين للمقارنة)",
+      "why": "They told of Ovantra Health, a weak lead with nothing to rest on. The proof opened a find that fits well, with fourteen things it rests on; the words of the server for a weak one stand under its parts, and the countries under What the public pages say."
+    },
+    {
+      "page": "^FindScreen$",
+      "what": "^حين تختلف المصادر تظهر القيمتان",
+      "why": "The sentence stands where sources do differ, under the two values beside each other; on this find they agree."
+    },
+    {
+      "page": "^FindScreen$",
+      "what": "^0 \"(يعمل في النشاط نفسه|الوزن يضيف|يقدّم الأشياء نفسها)\" is ",
+      "why": "Another find was opened, one that is in the same business; each part of its fit has its own figure and weight, as those of the find before had."
+    },
+    {
+      "page": "^FindScreen$",
+      "what": "^POST /strategy/companies/\\d+/finds/match-again\\?",
+      "why": "Match again is an act of the list of finds and is asked there; it was pressed on the way to the find."
+    },
+    {
+      "page": "^FindScreen$",
+      "what": "^POST /strategy/companies/\\d+/finds/23/(confirm|watch)\\?",
+      "why": "Confirm and Follow were pressed on the find that was opened, number 20, and send the same to its address."
+    },
+    {
+      "page": "^FindScreen$",
+      "what": "^استبعاد Ovantra Health؟",
+      "why": "The window that leaves a find out names the find it was opened from, here another one."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^\"(اختيار هذا الحل|كتابة الكلفة|Choose this way|Write down the cost)\"$",
+      "why": "The ways are one row of picks over one card, so the acts of the way that is picked stand once; each way has its own when it is picked."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^3 \"(لم يتولها أحد خلال|Nobody took it within)",
+      "why": "It is said once, in What happened so far, on the day it happened; it stood with the incidents beside it a second time."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^\\*-(12-25|04-26|08-26|12-26) \"(الرقم للشركة كلها|The figure is of the whole company)",
+      "why": "The words under the drawing are months with their year, Dec 25 to Dec 26, read as days of a month; the drawing of the figure stands with its months as before."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^\"?(اختيار التاريخ|الإلغاء|حسنًا)|^203[2-5] \"(حسنًا|الإلغاء)\"",
+      "why": "A day is picked in the calendar of the app, with its own words Pick this day and Cancel, in place of the window of the system."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^\"(مرة واحدة|كل شهر)\" \\(button\\)|^\"كم مرة تُدفع (مرة واحدة|كل شهر)\" is ",
+      "why": "How often a cost is paid is a field of the same sheet, with Once and Every month behind it; the tour came to the sheet and did not open the field a second time."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^\"لم يشترِ سارة الشمري شيئاً لا أمر منه",
+      "why": "The incident beside this one is a row that says its name, how much it matters and what ties it to this one; its figures stand on its own page, which the row opens."
+    },
+    {
+      "page": "^RivalScreen$",
+      "what": "^(منافس غير مباشر|حدّده Owner في )",
+      "why": "With large letters the tour came to the competitor Wardelia from an incident, for whom nobody has set a kind. The kind, who set it and when stand under Who they are to us, on the record of the others."
+    },
+    {
+      "page": "^RivalScreen$",
+      "what": "^GET /strategy/companies/\\d+/rival-changes\\?\\S*per_page=3",
+      "why": "The record asks for the last three changes of the competitor it is about; the other three are those of the page of all competitors."
+    },
+    {
+      "page": "^strategy/plans/PlansScreen$",
+      "what": "^\"(اعتراضات لم تُحسم|الإنفاق الإعلاني لكل عميل جديد|الطرود العائدة|الطرود المرسلة|الطرود المسلّمة|الطرود المفقودة|الطلبات المنسوبة لكل مئة نقرة|العائد الذي تذكره المنصات|المبيعات لكل وحدة إنفاق إعلاني|المحصّل من العملاء عبر مزوّدي الدفع|المسترد من الاعتراضات|المعاد إلى العملاء|تكلفة ألف ظهور|تكلفة الطرد|تكلفة الطلب المنسوب للمنصات|تكلفة النقرة|خسائر الاعتراضات|رسوم الاعتراضات|رسوم تحصيل المدفوعات|طرود ذُكر سعر توصيلها|طرود مسلّمة ذُكر عدد محاولاتها|طرود مسلّمة ذُكرت مدتها|طلبات تنسبها المنصات إلى نفسها|عدد المبالغ المعادة|عدد المدفوعات المستلمة|قيمة المدفوعات المعترض عليها|ما تتقاضاه شركات التوصيل|مبيعات تنسبها المنصات إلى نفسها|متوسط أيام التوصيل|مجموع أيام الطرود في الطريق|محاولات الدفع|محجوز على البطاقات ولم يُسحب|محصّل ذُكرت رسومه|محصّل لم يدخل في أي تحويل بعد|مدفوعات فشلت|مدفوعات مُعترض عليها|مسلّمة من المحاولة الأولى|نسبة الإعلان من مبيعات المتاجر|نسبة التسليم من المحاولة الأولى|نسبة الرسوم من المحصّل|نسبة الطرود العائدة|نسبة الطرود المسلّمة|نسبة المدفوعات الفاشلة|نقد حصّلته شركات التوصيل|نقد سلّمته شركات التوصيل|نقد ما زال لدى شركات التوصيل|نقد مستحق عند التسليم)\" \\(button\\)",
+      "after": "الرقم$",
+      "why": "The list of figures holds all 150 of before under the same names, with a search over it. It is drawn as far as it is scrolled, so the tour took these down as words of the list and not as its buttons; both tellings were laid beside each other and no name is missing."
+    },
+    {
+      "page": "^strategy/plans/PlansScreen$",
+      "what": "^عوامل التصفية$|^\"(تطبيق|مسح)\" \\(button\\)",
+      "after": "^عوامل التصفية",
+      "why": "The state stands as a pick over the rows and is set at one press without Apply; the search beside it is emptied in its own sheet."
+    },
+    {
+      "page": "^strategy/plans/PlansScreen$",
+      "what": "^اختيار التاريخ$",
+      "after": "حتى$",
+      "why": "A day is picked in the calendar of the app, headed by the question it answers, Until, in place of the window of the system."
+    },
+    {
+      "page": "^strategy/plans/PlansScreen$",
+      "what": "^\"(يتغير بنسبة|يبلغ مقداراً)\" \\(button\\)",
+      "after": "المطلوب أن$",
+      "why": "The field What it should do opens on its three answers, grow so many times, change by a share, reach an amount, seen when it was opened by hand; the tour took down nothing of that sheet."
+    },
+    {
+      "page": "^strategy/plans/PlansScreen$",
+      "what": "^\"(الإلغاء|حسنًا)\" \\(button\\)|^20[34]\\d \"(الإلغاء|حسنًا)\" stands under",
+      "after": "حتى",
+      "why": "The calendar has the words of the app, Pick this day and Cancel, in place of those of the system; the years are the same list."
+    },
+    {
+      "page": "^strategy/plans/PlansScreen$",
+      "what": "^\"(عدد المدفوعات المستلمة|نسبة الرسوم من المحصّل)\" is ",
+      "after": "الرقم$",
+      "why": "Both figures stand in the same list under the same names; the tour took them down as words of the list and held them against their neighbours."
+    },
+    {
+      "page": "^AnalysesScreen$",
+      "what": "^(لم يُحفظ عرض لهذه الشركة بعد|الاسم$|مثال: علامتنا في عُمان|يحفظ العرض الصفحة والشركة|تعذّر تنفيذ هذا|\"حفظ هذا العرض\" \\(button\\)|\"الاسم\" \\(text\\))",
+      "after": "^العروض المحفوظة",
+      "why": "The sheet of the kept views is the same on every page of the center and the tour tells it once in a walk, on the first page that opens it; here the round sign beside the pages opens it, with the name and the button to keep this view."
+    },
+    {
+      "page": "^AnalysesScreen$",
+      "what": "^POST /strategy/companies/\\d+/views\\?",
+      "why": "Keeping a view is sent from the sheet of the kept views, which the tour told on the first page that opened it; it names this page as before."
+    },
+    {
+      "page": "^AnalysesScreen$",
+      "what": "^عوامل التصفية$|^\"(تطبيق|إلغاء|مسح)\" \\(button\\)",
+      "after": "^عوامل التصفية",
+      "why": "The kinds are the seven shapes that lead the page and a pick over the rows, set at one press, so there is no sheet of filters to apply or to clear."
+    },
+    {
+      "page": "^(AnalysesScreen|strategy/chances/PapersScreen)$",
+      "what": "^\"رفض\" \\(button\\)",
+      "after": "^(الشركة|العروض المحفوظة)",
+      "why": "The name the system gives in Arabic to the ground behind an open sheet, which shuts it at a touch; a touch beside the sheet still does."
     }
   ]
 }
