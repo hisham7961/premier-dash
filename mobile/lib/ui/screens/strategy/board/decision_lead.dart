@@ -220,6 +220,7 @@ List<PageAct> actsOf(BoardDesk desk, BoardWords words, Json one) {
     bool danger = false,
   }) => asksAbout(
     words('decision.$label'),
+    about: danger ? isolated(words.said(one['title']) ?? '') : null,
     body: body == null ? null : words('decision.$body'),
     said: words('decision.$said'),
     danger: danger,

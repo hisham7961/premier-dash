@@ -207,6 +207,7 @@ class ImprovementActs {
     Json Function(Json said)? shape,
   }) => askAct(
     _t('acts.$name'),
+    record: danger ? saidBy(strings, one['title']) : null,
     body: means == null ? null : _t('means.$means'),
     danger: danger,
     held: held,

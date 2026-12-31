@@ -17,7 +17,7 @@ import '../parts/figures.dart' show daysNamed;
 import '../parts/said.dart';
 import 'chance_desk.dart';
 import 'chance_way.dart' show StageRun;
-import 'paper_lead.dart' show FootBeside, byItsNumber, hueOfBasis, inOneLine, lightsOf, quietly;
+import 'paper_lead.dart' show FootBeside, hueOfBasis, inOneLine, lightsOf, quietly;
 
 /// What it is on black, over the run of its twelve stages.
 class ChanceHead extends StatelessWidget {

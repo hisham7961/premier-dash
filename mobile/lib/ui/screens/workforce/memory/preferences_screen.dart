@@ -198,6 +198,9 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     return askAct(
       word('remove'),
       title: word('removeTitle'),
+      record: one['kind'] == 'language'
+          ? memorySay(strings, 'preview.languages.${one['text']}')
+          : isolated('${one['text']}'),
       body: word('removeBody'),
       danger: true,
       asks: () async =>
