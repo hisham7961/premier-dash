@@ -628,6 +628,66 @@
       "page": "^EntitiesScreen$",
       "what": "^25000 KWD \"سجلها قسماً قسماً\"$",
       "why": "What is read from the own books of the company is a violet piece with a name of its own, twice in it and once in what its books say, and no longer under the heading of its record."
+    },
+    {
+      "page": "^legal/ProductsScreen$",
+      "what": "\" now, without \".*(before|التسجيل قبل|يبا)|^\"(Vitalis|Orion|NordMed|Crescent|Zenith) .* now",
+      "why": "The rule nearly every market of these products rests on is said once under the list (Rule: Registration before marketing), and in a row only where it is another; the first product stands on the amber piece with its markets under it."
+    },
+    {
+      "page": "^legal/ProductsScreen$",
+      "what": "to /(IndustriesScreen|ComplianceScreen)$|^\"(الأنشطة|المنتجات والأسواق|الرقمنة والتقنية)\" |^\"Products & markets\" is ",
+      "why": "The pages of the group were a row of chips; they stand in the sheet the pill at the head opens, by the same names and with what each is for."
+    },
+    {
+      "page": "^GuardrailPolicyScreen$",
+      "what": "^\"90 (يوماً|days)\"",
+      "why": "The days it is tried over stand once, on the piece \"What it would have done\", with 90 chosen as before; seen on policies 2 and 4."
+    },
+    {
+      "page": "^MonitoringScreen$",
+      "what": "(لم يُفحص بعد|Not looked at yet) ",
+      "why": "Subjects nobody has looked at differ in their rhythm alone: under \"Not looked at yet\" a line for each rhythm names them and opens on them, and the day each rhythm comes round next is in the black piece, at the end of its line of dots."
+    },
+    {
+      "page": "^MonitoringScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \".*(والقادم في|next on)\"",
+      "why": "The day a rhythm comes round next stands once, at the end of its line of dots in the black piece, and no longer in every subject."
+    },
+    {
+      "page": "^MonitoringScreen$",
+      "what": "^0 \"(من أصل تُتابَع|Out of that are watched)\"",
+      "why": "Before the first look nobody knows whether there is anything to find: the piece says \"Not known\", out of 16 that are watched, and never a nought."
+    },
+    {
+      "page": "^MonitoringScreen$",
+      "what": "^(ما يُتابَع|What is watched)$",
+      "why": "The list has the name of what is true of its rows: \"What it found\", \"What it could not see\", \"Nothing found\" or \"Not looked at yet\"."
+    },
+    {
+      "page": "^MonitoringScreen$",
+      "what": "^\"(التقويم والموافقات|المتابعة|التقويم|أعمالي|الموافقات|Calendar & approvals|Monitoring)\" ",
+      "why": "The group and the page in it are one pill at the head and are read together; it opens the sheet of all pages, where the others of the group stand by the same names."
+    },
+    {
+      "page": "^MonitoringScreen$",
+      "what": "without \"(الكيان القانوني|legal entity)\"",
+      "why": "The company is chosen under the title of the page, where its name needs no label."
+    },
+    {
+      "page": "^MonitoringScreen$",
+      "what": "^the link to /SubjectScreen was called",
+      "why": "A subject is called by its name; that it was not looked at yet and how often it is due stand over it, once for all of them."
+    },
+    {
+      "page": "^WriteRuleScreen$",
+      "what": "^7 \"(الخطوة من|Step of)\"",
+      "why": "Six steps instead of seven: what the rule looks at is asked in the step on whom it holds for, where the answer is used, and its line in the last step says it."
+    },
+    {
+      "page": "^WriteRuleScreen$",
+      "what": "^GET /legal/(rule-versions/134|packs/64/versions/38)\\?|^2027 \"|^(مدة حفظ السجلات|How long records are kept|صحّحها|Put it right)$",
+      "why": "The tour of the release before came to this page by correcting rule 134 of pack 64, and now by a new rule of pack 147: the words are those of that rule. Correcting one opens the page as before, with its name, its kind and the version it goes into on the black piece; seen on rule 132."
     }
   ]
 }
