@@ -80,38 +80,42 @@ class BetweenUs extends StatelessWidget {
       ],
     );
 
-    return Exchange(
-      from: from,
-      until: until,
-      how: one['state'] == 'standing'
-          ? Holding.stands
-          : one['state'] == 'not_begun'
-          ? Holding.ahead
-          : Holding.over,
-      today: now,
-      above: side(
-        one['requests'],
-        isOwn ? 'legal.portal.tabs.requests' : 'legal.adviser.requests',
-        (hues) => hues.amber,
-        'needed_on',
-        'neededOn',
-        (row) => '${row['title'] ?? ''}',
-      ),
-      below: side(
-        one['reviews'],
-        isOwn ? 'legal.portal.tabs.reviews' : 'legal.adviser.reviews',
-        (hues) => hues.sky,
-        'wanted_by',
-        'wantedBy',
-        (row) => subjectName(strings, row['subject']),
-      ),
-      says: daysOf(context, one),
-      dayIn: (day) => formats.dayInList(day.toIso8601String().substring(0, 10)),
-      names: (
-        today: strings('legal.shared.today'),
-        done: t('done'),
-        open: t('open'),
-        late: t('late'),
+    // The adviser's side is orchid on either side of the door.
+    return InHue(
+      (hues) => hues.orchid,
+      child: Exchange(
+        from: from,
+        until: until,
+        how: one['state'] == 'standing'
+            ? Holding.stands
+            : one['state'] == 'not_begun'
+            ? Holding.ahead
+            : Holding.over,
+        today: now,
+        above: side(
+          one['requests'],
+          isOwn ? 'legal.portal.tabs.requests' : 'legal.adviser.requests',
+          (hues) => hues.amber,
+          'needed_on',
+          'neededOn',
+          (row) => '${row['title'] ?? ''}',
+        ),
+        below: side(
+          one['reviews'],
+          isOwn ? 'legal.portal.tabs.reviews' : 'legal.adviser.reviews',
+          (hues) => hues.sky,
+          'wanted_by',
+          'wantedBy',
+          (row) => subjectName(strings, row['subject']),
+        ),
+        says: daysOf(context, one),
+        dayIn: (day) => formats.dayInList(day.toIso8601String().substring(0, 10)),
+        names: (
+          today: strings('legal.shared.today'),
+          done: t('done'),
+          open: t('open'),
+          late: t('late'),
+        ),
       ),
     );
   }
