@@ -239,7 +239,7 @@ Counts of everything are in `web.md`.
 | | `phonetabs:AccountRolesScreen.number` | filter | in it | |
 | ····· | `phone:ActSheet` | sheet | screens/legal/act_sheet.dart | empty, sending, refused |
 | ····· | `phone:FormSheet` | sheet | screens/legal/act_sheet.dart | empty, sending, refused, waiting |
-| r···· | `phone:ActivityScreen` | screen | screens/legal/activity_screen.dart, not reached: no address and no press led to it | empty, waiting |
+| r···j | `phone:ActivityScreen` | screen | screens/legal/activity_screen.dart, not reached: no address and no press led to it | empty, waiting |
 | r···· | `phone:legal/ReviewScreen` | screen | screens/legal/advice_screens.dart | empty |
 | r···· | `phone:legal/RequestScreen` | screen | screens/legal/advice_screens.dart |  |
 | r···· | `phone:AdviserScreen` | screen | screens/legal/adviser_screen.dart | empty |
@@ -258,12 +258,12 @@ Counts of everything are in `web.md`.
 | | `phonetabs:PortalRoomScreen.build` | tabs | in it | |
 | r···j | `phone:CalendarScreen` | screen | screens/legal/calendar_screen.dart | empty, refused |
 | | `phonepart:WorkingDays` | part | in it | |
-| r···· | `phone:legal/CaseScreen` | screen | screens/legal/case_screen.dart | empty |
+| r···j | `phone:legal/CaseScreen` | screen | screens/legal/case_screen.dart | empty |
 | | `phonepart:CaseCorrection`*, `phonepart:CasePapers`*, `phonepart:CaseFine`, `phonepart:CaseStep`*, `phonepart:WholeMatter`* | part | in it | |
-| r···· | `phone:legal/CasesScreen` | screen | screens/legal/cases_screen.dart | empty, refused |
+| r···j | `phone:legal/CasesScreen` | screen | screens/legal/cases_screen.dart | empty, refused |
 | | `phonesheet:filters.title@cases_screen` | sheet | in it | |
 | | `phonepart:NextDayOfCases`*, `phonepart:LateCases`*, `phonepart:CaseRows`* | part | in it | |
-| r···· | `phone:CenterSettingsScreen` | screen | screens/legal/center_settings_screen.dart | empty, sending, refused |
+| r···j | `phone:CenterSettingsScreen` | screen | screens/legal/center_settings_screen.dart | empty, sending, refused |
 | | `phonesheet:CenterParts._change` | sheet | in it | |
 | | `phonepart:CenterParts`, `phonepart:WhatStaysOwed`* | part | in it | |
 | r···j | `phone:ChangeScreen` | screen | screens/legal/change_screen.dart | empty, refused, waiting |
@@ -279,7 +279,7 @@ Counts of everything are in `web.md`.
 | | `phonetabs:CompanyDayScreen.build` | tabs | in it | |
 | ····· | `phone:BoxSheet` | sheet | screens/legal/company_forms.dart, not reached: its screen was not opened | empty, sending, refused |
 | ····· | `phone:_ChoiceSheet` | sheet | screens/legal/company_forms.dart, not reached: its screen was not opened | empty, sending, refused |
-| r···· | `phone:CompanyLawSearchScreen` | screen | screens/legal/company_law_search_screen.dart | empty |
+| r···j | `phone:CompanyLawSearchScreen` | screen | screens/legal/company_law_search_screen.dart | empty |
 | r···· | `phone:CompanyLifeScreen` | screen | screens/legal/company_life_screen.dart | empty, refused, waiting |
 | | `phonesheet:Timeline.Happening` | sheet | in it | |
 | | `phonetabs:ChangesPanel.build` | filter | in it | |
@@ -318,7 +318,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:CrossBorderScreen` | screen | screens/legal/cross_border_screen.dart | empty |
 | | `phonepart:BorderGate`* | part | in it | |
 | r···· | `phone:CrossingScreen` | screen | screens/legal/crossing_screen.dart | empty, refused |
-| r···· | `phone:CustomReportScreen` | screen | screens/legal/custom_report_screen.dart | empty |
+| r···j | `phone:CustomReportScreen` | screen | screens/legal/custom_report_screen.dart | empty |
 | | `phonesheet:remove` | sheet | in it | |
 | | `phonepart:ReportOnShow`*, `phonepart:ReportFile`*, `phonepart:AboutReport`* | part | in it | |
 | r···· | `phone:DataRoomScreen` | screen | screens/legal/data_room_screen.dart | empty, sending, refused, waiting |
@@ -352,9 +352,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:EverybodysWorkScreen` | screen | screens/legal/everybodys_work_screen.dart | empty |
 | | `phonesheet:filters.title@everybodys_work_screen` | sheet | in it | |
 | | `phonepart:DuePosts`* | part | in it | |
-| r···· | `phone:ExecutiveReviewScreen` | screen | screens/legal/executive_review_screen.dart | empty |
+| r···j | `phone:ExecutiveReviewScreen` | screen | screens/legal/executive_review_screen.dart | empty |
 | | `phonepart:StepsOnWay`*, `phonepart:ReviewSteps`* | part | in it | |
-| r···· | `phone:ExecutiveReviewsScreen` | screen | screens/legal/executive_reviews_screen.dart | empty |
+| r···j | `phone:ExecutiveReviewsScreen` | screen | screens/legal/executive_reviews_screen.dart | empty |
 | | `phonesheet:Reviews._ask` | sheet | in it | |
 | r···· | `phone:legal/ExpansionScreen` | screen | screens/legal/expansion_screen.dart | empty, refused |
 | | `phonepart:PlacesAsked`*, `phonepart:PlaceBlock`*, `phonepart:PlacesOf`* | part | in it | |
@@ -374,7 +374,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:PickSheet` | sheet | screens/legal/form_asks.dart, not reached: its screen was not opened | empty |
 | | `phonesheet:form_asks.Function`, `phonesheet:PickField.PressField@form_asks`, `phonesheet:legal.form.add` | sheet | in it | |
 | | `phonepart:AmountField`, `phonepart:RowsField` | part | in it | |
-| r···· | `phone:FoundPagesScreen` | screen | screens/legal/found_pages_screen.dart | empty, waiting |
+| r···j | `phone:FoundPagesScreen` | screen | screens/legal/found_pages_screen.dart | empty, waiting |
 | r···j | `phone:legal/GovernanceScreen` | screen | screens/legal/governance_screen.dart | empty, refused, waiting |
 | | `phonepart:TwoLanes`* | part | in it | |
 | r···j | `phone:GuardrailDecisionScreen` | screen | screens/legal/guardrail_decision_screen.dart | empty, waiting |
@@ -395,8 +395,8 @@ Counts of everything are in `web.md`.
 | | `phonepart:BesideTheLaw`*, `phonepart:DraftsFromTexts`, `phonepart:FormsOfPlace`, `phonepart:PlaceWalks`, `phonepart:PublishedRates`, `phonepart:SourcesLookedFor` | part | in it | |
 | r···j | `phone:JurisdictionsScreen` | screen | screens/legal/jurisdictions_screen.dart | empty |
 | | `phonepart:PlacesActs` | part | in it | |
-| r···· | `phone:LawSearchScreen` | screen | screens/legal/law_search_screen.dart | empty, refused |
-| r···· | `phone:LegalHistoryScreen` | screen | screens/legal/legal_history_screen.dart | empty |
+| r···j | `phone:LawSearchScreen` | screen | screens/legal/law_search_screen.dart | empty, refused |
+| r···j | `phone:LegalHistoryScreen` | screen | screens/legal/legal_history_screen.dart | empty |
 | | `phonesheet:filters.title@legal_history_screen` | sheet | in it | |
 | | `phonepart:HistoryDays`* | part | in it | |
 | r···j | `phone:LegalPage` | screen | screens/legal/legal_page.dart | empty, refused |
@@ -405,15 +405,15 @@ Counts of everything are in `web.md`.
 | | `phonepart:LetterReply`*, `phonepart:LetterLead`* | part | in it | |
 | r···· | `phone:WritingScreen` | screen | screens/legal/letter_writing.dart, not reached: no address and no press led to it | empty, sending, refused |
 | rs··· | `phone:SourceSheet` | sheet | screens/legal/letter_writing.dart, not reached: its screen was not opened | empty, sending, refused |
-| r···· | `phone:PlainPage` | screen | screens/legal/market_pieces.dart | empty, waiting |
+| r···j | `phone:PlainPage` | screen | screens/legal/market_pieces.dart | empty, waiting |
 | | `phonesheet:PlainPage._add`, `phonesheet:filters.title@market_pieces` | sheet | in it | |
 | | `phonetabs:PlainPage.ThumbBar` | tabs | in it | |
 | | `phonepart:NothingRecorded`* | part | in it | |
 | r···j | `phone:MonitoringScreen` | screen | screens/legal/monitoring_screen.dart | empty |
 | r···j | `phone:SubjectScreen` | screen | screens/legal/monitoring_screen.dart | empty |
-| r···· | `phone:OfficerRunScreen` | screen | screens/legal/officer_run_screen.dart | empty |
+| r···j | `phone:OfficerRunScreen` | screen | screens/legal/officer_run_screen.dart | empty |
 | | `phonepart:RunCourse`* | part | in it | |
-| r···· | `phone:legal/OfficerScreen` | screen | screens/legal/officer_screen.dart | refused, waiting |
+| r···j | `phone:legal/OfficerScreen` | screen | screens/legal/officer_screen.dart | refused, waiting |
 | | `phonepart:OfficerHours`*, `phonepart:OperationLine`*, `phonepart:SuggestionsInTurn`*, `phonepart:SuggestionLists`* | part | in it | |
 | r···· | `phone:legal/OnboardingScreen` | screen | screens/legal/onboarding_screen.dart | empty, sending, refused |
 | r···· | `phone:OnboardingStepsScreen` | screen | screens/legal/onboarding_steps_screen.dart | empty |
@@ -454,9 +454,9 @@ Counts of everything are in `web.md`.
 | rs··· | `phone:EstimateSheet` | sheet | screens/legal/risk_acts.dart, not reached: its screen was not opened | empty, sending, refused, waiting |
 | ····· | `phone:RuleSheet` | sheet | screens/legal/risk_rule.dart, not reached: its screen was not opened | empty, sending, refused |
 | | `phonepart:ConditionLines`* | part | in it | |
-| r···· | `phone:RiskScreen` | screen | screens/legal/risk_screen.dart | empty |
+| r···j | `phone:RiskScreen` | screen | screens/legal/risk_screen.dart | empty |
 | | `phonepart:RiskFine`*, `phonepart:RiskLead`*, `phonepart:RiskPlace`*, `phonepart:RiskEvidence`, `phonepart:BrokenRule` | part | in it | |
-| r···· | `phone:RisksScreen` | screen | screens/legal/risks_screen.dart | empty, refused |
+| r···j | `phone:RisksScreen` | screen | screens/legal/risks_screen.dart | empty, refused |
 | | `phonesheet:Register.record`, `phonesheet:filters.title@risks_screen` | sheet | in it | |
 | | `phonepart:RiskForecast`, `phonepart:RiskGrid`, `phonepart:GridKey`*, `phonepart:RiskCells`*, `phonepart:WhatTheyMayCost`*, `phonepart:ConfirmedRisks`*, `phonepart:BehindTheCost`*, `phonepart:RiskRows`* | part | in it | |
 | r···j | `phone:RuleVersionScreen` | screen | screens/legal/rule_version_screen.dart | empty |
@@ -506,7 +506,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:TreatiesScreen` | screen | screens/legal/treaties_screen.dart | empty |
 | | `phonetabs:Treaties.said` | filter | in it | |
 | ····· | `phone:TreatyScreen` | screen | screens/legal/treaty_screen.dart | empty |
-| r···· | `phone:WhatAppliesScreen` | screen | screens/legal/what_applies_screen.dart | empty, waiting |
+| r···j | `phone:WhatAppliesScreen` | screen | screens/legal/what_applies_screen.dart | empty, waiting |
 | | `phonesheet:filters.title@what_applies_screen` | sheet | in it | |
 | | `phonepart:UncoveredSubjects` | part | in it | |
 | r···j | `phone:legal/WorkspaceScreen` | screen | screens/legal/workspace_screen.dart | empty, sending, refused, waiting |
