@@ -232,6 +232,43 @@ void main() {
     );
   });
 
+  for (final language in ['en', 'ar']) {
+    testWidgets('a lead with nothing to say leaves no empty half on a tablet, $language', (
+      tester,
+    ) async {
+      final says = ValueNotifier(false);
+      addTearDown(says.dispose);
+      await _show(
+        tester,
+        language: language,
+        size: const Size(1024, 768),
+        Scaffold(
+          body: SingleChildScrollView(
+            child: Sides.led([
+              ValueListenableBuilder(
+                valueListenable: says,
+                builder: (context, isThere, _) => isThere
+                    ? const SizedBox(height: 80, key: Key('lead'))
+                    : const SizedBox.shrink(),
+              ),
+              const SizedBox(height: 40, key: Key('list')),
+            ]),
+          ),
+        ),
+      );
+      final list = find.byKey(const Key('list'));
+      expect(tester.getSize(list).width, 1024);
+
+      says.value = true;
+      await tester.pump();
+      final lead = tester.getRect(find.byKey(const Key('lead')));
+      final beside = tester.getRect(list);
+      expect(lead.width, greaterThan(beside.width));
+      expect(beside.top, lead.top);
+      expect(language == 'ar' ? lead.left > beside.right : lead.right < beside.left, isTrue);
+    });
+  }
+
   testWidgets('a register builds the rows that are in sight', (tester) async {
     await _show(tester, wholePages['register']!(false));
     expect(find.text('INV/2026/1200'), findsOneWidget);
