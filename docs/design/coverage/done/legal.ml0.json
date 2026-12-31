@@ -940,6 +940,27 @@
       "words": "Who, how bad and how likely look like the day and the words beside them; a choice that may be taken back has its cross, one that is needed has only its arrow."
     }
   },
+  "phonepart:ActRow": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The likeliest act is filled and the others outlined, side by side while there is room; a refusal is said beneath them and not in a window."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "whole": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Risk 2 and risk 3 with a fine, each with every act the server allows."
+    },
+    "works": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Record a payment, take it off and move it to a tax were opened from it in both languages."
+    }
+  },
   "phonepart:BeadKey": {
     "judged": {
       "by": "judge-ml0",
@@ -1148,6 +1169,48 @@
       "words": "Open the run and Open what it is about lead from a task to its record with the arrow of the page, on lime as well as in a white row."
     }
   },
+  "phonepart:LetterPart": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "A base and no part of its own: it gives the pieces of a letter their letter, their words and the row that opens a paper, and draws nothing itself. What is seen is judged at LetterDemand, LetterAmounts, LetterTasks and the others built on it."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "whole": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Read in the source beside the release before: the same helpers, and a paper is a row of the kit."
+    },
+    "works": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Nothing in it is pressed; the paper row it builds is pressed on the page of a letter."
+    }
+  },
+  "phonepart:LinkText": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The violet word became ink with the arrow of every way on, for colour alone did not say that it opens something; it stays 44 high."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "whole": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "See the checks, twice in the closing of November, in both releases."
+    },
+    "works": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "The arrow and the height were looked at; it was not pressed here."
+    }
+  },
   "phonepart:MainButton": {
     "rethought": {
       "by": "ml0",
@@ -1196,6 +1259,27 @@
       "words": "In place is said in green under the thing the calendar needs from outside, with whom it comes from; read in the opened line at its foot."
     }
   },
+  "phonepart:Panel": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "One hairline under the head, where each row had one; what is said of all of it stands under its name, and a long one shows its first rows."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "whole": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Closing of November in both releases: books, steps and what was asked for hold the same rows."
+    },
+    "works": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "The rows in it opened from the same places; the button at its foot asks for more."
+    }
+  },
   "phonepart:QuestionBoxComing": {
     "rethought": {
       "by": "ml0",
@@ -1226,6 +1310,27 @@
       "by": "judge-ml0",
       "on": "2026-12-31",
       "words": "Five bars of unequal length at the place of the five questions on black, the cut already where the box grips in; it looks the same on the light and the dark ground."
+    }
+  },
+  "phonepart:QuoteText": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "Words from outside stand behind one upright line at the edge they begin at, in the direction they were written in, so that English in an Arabic page is seen to be a quotation."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "whole": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "The reason of a fine on risk 3 and the note of the rent agreement in the closing."
+    },
+    "works": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Nothing in it is pressed; it is read out in its own direction."
     }
   },
   "phonepart:RecordTrail": {
@@ -1267,6 +1372,27 @@
       "words": "Approval date and approvers needed share a row under quiet labels, the version stands below, and each value keeps its own reading direction in Arabic."
     }
   },
+  "phonepart:RowsCard": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The lines between the rows are gone and the head keeps one; the act of the list stands at the end of the head in ink and no longer in violet."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "whole": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Anti-money-laundering controls beside the release before: assessments and what is asked of the entity."
+    },
+    "works": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "The act Add was looked at, at the head of the assessments where it was; it was not pressed."
+    }
+  },
   "phonepart:SmallWords": {
     "rethought": {
       "by": "ml0",
@@ -1297,6 +1423,27 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:StateChip": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The coloured pill became a mark and the word beside it, so that ten rows of a list no longer wear ten boxes; the tint stays on what wants attention."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "whole": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "Closing of November beside the release before, every state is there by name."
+    },
+    "works": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "words": "It says and does nothing; the row around it is what opens."
     }
   },
   "phonepart:StepNumber": {
