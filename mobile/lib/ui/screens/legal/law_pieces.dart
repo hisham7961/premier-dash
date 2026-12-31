@@ -11,14 +11,11 @@ import '../../../data/rules_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
-import '../../../models/law.dart';
 import '../../../models/papers.dart';
 import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
-import '../../widgets/states.dart' show SectionedPage;
 import 'act_sheet.dart';
 import 'jurisdiction_screen.dart';
-import 'legal_modules.dart';
 import 'pack_screen.dart';
 import 'paper_pieces.dart';
 import 'rule_version_screen.dart';
@@ -122,99 +119,16 @@ class Caution extends StatelessWidget {
   );
 }
 
-/// The way a version takes to force: every step, who did it and when, and what the next one asks.
-///
-/// What the next step takes stands under the steps, and only for somebody whose step it is. Everybody
-/// else is told what it waits for and whose it is. Approving is on the page of approvals.
-class PathCard extends StatelessWidget {
-  const PathCard({
-    super.key,
-    required this.desk,
-    required this.title,
-    required this.path,
-    this.acts = const {},
-    this.others = const [],
-    this.done,
-  });
-
-  final Desk desk;
-  final String title;
-  final Json path;
-
-  /// What does each step, by its code.
-  final Map<String, RecordAct> acts;
-
-  /// What else can be done about the version, whatever step it is at.
-  final List<RecordAct?> others;
-  final Future<void> Function(Object answer)? done;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final next = mapOrNull(path['next']);
-    final mine = next != null && (desk.auth.user?.can('${next['permission']}') ?? false);
-
-    final offered = [if (mine) acts[next['step']], ...others].nonNulls.toList();
-    final foot = [
-      if (!desk.fromOutside) ...[
-        if (next?['step'] == 'approved')
-          LinkText(
-            strings('legal.shared.openApprovals'),
-            onTap: () async {
-              await openPage<void>(context, LegalModule.approvals.screen(desk.auth, desk.filters));
-              if (context.mounted) await SectionedPage.refresh(context);
-            },
-          ),
-        if (offered.isNotEmpty) ActRow(offered, done: done),
-      ],
-    ];
-
-    return Panel(
-      title: title,
-      rows: [
-        for (final step in rowsOf(path['steps']))
-          PanelRow(
-            children: [
-              FigureRow(
-                start: Text(saidOf(strings, step['name']) ?? '', style: theme.textTheme.bodyLarge),
-                end: switch (step['state']) {
-                  'done' => UprightIcon(Signs.check, size: 18, color: colors.positive),
-                  'now' => StatusChip(strings('legal.law.now'), tone: colors.warning),
-                  _ => const SizedBox.shrink(),
-                },
-              ),
-              if (step['state'] == 'done')
-                if (_who(context, strings, step) case final who when who.isNotEmpty)
-                  ProseText(who, style: theme.textTheme.bodySmall),
-              if (step['state'] == 'open')
-                ProseText(saidOf(strings, step['note']) ?? '', style: theme.textTheme.bodySmall),
-              if (next != null && step['step'] == next['step']) ...[
-                ProseText(saidOf(strings, next) ?? '', style: theme.textTheme.bodyMedium),
-                if (whoseStep(strings, next, mine: mine) case final whose?)
-                  ProseText(whose, style: theme.textTheme.bodySmall),
-              ],
-            ],
-          ),
-      ],
-      foot: foot.isEmpty
-          ? null
-          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: foot),
-    );
-  }
-
-  static String _who(BuildContext context, Strings strings, Json step) => together(strings, [
-    if (step['by'] != null) named(step['by']),
-    if (step['at'] case final String at) isolated(formatsOf(context).dateTime(at)),
-  ]);
-}
-
 /// The steps of a version to force, each with who took it and when.
 class StepsTaken extends StatelessWidget {
   const StepsTaken(this.steps, {super.key});
 
   final List<Json> steps;
+
+  static String _who(BuildContext context, Strings strings, Json step) => together(strings, [
+    if (step['by'] != null) named(step['by']),
+    if (step['at'] case final String at) isolated(formatsOf(context).dateTime(at)),
+  ]);
 
   @override
   Widget build(BuildContext context) {
@@ -227,7 +141,7 @@ class StepsTaken extends StatelessWidget {
           EntryRow(
             name: saidOf(strings, step['name']) ?? '',
             about: switch (step['state']) {
-              'done' => PathCard._who(context, strings, step),
+              'done' => _who(context, strings, step),
               'open' => saidOf(strings, step['note']) ?? '',
               _ => '',
             }.ifAny,
