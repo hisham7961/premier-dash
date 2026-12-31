@@ -30,7 +30,7 @@ class UpdateScreen extends StatelessWidget {
       isCut: true,
       asks: strings(appIsTooOld ? 'update.appTitle' : 'update.serverTitle'),
       says: strings(appIsTooOld ? 'update.appBody' : 'update.serverBody'),
-      foot: [Text('${strings('settings.server')}: \u2066${auth.serverBase ?? '—'}\u2069')],
+      foot: [Text(serverLine(context, auth.serverBase))],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.four,

@@ -89,6 +89,17 @@
 - Meant: a step is drawn only where every part has a figure in the money of the whole; ranges and what is unknown are written alone.
 - Not seen in the running app, only in tests: papers withheld, lines of the books, more parts than are listed, no part at all.
 
+**Stands:** TaxAlternativesScreen (`/legal/tax-position/alternatives?entity=1`, `entity=2` with none named, `4` without books). One that takes something off, one that would and one under a treaty are an answer by hand: `SHOT_GIVE="/entities/3/tax-alternatives=/tmp/premier-v4/tmp/shots/ml1/alt.json"` where the app starts.
+- Meant: the review nobody has done is said once in the piece that grips in (sky where the record holds everything, lime where a paper is missing and this reader has `tax.prepare_calculations`); that nothing here is guaranteed stands in "How these figures are worked out"; the period is said by the frame.
+- A test of a page over books gives the entity `own_books`, or it finds them closed.
+
+**Stands:** TaxSettingsScreen (`/legal/tax` as the invented world has it: nobody stated anything; the second company has three taxes without a line). A company that is registered, with taxes on their lines and one without, is an answer by hand: `SHOT_GIVE="/tax/settings=/tmp/premier-v4/tmp/shots/ml1/set.json"` where the app starts; the forms by `TAP='Edit'` and `TAP='Decide: Reverse charge'`, another company by `TAP='Cedarline Medical Supplies|Cedarline Laboratories'`.
+- An act at one more place: the first tax with no line is decided on the lime piece with the same sheet as in its row. Where a change waits for this reader the piece is not lime.
+- Meant: a row opens the decision itself and says "Decide" only while it is open; the company is named by the pick alone; what the change waits for is said beside the button of both forms.
+- Not seen in the running app, only in tests: a change that waits (`WaitingChanges` stands in its old clothes and is shared with four pages), a reader. Not seen at all: earlier registrations, companies that are withheld.
+
 **Asked:** proof 53044830803 over FilingsScreen, FilingScreen, FilingAdjustmentsScreen, FilingReportsScreen, TaxLedgerScreen, TaxRegisterScreen, TaxWorkingsScreen, TaxWorkingScreen; nobody has read it.
 
-**Next:** the pages of the last part (TaxAlternativesScreen, TaxSettingsScreen, AccountRolesScreen, PricingFilesScreen, PricingFileScreen, DealingsScreen, DealingRecordsScreen). `BookChoice`, `NoBooks` and `RulesBehind` still want their words. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.
+**To look at quickly:** `bash /tmp/premier-v4/tmp/shots/ml1/look.sh OUT.jpg HEIGHT ADDRESS CORNERS TAP …` draws and lays on one sheet; `ask.mjs PATH` asks the server.
+
+**Next:** the pages of the last part (AccountRolesScreen, PricingFilesScreen, PricingFileScreen, DealingsScreen, DealingRecordsScreen). `BookChoice`, `NoBooks` and `RulesBehind` still want their words. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.

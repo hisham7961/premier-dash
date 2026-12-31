@@ -218,6 +218,14 @@ class HouseWords extends StatelessWidget {
   }
 }
 
+/// Which server is spoken to, under a page before one is in. In large letters the address has a line of its own and is not
+/// broken within.
+String serverLine(BuildContext context, String? address) {
+  final isLarge = MediaQuery.textScalerOf(context).scale(16) > 19;
+
+  return '${Strings.of(context)('settings.server')}:${isLarge ? '\n' : ' '}\u2066${address ?? '—'}\u2069';
+}
+
 /// The way back from the door, and what is under way there. Where nothing is named, the house says its word under it.
 class DoorBack extends StatelessWidget {
   const DoorBack({super.key, required this.says, required this.onBack, this.title});

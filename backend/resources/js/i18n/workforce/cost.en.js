@@ -86,7 +86,7 @@ export default {
         inForce: 'In force', waiting: 'Waits for approval', before: 'Earlier budgets', none: 'No budget is in force. Nothing is paid for until one is approved.',
         ofOffice: 'At most {amount} of the {limit} the whole office may spend in a month', ask: 'Ask for a budget', askBody: 'Nothing is paid until somebody else approves it.', askAct: 'Ask', asked: 'The budget waits for approval.',
         now: 'Set a budget', nowBody: 'It is in force as soon as you confirm with your password.', nowAct: 'Set', set: 'The budget is in force.',
-        change: 'Change', changeTitle: 'A new budget for: {name}', changeThis: 'Change this budget', nowIs: 'Now {amount}', changeBody: 'It takes the place of the one in force. What was spent goes on counting.',
+        change: 'Change', changeThis: 'Change this budget', nowIs: 'Now {amount}', changeBody: 'It takes the place of the one in force. What was spent goes on counting.',
         states: { waiting: 'Waits for approval', in_force: 'In force', refused: 'Turned down', withdrawn: 'Withdrawn', replaced: 'Replaced', ended: 'Ended', ran_out: 'Its last day is over' },
         amount: '{amount} {window}', inUsd: '{amount} a month at the rate of {day}', pays: 'Pays: {sources}', paysNothing: 'Pays nobody. This part of the office takes no paid work.',
         limit: '{unit}: {most} {window}', together: 'At most {most} at work at the same time', until: 'Until {day}', noEnd: 'No last day',
