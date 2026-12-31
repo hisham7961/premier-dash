@@ -490,15 +490,15 @@
   },
   "web:legal.closing.period": {
     "rethought": {
-      "by": "dc0",
-      "on": "2026-12-29",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "How far is this period, who holds it now, and what keeps it open?",
       "leads": "How it stands now in words, the steps that are still open by name, and under them the line of its way with who holds each part",
-      "why": "The state leads as a sentence and what stands between today and the review follows it by name, the step the books themselves hold first, in the same marks as the cells of the way under it. What holds it is counted by kind on coral beside it; the act of the step takes that place on the signal once there is one, with what follows said beside its button. Who did the steps is said once where it was one person on one day. The work itself is five views under one bar."
+      "why": "How it stands leads as a sentence over the way to approval, whose cells fill the room under it at one height for all three parts. What holds it up is a piece of its own, named as such, with how many things and of which kind; the count of the steps stands under their name as text and no longer inside the heading."
     },
     "seen": {
-      "by": "dc0",
-      "on": "2026-12-29"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:ClosingPeriodPage.view": "Checklist, figures, documents, signing and history under one bar",
@@ -580,10 +580,11 @@
       "part:legal/closing/SignedOn": "What was signed: asked by whom, signed by whom, in what capacity",
       "part:legal/closing/TheWay": "The way of a period as blocks: done, now, later, with the name under each step"
     },
-    "judged": {
-      "by": "judge-dc0",
-      "on": "2026-12-30",
-      "words": "The review no longer stands is said as the headline, the steps are cells by stage with review and approval hatched until they come, and the one act is on lime. I turned to figures, documents and signing in both faces and on a phone: checks as cells, books beside the bank, files as sheets, signatures by stage."
-    }
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a sentence, Not ready for review, and by the drawing of the way; in a hand the first figure is how many things hold it, which comes after both."
+      }
+    ]
   }
 }
