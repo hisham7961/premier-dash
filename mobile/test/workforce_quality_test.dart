@@ -150,7 +150,10 @@ void main() {
   testWidgets('a figure without a value is not known, and never nought', (tester) async {
     final screen = await open(tester, _review(41));
 
-    expect(screen.says('Not known'), isTrue);
+    // It stands under what is not known, by its name and with the reason nobody knows it.
+    expect(screen.says('What is not known'), isTrue);
+    expect(screen.says('Delivery cost'), isTrue);
+    expect(screen.says('No cost is recorded.'), isTrue);
     expect(screen.lines.where((line) => RegExp(r'^0(\.0+)? KWD$').hasMatch(line)), isEmpty);
     expect(screen.lines, contains('1,250.500 KWD'));
   });
