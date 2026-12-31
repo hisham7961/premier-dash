@@ -198,6 +198,17 @@
       "page": "^workforce\\.governance$",
       "what": "GET /workforce/offices/1/now",
       "why": "What moves in the office is asked when the page opens and by the clock of the center; the press that asked it once more was the choice of the office, which stands in the bar now"
+    },
+    {
+      "page": "^workforce\\.governance$",
+      "what": "المبالغ المالية",
+      "after": "طلب صلاحيات",
+      "why": "Amounts of money is one of the kinds of data that are folded in the form; المالية is a group of permissions and stands where it stood"
+    },
+    {
+      "page": "^workforce\\.governance$",
+      "what": "المكتب.{0,3}\\(choice\\)",
+      "why": "The office is chosen in the bar, on this page as on every page of the center"
     }
   ],
   "faults": [
