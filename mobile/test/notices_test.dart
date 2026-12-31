@@ -99,7 +99,9 @@ void main() {
       ]),
     );
     expect(page.says('2 unread'), isTrue);
-    expect(page.times('Unread, 22 Dec 2026'), 2);
+    // The day stands once over all that came on it, and a row says the hour.
+    expect(page.times('22 Dec'), greaterThan(0));
+    expect(page.times('Unread, 11:15'), 2);
 
     await page.tap('A date comes closer');
     expect(page.lines, contains('Duty'));
@@ -111,7 +113,7 @@ void main() {
     await tester.pageBack();
     await page.settle();
     expect(page.says('1 unread'), isTrue);
-    expect(page.times('Unread, 22 Dec 2026'), 1);
+    expect(page.times('Unread, 11:15'), 1);
     expect(page.asked.where((one) => one.path == _feed), hasLength(1));
   });
 
@@ -276,7 +278,8 @@ void main() {
       isTrue,
     );
     expect(page.says('تولّاه مدير تجريبي، 22 ديسمبر 2026'), isTrue);
-    expect(page.says('غير مقروء، 22 ديسمبر 2026'), isTrue);
+    expect(page.says('22 ديسمبر'), isTrue);
+    expect(page.times('غير مقروء، 11:15'), 2);
     expect(page.driftingFigures(), isEmpty);
     for (final line in page.lines) {
       expect(line, isNot(matches(RegExp('[A-Za-z٠-٩]'))));

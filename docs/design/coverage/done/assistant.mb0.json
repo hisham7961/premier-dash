@@ -1,0 +1,19 @@
+{
+  "phone:NotificationsScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What was I told, on which day, and what of it needs me",
+      "leads": "How many nobody has read yet, on black, over the days they came on, a point for each in the colour of how grave it is",
+      "why": "The count that stood as a line over the list leads with its days and the one press that reads them all; the rows stand under their day and say the hour, and a notice for information has no word any more"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:NoticeWords": "One not read has a heavier name; the word stands beside a warning, a critical one and good news alone, and under a day the row says its hour",
+      "phonepart:WaitingAlerts": "It stands as it did, before the rows, since a quiet list without it reads as a quiet business; it was not drawn anew"
+    }
+  }
+}
