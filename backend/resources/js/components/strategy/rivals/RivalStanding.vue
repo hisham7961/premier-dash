@@ -14,7 +14,7 @@ import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyApi } from '../../../composables/useStrategyView.js';
 
-const props = defineProps({ rival: { type: Object, required: true }, shows: { type: String, default: 'all' } });
+const props = defineProps({ rival: { type: Object, required: true }, shows: { type: String, default: 'all' }, menu: { type: Boolean, default: false } });
 const emit = defineEmits(['done']);
 const { t, locale } = useI18n();
 const auth = useAuthStore();
@@ -41,7 +41,7 @@ const act = (decision, { reason, into }) => center.post(`/rivals/${props.rival.i
 </script>
 
 <template>
-  <DecisionBar v-if="shows === 'acts'" :acts="acts" :act="act" @done="emit('done', $event)" />
+  <DecisionBar v-if="shows === 'acts'" :acts="acts" :act="act" :menu="menu" @done="emit('done', $event)"><template v-if="$slots.more" #more><slot name="more" /></template></DecisionBar>
   <section v-else-if="shows === 'all' || hasNotes" class="stands">
     <StatusChip v-if="shows === 'all'" :tone="PARTY_TONES[state]" :label="labelOf(rival.state, locale)" />
     <p v-if="because"><bdi>{{ because }}</bdi></p>

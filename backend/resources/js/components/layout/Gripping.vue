@@ -80,6 +80,8 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 .is-gripping.gripping--bay > .gripping__lead { --clear: calc((100% + 10px) * var(--lead-wide) / 12); }
 .is-gripping:not(.gripping--plain) { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(var(--row-1), auto) minmax(var(--row-2), auto); }
 
+/* What waits is as high as its words: whatever the lead is higher than the two, the piece under it takes. */
+.is-gripping.gripping--step:has(> .gripping__beside > :is(.needs, .on-signal, .first)):has(> .gripping__others:not(:empty)) { grid-template-rows: minmax(var(--row-1), auto) minmax(var(--row-2), 1fr); }
 .is-gripping.gripping--fills { min-block-size: clamp(0px, calc(100dvh - 220px), 620px); }
 .is-gripping.gripping--fills > .gripping__lead :deep(.tile__body) { justify-content: center; }
 .is-gripping.gripping--step > .gripping__lead { grid-column: 1 / span var(--lead-wide); grid-row: 1 / 3; }

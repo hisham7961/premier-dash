@@ -167,3 +167,9 @@ The proof 53004202477 had not answered.
 - StatusWord was still not seen: no case of the invented world begins a duty, not even after `QUEUE_CONNECTION=sync php artisan premier:evaluate-obligations --entity=1`. It wants an answer by hand (`SHOT_GIVE`) and then its words.
 - From 21:00 UTC it is 2027 in Kuwait: pages that open on the quarter (CrossBorderScreen, ComplianceScreen) are empty in a world made before. Choose Q4 2026 or make the world anew before judging them.
 - The proof 53035987034 was still queued at 21:15: `told.sh`, then `still.mjs legal '^(…)$' --phone --words`.
+
+**Judged (31 December, night, 1 January in Kuwait).**
+- Every line of the piece has its judge; StatusWord stands (seen with an answer by hand on a recall with three duties) and still wants the words of its maker.
+- Mended: an engagement that is over folds what could have been assigned; CrossingScreen has Confirm and Correct together on the lime, or beside `Ask the rules again` where nothing waits; no lines between the rows of ProductFileScreen, ProductMarketsScreen and the card of the markets.
+- The proof 53035987034 was read as far as it had answered (AdviserScreen, AdvisersScreen, CrossBorderScreen, EngagementScreen, PortalPartScreen, ProductFileScreen, RequestScreen, ReviewScreen): 47 reasons, each held against the page. Open: `POST /legal/advisors/20/credentials` of AdviserScreen, which the walk cannot send without the calendar; its test sends it. The other parts of that run and 53038621505 were not there yet.
+- To see a state: `SHOT_GIVE="/cost-budget=FILE,/product-recalls/1=FILE"` where the app comes up (files in `tmp/shots/ml4/give`). TAP presses the last thing that holds the words: `إنشاء رابط جديد` finds a sentence in Arabic, `Make a new link` the button.

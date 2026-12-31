@@ -90,8 +90,10 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
 
 <template>
   <StrategyPage :title="t('strategy.markets.pages.expansion')" :subtitle="word('subtitle')">
-    <template #actions>
+    <template #ways>
       <OpenableLink class="way" to="/strategy/markets">{{ word('allMarkets') }}</OpenableLink>
+    </template>
+    <template #actions>
       <UiButton v-if="mayPrepare" variant="primary" :disabled="choices.resource.data.value === null" @click="write">{{ word('write') }}</UiButton>
     </template>
 

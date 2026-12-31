@@ -126,6 +126,7 @@ export default {
     },
     stock: { in_stock: 'in stock', out_of_stock: 'sold out', limited: 'few left', in_store_only: 'only in the shop', pre_order: 'to be ordered ahead', back_order: 'delivered later', made_to_order: 'made to order', reserved: 'reserved', discontinued: 'no longer sold' },
     channels: {
+        address: 'Address', tried: 'Last look',
         weeksNote: 'As many weeks are lit as had something published in them. Which weeks they were is not said here.',
         broken: 'A channel nobody can open',
         subtitle: 'What anybody can see of our channels, and the statistics you bring. Nothing is posted, answered or followed from here.',

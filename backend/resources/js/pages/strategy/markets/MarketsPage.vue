@@ -89,8 +89,10 @@ const more = computed(() => [
 
 <template>
   <StrategyPage :title="t('strategy.markets.pages.markets')" :subtitle="word('subtitle')">
-    <template #actions>
+    <template #ways>
       <OpenableLink class="way" to="/strategy/expansion">{{ word('compare') }}</OpenableLink>
+    </template>
+    <template #actions>
       <UiButton v-if="mayFollow" variant="primary" :loading="dialog.opening.value === 'add'" :disabled="choices.resource.data.value === null" @click="add">{{ word('add') }}</UiButton>
     </template>
     <FilterBar :hidden="narrowed">

@@ -151,17 +151,9 @@ String? sinceSaid(BuildContext context, Object? since, Object? asOf, {bool isAft
     switch (ageOf(Strings.of(context), since, asOf)) {
       final age? => opsPhone(Strings.of(context), 'since', {
         'age': isAfter ? age : asALine(age),
-        'when': formatsOf(context)
-            .momentInList(since as String?, isAged: _isOfTheYear(since, asOf)),
+        'when': formatsOf(context).momentInList(since as String?),
       }),
       null => null,
-    };
-
-/// Less than ten months from one moment to the other, so that no month stands for two of them.
-bool _isOfTheYear(Object? since, Object? asOf) =>
-    switch ((DateTime.tryParse('${since ?? ''}'), DateTime.tryParse('${asOf ?? ''}'))) {
-      (final from?, final to?) => to.difference(from).inDays < 300,
-      _ => false,
     };
 
 /// `Friday, 25 December 2026`, a day of the office whichever clock this phone keeps.

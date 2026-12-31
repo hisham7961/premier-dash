@@ -98,7 +98,13 @@ class CrossingScreen extends StatelessWidget {
       );
     }
     if (!isChecked) {
-      return (says: said('notConfirmed'), act: confirm(leads: true), also: null, other: null);
+      return (
+        says: said('notConfirmed'),
+        act: confirm(leads: true),
+        also: null,
+        // Whoever reads it against the document finds it right or puts it right.
+        other: _correct(context, supply),
+      );
     }
 
     return listOf(supply['answers']).isEmpty
@@ -106,10 +112,16 @@ class CrossingScreen extends StatelessWidget {
             says: strings('legal.crossBorder.answer.notAsked'),
             act: _ask(context, supply, primary: true),
             also: null,
-            other: null,
+            other: _correct(context, supply),
           )
         : null;
   }
+
+  RecordAct _correct(BuildContext context, Json supply) => RecordAct.asking(
+    Strings.of(context)('legal.crossBorder.supply.correct'),
+    () => _describe(SupplyActs(context, auth, entity), supply),
+    quiet: true,
+  );
 
   RecordAct _ask(BuildContext context, Json supply, {bool primary = false}) => RecordAct(
     Strings.of(context)(
@@ -151,7 +163,6 @@ class CrossingScreen extends StatelessWidget {
     final answers = rowsOf(supply['answers']);
     final duties = rowsOf(supply['obligations']);
     final next = _next(context, supply);
-    final isMissing = listOf(supply['missing']).isNotEmpty;
     String said(String key) => strings('legal.crossBorder.supply.$key');
 
     return [
@@ -202,7 +213,7 @@ class CrossingScreen extends StatelessWidget {
           RowPanel(
             title: said('says'),
             foot: mayWrite && (answers.isNotEmpty || description?['is_confirmed'] != true)
-                ? ActRow([_ask(context, supply)])
+                ? ActRow([_ask(context, supply), if (next == null) _correct(context, supply)])
                 : null,
             children: [
               for (final question in listOf(supply['questions']))
@@ -256,8 +267,6 @@ class CrossingScreen extends StatelessWidget {
                 ],
               ),
             ]),
-          if (mayWrite && description != null && !isMissing)
-            ActRow([RecordAct.asking(said('correct'), () => _describe(acts, supply), quiet: true)]),
         ],
       ),
     ];
