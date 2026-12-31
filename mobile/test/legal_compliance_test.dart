@@ -957,7 +957,7 @@ void main() {
       expect(page.says('1 reached no usable list, so nothing was compared.'), isTrue);
       expect(page.says('Finding no similar name on a list does not clear anybody.'), isTrue);
       expect(page.says('No list is on file, so no name can be compared.'), isTrue);
-      expect(page.lines, contains('Not compared'));
+      expect(page.lines.expand((line) => line.split('\n')), contains('Not compared'));
       expect(
         page.lines[page.lines.indexOf('Similar names waiting for a person') + 1],
         isNot('0'),
@@ -986,10 +986,11 @@ void main() {
       );
 
       inOrder(page, const [
+        'Similar names waiting for a person',
+        '71%',
         'Similar names to decide',
         'Customer or supplier',
         'Exemple Trading, EX-9',
-        'Likeness: 71%',
       ]);
       await page.tap('Decide');
       expect(page.says('Spelling alone decides nothing.'), isTrue);
