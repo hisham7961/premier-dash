@@ -323,7 +323,8 @@ class DifferenceRows extends StatelessWidget {
       return was == now
           ? [
               t('restsOtherwise', {
-                'says': now,
+                // The sentence goes on behind them, so a stop of their own is left to it.
+                'says': now.replaceFirst(RegExp(r'[.](?=\u2069*$)'), ''),
                 'before': words.nameOf('standings', before['standing']) ?? '',
                 'after': amidLine(words.nameOf('standings', after['standing'])),
               }),

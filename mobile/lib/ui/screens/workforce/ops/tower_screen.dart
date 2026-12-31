@@ -228,7 +228,8 @@ class _TowerState extends State<_Tower> {
           if (yours.isNotEmpty && hasWrong) isWrongNow(),
           if (yours.isEmpty && !hasWrong)
             Aside(Tile(child: SaidMark(opsPhone(strings, 'calm'), Signal.positive, Signs.check))),
-          if (others.isNotEmpty) _ReadOut(others, answer: _answer, ops: widget.ops, tap: tap),
+          if (others.isNotEmpty)
+            _ReadOut(others, counts: counts, answer: _answer, ops: widget.ops, tap: tap),
           // Where something is due and has not begun, "nothing comes" would be said beside it.
           if (next.isNotEmpty || dueAndWaiting == 0)
             Aside(
@@ -460,9 +461,16 @@ class _WrongNow extends StatelessWidget {
 
 /// The rows behind the numbers, a few of each: the reader sees what it is without opening a list.
 class _ReadOut extends StatelessWidget {
-  const _ReadOut(this.keys, {required this.answer, required this.ops, required this.tap});
+  const _ReadOut(
+    this.keys, {
+    required this.counts,
+    required this.answer,
+    required this.ops,
+    required this.tap,
+  });
 
   final List<String> keys;
+  final Json counts;
   final Json answer;
   final OpsRepository ops;
   final Tap tap;
@@ -492,9 +500,16 @@ class _ReadOut extends StatelessWidget {
   static const _ofEach = 3;
   static const _inView = 4;
 
+  /// Numbers no other piece of the page says: a few of theirs are read out, and the number opens all of them.
+  static const _saidHereAlone = ['projects.to_decide', 'schedules.proposed'];
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final own = [
+      for (final key in _saidHereAlone)
+        if (keys.contains(key)) key,
+    ];
 
     return AsyncSection<List<(String, Json)>>(
       key: ValueKey('$keys'),
@@ -511,11 +526,12 @@ class _ReadOut extends StatelessWidget {
                 NeedRow(key, row, asOf: mapOf(list['meta'])['as_of'], tap: tap),
         ];
 
-        return rows.isEmpty
+        return rows.isEmpty && own.isEmpty
             ? const SizedBox.shrink()
             : RowPanel(
                 title: opsPhone(strings, 'needs'),
-                children: [ShortList(rows, first: _inView)],
+                foot: own.isEmpty ? null : CountGrid(own, counts, tap: tap),
+                children: [if (rows.isNotEmpty) ShortList(rows, first: _inView)],
               );
       },
     );

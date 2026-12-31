@@ -5,6 +5,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../legal/act_sheet.dart' show formatsOf;
 import '../../../../data/workforce/gov_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
@@ -18,7 +19,6 @@ import '../../legal/legal_links.dart' show legalLink;
 import '../../strategy/parts/listing.dart' show CenterList;
 import '../parts/asking.dart' show QuietLine;
 import '../parts/faced_row.dart';
-import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/who.dart';
 import '../workforce_links.dart';
@@ -169,15 +169,16 @@ class RequestRow extends StatelessWidget {
     final strings = Strings.of(context);
     final by = Somebody.from(request['asked_by']);
     final isUsual = usualAsker != null && mapOf(request['asked_by'])['id'] == usualAsker;
-    String part(String key, Object? when) =>
-        strings('workforce.parts.approval.$key', {'when': momentOf(context, when)});
+    String part(String key, Object? when) => strings('workforce.parts.approval.$key', {
+      'when': formatsOf(context).momentInList(when as String?),
+    });
     final waits = request['status'] == 'pending';
 
     return FacedRow(
       name: isOfItsKind
           ? request['asked_at'] == null
                 ? strings('workforce.parts.nobody')
-                : momentOf(context, request['asked_at'])
+                : formatsOf(context).momentInList(request['asked_at'] as String?)
           : isolated(requestCalled(strings, request)),
       who: isUsual ? null : by,
       sign: isUsual ? null : Signs.checked,

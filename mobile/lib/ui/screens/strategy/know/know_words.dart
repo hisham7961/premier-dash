@@ -106,11 +106,11 @@ class KnowWords {
   String? named(Object? row) => inLanguage(strings, mapOf(row)['name'], mapOf(row)['name_ar']);
 
   /// Somebody and the day it was: who decided, and when.
-  String? byAndAt(Object? person, Object? at) => person == null && at == null
+  String? byAndAt(Object? person, Object? at, {bool inRow = false}) => person == null && at == null
       ? null
       : together([
           if (mapOf(person)['name'] case final String name) isolated(name),
-          if (at is String) _formats.dateTime(at),
+          if (at is String) inRow ? _formats.momentInList(at) : _formats.dateTime(at),
         ]);
 
   /// An amount at the places its currency has, however many the server wrote.

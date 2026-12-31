@@ -312,6 +312,9 @@ class _DepartmentScreenState extends State<DepartmentScreen> {
   /// So many rows are read at a glance. Where more work here, the list is searched and narrowed.
   static const _few = 8;
 
+  /// Somebody asked to search and narrow them all the same: whoever left is found in no other way.
+  bool _isSought = false;
+
   @override
   void dispose() {
     _foot.dispose();
@@ -353,6 +356,7 @@ class _DepartmentScreenState extends State<DepartmentScreen> {
                     'one': one,
                     'all': answer,
                     'employees': rowsOf(employees?['data']),
+                    'canSeek': employees != null,
                     'people': rowsOf(people?['people']),
                     'now': now,
                   };
@@ -393,7 +397,7 @@ class _DepartmentScreenState extends State<DepartmentScreen> {
     final team = _team(
       context,
       subject,
-      employees: employees.length > _few
+      employees: employees.length > _few || _isSought
           ? null
           : [
               for (final row in employees)
@@ -401,6 +405,7 @@ class _DepartmentScreenState extends State<DepartmentScreen> {
             ],
       people: rowsOf(told['people']),
       now: now,
+      canSeek: told['canSeek'] == true,
       isLed: leader != null,
       isClosed: one['closed_at'] != null,
     );
@@ -449,10 +454,21 @@ class _DepartmentScreenState extends State<DepartmentScreen> {
     required List<Json>? employees,
     required List<Json> people,
     required Map<Object?, Json> now,
+    required bool canSeek,
     required bool isLed,
     required bool isClosed,
   }) {
     final strings = Strings.of(context);
+    final seek = canSeek && employees != null
+        ? Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: WordLink.on(
+              strings('filters.title'),
+              key: const ValueKey('seek'),
+              onPressed: () => setState(() => _isSought = true),
+            ),
+          )
+        : null;
     final level = usualOf([for (final row in employees ?? const <Json>[]) row['level']]);
     // One by itself says so in its row.
     final isActive = (employees ?? const []).where((row) => row['state'] == 'active').length > 1;
@@ -490,16 +506,24 @@ class _DepartmentScreenState extends State<DepartmentScreen> {
               ),
             ],
           ),
+        if (rows.isEmpty) ?seek,
         if (rows.isNotEmpty)
           RowPanel(
             title: employees == null
                 ? strings('workforce.people.pages.people')
                 : _t(strings, isLed ? 'withThem' : 'team'),
-            foot: isActive || level != null
-                ? UsualLine([
-                    if (isActive) stateWord(strings, StateOf.deployment, 'active'),
-                    if (level != null) levelTold(strings, level, isShort: true),
-                  ])
+            foot: isActive || level != null || seek != null
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (isActive || level != null)
+                        UsualLine([
+                          if (isActive) stateWord(strings, StateOf.deployment, 'active'),
+                          if (level != null) levelTold(strings, level, isShort: true),
+                        ]),
+                      ?seek,
+                    ],
+                  )
                 : null,
             children: rows,
           ),

@@ -22,6 +22,14 @@ test('days are dots, a credit grows up to its cap, and a word has no drawing', (
     assert.equal(drawingOf(of('least_quantity', { least: '200', measure: 'pieces' }), { pieces: '50', amount: null }).share, 25);
 });
 
+test('an amount for each lies between its least and its most, and is marked only where it is written', () => {
+    const body = { per: 'parcel', fixed: '0.75', least_each: '0.5', most_each: '2' };
+
+    assert.deepEqual(drawingOf(of('fee', body)), { form: 'between', from: 25, at: 37.5 });
+    assert.equal(drawingOf(of('fee', { ...body, percent: '3' })).at, null, 'A share of the parcel is not known here, so nothing is marked.');
+    assert.equal(drawingOf(of('fee', { per: 'parcel', fixed: '0.75', most_each: '2' })), null, 'Without a least there is no span.');
+});
+
 test('a figure is found in its passage as either script writes it, and the words stay as they are', () => {
     const words = 'A rebate of 5% once purchases exceed KWD 100,000, asked for in 60 days. خصم ٣٫٥٪ من ١٢٠٬٠٠٠.';
 

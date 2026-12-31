@@ -2,7 +2,8 @@
 /*
  * A promise as its kind has it. Steps are columns, full as far as was counted and hatched where nobody has come yet; days are a dot each, those
  * that earn something for paying early set apart; a least is a bar of what was counted towards it; what grows with every week is a stair up to
- * its cap; a share of the time or of an amount is so many of a hundred. A kind that is a word alone has no drawing (`hasDrawing`).
+ * its cap; what lies between a least and a most is a bar from the one to the other with the amount marked on it; a share of the time or of an
+ * amount is so many of a hundred. A kind that is a word alone has no drawing (`hasDrawing`).
  */
 import { computed } from 'vue';
 import DotCount from '../../layout/DotCount.vue';
@@ -39,6 +40,9 @@ const label = computed(() => props.term.body.percent ? share(props.term.body.per
       <p v-if="its.early" class="promise__key"><i class="is-early" aria-hidden="true" />{{ word('early', { percent: share(term.body.early_percent), days: lasts(term.body.early_days) }) }}</p>
     </template>
     <div v-else-if="its.form === 'least'" class="promise__least" aria-hidden="true"><Stretch v-if="its.share > 0" :hue="hue" :style="{ flex: `0 0 ${its.share}%` }" /><Stretch v-if="its.share < 100" look="open" :hue="hue" /></div>
+    <div v-else-if="its.form === 'between'" class="promise__between" aria-hidden="true">
+      <span class="promise__under" :style="{ inlineSize: `${its.from}%` }" /><span class="promise__band" /><i v-if="its.at !== null" :style="{ insetInlineStart: `${its.at}%` }" />
+    </div>
     <Hundred v-else-if="its.form === 'share'" :value="its.value" :label="label" :hue="inked ? 'chalk' : hue" :across="25" />
     <DotCount v-else-if="its.form === 'count'" :count="its.count" :hue="hue" />
   </div>
@@ -64,4 +68,9 @@ const label = computed(() => props.term.body.percent ? share(props.term.body.per
 .promise .promise__key { margin-block-start: var(--space-4); }
 .promise__key i { inline-size: 12px; block-size: 12px; border-radius: 50%; }
 .promise__least { display: flex; gap: var(--space-1); block-size: 72px; }
+.promise__between { position: relative; display: flex; gap: var(--space-1); block-size: 72px; }
+.promise__between span { background: var(--hue, currentcolor); border-radius: var(--corner-mark); }
+.promise__under { flex: none; opacity: .25; }
+.promise__band { flex: 1 1 0; }
+.promise__between i { position: absolute; inset-block: calc(-1 * var(--space-2)); inline-size: 4px; background: var(--text); border-radius: var(--corner-mark); }
 </style>

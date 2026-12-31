@@ -369,12 +369,23 @@ class KnownFor extends StatelessWidget {
                   case final ready when ready.isNotEmpty) ...[
                 NewsMark(t('ready.ready'), news: News.good),
                 for (final one in ready)
-                  EntryRow(
-                    name: desk.words.nameOf('purposes', one['purpose']) ?? '',
-                    about: switch (sentencesOf(strings, one['gaps']).join(' ')) {
-                      '' => null,
-                      final gaps => gaps,
-                    },
+                  if (sentencesOf(strings, one['gaps']) case final gaps when gaps.isNotEmpty)
+                    EntryRow(
+                      name: desk.words.nameOf('purposes', one['purpose']) ?? '',
+                      about: gaps.join(' '),
+                    ),
+                // Of the others there is nothing to say but their names: one line, and no row for each.
+                if ([
+                      for (final one in ready)
+                        if (sentencesOf(strings, one['gaps']).isEmpty)
+                          desk.words.nameOf('purposes', one['purpose']),
+                    ]
+                    case final names when names.isNotEmpty)
+                  ProseText(
+                    [
+                      for (final (at, name) in names.nonNulls.indexed)
+                        at == 0 ? name : amidLine(name),
+                    ].join(strings.isArabic ? '، ' : ', '),
                   ),
               ],
             ]),
