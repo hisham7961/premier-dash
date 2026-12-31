@@ -346,6 +346,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:HoldLane": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "New in the kit: the lane of what holds between two days, whole after today and quiet before it, hatched where it has not begun, an outline where it is over, with the piece of the stem of today that runs through it"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:HoldsAlong": {
     "rethought": {
       "by": "ml4",

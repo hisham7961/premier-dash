@@ -11,9 +11,6 @@ import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart' show formatsOf;
 
-/// How it is drawn: whole where it stands, hatched where it has not begun or nobody agreed to it yet, an outline where it is over.
-enum Holding { stands, ahead, over }
-
 /// One of them. [says] is how far it is, in words; [note] a sentence somebody wrote about it.
 class Hold {
   const Hold(
@@ -190,16 +187,13 @@ class HoldsAlong extends StatelessWidget {
         if (one.about case final about? when about.isNotEmpty) ProseText(about, style: small),
         if (one.note case final note? when note.isNotEmpty) NameText(note, style: small),
         const SizedBox(height: Space.one),
-        CustomPaint(
-          painter: _Held(
-            context,
-            one.from == null ? 0 : at(one.from!),
-            one.until == null ? 1 : at(one.until!),
-            today: at(today),
-            how: one.how,
-            hue: one.hue?.call(context.hues) ?? InHue.of(context),
-          ),
-          size: Size(double.infinity, isFirst ? Space.six : Space.four),
+        HoldLane(
+          one.from == null ? 0 : at(one.from!),
+          one.until == null ? 1 : at(one.until!),
+          today: at(today),
+          how: one.how,
+          hue: one.hue,
+          high: isFirst ? Space.six : Space.four,
         ),
       ],
     );
@@ -218,71 +212,6 @@ class HoldsAlong extends StatelessWidget {
                 ),
               ),
             ),
-    );
-  }
-}
-
-/// A lane: the days it holds on, those behind today quieter, and the piece of today's stem that runs through it.
-class _Held extends Painted {
-  _Held(
-    super.context,
-    this.from,
-    this.until, {
-    required this.today,
-    required this.how,
-    required this.hue,
-  });
-
-  final double from;
-  final double until;
-  final double today;
-  final Holding how;
-  final HueStep hue;
-
-  @override
-  List<Object?> get drawn => [from, until, today, how, hue];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const corner = Radius.circular(Corner.mark);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(Offset.zero & size, corner),
-      Paint()..color = hues.track,
-    );
-    final start = math.min(from * size.width, size.width - Space.two);
-    final area = RRect.fromLTRBR(
-      start,
-      0,
-      math.max(start + Space.two, until * size.width),
-      size.height,
-      corner,
-    );
-    final now = (today * size.width).clamp(1.0, size.width - 1);
-    switch (how) {
-      case Holding.stands:
-        canvas
-          ..drawRRect(area, Paint()..color = hue.hue.withValues(alpha: 0.34))
-          ..save()
-          ..clipRect(Rect.fromLTRB(now, 0, size.width, size.height))
-          ..drawRRect(area, Paint()..color = hue.hue)
-          ..restore();
-      case Holding.ahead:
-        notYet(canvas, area, color: hue.hue);
-      case Holding.over:
-        canvas.drawRRect(
-          area.deflate(0.75),
-          Paint()
-            ..color = shades.text2
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5,
-        );
-    }
-    canvas.drawLine(
-      Offset(now, 0),
-      Offset(now, size.height),
-      Paint()
-        ..color = shades.text
-        ..strokeWidth = 2,
     );
   }
 }
