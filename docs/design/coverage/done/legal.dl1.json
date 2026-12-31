@@ -1172,15 +1172,15 @@
   },
   "web:legal.pricing-file": {
     "rethought": {
-      "by": "rl0",
-      "on": "2026-12-31",
+      "by": "dl1",
+      "on": "2026-12-30",
       "question": "Where does this price stand in the range of others, and what keeps the file from being approved?",
       "leads": "The result that was tested, large, over the range with a post where it stands; on the signal, how the file stands, what it lacks and the next step of its approval",
-      "why": "The tested result stands over the range it falls in; in a hand changing the argument and saving the file come after how the file stands, and the result is in the first window"
+      "why": "The totals of what was sold and bought come before the documents, drawn by size. The conclusion is read under the result"
     },
     "seen": {
-      "by": "rl0",
-      "on": "2026-12-31"
+      "by": "dl1",
+      "on": "2026-12-30"
     },
     "with": {
       "part:legal/crossBorder/SoldAndBought": {
@@ -1189,9 +1189,9 @@
       }
     },
     "judged": {
-      "by": "judge-rl0",
-      "on": "2026-12-31",
-      "words": "22% stands on its range of 18 to 26 without scrolling at 390, then the draft on lime with what stops it, then what was bought and sold, and only after them Change the argument and Save as a file; on the desk both stay at the end of the row."
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "The argument, the comparison and the dealings behind it all survive from the page before, but 22% within 18 to 26 is now seen at a glance. An onlooker who may not see the other party reads related party in its place."
     }
   },
   "web:legal.supply-kinds": {

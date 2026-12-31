@@ -225,10 +225,6 @@ class ProductFileActs {
       load: _paperChoices,
       builder: (context, known) => AskSheet(
         title: strings('legal.products.file.paperKind.${row['kind']}'),
-        about: switch (row['number'] ?? row['standard_reference']) {
-          final Object which => isolated('$which'),
-          _ => null,
-        },
         body: _said('changePaperIntro'),
         action: strings('app.save'),
         held: {
@@ -323,10 +319,6 @@ class ProductFileActs {
 
   Widget endRole(Json held) => AskSheet(
     title: _said('endRole'),
-    about: together(strings, [
-      strings('legal.products.role.${held['role']}'),
-      if (mapOf(held['party'])['withheld'] != true) named(mapOf(held['party'])['name']),
-    ]),
     body: _shared('endIntro'),
     action: _shared('end'),
     held: {'effective_to': today},
@@ -464,7 +456,6 @@ class ProductFileActs {
 
   Widget propose(Json claim) => AskSheet(
     title: _said('suggest'),
-    about: _claimed(claim),
     body: _said('suggestIntro'),
     action: strings('app.save'),
     asks: (_) => [
@@ -483,15 +474,10 @@ class ProductFileActs {
     }),
   );
 
-  /// The words of a claim, by which every window about a verdict on it is known.
-  String _claimed(Json claim) =>
-      isolated(inLanguage(strings, claim['text'], claim['text_ar']) ?? '');
-
-  RecordAct askVerdict(Json claim, Json one) => RecordAct.asking(
+  RecordAct askVerdict(Json one) => RecordAct.asking(
     _shared('askApproval'),
     () => AskSheet(
       title: _shared('askApproval'),
-      about: _claimed(claim),
       body: _shared('askIntro'),
       action: _shared('ask'),
       // It answers with the request and not with the file, which is read again.
@@ -503,11 +489,10 @@ class ProductFileActs {
     ),
   );
 
-  RecordAct approveVerdict(Json claim, Json one) => RecordAct.asking(
+  RecordAct approveVerdict(Json one) => RecordAct.asking(
     _said('approve'),
     () => AskSheet(
       title: _said('approve'),
-      about: _claimed(claim),
       body: _said('approveIntro'),
       action: _said('approve'),
       send: (_) => _api.verdict(_id, idOf(one['id']), 'approve', {
@@ -517,11 +502,10 @@ class ProductFileActs {
     primary: true,
   );
 
-  RecordAct rejectVerdict(Json claim, Json one) => RecordAct.asking(
+  RecordAct rejectVerdict(Json one) => RecordAct.asking(
     _said('reject'),
     () => AskSheet(
       title: _said('rejectTitle'),
-      about: _claimed(claim),
       action: _said('reject'),
       danger: true,
       asks: (_) => [FormAsk.words('note', _shared('why'), lines: 2, required: true)],

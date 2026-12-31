@@ -7,27 +7,27 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
-import '../../../../core/money.dart' show Decimal;
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' hide valueText;
 import '../../../../state/app_state.dart';
-import '../../../kit/kit.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../kit/draw/bars.dart' show Bullet;
+import '../../../kit/light.dart' show InHue;
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
+import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../planning_decisions.dart' show typedIn;
 import '../parts/asked_acts.dart';
 import '../parts/record.dart';
 import '../parts/hangs.dart';
-import '../parts/lights.dart';
 import '../parts/said.dart';
 import '../parts/standing_of.dart';
 import '../strategy_page.dart';
-import '../../legal/law_pieces.dart' show IfAny;
 import 'guard_words.dart';
 import 'guardians_screens.dart' show PartTile;
 import 'remedies_part.dart';
@@ -45,7 +45,6 @@ class IncidentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.incident',
-    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -61,12 +60,7 @@ class IncidentScreen extends StatelessWidget {
   );
 }
 
-/// A sentence that names a row. It is read in the direction of the page, also where a name in the other script opens it.
-String _named(BuildContext context, Object? title) =>
-    '${Directionality.of(context) == TextDirection.rtl ? '\u200F' : '\u200E'}${sentence(context, title) ?? ''}';
-
 const _live = {'open', 'taken'};
-const _wayOn = ['approved', 'underway', 'waiting', 'done'];
 
 class _Incident extends StatelessWidget {
   const _Incident(this.one, {required this.id, required this.desk});
@@ -75,276 +69,139 @@ class _Incident extends StatelessWidget {
   final int id;
   final GuardDesk desk;
 
-  bool get _isLive => _live.contains(one['state']);
-
-  List<Json> get _chosen => [
-    for (final way in rowsOf(one['remedies']))
-      if (way['state'] != 'offered' && way['weight'] != 'nothing') way,
-  ];
-
-  /// The chosen way that wants the next step: one to begin or to end before one that waits for a yes, then one whose
-  /// result is awaited.
-  Json? get _way =>
-      ([
-            for (final way in _chosen)
-              if (_wayOn.contains(way['state'])) way,
-          ]..sort(
-            (a, b) => _wayOn.indexOf('${a['state']}').compareTo(_wayOn.indexOf('${b['state']}')),
-          ))
-          .firstOrNull;
-
-  /// One that was turned down or dropped leaves the choice open again.
-  List<Json> get _offered =>
-      _chosen.any((way) => !const {'dropped', 'refused'}.contains(way['state']))
-      ? const []
-      : [
-          for (final way in rowsOf(one['remedies']))
-            if (way['state'] == 'offered') way,
-        ];
-
-  /// What it waits for: that somebody takes it, that a way is chosen, the next step of the way, or nothing by hand.
-  String get _waits => !_isLive
-      ? 'rest'
-      : one['state'] == 'open'
-      ? 'take'
-      : _way != null
-      ? 'way'
-      : _offered.isNotEmpty
-      ? 'choose'
-      : 'rest';
-
   @override
   Widget build(BuildContext context) {
-    final onWay = _isLive ? mapOf(_way)['id'] : null;
-
-    return Sides([
-      if (Gripping.isFor(context))
-        Gripping(above: (grip) => _found(context, grip), below: (grip) => _next(context, grip))
-      else ...[
-        _found(context, null),
-        _next(context, null),
-      ],
-      if (_chosen.isNotEmpty) Aside(RemedyWork(_chosen, desk: desk, told: onWay)),
-      Aside(WaysCompared(one, desk: desk)),
-      _why(context),
-      if (rowsOf(one['plans']).isNotEmpty || (shareOf(one['plans_withheld']) ?? 0) > 0)
-        Aside(_plans(context)),
-      Aside(_rest(context)),
-    ]);
-  }
-
-  Widget _plans(BuildContext context) => HangsOnPlans(
-    one['plans'],
-    withheld: one['plans_withheld'],
-    note: _t(context, 'plansNote'),
-    tap: (link) => desk.tap(context, link),
-  );
-
-  /// What was found and how grave it is, over the figure behind it, or over its own days where none is followed.
-  Widget _found(BuildContext context, Cuts? grip) {
-    final title = sentence(context, one['title']) ?? '';
-
-    return Tile(
-      title: _t(context, 'foundTitle'),
-      beside: SeverityChip('${one['severity']}'),
-      rank: Rank.lead,
-      grip: grip,
-      child: Builder(
-        builder: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.three,
-          children: [
-            Semantics(
-              header: true,
-              child: LargeSentence(
-                title,
-                style: (title.length < 26 ? FigureSize.high : FigureSize.head).words(context),
-              ),
-            ),
-            if (sentence(context, one['said']) case final said?) ProseText(said),
-            // Asked apart: a figure that cannot be drawn takes nothing else with it.
-            AsyncSection<Json?>(
-              load: () => desk.repository.course(id),
-              called: _t(context, 'course'),
-              shape: const SizedBox(height: 190),
-              builder: (context, course) => course == null
-                  ? _Days(one, isLive: _isLive)
-                  : _Course(course, high: grip == null ? 148 : 104),
-            ),
-            AboveGrip(
-              grip,
-              child: ProseText(
-                [
-                  '${_t(context, 'seen')}: ${sayMany(context, 'incident.seenTimes', one['seen_times'], {'last': isolated(dayOf(context, one['last_seen_at']) ?? notKnown(context))})}',
-                  if ((shareOf(one['reopened_times']) ?? 0) case final again when again > 0)
-                    sayMany(context, 'incident.reopened', again),
-                ].join('\n'),
-                style: context.type.bodySmall,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// What it waits for and the one act that moves it on; what else can be done with it is behind one word.
-  Widget _next(BuildContext context, Cuts? grip) {
-    final waits = _waits;
-    final way = _way;
-    final acts = _acts(context);
-    final onWay = way == null || !_isLive ? const <PageAct>[] : workActs(context, desk, way);
-    final isStep = waits == 'way' && const {'approved', 'underway'}.contains(way?['state']);
-    final isMine = desk.mayPrepare && (waits == 'take' || waits == 'choose' || isStep);
-    final steps = ['detect', 'diagnose', 'approve', 'work', 'measure', 'learn'];
-    final last = rowsOf(one['history']).firstOrNull;
-
-    return Tile(
-      rank: isMine ? Rank.signal : Rank.usual,
-      block: one['state'] == 'settled' ? (hues) => hues.teal : null,
-      grip: grip,
-      child: Builder(
-        builder: (context) {
-          final small = context.type.bodySmall;
-          Widget large(String? words) =>
-              LargeSentence(words ?? notKnown(context), style: context.type.headlineSmall);
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.three,
-            children: [
-              BesideGrip(
-                grip,
-                child: Semantics(
-                  header: true,
-                  child: Headline(switch (waits) {
-                    'take' => _t(context, 'urgency'),
-                    'choose' => _t(context, 'chooseNow'),
-                    'way' => sentence(context, way!['state_said']) ?? '',
-                    _ =>
-                      _isLive
-                          ? _t(context, 'nothingNow')
-                          : sentence(context, one['state_said']) ?? '',
-                  }),
-                ),
-              ),
-              if (waits == 'take') ...[
-                large(sentence(context, one['urgency_said'])),
-                ProseText('${_t(context, 'holder')}: ${_t(context, 'nobody')}${_raised(context)}'),
-              ] else if (waits == 'choose') ...[
-                for (final offered in _offered) _choice(context, offered),
-              ] else if (waits == 'rest') ...[
-                if (one['quiet_until'] != null && one['state'] == 'snoozed')
-                  large(
-                    _t(context, 'quietUntil', {
-                      'day': isolated(dayOf(context, one['quiet_until']) ?? ''),
-                    }),
-                  ),
-                if (one['verdict'] case final verdict?) ...[
-                  large(say(context, 'verdicts.$verdict')),
-                  Text(_t(context, 'verdict'), style: small),
-                ] else if (_isLive)
-                  large(sentence(context, one['closes']))
-                else if (one['state'] != 'snoozed' && last != null) ...[
-                  large(sentence(context, last['said'])),
-                  Text(moment(context, last['at']) ?? notKnown(context), style: small),
-                ],
-              ],
-              if (waits == 'way') _onWay(context, way!, isLeading: true),
-              StageBar(
-                steps: [for (final step in steps) _t(context, 'steps.$step')],
-                at: steps.indexOf(stepOf(one)),
-              ),
-              if (waits != 'take' && _isLive)
-                ProseText(
-                  '${_t(context, 'holder')}: ${switch (mapOrNull(one['holder'])) {
-                    final holder? => named(holder['name']),
-                    null => _t(context, 'nobody'),
-                  }}. ${_t(context, 'urgency')}: ${sentence(context, one['urgency_said']) ?? notKnown(context)}${_raised(context)}',
-                  style: small,
-                ),
-              if (way != null && _isLive && waits != 'way') _onWay(context, way, isLeading: false),
-              if (acts.isEmpty)
-                ProseText(say(context, 'acts.none'), style: small)
-              else if (isStep)
-                ActBar(first: onWay.first, others: [...onWay.skip(1), ...acts])
-              else
-                ActBar(
-                  firm: waits == 'take',
-                  first: acts.first,
-                  others: [...acts.skip(1), if (waits == 'way') ...onWay],
-                ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  /// That it was raised because nobody took it, where it was: said after who has it now.
-  String _raised(BuildContext context) => switch (dayOf(context, one['escalated_at'])) {
-    final day? => '. ${_t(context, 'escalated', {'day': isolated(day)})}',
-    null => '',
-  };
-
-  /// A way with what it asks for, chosen where it is named. All that is known of it stands with the others below.
-  Widget _choice(BuildContext context, Json way) {
-    final about = [
-      if (way['weight'] != 'nothing') say(context, 'ways.riskIs.${way['risk'] ?? 'low'}'),
-      if (way['weight'] != 'nothing')
-        say(context, way['needs_approval'] == true ? 'ways.asksApproval' : 'ways.asksNobody'),
+    final chosen = [
+      for (final way in rowsOf(one['remedies']))
+        if (way['state'] != 'offered' && way['weight'] != 'nothing') way,
     ];
-
-    return EntryRow(
-      name: sentence(context, way['name']) ?? '',
-      about: about.isEmpty ? null : together(Strings.of(context), about),
-      goesOn: desk.mayPrepare,
-      onTap: desk.mayPrepare ? () => chooseAct(context, desk, id, way).form!(context) : null,
-    );
-  }
-
-  /// The way that is being gone: who does it, by when, and whose yes it waits for.
-  Widget _onWay(BuildContext context, Json way, {required bool isLeading}) {
-    final due = dayOf(context, way['due_on']);
-    final hasGone =
-        const {'waiting', 'approved'}.contains(way['state']) &&
-        way['due_on'] != null &&
-        '${way['due_on']}'.compareTo(isoDay(Formats.toBusiness(DateTime.now()))) < 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.one,
+      spacing: Space.two,
       children: [
-        LargeSentence(
-          sentence(context, way['name']) ?? '',
-          style: isLeading ? context.type.headlineSmall : context.type.titleMedium,
+        _facts(context),
+        if (_parts case final parts when parts.isNotEmpty || _partsWithheld > 0)
+          RowsCard(
+            title: _t(context, 'parts'),
+            note: _t(context, 'partsNote'),
+            rows: [
+              for (final part in parts)
+                PartTile(part, onTap: desk.tap(context, '/strategy/guardians/${part['guardian']}')),
+            ],
+            foot: [
+              if (_partsWithheld > 0)
+                ProseText(
+                  sayMany(context, 'incident.partsWithheld', _partsWithheld),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+            ],
+          ),
+        if (chosen.isNotEmpty) RemedyWork(chosen, desk: desk),
+        // Asked apart: a figure that cannot be drawn takes nothing else with it.
+        AsyncSection<Json?>(
+          load: () => desk.repository.course(id),
+          rows: 4,
+          builder: (context, course) => _Course(course),
         ),
-        ProseText(
-          together(Strings.of(context), [
-            if (!isLeading) ?sentence(context, way['state_said']),
-            '${say(context, 'work.holder')}: ${switch (mapOrNull(way['holder'])) {
+        _why(context),
+        WaysCompared(one, desk: desk),
+        HangsOnPlans(
+          one['plans'],
+          withheld: one['plans_withheld'],
+          note: _t(context, 'plansNote'),
+          tap: (link) => desk.tap(context, link),
+        ),
+        _findings(context),
+        ..._history(context),
+      ],
+    );
+  }
+
+  /// What other guardians see of the same matter.
+  List<Json> get _parts => rowsOf(one['also_seen_by']);
+  num get _partsWithheld => shareOf(one['parts_withheld']) ?? 0;
+
+  Widget _facts(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    final again = shareOf(one['reopened_times']) ?? 0;
+    final steps = ['detect', 'diagnose', 'approve', 'work', 'measure', 'learn'];
+    final acts = _acts(context);
+
+    return SectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Semantics(
+            header: true,
+            child: ProseText(sentence(context, one['title']) ?? '', style: theme.headlineSmall),
+          ),
+          if (sentence(context, one['said']) case final said?) ProseText(said),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              StateChip(sentence(context, one['state_said']) ?? '', signalOfIncident(one['state'])),
+              SeverityChip('${one['severity']}'),
+            ],
+          ),
+          StageBar(
+            steps: [for (final step in steps) _t(context, 'steps.$step')],
+            at: steps.indexOf(stepOf(one)),
+          ),
+          FactRow(
+            _t(context, 'urgency'),
+            value: sentence(context, one['urgency_said']) ?? notKnown(context),
+          ),
+          ConfidenceNote(mapOf(one['confidence'])),
+          FactRow(
+            _t(context, 'holder'),
+            value: switch (mapOrNull(one['holder'])) {
               final holder? => named(holder['name']),
               null => _t(context, 'nobody'),
-            }}',
-            if (due != null && way['done_on'] == null && way['is_late'] != true)
-              say(context, hasGone ? 'remedies.dayGone' : 'remedies.due', {'day': isolated(due)}),
-            if (way['done_on'] != null && way['measure_on'] != null)
-              _t(context, 'measuredOn', {'day': isolated(dayOf(context, way['measure_on']) ?? '')}),
-          ]),
-        ),
-        if (way['is_late'] == true)
-          StateLine([
-            Caution(title: say(context, 'remedies.lateSince', {'day': isolated(due ?? '')})),
-          ]),
-        if (way['state'] == 'waiting')
-          if (desk.toDecisions(context) case final open?)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: WordLink.on(say(context, 'work.toDecisions'), onPressed: open),
+            },
+          ),
+          if (one['escalated_at'] case final at?)
+            SaidLines(
+              _t(context, 'escalated', {'day': isolated(dayOf(context, at) ?? '')}),
+              isQuiet: true,
+            ),
+          if (one['quiet_until'] != null && one['state'] == 'snoozed')
+            ProseText(
+              _t(context, 'quietUntil', {
+                'day': isolated(dayOf(context, one['quiet_until']) ?? ''),
+              }),
+            ),
+          FactRow(
+            _t(context, 'seen'),
+            value: sayMany(context, 'incident.seenTimes', one['seen_times'], {
+              'last': isolated(dayOf(context, one['last_seen_at']) ?? notKnown(context)),
+            }),
+          ),
+          if (again > 0) SaidLines(sayMany(context, 'incident.reopened', again), isQuiet: true),
+          if (one['closes'] != null && !const {'settled', 'closed'}.contains(one['state']))
+            FactRow(_t(context, 'closes'), value: sentence(context, one['closes'])),
+          FactRow(
+            _t(context, 'dataAsOf'),
+            value: moment(context, one['data_as_of']) ?? notKnown(context),
+          ),
+          if (one['verdict'] case final verdict?)
+            FactRow(_t(context, 'verdict'), value: say(context, 'verdicts.$verdict')),
+          if (desk.tap(context, '/strategy/guardians/${one['guardian']}') case final open?)
+            LinkLine(
+              '${_t(context, 'guardian')}: ${sentence(context, one['guardian_name']) ?? ''}',
+              open,
+              below: SaidLines(one['objective'], isQuiet: true),
             )
           else
-            ProseText(say(context, 'work.decidedElsewhere'), style: context.type.bodySmall),
-      ],
+            FactRow(_t(context, 'guardian'), value: sentence(context, one['guardian_name'])),
+          if (acts.isEmpty)
+            ProseText(say(context, 'acts.none'), style: theme.bodySmall)
+          else
+            ActBar(first: acts.first, others: acts.sublist(1)),
+        ],
+      ),
     );
   }
 
@@ -433,14 +290,11 @@ class _Incident extends StatelessWidget {
     ];
   }
 
-  /// What moved in the same days, on two sides: what speaks for the finding, and what speaks against it or would explain it
-  /// otherwise. Each is led by how far it moved. What stood still or is not known is named after both, and that together is
-  /// not because stands with it always.
+  /// What moved in the same days. The sentence that together is not because stands with it always.
   Widget _why(BuildContext context) {
     final diagnosis = mapOf(one['diagnosis']);
     final clues = rowsOf(diagnosis['clues']);
     final withheld = shareOf(diagnosis['withheld']) ?? 0;
-    final strings = Strings.of(context);
 
     String? days(Json clue) =>
         switch ((spanOf(context, clue['days']), spanOf(context, clue['days_before']))) {
@@ -458,269 +312,82 @@ class _Incident extends StatelessWidget {
         ? null
         : spans.reduce((most, one) => times(one) > times(most) ? one : most);
 
-    Widget clueRow(Json clue, {required bool isFor}) {
-      final isFigure = clue['is_sentence'] != true;
-      final (before, now) = (Metric.from(clue['before']), Metric.from(clue['now']));
-
-      return EntryRow(
-        name: sentence(context, clue['name']) ?? '',
-        about: [
-          // On the side of what speaks for it all say so; on the other there are two kinds, and more.
-          if (!isFor && (!isFigure || clue['change'] != null))
-            ?sentence(context, clue['role_said']),
-          ?sentence(context, clue['said']),
-          if (days(clue) case final span? when span != usual) span,
-        ].join('\n').ifAny,
-        figureText: isFigure
-            ? changeText(context, clue['change'], inPoints: clue['in_points'] == true)
-            : null,
-        beneath: isFigure
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Wrap(
-                    spacing: Space.two,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      MetricText(before, kind: kindIn(clue['kind'], before)),
-                      Text(_t(context, 'became'), style: context.type.bodySmall),
-                      MetricText(now, kind: kindIn(clue['kind'], now)),
-                    ],
-                  ),
-                  SaidLines(
-                    notesOf(strings, [(_t(context, 'now'), now), (_t(context, 'before'), before)]),
-                    isQuiet: true,
-                  ),
-                ],
-              )
-            : null,
-      );
-    }
-
-    const against = {'contradicts', 'alternative'};
-    final sides = [
-      (
-        _t(context, 'sides.for'),
-        [
-          for (final clue in clues)
-            if (clue['role'] == 'supports') clue,
-        ],
-      ),
-      (
-        _t(context, 'sides.against'),
-        [
-          for (final clue in clues)
-            if (against.contains(clue['role'])) clue,
-        ],
-      ),
-      (
-        null,
-        [
-          for (final clue in clues)
-            if (clue['role'] != 'supports' && !against.contains(clue['role'])) clue,
-        ],
-      ),
-    ];
-
-    return RowPanel(
+    return RowsCard(
       title: _t(context, 'why'),
-      about: clues.isEmpty && withheld == 0
-          ? _t(context, 'whyNone')
-          : [?sentence(context, diagnosis['note']), ?usual].join(' '),
-      foot: withheld > 0
-          ? ProseText(
-              sayMany(context, 'incident.whyWithheld', withheld),
-              style: context.type.bodySmall,
-            )
-          : null,
-      children: [
-        for (final (index, (name, rows)) in sides.indexed)
-          if (rows.isNotEmpty) ...[
-            if (name != null)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.four, bottom: Space.one),
-                child: Row(
-                  spacing: Space.two,
-                  children: [
-                    PointLight(
-                      index == 0 ? context.hues.teal : context.hues.amber,
-                      size: Space.two,
-                    ),
-                    Flexible(
-                      child: Semantics(
-                        header: true,
-                        child: Text(name, style: context.type.labelLarge),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            for (final clue in rows) clueRow(clue, isFor: index == 0),
-          ],
-      ],
-    );
-  }
-
-  /// What is looked up now and then, each line with how much of it there is: how it is watched, what was found each time,
-  /// what lies beside it, who sees it as well, and all that happened.
-  Widget _rest(BuildContext context) {
-    final strings = Strings.of(context);
-    final (findings, history) = (rowsOf(one['findings']), rowsOf(one['history']));
-    final connected = rowsOf(one['connected']);
-    final parts = rowsOf(one['also_seen_by']);
-    final partsWithheld = shareOf(one['parts_withheld']) ?? 0;
-
-    return RowPanel(
-      children: [
-        FoldRow(name: _t(context, 'told'), about: _t(context, 'toldSays'), within: _told),
-        FoldRow(
-          name: _t(context, 'findings'),
-          about: sayMany(context, 'incident.findingsKept', findings.length),
-          within: (context) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+      note: [?sentence(context, diagnosis['note']), ?usual].join(' '),
+      empty: withheld > 0 ? null : _t(context, 'whyNone'),
+      rows: [
+        for (final clue in clues)
+          RowTile(
+            title: sentence(context, clue['name']) ?? '',
+            chips: [
+              StateChip(sentence(context, clue['role_said']) ?? '', signalOfClue(clue['role'])),
+            ],
+            lines: [sentence(context, clue['said']), if (days(clue) != usual) days(clue)],
             children: [
-              ProseText(_t(context, 'findingsNote'), style: context.type.bodySmall),
-              for (final found in findings) _finding(context, found),
+              // One that is no figure is a sentence, with nothing beside it.
+              if (clue['is_sentence'] != true)
+                ChangeRow(
+                  _t(context, 'change'),
+                  clue['change'],
+                  inPoints: clue['in_points'] == true,
+                  figures: [
+                    (_t(context, 'now'), clue['now']),
+                    (_t(context, 'before'), clue['before']),
+                  ],
+                  kind: clue['kind'],
+                ),
             ],
           ),
-        ),
-        if (parts.isNotEmpty || partsWithheld > 0)
-          FoldRow(
-            name: _t(context, 'parts'),
-            about: parts.isEmpty
-                ? sayMany(context, 'incident.partsWithheld', partsWithheld)
-                : together(strings, [
-                    for (final part in parts) ?sentence(context, part['guardian_name']),
-                  ]),
-            within: (context) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ProseText(_t(context, 'partsNote'), style: context.type.bodySmall),
-                for (final part in parts)
-                  PartTile(
-                    part,
-                    onTap: desk.tap(context, '/strategy/guardians/${part['guardian']}'),
-                  ),
-                if (partsWithheld > 0 && parts.isNotEmpty)
-                  ProseText(
-                    sayMany(context, 'incident.partsWithheld', partsWithheld),
-                    style: context.type.bodySmall,
-                  ),
-              ],
-            ),
-          ),
-        if (connected.isNotEmpty)
-          FoldRow(
-            name: _t(context, 'connected'),
-            figureText: countOf(context, connected.length),
-            within: (context) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // What leads here before what follows from it, each said once over its own.
-                for (final how in {for (final other in connected) '${other['how']}'}) ...[
-                  Text(_t(context, how), style: context.type.labelLarge),
-                  for (final other in connected)
-                    if ('${other['how']}' == how)
-                      EntryRow(
-                        name: _named(context, other['title']),
-                        about: strings('strategy.parts.severity.${other['severity']}'),
-                        lead: PointLight(
-                          hueOfGravity('${other['severity']}', context.hues),
-                          size: Space.two,
-                        ),
-                        goesOn: true,
-                        onTap: desk.tap(context, '/strategy/incidents/${other['id']}'),
-                      ),
-                ],
-              ],
-            ),
-          ),
-        FoldRow(
-          name: _t(context, 'history'),
-          about: history.isEmpty
-              ? _t(context, 'historyNone')
-              : sayMany(context, 'incident.stepsKept', history.length),
-          within: (context) => TimeLine([
-            for (final step in history)
-              Happening(
-                _t(context, step['by'] == null ? 'byCenter' : 'by', {
-                  'name': named(step['by']),
-                  'at': isolated(moment(context, step['at']) ?? notKnown(context)),
-                }),
-                isolated(sentence(context, step['said']) ?? ''),
-                about: step['note'] as String?,
-              ),
-          ]),
-        ),
-        if (rowsOf(one['plans']).isEmpty && (shareOf(one['plans_withheld']) ?? 0) == 0)
-          EntryRow(
-            name: strings('strategy.plans.hangs.title'),
-            about: strings('strategy.plans.hangs.none'),
+      ],
+      foot: [
+        if (withheld > 0)
+          ProseText(
+            sayMany(context, 'incident.whyWithheld', withheld),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
       ],
     );
   }
 
-  /// The guardian it comes from, how sure it is, how often it was found, and what ends it.
-  Widget _told(BuildContext context) {
-    final again = shareOf(one['reopened_times']) ?? 0;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.three,
-      children: [
-        EntryRow(
-          name: sentence(context, one['guardian_name']) ?? '',
-          about: sentence(context, one['objective']),
-          goesOn: desk.tap(context, '/strategy/guardians/${one['guardian']}') != null,
-          onTap: desk.tap(context, '/strategy/guardians/${one['guardian']}'),
+  Widget _findings(BuildContext context) => RowsCard(
+    title: _t(context, 'findings'),
+    note: _t(context, 'findingsNote'),
+    most: 4,
+    head: [
+      if (rowsOf(one['missing']).isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: SaidLines(one['missing'], title: _t(context, 'missingData')),
         ),
-        ConfidenceNote(mapOf(one['confidence'])),
-        Pairs([
-          (
-            _t(context, 'seen'),
-            [
-              sayMany(context, 'incident.seenTimes', one['seen_times'], {
-                'last': isolated(dayOf(context, one['last_seen_at']) ?? notKnown(context)),
-              }),
-              if (again > 0) sayMany(context, 'incident.reopened', again),
-            ].join('\n'),
-          ),
-          (_t(context, 'dataAsOf'), moment(context, one['data_as_of']) ?? notKnown(context)),
-          if (one['closes'] != null && !const {'settled', 'closed'}.contains(one['state']))
-            (_t(context, 'closes'), sentence(context, one['closes']) ?? ''),
-        ]),
-        if (rowsOf(one['missing']).isNotEmpty)
-          SaidLines(one['missing'], title: _t(context, 'missingData')),
-      ],
-    );
-  }
-
-  /// One time it was found: what was seen, over which days, how it was worked out and where it is read.
-  Widget _finding(BuildContext context, Json found) => FoldRow(
-    name: _named(context, found['title']),
-    about: [?spanOf(context, found['days']), ?sentence(context, found['said'])].join('\n'),
-    within: (context) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        ProseText(
-          [
-            ?sentence(context, found['question_name']),
+    ],
+    rows: [
+      for (final found in rowsOf(one['findings']))
+        RowTile(
+          title: isolated(sentence(context, found['title']) ?? ''),
+          lines: [
+            sentence(context, found['said']),
+            sentence(context, found['question_name']),
+            spanOf(context, found['days']),
             if (moment(context, found['data_as_of']) case final at?)
               '${_t(context, 'dataAsOf')} ${isolated(at)}',
-            ?sentence(context, mapOf(found['look_at'])['said']),
-          ].join('\n'),
+            sentence(context, mapOf(found['look_at'])['said']),
+          ],
+          children: [
+            if (desk.tap(context, _recordsOf(found)) case final open?)
+              LinkLine(_t(context, 'look'), open),
+            Folded(
+              bare: true,
+              title: _t(context, 'method'),
+              children: [
+                SaidLines(found['method']),
+                const SizedBox(height: 8),
+                SaidLines(found['limitations'], title: _t(context, 'limitations')),
+              ],
+            ),
+          ],
         ),
-        SaidLines(found['method'], title: _t(context, 'method')),
-        SaidLines(found['limitations'], title: _t(context, 'limitations')),
-        if (desk.tap(context, _recordsOf(found)) case final open?)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: WordLink.on(_t(context, 'look'), onPressed: open),
-          ),
-      ],
-    ),
+    ],
   );
 
   /// The address of the page a finding is read on.
@@ -738,6 +405,44 @@ class _Incident extends StatelessWidget {
       ).toString(),
       _ => null,
     };
+  }
+
+  List<Widget> _history(BuildContext context) {
+    final connected = rowsOf(one['connected']);
+
+    return [
+      if (connected.isNotEmpty)
+        RowsCard(
+          title: _t(context, 'connected'),
+          rows: [
+            for (final other in connected)
+              RowTile(
+                title: isolated(sentence(context, other['title']) ?? ''),
+                chips: [SeverityChip('${other['severity']}')],
+                lines: [_t(context, '${other['how']}')],
+                onTap: desk.tap(context, '/strategy/incidents/${other['id']}'),
+              ),
+          ],
+        ),
+      RowsCard(
+        title: _t(context, 'history'),
+        empty: _t(context, 'historyNone'),
+        most: 6,
+        rows: [
+          for (final step in rowsOf(one['history']))
+            RowTile(
+              title: isolated(sentence(context, step['said']) ?? ''),
+              lines: [
+                _t(context, step['by'] == null ? 'byCenter' : 'by', {
+                  'name': named(step['by']),
+                  'at': isolated(moment(context, step['at']) ?? notKnown(context)),
+                }),
+              ],
+              children: [if (step['note'] case final String note) QuoteText(note)],
+            ),
+        ],
+      ),
+    ];
   }
 }
 
@@ -763,17 +468,22 @@ String stepOf(Json incident) {
   };
 }
 
-/// The figure behind an incident by month. One that is not known is a gap and never nought, and the last month is drawn as a
-/// part where it is not over.
+/// The figure behind an incident by month. One that is not known is a gap and never nought, and the last
+/// month is drawn as a part where it is not over.
 class _Course extends StatelessWidget {
-  const _Course(this.course, {required this.high});
+  const _Course(this.course);
 
-  final Json course;
-  final double high;
+  final Json? course;
 
   @override
   Widget build(BuildContext context) {
+    final course = this.course;
+    if (course == null) {
+      return SectionCard(title: _t(context, 'course'), child: ProseText(_t(context, 'courseNone')));
+    }
+
     final strings = Strings.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
     final formats = formatsOf(context);
     final points = [
       for (final point in rowsOf(course['points']))
@@ -788,105 +498,55 @@ class _Course extends StatelessWidget {
     final isPart = points.isNotEmpty && !points.last.isWhole;
     final currency = known.map((one) => one.metric.currency).nonNulls.firstOrNull;
     final kind = kindIn(course['kind'], known.firstOrNull?.metric ?? Metric.missing);
-    final name = figureName(context, course);
-    final small = context.type.bodySmall;
+    final whole = known.where((one) => one.isWhole).toList();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        InHue(
-          hueOfLine('${course['metric']}') ?? (hues) => hues.violet,
-          child: Columns(
+    return SectionCard(
+      title: _t(context, 'course'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Text(
             [
-              for (final one in points)
-                Plot(
-                  formats.bucket(one.from, 'month'),
-                  one.metric.isAvailable ? Decimal.tryParse('${one.metric.raw}') : null,
-                  isPartial: !one.isWhole,
-                ),
-            ],
-            says: '${_t(context, 'course')}: $name',
-            measure: Measure(
-              currency: currency,
-              decimals:
-                  known.map((one) => one.metric.decimals).nonNulls.firstOrNull ??
-                  (kind == MetricKind.count ? 0 : 1),
-              unit: kind == MetricKind.percent ? '%' : '',
-            ),
-            high: high,
-            waitsForFinger: true,
-            atRest: Text(
-              [
-                name,
-                if (currency != null) isolated(currency) else if (kind == MetricKind.percent) '(%)',
-              ].join(' '),
-              style: context.type.titleSmall,
-            ),
+              figureName(context, course),
+              if (currency != null) isolated(currency) else if (kind == MetricKind.percent) '(%)',
+            ].join(' '),
+            style: Theme.of(context).textTheme.titleSmall,
           ),
-        ),
-        ProseText(
-          [
-            if (points.isNotEmpty)
+          // The last two months that are whole say in words where the line is going.
+          for (final one in whole.length > 2 ? whole.sublist(whole.length - 2) : whole)
+            FigureRow(
+              start: Text(formats.bucket(one.from, 'month'), style: small),
+              end: MetricText(one.metric, kind: kind),
+            ),
+          if (points.isNotEmpty)
+            ProseText(
               _t(context, isPart ? 'coursePart' : 'courseSays', {
                 'day': isolated(dayOf(context, points.last.until) ?? notKnown(context)),
               }),
-            if (course['of_all'] == true) _t(context, 'courseAll'),
-          ].join(' '),
-          style: small,
-        ),
-        SaidLines(
-          notesOf(strings, [
-            for (final one in points) (formats.bucket(one.from, 'month'), one.metric),
-          ]),
-          isQuiet: true,
-        ),
-      ],
-    );
-  }
-}
-
-/// The days of an incident itself, where no figure is followed: from the first sign to the last, a bead on each day
-/// something was done about it.
-class _Days extends StatelessWidget {
-  const _Days(this.one, {required this.isLive});
-
-  final Json one;
-  final bool isLive;
-
-  @override
-  Widget build(BuildContext context) {
-    final days = [
-      for (final at in [
-        one['opened_at'],
-        for (final step in rowsOf(one['history'])) step['at'],
-        one['last_seen_at'],
-      ])
-        if (at case final String at) ?DateTime.tryParse(at),
-    ]..sort();
-    final none = ProseText(_t(context, 'courseNone'), style: context.type.bodySmall);
-    if (days.isEmpty) return none;
-    final to = isLive ? DateTime.now() : days.last;
-    if (to.difference(days.first).inDays < 1) return none;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        InHue(
-          (hues) => hueOfGravity('${one['severity']}', hues) ?? hues.teal,
-          child: LifeLine(
-            from: days.first,
-            to: to,
-            starts: dayOf(context, days.first.toIso8601String()) ?? '',
-            ends: isLive
-                ? Strings.of(context)('legal.when.today')
-                : dayOf(context, days.last.toIso8601String()) ?? '',
-            happened: days,
+              style: small,
+            ),
+          if (course['of_all'] == true) ProseText(_t(context, 'courseAll'), style: small),
+          TrendChart(
+            points: [
+              for (final one in points)
+                {'bucket': one.from, 'value': one.metric.isAvailable ? '${one.metric.raw}' : null},
+            ],
+            currency: currency,
+            decimals:
+                known.map((one) => one.metric.decimals).nonNulls.firstOrNull ??
+                (kind == MetricKind.count ? 0 : 1),
+            partialFrom: isPart ? points.length - 1 : null,
+            grain: 'month',
           ),
-        ),
-        none,
-      ],
+          SaidLines([
+            for (final note in notesOf(strings, [
+              for (final one in points) (formats.bucket(one.from, 'month'), one.metric),
+            ]))
+              note,
+          ], isQuiet: true),
+        ],
+      ),
     );
   }
 }

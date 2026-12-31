@@ -3472,7 +3472,6 @@ export default {
             },
         },
         entities: {
-            itsPages: 'Other pages',
             title: 'Legal entities',
             subtitle: 'What is on record about each company, and where its figures come from.',
             onRecord: 'Facts on record of each company',

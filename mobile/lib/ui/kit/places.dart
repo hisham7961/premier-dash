@@ -1,8 +1,6 @@
 /// Every place there is to go, in groups, found by name: the map of the app and the one of a center.
 library;
 
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
@@ -486,30 +484,6 @@ class AreaSwitch extends StatelessWidget {
   /// The page is called in the head by the name it has here, so its group alone is told beside [beside].
   final bool isNamedAbove;
 
-  /// How much smaller the names are set where the longest word of them would break in the room there is.
-  static double _whole(
-    BuildContext context,
-    List<(String, Color)> said,
-    TextStyle? style,
-    double room,
-  ) {
-    var widest = 0.0;
-    for (final (words, _) in said) {
-      for (final word in words.split(' ')) {
-        final line = TextPainter(
-          text: TextSpan(text: word, style: style),
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-        )..layout();
-        widest = math.max(widest, line.width);
-        line.dispose();
-      }
-    }
-
-    // A hair less than the room, for what rounding adds.
-    return widest <= room || widest == 0 ? 1 : math.max(0.6, (room - 1) / widest);
-  }
-
   @override
   Widget build(BuildContext context) {
     final shades = context.shades;
@@ -562,32 +536,22 @@ class AreaSwitch extends StatelessWidget {
                           const SizedBox(width: 10),
                         ],
                         Expanded(
-                          child: LayoutBuilder(
-                            builder: (context, room) {
-                              final said = [
+                          child: Wrap(
+                            spacing: Space.two,
+                            children: [
+                              for (final (words, ink) in [
                                 if (group != page && !saysGroup) (group, shades.text2),
                                 (saysGroup ? group : page, shades.text),
-                              ];
-                              final style = context.type.labelLarge?.copyWith(
-                                fontSize: TypeStep.one,
-                                height: 1.35,
-                              );
-                              final scale = _whole(context, said, style, room.maxWidth);
-
-                              return Wrap(
-                                spacing: Space.two,
-                                children: [
-                                  for (final (words, ink) in said)
-                                    Text(
-                                      words,
-                                      style: style?.copyWith(
-                                        fontSize: TypeStep.one * scale,
-                                        color: ink,
-                                      ),
-                                    ),
-                                ],
-                              );
-                            },
+                              ])
+                                Text(
+                                  words,
+                                  style: context.type.labelLarge?.copyWith(
+                                    fontSize: TypeStep.one,
+                                    height: 1.35,
+                                    color: ink,
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                         const SizedBox(width: Space.two),

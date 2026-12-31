@@ -12,8 +12,7 @@ import 'compliance_pieces.dart' show ActBar, PageAct;
 import 'scenario_words.dart' show liesIn;
 
 /// The part that leads and the one that waits: into each other on a phone, one under the other where big letters leave no
-/// room for that. Without a second one the first stands whole. [beneath] follows them, on a tablet in the
-/// two columns they head.
+/// room for that. Without a second one the first stands whole. [beneath] follows them, on a tablet under the second one.
 List<Widget> gripped(
   BuildContext context, {
   required Widget Function(Cuts? grip) above,
@@ -21,11 +20,14 @@ List<Widget> gripped(
   double deep = 62,
   List<Widget> beneath = const [],
 }) => [
-  if (Gripping.isFor(context) && (below != null || beneath.isNotEmpty))
+  if (below == null) ...[
+    above(null),
+    ...beneath,
+  ] else if (Gripping.isFor(context))
     Gripping(above: above, below: below, deep: deep, beneath: beneath)
   else ...[
     above(null),
-    ?below?.call(null),
+    below(null),
     ...beneath,
   ],
 ];

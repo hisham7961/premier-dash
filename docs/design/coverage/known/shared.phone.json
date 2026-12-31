@@ -14,9 +14,9 @@
     },
     {
       "page": ".*Screen",
-      "what": "^\"\\d{1,2} \\S+ \\d{4}( – \\d{1,2} \\S+ \\d{4})?\" is \"(فترة مخصّصة|تاريخ البدء)",
+      "what": "^\"1 ديسمبر 2026 – 29 ديسمبر 2026\" is \"[^\"]*\" now$",
       "after": "^(فترة مخصّصة|الشركات المعروضة: .*)$",
-      "why": "The days somebody chose by hand stand on their own press with what they are before them: a period of one's own, and then the days."
+      "why": "The days somebody chose by hand stand on their own press with what they are before them: a period of one's own, 1 to 29 December 2026."
     },
     {
       "page": ".*Screen",

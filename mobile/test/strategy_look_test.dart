@@ -531,6 +531,13 @@ void main() {
       }
     });
 
+    testWidgets('the finds are asked for once on a tablet, where the list stands beside the lead', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'finds', size: const Size(1024, 3000));
+      expect(screen.timesRead('$_at/finds'), 1);
+    });
+
     testWidgets('the best that waits is answered on its own page, and never on the list', (
       tester,
     ) async {

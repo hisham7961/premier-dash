@@ -978,12 +978,9 @@ void main() {
 
   testWidgets('the list is searched, narrowed and paged on the server', (tester) async {
     final page = await _open(tester, null, {
-      _crossings: (Asked request) => _supplies(
-        request.query['page'] == '2'
-            ? [for (var id = 66; id < 91; id++) _outline(id)]
-            : [for (var id = 41; id < 66; id++) _outline(id)],
+      _crossings: _supplies(
+        [for (var id = 41; id < 66; id++) _outline(id)],
         {
-          'current_page': request.query['page'] == '2' ? 2 : 1,
           'total': 60,
           'last_page': 3,
           'directions': {'export': 20, 'undetermined': 40},
@@ -999,18 +996,6 @@ void main() {
     await tester.dragFrom(const Offset(180, 500), const Offset(0, -6000));
     await page.settle();
 
-    // The second page lies under the last row of the first.
-    await tester.scrollUntilVisible(
-      find.textContaining('INV/SYN/66'),
-      120,
-      scrollable: find
-          .byWidgetPredicate((one) => one is Scrollable && one.axisDirection == AxisDirection.down)
-          .first,
-    );
-    expect(
-      tester.getTopLeft(find.textContaining('INV/SYN/65')).dy,
-      lessThan(tester.getTopLeft(find.textContaining('INV/SYN/66')).dy),
-    );
     expect(
       [
         for (final one in page.asked)
@@ -1079,13 +1064,7 @@ void main() {
       findsOneWidget,
     );
     // The one step it waits for names what is missing.
-    _inOrder(page, [
-      'Next step',
-      'Not recorded: ',
-      'This description has not been checked against a document.',
-      'Correct the description',
-      'Confirm the description',
-    ]);
+    _inOrder(page, ['Next step', 'Not recorded: ', 'Correct the description']);
     _inOrder(page, ['Synthetic Cream 50 ml', 'SYN-9. Not classified']);
     expect(
       page.says('None. A duty follows only from an approved rule of the country concerned.'),

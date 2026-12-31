@@ -1994,15 +1994,15 @@
   },
   "web:legal.jurisdiction": {
     "rethought": {
-      "by": "rl0",
-      "on": "2026-12-31",
+      "by": "dl2",
+      "on": "2026-12-30",
       "question": "What does the law of this place consist of, and what is missing?",
       "leads": "The seal of the place, a field for each subject, with what it is worth in words; beside it what nobody recorded.",
-      "why": "Two tables of the same became the seal with a field for each subject and one list beside the law that is chosen in it; what nobody recorded stands apart from the sentence that explains it"
+      "why": "The table of subjects and the table of all rules are one list whose rules open beside it, each rule a clause with what it says, a subject one line. Who writes the law of the place, where it is read, what is drafted from it and the rates it publishes are parts of one sheet, so that what nobody recorded is a line there and not a box; pages that were not kept are folded with their number."
     },
     "seen": {
-      "by": "rl0",
-      "on": "2026-12-31"
+      "by": "dl2",
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:legal.place.addAuthority": {
@@ -2126,16 +2126,10 @@
         "looked": "dl2, on Kuwait with fourteen subjects and on a free zone with none, in Arabic at 1440 and English at 390"
       }
     },
-    "exceptions": [
-      {
-        "what": "old clothes",
-        "why": "The seal of the subjects leads and begins in the upper third of a hand; its figure stands in the middle of the drawing and so comes lower than the drawing does."
-      }
-    ],
     "judged": {
       "by": "judge-rl0",
       "on": "2026-12-31",
-      "words": "Kuwait with all fourteen subjects and the Emirates with thirteen and one empty field, read in Arabic light and English dark at 390 and in English light on the desk; Penalties, the one subject without a record, stands clear of the sentence over it."
+      "words": "The seal of fourteen subjects on sky, the list of subjects with a dot for each rule and the chosen law beside it, in place of two tables of the same. Correcting, switching off, an authority, rates and a rule were opened beside the release before and hold the same."
     }
   },
   "web:legal.jurisdictions": {
