@@ -157,6 +157,7 @@ class GivenReport extends StatelessWidget {
     required this.leftOut,
     required this.onMore,
     this.waited,
+    this.besides = const [],
   });
 
   final Widget Function(Cuts? grip) lead;
@@ -172,6 +173,9 @@ class GivenReport extends StatelessWidget {
   final VoidCallback onMore;
   final Widget? waited;
 
+  /// What else can be had here, before the lines, which may be many.
+  final List<Widget> besides;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -185,6 +189,7 @@ class GivenReport extends StatelessWidget {
           above: lead,
           below: (grip) => TakeAlong(takes, waited: waited, grip: grip),
         ),
+      ...besides,
       Aside(
         RowPanel(
           foot: others.isEmpty ? null : ActBar(others: others),
@@ -228,8 +233,8 @@ class GivenLead extends StatelessWidget {
   /// The report by its name, where nothing else can be chosen.
   final String? name;
 
-  /// Whose registers it was drawn from.
-  final String house;
+  /// Whose registers it was drawn from, where the page does not say it over them.
+  final String? house;
   final String about;
   final List<ScopePick> picks;
   final int total;
@@ -320,7 +325,7 @@ class GivenLead extends StatelessWidget {
             AboveGrip(
               grip,
               child: SmallWords([
-                isolated(house),
+                if (house case final whose?) isolated(whose),
                 if (isToRead) strings('legal.adviser.assign.toRead'),
               ]),
             ),
@@ -383,6 +388,9 @@ class GivenLine extends StatelessWidget {
     'module',
   ];
 
+  /// A company or a record by its own name keeps its capital wherever it stands in the line.
+  static bool _isName(String key) => const {'entity', 'supports'}.contains(key);
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -406,8 +414,9 @@ class GivenLine extends StatelessWidget {
     final told = [
       ?met,
       for (final key in _apart)
-        if (key != name && filled.contains(key) && usual[key] != words(key)) words(key),
-    ].take(met == null ? 2 : 3).toList();
+        if (key != name && filled.contains(key) && usual[key] != words(key))
+          _isName(key) ? isolated(words(key)) : words(key),
+    ].take(3).toList();
     final left = leftUntil(strings, day);
 
     return FoldRow(

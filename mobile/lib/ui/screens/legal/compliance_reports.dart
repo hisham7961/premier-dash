@@ -118,73 +118,68 @@ class _ReportsPanelState extends State<ReportsPanel> {
   Widget build(BuildContext context) => AsyncSection<Json>(
     load: _catalogue,
     rows: 4,
-    panel: widget.isGiven,
-    builder: (context, known) {
-      final strings = Strings.of(context);
-      final kept = rowsOf(known['saved']);
+    panel: true,
+    builder: (context, known) => AsyncSection<Json>(
+      key: _answer,
+      load: () => widget.desk.repository.report(_dataset, _question, most: _most),
+      rows: 5,
+      builder: (context, answer) => _report(context, known, answer),
+      panel: true,
+    ),
+  );
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          AsyncSection<Json>(
-            key: _answer,
-            load: () => widget.desk.repository.report(_dataset, _question, most: _most),
-            rows: 5,
-            builder: (context, answer) => widget.isGiven
-                ? _givenReport(context, known, answer)
-                : _report(context, known, answer),
-            panel: widget.isGiven,
-          ),
-          if (widget.only == null && kept.isNotEmpty)
-            RowsCard(
-              title: strings('legal.compliance.report.saved'),
-              rows: [for (final one in kept) _kept(context, one)],
-            ),
-          if (_dataset == 'evidence' &&
-              (known['may_package'] == true || known['package_needs'] != null))
-            RowsCard(
-              title: strings('legal.compliance.report.package'),
-              note: strings('legal.compliance.report.packageNote'),
-              head: [
-                if (_waited case final file? when file.format == 'zip') _WaitedFile(file),
-                if (known['may_package'] != true)
-                  FileNeeds(known['package_needs'])
-                else
-                  ActBar(
-                    others: [
-                      PageAct.taking(strings('legal.compliance.report.packageTake'), (
-                        context,
-                      ) async {
-                        final file = await widget.desk.repository.takeEvidencePackage(
-                          watch: _watch,
-                        );
-                        if (file != null && context.mounted) {
-                          await widget.desk.share(context, file.path, file.name);
-                        }
+  /// The questions somebody kept, a line that opens on them.
+  Widget _keptOnes(Strings strings, List<Json> kept) => RowPanel(
+    children: [
+      FoldRow(
+        name: strings('legal.compliance.report.saved'),
+        about: together(strings, [for (final one in kept) isolated('${one['name']}')]),
+        figureText: '${kept.length}',
+        isAboutKept: false,
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [for (final one in kept) _kept(context, one)],
+        ),
+      ),
+    ],
+  );
 
-                        return null;
-                      }),
-                    ],
-                  ),
-              ],
-            ),
-        ],
-      );
-    },
+  /// Everything that proves something, in one file for whoever checks.
+  Widget _package(Strings strings, Json known) => RowPanel(
+    title: strings('legal.compliance.report.package'),
+    about: strings('legal.compliance.report.packageNote'),
+    children: [
+      if (_waited case final file? when file.format == 'zip') _WaitedFile(file),
+      if (known['may_package'] != true)
+        FileNeeds(known['package_needs'])
+      else
+        ActBar(
+          others: [
+            PageAct.taking(strings('legal.compliance.report.packageTake'), (context) async {
+              final file = await widget.desk.repository.takeEvidencePackage(watch: _watch);
+              if (file != null && context.mounted) {
+                await widget.desk.share(context, file.path, file.name);
+              }
+
+              return null;
+            }),
+          ],
+        ),
+    ],
   );
 
   /// A question somebody kept, never its answer: opened again it reads what is on file that day.
   Widget _kept(BuildContext context, Json one) {
     final strings = Strings.of(context);
 
-    return RowTile(
-      title: isolated('${one['name']}'),
-      lines: [
+    return EntryRow(
+      name: isolated('${one['name']}'),
+      about: [
         if (one['saved_by'] case final String by) isolated(by),
         if (countOf(one['entities_left_out']) case final closed when closed > 0)
           strings.plural('legal.compliance.report.leftOut', closed),
-      ],
+      ].join('\n').ifAny,
+      goesOn: true,
       onTap: () => _ask(() {
         final filters = {...mapOf(one['filters'])};
         final entities = listOf(filters.remove('entities'));
@@ -199,38 +194,40 @@ class _ReportsPanelState extends State<ReportsPanel> {
         };
         _most = _step;
       }),
-      children: [
-        if (widget.desk.mayWrite)
-          ActBar(
-            others: [
-              PageAct(strings('legal.compliance.remove'), (_) async {
-                await widget.desk.repository.forgetReport(idOf(one['id']));
+      beneath: !widget.desk.mayWrite
+          ? null
+          : ActBar(
+              others: [
+                PageAct(strings('legal.compliance.remove'), (_) async {
+                  await widget.desk.repository.forgetReport(idOf(one['id']));
 
-                return strings('legal.compliance.report.forgotten');
-              }),
-            ],
-          ),
-      ],
+                  return strings('legal.compliance.report.forgotten');
+                }),
+              ],
+            ),
     );
   }
 
-  /// As an adviser reads it: which report, what it came to, and the file of it in reach.
-  Widget _givenReport(BuildContext context, Json known, Json answer) {
+  /// Which report, what it came to with a dot for each line, and the file of it in reach.
+  Widget _report(BuildContext context, Json known, Json answer) {
     final strings = Strings.of(context);
     final data = mapOf(answer['data']);
     final meta = mapOf(answer['meta']);
     final reports = rowsOf(known['reports']);
+    // Of the answer on screen, which for a moment is still the one before.
     final report = reports.where((one) => one['key'] == data['dataset']).firstOrNull ?? const {};
+    final isChosen = widget.only == null && reports.length > 1;
+    final kept = rowsOf(known['saved']);
     final lines = GivenLines(rowsOf(data['columns']), listOf(data['rows']));
     final total = countOf(meta['total']);
     final formats = _formats(known);
 
     Widget lead(Cuts? grip) => GivenLead(
-      name: reports.length > 1 ? null : said(strings, report),
-      house: said(strings, widget.desk.entity, 'name'),
+      name: isChosen ? null : said(strings, report),
+      house: widget.isGiven ? said(strings, widget.desk.entity, 'name') : null,
       about: said(strings, report, 'about'),
       picks: [
-        if (reports.length > 1)
+        if (isChosen)
           ScopePick(
             label: strings('legal.compliance.report.which'),
             value: said(strings, report),
@@ -240,7 +237,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
       ],
       total: total,
       lines: lines,
-      isToRead: formats.isEmpty,
+      isToRead: widget.isGiven && formats.isEmpty,
       grip: grip,
     );
 
@@ -266,6 +263,12 @@ class _ReportsPanelState extends State<ReportsPanel> {
         final file? when file.format != 'zip' => _WaitedFile(file),
         _ => null,
       },
+      besides: [
+        if (_dataset == 'evidence' &&
+            (known['may_package'] == true || known['package_needs'] != null))
+          _package(strings, known),
+        if (widget.only == null && kept.isNotEmpty) _keptOnes(strings, kept),
+      ],
       leftOut: _leftOut(strings, meta),
       onMore: () => _ask(() => _most += _step),
     );
@@ -290,64 +293,6 @@ class _ReportsPanelState extends State<ReportsPanel> {
       onClear: _narrowed.values.every((one) => one == null || (one is List && one.isEmpty))
           ? null
           : () => _ask(() => _narrowed = const {}),
-    );
-  }
-
-  Widget _report(BuildContext context, Json known, Json answer) {
-    final strings = Strings.of(context);
-    final data = mapOf(answer['data']);
-    final meta = mapOf(answer['meta']);
-    final reports = rowsOf(known['reports']);
-    // Of the answer on screen, which for a moment is still the one before.
-    final report = reports.where((one) => one['key'] == data['dataset']).firstOrNull ?? const {};
-    final columns = rowsOf(data['columns']);
-    final total = countOf(meta['total']);
-    final leftOut = _leftOut(strings, meta);
-
-    final acts = _acts(strings, known);
-    final lines = listOf(data['rows']);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        PartLead(
-          title: said(strings, report),
-          answer: LeadWord(
-            total == 0
-                ? formatsOf(context).count(total)
-                : strings.plural('legal.compliance.report.lines', total),
-          ),
-          beneath: [
-            SmallWords([said(strings, report, 'about')]),
-            if (_waited case final file? when file.format != 'zip') _WaitedFile(file),
-            ScopeLine([
-              if (widget.only == null)
-                ScopePick(
-                  label: strings('legal.compliance.report.which'),
-                  value: said(strings, report),
-                  onTap: () => _which(context, reports),
-                ),
-              _narrows(context, known, report),
-            ]),
-            if (acts.isNotEmpty) ActBar(others: acts),
-          ],
-        ),
-        RowPanel(
-          children: [
-            if (lines.isEmpty)
-              ProseText(strings('legal.compliance.report.none'), style: context.type.bodyMedium),
-            for (final cells in lines) _ReportRow(columns: columns, cells: listOf(cells)),
-            ...restOf(
-              context,
-              shown: lines.length,
-              total: total,
-              onMore: () => _ask(() => _most += _step),
-            ),
-            if (leftOut.isNotEmpty) SmallWords(leftOut),
-          ],
-        ),
-      ],
     );
   }
 
@@ -528,18 +473,6 @@ class _ReportsPanelState extends State<ReportsPanel> {
     }
   }
 
-  List<PageAct> _acts(Strings strings, Json known) => [
-    for (final format in _formats(known))
-      PageAct.taking(strings('legal.compliance.report.take', {'format': format.toUpperCase()}), (
-        context,
-      ) async {
-        await _take(context, format);
-
-        return null;
-      }),
-    ..._others(strings),
-  ];
-
   List<PageAct> _others(Strings strings) => [
     if (widget.only == null && widget.desk.mayWrite)
       PageAct.asking(
@@ -585,62 +518,6 @@ class _WaitedFile extends StatelessWidget {
         style: theme.textTheme.bodyMedium?.copyWith(
           color: file.hasFailed ? theme.colorScheme.error : null,
         ),
-      ),
-    );
-  }
-}
-
-/// One line of a report: what it is about and where it stands, and every other column folded away.
-class _ReportRow extends StatelessWidget {
-  const _ReportRow({required this.columns, required this.cells});
-
-  final List<Json> columns;
-  final List<Object?> cells;
-
-  /// What a line is called, where the first column is not what tells it from the next.
-  static const _names = {'title', 'label', 'document'};
-
-  /// What is worth reading of a line before it is opened, likeliest first.
-  static const _telling = [
-    'entity',
-    'due_on',
-    'event',
-    'result',
-    'status',
-    'standing',
-    'supports',
-    'supports_a',
-    'kind',
-    'module',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final facts = {
-      for (final (index, column) in columns.indexed)
-        if (wordsOfCell(context, column, index < cells.length ? cells[index] : null)
-            case final words when words.isNotEmpty)
-          '${column['key']}': (said(strings, column), words),
-    };
-    final name = [
-      ..._names,
-      ...facts.keys,
-    ].where((key) => key != 'entity' && facts.containsKey(key)).firstOrNull;
-    final told = [
-      for (final key in _telling)
-        if (key != name) ?facts[key]?.$2,
-    ];
-
-    return FoldRow(
-      name: facts[name]?.$2 ?? strings('legal.compliance.form.notRecorded'),
-      about: together(strings, told.take(3).toList()).ifAny,
-      within: (context) => Padding(
-        padding: const EdgeInsets.only(bottom: Space.three),
-        child: Pairs([
-          for (final MapEntry(:key, value: (label, words)) in facts.entries)
-            if (key != name) (label, words),
-        ]),
       ),
     );
   }

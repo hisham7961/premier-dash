@@ -166,7 +166,9 @@ void main() {
   ) async {
     final screen = await open(tester, 'load');
 
-    expect(screen.lines, containsAll(['No room', 'Room for: 1', 'Not given to anybody']));
+    expect(screen.lines, containsAll(['No room', 'Room for: 1']));
+    // Who has it stands in the line under the name of the task.
+    expect(screen.says('Not given to anybody'), isTrue);
     expect(screen.says('The budget of the employee has no room left for it.'), isTrue);
   });
 

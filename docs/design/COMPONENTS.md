@@ -159,7 +159,8 @@ So **twelve files decide how nine pages in ten look**: `SideNav`, `TopBar`, `Cen
 |---|---|
 | `workforce/WorkforceRegion` | A panel with its states; what stands in it has no ground of its own |
 | `workforce/shared/LineRows`, `OneLine` | Rows of people, work, requests and times, with the face down the edge |
-| `workforce/shared/LeadTile` | How a record opens: face, state as the largest word, acts; on the signal where it waits for its reader |
+| `workforce/shared/LeadTile` | How a record opens: face, state as the largest word, acts; on the signal where it waits for its reader. No page carries it |
+| `workforce/shared/ResultCard`, `ReviewNote` | A result in one piece with what a review said of it, the verdict by its sign and word. No page carries them |
 | `workforce/shared/FleetNow` | The faces of everybody at work, by state |
 | `workforce/shared/HowGood` | Quality on a gauge against its goal, or as dots |
 | `workforce/shared/WayTo` | An act that is a way to another page |
