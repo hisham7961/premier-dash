@@ -529,6 +529,11 @@ const Map<String, String> guardEn = {
   'strategy.guard.ways.byProfit': 'Beside each way: how net profit would change.',
   'strategy.guard.ways.byRevenue': 'Beside each way: how revenue would change.',
   'strategy.guard.remedies.dayGone': 'Its day, {day}, has gone by',
+  'strategy.guard.guardian.cameAs.reached': 'Worked',
+  'strategy.guard.guardian.cameAs.partly': 'In part',
+  'strategy.guard.guardian.cameAs.missed': 'Moved nothing',
+  'strategy.guard.guardian.cameAs.worse': 'Made it worse',
+  'strategy.guard.guardian.cameAs.unknown': 'Cannot be told',
 };
 
 const Map<String, String> guardAr = {
@@ -1102,4 +1107,9 @@ const Map<String, String> guardAr = {
   'strategy.guard.ways.byProfit': 'بجانب كل حل: كم يتغيّر صافي الربح.',
   'strategy.guard.ways.byRevenue': 'بجانب كل حل: كم يتغيّر الإيراد.',
   'strategy.guard.remedies.dayGone': 'مضى موعده {day}',
+  'strategy.guard.guardian.cameAs.reached': 'نجح',
+  'strategy.guard.guardian.cameAs.partly': 'نجح جزئياً',
+  'strategy.guard.guardian.cameAs.missed': 'لم يحرّك شيئاً',
+  'strategy.guard.guardian.cameAs.worse': 'زاد الأمر سوءاً',
+  'strategy.guard.guardian.cameAs.unknown': 'لا يمكن الحكم',
 };

@@ -44,7 +44,8 @@ const isMixed = computed(() => props.site.visits.some(({ what }) => what !== 'pa
     <p>{{ isolateFigures(site.last_success_at ? t('strategy.fetch.site.lastRead', { at: at(site.last_success_at) }) : t('strategy.fetch.site.neverRead')) }}</p>
     <p v-if="site.last_error_at">{{ isolateFigures(t('strategy.fetch.site.lastFailed', { at: at(site.last_error_at), why: said(site.last_error, locale) ?? '' })) }}</p>
     <p v-if="site.rests_until">{{ isolateFigures(t('strategy.fetch.site.restsUntil', { at: at(site.rests_until) })) }}</p>
-    <p v-if="columns.length === 0" class="visits__none">{{ t('strategy.fetch.visits.none') }}</p>
+    <!-- Before the first visit the places of those to come stand open. -->
+    <figure v-if="columns.length === 0"><figcaption>{{ t('strategy.fetch.visits.none') }}</figcaption><div class="visits__strip visits__strip--none" aria-hidden="true"><i v-for="n in 12" :key="n" /></div></figure>
     <figure v-else>
       <figcaption>{{ t('strategy.fetch.visits.title') }} <small>{{ tn('strategy.fetch.visits.counted', columns.length) }} {{ t('strategy.fetch.visits.subtitle') }}</small></figcaption>
       <ol class="visits__strip"><li v-for="one in columns" :key="one.id" :class="`is-${one.look}`" :title="one.says"><span class="sr-only">{{ one.says }}</span></li></ol>
@@ -74,6 +75,7 @@ const isMixed = computed(() => props.site.visits.some(({ what }) => what !== 'pa
 .visits__strip li { flex: 1; max-width: 48px; height: 100%; border-radius: var(--corner-mark); background: var(--mark); }
 .visits__strip .is-failed { height: 62%; }
 .visits__strip .is-open { height: 26%; border: 2px solid var(--mark); background: none; }
+.visits__strip--none i { flex: 1; height: 100%; border: 1px dashed var(--text-3); border-radius: var(--corner-mark); }
 .visits__kinds li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--space-3); padding-block: var(--space-2); border-block-start: 1px solid var(--line); }
 .visits__kinds b { font-size: var(--type-4); font-weight: var(--weight-figure); color: var(--mark); font-variant-numeric: tabular-nums; }
 .visits__kinds .is-open b { color: var(--text-2); }

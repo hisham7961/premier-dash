@@ -216,7 +216,7 @@ class RuleSoFar extends StatelessWidget {
                           : first.value.length <= 24
                           ? FigureSize.high
                           : FigureSize.head)
-                      .style(context),
+                      .words(context),
             ),
             Text(first.label, style: context.type.bodySmall),
           ],

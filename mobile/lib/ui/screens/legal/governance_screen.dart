@@ -283,11 +283,10 @@ class _DecisionsState extends State<_Decisions> {
       for (final act in acts)
         if (!_Decisions.waits(act)) act,
     ];
-    final write = widget.forms.desk.mayWrite
-        ? ActRow([
-            RecordAct(strings('legal.decision.write'), () => writeAndOpen(context, widget.forms)),
-          ], done: (_) => widget.onWritten())
+    final writing = widget.forms.desk.mayWrite
+        ? RecordAct(strings('legal.decision.write'), () => writeAndOpen(context, widget.forms))
         : null;
+    final write = writing == null ? null : ActRow([writing], done: (_) => widget.onWritten());
     if (acts.isEmpty) return _lead(context, null, write);
 
     return Column(
@@ -299,11 +298,11 @@ class _DecisionsState extends State<_Decisions> {
         else if (Gripping.isFor(context))
           Gripping(
             above: (grip) => _lead(context, grip, null),
-            below: (grip) => _next(context, waiting, write, grip),
+            below: (grip) => _next(context, waiting, writing, grip),
           )
         else ...[
           _lead(context, null, null),
-          _next(context, waiting, write, null),
+          _next(context, waiting, writing, null),
         ],
         if (settled.isNotEmpty) _settled(context, settled),
       ],
@@ -423,7 +422,7 @@ class _DecisionsState extends State<_Decisions> {
     );
   }
 
-  Widget _next(BuildContext context, List<Json> waiting, Widget? write, Cuts? grip) {
+  Widget _next(BuildContext context, List<Json> waiting, RecordAct? writing, Cuts? grip) {
     final strings = Strings.of(context);
     final first = waiting.first;
 
@@ -455,18 +454,14 @@ class _DecisionsState extends State<_Decisions> {
                 ],
               ),
             ),
-            Wrap(
-              spacing: Space.two,
-              runSpacing: Space.two,
-              children: [
-                Act(
-                  strings('legal.decision.open'),
-                  kind: ActKind.main,
-                  onPressed: () => _open(first),
-                ),
-                ?write,
-              ],
-            ),
+            ActRow([
+              RecordAct(strings('legal.decision.open'), () async {
+                _open(first);
+
+                return null;
+              }, primary: true),
+              writing,
+            ], done: (_) => widget.onWritten()),
             for (final act in waiting.skip(1)) _row(act),
           ],
         ),

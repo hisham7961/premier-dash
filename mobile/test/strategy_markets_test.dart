@@ -758,6 +758,15 @@ void main() {
         },
       );
       expect(screen.says('It would be new to the company.'), isFalse);
+      expect(
+        screen.lines,
+        containsAllInOrder([
+          'What speaks against it',
+          startsWith('Nobody has written anything against it.'),
+          startsWith('Found through: '),
+          'Confirm',
+        ]),
+      );
       await screen.tap('Confirm');
       expect(_sent(screen).single.body, {'decision': 'confirmed'});
     });
