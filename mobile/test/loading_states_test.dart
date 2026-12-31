@@ -116,7 +116,7 @@ void main() {
   });
 
   group('the spinners that are left', () {
-    /// A centred spinner over a blank region is the pattern MOB-10 was about. One remains, and it is named
+    /// A spinner alone over a blank region is the pattern MOB-10 was about. One remains, and it is named
     /// here: `app.dart`, the moment before the app knows whether anyone is signed in. There is no shape to
     /// promise yet — the next screen may be the dashboard or the sign-in form.
     ///
@@ -128,12 +128,14 @@ void main() {
     /// counted: it confirms an action, which is what motion is for.
     test('are the one that was argued for, and no others', () {
       final found = <String>[];
+      // In the middle of the page, or alone at its top over the letter of the house.
+      final alone = RegExp(r'(Center\(|SafeArea\(.*)child: CircularProgressIndicator');
 
       for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
         if (!file.path.endsWith('.dart')) continue;
         final lines = file.readAsLinesSync();
         for (var i = 0; i < lines.length; i++) {
-          if (lines[i].contains('Center(child: CircularProgressIndicator')) {
+          if (alone.hasMatch(lines[i])) {
             found.add('${file.path}:${i + 1}');
           }
         }

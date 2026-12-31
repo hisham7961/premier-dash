@@ -4,20 +4,20 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 201 | 931 | 543 |
-| A flow in bands (`flow`) | 42 | 1410 | 876 |
+| Ruled paper (`paper`) | 201 | 932 | 544 |
+| A flow in bands (`flow`) | 46 | 1423 | 889 |
 | A heading that states the finding (`finding`) | 82 | 138 | 96 |
-| Any of the three | 325 | 1697 of 3685 | 989 |
+| Any of the three | 329 | 1710 of 3686 | 1002 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (343 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (343 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (355 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (355 lines)
 - paper, `screens/legal/searched_list.dart:762`: a line over each row (208 lines)
-- paper, `kit/rows.dart:158`: a line between one row and the next (174 lines)
+- paper, `kit/rows.dart:158`: a line between one row and the next (175 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (97 lines)
@@ -92,8 +92,8 @@ A place in a shared part goes from every surface at once.
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (343 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (343 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (355 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (355 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -151,6 +151,10 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/workforce/academy/TrialPage.vue:72`: "It is at work on them" (20 lines)
 - finding, `pages/workforce/quality/PerformancePage.vue:72`: "Nothing was counted yet" (21 lines)
 - finding, `pages/workforce/skills/SkillsPage.vue:64`: "Skills nobody has yet" (22 lines)
+- flow, `screens/access_gates.dart:79`: a shape with edges that curve (1 lines)
+- flow, `screens/access_gates.dart:82`: a shape with edges that curve (1 lines)
+- flow, `screens/access_gates.dart:85`: a shape with edges that curve (1 lines)
+- flow, `screens/access_gates.dart:89`: a shape with edges that curve (1 lines)
 - finding, `screens/dashboards_screen.dart:271`: "You are arranging this dashboard" (1 lines)
 - finding, `screens/definitions_screen.dart:83`: "{n} figures" (1 lines)
 - finding, `screens/enterprise/treasury/accounts_screen.dart:215`: "{n} that ended" (1 lines)
@@ -181,11 +185,26 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/targets_screen.dart:116`: "No target has been set for this period." (5 lines)
 - flow, `screens/workforce/skills/skill_drawings.dart:200`: a shape with edges that curve (4 lines)
 
-## Entrance (2 of 56 lines)
+## Entrance (14 of 56 lines)
 
-2 that wait for their redesign.
+Built of the new parts, and not finished:
 
-## Dashboard and analysis (75 of 191 lines)
+- `phone:LockScreen`: flow ×2; first kit/draw/drawing.dart:522
+- `phone:LoginScreen`: flow ×2; first kit/draw/drawing.dart:522
+- `phone:TwoFactorScreen`: flow ×2; first kit/draw/drawing.dart:522
+- `phone:ForcePasswordScreen`: flow ×2; first kit/draw/drawing.dart:522
+- `phone:SecondFactorScreen`: flow ×4, paper ×1; first screens/access_gates.dart:79
+- `phone:SetupScreen`: flow ×2; first kit/draw/drawing.dart:522
+- `phone:UnreachedScreen`: flow ×2; first kit/draw/drawing.dart:522
+- `phone:UpdateScreen`: flow ×2; first kit/draw/drawing.dart:522
+- `phone:WayBackScreen`: flow ×2; first kit/draw/drawing.dart:522
+- `phone:StopRecoveryScreen`: flow ×2; first kit/draw/drawing.dart:522
+- `phoneform:login_screen`: flow ×2; first kit/draw/drawing.dart:522
+- `phoneform:way_back_screens`: flow ×2; first kit/draw/drawing.dart:522
+
+And 2 that wait for their redesign.
+
+## Dashboard and analysis (76 of 192 lines)
 
 Built of the new parts, and not finished:
 
@@ -262,6 +281,7 @@ Built of the new parts, and not finished:
 - `phonepart:StepForm`: paper ×1; first kit/rows.dart:158
 - `phonepart:WaysList`: flow ×4; first kit/draw/pattern.dart:84
 - `phonepart:RowPanel`: paper ×1; first kit/rows.dart:158
+- `phonepart:Door`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:StatisticsPanelCard`: flow ×2; first kit/draw/drawing.dart:522
 
 And 1 that wait for their redesign.

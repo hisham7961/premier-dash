@@ -19,6 +19,7 @@ Each says at its head how it is asked. `KEY` is a piece, `RUN` a run on GitHub, 
 | find the pages that raise a fault of their own | `raised.mjs PORT WIDTH LANG LIST [OUT]` (`AS=reader`, `TOKENS=file`): opens every address of a list, waits until the page has come, and names a fault of the page, an answer of 500 or more and a page that never comes. What was raised while a page was used stands in the house's log: `platform_error_groups` |
 | find what still moves for somebody who asked for less motion | `calm.mjs PORT WIDTH LANG LIST [OUT]`: names the animations that run and the pages that go on drawing frames once they have come; `MOTION=no-preference` tells the same for everybody else |
 | look over a whole centre by eye | `walk.sh PORT CENTRE CORNER [OUT] [QUERY]`: the first window of every page of it, twelve to a sheet (`windows.py` lays them out); `.` for the pages that stand by themselves, `entity=1` behind the pages of the law |
+| share one account | `use.py`, `costs.py` (what was spent, by half hours and by worker), `again.sh CMD` (answers within four minutes, done or not) |
 | share one machine | `loud.sh CMD` (three heavy things at once), `turn.mjs`, `first.py` (what somebody waits for goes first), `busy.py` |
 
 What was learnt with them:
