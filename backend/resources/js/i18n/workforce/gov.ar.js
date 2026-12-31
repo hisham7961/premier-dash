@@ -49,15 +49,16 @@ export default {
     },
     levels: {
         title: 'الاستقلالية', note: 'يضيف كل مستوى إلى ما قبله. ويمنح المستويين الثالث والرابع من يتولى حوكمة المكتب. ولا يتيح أي مستوى بيانات أكثر.',
-        asked: 'يفعله حين يُطلب منه', itself: 'يبدؤه من نفسه إن ذكرته شروط عمله', who: 'يعمل بهذا المستوى', nobody: 'لا أحد', onlyAsked: 'لا يبدأ أبداً دون طلب: {acts}.',
+        asked: 'يفعله حين يُطلب منه', itself: 'يبدؤه من نفسه إن ذكرته شروط عمله', who: 'يعمل بهذا المستوى', nobody: 'لا أحد', onlyAsked: 'لا يبدأ أبداً دون طلب: {acts}.', inPart: 'في جزء منه',
         never: 'ما لا يفعله أي موظف ذكاء اصطناعي', neverNote: 'لا بمستوى ولا بصلاحية ولا باعتماد ولا بتعليمات. يفعله شخص خارج هذا المركز.',
     },
     policy: {
-        nobody: 'لم يُسمَّ أحد', department: 'القسم: {name}', everywhere: 'المكتب كله', data: 'البيانات: {data}', brand: 'العلامة التجارية: {name}', aBrand: 'علامة تجارية غير متاحة لك', activity: 'النشاط: {name}', setBy: 'وضعها {name} في {day}', endedBy: 'أنهاها {name} في {day}', end: 'إنهاء',
+        nobody: 'لم يُسمَّ أحد', department: 'القسم: {name}', everywhere: 'المكتب كله', data: 'البيانات: {data}', brand: 'العلامة التجارية: {name}', aBrand: 'علامة تجارية غير متاحة لك', activity: 'النشاط: {name}', setBy: 'وضعها {name} في {day}', endedBy: 'أنهاها {name} في {day}', end: 'إنهاء', more: { zero: 'لا قواعد أخرى', one: 'قاعدة أخرى', two: 'قاعدتان أخريان', few: '{n} قواعد أخرى', many: '{n} قاعدة أخرى', other: '{n} قاعدة أخرى' },
     },
     grant: {
         platform: 'المنصة', acts: 'فقط من أجل: {acts}', fields: 'هذه البيانات فقط: {fields}', anyAct: 'لكل ما يتيحه مستواه', until: 'حتى {when}', wasUntil: 'كانت ستسري حتى {when}', askedBy: 'طلبها {name} في {when}', askedItself: 'طلبها الموظف بنفسه لصالح {name} في {when}',
         givenBy: 'منحها {name} في {when}', endedBy: 'أنهاها {name} في {when}', toWork: 'فتح المهمة', toApproval: 'فتح الطلب', withdraw: 'سحب الطلب', takeBack: 'سحب الصلاحيات',
+        details: 'السبب ومن طلبها', more: { zero: 'لا مزيد', one: 'واحدة أخرى', two: 'اثنتان أخريان', few: '{n} أخرى', many: '{n} أخرى', other: '{n} أخرى' }, left: { zero: 'لم يبق شيء', one: 'بقي يوم واحد', two: 'بقي يومان', few: 'بقيت {n} أيام', many: 'بقي {n} يوماً', other: 'بقي {n} يوم' }, lastDay: 'تنتهي اليوم',
     },
     acts: {
         because: 'السبب', kept: 'يُحفظ معها لمن يراجعها لاحقاً.',
