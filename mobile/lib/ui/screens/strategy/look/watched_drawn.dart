@@ -314,9 +314,12 @@ class StoodMarks extends StatelessWidget {
 }
 
 /// Each standing of a list with its number, in one line.
-String standsSaid(LookWords words, List<(String, String, int)> stands) => words.formats.list([
-  for (final (_, name, count) in stands) words('run.each', {'what': name, 'n': words.count(count)}),
-]);
+String standsSaid(LookWords words, List<(String, String, int)> stands) => words.formats.list(
+  amidLines([
+    for (final (_, name, count) in stands)
+      words('run.each', {'what': name, 'n': words.count(count)}),
+  ]),
+);
 
 /// The lists beside each other: a mark for each thing on them, so that a list with gaps is seen before it is opened.
 class ListBoard extends StatelessWidget {

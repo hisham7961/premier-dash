@@ -746,6 +746,9 @@ void main() {
     final page = await _policy(tester, policyAnswer(policy()));
 
     expect(page.reads(['Files wait', 'In force', 'Asks for a person']), isTrue);
+    expect(page.says('What it is about'), isTrue);
+    expect(page.says('In force, 8 Dec 2026'), isTrue, reason: 'since when, before it is opened');
+    await page.tap('State');
     expect(
       page.reads([
         '8 Dec 2026, 18:00',

@@ -119,6 +119,17 @@ class Formats {
       ? '$firstStrongIsolate${dateShort(iso)}$popDirectionalIsolate'
       : date(iso);
 
+  /// Days from one to another in a line that has little room: without the year where both lie in the one that runs.
+  String? rangeInList(String? startIso, String? endIso) {
+    final year = toBusiness(DateTime.now()).year;
+    if (_parse(startIso)?.year != year || _parse(endIso)?.year != year) {
+      return range(startIso, endIso);
+    }
+    final (from, to) = (dateShort(startIso), dateShort(endIso));
+
+    return '$firstStrongIsolate${from == to ? from : '$from – $to'}$popDirectionalIsolate';
+  }
+
   /// A moment in a row of a list: its day as [dayInList] writes it, and the hour.
   String momentInList(String? iso) => _parse(iso)?.year == toBusiness(DateTime.now()).year
       ? '$firstStrongIsolate${dateShort(iso)}${arabic ? '،' : ','} ${time(iso)}$popDirectionalIsolate'

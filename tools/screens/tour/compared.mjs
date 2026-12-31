@@ -169,7 +169,8 @@ export function compared(before, after, { renamed = [], around: round = [], form
     for (const { one } of count(mine.filter(({ kind }) => kind === 'word' || kind === 'note'), ({ n }) => flat(n)).values()) {
         const words = name(one.n);
         if (!/\p{L}{2}/u.test(words)) continue;
-        const now = isSaid(words, there);
+        // What was given another name on one page may well stand on another as it was.
+        const now = isSaid(words, there) ?? (words === flat(one.n) ? null : isSaid(flat(one.n), there));
         if (now) lies(one, now); else gone(one, cut(one.n, 160));
     }
 
@@ -265,10 +266,17 @@ export function formsOf(records) {
     for (const { presses = [], rounds } of records) for (const { form, told, path } of presses) {
         if (!form || told || forms.has(form)) continue;
         const within = presses.filter((other) => path.every((way, at) => other.path[at] === way));
-        forms.set(form, { things: within.flatMap(({ things }) => things.map(({ round, ...one }) => ({ ...one, ...(round === undefined ? {} : { also: [...(one.also ?? []), rounds[round]] }) }))), asks: within.flatMap(({ asks }) => asks) });
+        const opens = within.filter((other) => other.told === 'elsewhere' && other.form).map((other) => other.form);
+        forms.set(form, { things: within.flatMap(({ things }) => things.map(({ round, ...one }) => ({ ...one, ...(round === undefined ? {} : { also: [...(one.also ?? []), rounds[round]] }) }))), asks: within.flatMap(({ asks }) => asks), opens });
     }
+    // What a form opens in its turn, and what was gone through on a third page, is reached through it as well.
+    const reached = (form, seen = new Set()) => { for (const next of forms.get(form)?.opens ?? []) if (next !== form && !seen.has(next)) reached(next, seen.add(next)); return [...seen].filter((one) => forms.has(one)); };
 
-    return forms;
+    return new Map([...forms].map(([form, own]) => {
+        const all = [own, ...reached(form).map((one) => forms.get(one))];
+
+        return [form, { things: all.flatMap(({ things }) => things), asks: all.flatMap(({ asks }) => asks) }];
+    }));
 }
 
 const companiesIn = (to) => [...to.matchAll(/companies\[\]=(\d+)/g)].map(([, id]) => id).join();
@@ -316,7 +324,9 @@ export function askedOf(before, after, forms = new Map(), around = []) {
         const shared = (record.presses ?? []).filter(({ form, path }) => form && path).map(({ path }) => path);
         const first = new Set((record.asks ?? []).map(({ to }) => bare(to)));
         const isShared = (path) => path !== null && shared.some((way) => way.every((one, at) => path[at] === one));
-        return [...(record.presses ?? []).flatMap(({ asks, path }) => (isShared(path) ? asks.filter((one) => !isRead(one) || !first.has(bare(one.to))) : asks)), ...(record === after ? [...sharedOf(record, forms).flatMap(({ asks }) => asks), ...around] : [])];
+        // What a page asks that a press leads to is that page's, and is looked for there. The press itself is looked for as the link it is.
+        const leads = (form) => record === before && String(form ?? '').startsWith('page ');
+        return [...(record.presses ?? []).flatMap(({ asks, path, form }) => (leads(form) ? asks.filter((one) => !isRead(one)) : isShared(path) ? asks.filter((one) => !isRead(one) || !first.has(bare(one.to))) : asks)), ...(record === after ? [...sharedOf(record, forms).flatMap(({ asks }) => asks), ...around] : [])];
     };
     const [readBefore, readAfter] = [later(before).filter(isRead), later(after).filter(isRead)].map((all) => new Set(all.map((one) => `${one.method} ${one.to}`)));
     for (const [key, count] of was) {
@@ -326,12 +336,18 @@ export function askedOf(before, after, forms = new Map(), around = []) {
         } else if (is.get(key) !== count) found.push({ kind: is.get(key) > count ? 'more' : 'less', what: key, before: count, after: is.get(key) });
     }
     for (const [key, count] of is) if (!was.has(key) && ![...was.keys()].some((one) => bare(one) === bare(key) && !is.has(one))) found.push({ kind: 'added', what: key, after: count, ...(readBefore.has(key) ? { was: 'by a press' } : {}) });
-    for (const key of readBefore) if (!readAfter.has(key) && !is.has(key)) found.push({ kind: 'gone', what: `${key}, by a press` });
+    // Of rows that are drawn alike one is pressed for all, and which of them that is was the walk's own matter: the same request, for another record.
+    const rowOf = (key) => key.replace(/\/\d+(?=[/? ]|$)/g, '/#');
+    const others = (all, had) => new Set([...all].filter((key) => !had(key) && rowOf(key) !== key).map(rowOf));
+    const otherRead = others(readAfter, (key) => readBefore.has(key) || was.has(key));
+    for (const key of readBefore) if (!readAfter.has(key) && !is.has(key)) found.push(otherRead.has(rowOf(key)) ? { kind: 'later', what: `${key} is asked by a press now for another record` } : { kind: 'gone', what: `${key}, by a press` });
     // What would have been written: the address and all that is sent.
     const sent = (record) => new Map(later(record).filter((one) => !isRead(one)).map((one) => [`${one.method} ${one.to} ${one.sent ?? ''}`, one]));
     const [wrote, writes] = [sent(before), sent(after)];
+    const otherSent = others(writes.keys(), (key) => wrote.has(key));
     for (const [key, one] of wrote) {
         if (writes.has(key)) continue;
+        if (otherSent.has(rowOf(key))) { found.push({ kind: 'later', what: `${one.method} ${one.to} is sent for another record` }); continue; }
         const same = [...writes.values()].find((other) => other.method === one.method && other.to === one.to && ![...wrote.keys()].includes(`${other.method} ${other.to} ${other.sent ?? ''}`));
         found.push({ kind: same ? 'changed' : 'gone', what: `${one.method} ${one.to}${same ? ` sends ${cut(same.sent ?? 'nothing', 160)} and sent ${cut(one.sent ?? 'nothing', 160)}` : one.sent ? ` with ${cut(one.sent, 160)}` : ''}` });
     }
