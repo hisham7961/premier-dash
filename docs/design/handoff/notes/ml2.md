@@ -180,3 +180,10 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - Digits beside a sign in Arabic: the line keeps room for dots under them, so the sign goes on their baseline (`WidgetSpan`, `aboveBaseline`, in `CountedWays`).
 - "What it does" twice in the form that writes a policy was mended before; its last act is on lime now.
 - Left: GuardianScreen repeats "found something", "not looked yet" and the limits under each question. Meant: one group for each outcome with the outcome in its name, those that found something open, the others a line of names that opens. GuardiansScreen says "nothing open" and the purpose in every row of a guardian without incidents: those go into one line of names. IncidentScreen was not opened.
+
+**Judged on 31 December (the eight that had gone back twice)**
+- WriteRuleScreen, TextScreen, DiscoveryScreen, WhyScreen, ContractTextsScreen, EntitiesScreen, EverybodysWorkScreen pass, with DateDue, StepsTaken and strategy/look/ChangeRow. `still.mjs` names nothing more on them but the sentence "looks at nothing yet" of WriteRuleScreen, which stands again.
+- Mended: `DuePosts` lies down as rows once letters are larger than a fifth over the usual (words broke inside themselves, and it ran over); a policy every operation of a lane meets is said once over them (`guardrail_gate.dart`); a contract row takes one line fewer; without a template the button that writes one is the main one.
+- To look: a text of six articles is `/legal/sources/113` with `TAP='legal.source.read|اقرأ النص الجديد'`; why an operation would be refused `/legal/guardrails?entity=1` with `TAP='ستُرفض'`; a new rule `/legal/rules/packs/64?version=38` with `TAP='legal.law.writeRule|legal.law.stepNext'`.
+- Back: IncidentScreen (`ms2`), the old page: a column of label and value before the figure. The web leads with what was found over the course of the figure.
+- Not judged: ApprovalChip (not seen drawn), IndustriesScreen, MonitoringScreen, legal/GovernanceScreen, PackScreen (not of this part).
