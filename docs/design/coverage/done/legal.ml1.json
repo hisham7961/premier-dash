@@ -1,4 +1,27 @@
 {
+  "phone:FilingsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which return is to be handed in next, by which day, and how far has each one come?",
+      "leads": "The day of the next return over the five steps it takes to the authority's answer: whole where taken, hatched where it stands, an outline where it is still to go",
+      "why": "The four facts under the day became the drawing of the steps and one lime piece with how far the day is, which return it is and the way into it; it is lime only for whoever prepares or approves returns. The box of the stages went into the round press at the head of the list. The rows leave out the return and the authority where all of them are the same, which is said once over them, and are named by their period; each has its day at the end and the same five steps as marks before its word. What is left out, what approving does not do and the report stand at the foot of the list, and the two pages behind it are one panel with what the desk keeps. With no filing yet the steps stand in outline under the sentence that says so."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:FilingStairs": {
+        "words": "the five steps on the leading piece",
+        "looked": "opened with the page itself, and before the first filing with a company that has none"
+      },
+      "phonepart:FilingMarks": {
+        "words": "the same five steps small, in every row of the list",
+        "looked": "opened with the page itself, in the rows of the list"
+      }
+    }
+  },
   "phone:OtherTaxesScreen": {
     "rethought": {
       "by": "ml1",
