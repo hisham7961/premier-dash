@@ -78,6 +78,16 @@
       "page": "^workforce\\.rooms\\.versions$",
       "what": "\"(إجمالاً|in total)\"",
       "why": "All twenty versions stand on the one page, numbered from 1 to 20, so there is no pager to count them; past one page it comes back with its total"
+    },
+    {
+      "page": "^workforce\\.performance$",
+      "what": "\"(نطاق العرض|العروض المحفوظة)\" \\(button\\)|\"المكتب\" \\(choice\\)",
+      "why": "The office, what is in view and the kept views stand in the bar at 1440, the first two beside each other in one pill and the kept ones as the star, and were seen there by the judge"
+    },
+    {
+      "page": "^workforce\\.performance\\.item$",
+      "what": "شهراً بشهر|ما وجدته المراجعات|ما لديه الآن|النماذج المستخدمة|التكلفة|Month by month|What reviews found|On its table now|Models used|What it cost",
+      "why": "A heading over nothing: no open task, no model used, nothing paid, no month counted and no review with a finding are one paragraph under the facts of the work, and each has its own piece again once there is something in it, as the judge saw with six months"
     }
   ]
 }

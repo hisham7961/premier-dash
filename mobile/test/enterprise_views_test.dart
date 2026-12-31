@@ -14,6 +14,8 @@ import 'package:premier_dashboard/data/last_answers.dart';
 import 'package:premier_dashboard/models/dashboards.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/views/dashboard_part.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Signs;
+import 'package:premier_dashboard/ui/screens/enterprise/views/table.dart' show TableRowTile;
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart' show PressField;
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart' show legalLink;
 import 'package:premier_dashboard/ui/widgets/states.dart';
@@ -144,10 +146,15 @@ void main() {
     testWidgets('open on everything there is in one', (tester) async {
       final screen = await openView(tester, viewTold('table'));
       final before = screen.lines.length;
-      await screen.tap('All about it');
+      final folds = find.byIcon(Signs.down);
+      final closed = folds.evaluate().length;
+      // The row itself opens, and says that it does.
+      await tester.tap(find.descendant(of: find.byType(TableRowTile), matching: folds).first);
+      await tester.pumpAndSettle();
 
       expect(screen.lines.length, greaterThan(before));
-      expect(screen.says('Less'), isTrue);
+      expect(folds.evaluate().length, closed - 1);
+      expect(find.byIcon(Signs.up), findsOneWidget);
     });
   });
 
