@@ -65,7 +65,7 @@ class CaseWay extends StatelessWidget {
           TextSpan(
             text: steps[index].name,
             style: index == at
-                ? small.copyWith(fontWeight: FontWeight.w600)
+                ? context.type.labelMedium
                 : small.copyWith(color: context.shades.text2),
           ),
           if (steps[index].on case final on?)
@@ -80,10 +80,7 @@ class CaseWay extends StatelessWidget {
     /// Every word of the names has room in a column of its own.
     bool isRoomFor(double wide) => steps.every((step) {
       final painter = TextPainter(
-        text: TextSpan(
-          text: step.name,
-          style: small.copyWith(fontWeight: FontWeight.w600),
-        ),
+        text: TextSpan(text: step.name, style: context.type.labelMedium),
         textDirection: Directionality.of(context),
         textScaler: MediaQuery.textScalerOf(context),
       )..layout();

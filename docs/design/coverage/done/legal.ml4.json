@@ -171,11 +171,44 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:CaseNext": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The act that moves a case lay at the foot of the page, far from what it leads to. The states it can go to, or the authority whose day comes first, stand on lime with the button under them; an ended case tells how on teal."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CaseWay": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "How far a case is was one word in a chip. It is a line of four stretches with the day each was reached, the one it stands on in lime, and where the letters are large only those reached are named."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:CaseWork": {
     "rethought": {
       "by": "ml4",
       "on": "2026-12-31",
       "why": "The tasks of a report, a recall and a file are rows with who has them and by when, handing on stands under its row, and without a task it is one line with the act that gives the first."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:NoneYet": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "A part of a case with nothing in it stood as an empty panel. It is one line now: its name, what is missing and the act that begins it."
     },
     "seen": {
       "by": "ml4",
