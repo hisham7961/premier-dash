@@ -1,0 +1,44 @@
+{
+  "dialog:workforce.gov.emergency.turnOnTitle": {
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Turn on: Research on the web, for every company? asks for the reason alone and says that work may use it from its next step; the press is not red as it is for turning off. Seen with the switch set off by hand."
+    }
+  },
+  "dialog:workforce.quality.review.asideTitle": {
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "The two checks that may be passed over, ticked, under the name of the work, and a reason that stays beside the result; it says that nothing is sent or paid by it. Seen with an answer changed by hand."
+    }
+  },
+  "panel:AdviceReasons": {
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Opened with an advice given by hand: two reasons beside an upright line over the test, and that the decision stays with the reader. The grey box with bullets it was is gone."
+    }
+  },
+  "part:workforce/gov/VersionChanges": {
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Noura's version says that nothing which governs her changes, Ziad's that it is the first and nothing went before; the cost stands under it in one line. A version with another level was read in its source alone, the invented world has none."
+    }
+  },
+  "steps:StepsOf": {
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Four steps folded under the work Fahad waits with, in the narrow panel beside the floor; the panel keeps its acts at its foot however long they are."
+    }
+  },
+  "steps:StepsTaken": {
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Asked and approved, each with who and when on one thin line at the foot of the request; a note stands under the step it was written for."
+    }
+  }
+}

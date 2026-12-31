@@ -372,6 +372,11 @@ Future<DateTime?> pickDay(
     helpText: title ?? strings('kit.day.title'),
     confirmText: act ?? strings('kit.day.take'),
     cancelText: strings('app.cancel'),
+    // The years of the system's calendar lie between two rules; room holds them apart here, as it does everywhere.
+    builder: (context, calendar) => DividerTheme(
+      data: const DividerThemeData(color: Color(0x00000000)),
+      child: calendar!,
+    ),
   );
 }
 
