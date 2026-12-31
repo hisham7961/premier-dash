@@ -4,20 +4,20 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 199 | 937 | 556 |
-| A flow in bands (`flow`) | 46 | 1428 | 902 |
+| Ruled paper (`paper`) | 199 | 938 | 557 |
+| A flow in bands (`flow`) | 46 | 1435 | 904 |
 | A heading that states the finding (`finding`) | 82 | 138 | 96 |
-| Any of the three | 327 | 1712 of 3696 | 1018 |
+| Any of the three | 327 | 1718 of 3696 | 1020 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (360 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (360 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (367 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (367 lines)
 - paper, `screens/legal/searched_list.dart:762`: a line over each row (208 lines)
-- paper, `kit/rows.dart:158`: a line between one row and the next (185 lines)
+- paper, `kit/rows.dart:158`: a line between one row and the next (186 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (97 lines)
@@ -92,8 +92,8 @@ A place in a shared part goes from every surface at once.
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (360 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (360 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (367 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (367 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -287,7 +287,7 @@ Built of the new parts, and not finished:
 
 And 1 that wait for their redesign.
 
-## Forecasts and planning (6 of 11 lines)
+## Forecasts and planning (7 of 11 lines)
 
 Built of the new parts, and not finished:
 
@@ -296,7 +296,7 @@ Built of the new parts, and not finished:
 - `web:what-if`: paper ×3, flow ×3; first components/layout/LeadArea.vue:150
 - `web:reorder`: flow ×1; first components/ui/FirstShape.vue:43
 
-And 2 that wait for their redesign.
+And 3 that wait for their redesign.
 
 ## Finance (46 of 78 lines)
 
@@ -750,6 +750,7 @@ Built of the new parts, and not finished:
 - `phone:PipelineScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:strategy/cso/OfficerScreen`: paper ×3, flow ×2; first screens/strategy/cso/officer_mandate.dart:420
 - `phone:strategy/cso/WorkspaceScreen`: paper ×1; first kit/rows.dart:158
+- `phone:strategy/group/CompareScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:strategy/know/OnboardingScreen`: paper ×1; first kit/rows.dart:158
 - `phone:BriefingScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:BriefingsScreen`: paper ×2; first kit/rows.dart:158
@@ -828,7 +829,7 @@ Built of the new parts, and not finished:
 - `phonepart:EffectFigures`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonepart:ChangesInTime`: flow ×2, paper ×1; first kit/draw/drawing.dart:522
 
-And 75 that wait for their redesign.
+And 74 that wait for their redesign.
 
 ## AI workforce and virtual office (151 of 269 lines)
 
@@ -938,7 +939,7 @@ Built of the new parts, and not finished:
 
 And 50 that wait for their redesign.
 
-## Enterprise center (V7) (110 of 255 lines)
+## Enterprise center (V7) (115 of 255 lines)
 
 Built of the new parts, and not finished:
 
@@ -1004,8 +1005,9 @@ Built of the new parts, and not finished:
 - `part:enterprise/opening/ViewOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:522
+- `phonepart:ViewBlockCard`: flow ×2; first kit/draw/drawing.dart:522
 
-And 48 that wait for their redesign.
+And 52 that wait for their redesign.
 
 ## Settings and administration (28 of 53 lines)
 
