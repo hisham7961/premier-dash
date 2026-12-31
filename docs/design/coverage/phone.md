@@ -886,11 +886,11 @@ Counts of everything are in `web.md`.
 | ····· | `phone:_Sheet` | gone | screens/workforce/office/office_plan.dart |  |
 | ····· | `phonesheet:CountsCard.SignMark` | gone | screens/workforce/office/office_pieces.dart |  |
 
-## Enterprise center (V7) (62 lines, 47 surfaces within them)
+## Enterprise center (V7) (62 lines, 49 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `phone:AreaScreen` | screen | screens/enterprise/area_screen.dart | empty |
+| r···· | `phone:AreaScreen` | screen | screens/enterprise/area_screen.dart | empty |
 | r···· | `phone:BeginImprovementScreen` | screen | screens/enterprise/assure/begin_improvement_screen.dart | empty |
 | r···· | `phone:ImprovementScreen` | screen | screens/enterprise/assure/improvement_screen.dart, not reached: no address and no press led to it | empty |
 | | `phonepart:WorthSaid`* | part | in it | |
@@ -911,7 +911,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:ProviderScreen` | screen | screens/enterprise/connect/provider_screen.dart | empty |
 | ····· | `phone:enterprise/connect/SourceScreen` | screen | screens/enterprise/connect/source_screen.dart, not reached: no address and no press led to it | refused |
 | ····· | `phone:StopsScreen` | screen | screens/enterprise/connect/stops_screen.dart | empty |
-| ····· | `phone:EnterprisePage` | screen | screens/enterprise/enterprise_page.dart | empty, refused |
+| r···· | `phone:EnterprisePage` | screen | screens/enterprise/enterprise_page.dart | empty, refused |
 | | `phonepart:EnterpriseNav` | part | in it | |
 | ····· | `phone:FileScreen` | screen | screens/enterprise/files/file_screen.dart, not reached: no address and no press led to it | empty, sending, refused, waiting |
 | | `phonesheet:undoTitle`*, `phonesheet:given`* | sheet | in it | |
@@ -945,7 +945,7 @@ Counts of everything are in `web.md`.
 | | `phonepart:ProcessNext`*, `phonepart:AgreedNow`*, `phonepart:WhatWouldChange`*, `phonepart:ProcessTargets`*, `phonepart:ProcessThoughts`*, `phonepart:WayAgreed`*, `phonepart:WhatPasses`* | part | in it | |
 | ····· | `phone:enterprise/plan/BudgetScreen` | screen | screens/enterprise/plan/budget_screen.dart, not reached: no address and no press led to it | empty |
 | ····· | `phone:BudgetsOfCompanyScreen` | screen | screens/enterprise/plan/budgets_of_company_screen.dart | empty |
-| ····· | `phone:EnterpriseSettingsScreen` | screen | screens/enterprise/settings_screen.dart | empty |
+| r···· | `phone:EnterpriseSettingsScreen` | screen | screens/enterprise/settings_screen.dart | empty |
 | ····· | `phone:SupplyRulesScreen` | screen | screens/enterprise/supply/supply_rules_screen.dart | empty |
 | ····· | `phone:CostRulesScreen` | screen | screens/enterprise/tech/cost_rules_screen.dart | empty |
 | ····· | `phone:enterprise/tech/PlanScreen` | screen | screens/enterprise/tech/plan_screen.dart, not reached: no address and no press led to it | empty |
@@ -969,7 +969,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:ConflictScreen` | screen | screens/enterprise/trust/conflict_screen.dart, not reached: no address and no press led to it | empty |
 | ····· | `phone:enterprise/trust/QuestionsScreen` | screen | screens/enterprise/trust/questions_screen.dart | empty |
 | ····· | `phone:ViewPage` | screen | screens/enterprise/views/view_page.dart | empty, refused |
-| | `phonepart:CoverageLine` | part | in it | |
+| | `phonepart:ViewOpening`*, `phonepart:OtherFigures`*, `phonepart:CoverageLine` | part | in it | |
 | ····· | `phone:KeptScenarioScreen` | screen | screens/enterprise/whatif/kept_screen.dart, not reached: no address and no press led to it | empty, sending, refused |
 | | `phonesheet:KeptScenarioScreen._board`*, `phonesheet:KeptScenarioScreen._forget`* | sheet | in it | |
 | ····· | `phone:QuestionScreen` | screen | screens/enterprise/whatif/question_screen.dart | empty, sending, refused |
