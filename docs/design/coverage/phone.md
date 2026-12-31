@@ -889,7 +889,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:_Sheet` | gone | screens/workforce/office/office_plan.dart |  |
 | ····· | `phonesheet:CountsCard.SignMark` | gone | screens/workforce/office/office_pieces.dart |  |
 
-## Enterprise center (V7) (62 lines, 53 surfaces within them)
+## Enterprise center (V7) (62 lines, 56 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -904,14 +904,16 @@ Counts of everything are in `web.md`.
 | | `phonepart:StoresOfRules`* | part | in it | |
 | ····· | `phone:AccountScreen` | screen | screens/enterprise/connect/account_screen.dart | empty, refused |
 | | `phonepart:StorageOfAccount`*, `phonepart:WordsNobodyKnows`* | part | in it | |
-| ····· | `phone:CatalogueScreen` | screen | screens/enterprise/connect/catalogue_screen.dart | empty |
+| r···· | `phone:CatalogueScreen` | screen | screens/enterprise/connect/catalogue_screen.dart | empty |
+| | `phonepart:SocketRow`*, `phonepart:SocketKey`* | part | in it | |
 | ····· | `phone:SeenPage` | screen | screens/enterprise/connect/connect_parts.dart, not reached: no address and no press led to it | empty, refused |
 | | `phoneform:connect_parts` | form | in it | |
 | ····· | `phone:ConnectScreen` | screen | screens/enterprise/connect/connect_screen.dart, not reached: no address and no press led to it | empty |
 | ····· | `phone:HoldersScreen` | screen | screens/enterprise/connect/holders_screen.dart | empty |
 | ····· | `phone:HostsScreen` | screen | screens/enterprise/connect/hosts_screen.dart | empty, refused |
 | ····· | `phone:KeepingScreen` | screen | screens/enterprise/connect/keeping_screen.dart |  |
-| ····· | `phone:ProviderScreen` | screen | screens/enterprise/connect/provider_screen.dart | empty |
+| r···· | `phone:ProviderScreen` | screen | screens/enterprise/connect/provider_screen.dart | empty, waiting |
+| | `phonepart:HowFarBack`* | part | in it | |
 | ····· | `phone:enterprise/connect/SourceScreen` | screen | screens/enterprise/connect/source_screen.dart, not reached: no address and no press led to it | refused |
 | ····· | `phone:StopsScreen` | screen | screens/enterprise/connect/stops_screen.dart | empty |
 | r···· | `phone:EnterprisePage` | screen | screens/enterprise/enterprise_page.dart | empty, refused |
