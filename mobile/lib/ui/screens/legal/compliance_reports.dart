@@ -655,28 +655,34 @@ class _CostPanelState extends State<CostPanel> {
               'date': formatsOf(context).date('${mapOf(data['window'])['from']}'),
             }),
           ),
-          // Owed is to be watched; spent and owed are never added.
-          below: (grip) => Tile(
-            block: (hues) => hues.amber,
-            grip: grip,
-            child: Builder(
-              builder: (context) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.three,
-                children: [
-                  BesideGrip(grip, child: Headline(word('committed'))),
-                  Figure(owed, size: FigureSize.high),
-                  if (!owed.isAvailable)
-                    SmallWords([
-                      owed.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
-                    ]),
-                ],
-              ),
-            ),
-          ),
+          // Owed is to be watched; spent and owed are never added. Where it is not known it is a row and no piece.
+          below: !owed.isAvailable
+              ? null
+              : (grip) => Tile(
+                  block: (hues) => hues.amber,
+                  grip: grip,
+                  child: Builder(
+                    builder: (context) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Space.three,
+                      children: [
+                        BesideGrip(grip, child: Headline(word('committed'))),
+                        Figure(owed, size: FigureSize.high),
+                      ],
+                    ),
+                  ),
+                ),
         ),
         RowPanel(
           children: [
+            if (!owed.isAvailable)
+              EntryRow(
+                name: word('committed'),
+                figure: Figure(owed),
+                about: owed
+                    .refusalText(strings.isArabic, strings.or, strings('metric.unavailable'))
+                    ?.ifAny,
+              ),
             EntryRow(
               name: word('forecast', {'months': meta['horizon_months']}),
               figure: Figure(forecast),
@@ -734,10 +740,26 @@ class _CostPanelState extends State<CostPanel> {
     final meta = mapOf(answer['meta']);
     final rows = rowsOf(answer['data']);
 
-    return RowsCard(
+    // What is still to be paid stands before what was, each under its own word.
+    final states = <String, List<Json>>{};
+    for (final row in rows) {
+      (states['${row['state']}'] ??= []).add(row);
+    }
+    final foot = restOf(
+      context,
+      shown: rows.length,
+      total: countOf(meta['total']),
+      onMore: () {
+        setState(() => _most += 50);
+        _entries.currentState?.refresh();
+      },
+    );
+
+    return RowPanel(
       title: strings('legal.compliance.cost.entries'),
-      action: desk.mayWrite
-          ? (
+      beside: !desk.mayWrite
+          ? null
+          : addsTo(
               strings('legal.compliance.addTo'),
               () => desk.ask(
                 context,
@@ -745,19 +767,26 @@ class _CostPanelState extends State<CostPanel> {
                 questions: costQuestions(strings, meta),
                 save: (sent) => desk.repository.addCost(costPayload(sent)),
               ),
-            )
-          : null,
-      empty: strings('legal.compliance.cost.none'),
-      rows: [for (final row in rows) _entry(context, row, meta)],
-      foot: restOf(
-        context,
-        shown: rows.length,
-        total: countOf(meta['total']),
-        onMore: () {
-          setState(() => _most += 50);
-          _entries.currentState?.refresh();
-        },
-      ),
+            ),
+      foot: foot.isEmpty
+          ? null
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: foot),
+      children: [
+        if (rows.isEmpty) Blank(title: strings('legal.compliance.cost.none'), room: Room.row),
+        for (final MapEntry(key: state, value: group) in [
+          ...states.entries.where((one) => one.key != 'incurred'),
+          ...states.entries.where((one) => one.key == 'incurred'),
+        ])
+          FoldRow(
+            name: wordFor(strings, meta['states'], state),
+            figureText: formatsOf(context).count(group.length),
+            isOpen: true,
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final row in group) _entry(context, row, meta)],
+            ),
+          ),
+      ],
     );
   }
 
@@ -768,49 +797,56 @@ class _CostPanelState extends State<CostPanel> {
     final dispute = mapOrNull(row['legal_case']);
     final fined = mapOrNull(row['fine_of']);
 
-    return RowTile(
-      title: wordFor(strings, meta['categories'], row['category']),
-      figure: MoneyText(
-        row['amount'],
-        currency: row['currency'] as String?,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
-      ),
-      lines: [
-        together(strings, [
-          wordFor(strings, meta['states'], row['state']),
-          formatsOf(context).date('${row['on_date']}'),
-          row['reference'],
-        ]),
-        together(strings, [
-          said(strings, row, 'description'),
-          said(strings, row['obligation'], 'title'),
-          if (dispute != null)
-            dispute['withheld'] == true
-                ? strings('legal.compliance.cost.caseWithheld')
-                : said(strings, dispute, 'title'),
-          if (fined != null)
-            fined['withheld'] == true
-                ? strings('legal.compliance.cost.fineWithheld')
-                : strings('legal.compliance.cost.fineOf', {'risk': said(strings, fined, 'title')}),
-        ]),
-      ],
-      acts: [
-        if (desk.mayWrite) ...[
-          PageAct.asking(
-            strings('legal.compliance.revise'),
-            (context) => desk.ask(
-              context,
-              title: strings('legal.compliance.cost.revise'),
-              questions: costQuestions(strings, meta),
-              held: costHeld(row),
-              save: (sent) => desk.repository.reviseCost(entry, costPayload(sent)),
-            ),
+    final kind = wordFor(strings, meta['categories'], row['category']);
+    final day = formatsOf(context).date('${row['on_date']}');
+    final figure = MoneyText(
+      row['amount'],
+      currency: row['currency'] as String?,
+      style: context.type.titleSmall,
+    );
+    final words = together(strings, [
+      said(strings, row, 'description'),
+      said(strings, row['obligation'], 'title'),
+      if (dispute != null)
+        dispute['withheld'] == true
+            ? strings('legal.compliance.cost.caseWithheld')
+            : said(strings, dispute, 'title'),
+      if (fined != null)
+        fined['withheld'] == true
+            ? strings('legal.compliance.cost.fineWithheld')
+            : strings('legal.compliance.cost.fineOf', {'risk': said(strings, fined, 'title')}),
+      row['reference'],
+      day,
+    ]);
+    if (!desk.mayWrite) return EntryRow(name: kind, figure: figure, about: words);
+
+    // An amount to be corrected or taken out names itself in the sheet that does it.
+    final about = together(strings, [kind, isolated(day)]);
+
+    return FoldRow(
+      name: kind,
+      figure: figure,
+      about: words,
+      within: (context) => actsOf(
+        firm: false,
+        first: PageAct.asking(
+          strings('legal.compliance.revise'),
+          (context) => desk.ask(
+            context,
+            title: strings('legal.compliance.cost.revise'),
+            about: about,
+            questions: costQuestions(strings, meta),
+            held: costHeld(row),
+            save: (sent) => desk.repository.reviseCost(entry, costPayload(sent)),
           ),
+        ),
+        others: [
           PageAct.asking(
             strings('legal.compliance.remove'),
             (context) => desk.ask(
               context,
               title: strings('legal.compliance.cost.remove'),
+              about: about,
               note: strings('legal.compliance.cost.removeNote'),
               action: strings('legal.compliance.cost.remove'),
               danger: true,
@@ -819,7 +855,7 @@ class _CostPanelState extends State<CostPanel> {
             ),
           ),
         ],
-      ],
+      ),
     );
   }
 }

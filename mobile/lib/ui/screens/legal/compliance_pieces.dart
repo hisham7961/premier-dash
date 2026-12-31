@@ -547,6 +547,7 @@ class RowsCard extends StatelessWidget {
     required this.title,
     this.note,
     this.action,
+    this.beside,
     this.head = const [],
     this.rows = const [],
     this.foot = const [],
@@ -568,6 +569,9 @@ class RowsCard extends StatelessWidget {
 
   /// One thing to do about the whole list, at the end of its heading.
   final (String, VoidCallback)? action;
+
+  /// A round button in the line of the heading, before that.
+  final Widget? beside;
 
   /// What stands between the heading and the first row.
   final List<Widget> head;
@@ -615,6 +619,7 @@ class RowsCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(child: Headline(title)),
+                      ?beside,
                       if (action case (final words, final onTap)?) _EndButton(words, onTap),
                     ],
                   ),
