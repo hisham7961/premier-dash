@@ -15,6 +15,7 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show PickField, picked;
 import '../parts/asking.dart';
+import '../parts/charts.dart' show Near, NearUs;
 import '../parts/listing.dart';
 import '../parts/said.dart';
 import '../strategy_page.dart';

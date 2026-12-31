@@ -147,7 +147,18 @@
     "rethought": {
       "by": "ms1",
       "on": "2026-12-31",
-      "why": "Our price is the line in the middle; cheaper lies before it, dearer behind, an outline where nobody checked the two"
+      "why": "Our price is the line in the middle; cheaper lies before it, dearer behind, paler where nobody checked the two"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:Moves": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The moves of prices one after another, hanging or standing on one line, each chosen with a finger"
     },
     "seen": {
       "by": "ms1",

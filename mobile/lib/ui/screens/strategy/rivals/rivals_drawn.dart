@@ -2,8 +2,6 @@
 /// from ours.
 library;
 
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
@@ -11,10 +9,8 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart';
 import '../parts/said.dart' show shareOf;
+import '../parts/charts.dart' show Near;
 import 'rival_words.dart';
-
-/// A competitor with how close they stand, by the place they have among all whose closeness was worked out.
-typedef Near = ({int place, Json rival, double score});
 
 /// Those whose closeness was worked out, the nearest first.
 List<Near> nearestOf(List<Json> rivals) {
@@ -46,136 +42,6 @@ class PlaceMark extends StatelessWidget {
   );
 }
 
-/// We in the middle of the ground line, and round us whoever competes: the nearer a ball, the more both have
-/// in common. A finger on a ball chooses it.
-class NearUs extends StatelessWidget {
-  const NearUs(
-    this.all, {
-    super.key,
-    required this.us,
-    required this.chosen,
-    required this.onChoose,
-    required this.nameOf,
-    this.high = 148,
-  });
-
-  final List<Near> all;
-  final String us;
-  final int chosen;
-  final ValueChanged<int> onChoose;
-  final String Function(Near one) nameOf;
-  final double high;
-
-  static const _ball = 15.0;
-  static const _own = 24.0;
-
-  /// Where a ball lies. A hundred of a hundred touches us, nought lies on the outer line.
-  static Offset at(int index, int count, double score, Size size) {
-    final middle = Offset(size.width / 2, size.height - _own);
-    final turn = math.pi * (0.88 - 0.76 * (count == 1 ? 0.5 : index / (count - 1)));
-    // On the outer line, whose half is as high as the drawing and wider than that.
-    final (wide, tall) = (size.width / 2 - _ball, size.height - _own - _ball);
-    final (across, up) = (tall * math.cos(turn), wide * math.sin(turn));
-    final far = wide * tall / math.sqrt(across * across + up * up);
-    final way = _own + _ball + 4 + (far - _own - _ball - 4) * (1 - score.clamp(0, 100) / 100);
-
-    return middle + Offset(math.cos(turn) * way, -math.sin(turn) * way);
-  }
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, room) {
-      final size = Size(room.maxWidth, high);
-
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (press) {
-          var (best, least) = (chosen, double.infinity);
-          for (final (index, one) in all.indexed) {
-            final far = (at(index, all.length, one.score, size) - press.localPosition).distance;
-            if (far < least) (best, least) = (index, far);
-          }
-          if (least < 44) onChoose(best);
-        },
-        child: CustomPaint(size: size, painter: _Near(this, context)),
-      );
-    },
-  );
-}
-
-class _Near extends Painted {
-  _Near(this.of, super.context);
-
-  final NearUs of;
-
-  @override
-  List<Object?> get drawn => [of.chosen, of.us, for (final one in of.all) one.score];
-
-  @override
-  List<(Rect, String)> heard(Size size) => [
-    for (final (index, one) in of.all.indexed)
-      (
-        Rect.fromCircle(
-          center: NearUs.at(index, of.all.length, one.score, size),
-          radius: NearUs._ball + 6,
-        ),
-        of.nameOf(one),
-      ),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final middle = Offset(size.width / 2, size.height - NearUs._own);
-    canvas
-      ..save()
-      ..clipRect(Offset.zero & size);
-    for (final (index, part) in const [1.0, 0.72, 0.44].indexed) {
-      canvas.drawArc(
-        Rect.fromCenter(
-          center: middle,
-          width: size.width * part,
-          height: (size.height - NearUs._own) * 2 * part,
-        ),
-        math.pi,
-        math.pi,
-        false,
-        Paint()
-          ..style = index == 0 ? PaintingStyle.fill : PaintingStyle.stroke
-          ..strokeWidth = 1.5
-          ..color = index == 0 ? hues.track : shades.text3.withValues(alpha: 0.35),
-      );
-    }
-    for (final (index, one) in of.all.indexed) {
-      final (at, isChosen) = (NearUs.at(index, of.all.length, one.score, size), index == of.chosen);
-      final hue = hues.sky;
-      canvas.drawLine(
-        middle,
-        at,
-        Paint()
-          ..strokeWidth = isChosen ? 3 : 1.5
-          ..color = hue.hue.withValues(alpha: isChosen ? 1 : 0.4),
-      );
-      canvas.drawCircle(at, NearUs._ball + 3, Paint()..color = shades.tile);
-      canvas.drawCircle(
-        at,
-        NearUs._ball,
-        Paint()..color = isChosen ? hue.hue : hue.behind(shades.tile, 0.45).hue,
-      );
-      words(
-        canvas,
-        '${one.place}',
-        at - Offset(0, line / 2),
-        color: isChosen ? hue.on : shades.text,
-        isStrong: true,
-      );
-    }
-    canvas
-      ..drawCircle(middle, NearUs._own, Paint()..color = shades.text)
-      ..restore();
-    words(canvas, of.us, middle - Offset(0, line / 2), color: shades.tile, isStrong: true);
-  }
-}
-
 /// One price of theirs as far from ours as it lies: ours is the line in the middle, what is cheaper lies
 /// before it in the way the page is read and what is dearer behind.
 class FromOurs extends StatelessWidget {
@@ -186,7 +52,7 @@ class FromOurs extends StatelessWidget {
   /// The farthest of all that are drawn on this scale.
   final double widest;
 
-  /// Nobody has checked that the two are the same: the mark is an outline.
+  /// Nobody has checked that the two are the same: the mark is paler.
   final bool isUnsure;
 
   @override
@@ -204,11 +70,10 @@ class FromOurs extends StatelessWidget {
               child: Container(
                 height: 14,
                 decoration: BoxDecoration(
-                  color: isUnsure ? hue.hue.withValues(alpha: 0.28) : hue.hue,
-                  border: isUnsure ? Border.all(color: hue.hue, width: 1.5) : null,
+                  color: isUnsure ? hue.hue.withValues(alpha: 0.4) : hue.hue,
                   borderRadius: BorderRadiusDirectional.horizontal(
-                    start: isBefore ? const Radius.circular(7) : Radius.zero,
-                    end: isBefore ? Radius.zero : const Radius.circular(7),
+                    start: isBefore ? const Radius.circular(Corner.mark) : Radius.zero,
+                    end: isBefore ? Radius.zero : const Radius.circular(Corner.mark),
                   ),
                 ),
               ),

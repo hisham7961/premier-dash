@@ -12,6 +12,7 @@ import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../office/brief_points.dart' show asSaid;
 import '../parts/said.dart';
+import '../parts/charts.dart' show Moves;
 import 'rival_words.dart';
 import 'rivals_drawn.dart';
 
@@ -254,92 +255,20 @@ class _ChangesInTimeState extends State<ChangesInTime> {
               style: context.type.headlineSmall,
             ),
           ),
-          LayoutBuilder(
-            builder: (context, room) => GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapDown: (press) => setState(
-                () => _chosen = (press.localPosition.dx / room.maxWidth * all.length).floor().clamp(
-                  0,
-                  all.length - 1,
-                ),
-              ),
-              child: CustomPaint(
-                size: Size(room.maxWidth, 128),
-                painter: _Moves(
-                  [for (final each in all) shareOf(each['percent'])!.toDouble()],
-                  [for (final each in all) sentenceOf(strings, each['said']) ?? ''],
-                  at,
-                  (
-                    dayOf(context, all.first['seen_on']) ?? '',
-                    dayOf(context, all.last['seen_on']) ?? '',
-                  ),
-                  context,
-                ),
-              ),
+          Moves(
+            [for (final each in all) shareOf(each['percent'])!.toDouble()],
+            says: [for (final each in all) sentenceOf(strings, each['said']) ?? ''],
+            chosen: at,
+            ends: (
+              dayOf(context, all.first['seen_on']) ?? '',
+              dayOf(context, all.last['seen_on']) ?? '',
             ),
+            onChoose: (index) => setState(() => _chosen = index),
           ),
           if (open != null)
             AtStart(WordLink.on(rivalSays(context, 'changes.effect'), onPressed: open)),
         ]),
       ),
     );
-  }
-}
-
-class _Moves extends Painted {
-  _Moves(this.moves, this.says, this.chosen, this.ends, super.context);
-
-  final List<double> moves;
-  final List<String> says;
-  final int chosen;
-  final (String, String) ends;
-
-  @override
-  List<Object?> get drawn => [chosen, ends, ...moves];
-
-  Rect _at(int index, Size size) {
-    final (most, least) = (moves.fold(0.0, math.max), moves.fold(0.0, math.min));
-    final room = size.height - line - 20;
-    final whole = math.max(most - least, 1);
-    final nought = 14 + room * most / whole;
-    final step = size.width / moves.length;
-    final wide = math.min(step - 6, 26.0);
-    final far = moves[index] / whole * room;
-    final left = step * index + (step - wide) / 2;
-
-    return Rect.fromLTRB(
-      left,
-      math.min(nought, nought - far),
-      left + wide,
-      math.max(nought, nought - far),
-    );
-  }
-
-  @override
-  List<(Rect, String)> heard(Size size) => [
-    for (final (index, said) in says.indexed) (_at(index, size).inflate(4), said),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final first = _at(0, size);
-    final nought = moves.first < 0 ? first.top : first.bottom;
-    for (final (index, move) in moves.indexed) {
-      final hue = move < 0 ? hues.coral : hues.teal;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(_at(index, size), const Radius.circular(Corner.mark)),
-        Paint()..color = index == chosen ? hue.hue : hue.hue.withValues(alpha: 0.4),
-      );
-    }
-    canvas.drawLine(
-      Offset(0, nought),
-      Offset(size.width, nought),
-      Paint()
-        ..color = shades.text2
-        ..strokeWidth = 2,
-    );
-    final foot = size.height - line;
-    words(canvas, ends.$1, Offset(0, foot), align: TextAlign.left);
-    words(canvas, ends.$2, Offset(size.width, foot), align: TextAlign.right);
   }
 }
