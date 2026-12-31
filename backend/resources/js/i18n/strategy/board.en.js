@@ -51,7 +51,7 @@ export default {
         withheld: 'Not open to you', itself: 'The center', waitsForYou: 'Yours', waitsForOthers: 'Somebody else', none: 'No request is on record.',
     },
     room: {
-        subtitle: 'One question at a time, in view of strategy, finance, law, business, market, operations, risk and internal audit.', list: 'Meetings', unsettled: 'Question not settled yet', listNote: 'A meeting is called from the page of its question.', toDecisions: 'All questions',
+        subtitle: 'One question at a time, in view of strategy, finance, law, business, market, operations, risk and internal audit.', list: 'Meetings', unsettled: 'Not settled yet', listNote: 'A meeting is called from the page of its question.', toDecisions: 'All questions',
         question: 'Question', state: 'Meeting', why: 'Why it was called', called: 'Called', decision: 'Question now', none: 'The board has not met yet. Ask a question, write its options and call the board on its page.',
     },
     session: {

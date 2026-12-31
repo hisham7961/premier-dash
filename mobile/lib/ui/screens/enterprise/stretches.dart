@@ -19,6 +19,7 @@ class Stretches extends StatelessWidget {
     super.key,
     this.high = 14,
     this.marks = const [],
+    this.seen,
     this.isTime = false,
   });
 
@@ -27,6 +28,9 @@ class Stretches extends StatelessWidget {
 
   /// Where a line crosses it: nought, or what can be borne.
   final List<double> marks;
+
+  /// Where on it lies what was seen: a bead.
+  final double? seen;
 
   /// Time runs from left to right in both languages, everything else with the reading.
   final bool isTime;
@@ -38,6 +42,7 @@ class Stretches extends StatelessWidget {
         context,
         parts,
         marks,
+        seen,
         isTurned: !isTime && Directionality.of(context) == TextDirection.rtl,
       ),
       size: Size(double.infinity, high),
@@ -46,14 +51,15 @@ class Stretches extends StatelessWidget {
 }
 
 class _Stretches extends Painted {
-  _Stretches(super.context, this.parts, this.marks, {required this.isTurned});
+  _Stretches(super.context, this.parts, this.marks, this.seen, {required this.isTurned});
 
   final List<Stretch> parts;
   final List<double> marks;
+  final double? seen;
   final bool isTurned;
 
   @override
-  List<Object?> get drawn => [...parts, ...marks, isTurned];
+  List<Object?> get drawn => [...parts, ...marks, seen, isTurned];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -100,6 +106,12 @@ class _Stretches extends Painted {
           ..color = shades.text
           ..strokeWidth = 2,
       );
+    }
+    if (seen case final seen?) {
+      final middle = Offset(at(seen), size.height / 2);
+      final wide = size.height / 2 - reach;
+      canvas.drawCircle(middle, wide, Paint()..color = shades.tile);
+      canvas.drawCircle(middle, wide - 2, Paint()..color = shades.text);
     }
   }
 }

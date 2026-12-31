@@ -13,6 +13,38 @@
     },
     "with": {}
   },
+  "phone:ExperimentScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Did this experiment work, how far may that be believed, and what is to be done with it now?",
+      "leads": "The verdict as a word with its difference and the span on both sides of nought; before it is read, its question over its days",
+      "why": "Twelve rows of label and value became one answer: the span is drawn, the next step stands on lime with what is still missing for it, the two groups are bars, how far it can be trusted is one piece and the plan comes last with who wrote it"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:ExperimentsScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What did the things we tried in advertising show, and which of them wants me now?",
+      "leads": "The latest three that were read, each as the span its difference lies in, on one scale around nought",
+      "why": "A sentence, a button and cards of equal weight came before; now the spans lead, the one that ended unread grips in on lime with the entering of its counts, the running one lies along its days, and the shared state is said once under the list"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:HowCompared": {
+        "words": "The small key under the spans: whole where chance decided, hatched where it was only observed",
+        "looked": "seen on the page itself under the lead, whenever a read experiment is drawn"
+      }
+    }
+  },
   "phone:HangsOnScreen": {
     "rethought": {
       "by": "mn1",
@@ -111,6 +143,19 @@
       }
     }
   },
+  "phone:ThemesScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What do our ads talk about, in our own words, and which text has nobody said anything about?",
+      "leads": "How many creatives carry a word of the company, each of them a dot in the hue of its word, those without one as rings",
+      "why": "The same text came back once for each picture, film and account, each with its own button; now a text is one row with its forms, the row is the press, and the text that most creatives without a word share stands on lime with the sheet that gives it to all of them"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:WriteProcedureScreen": {
     "rethought": {
       "by": "mn1",
@@ -199,6 +244,17 @@
       "by": "mn1",
       "on": "2026-12-31",
       "why": "Numbered lines became a road drawn along the steps, used by the page, by versions folded under a row and by the form; past seven steps it opens with the first five and unfolds"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SpanLane": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "A difference that was four rows of figures is one lane around nought: whole by chance, hatched where only observed, grey where it holds nought, an outline where too few people were in it"
     },
     "seen": {
       "by": "mn1",
