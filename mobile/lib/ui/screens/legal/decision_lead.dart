@@ -220,8 +220,8 @@ _Course? _courseIn(BuildContext context, Json act) {
 }
 
 /// What the page says first, on black.
-class DecisionLead extends StatelessWidget {
-  const DecisionLead(this.act, {super.key, this.grip, this.acts = const [], required this.written});
+class DecidedLead extends StatelessWidget {
+  const DecidedLead(this.act, {super.key, this.grip, this.acts = const [], required this.written});
 
   final Json act;
   final Cuts? grip;

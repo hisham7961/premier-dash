@@ -199,8 +199,7 @@ class DecisionScreen extends StatelessWidget {
 
     return [
       HeldTogether(
-        above: (grip) =>
-            DecisionLead(act, grip: grip, acts: acts.onward(context), written: written),
+        above: (grip) => DecidedLead(act, grip: grip, acts: acts.onward(context), written: written),
         below: (grip) => switch (below) {
           DecisionBelow.draft => acts.draft(context, grip),
           DecisionBelow.request => request(requests.first, grip),
