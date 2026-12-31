@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37545,
+    "count": 37546,
     "web_count": 34264,
-    "handset_count": 23604,
+    "handset_count": 23605,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -29115,6 +29115,7 @@
         "strategy.phone.health.counted",
         "strategy.phone.health.lowest",
         "strategy.phone.inbox.first",
+        "strategy.phone.know.boxWaits",
         "strategy.phone.know.brands",
         "strategy.phone.know.brandsOne",
         "strategy.phone.know.carried",

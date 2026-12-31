@@ -1,4 +1,41 @@
 {
+  "phone:FilingAdjustmentsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "What makes the taxed profit differ from the books, by how much, and what is not settled yet?",
+      "leads": "How many adjustments are unsettled, over the books as a post with what is put back on one side and what is left out on the other, hatched where not settled; gripping in, the first of them its reader can answer",
+      "why": "The two panels of nothing are gone: each side of the drawing says it is empty and carries the act that adds to it. Period and books are one quiet line, the other periods stand in the corner of the lead, an adjustment folds its evidence and who recorded it once it is settled, and the report has a row of its own instead of lying on the bare ground"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:EitherWay": {
+        "words": "The books as a post, both sides on one scale; with large letters the sides stand one under the other, each at its own post",
+        "looked": "looked at with three adjustments, one unanswered, and with none, in both languages, on a phone, a tablet and at one and a half"
+      },
+      "phonepart:PlacesOfProfit": {
+        "words": "A place opens under its name, the one whose rule asks for a figure from the start; the share recorded there is a bar and a missing one is hatched",
+        "looked": "looked at with two real places without a rule and an invented one with a figure recorded and one missing"
+      }
+    }
+  },
+  "phone:FilingReportsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which paper can these books be printed as for an authority, and what is each of them worth?",
+      "leads": "The drafts of returns as sheets lying in one folder, each hatched along its edge because making it files nothing, and in the corner whose books they are made from",
+      "why": "Three equal panels of rows became one folder with the statements from the books gripping into it and the working papers after them; the sentence about the report centre left the bare ground for the foot of the last list, and the way to a company's own statements is a row"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phone:FilingScreen": {
     "rethought": {
       "by": "ml1",

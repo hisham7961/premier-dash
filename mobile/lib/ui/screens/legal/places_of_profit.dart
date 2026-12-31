@@ -9,16 +9,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show StateChip;
 import 'filing_acts.dart' show Filings;
-import 'market_pieces.dart' show RecordRow, quantityOf;
+import 'market_pieces.dart' show quantityOf;
 import 'paper_pieces.dart';
 
 class PlacesOfProfit extends StatelessWidget {
@@ -55,79 +54,121 @@ class PlacesOfProfit extends StatelessWidget {
   static String _called(Strings strings, Json measure) =>
       inLanguage(strings, measure['en'], measure['ar']) ?? '';
 
+  /// The first place whose part of the profit nobody can work out yet, with the figure its rule asks for where one is missing.
+  ({String name, String why, RecordAct? act})? first(Strings strings) {
+    final place = places.where((one) => one['is_open'] == true).firstOrNull;
+    if (place == null) return null;
+    final missing = rowsOf(place['figures']).where((one) => one['id'] == null).firstOrNull;
+    final said =
+        inLanguage(strings, place['why'], place['why_ar']) ?? _word(strings, 'places.unsettledWhy');
+    if (missing == null) return (name: _placeName(strings, place), why: said, act: null);
+
+    return (
+      name: _placeName(strings, place),
+      why:
+          '${isolated(_called(strings, _measure(missing['measure'])))}\n'
+          '${_word(strings, 'places.missing')}',
+      act: mayRecord ? _asksFor(strings, place, missing) : null,
+    );
+  }
+
+  /// Records what the rule of a place asks for.
+  RecordAct _asksFor(Strings strings, Json place, Json figure) {
+    final measure = _measure(figure['measure']);
+
+    return RecordAct.asking(
+      _word(strings, 'record'),
+      () => _form(
+        strings,
+        place,
+        title: _word(strings, 'places.recordOf', {
+          'place': _placeName(strings, place),
+          'what': isolated(_called(strings, measure)),
+        }),
+        measure: measure,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Panel(
+    return RowPanel(
       title: _word(strings, 'places.title'),
-      note: _word(strings, 'places.body'),
-      rows: [for (final place in places) _place(context, strings, place)],
+      about: _word(strings, 'places.body'),
+      children: [for (final place in places) _place(context, strings, place)],
     );
   }
 
   Widget _place(BuildContext context, Strings strings, Json place) {
+    final small = context.type.bodySmall;
     final rule = mapOrNull(place['rule']);
-    final counted = mapOrNull(rule?['counts']);
     final open = place['is_open'] == true;
-    final why = inLanguage(strings, place['why'], place['why_ar']);
     final figures = rowsOf(place['figures']);
+    final also = rowsOf(place['also']);
     final others = [
       for (final measure in measures)
         if (!figures.any((figure) => figure['measure'] == measure['code'])) measure,
     ];
     String? words(Json? of) => of == null ? null : inLanguage(strings, of['en'], of['ar']);
 
-    return RecordRow(
-      title: _placeName(strings, place),
-      end: open ? StateChip(_word(strings, 'places.open'), Signal.warning) : null,
-      lines: [
-        if (rule != null) ...[
-          _word(strings, 'under', {
+    final name = _placeName(strings, place);
+    final state = open ? NewsMark(_word(strings, 'places.open'), news: News.watch) : null;
+    final about = rule == null
+        ? inLanguage(strings, place['why'], place['why_ar'])
+        : _word(strings, 'under', {
             'rule': named(inLanguage(strings, rule['title'], rule['title_ar'])),
-          }),
-          words(mapOrNull(rule['says'])),
-          if (words(counted) case final what?)
-            _word(strings, 'places.counted', {'what': isolated(what)}),
-        ] else if (!open)
-          why,
-      ],
-      children: [
-        if (rule == null && open && why != null) SaidText((text: why, tone: Urgency.danger)),
-        // What the law of the home country makes of a profit that is taxed here too.
-        for (final one in rowsOf(place['also']))
-          if (words(one) case final said?)
-            one['is_open'] == true
-                ? SaidText((text: said, tone: Urgency.danger))
-                : ProseText(said, style: Theme.of(context).textTheme.bodySmall),
-        for (final figure in figures) ..._figure(context, strings, place, figure),
-        if (mayRecord && others.isNotEmpty)
-          ActRow([
-            RecordAct.asking(
-              _word(strings, 'places.record'),
-              () => _form(
-                strings,
-                place,
-                title: _word(strings, 'places.recordFor', {'place': _placeName(strings, place)}),
-                offered: others,
-              ),
-              quiet: true,
+          });
+    final within = [
+      if (words(mapOrNull(rule?['says'])) case final says?) ProseText(says, style: small),
+      if (words(mapOrNull(rule?['counts'])) case final what?)
+        ProseText(_word(strings, 'places.counted', {'what': isolated(what)}), style: small),
+      // What the law of the home country makes of a profit that is taxed here too.
+      for (final one in also)
+        if (words(one) case final said?)
+          one['is_open'] == true ? NewsMark(said, news: News.watch) : ProseText(said, style: small),
+      for (final figure in figures) _figure(context, strings, place, figure),
+      if (mayRecord && others.isNotEmpty)
+        ActRow([
+          RecordAct.asking(
+            _word(strings, 'places.record'),
+            () => _form(
+              strings,
+              place,
+              title: _word(strings, 'places.recordFor', {'place': name}),
+              offered: others,
             ),
-          ], done: (_) => SectionedPage.refresh(context)),
-      ],
-    );
+            quiet: true,
+          ),
+        ], done: (_) => SectionedPage.refresh(context)),
+    ];
+
+    return within.isEmpty
+        ? EntryRow(name: name, about: about, state: state)
+        : FoldRow(
+            name: name,
+            about: about,
+            state: state,
+            // Whatever its rule asks for or the law at home adds is what the reader came for.
+            isOpen: open && (figures.isNotEmpty || also.isNotEmpty),
+            within: (_) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.four,
+              children: within,
+            ),
+          );
   }
 
-  /// One thing the rule asks for, or that somebody recorded besides.
-  List<Widget> _figure(BuildContext context, Strings strings, Json place, Json figure) {
-    final small = Theme.of(context).textTheme.bodySmall;
+  /// One thing the rule asks for, or that somebody recorded besides: its share of the whole as a bar.
+  Widget _figure(BuildContext context, Strings strings, Json place, Json figure) {
+    final small = context.type.bodySmall;
     final formats = formatsOf(context);
     final measure = _measure(figure['measure']);
     final about = {
       'place': _placeName(strings, place),
       'what': isolated(_called(strings, measure)),
     };
-    final label = Text(_called(strings, measure), style: Theme.of(context).textTheme.titleSmall);
     final own = figure['currency'] as String?;
     // Money keeps every decimal it came with; a number of people or things only those it needs.
     String written(Object? value) =>
@@ -135,36 +176,43 @@ class PlacesOfProfit extends StatelessWidget {
           final amount? => '${const MoneyFormat().format(amount)} $own',
           null => [quantityOf(formats, value), ?own].join(' '),
         });
+    final label = Text(_called(strings, measure), style: context.type.titleSmall);
+    Widget pieces(List<Widget> children) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: children,
+    );
 
     if (figure['id'] == null) {
-      return [
-        FigureRow(start: label, end: StateChip(_word(strings, 'open'), Signal.warning)),
+      return pieces([
+        FigureRow(
+          start: label,
+          end: NewsMark(_word(strings, 'open'), news: News.watch),
+        ),
+        const _Part(),
         ProseText(_word(strings, 'places.missing'), style: small),
         if (mayRecord)
-          ActRow([
-            RecordAct.asking(
-              _word(strings, 'record'),
-              () => _form(
-                strings,
-                place,
-                title: _word(strings, 'places.recordOf', about),
-                measure: measure,
-              ),
-            ),
-          ], done: (_) => SectionedPage.refresh(context)),
-      ];
+          ActRow([_asksFor(strings, place, figure)], done: (_) => SectionedPage.refresh(context)),
+      ]);
     }
 
-    return [
+    final (here, all) = (
+      double.tryParse('${figure['here']}'),
+      double.tryParse('${figure['everywhere']}'),
+    );
+
+    return pieces([
       FigureRow(
         start: label,
         end: own == null ? Text(written(figure['here'])) : MoneyText(figure['here'], currency: own),
       ),
+      if (here != null && all != null && all > 0) _Part(here / all),
       if (figure['everywhere'] != null)
         ProseText(
           _word(strings, 'places.ofAll', {'all': written(figure['everywhere'])}),
           style: small,
         ),
+      if (figure['basis'] case final basis?) QuoteText('$basis'),
       ProseText(
         _word(strings, 'by', {
           'name': named(figure['recorded_by']),
@@ -172,7 +220,6 @@ class PlacesOfProfit extends StatelessWidget {
         }),
         style: small,
       ),
-      if (figure['basis'] case final basis?) QuoteText('$basis'),
       if (mayRecord)
         ActRow([
           RecordAct.asking(
@@ -200,7 +247,7 @@ class PlacesOfProfit extends StatelessWidget {
             quiet: true,
           ),
         ], done: (_) => SectionedPage.refresh(context)),
-    ];
+    ]);
   }
 
   static FormAsk _why(Strings strings) => FormAsk.words(
@@ -281,4 +328,30 @@ class PlacesOfProfit extends StatelessWidget {
       }),
     );
   }
+}
+
+/// The part of a whole that falls to one place, and hatched where nobody recorded it.
+class _Part extends StatelessWidget {
+  const _Part([this.share]);
+
+  final double? share;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(Corner.pill),
+    child: SizedBox(
+      height: 8,
+      child: switch (share) {
+        null => Hatched(color: context.shades.text3),
+        final part => ColoredBox(
+          color: context.shades.text.withValues(alpha: .08),
+          child: FractionallySizedBox(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: part.clamp(.01, 1.0),
+            child: ColoredBox(color: context.hues.violet.hue),
+          ),
+        ),
+      },
+    ),
+  );
 }
