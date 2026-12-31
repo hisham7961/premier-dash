@@ -82,6 +82,34 @@
       "on": "2026-12-31"
     }
   },
+  "phone:EmergencyScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What must stop now, whom does that reach, and what is standing still already?",
+      "leads": "The grounds a stop reaches, one inside the other: every office, this office, a department, an employee, a task, each with its stop and with what rests in it in amber",
+      "why": "The rows of scopes with a button each under a list of what rests became one drawing: what lies inside a ground stands still with it, and what rests is seen where it lies. What rests grips in below with its reason and its way back, and how all of them rest is said once"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WhatToStop": {
+        "words": "The nested grounds with the pause or the stop in each head, what costs money as an outline across the office",
+        "looked": "mw0: pressed Stop every office and Pause the office in Arabic light and English dark, the sheet of each opened"
+      },
+      "phonepart:RestsNow": {
+        "words": "Amber while something rests and teal when nothing does; who may lift what stands once at its foot",
+        "looked": "mw0: opened the sheet that lets a department go on, and looked at it as a reader who may lift nothing"
+      },
+      "phonepart:HoldRow": "Name and kind, the reason in its own words, who asked and when; the confirmation is said only where it came later",
+      "phonepart:TurnRow": {
+        "words": "A name with its switch beside it; only what is off says so, and that the others run is said once",
+        "looked": "mw0: seen with all four on in both languages, the turned off one by the tests of the kept answers"
+      }
+    }
+  },
   "phone:EmployeeScreen": {
     "rethought": {
       "by": "mw0",
@@ -763,6 +791,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:Foreseen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Three lists of equal lines became one amber piece with what would stand still at the size of an answer, and under it with a sign each what cannot be called back and what goes on"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:FormerOf": {
     "rethought": {
       "by": "mw0",
@@ -1047,6 +1086,19 @@
       "question": "What do I want to put into the minutes, and as what?",
       "leads": "What is kept of it, and then the kind it is written down as",
       "why": "The kind comes first since it changes what is asked: a thing to do brings who and by when, a decision where it belongs; it was looked at over the new page and keeps its order"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:workforce.parts.stop.reason": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "The reason is asked last, after the window has shown what stands still, what cannot be called back and what goes on, with the word that it is kept",
+      "question": "If I press this, what stands still, what is already gone, and what goes on?",
+      "leads": "On amber how many pieces of work and how many employees would stand still"
     },
     "seen": {
       "by": "mw0",

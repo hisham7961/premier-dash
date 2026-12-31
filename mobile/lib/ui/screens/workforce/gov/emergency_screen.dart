@@ -10,24 +10,24 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart';
-import '../../legal/paper_pieces.dart' show QuoteText;
+import '../../legal/paper_pieces.dart' show FoldedParts;
 import '../../strategy/look/look_words.dart' show WhileUnderWay;
-import '../../strategy/parts/words.dart' show countOf;
+import '../academy/led_list.dart' show LedPair;
 import '../closed_office.dart' show listOfActs;
-import '../cost/cost_words.dart' show amountSaid, sizeOf;
 import '../parts/asking.dart';
-import '../parts/moments.dart';
 import '../parts/put_to_rest.dart';
-import '../parts/said_mark.dart';
-import '../parts/states.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
+import 'emergency_parts.dart';
 import 'gov_words.dart';
+
+/// What has a ground of its own in the drawing.
+const _grounds = {'everything', 'office', 'department', 'employee', 'run', 'budget'};
 
 const _lists = {'department': 'departments', 'employee': 'employees', 'run': 'runs'};
 
@@ -43,6 +43,7 @@ class EmergencyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.emergency',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, office) => [
@@ -83,46 +84,31 @@ class EmergencyScreen extends StatelessWidget {
     ];
     final before = rowsOf(now.office['before']);
     final switches = rowsOf(now.office['switches']);
-    Widget row(Json hold) => HoldRow(
-      hold,
-      tap: (link) => workforceLink(
-        context,
-        '${link.split('?').first}?office=${office.desk.office}',
-        auth: auth,
-        filters: filters,
-      ),
-      lift: _lift(context, office, hold),
+    VoidCallback? tap(String link) => workforceLink(
+      context,
+      '${link.split('?').first}?office=${office.desk.office}',
+      auth: auth,
+      filters: filters,
     );
-    final scopes = [
-      for (final scope in const ['office', 'department', 'employee', 'run', 'budget'])
-        if (may.contains(scope)) scope,
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        RowsCard(
-          title: t('standing'),
-          empty: t('nothingRests'),
-          rows: [for (final one in standing) row(one)],
-        ),
-        if (scopes.isNotEmpty)
-          RowsCard(
-            title: t('put'),
-            note: t('putNote'),
-            rows: [
-              for (final scope in scopes)
-                _scope(context, office, scope, now.targets, rowsOf(now.office['standing'])),
-            ],
-          ),
-        if (all != null && listOfActs(all).isNotEmpty && rowsOf(all['standing']).isEmpty)
-          SectionCard(
-            title: t('everything'),
-            subtitle: t('everythingNote'),
-            child: ActBar(
-              firm: false,
-              first: PageAct.asking(
+    RestsNow rests(Cuts? grip) => RestsNow(
+      standing,
+      tap: tap,
+      lift: (hold) => _lift(context, office, hold),
+      whoLifts: may.contains('office') ? t('scopes.office.says') : null,
+      grip: grip,
+    );
+    StopReach reach(String scope) =>
+        _reach(context, office, scope, now.targets, rowsOf(now.office['standing']));
+    final reaches = <StopReach>[
+      if (all != null && listOfActs(all).isNotEmpty && rowsOf(all['standing']).isEmpty)
+        (
+          name: t('everything'),
+          isOffice: false,
+          says: t('everythingNote'),
+          isChoice: false,
+          acts: [
+            (
+              act: PageAct.asking(
                 t('stopEverything'),
                 (page) => putToRest(
                   page,
@@ -132,31 +118,68 @@ class EmergencyScreen extends StatelessWidget {
                   name: t('names.everything'),
                 ),
               ),
+              harms: true,
             ),
+          ],
+          rests: const <String>[],
+        ),
+      for (final scope in const ['office', 'department', 'employee', 'run'])
+        if (may.contains(scope)) reach(scope),
+    ];
+    final beside = may.contains('budget') ? reach('budget') : null;
+    HoldRow row(Json hold) => HoldRow(hold, tap: tap);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (reaches.isEmpty && beside == null)
+          rests(null)
+        else
+          LedPair(
+            isBeside: true,
+            above: (grip) => WhatToStop(reaches: reaches, beside: beside, grip: grip),
+            below: rests,
           ),
         if (switches.isNotEmpty)
-          RowsCard(
+          RowPanel(
             title: t('switches'),
-            note: t('switchesNote'),
-            most: 6,
-            rows: [for (final one in switches) _switch(context, GovRepository(office.desk), one)],
+            about: t('switchesNote'),
+            foot: switches.length > 1 && switches.any((one) => one['on'] == true)
+                ? Text(
+                    t(switches.every((one) => one['on'] == true) ? 'allRun' : 'othersRun'),
+                    style: context.type.bodySmall,
+                  )
+                : null,
+            children: [
+              for (final one in switches)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.two),
+                  child: TurnRow(one, turn: _turn(context, GovRepository(office.desk), one)),
+                ),
+            ],
           ),
         if (before.isNotEmpty)
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Folded(
+          FoldedParts([
+            (
               title: t('before'),
-              flush: true,
-              children: [for (final one in before) row(one)],
+              said: null,
+              children: [
+                for (final (index, one) in before.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(top: index == 0 ? 0 : Space.four),
+                    child: row(one),
+                  ),
+              ],
             ),
-          ),
+          ]),
         WhileUnderWay(isOn: standing.any((one) => one['state'] == 'stopping')),
       ],
     );
   }
 
   /// One thing that can be put to rest, or the word why not now.
-  Widget _scope(
+  StopReach _reach(
     BuildContext context,
     OfficeSubject office,
     String scope,
@@ -199,21 +222,30 @@ class EmergencyScreen extends StatelessWidget {
         choices: choices,
       ),
     );
+    // Pausing and stopping an office are two decisions and stand side by side, neither behind the other.
     final acts = [
-      if (isOne ? !rests() : choices!.isNotEmpty) act(t('scopes.$scope.act'), 'pause'),
-      if (scope == 'office' && !isStopped) act(t('stopOffice'), 'stop'),
+      if (isOne ? !rests() : choices!.isNotEmpty)
+        (act: act(t('scopes.$scope.act'), 'pause'), harms: false),
+      if (scope == 'office' && !isStopped) (act: act(t('stopOffice'), 'stop'), harms: true),
     ];
 
-    return RowTile(
-      title: t('scopes.$scope.name'),
-      lines: [
-        t('scopes.$scope.says'),
+    return (
+      name: t('scopes.$scope.name'),
+      isOffice: scope == 'office',
+      says: [
+        // Who lifts a pause and who a stop stands with what rests.
+        if (scope != 'office') t('scopes.$scope.says'),
         if (choices != null && choices.isEmpty) t('scopes.$scope.none'),
         if (acts.isEmpty && isOne) t('restsAlready'),
-      ],
-      children: [
-        // Pausing and stopping an office are two decisions and stand side by side, neither behind the other.
-        for (final one in acts) ActBar(first: one, firm: false),
+      ].join(' '),
+      isChoice: !isOne || scope == 'budget' && acts.isNotEmpty,
+      acts: acts,
+      rests: [
+        for (final one in standing)
+          if (mapOf(one['scope'])['key'] == scope ||
+              // What has no ground of its own, a schedule, lies in the office.
+              scope == 'office' && !_grounds.contains(mapOf(one['scope'])['key']))
+            nameIn(strings, one['about']) ?? nameIn(strings, one['scope']) ?? '',
       ],
     );
   }
@@ -242,117 +274,38 @@ class EmergencyScreen extends StatelessWidget {
     );
   }
 
-  Widget _switch(BuildContext context, GovRepository gov, Json one) {
+  PageAct _turn(BuildContext context, GovRepository gov, Json one) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => govSay(strings, 'emergency.$key', args);
     final what = mapOf(one['what']);
     final name = [nameIn(strings, what), nameIn(strings, one)].nonNulls.join(': ');
-    final (isOn, stopped) = (one['on'] == true, mapOrNull(one['stopped']));
+    final isOn = one['on'] == true;
     final warnings = isOn ? rowsOf(one['warnings']) : const <Json>[];
 
-    return RowTile(
-      title: name,
-      chips: [StateMark(StateOf.office, isOn ? 'on' : 'off')],
-      lines: [
-        if (stopped != null)
-          t('since', {
-            'what': nameIn(strings, stopped['what']) ?? '',
-            'when': momentOf(context, stopped['since']),
-          }),
-      ],
-      children: [
-        if (stopped?['because'] case final String why when why.isNotEmpty) QuoteText(why),
-        ActBar(
-          firm: false,
-          first: askAct(
-            t(isOn ? 'turnOff' : 'turnOn'),
-            title: t(isOn ? 'turnOffTitle' : 'turnOnTitle', {'name': isolated(name)}),
-            body: t(isOn ? 'turnOffBody' : 'turnOnBody'),
-            danger: isOn,
-            asks: () async =>
-                (_) => [
-                  for (final (index, its) in warnings.indexed)
-                    FormAsk.yes(
-                      'warning_$index',
-                      nameIn(strings, its) ?? '',
-                      hint: strings('workforce.parts.rest.confirm'),
-                      required: true,
-                    ),
-                  noteAsk('why', t('why')),
-                ],
-            send: (answers) => gov.turn({
-              'what': what['key'],
-              'id': one['id'],
-              'on': !isOn,
-              'why': '${answers['why']}'.trim(),
-              'confirmed': [for (final its in warnings) '${its['key']}'],
-            }),
-            done: t('turned'),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Something that was put to rest: whether it was only asked for or has come to rest, what still runs, what is
-/// held for it, why, by whom, and how it was let go on.
-class HoldRow extends StatelessWidget {
-  const HoldRow(this.hold, {super.key, required this.tap, this.lift});
-
-  final Json hold;
-  final VoidCallback? Function(String link) tap;
-  final PageAct? lift;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    String t(String key, [Map<String, Object?>? args]) => govSay(strings, 'hold.$key', args);
-    final about = mapOrNull(hold['about']);
-    final still = hold['still_running'] as int? ?? 0;
-    final held = mapOf(hold['in_flight']);
-    String? signed(String key, Object? who, Object? at) => at == null
-        ? null
-        : t(who == null ? '${key}Nobody' : key, {
-            'name': signedBy(strings, who),
-            'when': momentOf(context, at),
-          });
-
-    return RowTile(
-      title: [
-        nameIn(strings, hold['scope']),
-        if (about != null) isolated(nameIn(strings, about) ?? t('number', {'n': '${about['id']}'})),
-      ].nonNulls.join(': '),
-      onTap: switch (about?['to']) {
-        final String to => tap(to),
-        _ => null,
-      },
-      chips: [
-        Text(nameIn(strings, hold['kind']) ?? '', style: Theme.of(context).textTheme.bodySmall),
-        markOf(strings, 'hold', hold['state']),
-      ],
-      lines: [
-        if (still > 0)
-          strings.plural('workforce.gov.hold.still', still, {'n': countOf(context, still)}),
-        if (sizeOf(held['amount']) > 0)
-          t('inFlight', {'amount': amountSaid(context, held['amount'], held['currency'])}),
-        if (hold['confirmed_at'] case final at?) t('confirmed', {'when': momentOf(context, at)}),
-        signed('askedBy', hold['asked_by'], hold['asked_at']),
-        signed('liftedBy', hold['lifted_by'], hold['lifted_at']),
-        if (hold['state'] != 'lifted' && lift == null)
-          t(
-            hold['office_id'] == null
-                ? 'liftedElsewhere'
-                : hold['lifting_takes_a_reason'] == true
-                ? 'liftedByWhoGoverns'
-                : 'liftedByOthers',
-          ),
-      ],
-      children: [
-        for (final key in const ['why', 'lifted_why'])
-          if (hold[key] case final String words when words.isNotEmpty) QuoteText(words),
-        if (lift case final act?) ActBar(first: act, firm: false),
-      ],
+    return askAct(
+      t(isOn ? 'turnOff' : 'turnOn'),
+      title: t(isOn ? 'turnOffTitle' : 'turnOnTitle', {'name': isolated(name)}),
+      body: t(isOn ? 'turnOffBody' : 'turnOnBody'),
+      danger: isOn,
+      asks: () async =>
+          (_) => [
+            for (final (index, its) in warnings.indexed)
+              FormAsk.yes(
+                'warning_$index',
+                nameIn(strings, its) ?? '',
+                hint: strings('workforce.parts.rest.confirm'),
+                required: true,
+              ),
+            noteAsk('why', t('why')),
+          ],
+      send: (answers) => gov.turn({
+        'what': what['key'],
+        'id': one['id'],
+        'on': !isOn,
+        'why': '${answers['why']}'.trim(),
+        'confirmed': [for (final its in warnings) '${its['key']}'],
+      }),
+      done: t('turned'),
     );
   }
 }

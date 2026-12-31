@@ -14,6 +14,33 @@
       "page": "^GiveWorkScreen$",
       "what": "^(العمل الذي تسنده|What you are giving)$",
       "why": "The look back before sending was a card that said the page again; whose the work becomes, by when and how pressing stands in one line over the button that gives it."
+    },
+    {
+      "page": "^EmergencyScreen$",
+      "what": "(متوقف ومؤكَّد|At rest, confirmed|إيقاف مؤقت|^Pause$)",
+      "under": "(المتوقف الآن|What rests now)",
+      "why": "How each of them rests was written in every row; the rows that share it leave it out and the line at the foot of the amber piece says it once. A row that rests otherwise still says so itself."
+    },
+    {
+      "page": "^EmergencyScreen$",
+      "what": "^(تأكد في|Confirmed) ",
+      "why": "Where something came to rest the minute it was asked for, the row says that minute once, with who asked. A later confirmation is still said."
+    },
+    {
+      "page": "^EmergencyScreen$",
+      "what": "^(الإيقاف|Put to rest)$",
+      "why": "The heading over the things to stop is the question itself now: What should stop?"
+    },
+    {
+      "page": "^EmergencyScreen$",
+      "what": "^(يعمل|On)$",
+      "under": "(البحث والمزوّدون والنماذج|Research, providers and models)",
+      "why": "A switch that is on no longer says so in each row; the foot of the piece says that all of them run, and one that is off says it is."
+    },
+    {
+      "page": "^EmergencyScreen$",
+      "what": "^\\S* ?\"?(اختيار (قسم|موظف|مهمة)|Choose (a department|an employee|a task)|إيقاف الإنفاق مؤقتاً|Pause spending)\"?$",
+      "why": "The word on the button became the round pause at the end of the same ground; it is called the same to whoever hears it, and the whole ground can be pressed."
     }
   ]
 }

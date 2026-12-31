@@ -435,9 +435,11 @@ void main() {
 
     testWidgets('a pause of one department asks which one first', (tester) async {
       final screen = await open(tester, _pages['emergency']!);
+      final onThePage = screen.times('Marketing');
+      expect(onThePage, greaterThan(0));
       await screen.tap('Choose a department');
       // The one that rests already is not offered.
-      expect(screen.times('Marketing'), lessThan(2));
+      expect(screen.times('Marketing'), onThePage);
       await screen.tap('Finance');
 
       expect(screen.asked.lastWhere((one) => one.path.endsWith('foreseen')).query, {
