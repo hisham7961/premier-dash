@@ -49,6 +49,27 @@
       "phonepart:WorkingDays": "Weekends and holidays of each place in one fold at the foot, since they are looked at when a year begins"
     }
   },
+  "phone:CenterSettingsScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Which decisions here does nobody take alone, how often does the center look, and which of its parts are on?",
+      "leads": "64 of 101 kinds of decision take two people, a dot for each, over how often the subjects are looked at",
+      "why": "Forty-five switches and named rows stood one under another with no answer over them. What they come to is now drawn on black and on sky and moves with the switches before they are saved; the choices themselves are three folds with their counts, the parts have a teal piece of their own, and only what is off or was decided about stands outside the fold."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:CenterParts._change": "Opened from the row of a part, named for it: what to do, for whom, why, then what stays owed under a tax register",
+      "phonepart:CenterParts": "What waits for a second person comes first, then how many parts are on, then those with a decision of their own; the usual ones are one fold",
+      "phonepart:WhatStaysOwed": {
+        "words": "The debts of each company stand on one ground without rules, each company opening on its own",
+        "looked": "seen in the sheet that turns the tax registrations off"
+      }
+    }
+  },
   "phone:CompanyLawSearchScreen": {
     "rethought": {
       "by": "ml0",
@@ -91,6 +112,34 @@
       "phonepart:PartName": "The name over a few rows inside a fold, quieter than the name of a row",
       "phonepart:NamedFigure": "A row inside a fold: a name, what it comes to, why there is none, and the way to put it right",
       "phonepart:CountedRows": "The first four of what was counted, the others after one press, and how many the answer does not list"
+    }
+  },
+  "phone:CustomReportScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What does this report say for its days, and may I take the file?",
+      "leads": "One figure of the report drawn on black: its months as columns, or its largest rows as round bodies; the file it is made for grips in on lime",
+      "why": "The days stood alone on black over facts, the figures lay in a list of labels below and the file waited in a bar at the foot. Now one figure is chosen, drawn and put at the end of every row, the others open under the row, the file is taken from the first window and what the report is made of stands behind its rows"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:remove": "Names the report under its title before it is deleted, since the page lies under the sheet",
+      "phonepart:ReportOnShow": {
+        "words": "Holds which figure is chosen, for the drawing and the rows alike; with one row all its figures stand on black, with the first 200 of more the days lead",
+        "looked": "opened from the list of reports, five invented reports, one of each shape"
+      },
+      "phonepart:ReportFile": {
+        "words": "The kind of file large on lime with the press that takes it, and for a program its schema; without the right the reason stands there and nothing is lime",
+        "looked": "opened with a PDF, an XLSX, a CSV and an XML report"
+      },
+      "phonepart:AboutReport": {
+        "words": "What it shows, whose figures, who put it together and who opens it in one piece, with changing and deleting it",
+        "looked": "at the foot of each report, beside it on the tablet"
+      }
     }
   },
   "phone:DutyScreen": {
@@ -173,6 +222,19 @@
     },
     "with": {
       "phonesheet:Reviews._ask": "Opened from the lime piece, no longer from a floating button: the period first and free to stay empty, then how far ahead with its usual 90 days, then the words of the specialists at No with what they cost."
+    }
+  },
+  "phone:FoundPagesScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What did the search bring up that nobody has judged yet, and does any of it press?",
+      "leads": "How many pages nobody has said anything about, over the days their own texts say they take effect",
+      "why": "The day of effect was only on the page behind each row; now up to three texts stand on one scale of days on black, and the one to be judged grips in on lime with the sentence its day was read from and the way to its page. The others are rows whose shared country and subject is said once; the subject became one pick on the black piece."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
     }
   },
   "phone:InboxScreen": {

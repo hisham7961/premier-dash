@@ -771,6 +771,7 @@ class _StockScreenState extends State<StockScreen> {
       _companies = now;
       _warehouses = const [];
       _warehouseId = null;
+      _areShelvesKnown = false;
     });
     if (others) _loadWarehouses();
   }
@@ -778,11 +779,18 @@ class _StockScreenState extends State<StockScreen> {
   Set<int> _companies = const {};
 
   /// How much lies in each warehouse, counted in what the rows count, and narrowed by what narrows them. Null while it
-  /// is on its way, empty where it could not be had: the shelves then stand by their names alone.
+  /// is on its way, empty where it could not be had: the shelves then stand by their names, and it can be asked again.
   Map<int, int>? _held;
 
-  /// The batches that are past their day, and the one that has been longest.
+  /// The batches that are past their day, and the one that has been longest. Null while it is on its way.
   ({int total, LotRow? oldest})? _past;
+
+  /// What stands over the rows and could not be had.
+  bool _isPastUnread = false;
+  bool _areShelvesUnread = false;
+
+  /// Whether the warehouses were answered for, be it with none.
+  bool _areShelvesKnown = false;
 
   Object? _placesAsked;
   Object? _pastAsked;
@@ -838,6 +846,7 @@ class _StockScreenState extends State<StockScreen> {
     if (_pastAsked == question) return;
     _pastAsked = question;
     _past = null;
+    _isPastUnread = false;
     try {
       final found = await widget.auth.records.lots({
         'page': 1,
@@ -850,9 +859,24 @@ class _StockScreenState extends State<StockScreen> {
       if (!mounted || _pastAsked != question) return;
       setState(() => _past = (total: found.total, oldest: found.rows.firstOrNull));
     } catch (_) {
-      // What the batches hold is told by their own view; nothing is claimed about them here.
+      if (mounted && _pastAsked == question) setState(() => _isPastUnread = true);
     }
   }
+
+  /// Asks once more for what stands over the rows and did not come. The rows stay as they are.
+  void _readHeadAgain() => setState(() {
+    if (_areShelvesUnread) {
+      _areShelvesUnread = false;
+      unawaited(_loadWarehouses());
+    } else if (_held?.isEmpty ?? false) {
+      _placesAsked = null;
+      unawaited(_readPlaces());
+    }
+    if (_isPastUnread) {
+      _pastAsked = null;
+      unawaited(_readPast());
+    }
+  });
 
   Future<void> _readPlaces() async {
     if (!_hasShelves) return;
@@ -914,11 +938,15 @@ class _StockScreenState extends State<StockScreen> {
     try {
       final rows = await widget.auth.records.warehouses();
       if (!mounted || asked != _companies) return;
-      setState(() => _warehouses = rows);
+      setState(() {
+        _warehouses = rows;
+        _areShelvesKnown = true;
+        _areShelvesUnread = false;
+      });
       if (_view != _StockView.lots) unawaited(_readPlaces());
     } catch (_) {
-      // A picker that could not be loaded is simply absent. The list itself still works,
-      // unfiltered, and an error banner over a filter nobody asked for is noise.
+      // The list itself still works, unfiltered. The shelves say that they are not here, and can be asked again.
+      if (mounted && asked == _companies) setState(() => _areShelvesUnread = true);
     }
   }
 
@@ -1095,25 +1123,39 @@ class _StockScreenState extends State<StockScreen> {
   Widget _whereItLies(BuildContext context, Cuts? grip) {
     final strings = Strings.of(context);
     final oldest = _past?.oldest;
+    // Its place is kept while it is on its way, and where it did not come the piece says so.
+    final waits = oldest != null || (_past == null && !_isPastUnread);
+    Widget past(BuildContext context, Cuts? grip) =>
+        oldest == null ? _pastDayComing(context, grip) : _pastDay(context, oldest, grip);
+    final isUnread =
+        _areShelvesUnread || _isPastUnread || (_hasShelves && (_held?.isEmpty ?? false));
     Widget shelves(BuildContext context, Cuts? own) => _head(
       context,
       grip: own,
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Headline(strings(_view == _StockView.items ? 'stock.whereItems' : 'stock.whereLines')),
-          const SizedBox(height: Space.three),
-          _Shelves(
-            [
-              for (final id in _order)
-                if (_warehouses.where((one) => one.id == id).firstOrNull case final one?)
-                  (id: id, name: _label(one), held: _held?[id]),
-            ],
-            isWaiting: _held == null,
-            order: _order,
-            chosen: _warehouseId,
-            onChoose: (id) => setState(() => _warehouseId = id == _warehouseId ? null : id),
-          ),
+          if (_hasShelves || !_areShelvesKnown) ...[
+            Headline(strings(_view == _StockView.items ? 'stock.whereItems' : 'stock.whereLines')),
+            const SizedBox(height: Space.three),
+          ],
+          if (_hasShelves || (!_areShelvesKnown && !_areShelvesUnread))
+            _Shelves(
+              [
+                for (final id in _order)
+                  if (_warehouses.where((one) => one.id == id).firstOrNull case final one?)
+                    (id: id, name: _label(one), held: _held?[id]),
+              ],
+              isWaiting: _held == null,
+              order: _order,
+              chosen: _warehouseId,
+              onChoose: (id) => setState(() => _warehouseId = id == _warehouseId ? null : id),
+            ),
+          if (isUnread) ...[
+            const SizedBox(height: Space.two),
+            Text(strings('state.error'), style: context.type.bodyMedium),
+            Again(strings('app.retry'), onPressed: _readHeadAgain),
+          ],
           _whatIsCounted(context, own),
         ],
       ),
@@ -1121,22 +1163,19 @@ class _StockScreenState extends State<StockScreen> {
     if (!_hasShelves && _warehouses.isNotEmpty) {
       return _head(context, grip: grip, _whatIsCounted(context, grip));
     }
-    if (oldest == null) return shelves(context, grip);
+    if (!waits) return shelves(context, grip);
 
     return Gripping.isFor(context)
         ? Gripping(
             isBeside: false,
             above: (own) => shelves(context, own),
-            below: (own) => _pastDay(
-              context,
-              oldest,
-              Cuts(topStart: own?.topStart, bottomEnd: grip?.bottomEnd),
-            ),
+            below: (own) =>
+                past(context, Cuts(topStart: own?.topStart, bottomEnd: grip?.bottomEnd)),
           )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,
-            children: [shelves(context, null), _pastDay(context, oldest, null)],
+            children: [shelves(context, null), past(context, null)],
           );
   }
 
@@ -1161,6 +1200,20 @@ class _StockScreenState extends State<StockScreen> {
             ),
     );
   }
+
+  /// The shape of the piece below, in its place: no colour before there is something that waits.
+  Widget _pastDayComing(BuildContext context, Cuts? grip) => Tile(
+    grip: grip,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        BesideGrip(grip, child: const Shape(height: 24)),
+        const Shape(height: 44),
+        AboveGrip(grip, child: const Shape(height: 44)),
+      ],
+    ),
+  );
 
   Widget _pastDay(BuildContext context, LotRow oldest, Cuts? grip) {
     final strings = Strings.of(context);

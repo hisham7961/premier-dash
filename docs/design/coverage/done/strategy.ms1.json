@@ -1598,7 +1598,9 @@
     "rethought": {
       "by": "ms1",
       "on": "2026-12-31",
-      "why": "Two shares are all it asks, sales first and our own price after it, each with how a fall is written under its field; the press says that it works the case out and nothing is kept"
+      "why": "Two shares are all it asks, sales first and our own price after it, which may stay empty; the press says that the case is worked out, and nothing of it is kept",
+      "question": "What would it come to if our own sales moved by another share than the usual ones?",
+      "leads": "The share our sales move by, alone at the top, with how a fall is written under it"
     },
     "seen": {
       "by": "ms1",

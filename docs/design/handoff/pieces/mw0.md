@@ -15,3 +15,5 @@ What to watch:
 From the judges of `mw1`:
 - `PlanPainter`, `HouseMark`, `PersonTile`, `ChosenCard`, `QuietWords` and `CountsCard.SignMark` are parts of the office that is drawn. `mine.mjs` counts them to `mw1`, which passed them on: their words, their look and their judge are yours.
 - "The office changed between by hand and by itself" (`workforce.arrange.versions.building.mode`, `….change.mode`) reads badly in English. A better sentence goes into the web's dictionary (`i18n/workforce/`) and the app's alike, with its reason under `renamed`.
+
+`calls.py` and `unsaid-phone.py /tmp/premier-v4/wt/before .` are run in the tree of the piece before it is closed.

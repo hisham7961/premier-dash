@@ -90,7 +90,8 @@ const undo = (step) => ({
     <div class="work__own">
       <Tile v-if="since.length > 0" :title="t('legal.closing.work.since')"><RowList bare :rows="since" /></Tile>
 
-      <Tile :title="t('legal.closing.work.checklist')" :period="progress">
+      <Tile :title="t('legal.closing.work.checklist')">
+        <p class="steps__by">{{ isolateFigures(progress) }}</p>
         <p v-if="byOne" class="steps__by">{{ isolateFigures(byOne) }}</p>
         <ul class="steps">
           <li v-for="row in steps" :key="row.key" :class="{ 'is-done': row.done, 'is-held': row.step.held_by }">

@@ -17,16 +17,19 @@ import 'led_list.dart' show InFoot;
 import 'what_came.dart';
 
 class LessonTold extends StatelessWidget {
-  const LessonTold(this.one, {super.key});
+  const LessonTold(this.one, {super.key, this.isDrawnAbove = false});
 
   final Json one;
+
+  /// What came of it leads the page already.
+  final bool isDrawnAbove;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: Space.two,
     children: [
-      LessonFigures(one, rank: Rank.usual),
+      if (!isDrawnAbove) LessonFigures(one, rank: Rank.usual),
       LessonThread(one),
       if (one['better'] != null) BetterWay(one),
     ],
@@ -36,6 +39,18 @@ class LessonTold extends StatelessWidget {
 /// `What it assumed: the shops stay open, the price holds`
 String _assumed(Strings strings, List<Object?> lines) =>
     '${academySay(strings, 'lessons.assumed')}: ${lines.isEmpty ? academySay(strings, 'lessons.assumedNone') : together(strings, [for (final line in lines) written('$line')])}';
+
+/// When its figures were read and by whom, and that there are none.
+List<String> lessonSays(BuildContext context, Json one) {
+  final strings = Strings.of(context);
+
+  return [
+    if (one['measure'] == null) academySay(strings, 'lessons.noFigures'),
+    if (one['observed_on'] case final Object day)
+      academySay(strings, 'lessons.observedOn', {'day': dayOf(context, day)}),
+    if (one['measured_by_the_board'] == true) academySay(strings, 'lessons.board'),
+  ];
+}
 
 /// What was expected and what came. A lesson nobody measured leads with the advice it is about.
 class LessonFigures extends StatelessWidget {
@@ -52,12 +67,7 @@ class LessonFigures extends StatelessWidget {
         academySay(strings, 'lessons.$key', args);
     final isMeasured = one['measure'] != null;
     final advice = '${one['recommended']}';
-    final says = [
-      if (!isMeasured) word('noFigures'),
-      if (one['observed_on'] case final Object day)
-        word('observedOn', {'day': dayOf(context, day)}),
-      if (one['measured_by_the_board'] == true) word('board'),
-    ];
+    final says = lessonSays(context, one);
 
     return Tile(
       title: word(isMeasured ? 'figures' : 'advised'),
