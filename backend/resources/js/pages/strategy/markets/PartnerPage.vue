@@ -12,6 +12,7 @@ import FactList from '../../../components/legal/FactList.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import PartnerFit from '../../../components/strategy/markets/PartnerFit.vue';
 import PartnerNext from '../../../components/strategy/markets/PartnerNext.vue';
 import PartnerPoints from '../../../components/strategy/markets/PartnerPoints.vue';
@@ -82,6 +83,7 @@ const settle = (check) => dialog.ask(forms.answerCheck(check, (body) => center.p
 
 <template>
   <RecordState page :resource="partner" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[230, 200]" words @retry="again" /></template>
     <StrategyPage v-if="one" :title="name" :subtitle="[formatList(roles.map((role) => labelOf(role, locale)), locale), labelOf(one.state, locale), one.is_a_competitor_too ? t('strategy.markets.partners.competitorToo') : null].filter(Boolean)">
       <template v-if="mayJudge" #actions>
         <DecisionBar :acts="acts" :act="act" @done="partner.load()" />

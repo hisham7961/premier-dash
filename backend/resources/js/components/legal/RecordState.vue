@@ -6,6 +6,7 @@
  * fault. One whose company they have since lost is refused in the server's own words.
  */
 import { computed, inject, onScopeDispose, watch } from 'vue';
+import PageBody from '../PageBody.vue';
 import ResourceState from '../ResourceState.vue';
 import StateBlock from '../StateBlock.vue';
 import { inLanguage } from '../../lib/legalWords.js';
@@ -48,7 +49,8 @@ onScopeDispose(() => give?.());
   <StateBlock v-if="missing" :page="page || alone" state="empty" :title="title" :body="body" :retryable="false" />
   <StateBlock v-else-if="withheld" :page="page || alone" state="forbidden" :title="t('legal.document.file.withheld')" :body="withheld" />
   <ResourceState v-else :page="page" :resource="resource" :rows="6">
-    <template v-if="$slots.coming" #coming="it"><slot name="coming" v-bind="it" /></template>
+    <!-- The shape of what comes keeps the margin the page itself will have. -->
+    <template v-if="$slots.coming" #coming="it"><PageBody v-if="page"><slot name="coming" v-bind="it" /></PageBody><slot v-else name="coming" v-bind="it" /></template>
     <slot />
   </ResourceState>
 </template>
