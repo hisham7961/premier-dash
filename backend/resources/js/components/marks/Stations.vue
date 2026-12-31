@@ -2,15 +2,18 @@
 /*
  * A way with its stations: what is behind is solid, where it stands now carries the wave, what is ahead is hatched because it did
  * not happen. In a narrow place the way runs down the page. Each station says its state in words as well as in its shape:
- * `stateName` where it is written, `spoken` where the shape is enough for the eye and only the ear needs the word.
+ * `stateName` where it is written, `spoken` where the shape is enough for the eye and only the ear needs the word. Where a page gives neither,
+ * the word of the shape itself is said.
  *
  *     <Stations :items="[{ key, name, when, state: 'done'|'now'|'late'|'ahead'|'unknown', stateName, spoken, note, to }]" hue="teal" :label="…" />
  */
 import { computed, ref } from 'vue';
 import { useOpening } from '../charts/pointer.js';
 import { useWidth } from '../charts/width.js';
+import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({ items: { type: Array, required: true }, label: { type: String, required: true }, hue: { type: String, default: 'teal' } });
+const { t } = useI18n();
 const { opens } = useOpening();
 const host = ref(null);
 const width = useWidth(host, 760);
@@ -31,7 +34,7 @@ const isBehind = (n) => ['done', 'now'].includes(props.items[n].state) || props.
       <i v-if="n < items.length - 1" class="way__under" :class="{ 'is-solid': isBehind(n + 1) }" aria-hidden="true" />
       <span class="way__words">
         <component :is="opens(one.to) ? 'router-link' : 'b'" :to="opens(one.to) ?? undefined" dir="auto">{{ one.name }}</component>
-        <span v-if="one.when">{{ one.when }}</span><em v-if="one.stateName">{{ one.stateName }}</em><span v-else-if="one.spoken" class="sr-only">{{ one.spoken }}</span><small v-if="one.note" dir="auto">{{ one.note }}</small>
+        <span v-if="one.when">{{ one.when }}</span><em v-if="one.stateName">{{ one.stateName }}</em><span v-else class="sr-only">{{ ' ' }}{{ one.spoken ?? t(`look.station.${one.state}`) }}</span><small v-if="one.note" dir="auto">{{ one.note }}</small>
       </span>
     </li>
   </ol>

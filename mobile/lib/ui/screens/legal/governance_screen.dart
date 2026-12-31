@@ -54,6 +54,7 @@ class GovernanceScreen extends StatelessWidget {
         CompanyLine(desk.company),
         AsyncSection<List<Json>>(
           rows: 4,
+          panel: true,
           called: Strings.of(context)('legal.governance.register'),
           load: desk.record.decisions,
           builder: (context, acts) => _Decisions(forms, acts, onWritten: written),

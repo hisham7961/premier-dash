@@ -301,6 +301,26 @@ class SectionedPage extends StatefulWidget {
 class SectionedPageState extends State<SectionedPage> {
   final _sections = <AsyncSectionState<dynamic>>{};
 
+  /// The part that says for every other that the phone reaches nobody: the first of them, where none of them has anything
+  /// to show. Where one has, each says for itself which part is missing.
+  final _speaks = ValueNotifier<AsyncSectionState<dynamic>?>(null);
+
+  /// A part comes and goes while the page is being built, so they are asked once it stands.
+  void _heard() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    final parts = [
+      for (final one in _sections)
+        if (!one.widget.isFrame) one,
+    ];
+    _speaks.value = parts.length > 1 && parts.every((one) => one._isCutOff) ? parts.first : null;
+  });
+
+  @override
+  void dispose() {
+    _speaks.dispose();
+    super.dispose();
+  }
+
   Future<void> refresh() => Future.wait([
     for (final section in {..._sections}) section.refresh(),
   ]);
@@ -332,7 +352,8 @@ class SectionedPageState extends State<SectionedPage> {
   }
 }
 
-/// One region of a [SectionedPage]: its own question, its own skeleton, its own failure.
+/// One region of a [SectionedPage]: its own question, its own skeleton, its own failure. Where the phone reaches nobody
+/// and no region has anything to show, the first of them says it for the page.
 ///
 /// The answer belongs to the question it was asked for. Whatever the question depends on goes in
 /// the [key], so that a new question starts from nothing: figures left on screen while the next
@@ -357,6 +378,7 @@ class AsyncSection<T> extends StatefulWidget {
     this.panel = false,
     this.shape,
     this.beside,
+    this.isFrame = false,
   });
 
   final Future<T> Function() load;
@@ -369,6 +391,9 @@ class AsyncSection<T> extends StatefulWidget {
   /// For a part that is left out while there is nothing in it: what it is about. Nothing is drawn
   /// while it loads, and a failure says which part is missing.
   final String? title;
+
+  /// Whether it is no part of the page but asks what its parts need first, whose they are, and holds them.
+  final bool isFrame;
 
   /// What the part is called, where several stand on one page: it comes in its shape as every other, and
   /// a failure is one low piece that says which part is missing.
@@ -412,9 +437,19 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
     if (!identical(oldWidget.beside, widget.beside)) refresh();
   }
 
+  /// Nothing is here, for the phone reaches nobody.
+  bool get _isCutOff => _result.state == LoadState.offline && !_result.hasValue;
+
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _page?._heard();
+  }
+
   @override
   void dispose() {
     _page?._sections.remove(this);
+    _page?._heard();
     super.dispose();
   }
 
@@ -452,7 +487,23 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
                 PanelSkeleton(rows: widget.rows, panel: widget.panel, scrollable: false);
     }
 
-    if (widget.called case final name?) {
+    return switch (_page) {
+      final page? => ValueListenableBuilder(
+        valueListenable: page._speaks,
+        builder: (context, speaks, _) => switch (speaks) {
+          null => _failed(context),
+          _ when speaks == this => _failed(context, forAll: page.refresh),
+          _ => const SizedBox.shrink(),
+        },
+      ),
+      null => _failed(context),
+    };
+  }
+
+  /// What went wrong with this part, or with all of the page where it speaks for the others too.
+  Widget _failed(BuildContext context, {Future<void> Function()? forAll}) {
+    final result = _result;
+    if ((forAll == null ? widget.called : null) case final name?) {
       return Tile(
         title: name,
         child: StateBlock(
@@ -471,9 +522,13 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          if (widget.title case final name?)
+          if ((forAll == null ? widget.title : null) case final name?)
             Text(name, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
-          StateBlock(state: result.state, body: result.error?.whyClosed, onRetry: refresh),
+          StateBlock(
+            state: result.state,
+            body: result.error?.whyClosed,
+            onRetry: forAll ?? refresh,
+          ),
         ],
       ),
     );

@@ -137,6 +137,7 @@ const live = computed(() => (!isLive.value && props.sheet.live_version_id ? prop
     <Tile v-if="sheet.pack.test_only" :title="t('legal.law.invented')">
       <p class="invented">{{ t('legal.law.inventedMeans') }}</p>
     </Tile>
+    <slot name="under" />
   </Gripping>
 </template>
 

@@ -451,6 +451,7 @@ class _ComplianceRecordPageState extends State<ComplianceRecordPage> {
       child: AsyncSection<({Json? answer})>(
         load: _ask,
         rows: 5,
+        panel: true,
         builder: (context, read) => switch (read.answer) {
           final answer? => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
