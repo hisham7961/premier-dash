@@ -1025,6 +1025,68 @@ void main() {
       expect(screen.lines, contains('Left aside because the page was not clear about them: 2'));
     });
 
+    testWidgets('leads with what it is now, and tells every step it took to there', (tester) async {
+      final handle = tester.ensureSemantics();
+      final change = (kept['history'] as List).single as Map<String, dynamic>;
+      final screen = await _open(
+        tester,
+        'watched',
+        at: const {'item': '4'},
+        answers: {
+          '$_at/watched/4': _but('watched-one', {
+            'changes_in_all': 2,
+            'history': [
+              change,
+              {
+                ...change,
+                'id': 900,
+                'before': '6',
+                'now': '5',
+                'percent': '-16.67',
+                'seen_before_at': '2026-11-01T09:00:00+00:00',
+                'observed_at': '2026-11-20T09:00:00+00:00',
+              },
+            ],
+          }),
+        },
+      );
+
+      expect(screen.lines, contains('Before: 5.000 KWD'));
+      expect(
+        find.bySemanticsLabel(
+          RegExp(
+            r'Every step it took.*1 Nov 2026.*6\.000.*20 Nov 2026.*5\.000.*25 Dec 2026.*4\.000',
+            dotAll: true,
+          ),
+        ),
+        findsOneWidget,
+      );
+      // Another product on the same page has one line of its own.
+      expect(screen.lines, contains('Matte Lipstick'));
+      expect(screen.times('Matte Lipstick'), 1);
+      handle.dispose();
+    });
+
+    testWidgets('on a list that rests leads to the list, for who may only read as well', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'watched',
+        at: const {'item': '4'},
+        permissions: const ['strategy.view'],
+        answers: {
+          '$_at/watched/4': _but('watched-one', {
+            'list': {...kept['list'] as Map<String, dynamic>, 'state': _word('paused', 'Paused')},
+          }),
+        },
+      );
+
+      expect(screen.lines, contains('Its list is not followed now, so this is not looked at.'));
+      expect(screen.times('List: '), 1);
+      expect(screen.lines, isNot(contains('Actions')));
+    });
+
     testWidgets('that nobody could look at says when it was tried and when it was seen', (
       tester,
     ) async {

@@ -2900,14 +2900,16 @@ class _SeenSteps extends Painted {
     for (final (at, one) in of.steps.indexed) {
       final place = Offset(x(one.$1), y(one.$2));
       canvas.drawCircle(place, at == held ? 9 : 7, Paint()..color = own.lit);
-      if (held != null || at == of.steps.length - 1 || place.dx - 7 < free) continue;
+      // The line comes down to what fell, so its words begin after it.
+      final start = place.dx + (at > 0 && one.$2 < of.steps[at - 1].$2 ? Space.two : -7);
+      if (held != null || at == of.steps.length - 1 || start < free) continue;
+      if (start + widthOf(one.$3) > seen) continue;
       free =
-          place.dx -
-          7 +
+          start +
           words(
             canvas,
             one.$3,
-            Offset(place.dx - 7, place.dy - line - 11),
+            Offset(start, place.dy - line - 11),
             align: TextAlign.left,
             color: shades.text,
             isStrong: true,

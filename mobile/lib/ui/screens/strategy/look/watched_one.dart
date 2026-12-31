@@ -305,17 +305,15 @@ class WatchedLead extends StatelessWidget {
   }) {
     final amount = keys.where((key) => now[key]?['currency'] != null).firstOrNull;
     final lines = [
+      if (amount != null && wasSeenBefore && now[amount]?['value'] != before[amount]?['value'])
+        _was(before[amount]),
       for (final key in keys)
         if (key != amount) _told(now[key], before[key], wasSeenBefore: wasSeenBefore),
     ];
 
     return EntryRow(
-      name: about.isEmpty ? isolated('${item['name']}') : isolated(about),
-      about: [
-        if (amount != null && wasSeenBefore && now[amount]?['value'] != before[amount]?['value'])
-          _was(before[amount]),
-        ...lines,
-      ].join('\n'),
+      name: isolated(about.isEmpty ? '${item['name']}' : about),
+      about: lines.isEmpty ? null : lines.join('\n'),
       figureText: amount == null ? null : _written(now[amount]),
     );
   }
