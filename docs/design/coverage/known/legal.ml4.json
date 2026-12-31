@@ -227,6 +227,16 @@
       "page": "^ExpansionSubjectScreen$",
       "what": "^(من يقول ذلك|Who says so)$",
       "why": "The label only. Under each finding one line says it: read in the source itself or told by whom, and on which day."
+    },
+    {
+      "page": "^legal/ExpansionScreen$",
+      "what": "^\"(عبر الحدود والتوسّع|عبر الحدود|التوسّع|Cross-border & expansion|Expansion)\" is \"(عبر الحدود والتوسّع التوسّع|Cross-border & expansion Expansion)\" now",
+      "why": "The area and this page of it are one button over the page now and are read together; it opens the sheet of all pages, where each has its own line."
+    },
+    {
+      "page": "^legal/ExpansionScreen$",
+      "what": "^\"(عبر الحدود|المحاكاة)\" to /(CrossBorderScreen|SimulatorScreen)$",
+      "why": "The two neighbours of the page stand in the sheet that the button of the area opens, by the same names; seen there under the area on 31 December."
     }
   ]
 }

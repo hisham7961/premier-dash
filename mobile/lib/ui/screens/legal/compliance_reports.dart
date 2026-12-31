@@ -256,6 +256,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
             },
             primary: at == 0,
             quiet: at > 0,
+            short: widget.isGiven ? format.toUpperCase() : null,
           ),
       ],
       others: _others(strings),
