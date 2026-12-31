@@ -43,6 +43,12 @@ String? riskTold(Strings strings, Object? risk) =>
     ? strings('workforce.parts.risk.$risk')
     : null;
 
+/// Whether the reason only says the stage in other words: "in review", and "somebody has to look at the result".
+bool _saysTheStage(Json order) => switch ((order['stage'], mapOrNull(order['why'])?['key'])) {
+  ('waiting', 'after_another') || ('in_review', 'somebody_looks_at_it') => true,
+  (final stage, final key) => stage != null && stage == key,
+};
+
 /// One piece of work in a line: what, who has it, where it stands, how far it is and until when.
 class OrderRow extends StatelessWidget {
   const OrderRow(
@@ -84,11 +90,7 @@ class OrderRow extends StatelessWidget {
     final isOver = const {'completed', 'closed', 'cancelled'}.contains(order['stage']);
     final due = dueTold(context, order);
     final who = Somebody.from(order['who']);
-    // A reason that only says the stage in other words is left out beside it.
-    final isSaid = switch (order['why']) {
-      {'key': final key} => key == order['stage'] && order['stage'] != usualStage,
-      _ => false,
-    };
+    final isSaid = order['stage'] != usualStage && _saysTheStage(order);
     final why = isSaid ? null : sentenceOf(strings, order['why']);
 
     return FacedRow(
