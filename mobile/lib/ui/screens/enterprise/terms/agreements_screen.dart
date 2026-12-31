@@ -233,7 +233,8 @@ class _PromisesState extends State<_Promises> {
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 day == null ? t('noLastDay') : isolated(dayIn(strings, day) ?? ''),
-                style: FigureSize.lead.words(context),
+                // Drawn close, the last word of an Arabic line would fall into a second one.
+                style: FigureSize.lead.words(context).copyWith(letterSpacing: 0),
               ),
             ),
             Text(
@@ -307,7 +308,7 @@ class _PromisesState extends State<_Promises> {
             Text(
               [
                 if (gist.says case final says when says.isNotEmpty) says,
-                if (_days(strings, one) case final days?) days,
+                ?_days(strings, one),
                 if (mapOrNull(one['paper']) case final paper?) isolated('${paper['title']}'),
               ].join('\n'),
             ),
