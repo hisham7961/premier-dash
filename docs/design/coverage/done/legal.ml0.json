@@ -17,6 +17,22 @@
       "words": "Licence and practice are two lanes of the same years, hatched while nobody confirmed them, so a trade carried on without a licence is seen at once; confirming it is on lime, the rules it brings are by country."
     }
   },
+  "phone:ApprovalSheet": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What am I asked to allow, for whom, and what comes of it if I do?",
+      "leads": "The matter itself in large words on black, with the company, its days, its amount and what it is to become",
+      "why": "Nine labels of one weight became one black piece for the matter; the reason stands under it with who asked and when; the other facts share rows, those that only identify the request fold with their values said, and refuse and approve stay under the thumb with what approving does said over them."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:legal.approval.takeBack": "It names what was approved under its title and says beside the button that the approval stops counting at once; the one question is why."
+    }
+  },
   "phone:ApprovalsScreen": {
     "rethought": {
       "by": "ml0",
@@ -41,6 +57,19 @@
       "by": "judge-ml0",
       "on": "2026-12-31",
       "words": "Sixty-six to decide as a band by how long they wait, the oldest on lime with Read and decide, 26 of one kind folded to one row. What an approval does is said at the foot of the list. A reader sees the 52 of others and no lime."
+    }
+  },
+  "phone:AskSheet": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Which answers does the server need for this act, and what is on record already?",
+      "leads": "The same form as FormSheet, opened with what is on record in its boxes",
+      "why": "It hands the folds, the name of the record and the words beside the button on to FormSheet, so that a sheet that corrects a record shows five questions where it showed fourteen."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
     }
   },
   "phone:CalendarScreen": {
@@ -225,9 +254,9 @@
       "phonepart:DuePosts": "A post for each stretch of time from left to right, pressed to see that part alone"
     },
     "judged": {
-      "by": "judge-ml0",
+      "by": "judge-ml2",
       "on": "2026-12-31",
-      "words": "Five posts from overdue to no date under the 82, and what nobody holds is handed out one after another on lime. Who has it and the kind of work are choices in sight over the rows, on the tablet beside the drawing."
+      "words": "82 pieces of work as five posts by when they fall due, sixteen late on coral, and the oldest of the fourteen nobody has on lime with the button that gives it to somebody. With large letters the posts lie down as rows with whole words. The sheet of filters asks its five questions."
     }
   },
   "phone:ExecutiveReviewScreen": {
@@ -277,6 +306,19 @@
       "by": "judge-ml0",
       "on": "2026-12-31",
       "words": "The last conclusion stands in large words over a bead for each thing found open and a ring for each that is not known, asking for the next review grips in on lime, the earlier ones are rows; a company never reviewed has the lime piece alone."
+    }
+  },
+  "phone:FormSheet": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What do I have to say before this can be done?",
+      "leads": "The few questions that decide it, under the name of the record they are about",
+      "why": "Questions that may wait stand behind lines under names of their own, each saying what it is set to now; one that is needed and empty is never in a line, a line with something wrong opens by itself, and what the press does stands beside it."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
     }
   },
   "phone:FoundPagesScreen": {
@@ -783,6 +825,15 @@
       "by": "judge-ml0",
       "on": "2026-12-31",
       "words": "The key of the two beads, open and not known, stands once over the seven steps and spares each of them a word."
+    },
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "What a full bead and a ring mean stands with its count beside the drawing of a review, so that no separate table of numbers is needed under it."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
     }
   },
   "phonepart:CaseFileRow": {
@@ -790,6 +841,15 @@
       "by": "judge-ml0",
       "on": "2026-12-31",
       "words": "The case, who brought it against whom and where, its day at the end and its stages beneath, readable for two cases in half a phone."
+    },
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "Kind, side, forum and who has it are one line under the name, the end of the row belongs to the day alone, and a case that nobody has is said once under the list."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
     }
   },
   "phonepart:ConfirmedFindings": {
@@ -851,6 +911,15 @@
       "by": "judge-ml0",
       "on": "2026-12-31",
       "words": "A full bead for what is open and a ring for what is not known lead each finding of an opened step, and are named to whoever hears it."
+    },
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "Each finding of a review is a bead that can be counted, full where it is open and a ring where nobody could find out, in place of a sum in a cell."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
     }
   },
   "phonepart:LeadPress": {
@@ -933,11 +1002,64 @@
       "words": "In place is said in green under the thing the calendar needs from outside, with whom it comes from; read in the opened line at its foot."
     }
   },
+  "phonepart:QuestionBoxComing": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The place of the box is kept with a field and a button in outline but without a word, because it may turn out that this reader cannot ask."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:QuestionsComing": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The black piece of the assistant stands from the first moment with five lines of the length of its questions, so that nothing under it moves when they arrive."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:RequestLine": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "Its label may stand over what it says, so that two short facts share one row, and a label that several lines repeat is said once; on the pages that list a waiting change a figure keeps its place at the end of the line."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SmallWords": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "Several quiet remarks of one piece are one part under each other, and an empty one leaves no gap; they stand inside the piece they speak of and never on the bare ground."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:StageOfCase": {
     "judged": {
       "by": "judge-ml0",
       "on": "2026-12-31",
       "words": "Seven short bars with the present stage lit and named at the side: a draft and a lodged appeal are told apart in a list before a word is read."
+    },
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The seven stages became one short band beside the word of the stage, so that a list of cases shows at a glance which are near their end; a list of dates could not."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
     }
   },
   "phonepart:StepNumber": {
@@ -1068,6 +1190,15 @@
       "by": "judge-ml0",
       "on": "2026-12-31",
       "words": "Decided in words or counted in days, over the stages: a passed day says so in coral, and at 360 with big letters it keeps its two lines."
+    },
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The days left to the next date of an open case lead in large words, and once it is over how it ended does; the stages lie beneath them where a row of labels stood."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
     }
   },
   "phonesheet:add_duty.addDuty": {

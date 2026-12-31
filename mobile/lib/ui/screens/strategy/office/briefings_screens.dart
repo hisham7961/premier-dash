@@ -43,6 +43,9 @@ class _BriefingsScreenState extends State<BriefingsScreen> {
   late final _start = LinkStart(widget.at);
   bool _isSent = false;
 
+  /// No brief was ever written: what leads says so, and no empty list says it again under it.
+  bool _hasNone = false;
+
   /// What a press on the drawing or on what waits narrows the list to, and how often one was pressed: the list is
   /// begun anew by it.
   Map<String, String>? _narrowed;
@@ -66,14 +69,20 @@ class _BriefingsScreenState extends State<BriefingsScreen> {
       return [
         AsyncSection<(Json, Json, Json)>(
           shape: const LeadShape(),
-          load: () => (
-            desk.repository.briefs(const {}, 1),
-            desk.repository.sent(1),
-            desk.repository.briefs(const {'answered': 'no'}, 1),
-          ).wait,
+          load: () async {
+            final answers = await (
+              desk.repository.briefs(const {}, 1),
+              desk.repository.sent(1),
+              desk.repository.briefs(const {'answered': 'no'}, 1),
+            ).wait;
+            final hasNone = rowsOf(answers.$1['data']).isEmpty;
+            if (mounted && hasNone != _hasNone) setState(() => _hasNone = hasNone);
+
+            return answers;
+          },
           builder: (context, answers) => _lead(context, desk, answers),
         ),
-        if (_isSent) _sent(context, desk) else _written(context, desk, start),
+        if (_isSent) _sent(context, desk) else if (!_hasNone) _written(context, desk, start),
       ];
     },
   );

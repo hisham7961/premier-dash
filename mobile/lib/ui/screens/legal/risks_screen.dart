@@ -64,7 +64,7 @@ class _RisksScreenState extends State<RisksScreen> {
       several: true,
       hasSides: true,
       follows: const {ViewPart.place, ViewPart.form},
-      floatingAction: can('legal.manage_obligations')
+      mainAct: can('legal.manage_obligations')
           ? MainButton(strings('legal.risk.record'), () => _register.currentState?.record)
           : null,
       regions: (context, subject) {

@@ -461,7 +461,8 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
     final add = _add(strings('legal.law.addLook'), _look);
     if (draft.inputs.isEmpty) {
       return [
-        ProseText(strings('legal.law.asksNote')),
+        // That it holds for everybody without a condition is what the clause above says already.
+        ProseText(strings('legal.law.looksAtNothing')),
         _quiet(strings('legal.law.readsNote')),
         add,
       ];

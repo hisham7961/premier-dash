@@ -75,7 +75,7 @@ class _ContractTextsScreenState extends State<ContractTextsScreen> {
       filters: widget.filters,
       entity: true,
       // No engagement opens the drafts of a business to an adviser.
-      floatingAction: _mayWrite
+      mainAct: _mayWrite
           ? MainButton(
               strings('legal.contractText.begin.draft'),
               () => _desk == null ? null : () => _begin(draftSheet),
@@ -212,11 +212,12 @@ class _ContractTextsScreenState extends State<ContractTextsScreen> {
       about: w('list.templateAbout'),
       foot: ActRow([
         if (_mayWrite)
+          // Without a single one nothing on this page can begin but this.
           RecordAct(w('begin.template'), () async {
             await _begin(templateSheet);
 
             return null;
-          }),
+          }, primary: rowsOf(first['data']).isEmpty && hiddenIn(first) == 0),
         _overOf(strings, desk, 'template'),
       ], done: (_) async {}),
       children: [
@@ -233,7 +234,10 @@ class _ContractTextsScreenState extends State<ContractTextsScreen> {
             onAll: () => _turn(desk, 'template'),
           )
         else
-          ProseText(w('none.template'), style: context.type.bodyMedium),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.three),
+            child: ProseText(w('none.template'), style: context.type.bodyMedium),
+          ),
         if (agreed.isNotEmpty) _Agreed(agreed),
       ],
     );

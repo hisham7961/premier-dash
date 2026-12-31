@@ -265,6 +265,9 @@ class _WatchlistsScreenState extends State<WatchlistsScreen> with NamedByItsList
         namesOf(subject.desk, 'lists')['rows'] == 0 ? 'watch.nothingFollowed' : 'watch.noChanges',
       ),
       notes: (_) => [words('watch.changesSubtitle')],
+      // With no list yet the lead has said it; with one, that nothing changed is an answer.
+      firstStep: namesOf(subject.desk, 'lists')['rows'] == 0 ? (_) => null : null,
+      isLed: true,
     );
   }
 }

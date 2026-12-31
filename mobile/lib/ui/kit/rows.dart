@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 import '../widgets/figure_text.dart';
+import '../widgets/primitives.dart' show isolated;
 import 'light.dart';
 import 'mark.dart';
 import 'signs.dart';
@@ -139,6 +140,9 @@ class RowPanel extends StatefulWidget {
 }
 
 class _RowPanelState extends State<RowPanel> {
+  /// Where there are no rows, its head has said why, and a rule under it would part it from nothing.
+  bool get _isHeadAlone => widget.children.isEmpty && widget.foot == null;
+
   @override
   Widget build(BuildContext context) => Tile(
     title: widget.title,
@@ -147,7 +151,12 @@ class _RowPanelState extends State<RowPanel> {
     onOpen: widget.onOpen,
     rank: widget.rank,
     gap: Space.one,
-    padding: EdgeInsets.fromLTRB(18, widget.title == null ? Space.one : 18, 18, Space.two),
+    padding: EdgeInsets.fromLTRB(
+      18,
+      widget.title == null ? Space.one : 18,
+      18,
+      _isHeadAlone ? 18 : Space.two,
+    ),
     child: _FigureColumn(
       width: _widest(context),
       child: Column(
@@ -155,7 +164,7 @@ class _RowPanelState extends State<RowPanel> {
         children: [
           // The one hairline of the panel, under its head, where there is a head for it to stand under. It ends where
           // the head does: under a head of one line it would run into the corner that is cut for the button.
-          if (widget.title != null)
+          if (widget.title != null && !_isHeadAlone)
             Divider(
               height: 1,
               endIndent: widget.onOpen == null ? 0 : Tile.besideTheButton,
@@ -231,6 +240,9 @@ class EntryRow extends StatelessWidget {
   /// Shows that something opens, for a list in which some rows do and some do not.
   final bool goesOn;
 
+  /// Arabic words that nobody has set apart yet.
+  static final _startsBare = RegExp('^[^\u2066-\u2069]*[\u0600-\u06ff]');
+
   static TextStyle? figureStyle(BuildContext context) => context.type.titleSmall;
 
   @override
@@ -239,7 +251,8 @@ class EntryRow extends StatelessWidget {
     final figures = switch ((figure, figureText)) {
       (final own?, _) => own,
       (_, final text?) => Text(
-        text,
+        // It is set from left to right, so the words of an Arabic day keep the order of their own language.
+        _startsBare.hasMatch(text) ? isolated(text) : text,
         style: figureStyle(context),
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.right,
@@ -406,6 +419,8 @@ class _RenderNameAndFigure extends RenderBox
     if (figure > wide * 0.62 || room <= 0) return null;
 
     final name = firstChild!.getMaxIntrinsicWidth(double.infinity);
+    // A name of two lines, or what is said under it, keeps some four tenths of the line.
+    if (name > room && room < wide * 0.42) return null;
 
     return name <= room * 2 && firstChild!.getMinIntrinsicWidth(double.infinity) <= room
         ? figure

@@ -66,7 +66,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
       title: strings('legal.closing.title'),
       auth: widget.auth,
       filters: widget.filters,
-      floatingAction: mayOpen
+      mainAct: mayOpen
           ? MainButton(strings('legal.closing.open.title'), () => _periods.currentState?.open)
           : null,
       regions: (context, _) => [

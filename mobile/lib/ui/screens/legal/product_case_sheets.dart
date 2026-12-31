@@ -63,6 +63,8 @@ Widget reportSheet(BuildContext context, AuthController auth, {Known? product}) 
       body: said('addIntro'),
       action: strings('app.save'),
       held: {..._held(product, known.$1), 'reported_on': today},
+      // What decides is asked first; who it was and when it happened may be added on the report's own page.
+      mayWait: const {'occurred_on', 'patient_description', 'reporter_name', 'reporter_contact'},
       asks: (_) => [
         asking.holder(known.$1),
         _productAsk(strings, api),

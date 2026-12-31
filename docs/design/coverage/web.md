@@ -18,14 +18,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 245 | 131 | 0 |
+| Phone sheets | 0 | 244 | 129 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1725 | 1280 | 2009 | 5 |
+| Parts | 1725 | 1284 | 2010 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3504 | 2095 | 3818 | 41 |
+| All | 3504 | 2098 | 3817 | 41 |
 
-11 that the release before had and this one has not.
+12 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
@@ -41,8 +41,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
 | Legal and compliance (`legal`) | 579 | 281 | 882 | 860 |
-| Strategy (`strategy`) | 77 | 137 | 280 | 400 |
-| AI workforce and virtual office (`workforce`) | 72 | 114 | 261 | 299 |
+| Strategy (`strategy`) | 77 | 137 | 281 | 401 |
+| AI workforce and virtual office (`workforce`) | 72 | 113 | 264 | 298 |
 | Enterprise center (V7) (`enterprise`) | 229 | 72 | 190 | 255 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
 | Between the centers (`shared`) | 458 | 4 | 999 | 1462 |

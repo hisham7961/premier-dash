@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 import 'more.dart';
+import 'page/block.dart' show HueMark;
 import 'tile.dart';
 import 'touch.dart';
 
@@ -186,17 +187,29 @@ class _InSightState extends State<_InSight> {
 
 /// One thing that is on or off among others that can be on with it: a filter.
 class Choice extends StatelessWidget {
-  const Choice(this.words, {super.key, required this.isOn, required this.onChange, this.sign});
+  const Choice(
+    this.words, {
+    super.key,
+    required this.isOn,
+    required this.onChange,
+    this.sign,
+    this.hue,
+  });
 
   final String words;
   final bool isOn;
   final ValueChanged<bool>? onChange;
   final IconData? sign;
 
+  /// The hue it has in the drawing over it, so that the line of choices is the key of that drawing.
+  final HueStep Function(Spectrum hues)? hue;
+
   @override
   Widget build(BuildContext context) => FilterChip(
     label: Text(words),
-    avatar: sign == null
+    avatar: hue != null
+        ? Center(child: HueMark(hue!, size: 10))
+        : sign == null
         ? null
         : Icon(sign, size: 16, color: isOn ? context.shades.onBone : context.shades.text2),
     selected: isOn,

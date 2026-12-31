@@ -155,6 +155,9 @@ class _ResearchScreenState extends State<ResearchScreen> with NamedByItsList {
               otherwise: words('research.noRuns'),
             ),
             notes: (_) => [words('research.runsSubtitle')],
+            // The act of the page stands over it.
+            firstStep: (_) => null,
+            isLed: true,
           ),
           RowPanel(
             children: [

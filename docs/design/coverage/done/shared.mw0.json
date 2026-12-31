@@ -1,9 +1,64 @@
 {
+  "phonepart:ChosenCard": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "A piece of the kit that grips into the picture: the name beside the foot of the house, how many are in it large at the end, and the cross under the thumb; it was a white card with a line under its head"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:FootBar": {
     "rethought": {
       "by": "mw0",
       "on": "2026-12-31",
       "why": "Draws what follows over the button, and gives a page that is there to be sent one lime button over the whole line; a record keeps its acts as they were"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:HouseMark": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "The small house with as many lit windows as work on each floor stays as drawn; it stands before its name in the list of all houses, whose open one bears a check"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PersonTile": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Built on the row of faces of this center: the name alone at the head, what they are at under it, and state, kind and reason only where the list over it has not said them for all; the wash of colour behind a chosen one is gone"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PlanPainter": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "The plan of a floor stays as it was drawn, rooms, desks and plants to the metre; nothing of it was asked to change"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:QuietWords": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "One quiet line in the second ink of whatever ground it lies on, black, lime or white; it was a fixed grey that vanished on the lime piece"
     },
     "seen": {
       "by": "mw0",

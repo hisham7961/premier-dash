@@ -123,7 +123,7 @@ class _FindsScreenState extends State<FindsScreen> with NamedByItsList {
           if (saidTo(one) == Verdict.waits) one,
       ]..sort((one, other) => (fitOf(other) ?? -1).compareTo(fitOf(one) ?? -1));
       VoidCallback? open(Json one) => to('/strategy/finds/${one['id']}');
-      final tabs = strengths.isEmpty
+      final tabs = strengths.isEmpty || (all == 0 && _strength.isEmpty)
           ? null
           : Wrap(
               spacing: Space.two,
@@ -189,6 +189,10 @@ class _FindsScreenState extends State<FindsScreen> with NamedByItsList {
             row: (one) => FoundPlaces([one], strengths: strengths, to: open),
             together: (rows, _) => FoundPlaces(rows, strengths: strengths, to: open),
             counted: (_, total) => words.counted('finds.count', total),
+            firstStep: (_) => switch (to('/strategy/research')) {
+              final open? => Act(words('finds.toResearch'), kind: ActKind.main, onPressed: open),
+              null => null,
+            },
             none: (filters, {required isNarrowed}) => nothingHere(
               words.strings,
               isNarrowed:
@@ -203,8 +207,10 @@ class _FindsScreenState extends State<FindsScreen> with NamedByItsList {
                 ('/strategy/research', 'finds.toResearch'),
                 ('/strategy/exclusions', 'pages.exclusions'),
               ])
-                if (to(address) case final open?)
-                  EntryRow(name: words(name), goesOn: true, onTap: open),
+                // Before the first find the register leads there itself.
+                if (tabs != null || address != '/strategy/research')
+                  if (to(address) case final open?)
+                    EntryRow(name: words(name), goesOn: true, onTap: open),
               if (may)
                 ActBar(
                   firm: false,

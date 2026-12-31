@@ -13,10 +13,8 @@ import '../../../../models/json.dart';
 import '../../../../models/office/picture.dart';
 import '../../../../models/papers.dart' show Json, inLanguage, rowsOf, together;
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide Figure, SignMark, openPage;
 import '../../../office/office_session.dart';
-import '../../../office/sign_mark.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -29,6 +27,7 @@ import '../parts/put_to_rest.dart';
 import '../parts/who.dart';
 import '../work/give_work.dart' show giveWork;
 import '../workforce_page.dart';
+import 'office_people.dart' show StandsSo, alike;
 import 'office_pieces.dart';
 import 'office_words.dart';
 
@@ -40,6 +39,7 @@ class FigureCard extends StatefulWidget {
     required this.auth,
     required this.filters,
     required this.opens,
+    this.grip,
   });
 
   final OfficeSession session;
@@ -47,6 +47,7 @@ class FigureCard extends StatefulWidget {
   final AuthController auth;
   final FiltersController filters;
   final Opens opens;
+  final Cuts? grip;
 
   @override
   State<FigureCard> createState() => _FigureCardState();
@@ -96,7 +97,6 @@ class _FigureCardState extends State<FigureCard> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
     final figure = widget.session.figure;
     if (figure == null) return const SizedBox.shrink();
     final who = Somebody.from(figure)!;
@@ -104,88 +104,149 @@ class _FigureCardState extends State<FigureCard> {
     final (done, known) = (doing?['steps_done'] as num?, doing?['steps_known'] as num?);
     final hands = handsOf(figure);
 
-    return ChosenCard(
-      title: who.being(strings),
-      onClose: widget.session.close,
+    final waits = [
+      for (final one in rowsOf(_told?['approvals']))
+        if (widget.opens(one['to'] as String?) case final open?)
+          (officeSay(strings, 'panel.decide'), open),
+      for (final one in rowsOf(_told?['reviews']))
+        if (widget.opens(one['to'] as String?) case final open?)
+          (
+            officeSay(strings, switch (one) {
+              {'is_yours': true} => 'panel.reviewYours',
+              {'what': 'gives'} => 'panel.reviewGives',
+              _ => 'panel.reviewGets',
+            }),
+            open,
+          ),
+    ];
+    final page = widget.opens(figure['to'] as String?);
+    final (begins, ends) = _acts(context, who.name(strings), doing);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: Space.two,
+        ChosenCard(
+          title: isolated(who.name(strings)),
+          rank: Rank.lead,
+          grip: widget.grip,
+          onClose: widget.session.close,
           children: [
-            WhoFace(who, size: 68),
-            Expanded(
-              child: Column(
+            Builder(
+              builder: (context) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 3,
+                spacing: Space.three,
                 children: [
-                  if (widget.opens(figure['to'] as String?) case final open?)
-                    LinkText(isolated(who.name(strings)), onTap: open)
-                  else
-                    ProseText(isolated(who.name(strings)), style: theme.titleMedium),
-                  if ([?who.title(strings), ?who.department(strings)] case final about
-                      when about.isNotEmpty)
-                    QuietWords(together(strings, [for (final one in about) isolated(one)])),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 7,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 1),
-                        child: SignMark(signOf(figure), size: 19),
+                  // The whole of it leads to their own page.
+                  Semantics(
+                    button: page != null,
+                    child: InkWell(
+                      onTap: page,
+                      borderRadius: BorderRadius.circular(Corner.inner),
+                      child: Row(
+                        spacing: Space.four,
+                        children: [
+                          WhoFace(who, size: 76, isMarked: false),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 3,
+                              children: [
+                                ProseText(who.being(strings), style: context.type.titleSmall),
+                                if ([?who.title(strings), ?who.department(strings)] case final about
+                                    when about.isNotEmpty)
+                                  QuietWords(
+                                    together(strings, [for (final one in about) isolated(one)]),
+                                  ),
+                                const SizedBox(height: Space.one),
+                                StandsSo(signOf(figure), saidIn(strings, figure['said']) ?? ''),
+                              ],
+                            ),
+                          ),
+                          if (page != null) const Icon(Signs.goOn, size: 20),
+                        ],
                       ),
-                      Expanded(
-                        child: ProseText(
-                          saidIn(strings, figure['said']) ?? '',
-                          style: theme.titleSmall,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
+                  if (saidIn(strings, figure['why']) case final why?)
+                    ProseText(why, style: context.type.bodyMedium),
+                  if (figure['since'] != null || figure['last_heard'] != null)
+                    SinceWhen(
+                      since: figure['since'],
+                      sinceThere: figure['since_there'],
+                      heard: figure['last_heard'],
+                      heardThere: figure['last_heard_there'],
+                      isStale: widget.session.watch.isOld,
+                    ),
+                  if (saidIn(strings, figure['elsewhere']) case final elsewhere?)
+                    QuietWords(elsewhere),
+                  if (doing != null)
+                    _part(
+                      context,
+                      officeSay(
+                        strings,
+                        figure['is_at_work'] == true ? 'panel.task' : 'panel.taskOf',
+                      ),
+                      [
+                        LinkText(
+                          isolated('${doing['title']}'),
+                          onTap: widget.opens(doing['to'] as String?),
+                        ),
+                        if (done != null && known != null && known > 0)
+                          ExcludeSemantics(
+                            child: ProgressBar(
+                              percent: done / known * 100,
+                              height: 7,
+                              showsTheWhole: true,
+                            ),
+                          ),
+                        QuietWords(
+                          saidIn(strings, doing['steps_said']) ??
+                              strings('workforce.parts.steps.unknown'),
+                        ),
+                        if (saidIn(strings, doing['step']) case final step?)
+                          ProseText(
+                            '${officeSay(strings, 'panel.now')} ${isolated(step)}',
+                            style: context.type.bodyMedium,
+                          ),
+                      ],
+                    )
+                  else if (hands == Hands.nothing)
+                    QuietWords(officeSay(strings, 'panel.nothing'))
+                  else if (hands == Hands.waiting)
+                    QuietWords(doingOf(strings, figure)!),
+                  if (begins.isNotEmpty) Wrap(spacing: 8, runSpacing: 8, children: begins),
                 ],
               ),
             ),
           ],
         ),
-        if (saidIn(strings, figure['why']) case final why?) ProseText(why, style: theme.bodyMedium),
-        if (figure['since'] != null || figure['last_heard'] != null)
-          SinceWhen(
-            since: figure['since'],
-            sinceThere: figure['since_there'],
-            heard: figure['last_heard'],
-            heardThere: figure['last_heard_there'],
-            isStale: widget.session.watch.isOld,
+        // What waits for the reader comes right under how they stand, and before what else can be done.
+        if (waits.isNotEmpty)
+          Tile(
+            rank: Rank.signal,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (words, open) in waits) EntryRow(name: words, goesOn: true, onTap: open),
+              ],
+            ),
           ),
-        if (saidIn(strings, figure['elsewhere']) case final elsewhere?) QuietWords(elsewhere),
-        if (doing != null)
-          _part(
-            context,
-            officeSay(strings, figure['is_at_work'] == true ? 'panel.task' : 'panel.taskOf'),
-            [
-              LinkText(isolated('${doing['title']}'), onTap: widget.opens(doing['to'] as String?)),
-              if (done != null && known != null && known > 0)
-                ExcludeSemantics(
-                  child: ProgressBar(percent: done / known * 100, height: 7, showsTheWhole: true),
-                ),
-              QuietWords(
-                saidIn(strings, doing['steps_said']) ?? strings('workforce.parts.steps.unknown'),
+        Tile(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.five,
+            children: [
+              AsyncSection<Json>(
+                key: _asked,
+                called: who.name(strings),
+                rows: 3,
+                load: _ask,
+                builder: (context, told) => _rest(context, told),
               ),
-              if (saidIn(strings, doing['step']) case final step?)
-                ProseText(
-                  '${officeSay(strings, 'panel.now')} ${isolated(step)}',
-                  style: theme.bodyMedium,
-                ),
+              if (ends.isNotEmpty) Wrap(spacing: 8, runSpacing: 8, children: ends),
             ],
-          )
-        else if (hands == Hands.nothing)
-          QuietWords(officeSay(strings, 'panel.nothing'))
-        else if (hands == Hands.waiting)
-          QuietWords(doingOf(strings, figure)!),
-        ..._acts(context, who.name(strings), doing),
-        AsyncSection<Json>(
-          key: _asked,
-          rows: 3,
-          load: _ask,
-          builder: (context, told) => _rest(context, told),
+          ),
         ),
       ],
     );
@@ -195,12 +256,13 @@ class _FigureCardState extends State<FigureCard> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 5,
     children: [
-      Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.titleSmall)),
+      Semantics(header: true, child: Text(title, style: context.type.titleSmall)),
       ...children,
     ],
   );
 
-  List<Widget> _acts(BuildContext context, String name, Json? doing) {
+  /// What begins something with them, and what pauses or stops them.
+  (List<Widget>, List<Widget>) _acts(BuildContext context, String name, Json? doing) {
     final strings = Strings.of(context);
     final deployment = _deployment;
     final work = mapOrNull(_told?['work']);
@@ -217,7 +279,7 @@ class _FigureCardState extends State<FigureCard> {
           : OutlinedButton(onPressed: onTap, child: words);
     }
 
-    final all = [
+    final begins = [
       if (talk != null) act('talk', talk, isFirst: true),
       if (_may('give_work'))
         act('give', () async {
@@ -229,6 +291,8 @@ class _FigureCardState extends State<FigureCard> {
           );
           if (mounted) await _changed();
         }),
+    ];
+    final ends = [
       if (_may('pause') && deployment != null)
         act('pause', () => _toRest(scope: 'employee', target: deployment, name: name)),
       if (_may('pause') && doing != null && !isOver)
@@ -243,7 +307,7 @@ class _FigureCardState extends State<FigureCard> {
         act('stop', () => _callOff(doing, work!, name)),
     ];
 
-    return [if (all.isNotEmpty) Wrap(spacing: 8, runSpacing: 8, children: all)];
+    return (begins, ends);
   }
 
   Future<void> _toRest({required String scope, required int target, required String name}) async {
@@ -293,7 +357,6 @@ class _FigureCardState extends State<FigureCard> {
 
   Widget _rest(BuildContext context, Json told) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
     final doing = mapOrNull(_figure['doing'])?['order'];
     final steps = rowsOf(told['steps']);
     final gathering = mapOrNull(told['gathering']);
@@ -309,21 +372,8 @@ class _FigureCardState extends State<FigureCard> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
+      spacing: Space.five,
       children: [
-        for (final one in rowsOf(told['approvals']))
-          if (widget.opens(one['to'] as String?) case final open?)
-            LinkText(officeSay(strings, 'panel.decide'), onTap: open),
-        for (final one in rowsOf(told['reviews']))
-          if (widget.opens(one['to'] as String?) case final open?)
-            LinkText(
-              officeSay(strings, switch (one) {
-                {'is_yours': true} => 'panel.reviewYours',
-                {'what': 'gives'} => 'panel.reviewGives',
-                _ => 'panel.reviewGets',
-              }),
-              onTap: open,
-            ),
         if (gathering != null)
           _part(context, officeSay(strings, 'panel.meeting'), [
             LinkText(
@@ -354,18 +404,16 @@ class _FigureCardState extends State<FigureCard> {
                 builder: (context, shown, more) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final one in list.take(shown)) ...[
-                      LinkText(
-                        isolated('${one['title']}'),
+                    for (final one in list.take(shown))
+                      EntryRow(
+                        name: isolated('${one['title']}'),
+                        about: together(strings, [
+                          saidIn(strings, one['stage_said']) ?? '',
+                          if (one['at'] != null) formatsOf(context).momentInList('${one['at']}'),
+                        ]),
+                        goesOn: widget.opens(one['to'] as String?) != null,
                         onTap: widget.opens(one['to'] as String?),
                       ),
-                      QuietWords(
-                        together(strings, [
-                          saidIn(strings, one['stage_said']) ?? '',
-                          if (one['at'] != null) momentOf(context, one['at']),
-                        ]),
-                      ),
-                    ],
                     ...more,
                   ],
                 ),
@@ -380,12 +428,21 @@ class _FigureCardState extends State<FigureCard> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 7,
                 children: [
-                  for (final one in events.take(shown))
+                  // Several things of one minute stand under it.
+                  for (final (at, some) in alike(
+                    events.take(shown),
+                    (one) => momentOf(context, one['at'], one['there']),
+                  ))
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 2,
                       children: [
-                        ProseText(saidIn(strings, one['said']) ?? '', style: theme.bodyMedium),
-                        QuietWords(momentOf(context, one['at'], one['there'])),
+                        QuietWords(at),
+                        for (final one in some)
+                          ProseText(
+                            saidIn(strings, one['said']) ?? '',
+                            style: context.type.bodyMedium,
+                          ),
                       ],
                     ),
                   ...more,

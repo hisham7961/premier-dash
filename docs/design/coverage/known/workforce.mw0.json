@@ -53,5 +53,17 @@
       "under": "(قواعد هذا المكتب|Rules of this office)",
       "why": "Whom a rule is for and who set it is the same in most rules and is said once at the foot of the amber piece; a rule that differs says it itself."
     }
+  ],
+  "renamed": [
+    {
+      "before": "The office changed between by hand and by itself",
+      "after": "The office switched between manual and automatic arrangement",
+      "why": "Two adverbs stood where English wants two nouns; the Arabic already said it as manual and automatic, and the English says the same now."
+    },
+    {
+      "before": "changed between by hand and by itself",
+      "after": "switched between manual and automatic arrangement",
+      "why": "The same change told of one department: how its rooms are arranged is manual or automatic, as the Arabic says it."
+    }
   ]
 }

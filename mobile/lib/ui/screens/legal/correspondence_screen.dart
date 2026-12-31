@@ -64,7 +64,7 @@ class _CorrespondenceScreenState extends State<CorrespondenceScreen> {
       entity: true,
       several: true,
       follows: const {ViewPart.place, ViewPart.form},
-      floatingAction: widget.auth.user?.can('legal.manage_documents') ?? false
+      mainAct: widget.auth.user?.can('legal.manage_documents') ?? false
           ? MainButton(strings('legal.letter.record'), () => _inbox.currentState?.record)
           : null,
       regions: (context, subject) {
