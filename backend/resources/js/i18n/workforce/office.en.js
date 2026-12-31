@@ -13,7 +13,7 @@ export default {
     may: { arrange: 'Arrange the rooms', meet: 'Meetings' },
 
     standings: {
-        working: 'Busy', meeting: 'In a meeting', reviewing: 'Reviewing', waiting: 'Waiting for someone', queued: 'Work is queued', available: 'Available', done: 'Done',
+        working: 'Working', meeting: 'In a meeting', reviewing: 'Reviewing', waiting: 'Waiting for someone', queued: 'Work is queued', available: 'Available', done: 'Done',
         still: 'Stopped', failed: 'Failed', unknown: 'Not known', away: 'Off',
     },
     counts: { label: 'How everybody stands', nobody: 'Nobody stands like this now.' },

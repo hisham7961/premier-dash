@@ -54,7 +54,8 @@ const String _word = r'[A-Za-z][A-Za-z\d]*(?:[-/._][A-Za-z\d]+)*';
 /// A name of several Latin words, or one that ends in an abbreviation: "Cedarline Medical Supplies Trading Company W.L.L.".
 /// In a line that runs the other way its last full stop is painted before the name. A number alone ends the name, for what
 /// follows a name in a sentence is as often an amount; a number with its measure ("Bright Serum 30 ml") is the size of the
-/// thing named and stays in it, as a number after "of" does ("Box of 24"). The rules are those of the web (`figureText.js`).
+/// thing named and stays in it, as a number after "of" does ("Box of 24"). Its own marks belong to it, the one at its end as
+/// well ("Do we begin in Oman?"): Arabic has a question mark of its own. The rules are those of the web (`figureText.js`).
 const String _part = r"[A-Za-z\d]*[A-Za-z][A-Za-z\d'’]*(?:[-/._][A-Za-z\d]+)*";
 
 /// The short form of what a business is ("Cedarline Medical Supplies Co.") is written with its stop, which is no end of a sentence.
@@ -63,7 +64,7 @@ const String _short =
 const String _size = r' \d[\d.,]*(?: \d[\d.,]*)* (?:[A-Za-z][a-z]+|[glmL])(?![A-Za-z])';
 const String _name =
     "(?:$_short|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-/._][A-Za-z\\d]+)*"
-    '(?:,? (?:& )?(?:$_short|$_part|(?<= of )\\d+)|$_size)+)';
+    '(?:[?!]?[,:;]? (?:& )?(?:$_short|$_part|(?<= of )\\d+)|$_size)+[?!]?)';
 
 /// A whole address, or the beginning of one: its strokes and its colon stay on the side they were written on.
 const String _address = r'''https?://(?:[^\s\u0590-\u08ff\u2066-\u2069«»"']*[A-Za-z\d/])?''';

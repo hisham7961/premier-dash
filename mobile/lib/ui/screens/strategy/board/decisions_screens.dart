@@ -357,11 +357,11 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
   }
 
   Widget _entry(BuildContext context, BoardDesk desk, BoardWords words, Json entry, String? kind) {
-    final day = words.day(entry['due_on']);
-    final since = words.day(entry['since']);
+    final day = words.dayInRow(entry['due_on']);
+    final since = words.dayInRow(entry['since']);
     final isLate = entry['is_overdue'] == true;
-    final putOff = words.day(entry['put_off_until']);
-    final seen = words.day(entry['seen_at']);
+    final putOff = words.dayInRow(entry['put_off_until']);
+    final seen = words.dayInRow(entry['seen_at']);
 
     final open = desk.tap(context, entry['link'] as String?);
 
@@ -557,13 +557,13 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
                 if (one['severity'] case final String severity when severity != 'low')
                   gravitySaid(words.strings, severity),
                 words.said(one['kind_name']),
-                if (words.day(one['deferred_until']) case final until?)
+                if (words.dayInRow(one['deferred_until']) case final until?)
                   words('list.until', {'day': until}),
               ]),
               beside(words.strings, [
                 '${words('list.holder')}: ${words.person(one['holder']) ?? words('list.nobody')}',
                 if (one['deferred_until'] == null)
-                  switch (words.day(one['decide_by'])) {
+                  switch (words.dayInRow(one['decide_by'])) {
                     final by? => '${words('list.by')}: $by',
                     null => words('list.noDay'),
                   },
@@ -651,7 +651,7 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
                   words.named(one['operation_name']),
                 ]),
                 '${words('requests.by')}: '
-                    '${beside(words.strings, [words.person(one['requested_by']) ?? words('requests.itself'), words.day(one['requested_at'])])}',
+                    '${beside(words.strings, [words.person(one['requested_by']) ?? words('requests.itself'), words.dayInRow(one['requested_at'])])}',
               ]),
               lead: PointLight(hueOfRequest('${one['status']}', context.hues)),
               goesOn: true,

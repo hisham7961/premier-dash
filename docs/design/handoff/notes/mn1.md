@@ -48,6 +48,13 @@
 - **Expect in a proof:** "Change" and "Give a theme" of a row are the press on the row; the subtitle of both lists stands in the sheet of all pages; "Not said" is the last line of a row and the ring; "Difference" is the large figure; "Written by" and "read by" are the foot of the plan.
 - Not looked at: a failed answer, a reader without acts, an experiment written late or without a share.
 
-**Next:** `ProcessesScreen` is as it was (its words are brought from the web: `enterprise/ops`). The web settled: processes as the way agreed with its times as brackets; read `marketing` for the shape and `keep/road_of_steps.dart` for the steps.
+**Stands (part 6 of 8):** `ProcessesScreen` (the agreed time as the figure, the steps on one road that turns at the edge with a light along the part that time is for: `ops/way_agreed.dart`; what the process waits for grips in; what a proposal would change beside what is in force; targets with their days; thoughts with what speaks for and against: `ops/process_parts.dart`). The name on the black piece opens every other process.
+
+- `askAct(folds:, follows:)` hands both on to the sheet; `rowsAsk` says its rows by their names on a folded line (`FormAsk.says`).
+- States by hand: `node docs/design/handoff/looks/po.mjs ANSWER.json DIR [en]` takes the answer of `operations/agreements`; then `?process=` order_to_cash (all there is), fulfilment (a change waits), procure_to_pay (first proposal waits), import_to_stock (a target waits), told:returning (a log, every role), close_of_month (nothing).
+- **Expect in a proof:** the choice "Process" is the name in the black piece; the sentence of the page stands in the sheet of all pages; "Agreed times" and "What passes between two steps" of the version in force are the road and its line of times; the sentence on what an act does stands beside its button; "In force" is the usual state and has no word; an open thought or a target on lime is not listed again; "What it should come to" and "What could be behind it" without anything are the two lines that begin them.
+- Not looked at: an answer that fails, a reader without acts (the test holds it), the first day of a house, the sheets of a target and of a thought.
+
+**Next:** `BudgetScreen` and the rest of the list.
 
 RUN 53036923918 (asked 31 December): the seven pages before and the two of the procedures. Not read yet.
