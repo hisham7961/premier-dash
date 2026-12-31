@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37513,
+    "count": 37515,
     "web_count": 34242,
-    "handset_count": 23562,
+    "handset_count": 23564,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -3053,6 +3053,7 @@
         "assistant.offer.openDraft",
         "assistant.offer.openWork",
         "assistant.offer.period",
+        "assistant.offer.underWay",
         "assistant.openerBody",
         "assistant.openerTitle",
         "assistant.placeholder",
@@ -23619,6 +23620,7 @@
         "state.forbiddenBody",
         "state.forbiddenNeeds",
         "state.forbiddenNeedsOne",
+        "state.missed",
         "state.notRefreshed",
         "state.notRefreshedError",
         "state.notRefreshedForbidden",
