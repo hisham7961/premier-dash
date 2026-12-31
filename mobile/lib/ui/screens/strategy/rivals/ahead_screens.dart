@@ -263,18 +263,21 @@ class OutlookList extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: Space.four),
             child: FoldRow(
               name: sentenceRow(strings, sentenceOf(strings, one['said']) ?? ''),
-              about: beside(strings, [
-                codedOf(strings, one['kind']),
-                if (_expected(strings, one) case final days?) t('expected', {'days': days}),
-              ]),
+              about: [
+                beside(strings, [
+                  codedOf(strings, one['kind']),
+                  if (_expected(strings, one) case final days?) t('expected', {'days': days}),
+                ]),
+                // What was worked out before something changed says so before anybody opens it.
+                if (sentenceOf(strings, one['out_of_date']) case final before?) ...[
+                  before,
+                  if (dayOf(context, one['worked_on']) case final day?)
+                    '${rivalSays(context, 'effect.workedOn')}: $day',
+                ],
+              ].join('\n'),
               lead: PointLight(_hueOfOutlook(context, kind)),
               within: (context) => PartsBelow(spacing: Space.two, [
                 for (final said in [
-                  if (one['out_of_date'] != null) ...[
-                    sentenceOf(strings, one['out_of_date']),
-                    if (dayOf(context, one['worked_on']) case final day?)
-                      '${rivalSays(context, 'effect.workedOn')}: $day',
-                  ],
                   t('means.$kind'),
                   if (instead.isNotEmpty) t('instead', {'why': instead.join(' ')}),
                   if (isToWatch) sentencesOf(strings, one['limits']).join(' '),

@@ -1,0 +1,96 @@
+{
+  "phone:CustomerDetailScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What does this customer owe us and since when, and are they still buying?",
+      "leads": "The open balance over the bar of its ages, and gripping into it on the signal how many invoices have been late for longest, with the number of the customer to be copied",
+      "why": "The page led with what was ordered since the beginning and asked for five screens before the reader knew what is late. The debt leads now with the way to the person beside it; all they ordered lies on one line from the first order to today, so that a silence is seen. Orders, invoices, payments and products are one piece with four names instead of four panels, and a row says what is late or still open. The nine lines of the segment became three scores of five dots, and how they pay is a line around the due date with a dot for each invoice."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:CustomersScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Who are the customers, who of them carries the business, and who owes us?",
+      "leads": "The count of the customers over their largest, each a body as large as what they bought, and one press that measures them by what they owe instead",
+      "why": "One press now changes the size of the bodies, the order of the rows and the figure they lead with, from what was bought to what is owed. A row is a name with its figure and the other figure under it, two lines where there were four. The segments left a sheet for the foot of the black piece; there each customer is a dot in the colour of what the segment asks for, those who may be lost stand open from the start, and segments nobody is in are named once."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CustomerProductsPanel": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "It is the fourth name beside the papers of the customer and no fold of its own; each product carries a bar of its share, and how the list is counted is one paragraph under the total"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PaymentCard": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The average delay large, then a line around the due date from the earliest to the latest with the average as a bead, then a dot for each settled invoice, on time or late; the caveats are one paragraph"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SegmentBars": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "A line to a segment and in it a dot for each customer, coral where they may be lost and amber where they want a call; above sixty in one segment they are bars"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SegmentCard": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "A block in the colour of the segment: its name large, the rule that chose it, then recency, frequency and value each as five dots beside what was measured, where nine small lines stood"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SegmentRulesPanel": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "How a segment is decided stays folded at the end of the page, with who could not be scored and what a segment does not say now inside it"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:customers.title": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Seven views of the customers, each with the server's own sentence for what it leaves out under its name; the one pick that is left on the line of the register opens it",
+      "question": "Which customers should the register be about?",
+      "leads": "The view that holds now, marked, and under each name what that view leaves out"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  }
+}
