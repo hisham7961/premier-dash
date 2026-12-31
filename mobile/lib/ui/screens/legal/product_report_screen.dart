@@ -49,6 +49,7 @@ class ProductReportScreen extends StatelessWidget {
 
     Widget move(Json report) => AskSheet(
       title: said('move'),
+      about: strings('legal.products.reports.one', {'reference': named(report['reference'])}),
       action: strings('app.save'),
       held: {'assessment': mapOf(report['personal'])['assessment']},
       asks: (answers) => [
