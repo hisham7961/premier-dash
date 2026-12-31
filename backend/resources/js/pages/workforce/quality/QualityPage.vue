@@ -134,12 +134,15 @@ const issues = computed(() => now.value.issues);
 .parts { display: flex; flex-direction: column; gap: var(--space-4); }
 .parts > * { min-width: 0; }
 .note { margin: var(--space-2) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.held { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.held { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .also { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); }
 .also li { padding-block-start: var(--space-2); border-block-start: 1px solid currentColor; }
 .named { display: grid; }
 .named small { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); white-space: normal; }
-.tests { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-block-end: var(--space-3); }
+/* What the dots come to stands beside them where there is room, so the piece is as low as one row of them. */
+.tests { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); margin-block-end: var(--space-3); }
+.tests > :first-child { flex: 2 1 320px; min-inline-size: 0; }
+.tests .held { flex: 1 1 200px; text-wrap: balance; }
 .found { display: grid; margin: 0; padding: 0; list-style: none; }
 .found li { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(6rem, 1fr); align-items: center; gap: var(--space-4); padding-block: var(--space-3); font-size: var(--type-2); }
 .found li + li { border-block-start: 1px solid var(--line); }

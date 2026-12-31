@@ -295,6 +295,10 @@ List<(String, String, String?)> stateChoices(Strings strings, StateOf of) => [
   for (final state in _states[of]!.keys) (state, stateWord(strings, of, state), null),
 ];
 
+/// The sign of a state and what it asks of the reader, for whoever draws it without its word.
+(Signal, IconData) stateLook(StateOf of, Object? state) =>
+    _states[of]![state] ?? (Signal.none, _unknown);
+
 class StateMark extends StatelessWidget {
   const StateMark(this.of, this.state, {super.key, this.why});
 
@@ -308,7 +312,7 @@ class StateMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final theme = Theme.of(context).textTheme;
-    final (signal, icon) = _states[of]![state] ?? (Signal.none, _unknown);
+    final (signal, icon) = stateLook(of, state);
     final tone = signalColor(context, signal) ?? theme.bodySmall?.color;
     final mark = Text.rich(
       TextSpan(

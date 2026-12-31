@@ -6,18 +6,18 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../data/workforce/talk_repository.dart';
 import '../../../../core/formats.dart';
+import '../../../../data/workforce/talk_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
+import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/choosing.dart' show Choice, Finder;
 import '../../legal/compliance_form.dart' show MomentField;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show LinkText;
-import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../parts/asking.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';

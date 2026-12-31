@@ -4,7 +4,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../quality/quality_words.dart' show saidIn;
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
@@ -12,6 +11,7 @@ import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart' show FewRows;
 import '../../legal/paper_pieces.dart' show LinkText;
+import '../quality/quality_words.dart' show saidIn;
 import 'states.dart';
 import 'who.dart';
 
