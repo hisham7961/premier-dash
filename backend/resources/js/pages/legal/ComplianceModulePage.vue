@@ -203,26 +203,27 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
         <ModuleApplies v-if="!tool" beside :module="module" :planned="planned" />
         <ListNotes :notes="alsoSaid" />
       </component>
-      <Gripping v-else-if="!tool" form="step" :wide="7" :rows="rowsOf">
+      <Gripping v-else-if="!tool" form="step" :wide="7" :rows="rowsOf" :stacked="Boolean(regime)">
         <template #lead="{ grips }">
           <Tile rank="lead" class="first" :title="t('legal.compliance.appliesHere')" :wide="12" :grips="grips">
             <ModuleApplies :module="module" :planned="planned" />
-            <component :is="regime.panel" v-if="regime" v-bind="regime.given" />
-            <DayLine v-if="beads.length > 1 || (under && beads.length > 0)" class="first__line" :items="beads" :label="t('legal.compliance.due.title')" :today="t('legal.compliance.due.today')" :write="far" :height="220" @choose="openDue" />
+            <DayLine v-if="beads.length > 1 || (under && beads.length > 0)" class="first__line" :items="beads" :label="t('legal.compliance.due.title')" :today="t('legal.compliance.due.today')" :write="far" :height="regime ? 300 : 220" @choose="openDue" />
             <ListNotes :notes="alsoSaid" />
           </Tile>
         </template>
-        <template v-if="dates.length > 0" #beside="{ grips }">
-          <Tile v-if="late.length > 0" hue="coral" :title="t('legal.compliance.due.passed')" :grips="grips">
+        <template v-if="dates.length > 0 || regime" #beside="{ grips }">
+          <component :is="regime.panel" v-if="dates.length === 0" v-bind="regime.given" :grips="grips" />
+          <Tile v-else-if="late.length > 0" hue="coral" :title="t('legal.compliance.due.passed')" :grips="grips">
             <DueRows :items="late" :workspace="workspace" :entity="entityId" />
           </Tile>
           <Tile v-else hue="amber" :title="t('legal.compliance.due.next')" :grips="grips">
             <DueRows :items="ahead" :workspace="workspace" :entity="entityId" />
           </Tile>
         </template>
-        <template v-if="under || (late.length > 0 && ahead.length > 0)" #default>
+        <template v-if="under || (late.length > 0 && ahead.length > 0) || (regime && dates.length > 0)" #default>
           <component :is="under.panel" v-if="under" v-bind="under.given" />
-          <Tile v-else hue="amber" :title="t('legal.compliance.due.next')"><DueRows :items="ahead" :workspace="workspace" :entity="entityId" /></Tile>
+          <Tile v-else-if="late.length > 0 && ahead.length > 0" hue="amber" :title="t('legal.compliance.due.next')"><DueRows :items="ahead" :workspace="workspace" :entity="entityId" /></Tile>
+          <component :is="regime.panel" v-if="regime && dates.length > 0" v-bind="regime.given" />
         </template>
       </Gripping>
       <LeftOut :meta="due.data.value?.meta" />

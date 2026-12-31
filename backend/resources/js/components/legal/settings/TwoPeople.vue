@@ -57,6 +57,6 @@ const choose = (code, on) => emit('choose', on ? [...props.chosen, code] : props
 .list__why { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .list__who { flex: none; font-size: var(--type-1); color: var(--text-muted); }
 .always { margin: var(--space-4) 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); }
-.names { margin: 0; padding-inline-start: 1.2em; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.names { margin: 0; padding-inline-start: var(--space-5); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
 @media (min-width: 900px) { .names { columns: 2; column-gap: var(--space-6); } .names li { break-inside: avoid; } }
 </style>

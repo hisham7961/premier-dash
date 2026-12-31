@@ -1522,7 +1522,7 @@ export default {
                 ofItsRules: 'Texts its rules quote that have changed',
             },
             regime: {
-                title: 'Does the European data protection regulation reach this entity?',
+                title: 'European data protection regulation',
                 determined: 'Recorded by {name} on {date}.',
                 reasons: 'Read the reasons',
                 record: 'Record the answer',

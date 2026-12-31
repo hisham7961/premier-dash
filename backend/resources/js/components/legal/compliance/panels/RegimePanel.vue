@@ -1,9 +1,10 @@
 <script setup>
 /*
- * Whether the European regulation reaches this business: somebody's recorded answer, and never a guess from an address. It is the same
- * question the area's page leads with, asked of one regulation, so it stands under that answer on the leading piece.
+ * Whether the European regulation reaches this business: somebody's recorded answer, and never a guess from an address. It is a
+ * question of its own beside the one the area's page leads with, so it has a piece of its own beside that answer.
  */
 import { computed } from 'vue';
+import Tile from '../../../layout/Tile.vue';
 import UiButton from '../../../UiButton.vue';
 import { isolateFigures } from '../../../figureText.js';
 import { useI18n } from '../../../../i18n/index.js';
@@ -15,6 +16,8 @@ const props = defineProps({
     entity: { type: Number, required: true },
     workspace: { type: String, required: true },
     actions: { type: Object, required: true },
+    /** Where it is the piece beside the lead. */
+    grips: { type: Object, default: null },
 });
 defineEmits(['add']);
 
@@ -28,8 +31,7 @@ const who = computed(() => regime.value.determined_on && isolateFigures(t('legal
 </script>
 
 <template>
-  <section class="regime">
-    <h3 class="regime__asks">{{ t('legal.compliance.regime.title') }}</h3>
+  <Tile class="regime" :title="t('legal.compliance.regime.title')" :grips="grips ?? undefined">
     <p class="regime__answer"><i v-if="regime.state === 'undetermined'" class="hatched" aria-hidden="true" />{{ said(regime, locale) }}</p>
     <p v-if="said(regime, locale, 'basis')" class="regime__says">{{ said(regime, locale, 'basis') }}</p>
     <p v-if="who" class="regime__says">
@@ -39,12 +41,11 @@ const who = computed(() => regime.value.determined_on && isolateFigures(t('legal
     <p v-if="regime.state === 'undetermined'" class="regime__says">{{ t('legal.compliance.regime.notGuessed') }}</p>
     <p v-if="!regime.rules_available" class="regime__says">{{ t('legal.compliance.regime.noRules') }}</p>
     <UiButton v-if="actions.mayWrite.value && kind" class="regime__act" size="sm" @click="$emit('add', kind)">{{ t('legal.compliance.regime.record') }}</UiButton>
-  </section>
+  </Tile>
 </template>
 
 <style scoped>
-.regime { display: grid; gap: var(--space-1); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
-.regime__asks { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); font-weight: var(--weight-text); color: var(--text-2); }
+.regime :deep(.tile__body) { display: grid; align-content: start; gap: var(--space-1); }
 .regime__answer { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); color: var(--text); }
 .regime__answer i { flex: none; inline-size: var(--space-4); block-size: var(--space-4); border-radius: var(--corner-mark); }
 .regime__says { margin: 0; max-inline-size: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
