@@ -113,6 +113,14 @@ class _Incident extends StatelessWidget {
       ? 'choose'
       : 'rest';
 
+  /// The way whose result is known, where nothing else waits: what came of it is then what there is to say.
+  Json? get _came => !_isLive || _waits != 'rest'
+      ? null
+      : ([
+          for (final way in _chosen)
+            if (way['state'] == 'measured' && way['result'] is Map) way,
+        ]..sort((a, b) => '${a['measure_on']}'.compareTo('${b['measure_on']}'))).lastOrNull;
+
   @override
   Widget build(BuildContext context) {
     final onWay = _isLive ? mapOf(_way)['id'] : null;
@@ -192,6 +200,7 @@ class _Incident extends StatelessWidget {
   Widget _next(BuildContext context, Cuts? grip) {
     final waits = _waits;
     final way = _way;
+    final came = _came;
     final acts = _acts(context);
     final onWay = way == null || !_isLive ? const <PageAct>[] : workActs(context, desk, way);
     final isStep = waits == 'way' && const {'approved', 'underway'}.contains(way?['state']);
@@ -201,7 +210,12 @@ class _Incident extends StatelessWidget {
 
     return Tile(
       rank: isMine ? Rank.signal : Rank.usual,
-      block: one['state'] == 'settled' ? (hues) => hues.teal : null,
+      block: switch (mapOf(came?['result'])['outcome'] ?? one['state']) {
+        'settled' || 'reached' => (hues) => hues.teal,
+        'missed' => (hues) => hues.amber,
+        'worse' => (hues) => hues.coral,
+        _ => null,
+      },
       grip: grip,
       child: Builder(
         builder: (context) {
@@ -222,7 +236,9 @@ class _Incident extends StatelessWidget {
                     'choose' => _t(context, 'chooseNow'),
                     'way' => sentence(context, way!['state_said']) ?? '',
                     _ =>
-                      _isLive
+                      came != null
+                          ? say(context, 'work.result')
+                          : _isLive
                           ? _t(context, 'nothingNow')
                           : sentence(context, one['state_said']) ?? '',
                   }),
@@ -240,7 +256,9 @@ class _Incident extends StatelessWidget {
                       'day': isolated(dayOf(context, one['quiet_until']) ?? ''),
                     }),
                   ),
-                if (one['verdict'] case final verdict?) ...[
+                if (came != null)
+                  _whatCame(context, came)
+                else if (one['verdict'] case final verdict?) ...[
                   large(say(context, 'verdicts.$verdict')),
                   Text(_t(context, 'verdict'), style: small),
                 ] else if (_isLive)
@@ -344,6 +362,33 @@ class _Incident extends StatelessWidget {
             )
           else
             ProseText(say(context, 'work.decidedElsewhere'), style: context.type.bodySmall),
+      ],
+    );
+  }
+
+  /// Whether it worked and by how much, then of which way and which figure that is said. The figures before and after
+  /// stand with the work.
+  Widget _whatCame(BuildContext context, Json way) {
+    final result = mapOf(way['result']);
+    final measure = mapOrNull(way['measure']);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
+      children: [
+        LargeSentence(
+          sentence(context, result['outcome_said']) ?? notKnown(context),
+          style: context.type.headlineMedium,
+        ),
+        if (measure != null && result['change'] != null)
+          ProseText(
+            '${figureName(context, measure)} '
+            '${isolated(changeText(context, result['change'], inPoints: result['in_points'] == true))}',
+            style: context.type.titleMedium,
+          ),
+        ProseText(sentence(context, way['name']) ?? ''),
+        if (sentence(context, one['closes']) case final closes?)
+          ProseText(closes, style: context.type.bodySmall),
       ],
     );
   }

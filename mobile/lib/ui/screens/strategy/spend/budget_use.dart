@@ -62,6 +62,10 @@ class LimitsPanel extends StatelessWidget {
         if (counted.isNotEmpty)
           FoldRow(
             name: told(context, 'told.title'),
+            // Nothing that failed is the usual state and has no word of its own over the fold.
+            about: (shareOf(counted['failures']) ?? 0) > 0
+                ? '${told(context, 'told.failures')}: ${countOf(context, counted['failures'])}'
+                : null,
             within: (context) => Pairs([
               for (final MapEntry(:key, :value) in counted.entries)
                 (told(context, 'told.$key'), countOf(context, value)),

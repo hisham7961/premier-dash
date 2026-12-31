@@ -69,9 +69,8 @@ class OfficerRunScreen extends StatelessWidget {
                   ],
                 ),
               ),
-            Aside(_Facts(run)),
+            Aside(_Facts(run, note: saidOf(strings, mapOf(answer['meta'])['note']))),
           ]),
-          FootNote(saidOf(strings, mapOf(answer['meta'])['note'])),
         ];
       },
     );
@@ -374,9 +373,10 @@ class _Item extends StatelessWidget {
 
 /// When it worked, on whose word, in whose books, and whether a model had a hand in it.
 class _Facts extends StatelessWidget {
-  const _Facts(this.run);
+  const _Facts(this.run, {this.note});
 
   final Json run;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -390,16 +390,19 @@ class _Facts extends StatelessWidget {
     ];
 
     return Tile(
-      child: Pairs([
-        (said('began'), isolated(formats.dateTime(run['started_at'] as String?))),
-        if (run['finished_at'] case final String at)
-          (said('ended'), isolated(formats.dateTime(at))),
-        if (mapOf(run['on_authority_of'])['name'] case final whose?)
-          (said('authority'), named(whose)),
-        if (mapOf(run['asked_by'])['name'] case final who?) (said('askedBy'), named(who)),
-        (said('books'), books.isEmpty ? said('noBooks') : together(strings, books)),
-        (said('model'), said(run['asked_a_model'] == true ? 'modelUsed' : 'modelNone')),
-      ]),
+      child: FootNote.under(
+        note,
+        Pairs([
+          (said('began'), isolated(formats.dateTime(run['started_at'] as String?))),
+          if (run['finished_at'] case final String at)
+            (said('ended'), isolated(formats.dateTime(at))),
+          if (mapOf(run['on_authority_of'])['name'] case final whose?)
+            (said('authority'), named(whose)),
+          if (mapOf(run['asked_by'])['name'] case final who?) (said('askedBy'), named(who)),
+          (said('books'), books.isEmpty ? said('noBooks') : together(strings, books)),
+          (said('model'), said(run['asked_a_model'] == true ? 'modelUsed' : 'modelNone')),
+        ]),
+      ),
     );
   }
 }
