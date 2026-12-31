@@ -13,5 +13,6 @@ What stands:
 To look at what the invented world does not have (a third look with two results, checks that may be set aside), the answer of `GET quality/reviews/12` was altered in the browser with a route of Playwright; nothing else reaches `TwoResults` and `asideTitle`.
 
 What is left:
+- RUN 53032712794 (31 December): quality.item, results.item, approvals, people, skills, as they stand now. Nobody has worked through its words.
 - RUN 53029533045 (31 December, before all of the above but the first three points): rooms.versions, results.item, quality.item, work.item, work, employee, mine, performance, performance.item, approvals, settings, costs, costs.lines, feedback. Nobody has worked through its words; quality.item, results.item and approvals were changed since and are read in the run after it.
 - Not begun: the first day of `/workforce` (rooms in outline at its foot; lit is what was asked), `lessons` (the piece on what was advised is half empty), what the frame takes at 390, and the pages named untouched in the hand-in.
