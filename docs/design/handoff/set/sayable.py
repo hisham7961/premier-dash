@@ -150,7 +150,8 @@ class Side:
         """every word, pattern and call of an own short way in a file, with the place it stands at"""
         if f in s.at: return s.at[f]
         t=s.src[f] if f else text; out=[]; ways=[]
-        for at,kind,v in spoken(t,s.js):
+        told=spoken(t,s.js)
+        for at,kind,v in told:
             if kind=='lit': out.append((at,'lit',v))
             elif re.fullmatch(r'[\w.\0-]+',v) and v.count('.')>=1 and re.match(r'[a-z]\w*\.',v): out.append((at,'pat',v))
         # its own short ways: String t(String key, …) => strings('a.b.$key') · const t = (key) => tr(`a.b.${key}`)
@@ -162,6 +163,8 @@ class Side:
         mine={w[0] for w in ways}; ways+=[(n,a,b) for n,(a,b) in s.common().items() if n not in mine and n in t]
         for n,a,b in ways:
             out.append((-1,'own',a+'\0'+b))
+            for at,kind,v in told:
+                if kind=='pat' and re.fullmatch(r'[\w.\0-]+',v) and t[:at].endswith(n+'(') : out.append((at,'pat',a+v+b))
             for m in re.finditer(r'(?<![\w])'+re.escape(n)+r'\(\s*((?:[^(),]|\([^()]*\))*(?:,(?:[^(),]|\([^()]*\))*)?)',t):
                 for q in re.findall(STR,m.group(1)): out.append((m.start(),'lit',a+q[1:-1]+b))
         s.at[f]=sorted(out); return s.at[f]
@@ -243,7 +246,7 @@ class Side:
                 if all(x in has for x in v): out.setdefault(k,(near[v[-1]],p))
             if p not in own:
                 for k in sent: out.setdefault(k,(g,p))
-        out[None]={p for p in pats if p not in own}
+        out[None]=({p for p in pats if p not in own},set(pats))
         return out
     def texts(s,k): return [d[x] for x in s.keys.get(k,[k]) for d in(s.en,s.ar) if x in d]
 B,A=Side(ROOT['before']),Side(ROOT['after'])
@@ -290,7 +293,7 @@ reworded=[]; total=collections.Counter(); out=[]; shared=collections.Counter(g f
 for n,f in sorted(B.entry.items()):
     if n not in A.entry: out.append((n,[('!','the page itself','','')])); continue
     now=set(); bags=[]
-    saysNow,ways=saysA[n]
+    saysNow,(ways,every)=saysA[n]
     # the same pattern on the page now makes the same words, whoever sends what fills it; and one with three fixed parts is said of its kind alone
     sure={q for q in ways if sum(1 for x in q.split('\0')[0].split('.') if x)>=3}; made=lambda k: any(r.match(k) for r in rs); rs=[re.compile('^'+r'[\w-]+'.join(re.escape(x) for x in q.split('\0'))+'$') for q in sure]
     for k in saysNow:
@@ -301,7 +304,7 @@ for n,f in sorted(B.entry.items()):
     lines=[]
     saysThen=B.says(f,n); saysThen.pop(None)
     for k,(g,via) in saysThen.items():
-        if via in ways or (k in A.keys and made(k)): continue
+        if via in every or (k in A.keys and made(k)): continue
         ts=B.texts(k); 
         if not ts or '.pages.' in k or any(norm(t) in now for t in ts): continue
         en=next((B.en[x] for x in B.keys.get(k,[k]) if x in B.en),ts[0]); w=words(en)

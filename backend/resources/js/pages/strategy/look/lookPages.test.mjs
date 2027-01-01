@@ -176,6 +176,14 @@ test('suggestions stand apart from what is followed, and are taken up where they
     assert.deepEqual(sent(page).map(([, , body]) => body), [{ state: 'watched' }]);
 });
 
+test('every list says how much of it was read this month, of its own limit where it has one, and what it is about', async () => {
+    const page = await open('watchlists');
+    assert.match(page.text(), /Pages read this month: 1 of 300\. Expected in a month: about 85/);
+    assert.match(page.text(), /Pages read this month: 0\. Expected in a month: about 0/);
+    assert.match(page.text(), /A brand: Rosalie/);
+    assert.match(page.text(), /The whole company/);
+});
+
 test('a list is made with everything the server asks for', async () => {
     const page = await open('watchlists', { answers: { 'POST /watchlists': { data: fixture('watchlists-one').data } } });
     await page.click('New list');
