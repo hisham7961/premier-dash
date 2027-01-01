@@ -45,6 +45,10 @@ class WaitsToBeKept extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final first = longest(waiting);
+    // Beside the lead of a wide window the next two stand under it by name.
+    final next = MediaQuery.sizeOf(context).width < Sides.window
+        ? const <Json>[]
+        : [...waiting.where((one) => one != first).take(2)];
     final acts = [
       for (final (name, act) in namedItemActs(strings, memory, first))
         if (name == 'approve' || name == 'refuse') (name, act),
@@ -74,7 +78,16 @@ class WaitsToBeKept extends StatelessWidget {
                     ),
                 ],
               ),
-            if (count > 1)
+            for (final one in next)
+              EntryRow(
+                name: calledItem(strings, one),
+                about: one['withheld'] == null
+                    ? '${one['text'] ?? ''}'
+                    : memorySay(strings, 'withheld.${one['withheld']}'),
+                goesOn: true,
+                onTap: open(one['id']),
+              ),
+            if (count > 1 + next.length)
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: WordLink(

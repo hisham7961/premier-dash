@@ -24,7 +24,7 @@ import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiIcon from '../../../components/UiIcon.vue';
 import WhereItGoes from './WhereItGoes.vue';
-import { calledBy } from '../../../lib/bilingual.js';
+import { amidLine, asWritten, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatMonthOfYear } from '../../../lib/format.js';
 import { onSignal } from '../../../lib/signal.js';
 import { today } from '../../../lib/legalRisk.js';
@@ -51,21 +51,22 @@ const isHeld = computed(() => plan.value?.state.value === 'approved');
 const way = useApprovalsWay();
 const waits = computed(() => (isDraft.value && mayPlan.value ? 'ask' : plan.value?.state.value === 'asked' ? 'answer' : null));
 
+const line = (parts) => inOneLine(parts, locale.value);
 const facts = computed(() => (plan.value ? [
     { label: word('scope'), value: [say(plan.value.scope.title), plan.value.scope.value === 'company' ? null : inWords(plan.value.label)].filter(Boolean).join(': ') },
-    plan.value.covers ? { label: word('madeOfWhat', { what: say(plan.value.covers.dimension) }), value: plan.value.covers.members.map(inWords).join(' · ') } : null,
+    plan.value.covers ? { label: word('madeOfWhat', { what: say(plan.value.covers.dimension) }), value: line(plan.value.covers.members.map(inWords)) } : null,
     { label: word('year'), value: span([plan.value.starts_on, plan.value.ends_on].map((one) => one.slice(0, 7))) }, { label: word('spread'), value: say(plan.value.spread.title) },
-    { label: word('counted'), value: `${say(plan.value.basis.title)} · ${say(plan.value.tax)}` },
+    { label: word('counted'), value: line([say(plan.value.basis.title), amidLine(say(plan.value.tax))]) },
     plan.value.holds_from ? { label: word('holdsFrom'), value: day(plan.value.holds_from) } : null,
-    { label: word('alertAt'), value: `${plan.value.alert_at_percent}%${plan.value.minds_the_pace ? ` · ${word('paceToo')}` : ''}` },
-    Object.keys(plan.value.rates).length ? { label: word('rates'), value: Object.entries(plan.value.rates).map(([from, rate]) => `1 ${from} = ${rate} ${plan.value.currency}`).join(' · ') } : null,
+    { label: word('alertAt'), value: line([`${plan.value.alert_at_percent}%`, plan.value.minds_the_pace ? word('paceToo') : null]) },
+    Object.keys(plan.value.rates).length ? { label: word('rates'), value: line(Object.entries(plan.value.rates).map(([from, rate]) => asWritten(`1 ${from} = ${rate} ${plan.value.currency}`))) } : null,
 ].filter(Boolean).map((one) => ({ key: one.label, ...one })) : []));
 
 const spanOf = ({ start, end }) => span([start, end].map((one) => one.slice(0, 7)));
 /* Its periods against what holds for each of them until then. */
 const periods = computed(() => plan.value.periods.map((one) => ({
     key: one.start, name: formatMonthOfYear(one.start, locale.value), whole: spanOf(one), value: Number(one.amount), look: plan.value.state.value === 'replaced' ? 'full' : 'open', text: amount(one.amount, plan.value),
-    line: one.holds ? Number(one.holds.amount) : null, lineText: one.holds ? [amount(one.holds.amount, plan.value), one.holds.version ? word('version', { n: one.holds.version }) : null].filter(Boolean).join(' · ') : null,
+    line: one.holds ? Number(one.holds.amount) : null, lineText: one.holds ? line([asWritten(amount(one.holds.amount, plan.value)), one.holds.version ? amidLine(word('version', { n: one.holds.version })) : null]) : null,
 })));
 const now = computed(() => plan.value.periods.findLast(({ start }) => start <= today())?.start ?? null);
 
@@ -82,7 +83,7 @@ const rows = computed(() => (plan.value?.periods ?? []).map((one) => ({
 })));
 const versions = computed(() => (plan.value?.versions ?? []).map((one) => ({
     key: one.id, one, name: word('version', { n: one.number }), to: one.id === plan.value.id ? null : { path: `/enterprise/budgets/${one.id}`, query: entity.value }, state: say(one.state.title), tone: toneOf(one), quote: one.why,
-    about: [amount(one.total, one), signed(one).filter(Boolean).join(' · '), one.holds_from ? word('holdsFromDay', { day: day(one.holds_from) }) : null],
+    about: [amount(one.total, one), signed(one).filter(Boolean).join('. '), one.holds_from ? word('holdsFromDay', { day: day(one.holds_from) }) : null],
 })));
 
 const dialog = useDialog(answer.load);
@@ -94,7 +95,7 @@ const throwAway = () => dialog.ask({ title: word('throwTitle'), ...ofThis(), act
 </script>
 
 <template>
-  <EnterprisePage :title="plan ? titled(plan) : word('pages.budget')" :subtitle="plan ? [word('version', { n: plan.number }), say(plan.state.title)].join(' · ') : undefined">
+  <EnterprisePage :title="plan ? titled(plan) : word('pages.budget')" :subtitle="plan ? line([word('version', { n: plan.number }), say(plan.state.title)]) : undefined">
     <template v-if="mayPlan && plan" #actions>
       <DropMenu v-if="isDraft" :label="calledBy(word('moreActs'), titled(plan))">
         <template #opener>{{ word('moreActs') }}<UiIcon name="down" :size="14" /></template>
@@ -108,7 +109,7 @@ const throwAway = () => dialog.ask({ title: word('throwTitle'), ...ofThis(), act
         <template #beside="{ grips }">
           <Tile :title="word('whatItSays')" :wide="12" :grips="grips">
             <p class="why" dir="auto">{{ plan.why }}</p>
-            <p v-for="line in signed(plan).filter(Boolean)" :key="line" class="signed">{{ line }}</p>
+            <p v-for="who in signed(plan).filter(Boolean)" :key="who" class="signed">{{ who }}</p>
             <FactList class="facts" :facts="facts" />
             <ApprovalsLink v-if="plan.approval_id" />
           </Tile>
@@ -126,7 +127,7 @@ const throwAway = () => dialog.ask({ title: word('throwTitle'), ...ofThis(), act
         <template v-if="waits" #beside="{ grips }">
           <Tile v-bind="onSignal(waits === 'ask' || way !== null)" :title="say(plan.state.title)" :wide="12" :grips="grips">
             <p class="why" dir="auto">{{ plan.why }}</p>
-            <p v-for="line in signed(plan).filter(Boolean)" :key="line" class="signed">{{ line }}</p>
+            <p v-for="who in signed(plan).filter(Boolean)" :key="who" class="signed">{{ who }}</p>
             <div class="acts">
               <template v-if="waits === 'ask'"><UiButton variant="primary" @click="ask">{{ word('ask') }}</UiButton><UiButton variant="ghost" :disabled="dialog.opening.value !== null" @click="change(plan)">{{ word('change') }}</UiButton></template>
               <ApprovalsLink v-else act />
@@ -135,13 +136,14 @@ const throwAway = () => dialog.ask({ title: word('throwTitle'), ...ofThis(), act
         </template>
         <template #[waits?`default`:`beside`]="told">
           <Tile :title="word('whatItSays')" :wide="12" :grips="waits ? {} : told.grips">
-            <template v-if="!waits"><p class="why" dir="auto">{{ plan.why }}</p><p v-for="line in signed(plan).filter(Boolean)" :key="line" class="signed">{{ line }}</p></template>
+            <template v-if="!waits"><p class="why" dir="auto">{{ plan.why }}</p><p v-for="who in signed(plan).filter(Boolean)" :key="who" class="signed">{{ who }}</p></template>
             <FactList class="facts" :facts="facts" />
           </Tile>
         </template>
       </Gripping>
       <Register v-if="versions.length > 1" class="under" opening="line" :label="word('versions')" :noun="word('versions')" :held="versions.length" :notes="[word('versionsMean')]"><RowList :rows="versions" /></Register>
       <FoldedPart class="under" :label="word('versionsByPeriod')">
+        <p class="signed means">{{ word('byPeriodMeans') }}</p>
         <DataTable :columns="columns" :rows="rows" framed>
           <template v-for="column in columns.slice(1)" :key="column.key" #[`cell-${column.key}`]="{ value }"><bdi dir="ltr">{{ value }}</bdi></template>
         </DataTable>
@@ -155,6 +157,7 @@ const throwAway = () => dialog.ask({ title: word('throwTitle'), ...ofThis(), act
 .why, .signed, .total, .total__name { margin: 0; overflow-wrap: anywhere; }
 .why { margin-block: var(--space-3) var(--space-2); font-size: var(--type-3); line-height: var(--leading-body); }
 .signed { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.means { margin-block-end: var(--space-3); }
 .facts { margin-block-start: var(--space-4); }
 .total { margin-block-start: var(--space-3); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .total__name { margin-block-start: var(--space-1); font-size: var(--type-1); color: var(--text-2); }

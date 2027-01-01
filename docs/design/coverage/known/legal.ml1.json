@@ -400,6 +400,43 @@
       "page": "^TaxAlternativesScreen$",
       "what": "^the link to /ControlTowerScreen was called \"كيف تُحسب هذه الأرقام\"",
       "why": "Opening the figures never led to the control tower; that page is reached by its own name in the sheet of pages."
+    },
+    {
+      "page": "^PricingFileScreen$",
+      "what": "^\"الطرف المختبَر\" is \"الطريقة الطريقة: ",
+      "after": "^تعديل الحجة",
+      "why": "The party that is tested is the third field of the fold Method in the sheet Change the argument; the fold says which it is set to while it is closed."
+    },
+    {
+      "page": "^PricingFilesScreen$",
+      "what": "^\"(التوسّع|المحاكاة)\" to /(legal/ExpansionScreen|SimulatorScreen)$",
+      "why": "The sheet that the pill Cross-border and expansion opens over the pricing files has Expansion and the simulator side by side under the page that is open."
+    },
+    {
+      "page": "^TaxReconciliationScreen$",
+      "what": "^\"الموقف الضريبي\" is \"الموقف الضريبي ما سجّلته الدفاتر",
+      "why": "Tax position keeps its name in the sheet of pages over the comparison, and after it stands what that page is for."
+    },
+    {
+      "page": "^TaxRegisterScreen$",
+      "what": "^\"(ضريبة السلع والخدمات|ضريبة المبيعات|ضريبة الاستقطاع|ضريبة الخدمات الرقمية|ضريبة الرواتب|الرسوم الجمركية)\" \\(button\\)$|^\"ضريبة القيمة المضافة\" is \"الضريبة ضريبة القيمة المضافة\" now$|^\"الضريبة الرسوم الجمركية\" is \"الضريبة\" now$",
+      "after": "^تسجيل (ائتمان|مخصص)$",
+      "why": "The field Tax of the sheets Record a provision and Record a credit opens the eight taxes the server names, seen open in both; the walk had pressed the same list on another page before and did not press it here again."
+    },
+    {
+      "page": "^TaxStandingScreen$",
+      "what": "^2026-12-29 \"بتاريخ\" stands",
+      "why": "Where nothing was asked about the company there is no conclusion that a day could belong to; as soon as one question is asked the foot of the board says for which day."
+    },
+    {
+      "page": "^TaxWorkingsScreen$",
+      "what": "^POST /analytics/query, by a press$",
+      "why": "The home under the workings reads its figures again when other companies are applied in the sheet of the bar; the workings read their own answer again then, and never sent this one."
+    },
+    {
+      "page": "^ThresholdsScreen$",
+      "what": "^غير متاح$",
+      "why": "The taxable sales of a company that is not on Odoo cannot be told, and the large word in their place is Not compared, with the reason under the drawing of the limit."
     }
   ]
 }

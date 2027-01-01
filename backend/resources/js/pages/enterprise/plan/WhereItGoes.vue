@@ -20,6 +20,7 @@ import ViewBlock from '../../../components/enterprise/ViewBlock.vue';
 import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import WhyMissing from '../../../components/enterprise/WhyMissing.vue';
 import { formatMonthOfYear } from '../../../lib/format.js';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { isAvailable } from '../../../lib/metric.js';
 import { today } from '../../../lib/legalRisk.js';
 import { usePlanningWords } from '../../../lib/enterprise/planning.js';
@@ -50,6 +51,8 @@ const bars = computed(() => ['planned', 'actual', 'seen', ...tiles.value.map(({ 
 
     return { key: one.key, name: say(one.title), metric: one.value, look, hue: own ?? hue.value, isSaid: one.key === leads.value?.key };
 }));
+/** What nobody can tell is named under the figure, those of one state together. */
+const untold = computed(() => Object.entries(Object.groupBy(tiles.value.filter(({ value }) => !isAvailable(value)), ({ value }) => saidOf(value))).map(([state, its]) => `${state}: ${inOneLine(its.map(({ title }) => say(title)), locale.value)}`));
 /** Why one of them is missing, and what those that are estimated rest on. */
 const notes = computed(() => tiles.value.map(({ title, value }) => ({ label: say(title), metric: value })));
 
@@ -87,9 +90,10 @@ const keep = () => dialog.ask({
           <template #coming="{ state, again }"><PageComing :state="state" form="lead" :rows="[300]" @retry="again" /></template>
           <template v-if="told">
             <div v-if="leads" class="ends"><p class="ends__figure"><ViewFigure :metric="leads.value" /></p><p class="ends__name">{{ say(leads.title) }}</p></div>
+            <p v-for="one in untold" :key="one" class="untold">{{ one }}</p>
             <AmountBars v-if="bars.length > 0" class="bars" :amounts="bars" />
             <WhyMissing v-if="notes.length > 0" class="notes" :figures="notes" />
-            <div class="foot"><NoteLine v-if="leads?.key !== 'seen'" :notes="[word('goesMeans')]" /><UiButton v-if="mayKeep" variant="secondary" @click="keep">{{ word('keep') }}</UiButton></div>
+            <div class="foot"><NoteLine :notes="[word('goesMeans')]" /><UiButton v-if="mayKeep" variant="secondary" @click="keep">{{ word('keep') }}</UiButton></div>
           </template>
         </ResourceState>
       </Tile>
@@ -112,6 +116,7 @@ const keep = () => dialog.ask({
 .ends p { margin: 0; }
 .ends__figure { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .ends .ends__name { margin-block-start: var(--space-1); font-size: var(--type-1); color: var(--text-2); }
+.untold { margin: var(--space-2) 0 0; font-size: var(--type-2); overflow-wrap: anywhere; }
 .bars { margin-block-start: var(--space-5); }
 .notes { margin-block-start: var(--space-5); }
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block-start: auto; padding-block-start: var(--space-5); }
