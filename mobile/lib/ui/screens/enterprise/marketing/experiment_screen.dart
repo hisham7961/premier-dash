@@ -83,7 +83,9 @@ class _Experiment extends StatelessWidget {
     Widget lead(Cuts? grip) => _lead(context, today, grip);
     final isGripping = Gripping.isFor(context);
 
-    return Sides.led([
+    final plan = _plan(context, today);
+
+    return Sides([
       isGripping
           ? Gripping(above: lead, below: next)
           : Column(
@@ -91,9 +93,9 @@ class _Experiment extends StatelessWidget {
               spacing: Space.two,
               children: [lead(null), next(null)],
             ),
-      if (_isRead && !_isAlone) _groups(context),
-      if (_isRead) _believed(context),
-      _plan(context, today),
+      if (_isRead && !_isAlone) Aside(_groups(context)),
+      if (_isRead) Aside(_believed(context)),
+      _isRead ? plan : Aside(plan),
     ]);
   }
 

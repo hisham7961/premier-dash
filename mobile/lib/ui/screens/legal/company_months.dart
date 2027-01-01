@@ -371,14 +371,23 @@ class _MonthScreenState extends State<MonthScreen> {
         };
         final hasBeside =
             state == 'unknown' || state == 'running' || (state == 'quiet' && quiet != null);
-
-        return [
-          if (hasBeside && Gripping.isFor(context))
-            Gripping(above: lead, below: (grip) => beside(grip)!)
-          else ...[
-            lead(null),
-            ?beside(null),
-          ],
+        final restsOn = isNotOnOdoo(desk.company);
+        Widget evidence(Cuts? grip) => MonthEvidence(
+          desk,
+          month,
+          grip: grip,
+          isLimeFree: !waits,
+          isToldAbove: state == 'unknown',
+          onWritten: written,
+        );
+        final below = hasBeside
+            ? (Cuts? grip) => beside(grip)!
+            : restsOn
+            ? evidence
+            : null;
+        final adds = hasBeside || acts.isEmpty ? null : ActRow(acts, done: written);
+        final after = [
+          if (hasBeside && restsOn) evidence(null),
           if (closed.isNotEmpty)
             StateLine([
               for (final words in closed) Caution(title: words, news: News.calm, isGrave: true),
@@ -386,6 +395,7 @@ class _MonthScreenState extends State<MonthScreen> {
           if (entries.isNotEmpty)
             RowPanel(
               title: strings.plural('legal.books.lines', entries.length),
+              foot: adds,
               children: [
                 for (final entry in entries)
                   _TypedEntry(
@@ -404,11 +414,15 @@ class _MonthScreenState extends State<MonthScreen> {
                       'all': formatsOf(context).count(countOf(booked['lines_in_all'])),
                     })
                   : null,
+              foot: entries.isEmpty ? adds : null,
               children: [for (final line in lines) BookedLine(line)],
             ),
-          if (!hasBeside && acts.isNotEmpty) ActRow(acts, done: written),
-          if (isNotOnOdoo(desk.company)) MonthEvidence(desk, month, onWritten: written),
+          if (entries.isEmpty && lines.isEmpty) ?adds,
         ];
+
+        return Gripping.isFor(context)
+            ? [Gripping(above: lead, below: below, beneath: after)]
+            : [lead(null), ?below?.call(null), ...after];
       },
     );
   }
@@ -512,7 +526,8 @@ FormAsk _paper(BuildContext context, CompanyDesk desk) => Asking(
   desk.auth,
 ).paper(desk.id, name: 'evidence_document_id', label: Strings.of(context)('legal.record.paper'));
 
-/// Writes one entry: an amount on a day, to one account and from another, with what shows it. Or puts a
+/// Writes one entry: the amount, the account it goes to and the one it comes from, then the day, what it
+/// was for and what shows it. The two accounts are drawn over the questions as they are chosen. Or puts a
 /// [draft] of one right.
 class EntrySheet extends StatelessWidget {
   const EntrySheet({super.key, required this.desk, required this.meta, this.month, this.draft});
@@ -537,7 +552,10 @@ class EntrySheet extends StatelessWidget {
     final now = Formats.apiDate(DateTime.now());
 
     List<FormAsk> account(String side, Json said) {
-      final hint = strings('legal.books.entry.${side}Hint');
+      // What helps to choose is read until something is chosen.
+      final hint = said['${side}_account'] == null
+          ? strings('legal.books.entry.${side}Hint')
+          : null;
       final isNew = accounts.isEmpty || (said['${side}_account'] as Choice?)?.$1 == _another;
 
       return [
@@ -579,23 +597,22 @@ class EntrySheet extends StatelessWidget {
       ];
     }
 
-    final first = [
+    // Whatever shows it, one of the two has to be there: with a paper chosen nothing else is asked for.
+    List<FormAsk> rest(Json said) => [
       FormAsk.day(
         'entry_date',
         strings('legal.shared.date'),
         required: true,
         to: Formats.toBusiness(DateTime.now()),
       ),
-    ];
-    final last = [
       FormAsk.words('description', strings('legal.books.entry.what')),
-      FormAsk.words('reference', strings('legal.books.entry.number')),
       asking.paper(desk.id, name: 'evidence_document_id', label: strings('legal.record.paper')),
       FormAsk.words(
         'source_note',
         strings('legal.record.source'),
-        hint: strings('legal.books.entry.sourceHint'),
+        hint: said['evidence_document_id'] == null ? strings('legal.books.entry.sourceHint') : null,
       ),
+      FormAsk.words('reference', strings('legal.books.entry.number')),
     ];
 
     /// One picked from those used before is named to the server as it stands in the books.
@@ -629,8 +646,21 @@ class EntrySheet extends StatelessWidget {
 
     return FormSheet(
       title: strings('legal.books.entry.${draft == null ? 'add' : 'change'}'),
-      body: strings('legal.books.entry.addBody'),
+      about: draft == null ? null : _calledIn(strings, draft!),
+      follows: strings('legal.books.entry.addBody'),
       action: strings('legal.books.entry.book'),
+      mayWait: draft == null ? const {'reference'} : const {},
+      usual: const {'hand_in'},
+      waitsUnder: strings('legal.books.entry.rest'),
+      boxes: {
+        'entry_date': 'entry_date',
+        'say_what_it_rests_on': 'source_note',
+        for (final side in _sides)
+          for (final what in const ['name', 'type'])
+            '${side}_$what': accounts.isEmpty ? '${side}_$what' : '${side}_account',
+      },
+      shows: (context, said) =>
+          _EntryDrawn(debit: _accountSaid(said, 'debit'), credit: _accountSaid(said, 'credit')),
       held: draft == null
           ? {
               'entry_date': month == null || now.startsWith(month!) ? now : '$month-01',
@@ -638,7 +668,6 @@ class EntrySheet extends StatelessWidget {
             }
           : _heldBy(strings, draft!, accounts),
       asks: (said) => [
-        ...first,
         amountAsk(
           strings,
           'amount',
@@ -647,12 +676,16 @@ class EntrySheet extends StatelessWidget {
           required: true,
         ),
         for (final side in _sides) ...account(side, said),
-        ...last,
+        ...rest(said),
         ...when,
       ],
       send: (said) => send({
-        ...sendable([...first, ...last], said),
+        ...sendable(rest(said), said),
         ...amountOf(said, 'amount', 'currency'),
+        // Left as it was, it goes back as it came.
+        if (draft case final kept?
+            when '${mapOf(said['amount'])['amount']}' == _inBox(kept['amount']))
+          'amount': kept['amount'],
         for (final side in _sides) ...accountOf(side, said),
         if (said['again'] == true) 'again': true,
         if (draft == null) 'hand_in': said['hand_in'] == 'now',
@@ -667,6 +700,82 @@ class EntrySheet extends StatelessWidget {
   }
 }
 
+/// The account chosen or typed for a side so far.
+String? _accountSaid(Json said, String side) {
+  final picked = said['${side}_account'] as Choice?;
+  final name = picked == null || picked.$1 == EntrySheet._another
+      ? '${said['${side}_name'] ?? ''}'.trim()
+      : picked.$2;
+
+  return name.isEmpty ? null : name;
+}
+
+/// The two accounts of an entry, and the way the amount goes between them: from credit to debit. A side
+/// nobody has chosen yet is hatched. The questions under it say the same to whoever hears the sheet.
+class _EntryDrawn extends StatelessWidget {
+  const _EntryDrawn({required this.debit, required this.credit});
+
+  final String? debit;
+  final String? credit;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final corner = BorderRadius.circular(Corner.inner);
+    Widget side(String key, String? account) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          Text(
+            strings('legal.books.$key'),
+            style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+          ),
+          Expanded(
+            child: account == null
+                ? Hatched(
+                    radius: corner,
+                    child: const SizedBox(height: Space.seven),
+                  )
+                : DecoratedBox(
+                    decoration: BoxDecoration(color: context.shades.bone, borderRadius: corner),
+                    child: Padding(
+                      padding: const EdgeInsets.all(Space.three),
+                      child: Text(
+                        account,
+                        style: context.type.titleSmall?.copyWith(color: context.shades.onBone),
+                        textDirection: directionOf(account),
+                        textAlign: readersEdge(context),
+                      ),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+
+    return ExcludeSemantics(
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            side('debit', debit),
+            Icon(Signs.back, size: 20, color: context.shades.text2),
+            side('credit', credit),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A kept amount as the page writes it, without the places nothing stands in.
+String _inBox(Object? kept) => switch ('${kept ?? ''}') {
+  final amount when amount.contains('.') => amount.replaceFirst(RegExp(r'\.?0+$'), ''),
+  final amount => amount,
+};
+
 /// What a draft says already, as the form is answered. An account that is not in the list any more is
 /// typed again.
 Json _heldBy(Strings strings, Json draft, List<Json> accounts) {
@@ -674,7 +783,7 @@ Json _heldBy(Strings strings, Json draft, List<Json> accounts) {
 
   return {
     'entry_date': draft['date'],
-    'amount': {'amount': draft['amount'], 'currency': draft['currency']},
+    'amount': {'amount': _inBox(draft['amount']), 'currency': draft['currency']},
     for (final what in const ['description', 'reference', 'source_note'])
       if (draft[what] != null) what: draft[what],
     if (paper != null)
@@ -806,10 +915,13 @@ class _MonthLead extends StatelessWidget {
               ),
               // The pillars round what they write. The sentence has every decimal.
               if (says != null)
-                ExcludeSemantics(
-                  child: Text(
-                    says!,
-                    style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                AboveGrip(
+                  grip,
+                  child: ExcludeSemantics(
+                    child: Text(
+                      says!,
+                      style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                    ),
                   ),
                 ),
             ] else if (says != null)

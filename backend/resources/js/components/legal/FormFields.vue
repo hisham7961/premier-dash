@@ -67,7 +67,7 @@ const beginsWith = (field) => {
 
     return options?.find(({ value }) => String(value) === String(field.start))?.label ?? null;
 };
-const listed = (key, fields) => (fields.length === 0 ? [] : [isolateFigures(t(`legal.form.${key}`, { names: formatList(fields.map((field) => (beginsWith(field) ? `${field.label} (${beginsWith(field)})` : field.label)), locale.value) }))]);
+const listed = (key, fields) => (fields.length === 0 ? [] : [isolateFigures(t(`legal.form.${key}`, { names: formatList(fields.map((field) => { const name = field.label.replace(/[?؟]$/u, ''); return beginsWith(field) ? `${name} (${beginsWith(field)})` : name; }), locale.value) }))]);
 /** What is there already comes first, and then what may be added to it. */
 const named = (fields) => { const isHeld = (field) => heldAtFirst.has(field.key); return [...listed('held', fields.filter(isHeld)), ...listed('rest', fields.filter((field) => !isHeld(field)))].join(' '); };
 const yesNo = computed(() => [{ value: 'yes', label: t('app.yes') }, { value: 'no', label: t('app.no') }]);

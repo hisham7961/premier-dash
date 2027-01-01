@@ -28,7 +28,7 @@ const _areas = [
 /// A new one is written in three parts, in the order it is thought of.
 enum ProcedurePart {
   whatItIs(['title', 'summary', 'because'], needs: ['title', 'because']),
-  howItsDone(['text', 'legal_document_id', 'steps']),
+  howItsDone(['steps', 'text', 'legal_document_id']),
   whoReads(['owner_id', 'area', 'needs', 'process', 'keeps_months'], needs: ['owner_id']);
 
   const ProcedurePart(this.asks, {this.needs = const []});
@@ -115,6 +115,15 @@ class ProcedureForm {
     ];
   }
 
+  /// Another version is written for a reason, and what it changes are the steps and the text: they come first, and its
+  /// name, which seldom changes, last.
+  static List<FormAsk> _inVersion(List<FormAsk> asks) =>
+      _inOrder(asks, const ['because', 'steps', 'text', 'legal_document_id', 'title', 'summary']);
+
+  static List<FormAsk> _inOrder(List<FormAsk> asks, List<String> names) => [
+    for (final name in names) ...asks.where((ask) => ask.name == name),
+  ];
+
   /// Without a word on it a step has to be done.
   static Json _whole(Json said) => {
     ...said,
@@ -137,7 +146,7 @@ class ProcedureForm {
         ], required: true),
         ...only(_says(const {})),
       ],
-      ProcedurePart.howItsDone => only(_says(offered)),
+      ProcedurePart.howItsDone => _inOrder(_says(offered), part.asks),
       ProcedurePart.whoReads => _about(offered),
     };
   }
@@ -167,11 +176,18 @@ class ProcedureForm {
       body: _t('writeSays'),
       action: _t('keepDraft'),
       mayWait: const {'summary', 'legal_document_id'},
+      folds: [
+        if (held['title'] != null)
+          (
+            name: listed(strings, [_t('title'), amidLine(_t('summary'))]),
+            asks: const {'title', 'summary'},
+          ),
+      ],
       held: held,
       asks: () async {
         final offered = await keep.procedureChoices();
 
-        return (_) => _says(offered);
+        return (_) => _inVersion(_says(offered));
       },
       send: (answers) =>
           keep.writeProcedure(procedure, _whole(saidIn(answers, held: held)), draft: draft),

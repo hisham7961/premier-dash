@@ -53,6 +53,31 @@
       "phonepart:CellName": "How one duty stands, in the fill its cell has in the drawing above."
     }
   },
+  "phone:AuditFindingScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "What is wrong with this record, how much is it about, and who puts it right?",
+      "leads": "The record by its name with the amount it is about, and where the books state two amounts and what lies between them, both as bars on one scale",
+      "why": "Eleven rows of label and value became one black piece: the record (which opens from there), its day and party, the amount under the name the books have for it, the two amounts that do not meet, the sentence of what was found. What to do with its two answers grips into it on lime; a request in hand or a standing explanation takes that place. First and last found became a line of time in the piece on how it was found, where the method is folded."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "dialog:_ExplainSheet": {
+        "words": "names the record under its title and says beside the button what follows",
+        "looked": "opened from the lime piece in both languages and grounds"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "A finding without an amount is led by the sentence of what was found, and no figure is made up for it"
+      }
+    ]
+  },
   "phone:AuditPage": {
     "rethought": {
       "by": "mc1",
@@ -220,9 +245,22 @@
     "rethought": {
       "by": "mc1",
       "on": "2027-01-01",
-      "question": "Over which days are these books checked?",
-      "leads": "The first and the last day, one under the other",
-      "why": "The two days stood as fields over the answer and asked again at each change; they are chosen together behind one pick and asked for once"
+      "question": "Over which days are the checks of these books to look?",
+      "leads": "The first day and the last day, one over the other",
+      "why": "Two picks that each asked the server became one sheet: both days are chosen together and the books are asked once"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:_ExplainSheet": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "Why is this record right as it is?",
+      "leads": "The field for the reason, under the name of the record",
+      "why": "The record and the check stand under the title, since their page lies under the sheet; what follows moved from over the field to beside the button that does it"
     },
     "seen": {
       "by": "mc1",
@@ -263,6 +301,19 @@
       "why": "Two menus became two switches with every choice in sight, which findings and which kind of file, over the one press that makes the file",
       "question": "Which findings do I take with me, and as what?",
       "leads": "Which findings, as three choices beside each other"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phoneform:audit_finding_screen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "What is to be done about this finding, or why is nothing to be done?",
+      "leads": "The one field that is needed stands first in both sheets",
+      "why": "Both sheets name the record with the check it failed, ask the needed words first, and say beside the button what comes of it"
     },
     "seen": {
       "by": "mc1",
@@ -434,6 +485,17 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:MonthShelf": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "Drawn anew for the closing: twelve months at most beside each other, each as far as the shortest period that holds its middle day, in place of a list of periods with a word of state each"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:OwnChecks": {
     "rethought": {
       "by": "mc1",
@@ -461,6 +523,17 @@
       "by": "mc1",
       "on": "2027-01-01",
       "why": "A period with the difference at its end and the two amounts under its name, in place of three lines of label and amount."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:RecordLink": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The name of a record in a row still opens it with its company chosen first; a page that names the record itself, as the finding does, now asks it only for the way there and makes the whole row the press"
     },
     "seen": {
       "by": "mc1",

@@ -375,6 +375,12 @@ test('a name that ends in a stop closes the sentence it stands at the end of, wh
     assert.equal(i18n.t('legal.outside.recordedBy', { name: 'خط الأرز ش.م.ك.م.' }), 'سجّله خط الأرز ش.م.ك.م.');
 });
 
+test('a name of the other script keeps to itself where a figure comes after it', async () => {
+    const i18n = await tab(null, 'ar');
+    assert.equal(i18n.t('enterprise.plan.approvedBy', { name: 'Example Owner', day: '10 ديسمبر 2026' }), 'اعتمدها \u2068Example Owner\u2069، 10 ديسمبر 2026');
+    assert.equal(i18n.t('enterprise.plan.approvedBy', { name: 'سارة', day: '10 ديسمبر 2026' }), 'اعتمدها سارة، 10 ديسمبر 2026');
+});
+
 test('a stored value that is not a language is ignored', async () => {
     const i18n = await tab('klingon', 'en');
     assert.equal(i18n.locale.value, 'en');

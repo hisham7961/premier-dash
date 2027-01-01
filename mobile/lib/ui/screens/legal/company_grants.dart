@@ -42,10 +42,8 @@ class CompanyGrantRow extends StatelessWidget {
     String label(Json row) => named(inLanguage(strings, row['label'], row['label_ar']));
     final needs = rowsOf(grant['needs']);
     final ended = mapOrNull(grant['ended']);
-    final what = said('what', {
-      'what': label(mapOf(grant['permission'])),
-      'company': named(mapOf(grant['company'])['name']),
-    });
+    final part = label(mapOf(grant['permission']));
+    final company = '${mapOf(grant['company'])['name']}';
 
     final quiet = context.type.bodySmall;
     final isOver = grantIsOver(grant);
@@ -56,11 +54,18 @@ class CompanyGrantRow extends StatelessWidget {
       spacing: Space.two,
       children: [
         Headline(
-          whose ?? what,
+          whose ?? part,
           // What counts now is the usual state, and its lane shows it.
           beside: grant['state'] == 'counts' ? null : NewsMark(said('state.${grant['state']}')),
         ),
-        if (whose != null) ProseText(what, style: context.type.bodyMedium),
+        // A company has a line of its own under what is given, so that its name is not broken in the middle.
+        if (whose == null)
+          NameText(company, style: context.type.bodyMedium)
+        else
+          ProseText(
+            said('what', {'what': part, 'company': named(company)}),
+            style: context.type.bodyMedium,
+          ),
         ?_lane(context),
         ProseText(
           [
@@ -89,10 +94,13 @@ class CompanyGrantRow extends StatelessWidget {
     );
   }
 
-  /// Its days as a lane up to today and on to its end. Nothing where a day cannot be read.
+  /// Its days as a lane up to today and on to its end. One that was taken back ends on that day and not on the last it was
+  /// given for. Nothing where a day cannot be read.
   Widget? _lane(BuildContext context) {
     final from = DateTime.tryParse('${grant['from']}');
-    final until = DateTime.tryParse('${grant['until']}');
+    final until =
+        DateTime.tryParse('${mapOf(grant['ended'])['at']}') ??
+        DateTime.tryParse('${grant['until']}');
     final now = Formats.toBusiness(DateTime.now());
     if (from == null || until == null) return null;
     final begins = from.isBefore(now) ? from : now;

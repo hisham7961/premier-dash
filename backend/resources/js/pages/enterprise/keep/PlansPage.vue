@@ -44,6 +44,8 @@ const route = useRoute();
 const router = useRouter();
 const told = useEnterpriseResource((ask) => ask('/continuity/plans'));
 const things = useEnterpriseResource((ask) => ask('/continuity/things'));
+/** What a plan is measured against comes with the things. Until it has, or has failed, the drawing would be drawn twice. */
+const isHalf = computed(() => things.data.value === null && ['idle', 'loading'].includes(things.state.value));
 const plans = computed(() => told.data.value?.data ?? []);
 const mayKeep = computed(() => told.data.value?.meta.may_keep === true);
 const choices = computed(() => (things.data.value?.data.things ?? []).filter(({ state }) => state === 'stands').map((one) => ({ value: one.id, label: say(one.name) })));
@@ -112,7 +114,8 @@ const stop = watch([choices, mayKeep], () => {
     <template v-if="mayKeep && choices.length > 0" #actions><UiButton :variant="next || bare ? 'secondary' : 'primary'" :loading="dialog.opening.value !== null" @click="write()">{{ word('writePlan') }}</UiButton></template>
     <ResourceState :resource="told" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[430]" @retry="again" /></template>
-      <NothingYet v-if="rows.length === 0" :text="word(choices.length > 0 ? 'noPlans' : 'noPlansNoThings')">
+      <PageComing v-if="isHalf" state="loading" form="step" :wide="8" :rows="[430]" />
+      <NothingYet v-else-if="rows.length === 0" :text="word(choices.length > 0 ? 'noPlans' : 'noPlansNoThings')">
         <UiButton v-if="choices.length > 0 && mayKeep" variant="primary" :loading="dialog.opening.value !== null" @click="write()">{{ word('writePlan') }}</UiButton>
         <OpenableLink v-else-if="choices.length === 0" :to="{ path: '/enterprise/excellence/hangs-on', query: { entity: scope?.id } }">{{ t('enterprise.keep.pages.hangsOn') }}</OpenableLink>
       </NothingYet>
