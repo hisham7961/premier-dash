@@ -7,7 +7,9 @@ namespace App\Domain\Reporting;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Budgeting\BudgetMeasure;
+use App\Domain\Budgeting\BudgetScope;
 use App\Domain\Intelligence\ValueType;
+use App\Domain\Reporting\Definition\StatusLabels;
 use App\Domain\Support\PeriodName;
 use Generator;
 
@@ -76,7 +78,8 @@ final class BudgetView
      *     types: list<string>,
      *     headers: list<string>,
      *     rows: Generator,
-     *     notes: list<string>
+     *     notes: list<string>,
+     *     words: array<string, array<string, string>>
      * }
      */
     public function build(array $answer, MetricContext $context, string $locale): array
@@ -90,6 +93,11 @@ final class BudgetView
             'headers' => array_map(static fn (array $c): string => $arabic ? $c['ar'] : $c['en'], self::COLUMNS),
             'rows' => self::rows($answer, $context, $arabic),
             'notes' => self::notes($answer, $context, $arabic),
+            // The codes of two columns as a reader says them. Paper takes them; the other files keep the codes.
+            'words' => [
+                'status' => array_map(static fn (array $word): string => $word[$arabic ? 'ar' : 'en'], StatusLabels::sets()[StatusLabels::BUDGET_STATUS]),
+                'scope' => array_column(BudgetScope::catalogue(), $arabic ? 'label_ar' : 'label', 'scope'),
+            ],
         ];
     }
 

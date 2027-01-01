@@ -1,0 +1,174 @@
+{
+  "reasons": [
+    {
+      "page": "^SettingsScreen$",
+      "what": "^(الحساب|الأمان|Account|Security)$",
+      "why": "Two headings: the account is the black piece under the person's own name, and what locks it stands under signing in and out."
+    },
+    {
+      "page": "^SettingsScreen$",
+      "what": "^\"(المظهر السمة داكن اللغة|Appearance Theme Dark Language)\" \\(button\\)$",
+      "why": "The theme was one box that unrolled. The three themes lie open as small pages now, each a press of its own."
+    },
+    {
+      "page": "^ErrorsScreen$",
+      "what": "^0 \"(عادت|Came back)\"",
+      "why": "It stands at the foot of the black piece as one line, came back: 0, and leads on lime where there is one."
+    },
+    {
+      "page": "^ErrorsScreen$",
+      "what": "^GET /admin/errors\\?companies\\[\\]=1&(state|surface)=",
+      "why": "The eleven chips are two picks over the list; each choice in their sheets asks for the same state or surface."
+    },
+    {
+      "page": "^RecoveryScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(وقت الفتح|يجب أن يوافق عليها شخص ثانٍ قبل|Example administrator|Opened|Has to be agreed to by)\"",
+      "why": "Opened and agree by stand under the hours of the recovery in the black piece, without the year everybody knows; who opened it is at its foot."
+    },
+    {
+      "page": "^RecoveryScreen$",
+      "what": "^(اسم الدخول|Signs in with)$",
+      "why": "The name to sign in with stands under the name of the person, where it needs no word of its own."
+    },
+    {
+      "page": "^RecoveryScreen$",
+      "what": "^(الطريقة|وسيلة التواصل|Method|Means of contact)$",
+      "why": "How the person was checked is one sentence over the answer: by what, and over which call."
+    },
+    {
+      "page": "^RecoveryScreen$",
+      "what": "^\"(لا أوافق|سحب الاستعادة|Do not agree|Withdraw the recovery)\", 2 times before and 1 now$",
+      "why": "Each stood at the foot and once more in a piece. They stand once, under what the decision rests on."
+    },
+    {
+      "page": "^AccountSyncScreen$",
+      "what": "(^\"عرض الكل \\(32\\)\"|^32 \"عرض الكل\")",
+      "why": "The rows that share one state are one row with their number, 32; opened it names the first of them and the press under them says all 32."
+    },
+    {
+      "page": "^AccountSyncScreen$",
+      "what": "^(\\d{4}-\\d\\d-\\d\\d|\\d\\d:\\d\\d) \"(آخر نجاح|Last success)\", 32 times before",
+      "why": "All of them succeeded in the same minute, which the row of their state says once; where the minutes differ each name has its own."
+    },
+    {
+      "page": "^AccountSyncScreen$",
+      "what": "^GET /admin/sync/(status|invoice-lines)\\?companies\\[\\]=1&connection_id=2(, by a press)?$",
+      "why": "The other account is chosen in the sheet of the same box over the page, which asks for both answers of it."
+    },
+    {
+      "page": "^RecoveriesScreen$",
+      "what": "(فتحها Example administrator|Opened by Example administrator)\"",
+      "why": "The day of the opening is the first line under the hours of the recovery, and who opened it stands at the foot of that piece."
+    },
+    {
+      "page": "^RecoveriesScreen$",
+      "what": "يعمل الرابط بعد .*من فتح الاستعادة",
+      "why": "The sentence with the two waits is two lines with a figure each, after the opening and where a second person agrees, and under them that the holder can stop it until then."
+    },
+    {
+      "page": "^RecoveriesScreen$",
+      "what": "^\"لزميل فقد هاتفه ورموز الاسترداد",
+      "why": "The sentence stands over the step of the reader as words, and only the step itself is a button."
+    },
+    {
+      "page": "^(RecoveriesScreen|UserFormScreen|UsersScreen)$",
+      "what": "^(POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=1)$",
+      "why": "Not of this page: sales and finance ask them, which lie behind it in the bar, when those parts are come to."
+    },
+    {
+      "page": "^UserFormScreen$",
+      "what": "^(الاسم الكامل مطلوب\\.|اسم مستخدم أو بريد إلكتروني مطلوب — أحدهما\\.)$",
+      "why": "What is missing keeps its empty place on the pass that leads the page, with the name of what goes there; the button waits until nothing is missing."
+    },
+    {
+      "page": "^UserFormScreen$",
+      "what": "^\"كلمة المرور التي تسلّمها تظهر وأنت تكتبها",
+      "why": "The same field under its own name, password; that it is seen while it is written, and why, stands under it with the number of signs."
+    },
+    {
+      "page": "^UserFormScreen$",
+      "what": "^\"ما الذي يستطيعه الدور ",
+      "why": "The box is called by its name, role, and the one chosen."
+    },
+    {
+      "page": "^UsersScreen$",
+      "what": "(^\"بحث\" \\(text\\)$|^GET /admin/users\\?companies\\[\\]=1&.*search=)",
+      "why": "Search is the first pick over the names and opens a sheet with the field, which asks with the same words."
+    },
+    {
+      "page": "^UsersScreen$",
+      "what": "^(لا أحد يطابق|لا حساب يطابق هذا البحث\\. امسحه لترى الجميع\\.)$",
+      "why": "Said in the list after a search out of its sheet that finds nobody, with the words sought on the pick and the press that takes them back."
+    },
+    {
+      "page": "^UsersScreen$",
+      "what": "^\"عرض القائمة\" \\(button\\)$",
+      "why": "The menu of three dots: its acts stand as buttons under the name once the row is opened."
+    },
+    {
+      "page": "^UsersScreen$",
+      "what": "^\"أظهر الحسابات المعطَّلة الحساب المعطَّل يحتفظ",
+      "why": "The switch is a pick with the same words; that the record is kept and can be restored is said where somebody is switched off."
+    },
+    {
+      "page": "^FilesSetAsideScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(عثر عليه example scanner|Owner)\"",
+      "why": "Both days stand on the piece that asks for the decision, beside who brought the file and what found it, without the year everybody knows."
+    },
+    {
+      "page": "^FilesSetAsideScreen$",
+      "what": "^(\"إجراءات\" \\(button\\)|إجراءات)$",
+      "why": "The menu is gone: keep shut and destroy stand as two buttons on the file that waits, and under each other one once its row is open."
+    },
+    {
+      "page": "^OdooAccountsScreen$",
+      "what": "^(المضيف|الحالة|المزامنة)$",
+      "why": "Labels of rows: the address is its own row, approved host; the state is the large word of the chosen account; its synchronisation is the button under it."
+    },
+    {
+      "page": "^OdooAccountsScreen$",
+      "what": "^\"(Cedarline Warehouse|Primary) يقرأ",
+      "why": "That an account reads is the usual state and is drawn as its stream. Of the other one the end of its key, not recorded, stands in the row of the key."
+    },
+    {
+      "page": "^(AlertRulesScreen|ComparisonScreen|DataQualityScreen|screens/BrandsScreen)$",
+      "what": "^(POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=1)$",
+      "why": "Not of this page: sales and finance ask them, which lie behind it in the bar, when those parts are come to."
+    },
+    {
+      "page": "^AlertRulesScreen$",
+      "what": "^\"تغيير الحدّ\"",
+      "why": "The press says what the limit is set to as well."
+    },
+    {
+      "page": "^ComparisonScreen$",
+      "what": "^GET /admin/reconciliation\\?companies\\[\\]=1&connection_id=2(, by a press)?$",
+      "why": "The other account is chosen in the sheet of the pick over the page, which asks for its comparison."
+    },
+    {
+      "page": "^DataQualityScreen$",
+      "what": "^(الحال|\"تصفية\" \\(button\\)|\"رفض\" \\(button\\)|\"اعرض هذه\" \\(button\\)|\"أي الحالات تُعرض\" \\(button\\))$",
+      "why": "The sheet of filters is gone: the four heaps of beads choose the state, and grade and figure are two picks over the rows that hold at once."
+    },
+    {
+      "page": "^screens/BrandsScreen$",
+      "what": "^العلامة التجارية تجمع المنتجات لكل رقم",
+      "why": "What a brand does stands in the lime piece over new brand, and at the foot of the list once there is one."
+    },
+    {
+      "page": "^screens/BrandsScreen$",
+      "what": "منتج لم تضمّه أي قاعدة",
+      "why": "The number leads the page under the words products without a brand."
+    },
+    {
+      "page": "^screens/BrandsScreen$",
+      "what": "^\"رفض\" \\(button\\)$",
+      "why": "The word of the system for the ground beside a sheet; cancel and the cross close it."
+    },
+    {
+      "page": "^screens/BrandsScreen$",
+      "what": "^POST /admin/brands\\?companies\\[\\]=1 sends .*sort_order",
+      "why": "The order lies folded with its usual value, last, so the walk left it empty; once opened and filled in it is sent as before."
+    }
+  ]
+}

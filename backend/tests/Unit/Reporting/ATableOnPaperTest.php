@@ -95,4 +95,71 @@ final class ATableOnPaperTest extends TestCase
         rewind($handle);
         self::assertStringContainsString('two', (string) stream_get_contents($handle));
     }
+
+    /**
+     * @param  array<string, mixed>  $meta
+     * @param  list<string>  $headers
+     * @param  list<list<string|null>>  $rows
+     */
+    private static function alone(array $meta, array $headers, array $rows, PageWidth $width = new PageWidth): string
+    {
+        $handle = fopen('php://temp', 'w+b');
+        self::assertIsResource($handle);
+        (new PaperTable($width, $meta))->write($handle, $headers, (static fn () => yield from $rows)());
+        rewind($handle);
+
+        return (string) stream_get_contents($handle);
+    }
+
+    #[Test]
+    public function a_heading_that_heads_nothing_is_said_of_the_rows_over_it(): void
+    {
+        $html = self::alone(['columns' => ['account', 'line', 'amount'], 'column_types' => ['text', 'text', 'money']], ['Account', 'Line', 'Amount'], [
+            ['', 'Income', null], ['4000', 'Sales', '10.000'], ['', 'Net profit', '10.000'], ['', 'Compared with the year 2025', null],
+        ]);
+
+        self::assertMatchesRegularExpression('~<tr class="part"><td[^>]*><bdi></bdi></td><td><bdi>Income</bdi>~', $html);
+        self::assertMatchesRegularExpression('~<tr class="last"><td[^>]*><bdi></bdi></td><td><bdi>Compared with the year 2025</bdi>~', $html);
+        self::assertSame(1, substr_count($html, 'class="part"'));
+    }
+
+    #[Test]
+    public function a_table_without_a_row_makes_no_sheet_wider_and_still_names_its_columns(): void
+    {
+        $many = array_map(static fn (int $at): string => 'Measurement '.$at, range(1, 30));
+        $html = self::alone(['columns' => $many, 'column_types' => []], $many, [], $width = new PageWidth);
+
+        self::assertStringNotContainsString('<table', $html);
+        self::assertStringContainsString('<bdi>Measurement 1</bdi>', $html);
+        self::assertStringContainsString('<bdi>Measurement 30</bdi>', $html);
+        self::assertSame('', $width->style('en'));
+        // One that a sheet holds keeps its head.
+        self::assertStringContainsString('<th>', self::alone(['columns' => ['a', 'b'], 'column_types' => []], ['Name', 'Amount'], []));
+    }
+
+    #[Test]
+    public function a_code_is_read_in_its_words_and_one_without_words_stays(): void
+    {
+        $html = self::alone(['columns' => ['name', 'status'], 'column_types' => ['text', 'text'], 'words' => ['status' => ['on_track' => 'On track']]], ['Name', 'Standing'], [['One', 'on_track'], ['Two', 'another_one']]);
+
+        self::assertStringContainsString('On track', $html);
+        self::assertStringNotContainsString('on_track', $html);
+        self::assertStringContainsString('another_one', $html);
+    }
+
+    #[Test]
+    public function suppositions_stand_beside_each_other_with_a_row_for_each_figure(): void
+    {
+        $keys = ['scenario', 'period', 'revenue_measured', 'revenue_simulated', 'notes'];
+        $html = self::alone(['columns' => $keys, 'column_types' => ['text', 'text', 'money', 'money', 'text']], ['Scenario', 'Period', 'Revenue, measured', 'Revenue, simulated', 'What could not be read'], [
+            ['Prices up', '2026-09-01..2026-12-31', '100.000', '105.000', null], ['Sell more', '2026-09-01..2026-12-31', '100.000', null, null],
+        ]);
+
+        self::assertMatchesRegularExpression('~<th class="num"><bdi>Prices up</bdi></th><th class="num"><bdi>Sell more</bdi></th>~', $html);
+        self::assertSame(3, substr_count((string) strstr($html, '<tbody>'), '<tr'));
+        self::assertStringContainsString('2026-09-01 – 2026-12-31', $html);
+        self::assertStringContainsString('class="new ', $html);
+        // Nothing is put where a figure is not known, and a remark nobody made has no row.
+        self::assertStringNotContainsString('What could not be read', $html);
+    }
 }

@@ -37,6 +37,7 @@ Written anew on 1 January 2027, 01:15 UTC. `README.md` says what the redesign is
 
 ## Settled, and written nowhere else
 
+- In Arabic amounts and points rise with the reading, from the right; only days and hours run from left to right. Three scales of the board had it wrong and were mended by the judge of `ms0`; every other place of the app that sets a mark from the left (19) and every painter that asks for no side (5) were read on 1 January, 02:20: they are days, hours, steps or plans, and right.
 - An amount that was worked out at the rate of a day is shown with the places of its currency; one that somebody wrote down keeps its own (`amountSaid(isWorkedOut: true)` in the app, `amountOf(…, { isWorkedOut: true })` in `lib/strategy/know.js`).
 - A page of a centre that is given a purpose on the web gets the same key in `mobile/lib/ui/screens/center/purposes.dart`; `purposes_test` holds both together.
 - A new `usePanel('x')` or `useQuestion` with metrics wants its line in `lib/figureRights.js`.

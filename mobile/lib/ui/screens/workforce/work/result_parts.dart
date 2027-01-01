@@ -104,8 +104,9 @@ class ResultOpens extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(isolated(who.name(strings)), style: context.type.titleSmall),
-                            if (who.title(strings) case final title?)
-                              Text(isolated(title), style: quiet),
+                            if (together(strings, [who.title(strings), who.department(strings)])
+                                case final does when does.isNotEmpty)
+                              Text(does, style: quiet),
                             Text(
                               together(strings, [number, momentOf(context, result['at'])]),
                               style: quiet,

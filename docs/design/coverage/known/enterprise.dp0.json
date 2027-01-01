@@ -130,6 +130,26 @@
       "page": "^enterprise\\.improvement$",
       "what": "PUT /companies/selection with the companies that were pressed",
       "why": "The company is chosen in the field of the bar at the top, one for the whole center, which this page shares with every page of it; the tour pressed it on the others."
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "^(ينتهي هذا، وينتقل كل ما يرتبط به إلى الآخر\\.|\"هو نفسه تحسين آخر\")$",
+      "why": "Opened by hand under More at the head of the page: the sheet asks for the other improvement and says that this one ends and everything tied to it moves to the other."
+    },
+    {
+      "page": "^enterprise\\.improvement$",
+      "what": "^\"Cedarline Medical Supplies\" is \".*MISC/A/0002",
+      "why": "The company is chosen in the bar at the top, where it stands under its own name. The other name is a hit of the search for the same words."
+    },
+    {
+      "page": "^enterprise\\.commerce$",
+      "what": "^المطلوب شاملاً الضريبة، والمبيعات بعد المرتجع، والطلبات واثنان آخران ذكر",
+      "why": "The remark holds for all figures but two, and says so in fewer words: all but new customers and what was given back. What was far from usual, on which days, and which days are not known for which shop stand under it as before."
+    },
+    {
+      "page": "^enterprise\\.commerce$",
+      "what": "^0 \"ما أُعيد من هذه الطلبات\"$",
+      "why": "Seen for the channel in which nothing was sold: one sentence names the three figures that are nought there, sales after returns, orders and what was given back, in place of a tile each."
     }
   ]
 }
