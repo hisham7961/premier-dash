@@ -150,7 +150,7 @@ export default {
         toSettings: 'اختر كيف أُبلَّغ',
         read: 'قُرئت في {at}',
         unread: 'لم تُقرأ بعد',
-        showAll: 'اعرض الكل',
+        showAll: 'عرض الكل',
     },
     ways: {
         in_app: 'داخل التطبيق', push: 'الهاتف', email: 'البريد الإلكتروني', whatsapp: 'واتساب',

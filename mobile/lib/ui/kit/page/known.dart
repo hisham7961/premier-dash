@@ -113,13 +113,18 @@ class _BasisState extends State<Basis> {
                     child: !_isOpen
                         ? Row(
                             children: [
-                              EstimateMark(strings('metric.estimate')),
-                              // Two words side by side say nothing of each other: the second names what is estimated.
                               ExcludeSemantics(
-                                child: Text(': ', style: small?.copyWith(color: shades.text2)),
+                                child: EstimateMark(strings('metric.estimate'), isSignOnly: true),
                               ),
+                              const SizedBox(width: Space.one + 1),
+                              // Named as what they are: "Estimate: Actual" would say two things of one figure.
                               Expanded(
-                                child: Text(names, style: small?.copyWith(color: shades.text3)),
+                                child: Wrap(
+                                  children: [
+                                    for (final words in ['${strings('metric.estimated')}: ', names])
+                                      Text(words, style: small?.copyWith(color: shades.text3)),
+                                  ],
+                                ),
                               ),
                             ],
                           )

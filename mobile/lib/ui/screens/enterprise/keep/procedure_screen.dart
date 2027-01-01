@@ -268,9 +268,9 @@ class _Procedure extends StatelessWidget {
                 children: [
                   if (shown != null) Text(standing, style: context.type.labelLarge),
                   if (held != null && _isOther) ProseText(t('heldSays')),
-                  if (isNow && _followed['is_known'] != true)
+                  if (_followed['is_known'] != true && saidBy(strings, _followed['why']) != null)
                     ProseText(
-                      '${t('followedTitle')}: ${saidBy(strings, _followed['why']) ?? ''}',
+                      '${t('followedTitle')}: ${saidBy(strings, _followed['why'])}',
                       style: context.type.bodySmall,
                     ),
                   if (_isOther) Act(t('todayAgain'), onPressed: () => see(null)),
@@ -321,6 +321,7 @@ class _Procedure extends StatelessWidget {
           if (now?['is_due'] == true) t('procedureDue'),
         ],
         way: approvals,
+        others: [if (_mayKeep && now == null && draft != null) form.write(one, null, draft: draft)],
       );
     }
     if (now?['is_due'] == true) {

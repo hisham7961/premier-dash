@@ -407,6 +407,7 @@ class _Source {
             _w('review.$state'),
             () => FormSheet(
               title: _w('review.$state'),
+              about: isolated(name),
               action: _w('review.$state'),
               asks: (_) => [FormAsk.words('note', _w('note'), lines: 3)],
               send: (answers) => desk.law

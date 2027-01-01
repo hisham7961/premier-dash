@@ -41,6 +41,9 @@ List<Widget> questionsAsked(
       if (!waiting.contains(row)) row,
   ];
 
+  // Among them may be one that is open still and that they cannot answer any more.
+  final settled = rest.any((row) => row['state'] == 'open') ? 'tabs.reviews' : 'reviews.settled';
+
   Widget list(String title, List<Json> of, {String? about, int first = 6}) => RowPanel(
     title: strings('legal.portal.$title'),
     about: about,
@@ -57,13 +60,21 @@ List<Widget> questionsAsked(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.three,
             children: [
-              Text(strings('legal.portal.reviews.noneOpen'), style: FigureSize.high.words(context)),
+              Text(
+                // One that was taken back, or cannot be answered any more, was not answered.
+                strings(
+                  rest.every((row) => row['state'] == 'answered')
+                      ? 'legal.portal.reviews.noneOpen'
+                      : 'legal.portal.lead.nothing',
+                ),
+                style: FigureSize.high.words(context),
+              ),
               SmallWords([note]),
             ],
           ),
         ),
       ),
-      list('reviews.settled', rest),
+      list(settled, rest),
     ];
   }
 
@@ -89,7 +100,7 @@ List<Widget> questionsAsked(
     isUnderFirst: (at) => true,
     under: [
       if (waiting.length > 2) list('lead.label', waiting.skip(2).toList()),
-      if (rest.isNotEmpty) list('reviews.settled', rest),
+      if (rest.isNotEmpty) list(settled, rest),
     ],
   );
 }

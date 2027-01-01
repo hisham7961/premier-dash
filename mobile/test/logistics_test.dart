@@ -29,6 +29,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Read from the repository rather than copied, so the phone and the web are judged against
 /// identical figures.
+/// The same answer as the whole register: this server has one page of rows, and says so. In a window in which nothing scrolls the
+/// next page is asked for by itself, and it would answer that with the same rows once more.
+Map<String, dynamic> _whole(String name) {
+  final answer = _fixture(name);
+
+  return {
+    ...answer,
+    'meta': {...answer['meta'] as Map<String, dynamic>, 'last_page': 1},
+  };
+}
+
 Map<String, dynamic> _fixture(String name) =>
     jsonDecode(File('../tools/screens/fixtures/$name.json').readAsStringSync())
         as Map<String, dynamic>;
@@ -73,8 +84,8 @@ class _RecordingClient extends http.BaseClient {
 
     return switch (path) {
       '/auth/me' => _json(_fixture('me'), request),
-      '/payments' => _json(_fixture('payments'), request),
-      '/deliveries' => _json(_fixture('deliveries'), request),
+      '/payments' => _json(_whole('payments'), request),
+      '/deliveries' => _json(_whole('deliveries'), request),
       '/inventory/warehouses' => _json(_fixture('inventory-warehouses'), request),
       '/inventory/balances' => _json(_balances(), request),
       _ => _json({'data': <dynamic>[], 'meta': <String, dynamic>{}}, request),
@@ -82,7 +93,7 @@ class _RecordingClient extends http.BaseClient {
   }
 
   Map<String, dynamic> _balances() {
-    final body = _fixture('inventory-balances');
+    final body = _whole('inventory-balances');
     if (!hideValuation) return body;
 
     final rows = (body['data'] as List).cast<Map<String, dynamic>>();
