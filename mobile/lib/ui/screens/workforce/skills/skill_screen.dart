@@ -211,8 +211,9 @@ class _SkillScreenState extends State<SkillScreen> {
               final num took => word('seconds', {
                 'n': (took / 1000).toStringAsFixed(took < 10000 ? 1 : 0),
               }),
-              _ => '${word('took')}: ${word('notKnown')}',
+              _ => word('notKnown'),
             },
+            under: word('took'),
             // One that was done is the usual one.
             beneath: one['state'] == 'done' && saysOf(strings, one['said']) == null
                 ? null

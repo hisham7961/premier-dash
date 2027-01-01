@@ -175,7 +175,8 @@ void main() {
       );
       expect(screen.says('Period (always)'), isTrue);
       expect(screen.says('One company (always)'), isFalse);
-      expect(screen.says('Took: Not known'), isTrue);
+      expect(screen.says('Took'), isTrue);
+      expect(screen.says('Not known'), isTrue);
     });
 
     testWidgets('names what can be used instead of one that is refused', (tester) async {
