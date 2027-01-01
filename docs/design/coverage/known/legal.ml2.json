@@ -1445,6 +1445,12 @@
       "page": "^SupplyKindsScreen$",
       "what": "^\"(إضافة شركة|إعدادات الضرائب)\" to /(legal/OnboardingScreen|TaxSettingsScreen)$",
       "why": "Both stand in the sheet of all pages under their own groups and lead there: adding a company under companies and governance, the settings of the taxes under taxes and filings."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^\"(متحكّم مشترك|معالج فرعي|لم يُحدَّد بعد|دور المنشأة لم يُحدَّد بعد)\" \\(button\\)$|^\"(متحكّم في البيانات|معالج)\" is \"دور المنشأة ",
+      "after": "تسجيل نسخة جديدة",
+      "why": "The role of the entity opens its own sheet from the form of a new version: controller, joint controller, processor with its mark, sub-processor and not settled yet. Opened by hand on entry 17 of privacy."
     }
   ],
   "renamed": [
