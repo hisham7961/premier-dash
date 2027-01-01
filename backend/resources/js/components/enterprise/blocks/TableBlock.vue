@@ -26,13 +26,14 @@ import { countryName } from '../../../lib/countries.js';
 import { formatDate, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
 import { chipOf } from '../../../lib/enterprise/tones.js';
 import { areAllEstimates, isAlike } from '../../../lib/enterprise/composition.js';
-import { READ_ONE_BY_ONE, hueOfFigure } from '../../../lib/enterprise/matters.js';
+import { NAMES_ON_A_PHONE, READ_ONE_BY_ONE, hueOfFigure } from '../../../lib/enterprise/matters.js';
 import { inView } from '../../../lib/share.js';
 import { isAvailable, isRange } from '../../../lib/metric.js';
 import { placeOf, written } from '../../../lib/enterprise/figures.js';
 import { isUsual, sameForAll } from '../../../lib/sameForAll.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 
 const props = defineProps({ block: { type: Object, required: true } });
 const { t, tn, locale } = useI18n();
@@ -205,8 +206,9 @@ const ofOne = computed(() => (isOne.value ? props.block.columns.slice(1).filter(
 
     return !(type === 'figure' && toldAbove?.value.some((tile) => tile.key === key && isAvailable(cell) && tile.value?.value === cell.value));
 }).map((column) => ({ ...column, label: sentenceOf(column.title, locale.value), isLong: ['words', 'state'].includes(column.type) && (textOf(column, props.block.rows[0].cells[column.key]) ?? '').length > (column.type === 'state' ? A_CHIP : A_LINE) })) : []));
-/** Rows that are worked through one by one are read beside their list, where there is room for both. */
-const isWorked = computed(() => view !== null && isTight?.value === false && READ_ONE_BY_ONE.includes(`${view}/${props.block.key}`));
+/** Rows that are worked through one by one are read beside their list, where there is room for both; names with a long reading each open in its place on a phone. */
+const isPhone = useNarrow();
+const isWorked = computed(() => view !== null && (isTight?.value === false ? READ_ONE_BY_ONE : isPhone.value ? NAMES_ON_A_PHONE : []).includes(`${view}/${props.block.key}`));
 const orders = computed(() => props.block.columns.filter(ordersBy).flatMap((column) => {
     const [title, isTop] = [sentenceOf(column.title, locale.value), FROM_THE_TOP.includes(column.type)];
     if (column.type === 'words') return [{ value: column.sort, label: t('enterprise.ground.orderFrom', { column: title }) }, { value: `-${column.sort}`, label: t('enterprise.ground.orderBack', { column: title }) }];
