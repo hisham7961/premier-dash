@@ -85,3 +85,7 @@ Run 53069813868 over 6ac48db95. `look/room` measured 352 addresses in three corn
 - `/workforce/memory`: two regions carry the one name "What is remembered".
 - `/strategy/research`: the headings of the searches (`h3`, a day and what came) are read as empty.
 - `/workforce/costs/budgets` and `/load`: once each, the name of the chosen page in the row stood black on black (1.14 to 1) while the pill was still turning; it is to be looked at with the motion reduced.
+
+## For every reader (`look/rights`, 26 readers over 352 addresses)
+
+165 of 9152 openings differ in more than their looks, on 42 addresses. Read on 1 January, 02:50: each page where a reader finds fewer fields, acts or amounts was opened as that reader in both releases (`set/who.mjs READER=/path`), and nothing of theirs is lost. What the look counts there is a filter over a list that never had a row, noughts said in one sentence, a form that opens at Edit, days that stand behind the sign of their drawing, and the row of a centre's pages, which stands in the bar now.

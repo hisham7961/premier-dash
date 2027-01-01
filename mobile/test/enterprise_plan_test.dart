@@ -195,6 +195,27 @@ void main() {
     expect(screen.says('Write a revision'), isFalse);
   });
 
+  testWidgets(
+    'budgets on figures a reader may not see are told as such, never as if none was written',
+    (tester) async {
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) => BudgetsOfCompanyScreen(auth: auth, filters: filters),
+        permissions: _planning,
+        answers: {
+          _budgets: {
+            'data': <_Json>[],
+            'meta': {'may_plan': false, 'not_yours': 2, 'by_hand': <_Json>[]},
+          },
+        },
+      );
+
+      expect(screen.says('Budgets on figures you have no right to see: 2.'), isTrue);
+      expect(screen.says('No budget yet.'), isFalse);
+      expect(screen.says('With an approved budget'), isFalse);
+    },
+  );
+
   testWidgets('one is written in two steps, and nothing is saved by the first', (tester) async {
     final screen = await openEnterprise(
       tester,

@@ -113,7 +113,6 @@ const named = computed(() => { const title = first.value?.title ?? ''; return /^
 .needs__rest { padding: var(--space-2) var(--space-5) var(--space-3); }
 .needs__others { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
 .needs__others li { padding-block: var(--space-2); }
-.needs__others li + li { border-block-start: 1px solid var(--line); }
 .needs__row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); color: var(--text-2); font-size: var(--type-1); text-decoration: none; }
 a.needs__row:hover .needs__rowName { text-decoration: underline; }
 .needs__rowFigure { flex: none; font-weight: var(--weight-figure); color: var(--text); }

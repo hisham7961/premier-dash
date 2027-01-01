@@ -43,11 +43,11 @@ bool isForMe(AuthController auth, Json version) =>
     !listOf(version['may']).contains('withdraw');
 
 /// Who did something to a version, and on which day.
-String byWhom(BuildContext context, Object who, Object? at) => _say(
-  Strings.of(context),
-  'list.writtenBy',
-  {'name': isolated('$who'), 'day': formatsOf(context).dayInList('$at')},
-);
+String byWhom(BuildContext context, Object who, Object? at) =>
+    _say(Strings.of(context), 'list.writtenBy', {
+      'name': isolated('$who'),
+      'day': isolated(formatsOf(context).date(formatsOf(context).dayOn(at))),
+    });
 
 /// What somebody wrote to say why, in their words and the direction of their language.
 class WhyWritten extends StatelessWidget {

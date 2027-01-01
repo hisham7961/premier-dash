@@ -2917,8 +2917,8 @@
     },
     {
       "page": "^strategy/know/OnboardingScreen$",
-      "what": "^POST /strategy/companies/1/views\\?companies\\[\\]=1 sends \\{\"name\":\"\",\"page\":\"strategy\\.accountability\",\"view\":\\{\\}\\} and sent \\{\"name\":\"\",\"page\":\"strategy\\.onboarding\",\"view\":\\{\\}\\}$",
-      "why": "A view is kept under the page it stands on (module.page in saved_views.dart). The walk presses Save this view once in the whole app, here on AccountabilityScreen, and lays that press beside every page; on the page of the onboarding the same sheet sends strategy.onboarding."
+      "what": "^POST /strategy/companies/1/views\\?companies\\[\\]=1 sends \\{\"name\":\"\",\"page\":\"strategy\\.(accountability|budget)\",\"view\":\\{\\}\\} and sent \\{\"name\":\"\",\"page\":\"strategy\\.onboarding\",\"view\":\\{\\}\\}$",
+      "why": "A view is kept under the page it stands on (module.page in saved_views.dart). The walk presses Save this view once in the whole app, here on AccountabilityScreen or BudgetScreen, and lays that press beside every page; on the page of the onboarding the same sheet sends strategy.onboarding."
     },
     {
       "page": "^strategy/spend/BudgetScreen$",
@@ -2955,6 +2955,23 @@
       "page": "^strategy/spend/BudgetScreen$",
       "what": "^(نموذج واحد|Chat|Report|Insight|Classify|Summarise)$",
       "why": "The kinds of work no model was measured on stand together under the one reason they share, Chat, Report and Insight in one row, Classify and Summarise in the next. In Arabic all five carry one name, so each is called by what it is for: conversation, reports, findings, sorting, summaries."
+    },
+    {
+      "page": "^(AnalysesScreen|WarRoomScreen)$",
+      "what": "^\"رفض\" \\(button\\)",
+      "after": "^عوامل التصفية$",
+      "why": "The name the system gives in Arabic to the ground behind an open sheet, and no act. The sheet of filters itself is gone: what the list is narrowed by stands over it as picks."
+    },
+    {
+      "page": "^ObjectivesScreen$",
+      "what": "^\"رفض\" \\(button\\)",
+      "after": "^ما يستند إليه$",
+      "why": "The name the system gives in Arabic to the ground behind an open sheet, and no act. The sheet What it rests on opens as before, and a touch beside it shuts it."
+    },
+    {
+      "page": "^(AccountabilityScreen|BriefScreen|BriefingsScreen)$",
+      "what": "^\"المساءلة\" is \"الإدارة التنفيذية المساءلة\" now",
+      "why": "The press that opens the sheet of all pages names the group and the page the reader is on; the accountability is one of the pages in that sheet, by the same name."
     }
   ]
 }

@@ -180,18 +180,19 @@ final _threeRecords = {
   },
 };
 
-Future<LegalScreen> _open(WidgetTester tester, {Json records = _noRecords}) => openLegalScreen(
-  tester,
-  LegalModule.crossBorder,
-  answers: {
-    _path: _dealings,
-    '$_path/traded': _traded,
-    _records: records,
-    '/legal/entities/1/crossings/documents/91': 403,
-  },
-  page: (auth, filters) => DealingsScreen(auth: auth, filters: filters),
-  permissions: const ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'],
-);
+Future<LegalScreen> _open(WidgetTester tester, {Json records = _noRecords, Json? dealings}) =>
+    openLegalScreen(
+      tester,
+      LegalModule.crossBorder,
+      answers: {
+        _path: dealings ?? _dealings,
+        '$_path/traded': _traded,
+        _records: records,
+        '/legal/entities/1/crossings/documents/91': 403,
+      },
+      page: (auth, filters) => DealingsScreen(auth: auth, filters: filters),
+      permissions: const ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'],
+    );
 
 Map<String, String> _lastRecords(LegalScreen page) => page.asked
     .lastWhere((one) => one.path == _records)
@@ -221,6 +222,35 @@ void main() {
       expect(page.says(words), isTrue, reason: words);
     }
     expect(page.driftingFigures(), isEmpty);
+  });
+
+  testWidgets('a period with nothing in it names what came to nought', (tester) async {
+    final data = _dealings['data']! as Json;
+    final page = await _open(
+      tester,
+      dealings: {
+        ..._dealings,
+        'data': {
+          ...data,
+          'countries': <Object>[],
+          'parts': {
+            ...data['parts']! as Json,
+            'received': {
+              'is_open': true,
+              'why': null,
+              'abroad': _figure('0.000'),
+              'largest': _figure('0.000'),
+              'largest_in_cash': _figure('0.000'),
+              'unsorted': 0,
+            },
+          },
+        },
+      },
+    );
+
+    // The piece that grips in is called by the first of them, and the others share one line beneath.
+    expect(find.text('Received from abroad'), findsOneWidget);
+    expect(page.says('Largest payment received, largest received in cash'), isTrue);
   });
 
   testWidgets('a part that is touched is read under the drawing and opens its records', (

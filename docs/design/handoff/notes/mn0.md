@@ -121,3 +121,11 @@
 - `ViewPage`: the lead begins level with the column beside it; the note of an old answer took eight points where there was none.
 - `MatchesScreen`: the box of a question has the key `choose-NUMBER` (`TAP='key:choose-7004|key:choose-7006|Yes, they are one'`). The sheet for two at once was opened by hand, its sending is held by `enterprise_links_test`: the walk does not press "Yes, they are one" a second time once it has pressed it on the lime piece, so `POST matches/several` stays named.
 - Of that part everything has its reason but that save. The second part (the pages of the tower, the areas, the questions) was still running.
+
+**Closed 1 January 2027, 03:00** (proof 53070074046 read for `QuestionScreen`, `QuestionsScreen`, `AlertScreen`, `EnterpriseSettingsScreen`, `WeightsScreen`, `MatchScreen`: no fault, every line has its reason):
+
+- `onceSaid` (`views/once_said.dart`, its own test): a reason of the server that says one sentence for every day is said once with all of its days ("on 9, 15–28 December 2026"). It is in `whyLine` and `whyMissing`, so in every view and in the questions; each reason is a paragraph of its own. Before, one box of a question opened two windows of the same sentence.
+- `QuestionScreen`: a box of the levers says its unit once to whoever hears the page; a closed account stands level with its figure.
+- On a tablet `QuestionsScreen` has the other contradictions under the one to decide, and the register of the changes under both; `EnterpriseSettingsScreen` has what is set elsewhere under the switch, beside the companies (`CenterSwitch(only:)`; the settings of the strategy still leave that place empty).
+- `RowPanel` with words and no name over its rows (kit): the words stand as far from the edge as a name does.
+- **Left:** `AreaScreen` of that proof is not read (some 7,700 lines over ten areas: the walk opens the views of an area by another way; `still.mjs enterprise '^AreaScreen$' --phone --words`), nor what it says of `ViewPage`. Of its saves `writes.mjs` names `POST views/…/file` of three views and `POST matches/several`; `enterprise_views_test` and `enterprise_links_test` hold both addresses.

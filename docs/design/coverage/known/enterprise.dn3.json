@@ -184,7 +184,7 @@
     },
     {
       "page": "^enterprise.processes$",
-      "what": ".",
+      "what": "^(الحالة التي تخلو منها تبقى مطابقة|ما يجري بين خطوتين|ما لم يُحدَّد لا يُعرض|لا يُعرض منفرداً فريق يقل عن|ما يُدفع لهذه العملية)|^\"(إضافة خطوتين|إضافة فريق)\"|^\"(هو|الفريق|عدد الأشخاص|تكلفتها الشهرية(: العملة)?)\" \\((choice|text)\\)|^5 \"لا يُعرض منفرداً فريق",
       "after": "^اقتراح المتفق عليه$",
       "why": "What is seldom said is folded in the same form under what can be added: the steps that may be left out, what passes between two steps, the teams and the cost of a month, with their hints and presses."
     },
