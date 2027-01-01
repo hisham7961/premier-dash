@@ -312,12 +312,6 @@
     },
     {
       "page": "^legal/DecisionScreen$",
-      "what": "^POST /legal/entities/1/governance-acts",
-      "after": "كتابة قرار يحل محله",
-      "why": "Opened by hand the form holds what the decision before it says, signs alone and its currency too, and sends the same body; a choice that may stay empty has its clearing in the field now, and the walk pressed it."
-    },
-    {
-      "page": "^legal/DecisionScreen$",
       "what": "^\"(ما يتصل به (اتُّخذ|نفّذه) [^\"]*|الموقعون Written by[^\"]*|اتفاقية التوزيع، للمؤجر)\" is ",
       "why": "A link between decisions is a row by the name of the other one with what joins them beneath; who signs is named over the rows, and a chosen paper is read with the name of its field."
     },
@@ -389,7 +383,7 @@
     {
       "page": "^legal/DecisionScreen$",
       "what": "^POST /legal/entities/1/governance-acts\\?companies\\[\\]=1 sends ",
-      "why": "The form begins with every particular of the decision it replaces; the walk took back the choices of it that need not be made, and what was taken back is not sent."
+      "why": "Decision 2, a delegation: the form begins with the amount and the currency of the decision it replaces, and the walk took the currency back with the button of its field, which the server refuses beside an amount as before. Decision 1, a signatory: the same walk left the currency it holds, dollars, where it had chosen dinars before. Every other particular is sent as it was."
     },
     {
       "page": "^legal/DecisionScreen$",
@@ -440,6 +434,38 @@
       "page": "^RedactedCopyScreen$",
       "what": "\\(held down\\)$",
       "why": "The words are held down on the sheet of the paper as before, to mark what is taken out; the piece at the foot says how."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^هل سجلها مكتمل؟$|^Is its record complete\\?$",
+      "why": "Where nothing on record has a last day the question heads the black piece. Where something ends, that leads, and the piece that grips into it answers the question: how many entries the record lacks, which ones, and how many nobody checked."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^\"افتح المحادثة كاملة\" (to /AssistantScreen|\\(button\\))",
+      "why": "The way to the whole conversation is the round button at the head of the sheet that asks about this company, and is read out by the same words."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^They do not exist yet\\. Nothing is due from them and no other count includes them\\.$",
+      "why": "The sentence stands under the planned companies in the list of all of them, which the line with their number opens from here."
+    },
+    {
+      "page": "^EntitiesComparedScreen$",
+      "what": "^\"(التوسّع|المحاكاة|Expansion|Simulator)\" to /(legal/ExpansionScreen|SimulatorScreen)$",
+      "why": "The two pages beside this one in its part of the center are opened from the one button with the name of the part; its sheet lists both of them."
+    },
+    {
+      "page": "^CompanyLifeScreen$",
+      "what": "^ما زال مطلوباً: المستند\\.$",
+      "after": "إنهاء هذه الخطوة",
+      "why": "A step that a document shows still is not finished without one, and the form says so in these words; the step of now is finished from the piece that leads, where the walk chose another way of ending it."
+    },
+    {
+      "page": "^LetterScreen$",
+      "what": "^\"تُنجز قبل 29 ديسمبر 2026\" is |^POST /legal/entities/1/correspondence/1/tasks",
+      "after": "إسناد مهمة",
+      "why": "The day of a task need not be said and the walk left it empty here; the form has the same five fields and sends them as before, the day among them."
     }
   ],
   "renamed": [

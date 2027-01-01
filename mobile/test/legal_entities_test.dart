@@ -9,7 +9,7 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show ExpansionTile;
-import 'package:premier_dashboard/ui/kit/kit.dart' show AskedMarks, EntryRow;
+import 'package:premier_dashboard/ui/kit/kit.dart' show AskedMarks, EntryRow, Signs;
 import 'package:premier_dashboard/ui/kit/kit.dart' as kit show Asked;
 import 'package:premier_dashboard/ui/screens/legal/companies_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
@@ -87,6 +87,36 @@ void main() {
       expect(page.says('Facts on record of each company'), isFalse);
       expect(page.says('Not recorded'), isFalse);
       expect(page.lines, isNot(contains('0')));
+    });
+
+    testWidgets('a company is searched for, and a name nobody has is said and taken back', (
+      tester,
+    ) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.entities,
+        page: (auth, filters) => CompaniesScreen(auth: auth, filters: filters),
+        answers: {
+          '/legal/entities': (Asked request) => {
+            'data': [
+              if ((request.query['search'] ?? '').isEmpty)
+                companyOf({'id': 1, 'kind': 'registered', 'name': 'Company 1', 'fact_count': 3}),
+            ],
+            'meta': const <String, dynamic>{},
+          },
+        },
+      );
+      expect(page.says('Company 1'), isTrue);
+
+      await page.tap('Search');
+      await page.enter('Name or registration number', 'zzzz');
+      await page.tap('Search');
+      expect(page.says('Company 1'), isFalse);
+      expect(page.says('Nothing here matches.'), isTrue);
+
+      await tester.tap(find.byIcon(Signs.close).last);
+      await page.settle();
+      expect(page.says('Company 1'), isTrue);
     });
 
     testWidgets('more than one Odoo system is said, and one is not', (tester) async {
