@@ -20,6 +20,7 @@ final readonly class BundledTable
      * @param  array<string, array{0: string, 1: string}>  $columns  column id to its heading and its type
      * @param  iterable<int, array<string, string|int|null>>  $rows  each keyed by column id
      * @param  list<string>  $notes
+     * @param  array<string, array<string, string>>  $words  by column, what a code of it is called where somebody reads it
      * @param  bool  $leads  whether its first line is the figure the whole file comes down to
      */
     public function __construct(
@@ -31,6 +32,7 @@ final readonly class BundledTable
         public string $class = ArtifactClass::WORKPAPER,
         public bool $appendix = false,
         public bool $leads = false,
+        public array $words = [],
     ) {}
 
     /**
@@ -48,7 +50,7 @@ final readonly class BundledTable
             }
         })();
 
-        return new self($this->name, $this->title, $this->columns, $rows, $this->notes, $this->class, $this->appendix, $this->leads);
+        return new self($this->name, $this->title, $this->columns, $rows, $this->notes, $this->class, $this->appendix, $this->leads, $this->words);
     }
 
     /** Sentences and no table: a single column that has no heading. */

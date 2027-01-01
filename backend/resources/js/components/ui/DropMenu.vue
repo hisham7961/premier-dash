@@ -85,7 +85,7 @@ defineExpose({ close });
   <span ref="root" class="drop" @keydown="onKeydown">
     <button type="button" class="drop__opener" :class="`drop__opener--${look}`" :aria-expanded="open" :aria-label="label ?? undefined" :aria-describedby="describedBy ?? undefined" :title="look === 'round' ? label : null" @click="toggle"><slot name="opener" :open="open" /></button>
     <Transition name="opens">
-      <span v-if="open" ref="panel" class="drop__panel" :class="`drop__panel--${side}`" :style="{ translate: `${moved}px` }"><slot :close="close" /></span>
+      <span v-if="open" ref="panel" data-passes class="drop__panel" :class="`drop__panel--${side}`" :style="{ translate: `${moved}px` }"><slot :close="close" /></span>
     </Transition>
   </span>
 </template>

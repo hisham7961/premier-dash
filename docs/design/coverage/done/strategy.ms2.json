@@ -55,7 +55,7 @@
     "judged": {
       "by": "judge-ms2",
       "on": "2027-01-01",
-      "words": "A channel that speaks leads with its days of the week, one that is not there with the reason and Look now. Posts and our own statistics with likes, reach and spending were opened, and no table is added to another."
+      "words": "A channel that speaks leads with its days of the week. One that cannot be opened says why with Look now, and that the posts a week are not known over the twenty posts of the table that was brought."
     }
   },
   "phone:ChannelsScreen": {
@@ -239,7 +239,7 @@
     "judged": {
       "by": "judge-ms2",
       "on": "2027-01-01",
-      "words": "Roles down, countries across, and a bead where somebody could do it: that nobody resells is seen at once. Competitors are amber. At 1024 the one that waits stands beside the threads."
+      "words": "Roles from maker to buyer on a thread for each country, one suggestion on lime to decide; the countries of the filter are found by a word, in Arabic without its vowels."
     }
   },
   "phone:ReputationScreen": {
@@ -354,6 +354,11 @@
     "seen": {
       "by": "ms2",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms2",
+      "on": "2027-01-01",
+      "words": "Drawn with two competitors read and one never read: a lane for each on posts, weeks, pause and views, ours in teal first, topics as bands of their own hues, and the unread one named once at the foot."
     }
   },
   "phonepart:ChannelLead": {
@@ -797,6 +802,11 @@
     "seen": {
       "by": "ms2",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms2",
+      "on": "2027-01-01",
+      "words": "Niche and businesses chosen stand beside the sign, each with its cross; the comparison says in its black piece that nothing fits while the papers under it stay, and with no filter set it is one pill alone."
     }
   },
   "phonepart:NumbersBeside": {
@@ -904,6 +914,11 @@
     "seen": {
       "by": "ms2",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms2",
+      "on": "2027-01-01",
+      "words": "Empty it says what may be looked for; with a paper chosen it holds the whole sentence, its address in order, and a cross that takes it out, and asks nothing more."
     }
   },
   "phonepart:PapersOfTheCompany": {
@@ -1423,6 +1438,11 @@
     "seen": {
       "by": "ms2",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms2",
+      "on": "2027-01-01",
+      "words": "Offer as a list, the other four as pills in sight with what is chosen filled; Apply stands at the foot in both languages and the rest is reached by a scroll at large letters."
     }
   },
   "phonesheet:form.paper": {
@@ -1436,6 +1456,11 @@
     "seen": {
       "by": "ms2",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms2",
+      "on": "2027-01-01",
+      "words": "Opened from a point answered with yes: the box for a word is open over seventy-nine papers by their kind, each sentence keeps its address in order in Arabic, and at 360 with large letters nothing is cut."
     }
   }
 }

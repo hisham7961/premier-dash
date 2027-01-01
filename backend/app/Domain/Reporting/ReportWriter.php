@@ -362,7 +362,7 @@ final class ReportWriter
             return $count;
         }
 
-        $onPaper = new PaperTable($width, ['column_types' => $table->types(), 'columns' => array_keys($table->columns), 'locale' => self::languageOf($meta)], isDrawn: false, leads: $table->leads);
+        $onPaper = new PaperTable($width, ['column_types' => $table->types(), 'columns' => array_keys($table->columns), 'locale' => self::languageOf($meta), 'currency' => $meta['currency'] ?? null, 'words' => $table->words], isDrawn: false, leads: $table->leads);
         $count = $onPaper->write($handle, $table->headings(), $lines);
         $leads = $leads ?: array_filter([$onPaper->atAGlance()]);
 
