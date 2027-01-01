@@ -9,14 +9,12 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal, daysUntil;
+import '../../../models/compliance.dart' show daysUntil;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show StateChip;
-import 'market_pieces.dart' show RecordRow;
 import 'paper_pieces.dart';
 
 /// How far off a day is, in words, and whether it wants attention.
