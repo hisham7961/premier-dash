@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 257 | 131 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1744 | 1568 | 2164 | 5 |
+| Parts | 1744 | 1569 | 2165 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3527 | 2355 | 3964 | 53 |
+| All | 3527 | 2356 | 3965 | 53 |
 
 19 that the release before had and this one has not.
 
@@ -40,7 +40,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 24 | 83 | 72 |
-| Legal and compliance (`legal`) | 579 | 268 | 900 | 851 |
+| Legal and compliance (`legal`) | 579 | 268 | 901 | 852 |
 | Strategy (`strategy`) | 77 | 137 | 379 | 489 |
 | AI workforce and virtual office (`workforce`) | 72 | 108 | 313 | 314 |
 | Enterprise center (V7) (`enterprise`) | 231 | 74 | 298 | 295 |
@@ -1152,7 +1152,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:enterprise.authority` | T13 Structure | `/enterprise/authority` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.trust.changeTitle`, `dialog:enterprise.trust.askTitle`, `dialog:enterprise.trust.expect` | dialog | in it | |
 | | `part:enterprise/trust/BeforeAfter`*, `part:enterprise/trust/ChosenFact`* | part | in it | |
-| r···j | `web:enterprise` | T1 Command view | `/enterprise` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r···· | `web:enterprise` | T1 Command view | `/enterprise` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | rs··j | `dialog:strategy.web.several.title` | dialog | components/center/SeveralCompanies.vue, on 9 pages |  |
 | rs··j | `dialog:reports.scheduleTitle@PlanAView` | dialog | components/enterprise/PlanAView.vue, on 9 pages |  |
 | rs··j | `dialog:enterprise.center.refused.play` | question | components/enterprise/connect/RefusedList.vue, on 2 pages, not reached: no press led to it |  |

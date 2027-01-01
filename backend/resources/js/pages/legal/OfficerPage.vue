@@ -49,5 +49,7 @@ function changed() {
       <WhoWorksOn kind="officer" which="legal" :entity="entityId" />
       <ListNotes :notes="[said(meta.note, locale)]" />
     </ResourceState>
+    <!-- Who works as the officer is another question, and is answered though this one is not. -->
+    <WhoWorksOn v-if="standing === null && officer.error.value" kind="officer" which="legal" :entity="entityId" />
   </LegalPage>
 </template>

@@ -219,22 +219,32 @@ class _CapitalScreenState extends State<CapitalScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        PagedRows(
-          first: answer,
-          page: desk.repository.capital,
-          row: (_) => const SizedBox.shrink(),
-          together: (rows) => isLaid
-              ? all(rows, null)
-              : leading(
-                  context,
-                  (grip) => all(rows, grip),
-                  (grip) => _WhichFirst(
-                    grip: grip,
-                    onOrder: () => unawaited(_order(desk, {...answer, 'data': rows})),
+        if (rowsOf(answer['data']).isEmpty)
+          LeadWords(
+            told(context, 'capital.none'),
+            name: told(context, 'capital.asked'),
+            // Where one company writes down what it would use capital for.
+            act: switch (desk.tap(context, '/strategy/capital-options')) {
+              final open? => WordLink.on(told(context, 'pages.capitalOptions'), onPressed: open),
+              null => null,
+            },
+          )
+        else
+          PagedRows(
+            first: answer,
+            page: desk.repository.capital,
+            row: (_) => const SizedBox.shrink(),
+            together: (rows) => isLaid
+                ? all(rows, null)
+                : leading(
+                    context,
+                    (grip) => all(rows, grip),
+                    (grip) => _WhichFirst(
+                      grip: grip,
+                      onOrder: () => unawaited(_order(desk, {...answer, 'data': rows})),
+                    ),
                   ),
-                ),
-          empty: LeadWords(told(context, 'capital.none'), name: told(context, 'capital.asked')),
-        ),
+          ),
         InViewLine(desk),
       ],
     );

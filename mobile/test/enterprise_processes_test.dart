@@ -192,6 +192,22 @@ void main() {
     },
   );
 
+  testWidgets('a target that waits says its days, what was before and who answers', (tester) async {
+    final screen = await _open(
+      tester,
+      answers: {
+        '$_at/agreements': _told({
+          'targets': [
+            {..._target, 'state': 'proposed'},
+          ],
+        }),
+      },
+    );
+    for (final words in ['At most 24 hours', '31 hours', 'Invented Person', 'From ']) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+  });
+
   testWidgets('it is read in Arabic', (tester) async {
     final screen = await _open(tester, locale: 'ar');
     expect(screen.says('المتفق عليه'), isTrue);

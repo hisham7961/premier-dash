@@ -38,6 +38,23 @@ String signedAs(BuildContext context, Json one) {
         });
 }
 
+/// The days a target is asked for, or those of an exception of it.
+String daysOf(BuildContext context, Json of) => of['until_day'] == null
+    ? workSay(Strings.of(context), 'fromOn', {'from': dayTold(context, of['from_day'])})
+    : workSay(Strings.of(context), 'fromTo', {
+        'from': dayTold(context, of['from_day']),
+        'to': dayTold(context, of['until_day']),
+      });
+
+/// What the measure of a target was before it was asked for.
+String wasOf(BuildContext context, Json target) => target['was'] == null
+    ? workSay(Strings.of(context), 'aim.wasUnknown')
+    : workSay(Strings.of(context), 'aim.was', {
+        'was': isolated('${target['was']}'),
+        'from': dayTold(context, target['was_from']),
+        'to': dayTold(context, target['was_to']),
+      });
+
 /// The lines of a version, by the name of each.
 Map<String, List<String>> linesOf(Json? version) => {
   for (final part in rowsOf(version?['said']))
@@ -144,9 +161,19 @@ class ProcessNext extends StatelessWidget {
               ] else ...[
                 if (kind == 'target')
                   ProseText('${one!['says']}', style: FigureSize.head.words(context)),
-                if (kind == 'target')
-                  ProseText(isolated('${one!['why']}'))
-                else
+                if (kind == 'target') ...[
+                  ProseText(isolated('${one!['why']}')),
+                  // A target asked for stands here alone, so its days, what it was before and who answers are said here.
+                  Text(
+                    [
+                      daysOf(context, one),
+                      wasOf(context, one),
+                      if (one['owner'] != null)
+                        t('aim.answers', {'name': isolated('${one['owner']}')}),
+                    ].join('\n'),
+                    style: context.type.bodySmall,
+                  ),
+                ] else
                   says(isolated('${one!['why']}')),
                 if (kind == 'version') Text(signedAs(context, one), style: context.type.bodySmall),
                 Text(t('waitsFor')),
@@ -339,12 +366,7 @@ class ProcessTargets extends StatelessWidget {
   Widget _row(BuildContext context, Json one) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => workSay(strings, key, args);
-    String days(Json of) => of['until_day'] == null
-        ? t('fromOn', {'from': dayTold(context, of['from_day'])})
-        : t('fromTo', {
-            'from': dayTold(context, of['from_day']),
-            'to': dayTold(context, of['until_day']),
-          });
+    String days(Json of) => daysOf(context, of);
     final excepted = [
       for (final its in rowsOf(one['exceptions']))
         if (its['is_over'] != true) its,
@@ -357,13 +379,7 @@ class ProcessTargets extends StatelessWidget {
       figure: measure == null
           ? null
           : Text('${one['says']}', style: EntryRow.figureStyle(context), textAlign: TextAlign.end),
-      about: one['was'] == null
-          ? t('aim.wasUnknown')
-          : t('aim.was', {
-              'was': isolated('${one['was']}'),
-              'from': dayTold(context, one['was_from']),
-              'to': dayTold(context, one['was_to']),
-            }),
+      about: wasOf(context, one),
       state: state == 'approved'
           ? null
           : NewsMark(

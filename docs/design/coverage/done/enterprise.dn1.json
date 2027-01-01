@@ -407,26 +407,21 @@
   },
   "web:enterprise": {
     "rethought": {
-      "by": "dn1",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "Does anything need me now, and how well is it known",
-      "leads": "today: the gravest matter, read whole over the days it has been open, beside the list it is chosen from; alerts: how many are open, and of them the high, the ones nobody has and the ones put off, each as a part of all; health: the score with its seven sides as a rose, a side nobody knows hatched; targets: how many are on their way, each target a bar to its own goal with the place it should be at by now; risks: every area as a band of its critical, high and medium ones; chances: the opportunity that comes first; areas: what each area brings, now over before; decisions: what waits for a decision, by name; companies: what stands instead of a comparison where there is one company; report: the gravest matter by its name with the days it has been open, and beside it what the file holds and where it is taken; ahead: that nothing is forecast yet and what would make it so",
-      "why": "What waits was a count beside a chart of the same counts. It stands by name on the lime now, with since when and whose it is, and what the lead has told is not told again in the table under it: that one begins with the second. The sides, the severities and the goals are drawn as what they are: a rose, bands, bars to a goal."
+      "leads": "today: the gravest matter, read whole over the days it has been open, beside the list it is chosen from, which says under each name how long it has been open; alerts: how many are open, and of them the high, the ones nobody has and the ones put off, each as a part of all; health: the score with its seven sides as a rose, a side nobody knows hatched; targets: how many are on their way, each target a bar to its own goal with the place it should be at by now; risks: every area as a band of its critical, high and medium ones; chances: the opportunity that comes first; areas: what each area brings, now over before; decisions: what waits for a decision, by name; companies: what stands instead of a comparison where there is one company; report: the gravest matter by its name with the days it has been open, and beside it what the file holds and where it is taken; ahead: that nothing is forecast yet and what would make it so",
+      "why": "What waits was a count beside a chart of the same counts. It stands by name on the lime now, with since when and whose it is, and what the lead has told is not told again in the table under it: that one begins with the second. The sides, the severities and the goals are drawn as what they are: a rose, bands, bars to a goal. On the page of today every matter was named twice, in the list and over the line of days: the line carries beads alone now, the days stand under the names, and what is decided and the systems that want a hand have come into the first window, the latter in words read from afar."
     },
     "seen": {
-      "by": "dn1",
-      "on": "2026-12-30"
+      "by": "rn0",
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:reports.scheduleTitle@PlanAView": {
         "words": "One dialog at the foot of every view: what is asked now is what every file is asked, and it says of which view",
-        "looked": "dn1, opened wide and on a phone, in both languages, black and chalk"
+        "looked": "rn0, opened at 1440 in the dark in Arabic and at 390 in the light in English"
       }
-    },
-    "judged": {
-      "by": "judge-dn1",
-      "on": "2026-12-30",
-      "words": "Eleven views before me. Today reads the unfulfilled tax return whole over the 360 days of all that is open, chosen from a list at its side. The areas now carry 90.80% and 99.96% as dots of a hundred beside the bars, the score of 48 stands beside its rose with four sides hatched, and the risks are bands by area. One lime each, and the phone begins with the matter itself."
     }
   },
   "web:enterprise.alert": {

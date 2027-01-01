@@ -58,7 +58,13 @@ const steps = computed(() => {
     ];
 });
 
-const facts = computed(() => ['income', 'gross_profit', props.report.is_complete ? 'expenses' : 'net_worth'].map(totalOf).filter(Boolean).map((total) => ({ key: total.what.code, label: said(total.what, locale.value), metric: total.all })));
+/** What of the result belongs to other owners stands in the way drawn beneath. Where it is not known it stands here, and why. */
+const othersUnknown = computed(() => {
+    const metric = props.report.owners?.result?.outside;
+
+    return metric && !isAvailable(metric) ? [{ key: 'others', label: words.value.theirs, metric }] : [];
+});
+const facts = computed(() => ['income', 'gross_profit', props.report.is_complete ? 'expenses' : 'net_worth'].map(totalOf).filter(Boolean).map((total) => ({ key: total.what.code, label: said(total.what, locale.value), metric: total.all })).concat(othersUnknown.value));
 
 const things = computed(() => eachOnce(props.lacking).length);
 const pages = computed(() => pagesOf(props.lacking));

@@ -224,7 +224,13 @@ class BeginWith extends StatelessWidget {
           if (open != null)
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: Act(t('steps'), kind: ActKind.main, after: Signs.onward, onPressed: open),
+              child: Act(
+                t('steps'),
+                // The signal is for a step this reader can take, and reading on is none.
+                kind: isAsked ? ActKind.main : ActKind.usual,
+                after: Signs.onward,
+                onPressed: open,
+              ),
             ),
         ]),
       ),

@@ -197,8 +197,22 @@ class DecisionScreen extends StatelessWidget {
         ? null
         : _Answers(forms, act, written: written);
 
+    final next = <Widget>[
+      for (final one in requests.skip(below == DecisionBelow.request ? 1 : 0)) request(one),
+      if (below != DecisionBelow.words) words(null),
+      if (dividend != null && below != DecisionBelow.owners)
+        DividendOwners(desk, dividend, isNoted: below == DecisionBelow.payment),
+      if (mapOrNull(act['meeting']) case final meeting?) _Meeting(meeting, told: toldInLead(act)),
+      ...bareTogether([
+        ?payments,
+        if (answers != null && below != DecisionBelow.answer) answers.panel(context),
+      ]),
+      ?_near(context, act, written),
+    ];
+
     return [
       HeldTogether(
+        beneath: [...next.take(1)],
         above: (grip) => DecidedLead(act, grip: grip, acts: acts.onward(context), written: written),
         below: (grip) => switch (below) {
           DecisionBelow.draft => acts.draft(context, grip),
@@ -224,16 +238,7 @@ class DecisionScreen extends StatelessWidget {
           DecisionBelow.words => words(grip),
         },
       ),
-      for (final one in requests.skip(below == DecisionBelow.request ? 1 : 0)) request(one),
-      if (below != DecisionBelow.words) words(null),
-      if (dividend != null && below != DecisionBelow.owners)
-        DividendOwners(desk, dividend, isNoted: below == DecisionBelow.payment),
-      if (mapOrNull(act['meeting']) case final meeting?) _Meeting(meeting, told: toldInLead(act)),
-      ...bareTogether([
-        ?payments,
-        if (answers != null && below != DecisionBelow.answer) answers.panel(context),
-      ]),
-      ?_near(context, act, written),
+      ...next.skip(1),
     ];
   }
 

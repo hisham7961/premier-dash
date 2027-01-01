@@ -272,6 +272,14 @@ void main() {
       expect(screen.says('These do not agree'), isTrue);
     });
 
+    testWidgets('says of its day that it is as of it', (tester) async {
+      final screen = await memory(tester, start: const {'part': 'known'});
+      await screen.enter('What do you want to know about?', 'perfume');
+      await screen.tap('Look it up');
+      final dated = knownAbout.where((one) => one['as_of'] != null).length;
+      expect(screen.times('As of '), dated);
+    });
+
     testWidgets('without words is not asked', (tester) async {
       final screen = await memory(tester, start: const {'part': 'known'});
       await screen.tap('Look it up');

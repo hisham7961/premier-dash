@@ -617,21 +617,33 @@ Future<void> shareKept(BuildContext context, Future<File> Function() make, [Stri
 /// What leads a record and what grips into it: hooked into each other where the window is wide enough for it, and otherwise one
 /// under the other.
 class HeldTogether extends StatelessWidget {
-  const HeldTogether({super.key, required this.above, required this.below});
+  const HeldTogether({
+    super.key,
+    required this.above,
+    required this.below,
+    this.beneath = const [],
+  });
 
   final Widget Function(Cuts? grip) above;
 
   /// Null where nothing of the page goes with its lead.
   final Widget Function(Cuts? grip)? below;
 
+  /// What follows the two, and on a tablet stands under the shorter of them ([Gripping.beneath]).
+  final List<Widget> beneath;
+
   @override
   Widget build(BuildContext context) => switch (below) {
-    null => above(null),
-    final under when Gripping.isFor(context) => Gripping(above: above, below: under),
+    null when beneath.isEmpty => above(null),
+    final under when Gripping.isFor(context) => Gripping(
+      above: above,
+      below: under,
+      beneath: beneath,
+    ),
     final under => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
-      children: [above(null), under(null)],
+      children: [above(null), ?under?.call(null), ...beneath],
     ),
   };
 }

@@ -134,3 +134,14 @@ test('the page of budgets names the version behind an amount, and leads to all o
     assert.equal(page.all('a').filter(({ props }) => /\/enterprise\/budgets\/4\?entity=7/.test(props.href ?? '')).length, 1);
     page.close();
 });
+
+test('a period of a budget nobody can say anything of says why, unless the figures over it do', async () => {
+    const because = (what) => ({ state: 'unavailable', value: null, reason: 'data_not_available', detail: `Nobody kept ${what}.`, detail_ar: `لم يُحفظ ${what}.` });
+    const course = { key: 'course', kind: 'course', title: said('Course'), says: null, days: [], lines: [{ key: 'seen', title: said('Seen to come to'), values: [{ state: 'ok', value: '1000', currency: 'KWD', decimals: 3 }, because('the summer'), because('the autumn'), because('the year')] }] };
+    const glance = { key: 'at_a_glance', kind: 'figures', title: said('At a glance'), says: null, tiles: [{ key: 'actual', title: said('What happened'), value: because('the year'), course: [] }] };
+    const page = await open('/2', { [`${budgets}/2/outlooks`]: { data: { blocks: [glance, course], open: [] }, meta: { may_keep: false } }, [`${budgets}/2`]: { data: full(budget(2), periods(['1500', '1500', '1500', '1500'])), meta: { may_plan: true } } });
+    const text = read(page);
+    page.close();
+
+    for (const what of ['the summer', 'the autumn', 'the year']) assert.equal(text.split(`Nobody kept ${what}.`).length, 2, `${what}: ${text}`);
+});
