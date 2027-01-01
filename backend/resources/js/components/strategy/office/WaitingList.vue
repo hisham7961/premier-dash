@@ -40,7 +40,7 @@ const none = computed(() => (props.waiting.has_more ? 'onlyMore' : couldNot.valu
 
 <template>
   <div class="waits">
-    <NeedsYou :title="isOthers ? t('strategy.board.inbox.title') : word('title')" :hue="isOthers ? 'amber' : 'lime'" :items="rows" :nothing="word(none)" :grips="grips" :more="isCut ? { label: word('toAll'), to: '/strategy/decisions' } : null">
+    <NeedsYou :title="isOthers ? t('strategy.board.inbox.title') : word('title')" :hue="isOthers ? 'amber' : 'lime'" :items="rows" :nothing="word(none)" :unsure="none !== 'none'" :grips="grips" :more="isCut ? { label: word('toAll'), to: '/strategy/decisions' } : null">
       <template v-if="isCut || (grips && rows.length > 1)" #first>
         <ul v-if="grips && rows.length > 1" class="next"><li v-for="one in rows.slice(1)" :key="one.key"><OpenableName :to="one.to">{{ one.title }}</OpenableName><small>{{ [one.kind, one.when].filter(Boolean).join('. ') }}</small></li></ul>
         <p v-if="isCut" class="all"><strong class="num">{{ formatNumber(waiting.count, { locale }) }}<small v-if="waiting.has_more">{{ '+' }}</small></strong><span>{{ t('current.waiting') }}</span></p></template>

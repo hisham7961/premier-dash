@@ -66,7 +66,8 @@ const pointed = ref(null);
       <Tile v-if="entries.length > 0" rank="lead" :wide="12" :title="word('acts')" :period="list.meta.value.total > entries.length ? isolateFigures(word('drawn', { n: entries.length })) : null">
         <div class="lead"><p class="lead__count"><FigureText :value="list.meta.value.total" kind="count" /></p><TrailScore :entries="entries" :lit="pointed" :chosen="list.filters.value.person" @choose="(person) => list.set({ person })" /></div>
       </Tile>
-      <FilterBar v-if="list.meta.value" class="narrow" :hidden="['from', 'to'].filter((name) => list.filters.value[name] !== '').length">
+      <!-- Entries that do not come leave what narrows them, for it may be that which stands in their way. -->
+      <FilterBar v-if="list.meta.value || ['error', 'offline'].includes(list.resource.state.value)" class="narrow" :hidden="['from', 'to'].filter((name) => list.filters.value[name] !== '').length">
         <UiField :label="word('action')" for-id="trail-action"><UiSelect id="trail-action" :model-value="list.filters.value.action" :options="actions" @update:model-value="(action) => list.set({ action })" /></UiField>
         <UiField :label="word('person')" for-id="trail-person"><UiSelect id="trail-person" :model-value="list.filters.value.person" :options="people" @update:model-value="(person) => list.set({ person })" /></UiField>
         <template #more>

@@ -40,6 +40,8 @@ const narrowed = computed(() => Object.fromEntries(NAMES.filter((name) => filter
 const drawing = useWorkforceResource((ask) => ask('/quality/reviews', { ...narrowed.value, per_page: MOST }), { also: () => narrowed.value });
 const drawn = computed(() => drawing.data.value?.data ?? []);
 const drawnOf = computed(() => ((drawing.data.value?.meta?.total ?? 0) > MOST ? isolateFigures(word('drawnLast', { n: formatNumber(MOST, { locale: locale.value }) })) : word('drawn')));
+/** One that does not answer keeps no place: in a hand the reviews would wait for it. */
+const isDrawingComing = useComing(drawing);
 const near = ref([]);
 
 const own = useWorkforceResource((ask) => ask('/quality/reviews', { state: 'waiting', reviewer: 'me', per_page: MOST }));
@@ -84,7 +86,7 @@ const groups = computed(() => [...Map.groupBy(rows.value, ({ state }) => state.c
   <WorkforcePage parted :title="t('workforce.quality.pages.reviews')" :subtitle="word('subtitle')">
     <QualityTabs />
     <NothingYet v-if="list.isFirst.value" shape="rows" :text="word('none')"><OpenableLink to="/workforce/work">{{ t('workforce.work.result.toWork') }}</OpenableLink></NothingYet>
-    <Register v-else :label="t('workforce.quality.pages.reviews')" :noun="t('workforce.quality.pages.reviews')" :held="meta?.total ?? null" :exception="exception" :drawn="drawnOf" opening="beside" :coming="isComing || drawing.data.value === null" :stands="316" :lenses="lenses" :on="filters.state || 'all'" @lens="choose">
+    <Register v-else :label="t('workforce.quality.pages.reviews')" :noun="t('workforce.quality.pages.reviews')" :held="meta?.total ?? null" :exception="exception" :drawn="drawnOf" opening="beside" :coming="isComing || isDrawingComing" :stands="316" :lenses="lenses" :on="filters.state || 'all'" @lens="choose">
       <template v-if="drawn.length > 0" #drawing><ReviewDays v-model:near="near" :reviews="drawn" :reader="`u${auth.user?.id}`" /></template>
       <template #bar>
         <FilterBar :clear="list.isNarrowed.value ? list.clear : null">
