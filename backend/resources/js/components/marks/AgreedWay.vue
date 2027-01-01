@@ -26,7 +26,7 @@ const props = defineProps({
 const host = ref(null);
 const width = useWidth(host, 820);
 /** The least room a step needs for its name beside the next one. */
-const LEAST = 88;
+const LEAST = 74;
 const runsDown = computed(() => width.value / Math.max(1, props.steps.length) < LEAST);
 const placed = computed(() => props.times.map((one, lane) => ({ ...one, lane, from: Math.min(one.from, one.to), over: Math.abs(one.to - one.from) + 1 })));
 const LINKS = { work: 'full', wait: 'open' };
