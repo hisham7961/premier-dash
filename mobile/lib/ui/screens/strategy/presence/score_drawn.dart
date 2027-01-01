@@ -160,7 +160,7 @@ class _ScoreLeadState extends State<ScoreLead> {
         Columns(
           plotsOf(Strings.of(context), of.plotted, grain: 'day'),
           says: of.saidOf(context),
-          measure: const Measure(decimals: 1),
+          measure: Measure(decimals: 1, unit: ' ${Strings.of(context)('metric.pointsUnit')}'),
           high: 112,
           hasReadout: false,
           hasTable: false,
