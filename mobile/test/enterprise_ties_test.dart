@@ -296,7 +296,7 @@ void main() {
       },
     );
 
-    expect(screen.says('No longer there'), isTrue);
+    expect(screen.says('no longer there'), isTrue);
   });
 
   testWidgets('a record beyond those shown on its way says itself what it is', (tester) async {

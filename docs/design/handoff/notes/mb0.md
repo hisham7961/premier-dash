@@ -263,4 +263,5 @@ The map of the app offers somebody from outside their notices and their settings
 - A total or an owner's part that could not be worked out tells why once, over the others (`whyMissing` in `group_pieces.dart`).
 - What no rate could convert is told apart for the book and for the renewals. They leave out different contracts.
 - A dashboard keeps the card of a course with one day alone. Only a course of two days or more is drawn into the figure it belongs to.
+- RUN 53095521896 (first window): nothing failed on the pages it was asked for; four lines had no reason, each is no loss and has one now, which the next proof will read. Subscriptions, targets, a structure and one record were not in it: their tests hold them.
 - Open: on home at 360 with 1.5 the names "Payables" and "Receivables" still break in the pillars (`kit/draw/fields.dart`); the rows under them name both whole.

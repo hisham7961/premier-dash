@@ -367,7 +367,8 @@ class CrossingScreen extends StatelessWidget {
             SmallWords([
               if (value(isData ? 'data_category' : 'supply_kind') == null)
                 '${field(isData ? 'data_category' : 'supply_kind')}: ${amidLine(said('notSaid'))}',
-              if (whose != null) '${field('customer_is_a_business')}: ${amidLine(whose)}',
+              if (!isData)
+                '${field('customer_is_a_business')}: ${amidLine(whose ?? said('notSaid'))}',
               '${field('storage_country')}: ${value('storage_country') ?? amidLine(said('notSaid'))}',
             ]),
             if (drawn.isNotEmpty)

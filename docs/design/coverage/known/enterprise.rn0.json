@@ -29,6 +29,34 @@
       "what": "^(يُحسب المرتجع هنا على يوم طلبه|الإعلان$|تكلفة البضاعة، الإعلان$|تم التسليم$|# إجمالاً$|صفحة # من #$|على ماذا تستند التكاليف|التكلفة (غير المعروفة لا تُحسب|التي يذكرها المتجر)|يستحق المتابعة$|السعر الذي ذكرته شركة التوصيل|الطلبات التي تذكر حملة واحدة|يوزّع بالتساوي على طلبات الشهر)",
       "after": "^a row",
       "why": "These words stand in the view of the orders and what is left of each, at its own address: what the costs rest on, how the advertising is shared out and what is worth following. Opened there beside the release before on 1 January; the walk came to them through a row."
+    },
+    {
+      "page": "^enterprise\\.plans$",
+      "what": "^اتفاقية التوزيع، للمؤجر$",
+      "after": "^(كتابة خطة|Write a plan)",
+      "why": "The papers of a plan are one choice in the same form, folded under Can be added with the longest loss and what the plan is; this agreement is the first paper in it, seen there on 1 January."
+    },
+    {
+      "page": "^enterprise\\.technology$",
+      "what": "^0 \"(شهرياً لما يبدو غير مستخدم|A month for what seems idle|الخدمات|Services)\"",
+      "why": "Figures that are nought are named together in one sentence, Nought in each of these, and the meaning of each, a question and not a saving, stands under it with its name."
+    },
+    {
+      "page": "^enterprise\\.technology$",
+      "what": "^غير متاح$",
+      "under": "^لمحة سريعة$",
+      "after": "^المشروع$",
+      "why": "For a project of which no service is watched the four figures nobody knows are called by their names in one sentence with the reason, in place of Not available under each of them."
+    },
+    {
+      "page": "^enterprise\\.treasury$",
+      "what": "^(2026-12|2027-0[12]) \"(Month|الشهر)\"",
+      "why": "The months of the outlook stand under the curve and in its table behind Show the figures as a table, each with what is seen and planned; the note under it names the two months it is not true of instead of three and a count."
+    },
+    {
+      "page": "^enterprise\\.treasury$",
+      "what": "^GET /enterprise/views\\?area=commerce&companies=1",
+      "why": "The number of the order in One payment leads to that order and asks for the pages of commerce and for the order itself, as before; pressed by hand on 1 January."
     }
   ]
 }
