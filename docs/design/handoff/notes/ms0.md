@@ -359,3 +359,4 @@
 - `CashDip`, `FormerAnswers` and `WayThreads` (parts of the pages of ms2) have their words and wait for a judge.
 - 53056862429 (BriefScreen, BriefingsScreen, OpportunityScreen, DecisionScreen, PlanScreen) is read: five of five whole, no save gone, nothing in `faults.md` or `clothes.md`. Nothing of this piece is open but the judge of the three parts above.
 - `both.sh` over few pages calls a form lost that an older local walk pressed on another page (`"told": "elsewhere"` in `says`): the follow-up of a brief and the work of a question are whole in the proof of GitHub.
+- `still.mjs … --words` names the calendar of PlansScreen ("Until" of a draft) since 53056862429: that proof only passed through the page and told the calendar on SessionScreen and BriefScreen. 53048904995 pressed it on the page itself, and it was opened by hand again (`/strategy/plans`, `TAP='إعداد مسودة من سؤال|حتى'`): days, months, the year and the typed day are there. It gets no reason.
