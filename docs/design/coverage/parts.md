@@ -98,8 +98,8 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:MoreAside` | part | kit/more.dart, on 274 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Span` | part | kit/page/bento.dart, on 111 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Bento` | part | kit/page/bento.dart, on 111 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:Sides` | part | kit/page/bento.dart, on 324 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:Aside` | part | kit/page/bento.dart, on 344 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:Sides` | part | kit/page/bento.dart, on 325 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:Aside` | part | kit/page/bento.dart, on 345 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Block` | part | kit/page/block.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:HueMark` | part | kit/page/block.dart, on 295 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Later` | part | kit/page/block.dart, not reached: it is on no screen that is known |  |
@@ -1199,14 +1199,14 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:enterprise/ops/ForAndAgainst` | part | screens/enterprise/ops/process_parts.dart, on 4 pages, not reached: no press led to it |  |
 | ····j | `phonepart:enterprise/ops/WhatPasses` | part | screens/enterprise/ops/way_agreed.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Stretches` | part | screens/enterprise/stretches.dart, on 21 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:HouseFront` | part | screens/enterprise/tech/skyline.dart, on 2 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:FloorKey` | part | screens/enterprise/tech/skyline.dart, on 2 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:Threads` | part | screens/enterprise/threads.dart, on 2 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:AskedTie` | part | screens/enterprise/ties/case_parts.dart, on 2 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:FirstRows` | part | screens/enterprise/ties/case_parts.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:HouseFront` | part | screens/enterprise/tech/skyline.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:FloorKey` | part | screens/enterprise/tech/skyline.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:Threads` | part | screens/enterprise/threads.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:AskedTie` | part | screens/enterprise/ties/case_parts.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:FirstRows` | part | screens/enterprise/ties/case_parts.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:SideTile` | part | screens/enterprise/ties/money_parts.dart, on 9 pages |  |
-| rs··· | `phonepart:CaseTile` | part | screens/enterprise/ties/money_parts.dart, on 2 pages |  |
-| rs··· | `phonepart:TieTile` | part | screens/enterprise/ties/money_parts.dart, on 2 pages |  |
+| rs··j | `phonepart:CaseTile` | part | screens/enterprise/ties/money_parts.dart, on 2 pages |  |
+| rs··j | `phonepart:TieTile` | part | screens/enterprise/ties/money_parts.dart, on 2 pages |  |
 | rs··j | `phonepart:enterprise/ties/WaitingCard` | part | screens/enterprise/ties/money_parts.dart, on 9 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:CoursePart` | part | screens/enterprise/views/course.dart, on 93 pages |  |
 | rs··j | `phonepart:CourseLately` | part | screens/enterprise/views/course.dart, on 6 pages |  |

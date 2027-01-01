@@ -956,35 +956,35 @@ Counts of everything are in `web.md`.
 | r···j | `phone:ThemesScreen` | screen | screens/enterprise/marketing/themes_screen.dart | empty, waiting |
 | r···j | `phone:ProcessesScreen` | screen | screens/enterprise/ops/processes_screen.dart | empty |
 | | `phonepart:ProcessNext`*, `phonepart:AgreedNow`*, `phonepart:WhatWouldChange`*, `phonepart:ProcessTargets`*, `phonepart:ProcessThoughts`*, `phonepart:WayAgreed`* | part | in it | |
-| r···· | `phone:enterprise/plan/BudgetScreen` | screen | screens/enterprise/plan/budget_screen.dart, not reached: no address and no press led to it | empty, waiting |
+| r···j | `phone:enterprise/plan/BudgetScreen` | screen | screens/enterprise/plan/budget_screen.dart, not reached: no address and no press led to it | empty, waiting |
 | | `phonepart:WhereItGoes`*, `phonepart:WhatItPlans`*, `phonepart:YearAgainst`* | part | in it | |
-| r···· | `phone:BudgetsOfCompanyScreen` | screen | screens/enterprise/plan/budgets_of_company_screen.dart | empty, waiting |
+| r···j | `phone:BudgetsOfCompanyScreen` | screen | screens/enterprise/plan/budgets_of_company_screen.dart | empty, waiting |
 | | `phonepart:BudgetYears`* | part | in it | |
 | r···j | `phone:EnterpriseSettingsScreen` | screen | screens/enterprise/settings_screen.dart | empty |
-| r···· | `phone:SupplyRulesScreen` | screen | screens/enterprise/supply/supply_rules_screen.dart | empty, waiting |
-| r···· | `phone:CostRulesScreen` | screen | screens/enterprise/tech/cost_rules_screen.dart | empty, waiting |
-| r···· | `phone:enterprise/tech/PlanScreen` | screen | screens/enterprise/tech/plan_screen.dart, not reached: no address and no press led to it | empty |
+| r···j | `phone:SupplyRulesScreen` | screen | screens/enterprise/supply/supply_rules_screen.dart | empty, waiting |
+| r···j | `phone:CostRulesScreen` | screen | screens/enterprise/tech/cost_rules_screen.dart | empty, waiting |
+| r···j | `phone:enterprise/tech/PlanScreen` | screen | screens/enterprise/tech/plan_screen.dart, not reached: no address and no press led to it | empty |
 | | `phonepart:Skyline`* | part | in it | |
-| r···· | `phone:enterprise/tech/PlansScreen` | screen | screens/enterprise/tech/plans_screen.dart | empty, waiting |
+| r···j | `phone:enterprise/tech/PlansScreen` | screen | screens/enterprise/tech/plans_screen.dart | empty, waiting |
 | | `phonepart:Street`* | part | in it | |
-| r···· | `phone:enterprise/terms/AgreementScreen` | screen | screens/enterprise/terms/agreement_screen.dart, not reached: no address and no press led to it | empty |
-| r···· | `phone:enterprise/terms/AgreementsScreen` | screen | screens/enterprise/terms/agreements_screen.dart | empty, waiting |
+| r···j | `phone:enterprise/terms/AgreementScreen` | screen | screens/enterprise/terms/agreement_screen.dart, not reached: no address and no press led to it | empty |
+| r···j | `phone:enterprise/terms/AgreementsScreen` | screen | screens/enterprise/terms/agreements_screen.dart | empty, waiting |
 | | `phonepart:StairOfEnds`* | part | in it | |
-| r···· | `phone:enterprise/ties/CaseScreen` | screen | screens/enterprise/ties/case_screen.dart | empty |
+| r···j | `phone:enterprise/ties/CaseScreen` | screen | screens/enterprise/ties/case_screen.dart | empty |
 | | `phonepart:BothSides`*, `phonepart:KeptBack`*, `phonepart:CaseSteps`*, `phonepart:CaseDecision`* | part | in it | |
-| r···· | `phone:enterprise/ties/CasesScreen` | screen | screens/enterprise/ties/cases_screen.dart | empty, waiting |
+| r···j | `phone:enterprise/ties/CasesScreen` | screen | screens/enterprise/ties/cases_screen.dart | empty, waiting |
 | | `phonepart:CasesOverDays`* | part | in it | |
-| r···· | `phone:MoneyScreen` | screen | screens/enterprise/ties/money_screen.dart | empty |
+| r···j | `phone:MoneyScreen` | screen | screens/enterprise/ties/money_screen.dart | empty |
 | | `phonepart:WayToBank`*, `phonepart:BesideTheWay`*, `phonepart:CannotBeTied`* | part | in it | |
 | r···j | `phone:TolerancesScreen` | screen | screens/enterprise/ties/tolerances_screen.dart | empty, waiting |
 | | `phonepart:Gates`*, `phonepart:OneOrTwo`* | part | in it | |
-| r···· | `phone:WayScreen` | screen | screens/enterprise/ties/way_screen.dart | empty |
+| r···j | `phone:WayScreen` | screen | screens/enterprise/ties/way_screen.dart | empty |
 | | `phonesheet:pages.way`* | sheet | in it | |
 | | `phonepart:WayStations`*, `phonepart:WayDisagrees`*, `phonepart:SaleWords`* | part | in it | |
 | r···j | `phone:AlertScreen` | screen | screens/enterprise/tower/alert_screen.dart | empty |
 | r···j | `phone:enterprise/tower/RequestScreen` | screen | screens/enterprise/tower/request_screen.dart, not reached: no address and no press led to it | empty, waiting |
 | r···j | `phone:WeightsScreen` | screen | screens/enterprise/tower/weights_screen.dart | empty, waiting |
-| r···· | `phone:AccountsScreen` | screen | screens/enterprise/treasury/accounts_screen.dart | empty |
+| r···j | `phone:AccountsScreen` | screen | screens/enterprise/treasury/accounts_screen.dart | empty |
 | | `phonepart:AccountsFree`*, `phonepart:AccountCard` | part | in it | |
 | r···j | `phone:AuthorityScreen` | screen | screens/enterprise/trust/authority_screen.dart | empty, refused, waiting |
 | | `phonepart:BeadStrings`*, `phonepart:BelievedLead`*, `phonepart:SourcesOf`*, `phonepart:BeforeAfter`* | part | in it | |
