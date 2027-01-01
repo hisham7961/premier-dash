@@ -405,7 +405,9 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
 
   Widget _row(BuildContext context, Json one, (int, int) its, String? proven, String? asks) {
     final strings = Strings.of(context);
-    List<String> names(Object? sets) => [for (final set in rowsOf(sets)) namedOf(strings, set)];
+    // They go on in a line: the first of them begins it.
+    List<String> names(Object? sets) =>
+        amidLines([for (final set in rowsOf(sets)) namedOf(strings, set)]);
     final (tells, byFile) = (names(one['datasets']), names(one['by_file_named']));
     final (connected, begun) = its;
     final (wants, state) = (_asks(one), wordOf(strings, one, 'state_label'));
