@@ -748,6 +748,32 @@ void main() {
       expect(screen.lines, contains('This is one of our own pages.'));
     });
 
+    testWidgets('why a mention was answered has the whole width over what grips in', (
+      tester,
+    ) async {
+      const why =
+          'They buy from our dealer in the north and have sold it with our consent since spring.';
+      final screen = await _open(
+        tester,
+        'strategy.reputation',
+        at: const {'mention': '1'},
+        answers: {
+          '$_at/mentions/1': _changed('presence-mentions-one', (one) {
+            one['state'] = {
+              'value': 'set_aside',
+              'label': {'key': 'state', 'text': 'Set aside', 'text_ar': 'Set aside'},
+            };
+            one['decided_by'] = 'Mariam';
+            one['decided_at'] = '2026-12-14T09:00:00Z';
+            one['because'] = why;
+          }),
+        },
+      );
+
+      expect(screen.says('Mariam'), isTrue);
+      expect(tester.getSize(find.textContaining(why)).width, greaterThan(250));
+    });
+
     testWidgets('a mention is dealt with', (tester) async {
       final screen = await _open(
         tester,

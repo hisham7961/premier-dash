@@ -141,6 +141,8 @@ The same act, for the same right, with the same questions first; nothing was tak
 
 On AccountRolesScreen a role is given from its field on the board as well as from the account; on TaxSettingsScreen the first tax without a line is decided on the lime piece as well; on HostsScreen a waiting server is approved, declined or taken away there as well; on AccountScreen a storage that waits is answered on the piece beside the lead (`mn2`, `ml1`, `ms1`). The same sheets, addresses and rights each time.
 
+On IncidentsScreen the gravest incident that nobody has is taken from the list as well (`ms3`): the same address with the same empty body, for the same right (`strategy.prepare`), and only after a sheet that names the incident, says what was found and how sure that is; on its own page it is still one press.
+
 On FilesScreen a file is brought at each source that takes one, as well as at the top of the page. On FileScreen leaving a file out is asked once more by its name before it is done, as on the web (`ms1`).
 - `premier:ai-corpus --check` in the pipeline compares a file whose days are counted from today (`resources/ai/evaluation-corpus.json`), so it fails on the first day of every month until the file is written anew. Written anew on 1 January 2027; the command should be given a day of its own (the owner's word is needed: it is PHP).
 - سؤال للمالك (لم يُغيَّر، كما في الإصدار السابق): «أكبر فرق» في صفحة المطابقة مع أودو (الويب والتطبيق) يُختار بالرقم المجرّد بين مبالغ بعملات مختلفة (د.إ، ر.س، د.ك، دولار)، فقد لا يكون الأكبر قيمةً. الاقتراح: أن يُقال لكل عملة. تعريف، فلا يُمسّ بلا إذنه.
