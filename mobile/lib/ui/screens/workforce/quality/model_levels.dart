@@ -124,14 +124,18 @@ class ModelLevels extends StatelessWidget {
                   ),
               ],
             ),
-            if (never.isNotEmpty)
-              ProseText(
-                _say(context, 'neverAsked', {
-                  'names': formatsOf(context).list([...never.values]),
-                }),
-                style: quiet,
+            if (never.isEmpty)
+              AboveGrip(grip)
+            else
+              AboveGrip(
+                grip,
+                child: ProseText(
+                  _say(context, 'neverAsked', {
+                    'names': formatsOf(context).list([...never.values]),
+                  }),
+                  style: quiet,
+                ),
               ),
-            if (grip != null) const SizedBox(height: Space.five),
           ],
         );
       },

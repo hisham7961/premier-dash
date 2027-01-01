@@ -135,10 +135,13 @@ String _aboutFigure(BuildContext context, Json one, {bool withDay = true}) {
     if (one['estimated'] == true) _t(strings, 'estimated'),
     if (mapOrNull(one['was']) case final was? when isKnownIn(was))
       // A value from before is of a day of its own.
-      '${_t(strings, 'before')} ${resultValue(context, was)}'
+      '${one['estimated'] == true ? amidLine(_t(strings, 'before')) : _t(strings, 'before')} ${resultValue(context, was)}'
           '${was['as_of'] == null ? '' : ' (${dayOf(context, was['as_of'])})'}',
     if (withDay)
-      if (one['as_of'] case final day?) '${_t(strings, 'asOf')} ${dayOf(context, day)}',
+      if (one['as_of'] case final day?)
+        one['estimated'] == true || isKnownIn(mapOf(one['was']))
+            ? amidLine('${_t(strings, 'asOf')} ${dayOf(context, day)}')
+            : '${_t(strings, 'asOf')} ${dayOf(context, day)}',
     if (mapOrNull(one['said']) case final said?) inLanguage(strings, said['text'], said['text_ar']),
   ]);
 }
@@ -367,7 +370,7 @@ class ResultUntold extends StatelessWidget {
             about: together(strings, [
               ...one.names,
               if (one.days.isNotEmpty)
-                '${_t(strings, 'asOf')} ${[for (final day in one.days) dayOf(context, day)].join(strings.isArabic ? '، ' : ', ')}',
+                '${one.names.isEmpty ? _t(strings, 'asOf') : amidLine(_t(strings, 'asOf'))} ${[for (final day in one.days) dayOf(context, day)].join(strings.isArabic ? '، ' : ', ')}',
             ]),
           ),
       ],
@@ -497,7 +500,10 @@ class ResultFolds extends StatelessWidget {
           inLanguage(strings, one['title'], one['title_ar']) ?? within('sourceKind', one['kind']),
           together(strings, [
             if (one['title'] != null) within('sourceKind', one['kind']),
-            if (one['as_of'] case final day?) '${_t(strings, 'asOf')} ${dayOf(context, day)}',
+            if (one['as_of'] case final day?)
+              one['title'] == null
+                  ? '${_t(strings, 'asOf')} ${dayOf(context, day)}'
+                  : amidLine('${_t(strings, 'asOf')} ${dayOf(context, day)}'),
           ]),
         ),
     };
@@ -521,7 +527,7 @@ class ResultFolds extends StatelessWidget {
             ? _t(strings, 'noSources')
             : _t(strings, 'noSources').replaceFirst(RegExp(r'\.$'), ''),
       if (coverage.isNotEmpty)
-        '${_t(strings, 'coverage')}: ${formatsOf(context).list(coverage.toList())}',
+        '${sources.isEmpty ? amidLine(_t(strings, 'coverage')) : _t(strings, 'coverage')}: ${formatsOf(context).list(coverage.toList())}',
     ]);
     final assumptions = [
       for (final one in rowsOf(result['assumptions'])) saidIn(strings, one['words']) ?? '',

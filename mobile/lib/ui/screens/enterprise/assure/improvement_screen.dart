@@ -245,7 +245,7 @@ class _Improvement extends StatelessWidget {
             BesideGrip(
               grip,
               child: Headline(
-                isDropped
+                joined != null
                     ? t('stages.dropped')
                     : isOver
                     ? t('outcome')

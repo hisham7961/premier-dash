@@ -126,7 +126,8 @@ class CenterList extends StatefulWidget {
 
   /// What is counted, in this register's own words and in the plural of the server's total: "545
   /// movements". Without it the line says the plain count, which gives the how many but not the of what.
-  final String Function(BuildContext context, int total)? counted;
+  /// Null where what leads the page has said the figure already.
+  final String? Function(BuildContext context, int total)? counted;
 
   /// Beside what the line says folded: the one press that answers it, where the page has one — the way
   /// back to all the records of a register a link opened on one of them.
@@ -361,7 +362,9 @@ class _CenterListState extends State<CenterList> {
         ? null
         : above > 0
         ? Strings.of(context).plural('search.more', total - above)
-        : widget.counted?.call(context, total) ?? Strings.of(context).plural('list.count', total),
+        : widget.counted == null
+        ? Strings.of(context).plural('list.count', total)
+        : widget.counted!(context, total),
     picks: _picks(context),
     cautions: cautions,
     act: widget.act,
@@ -388,7 +391,9 @@ class _CenterListState extends State<CenterList> {
           Shape.rows(6),
         ],
       ),
-      over: _filters.isEmpty ? null : (context) => _line(context, const [], 0, const []),
+      over: _filters.isEmpty && widget.scope.isEmpty
+          ? null
+          : (context) => _line(context, const [], 0, const []),
       builder: (context, answer) => PagedRows(
         first: answer,
         page: (page) => widget.ask(_filters, page),
