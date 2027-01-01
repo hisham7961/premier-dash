@@ -38,6 +38,10 @@ Called calledIn(BuildContext context, Object? companies) {
 String namesOf(BuildContext context, Iterable<Object?> ids, Called called) =>
     formatsOf(context).list([for (final id in ids) called(id)]);
 
+/// All of them by name: whom a sheet is about that is opened over several companies.
+String namesIn(BuildContext context, List<Json> companies) =>
+    namesOf(context, [for (final one in companies) one['id']], calledIn(context, companies));
+
 /// The address of a page that is about [company]. Without it the page would open on another one.
 String? linkOf(Object? link, Object? company) {
   final address = Uri.tryParse('${link ?? ''}');

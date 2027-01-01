@@ -279,11 +279,7 @@ class _BankAndCash extends StatelessWidget {
       about: said('balance'),
       foot: ProseText(
         {
-          for (final account in accounts)
-            ..._whyMissing(context, [
-              (said('balance'), Metric.from(account['recorded_balance'])),
-              (said('unmatched'), Metric.from(account['not_matched_yet'])),
-            ]),
+          ..._whyOf(context, strings, accounts),
           ?inLanguage(strings, about['en'], about['ar']),
         }.join('\n'),
         style: context.type.bodySmall,
@@ -294,6 +290,30 @@ class _BankAndCash extends StatelessWidget {
       ],
     );
   }
+
+  /// Why a figure of an account is missing, once for all accounts it is missing of, and with their names where others have it.
+  List<String> _whyOf(BuildContext context, Strings strings, List<Json> accounts) {
+    final formats = formatsOf(context);
+    final whose = <String, List<String>>{};
+    for (final account in accounts) {
+      final whys = _whyMissing(context, [
+        (strings('legal.closing.bank.balance'), Metric.from(account['recorded_balance'])),
+        (strings('legal.closing.bank.unmatched'), Metric.from(account['not_matched_yet'])),
+      ]);
+      for (final why in whys) {
+        (whose[why] ??= []).add(_nameOf(strings, account));
+      }
+    }
+
+    return [
+      for (final MapEntry(key: why, value: names) in whose.entries)
+        names.length == accounts.length ? why : formats.facts([formats.list(names), amidLine(why)]),
+    ];
+  }
+
+  static String _nameOf(Strings strings, Json account) => isolated(
+    inLanguage(strings, account['name'], account['name_ar']) ?? '${account['code'] ?? ''}',
+  );
 
   Widget _account(
     BuildContext context,
@@ -313,9 +333,7 @@ class _BankAndCash extends StatelessWidget {
     ]);
 
     return FoldRow(
-      name: isolated(
-        inLanguage(strings, account['name'], account['name_ar']) ?? '${account['code'] ?? ''}',
-      ),
+      name: _nameOf(strings, account),
       isOpen: isFirst,
       about: unmatched.isAvailable
           ? '${said('unmatched')}: ${_measureOf([unmatched]).write(_amountOf(unmatched))}'

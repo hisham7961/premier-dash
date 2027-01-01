@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart' show ChosenFile;
 import 'package:premier_dashboard/models/records.dart' show Company;
+import 'package:premier_dashboard/ui/kit/kit.dart' show CheckSkyline;
 import 'package:premier_dashboard/ui/screens/legal/closing_people_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/closing_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
@@ -544,6 +545,57 @@ void main() {
       expect(page.says('No approved rule governs it.'), isTrue);
       expect(page.says('Difference'), isFalse, reason: 'there is nothing to compare with');
       expect(page.says('Open every line'), isFalse, reason: 'it needs the right to read reports');
+    });
+
+    testWidgets('a finger on the drawing of the checks reads the column under it', (tester) async {
+      final page = await _period(tester, wholePeriod(november), part: 'Figures');
+      int read(String name) => page.lines.where((line) => line == name).length;
+      final before = read('Invoices without tax');
+      final drawn = find.descendant(
+        of: find.byType(CheckSkyline),
+        matching: find.byType(CustomPaint),
+      );
+      await tester.ensureVisible(find.byType(CheckSkyline));
+      await tester.pumpAndSettle();
+      final field = tester
+          .widgetList<CustomPaint>(drawn)
+          .indexed
+          .where((one) => '${one.$2.painter.runtimeType}' == '_Skyline')
+          .map((one) => tester.getRect(drawn.at(one.$1)))
+          .single;
+      final finger = await tester.startGesture(Offset(field.left + 8, field.center.dy));
+      await tester.pumpAndSettle();
+
+      expect(read('Invoices without tax'), before + 1, reason: '${page.lines}');
+      await finger.up();
+    });
+
+    testWidgets('a reason that holds for one account alone says which', (tester) async {
+      final ledger = closingFigures(11)['$closingPath/11/bank-and-cash']! as Map;
+      final books = ledger['data'] as Map;
+      final bank = (books['journals'] as List).first as Map;
+      final page = await _period(
+        tester,
+        wholePeriod(november),
+        part: 'Figures',
+        more: {
+          '$closingPath/11/bank-and-cash': {
+            'data': {
+              ...books,
+              'journals': [
+                {...bank, 'not_matched_yet': money('2.000')},
+                {...bank, 'journal': 4, 'name': 'Example Cash'},
+              ],
+            },
+          },
+        },
+      );
+
+      expect(
+        page.says('Example Cash, not matched yet: Matching is not read.'),
+        isTrue,
+        reason: '${page.lines}',
+      );
     });
 
     testWidgets('the statement of the bank stands beside the books, and a missing one says so', (

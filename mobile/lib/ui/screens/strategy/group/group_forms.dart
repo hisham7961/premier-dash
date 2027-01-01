@@ -233,56 +233,61 @@ PageAct optionStep(BuildContext context, CapitalOptionsRepository options, Json 
 }
 
 /// How options are weighed: the currency, what there is, and what each criterion counts.
-Future<Json?> askForOrder(BuildContext context, {required Json held, required Json weights}) =>
-    showSheet<Json>(
-      context,
-      FormSheet(
-        title: told(context, 'write.orderTitle'),
-        body: told(context, 'write.orderBody'),
-        action: told(context, 'write.orderAct'),
-        held: {
-          'currency': held['currency'],
-          'available': held['available'],
-          for (final one in criteria)
-            if ((mapOrNull(held['weights']) ?? weights)[one] case final weight?)
-              'weight_$one': '$weight',
-        },
-        // They have their usual value: what they are set to is said on the line they stand under.
-        usual: {for (final one in criteria) 'weight_$one'},
-        waitsUnder: told(context, 'capital.weighed'),
-        asks: (_) => [
-          FormAsk.words(
-            'currency',
-            told(context, 'write.currency'),
-            hint: told(context, 'write.currencyHint'),
-            required: true,
-          ),
-          FormAsk.words(
-            'available',
-            told(context, 'write.available'),
-            hint: told(context, 'write.availableHint'),
-            number: true,
-          ),
-          for (final (index, one) in criteria.indexed)
-            FormAsk.words(
-              'weight_$one',
-              told(context, 'weights.$one'),
-              hint: index == 0 ? told(context, 'write.weightHint') : null,
-              number: true,
-            ),
-        ],
-        send: (answers) async {
-          final said = {for (final one in criteria) one: ?typed(answers['weight_$one'])};
-
-          return <String, dynamic>{
-            'currency': typed(answers['currency'])!.toUpperCase(),
-            'available': ?typed(answers['available']),
-            // One that was left empty counts nothing beside the others.
-            if (said.isNotEmpty) 'weights': {for (final one in criteria) one: said[one] ?? '0'},
-          };
-        },
+Future<Json?> askForOrder(
+  BuildContext context,
+  GroupDesk desk, {
+  required Json held,
+  required Json weights,
+}) => showSheet<Json>(
+  context,
+  FormSheet(
+    title: told(context, 'write.orderTitle'),
+    about: namesIn(context, desk.companies),
+    body: told(context, 'write.orderBody'),
+    action: told(context, 'write.orderAct'),
+    held: {
+      'currency': held['currency'],
+      'available': held['available'],
+      for (final one in criteria)
+        if ((mapOrNull(held['weights']) ?? weights)[one] case final weight?)
+          'weight_$one': '$weight',
+    },
+    // They have their usual value: what they are set to is said on the line they stand under.
+    usual: {for (final one in criteria) 'weight_$one'},
+    waitsUnder: told(context, 'capital.weighed'),
+    asks: (_) => [
+      FormAsk.words(
+        'currency',
+        told(context, 'write.currency'),
+        hint: told(context, 'write.currencyHint'),
+        required: true,
       ),
-    );
+      FormAsk.words(
+        'available',
+        told(context, 'write.available'),
+        hint: told(context, 'write.availableHint'),
+        number: true,
+      ),
+      for (final (index, one) in criteria.indexed)
+        FormAsk.words(
+          'weight_$one',
+          told(context, 'weights.$one'),
+          hint: index == 0 ? told(context, 'write.weightHint') : null,
+          number: true,
+        ),
+    ],
+    send: (answers) async {
+      final said = {for (final one in criteria) one: ?typed(answers['weight_$one'])};
+
+      return <String, dynamic>{
+        'currency': typed(answers['currency'])!.toUpperCase(),
+        'available': ?typed(answers['available']),
+        // One that was left empty counts nothing beside the others.
+        if (said.isNotEmpty) 'weights': {for (final one in criteria) one: said[one] ?? '0'},
+      };
+    },
+  ),
+);
 
 /// How two options belong together. [held] is what the center only supposes. What can be chosen is asked for
 /// when the form is opened.
