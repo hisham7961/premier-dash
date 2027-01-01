@@ -31,7 +31,8 @@ import Tile from '../../../components/layout/Tile.vue';
 import VersionsPart from '../../../components/workforce/plan/VersionsPart.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
-import { drawnOf, figuresOf, linesOf } from '../../../lib/workforce/resultSays.js';
+import Untold from '../../../components/ui/Untold.vue';
+import { drawnOf, figuresOf, linesOf, untoldIn, wantsAWord } from '../../../lib/workforce/resultSays.js';
 import { inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { isUnderWay } from '../../../lib/workforce/plans.js';
@@ -59,6 +60,8 @@ useWhileUnderWay(() => isUnderWay(project.value), () => record.again(), 10000);
 
 const mayChange = computed(() => project.value.may.includes('change'));
 /** A version that waits for a word and has something to read; one that still asks shows its question alone. */
+/** A plan without a part has nothing to draw: why it cannot begin stands under where the project stands. */
+const isDrawn = computed(() => (project.value.proposed?.steps.length ?? 0) > 0);
 const hasSteps = computed(() => project.value.proposed !== null && (project.value.proposed.steps.length > 0 || project.value.proposed.problems.length > 0));
 /** What the result says first, and what stands behind it: the notices, what is not known, what was taken as given and where it is from. */
 const opens = computed(() => {
@@ -72,13 +75,16 @@ const opens = computed(() => {
 const behind = computed(() => {
     const { leading, lines } = opens.value;
 
-    return { ...result.value, answer: linesOf(result.value, leading ? [leading] : []).filter((line, at, all) => !lines.includes(line) && all.findIndex(({ text }) => text === line.text) === at) };
+    return { ...result.value, unknown: [], findings: result.value.findings.filter((one) => !wantsAWord(one)), answer: linesOf(result.value, leading ? [leading] : []).filter((line, at, all) => !lines.includes(line) && all.findIndex(({ text }) => text === line.text) === at) };
 });
 /** Which of what it has come to stands on the piece that leads. */
-const leadsBy = computed(() => (opens.value ? 'result' : project.value.plan ? 'plan' : hasSteps.value ? 'proposed' : 'about'));
+const leadsBy = computed(() => (opens.value ? 'result' : project.value.plan ? 'plan' : isDrawn.value ? 'proposed' : 'about'));
 /** How much stands behind the result, in one line. */
+/** What is urgent, where two answers differ and what is not known with its reason are told before anything is opened. */
+const urgent = computed(() => ({ answer: [], advice: [], words: null, findings: result.value.findings.filter(wantsAWord) }));
+const untold = computed(() => untoldIn(result.value, figuresOf(result.value).unknown, locale.value, t('workforce.work.result.asOf')));
 const behindSays = computed(() => inOneLine([
-    ...(result.value.findings.length > 0 ? [tn('workforce.chief.project.notices', result.value.findings.length)] : []), tn('workforce.chief.project.sources', result.value.sources.length),
+    ...(behind.value.findings.length > 0 ? [tn('workforce.chief.project.notices', behind.value.findings.length)] : []), tn('workforce.chief.project.sources', result.value.sources.length),
 ], locale.value));
 const LEDS = { order: 'led_order', approval: 'led_approval' };
 </script>
@@ -94,7 +100,7 @@ const LEDS = { order: 'led_order', approval: 'led_approval' };
           <template #lead="{ grips }">
             <Tile v-if="leadsBy === 'result'" rank="lead" :title="word('result')" :grips="grips">
               <ResultOpens v-bind="opens" />
-              <p class="project__told"><StateMark of="result" :state="result.state" /> <OpenableLink class="project__way" :to="project.result.to">{{ word('openResult') }}</OpenableLink></p>
+              <p class="project__told"><StateMark of="result" :state="result.state" :why="result.why" /> <span v-if="result.is_of_a_former_aim">{{ t('workforce.work.result.former') }}</span> <OpenableLink class="project__way" :to="project.result.to">{{ word('openResult') }}</OpenableLink></p>
             </Tile>
             <Tile v-else-if="leadsBy === 'plan'" rank="lead" :title="word('graph')" :grips="grips"><PlanSteps :plan="project.plan" :result="project.result?.to ?? null" /></Tile>
             <Tile v-else rank="lead" :title="word('about')" :grips="grips"><ProjectAbout :project="project" leads /></Tile>
@@ -108,7 +114,10 @@ const LEDS = { order: 'led_order', approval: 'led_approval' };
         </Gripping>
         <p v-if="project.result?.is_closed_to_you" class="project__note">{{ word('closed') }}</p>
         <WorkforceRegion v-else-if="project.result && !opens" :title="word('result')"><LineRows><ResultRow :result="project.result" own /></LineRows></WorkforceRegion>
+        <ResultAnswer v-if="opens && urgent.findings.length > 0" :result="urgent" :level="2" />
+        <Tile v-if="opens && untold.length > 0" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
         <FoldedPart v-if="opens" :label="word('behind')" :says="behindSays"><div class="project__behind"><ResultAnswer bare :result="behind" /><ResultBasis :result="behind" /></div></FoldedPart>
+        <PlanPart v-if="leadsBy === 'about' && hasSteps" :plan="project.proposed" />
         <FoldedPart v-if="hasSteps && project.plan" :label="word('another')" :says="word('anotherSays', { n: project.plan.number })">
           <PlanPart :plan="project.proposed" :may="mayChange" :busy="acts.busy.value" @settle="acts.settle" />
         </FoldedPart>

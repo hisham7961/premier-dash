@@ -130,7 +130,7 @@ const correct = () => dialog.ask(() => {
             <p>{{ word('examples') }}</p>
             <UiButton v-for="one in Object.keys(EXAMPLES)" :key="one" size="sm" @click="begin(word(`example.${one}`))">{{ word(`example.${one}`) }}</UiButton>
           </div>
-          <details v-if="plan" class="taken" :class="{ 'is-past': busy || isAnother }" :open="isRoomy">
+          <details v-if="plan" class="taken" :class="{ 'is-past': busy || isAnother }" :open="isRoomy || understood.outside.length > 0">
             <summary><h3>{{ t('workforce.chief.understood.title') }}</h3></summary>
             <div class="taken__in">
               <UnderstoodPart v-if="understood.purpose || understood.outside.length > 0" :plan="plan" />
