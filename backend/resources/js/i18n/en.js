@@ -13624,6 +13624,7 @@ export default {
             blocked: 'Blocked',
             invoicing_legacy: 'Legacy',
         },
+        paymentUnknown: 'Payment not known',
         // What the register leads with, and the narrowings behind it. Each is a filter the endpoint already takes.
         overdue: 'Overdue',
         // Odoo's own word for where the document itself stands, which is not where its money stands.

@@ -1330,7 +1330,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:UiInput` | part | components/UiInput.vue, on 426 pages |  |
 | rs··j | `part:UiModal` | part | components/UiModal.vue, on 424 pages |  |
 | rs··j | `part:UiSelect` | part | components/UiSelect.vue, on 424 pages |  |
-| rs··j | `part:UiSwitch` | part | components/UiSwitch.vue, on 21 pages |  |
+| rs··j | `part:UiSwitch` | part | components/UiSwitch.vue, on 22 pages |  |
 | rs··j | `part:UiTextArea` | part | components/UiTextArea.vue, on 286 pages |  |
 | rs··j | `part:WaitedFile` | part | components/WaitedFile.vue, on 12 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:WaterfallChart` | drawing | components/WaterfallChart.vue, on 13 pages |  |

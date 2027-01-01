@@ -1802,7 +1802,7 @@
 {"id":"part:UiInput","kind":"part","name":"UiInput","file":"components/UiInput.vue","center":"shared","onPages":426},
 {"id":"part:UiModal","kind":"part","name":"UiModal","file":"components/UiModal.vue","center":"shared","onPages":424},
 {"id":"part:UiSelect","kind":"part","name":"UiSelect","file":"components/UiSelect.vue","center":"shared","onPages":424},
-{"id":"part:UiSwitch","kind":"part","name":"UiSwitch","file":"components/UiSwitch.vue","center":"shared","onPages":21},
+{"id":"part:UiSwitch","kind":"part","name":"UiSwitch","file":"components/UiSwitch.vue","center":"shared","onPages":22},
 {"id":"part:UiTextArea","kind":"part","name":"UiTextArea","file":"components/UiTextArea.vue","center":"shared","onPages":286},
 {"id":"part:VarianceText","kind":"part","name":"VarianceText","file":"components/VarianceText.vue","center":"forecasts","within":"web:budgets","on":["budgets"]},
 {"id":"part:WaitedFile","kind":"part","name":"WaitedFile","file":"components/WaitedFile.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"onPages":12},
