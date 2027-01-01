@@ -162,4 +162,61 @@ final class ATableOnPaperTest extends TestCase
         // Nothing is put where a figure is not known, and a remark nobody made has no row.
         self::assertStringNotContainsString('What could not be read', $html);
     }
+
+    #[Test]
+    public function a_statement_in_parts_is_one_table_and_leads_with_what_only_the_whole_has(): void
+    {
+        $of = static fn (array $last): array => [
+            ['Assets', '1010', 'Bank and cash', '50.000', '50.000', 'KWD'], ['Income', '4010', 'Income', '40.000', '40.000', 'KWD'],
+            [null, null, 'Total: Income', '40.000', '40.000', 'KWD'], [null, null, 'Total: Result', '30.000', '30.000', 'KWD'], ...$last,
+        ];
+        $written = static function (array $rows): array {
+            $table = new PaperTable(new PageWidth, ['columns' => ['section', 'code', 'line', 'companies', 'total', 'currency'], 'column_types' => ['text', 'text', 'text', 'money', 'money', 'text'], 'currency' => 'KWD']);
+            $handle = fopen('php://memory', 'w+b');
+            $table->write($handle, ['Part', 'Code', 'Line', 'Companies', 'Total', 'Currency'], (static fn () => yield from $rows)());
+            rewind($handle);
+
+            return [(string) stream_get_contents($handle), $table->leads()];
+        };
+        [$html, $leads] = $written($of([]));
+
+        self::assertSame(1, substr_count($html, '<table'));
+        self::assertSame(3, substr_count($html, '<tr class="part">'));
+        // The totals have a name over them, and no black band stands there with nothing in it.
+        self::assertStringContainsString('<bdi>Totals</bdi>', $html);
+        self::assertStringNotContainsString('class="whose"', $html);
+        // The head of the file names the currency.
+        self::assertStringNotContainsString('On every row', $html);
+        self::assertSame(['<bdi>Total: Result</bdi>'], array_column($leads, 'says'));
+
+        [, $leads] = $written($of([[null, null, 'Result of its own owners', null, '20.000', 'KWD'], [null, null, 'Net worth of its own owners', null, '90.000', 'KWD']]));
+        self::assertSame(['<bdi>Result of its own owners</bdi>', '<bdi>Net worth of its own owners</bdi>'], array_column($leads, 'says'));
+    }
+
+    #[Test]
+    public function rows_of_which_one_sentence_is_all_there_is_are_named_together_over_it(): void
+    {
+        $why = 'The books of this company were read up to 30 December 2026, and these days go on after it.';
+        $html = self::alone(['columns' => ['part', 'figure', 'one', 'two'], 'column_types' => ['text', 'text', 'number', 'number']], ['Part', 'Figure', 'First Company', 'Second Company'], [
+            ['2026', 'Revenue', $why, $why], ['2026', 'Net profit', $why, $why], ['2026', 'Cash', '5.000', $why],
+            ['2025', 'Revenue', '7.000', '8.000'], ['2025', 'Net profit', $why, $why], ['2025', 'Cash', '1.000', '2.000'],
+        ]);
+
+        self::assertStringContainsString('<bdi>Revenue</bdi>, <bdi>Net profit</bdi></td>', $html);
+        // Said once for the two of them, once for the third, which has a figure, and once under another head.
+        self::assertSame(3, substr_count($html, 'class="told"'));
+        // A figure keeps its own place, though most of its column are sentences.
+        self::assertSame(1, preg_match('~<bdi>Revenue</bdi></td><td[^>]*>.{0,40}7.{0,30}</td><td[^>]*>.{0,40}8~', $html));
+        self::assertLessThan(strpos($html, '<bdi>2025</bdi>'), strpos($html, '<bdi>Cash</bdi>'));
+    }
+
+    #[Test]
+    public function a_reason_longer_than_a_name_stands_under_its_row(): void
+    {
+        $html = self::alone(['columns' => ['figure', 'value', 'reason'], 'column_types' => ['text', 'money', 'text']], ['Figure', 'Value', 'If unavailable, why'], [
+            ['Sales', '1.000', ''], ['Change in points', '', 'This is no share, so it has no change in points to tell.'], ['Profit', '2.000', ''],
+        ]);
+
+        self::assertMatchesRegularExpression('~<tr class="told"><td[^>]*><p><b><bdi>If unavailable, why</bdi></b> This is no share~', $html);
+    }
 }
