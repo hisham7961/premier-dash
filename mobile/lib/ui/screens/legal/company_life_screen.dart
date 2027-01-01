@@ -816,7 +816,7 @@ RecordPanel _passed(
 
   return RecordPanel(
     title: strings('legal.succession.title'),
-    note: rows.isEmpty ? null : strings('legal.succession.body'),
+    note: strings('legal.succession.body'),
     rows: [
       for (final row in rows)
         if (row['withdrawn_at'] == null) _succession(strings, row),
