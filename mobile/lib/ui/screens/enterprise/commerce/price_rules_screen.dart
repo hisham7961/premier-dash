@@ -287,7 +287,10 @@ class _PricesState extends State<_Prices> {
           ),
         ),
         if (way != null)
-          Act(strings('legal.shared.openApprovals'), kind: ActKind.main, onPressed: way),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Act(strings('legal.shared.openApprovals'), kind: ActKind.main, onPressed: way),
+          ),
         if (waits.length > 1)
           Text(strings.plural('enterprise.commerce.moreWait', waits.length - 1)),
       ],

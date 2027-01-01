@@ -651,7 +651,7 @@ class _Signatures extends StatelessWidget {
 
     return _Rows(
       rows: [
-        if (requests.isEmpty) NothingYet(said('none')),
+        if (requests.isEmpty) NothingYet(said('none')) else _SubHead(said('title')),
         for (final row in requests)
           SignatureRow(
             row,

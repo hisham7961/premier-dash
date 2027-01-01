@@ -113,7 +113,11 @@ class WorthSaid extends StatelessWidget {
   static Widget _amount(BuildContext context, Metric amount) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 1.25,
     child: amount.isRange
-        ? ViewFigure(amount, style: FigureSize.head.words(context))
+        ? FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: ViewFigure(amount, style: FigureSize.head.words(context)),
+          )
         : Figure(amount, size: FigureSize.lead),
   );
 

@@ -205,7 +205,7 @@ class _MemoryItemScreenState extends State<MemoryItemScreen> {
               ),
             life,
             // The piece below grips into this foot, so that no day is cut by it.
-            if (grip != null) const SizedBox(height: Space.seven),
+            if (grip != null) AboveGrip(grip),
           ],
         );
       },
