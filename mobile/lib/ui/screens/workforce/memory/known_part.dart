@@ -265,7 +265,6 @@ class KnownRow extends StatelessWidget {
 
     return EntryRow(
       name: isolated(about ?? from ?? ''),
-      figureText: known['as_of'] == null ? null : dayInRow(context, known['as_of']),
       beneath: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.one,
@@ -283,6 +282,8 @@ class KnownRow extends StatelessWidget {
               memoryWord(strings, 'layer', known['layer']),
               memoryWord(strings, 'kind', known['kind']),
               if (known['id'] != null) memoryWord(strings, 'authority', known['authority']),
+              // Beside the day it holds until, a day without a word says nothing.
+              if (known['as_of'] != null) word('asOf', {'day': dayInRow(context, known['as_of'])}),
               if (known['until'] != null) word('until', {'day': dayInRow(context, known['until'])}),
             ]),
             style: quiet,
