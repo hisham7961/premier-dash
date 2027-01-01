@@ -1,0 +1,155 @@
+{
+  "reasons": [
+    {
+      "page": "^(QualityScreen|ReviewsScreen|workforce/quality/ReviewScreen|QualityRulesScreen|PerformanceScreen|PerformanceOfScreen|workforce/quality/AdviceScreen|ModelsScreen|MemoryScreen|MemoryItemScreen|PreferencesScreen|PublicKnowledgeScreen)$",
+      "what": "^\"(الحوكمة والرقابة|التعلّم والأداء)\" is \"\\1 ",
+      "why": "The button over the page names the open page of the centre behind the centre itself; it opens the same sheet of pages."
+    },
+    {
+      "page": "^(QualityScreen|ReviewsScreen|workforce/quality/ReviewScreen|QualityRulesScreen|PerformanceScreen|PerformanceOfScreen|workforce/quality/AdviceScreen|ModelsScreen|MemoryScreen|MemoryItemScreen|PreferencesScreen|PublicKnowledgeScreen)$",
+      "what": "^\"(الأكاديمية|الدروس|التكاليف|النماذج|الأداء|الإعدادات|ما يجوز للموظفين|الإيقاف والطوارئ)\" to /",
+      "why": "The tabs of the centre became one button over the page; every page of the centre stands in the sheet it opens, this one among them."
+    },
+    {
+      "page": "^(QualityScreen|ReviewsScreen|workforce/quality/ReviewScreen|QualityRulesScreen|PerformanceScreen|PerformanceOfScreen|workforce/quality/AdviceScreen|ModelsScreen|MemoryScreen|MemoryItemScreen|PreferencesScreen|PublicKnowledgeScreen)$",
+      "what": "^\"(الأكاديمية|إجراءات)\" is \"الأكاديمية الأوراق: ",
+      "why": "In the sheet of all pages the academy stands with the sentence that says what it is for."
+    },
+    {
+      "page": "^(ReviewsScreen|MemoryScreen|PublicKnowledgeScreen)$",
+      "what": "^\"?(عوامل التصفية|تطبيق|إلغاء|مسح)\"?( \\(button\\))?$",
+      "why": "The sheet of filters is gone: each filter is one pick in the line over the list, holds as soon as it is chosen, and is let go at the pick itself."
+    },
+    {
+      "page": "^(MemoryScreen|PreferencesScreen|PublicKnowledgeScreen)$",
+      "what": "^إجراءات$",
+      "after": "إجراءات",
+      "why": "The menu of a row had this name. What it held stands in sight: on the row of a term and on a preference, and in the opened book."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^(معتمد|يخص)$",
+      "why": "Approved is the usual state and is said at each version; whose the item is stands in the name of the black piece, behind its kind."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^(الإصدارات|ما بُني عليه|من اطّلع عليه)$",
+      "why": "Three headings over nothing: that it was never corrected, that nothing was made from it and that nobody was told are one line at the foot of what is known of it. Where there is something the heading stands."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^\"المصدر نوع المصدر .* is \"فتح السجل\" now$",
+      "why": "The way to the source is a press on its own words and no longer the whole panel around them."
+    },
+    {
+      "page": "^MemoryScreen$",
+      "what": "^(20\\d\\d-\\d\\d-\\d\\d) \".*لوحظ في",
+      "why": "The day an item was seen stands at the end of its row, without the words before it; the arches say that each lies on the day it was seen."
+    },
+    {
+      "page": "^MemoryScreen$",
+      "what": "^4 \"عناصر معتمدة",
+      "why": "The count of a layer is the figure of its row under the arches."
+    },
+    {
+      "page": "^MemoryScreen$",
+      "what": "^(الطبقات الخمس|اكتب ما تريد أن تعرف عنه\\.|اختر من يسأل وعن ماذا\\.)$",
+      "why": "The layers are the arches and the rows under them, with those of the reader and of everybody under Kept elsewhere; the two forms ask in the name of their field what the sentence asked for."
+    },
+    {
+      "page": "^ModelsScreen$",
+      "what": "^(الأجوبة الصحيحة|غير معروف|عمله بعد المراجعة|لم يُراجَع بعد|المدة المعتادة|إلى أين تذهب البيانات|تكلفة الحالة|آخر تقييم)$",
+      "why": "Of a model that was never evaluated these six are unknown for one reason, said once in the sentence at the foot of its evidence; each stands with its value as soon as the model was evaluated."
+    },
+    {
+      "page": "^ModelsScreen$",
+      "what": "^ما يقوم عليه ذلك$",
+      "why": "The piece with the evidence carries the name of the kind of work it is about."
+    },
+    {
+      "page": "^ModelsScreen$",
+      "what": "^\"نوع العمل |^\"(القانون والضرائب|المالية|البحث الخارجي|البيانات|أعمال أخرى)\" is \"",
+      "why": "The field for the kind of work became the rails themselves: a press on one tells its evidence, and it says its bound with its name."
+    },
+    {
+      "page": "^PerformanceOfScreen$",
+      "what": "^(المقاييس|التكلفة|النماذج المستخدمة)$",
+      "why": "What is measured is the lead under the name of the employee; that no model was used and nothing was paid is one line of The work, and each has its name there where there was any."
+    },
+    {
+      "page": "^PerformanceOfScreen$",
+      "what": "^(شهراً بشهر|الأشهر المنتهية، كما حُسبت وقتها\\.|ما وجدته المراجعات)$",
+      "why": "Headings over nothing: that no month was counted and that no review found anything are one line at the foot. With a month or a finding the heading stands."
+    },
+    {
+      "page": "^PerformanceOfScreen$",
+      "what": "^(معتمد، النتائج: #|متحقق منه|العدد أقل من أن تُحسب منه نسبة\\. الأعداد معروضة\\.)$",
+      "why": "The version is a fact of The work beside its results; counted in full is the usual way and not said at each measure, From a sample is; that the counts stand alone is said once at the foot of the lead with the number it needs."
+    },
+    {
+      "page": "^PerformanceScreen$",
+      "what": "^(the link to /PerformanceOfScreen was called )?\"⁨?[^\"]+⁩? موظف ذكاء اصطناعي،",
+      "why": "A row opens to the measures of the employee and the way to their page; the department stands over its rows and the open tasks lie over the faces."
+    },
+    {
+      "page": "^QualityRulesScreen$",
+      "what": "عرض الكل|^\"عرض أقل\"|^إن لم يُجتز: ",
+      "why": "The checks lie in three folds by what happens when one does not hold, the count beside each; all of them are named without opening."
+    },
+    {
+      "page": "^QualityScreen$",
+      "what": "^0 \"|^لم يُجتز: # ، أُجري: #$|^\"(منجزة وسُحبت لنظرة ثانية|تناقضات|تعذّر الحكم) 0\" ",
+      "why": "A count of nought is left out; the line stands as soon as there is one. The states and verdicts are picks on the page of the reviews."
+    },
+    {
+      "page": "^QualityScreen$",
+      "what": "^ما ينتظرك أولاً، ثم الأقدم انتظاراً\\.$",
+      "why": "What waits for the reader stands on lime by itself, so the list says that the longest waiting come first."
+    },
+    {
+      "page": "^QualityScreen$",
+      "what": "\"عرض الكل|بانتظار المراجعة ",
+      "why": "The first who wait stand with the face of their maker, the row opens the review, and the link at the foot leads to all that wait."
+    },
+    {
+      "page": "^(QualityScreen|ReviewsScreen)$",
+      "what": "\"(طُلبت|رُوجعت) في\"",
+      "why": "The day stands at the end of the row under the heading of its state, without the words before it; a list of reviews says in its record when it was asked for and when it was reviewed."
+    },
+    {
+      "page": "^workforce/quality/AdviceScreen$",
+      "what": "^(بين مكاتبك|أدوار تحتفظ بها عدة مكاتب كل على حدة وتستخدمها قليلاً\\.|لا يوجد دور مكرر قليل العمل\\.|ما نُفذ|ما جرى بشأن التوصيات، مع ما دعا إليها حينها\\.)$",
+      "why": "With nothing between the offices and nothing carried out these were panels that said none; one sentence stands for them, and each piece has its heading as soon as it has something in it."
+    },
+    {
+      "page": "^workforce/quality/ReviewScreen$",
+      "what": "^(أنجزه|النتيجة، الإصدار #|باختصار)$",
+      "why": "Who made it is a face with name and role over the number of the result; the result is drawn at the head and needs no heading that says so."
+    },
+    {
+      "page": "^ReviewsScreen$",
+      "what": "^\"[^\"]+ (بانتظار المراجعة|مقبولة|مرفوضة|أُعيدت|لم تعد مطلوبة) (قبل اعتمادها|.*أنجزه: )",
+      "why": "A row of two lines: the title with its day, under it who made it and for whom it waits. Its state is the heading over it and the usual reason is said once there; a press opens the same review."
+    },
+    {
+      "page": "^MemoryScreen$",
+      "what": "^\"(الشركة|الأقسام|الموظفون) .*(معتمد|معتمدة|معتمدان)",
+      "why": "A layer is a row under the arches with the number of what is in use as its figure; a press lists it as before."
+    },
+    {
+      "page": "^PreferencesScreen$",
+      "what": "^\"تغيير\" is \"موعد الموجز تغيير\" now",
+      "why": "The act stands on the preference itself and says to whoever hears it which one it changes."
+    },
+    {
+      "page": "^workforce/quality/ReviewScreen$",
+      "what": "^(المصروفات التشغيلية|مصروفات غير معروفة الصنف|المصروفات التشغيلية باستثناء الإهلاك|قيود المصروفات): |^(القيمة|العملة): ",
+      "why": "The summary repeated the figures of the result as sentences. Each figure stands once with its value, its day, what it was before and that it is estimated, the first of them as the lead; its currency stands beside it."
+    },
+    {
+      "page": "^QualityRulesScreen$",
+      "what": "^\"لأجل (أعمال أخرى|البيانات)\" is \"",
+      "why": "The choice is called by its own word under the field that asks what the line is for."
+    }
+  ]
+}

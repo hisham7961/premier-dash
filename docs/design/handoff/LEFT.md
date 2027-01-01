@@ -119,7 +119,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - At 390 the frame takes four to six rows before a page of the centre begins (title, area and page, office and month, the act, the parts), so its lead starts 230 to 330 px down. Hold it against the same pages in the app and against `docs/design/handoff/pictures`: what can share a row does, and nothing of it goes (`rh0`).
 - One pass with a short context over the reasons of `workforce.{dw0,dw2,dp0}` in `known/` before the closing: sieved for patterns that take too much, not held against the pages.
 - `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, `ComingLine`, `OpenThreads`, `DivisionPart`, `VersionChanges` and three windows of a project (`ask_for_yes`, `change`, `older`) want a judgement; the invented world has no office that is a group and no version that changes one before it.
-- Runs 53052833508 and 53053372339 are to be read (`notes/rw0.md`), and `BudgetsScreen` of the app seen at 360 with large letters and on a tablet.
+- Run 53055893862 is to be read; 53052833508 and 53053372339 are (`notes/rw0.md`).
+- `performance.item` with measures: the blue piece The work stands more than half empty on a desk (the last judge of `rw0`).
 
 ## The connected companies (`rn0`)
 

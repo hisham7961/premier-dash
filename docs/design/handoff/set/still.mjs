@@ -24,7 +24,7 @@ const byPage = new Map();
 for (const page of pages) for (const part of ['gone', 'changed', 'less', 'asks', 'code', 'forms']) for (const one of page[part] ?? []) {
     if (part === 'asks' && ['added', 'later'].includes(one.kind)) continue;
     const lines = byPage.get(page.page) ?? byPage.set(page.page, new Map()).get(page.page);
-    const key = `${part} ${one.kind}: ${String(one.what).slice(0, 200)}${one.under ? `, under «${one.under}»` : ''}${one.by ? ` «after ${[one.by].flat().join(' > ').slice(0, 90)}»` : ''}`;
+    const key = `${part} ${one.kind}: ${String(one.what).slice(0, 600)}${one.under ? `, under «${one.under}»` : ''}${one.by ? ` «after ${[one.by].flat().join(' > ').slice(0, 90)}»` : ''}`;
     lines.set(key, [...(lines.get(key) ?? []), `${page.reader}-${page.language}-${page.width}`]);
 }
 console.log(`${center}: ${names.size} pages, ${pages.length} compared, ${pages.filter(({ whole }) => whole).length} whole`);
