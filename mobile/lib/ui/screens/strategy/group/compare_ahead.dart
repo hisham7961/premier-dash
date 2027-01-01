@@ -84,7 +84,7 @@ class WhatTheyExpect extends StatelessWidget {
                         Metric.from(one['metric'])
                             .refusalText(strings.isArabic, strings.or, notKnown(context)) ??
                         told(context, 'compare.notAhead'),
-                ].join(' '),
+                ].join('\n'),
               ),
         ], context),
       ],
@@ -123,7 +123,7 @@ class WhatTheyExpect extends StatelessWidget {
         ?Metric.from(line['metric']).refusalText(arabic, strings.or, notKnown(context)),
     ];
     if (last == null) {
-      return EntryRow(name: name, about: [?book, ...also, ...why].join(' '));
+      return EntryRow(name: name, about: [?book, ...also, ...why].join('\n'));
     }
     double at(Json point) => (shareOf(point['value']) ?? 0).toDouble();
 
