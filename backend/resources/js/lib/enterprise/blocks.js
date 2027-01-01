@@ -24,3 +24,17 @@ export function allOf(block) {
 
     return found === null ? block.all : Number(found[1].replaceAll(',', ''));
 }
+
+/** Every figure of a part with the name it stands under, `[{ title, metric }]`: a part that is drawn whole elsewhere says there why one is missing. */
+export function figuresOf(block) {
+    const named = (all) => all.map(({ title, value }) => ({ title, metric: value }));
+    const all = {
+        steps: () => named([block.from, ...block.steps, block.to]),
+        funnel: () => named(block.stages),
+        bars: () => named(block.bars),
+        course: () => block.lines.flatMap(({ title, values }) => values.map((metric) => ({ title, metric }))),
+        table: () => block.rows.flatMap(({ cells }) => block.columns.filter(({ type }) => type === 'figure').map(({ key }) => ({ title: cells[block.columns[0].key], metric: cells[key] }))),
+    }[block?.kind]?.() ?? [];
+
+    return all.filter(({ metric }) => metric);
+}
