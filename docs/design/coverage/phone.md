@@ -69,9 +69,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:SubscriptionsScreen` | screen | screens/subscriptions_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | r···j | `phone:TargetsScreen` | screen | screens/targets_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | rs··j | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | empty, refused |
-| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 350 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 350 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 350 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 353 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 353 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 353 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:list.view@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:stock.sortBy@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
@@ -203,9 +203,9 @@ Counts of everything are in `web.md`.
 | r···· | `phone:AuditComparisonScreen` | screen | screens/legal/audit_comparison_screen.dart | empty, sending, refused |
 | r···· | `phone:AuditDutiesScreen` | screen | screens/legal/audit_duties_screen.dart, not reached: no address and no press led to it | empty |
 | | `phonepart:CellStacks`*, `phonepart:CellName`* | part | in it | |
-| ····· | `phone:AuditFindingScreen` | screen | screens/legal/audit_finding_screen.dart | empty, sending, refused |
+| r···· | `phone:AuditFindingScreen` | screen | screens/legal/audit_finding_screen.dart | empty, sending, refused |
 | rs··· | `phone:CorrectionSheet` | sheet | screens/legal/audit_finding_screen.dart, not reached: its screen was not opened | empty, sending, refused |
-| ····· | `phone:_ExplainSheet` | sheet | screens/legal/audit_finding_screen.dart, not reached: its screen was not opened | empty, sending, refused |
+| rs··· | `phone:_ExplainSheet` | sheet | screens/legal/audit_finding_screen.dart, not reached: its screen was not opened | empty, sending, refused |
 | r···· | `phone:AuditPage` | screen | screens/legal/audit_pieces.dart |  |
 | r···· | `phone:AuditRecordPage` | screen | screens/legal/audit_pieces.dart | empty |
 | r···· | `phone:AuditScreen` | screen | screens/legal/audit_screen.dart | empty, sending, refused |
@@ -224,7 +224,7 @@ Counts of everything are in `web.md`.
 | rs··· | `phonesheet:AuditComparisons._compare` | sheet | screens/legal/audit_comparison_screen.dart, on 2 pages |  |
 | rs··· | `phonesheet:AuditStanding.showAct` | sheet | screens/legal/audit_pieces.dart, on 2 pages |  |
 | rs··· | `phonetabs:CorrectionSheet.ActSheet` | filter | screens/legal/audit_finding_screen.dart, on 3 pages |  |
-| ····· | `phoneform:audit_finding_screen` | form | screens/legal/audit_finding_screen.dart, on 3 pages |  |
+| rs··· | `phoneform:audit_finding_screen` | form | screens/legal/audit_finding_screen.dart, on 3 pages |  |
 
 ## Legal and compliance (201 lines, 258 surfaces within them)
 
@@ -279,7 +279,7 @@ Counts of everything are in `web.md`.
 | | `phonetabs:ChangesPanel.build` | filter | in it | |
 | | `phonepart:ChangesPanel`, `phonepart:CasePanel` | part | in it | |
 | r···· | `phone:MonthScreen` | screen | screens/legal/company_months.dart, not reached: no address and no press led to it | empty |
-| ····· | `phone:EntrySheet` | sheet | screens/legal/company_months.dart, not reached: its screen was not opened | empty |
+| rs··· | `phone:EntrySheet` | sheet | screens/legal/company_months.dart, not reached: its screen was not opened | empty |
 | r···· | `phone:CompanyPartScreen` | screen | screens/legal/company_part_screen.dart | empty, waiting |
 | | `phonesheet:legal.bank.papers`, `phonesheet:legal.bank.answer` | sheet | in it | |
 | | `phonepart:BankRequests`, `phonepart:BooksFootprint`*, `phonepart:PartLacks`*, `phonepart:DividendsPanel`*, `phonepart:FormOfCompany`* | part | in it | |
@@ -560,7 +560,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:LetterPart.ActRow` | gone | screens/legal/letter_parts.dart |  |
 | ····· | `phonesheet:Start.t` | gone | screens/legal/portal_screen.dart |  |
 
-## Strategy (121 lines, 102 surfaces within them)
+## Strategy (121 lines, 103 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -596,10 +596,10 @@ Counts of everything are in `web.md`.
 | | `phonesheet:group_forms._ask`*, `phonesheet:RecordSheet._chosen`*, `phonesheet:write.orderTitle`* | sheet | in it | |
 | r···· | `phone:PortfolioScreen` | screen | screens/strategy/group/portfolio_screen.dart | empty |
 | rs··· | `phone:strategy/group/_FileSheet` | sheet | screens/strategy/group/portfolio_screen.dart, not reached: its screen was not opened | empty |
-| ····· | `phone:PortfolioRecordsScreen` | screen | screens/strategy/group/records_screens.dart |  |
+| r···· | `phone:PortfolioRecordsScreen` | screen | screens/strategy/group/records_screens.dart |  |
 | ····· | `phone:PortfolioRecordScreen` | screen | screens/strategy/group/records_screens.dart | empty |
-| ····· | `phone:ForecastsScreen` | screen | screens/strategy/guard/forecasts_screen.dart | empty, waiting |
-| | `phonepart:FiguresOf` | part | in it | |
+| ····· | `phone:ForecastsScreen` | screen | screens/strategy/guard/forecasts_screen.dart | empty |
+| | `phonepart:Reaches`*, `phonepart:SaidMonths`* | part | in it | |
 | r···j | `phone:GuardiansScreen` | screen | screens/strategy/guard/guardians_screens.dart | empty, waiting |
 | r···j | `phone:GuardianScreen` | screen | screens/strategy/guard/guardians_screens.dart | empty, waiting |
 | r···j | `phone:IncidentScreen` | screen | screens/strategy/guard/incident_screen.dart | empty, refused, waiting |
@@ -726,10 +726,10 @@ Counts of everything are in `web.md`.
 | rs··j | `phone:PaperSheet` | sheet | screens/workforce/academy/academy_drawings.dart, not reached: its screen was not opened | empty |
 | r···j | `phone:AcademyScreen` | screen | screens/workforce/academy/academy_screen.dart | empty, waiting |
 | | `phonepart:SkillTowers`* | part | in it | |
-| r···j | `phone:AddPaperScreen` | screen | screens/workforce/academy/add_paper.dart | empty |
+| r···j | `phone:AddPaperScreen` | screen | screens/workforce/academy/add_paper.dart | empty, refused |
 | r···j | `phone:ExercisesScreen` | screen | screens/workforce/academy/exercises_screen.dart | empty |
 | | `phonepart:CurriculumForm`, `phonepart:PracticeBooks` | part | in it | |
-| r···j | `phone:FeedbackScreen` | screen | screens/workforce/academy/feedback_screen.dart | empty |
+| r···j | `phone:FeedbackScreen` | screen | screens/workforce/academy/feedback_screen.dart | empty, refused |
 | r···j | `phone:LearnerScreen` | screen | screens/workforce/academy/learner_screen.dart | empty |
 | | `phonepart:ExerciseRing`*, `phonepart:TrialRow`* | part | in it | |
 | r···j | `phone:LessonScreen` | screen | screens/workforce/academy/lesson_screen.dart | empty |
@@ -997,7 +997,7 @@ Counts of everything are in `web.md`.
 | rs··· | `phonesheet:view_file._asking` | sheet | screens/enterprise/views/view_file.dart, not reached: it is on no screen that is known |  |
 | rs··· | `phonesheet:view_filters.ChoiceCell` | sheet | screens/enterprise/views/view_filters.dart, not reached: it is on no screen that is known |  |
 
-## Settings and administration (27 lines, 28 surfaces within them)
+## Settings and administration (27 lines, 29 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1028,9 +1028,10 @@ Counts of everything are in `web.md`.
 | | `phonepart:ProtocolRow`*, `phonepart:ReleaseRow`*, `phonepart:AccountOutlet`*, `phonepart:PrivateOdooCard` | part | in it | |
 | r···j | `phone:PersonPermissionsScreen` | screen | screens/person_permissions_screen.dart, not reached: no address and no press led to it | empty, refused, waiting |
 | | `phonesheet:state.inherit`* | sheet | in it | |
-| r···j | `phone:RecoveriesScreen` | screen | screens/recoveries_screen.dart | empty, refused, waiting |
+| ····j | `phone:RecoveriesScreen` | screen | screens/recoveries_screen.dart | empty, refused, waiting |
 | | `phonesheet:RecoveriesScreen._open`, `phonesheet:recovery.terms.change` | sheet | in it | |
 | | `phonetabs:RecoveriesScreen.build` | tabs | in it | |
+| | `phonepart:NoHours`* | part | in it | |
 | r···j | `phone:RecoveryScreen` | screen | screens/recovery_screen.dart | empty, waiting |
 | r···j | `phone:SettingsScreen` | screen | screens/settings_screen.dart | empty, refused, waiting |
 | | `phonepart:LockRings`*, `phonepart:ThemePages`* | part | in it | |

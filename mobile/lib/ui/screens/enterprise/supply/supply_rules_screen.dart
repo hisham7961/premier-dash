@@ -486,11 +486,7 @@ class _ReckonedState extends State<_Reckoned> {
               _who(context, rule),
             ],
             if (acts != null)
-              ActBar(
-                first: acts.score(said),
-                others: [if (rule != null) acts.end(rule)],
-                firm: false,
-              ),
+              ActBar(first: acts.score(), others: [if (rule != null) acts.end(rule)], firm: false),
           ],
         ),
       ),
@@ -872,15 +868,14 @@ class _Acts {
     );
   }
 
-  /// Opens with what weighs now: what was said, else the usual weights.
-  PageAct score([Map<Object?, Object?> said = const {}]) => askAct(
+  /// Opens with the usual weights, as on the web; what weighs now is drawn on the page behind it.
+  PageAct score() => askAct(
     _t('score.act'),
     title: _t('score.title'),
     body: _t('score.means'),
     action: _t('propose'),
     held: {
-      for (final MapEntry(:key, :value) in mapOf(meta['usual_weights']).entries)
-        key: _boxed(said[key] ?? (said.isEmpty ? value : 0)),
+      for (final MapEntry(:key, :value) in mapOf(meta['usual_weights']).entries) key: '$value',
     },
     asks: () async =>
         (_) => [

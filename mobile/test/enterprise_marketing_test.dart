@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/marketing/experiment_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/marketing/experiments_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/marketing/themes_screen.dart';
@@ -159,6 +160,33 @@ void main() {
       isEmpty,
       reason: 'nothing is sent while a count is missing',
     );
+  });
+
+  testWidgets('one that still runs ends today and not on a day that was only planned', (
+    tester,
+  ) async {
+    final today = Formats.toBusiness(DateTime.now());
+    String on(DateTime day) => day.toIso8601String().substring(0, 10);
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ExperimentScreen(5, auth: auth, filters: filters),
+      permissions: _writing,
+      answers: {
+        '$_at/experiments/5': {
+          'data': _one({
+            'state': 'running',
+            'starts_on': on(today.subtract(const Duration(days: 9))),
+            'ends_on': on(today.add(const Duration(days: 9))),
+          }),
+        },
+        'POST $_at/experiments/5/end': {'data': _one()},
+      },
+    );
+
+    await screen.tap('It is over');
+    await screen.send('Mark as over');
+    final sent = screen.asked.lastWhere((one) => one.method == 'POST');
+    expect(sent.body, containsPair('last_day', on(today)));
   });
 
   testWidgets('a creative is given a word of the company', (tester) async {

@@ -311,8 +311,8 @@
     },
     {
       "page": "^TaxStandingScreen$",
-      "what": "^بتاريخ$|^2027-01-01 \"بتاريخ\"",
-      "why": "The day stands at the foot of the board as Asked for with its date, once something was asked."
+      "what": "^بتاريخ$",
+      "why": "The day stands at the foot of the black piece behind the same words: As of with its date where nothing was asked, Asked for with its date as soon as something was."
     },
     {
       "page": "^(TaxStandingScreen|ThresholdsScreen)$",
@@ -422,11 +422,6 @@
       "what": "^\"(ضريبة السلع والخدمات|ضريبة المبيعات|ضريبة الاستقطاع|ضريبة الخدمات الرقمية|ضريبة الرواتب|الرسوم الجمركية)\" \\(button\\)$|^\"ضريبة القيمة المضافة\" is \"الضريبة ضريبة القيمة المضافة\" now$|^\"الضريبة الرسوم الجمركية\" is \"الضريبة\" now$",
       "after": "^تسجيل (ائتمان|مخصص)$",
       "why": "The field Tax of the sheets Record a provision and Record a credit opens the eight taxes the server names, seen open in both; the walk had pressed the same list on another page before and did not press it here again."
-    },
-    {
-      "page": "^TaxStandingScreen$",
-      "what": "^2026-12-29 \"بتاريخ\" stands",
-      "why": "Where nothing was asked about the company there is no conclusion that a day could belong to; as soon as one question is asked the foot of the board says for which day."
     },
     {
       "page": "^TaxWorkingsScreen$",

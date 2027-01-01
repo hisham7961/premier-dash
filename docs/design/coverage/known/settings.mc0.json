@@ -169,6 +169,27 @@
       "page": "^screens/BrandsScreen$",
       "what": "^POST /admin/brands\\?companies\\[\\]=1 sends .*sort_order",
       "why": "The order lies folded with its usual value, last, so the walk left it empty; once opened and filled in it is sent as before."
+    },
+    {
+      "page": "^DataQualityScreen$",
+      "what": "^\"متوسطة .*: القراءة متخلّفة، وآخرها قبل .* Primary، مجموعات ",
+      "why": "The sets of data that are behind since the same hour are one row that says of how many. It opens what to do once, and under Which ones each set by its name, with its own press to what was measured for it. All 32 were drawn in both languages, and a test presses every one."
+    },
+    {
+      "page": "^DataQualityScreen$",
+      "what": "^\"(حرجة قيمة المخزون: سجلات بلا أي عملة|عالية \\S+ فاتورة بلا سطور إطلاقاً|متوسطة (\\S+ وحدة مستعمَلة في سطور طلبات البيع غير منسوخة|صنف بعض المصروفات غير معروف|\\S+ دفعة لا يمكن تتبّعها إلى قيد|\\S+ سجلاً من مواقع المخزون بلا شركة|\\S+ سطراً دفترياً لا ينتمي إلى قيد ولا فاتورة)|منخفضة \\S+ فاتورة تسمّي طلباً مصدراً لا تحويه المرآة)",
+      "why": "The grade is said once over all that share it, and the company and the account with the checks and in the opened finding. The row keeps what was found and the set of data it is in."
+    },
+    {
+      "page": "^DataQualityScreen$",
+      "what": "^\"(الكل|حرجة|عالية|متوسطة|منخفضة)\"",
+      "after": "أي الحالات تُعرض",
+      "why": "The grades are chosen in the sheet of the pick any severity over the rows, where each says how many findings carry it; all of them is its first line."
+    },
+    {
+      "page": "^DataQualityScreen$",
+      "what": "^\\d+ \"(ساعات منذ ذلك|.* القراءة متخلّفة وآخرها قبل ساعات)\"",
+      "why": "The hours the sets of data share are said once, in the row that joins them; under it each set opens by its own name and says its hours among what was measured."
     }
   ]
 }

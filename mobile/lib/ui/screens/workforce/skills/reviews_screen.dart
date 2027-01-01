@@ -12,6 +12,7 @@ import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
+import '../parts/states.dart';
 import '../../legal/compliance_pieces.dart';
 import '../academy/academy_words.dart' show Quiet;
 import '../academy/led_list.dart' show InFoot, LedPair;
@@ -176,9 +177,12 @@ class _Waiting extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final read = skills.where(isRead).length;
+    final isAnyWaiting = skills.any((one) => standingOf(one) != 'off');
 
     return Tile(
-      title: skillSay(strings, 'review.waiting'),
+      title: isAnyWaiting
+          ? skillSay(strings, 'review.waiting')
+          : stateWord(strings, StateOf.skill, 'off'),
       rank: Rank.lead,
       grip: grip,
       child: Builder(
@@ -210,6 +214,7 @@ class _Waiting extends StatelessWidget {
                   children: [
                     Text('$read', style: FigureSize.lead.style(context)),
                     Quiet(strings('workforce.phone.skills.readOf', {'n': skills.length})),
+                    if (!isAnyWaiting) Quiet(skillSay(strings, 'review.none')),
                   ],
                 ),
               ),

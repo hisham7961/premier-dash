@@ -150,3 +150,8 @@ RUN 53056694017 holds the nine pages of the markets and the partners; the lead r
 - The papers to choose from are `_PaperChoice` with its `title:`, so that the register knows the sheet as `form.paper`; a day the sentence writes out in full is not said again in English either.
 - The same records walked again (`/strategy/markets/3`, `/strategy/partners/23`, `/strategy/channels?channel=4`, `/strategy/presence`, `/strategy/presence/1`): every open line has its reason in `known/strategy.ms2.json`. 53071656606 and 53076072398 (first window) have been worked through: no faults, nothing gone without a reason on the pages of this piece but for the records that differ.
 - Open for the judge: `form.paper`, `PaperField`, `filters.title@narrowed`, `NarrowedAnswer`, `ChannelBeside`.
+
+**The second closing hand** (1 January)
+- EntryScreen: where the plan names no month for its lowest cash and month nought holds that sum, the lead says "at the start" (`/strategy/expansion/1`: −17,102 at the start, the drawing begins at −16.5K in March). On a tablet the plan stands under the lead (`Sides` with `Aside`, no longer `Sides.led`). A paper that was decided has what stood in its way folded past three, without the red sign.
+- Kit: a unit in Arabic stands to the left of its figure (`Digits`, `Measure.write`, `readsFromTheRight`); it was read unit first in the readout of the brand score over its days.
+- Seen: EntryScreen `/1`, `/2`, `/3`, GapScreen `43`, `67`, `69`, GapsScreen, BrandScoreScreen (a petal held, one brand alone) and ReputationScreen (many, and nothing that waits), in both languages, at 360 with large letters, on a tablet. All their open lines have a reason; `hides.mjs` was read over the five and hides no loss.
