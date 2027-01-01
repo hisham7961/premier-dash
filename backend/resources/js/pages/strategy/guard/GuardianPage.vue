@@ -110,7 +110,7 @@ function askWhat() {
       <Gripping form="step" stacked :wide="8" :rows="[260, 120]">
         <template #lead="{ grips }"><GuardianQuestions :guardian="one" :grips="grips" /></template>
         <template #beside="{ grips }"><GuardianNext :guardian="one" :cost="cost" :grips="grips" @done="read.load()" @settings="setHow" /></template>
-        <Tile v-if="one.latest" :title="word('sources')" :wide="4"><SourceTable :sources="one.latest.sources" /></Tile>
+        <Tile v-if="one.latest" :title="word('sources')" :period="one.latest.data_as_of ? isolateFigures(`${word('dataAsOf')} ${at(one.latest.data_as_of)}`) : null" :wide="4"><SourceTable :sources="one.latest.sources" /></Tile>
       </Gripping>
       <CenterRegion :title="word('watches')">
         <template v-if="mayAdminister" #actions>

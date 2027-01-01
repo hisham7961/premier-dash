@@ -110,9 +110,10 @@ String inOwnOrder(String text) => _arabicWords.hasMatch(text.replaceAll(_setApar
 ///
 /// The code goes after the amount — `463,332.392 KWD` — which is how the server writes it in
 /// `Figures::money()` and how the web dashboard paints it, in both languages. It is a unit,
-/// not a word of the sentence, so it does not change ends when the layout does.
+/// not a word of the sentence, so it does not change ends when the layout does, and the two never
+/// part at the end of a line.
 String figureRun(String amount, {String? currency, bool percent = false}) {
-  final body = '$amount${percent ? '%' : ''}${currency == null ? '' : ' $currency'}';
+  final body = '$amount${percent ? '%' : ''}${currency == null ? '' : '\u00A0$currency'}';
   return isolateFigure(body);
 }
 

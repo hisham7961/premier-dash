@@ -206,6 +206,28 @@ void main() {
       expect(page.asked.last.path, '$closingPath/11', reason: 'the period is read again');
     });
 
+    testWidgets('a step is taken back by its name, and says what falls with it', (tester) async {
+      final page = await _period(
+        tester,
+        wholePeriod(november),
+        more: {
+          'DELETE $closingPath/11/checklist/bank': {'data': <String, Object>{}},
+        },
+      );
+      await page.tap('Done');
+      int named() => page.lines.where((line) => line.contains('The bank agrees')).length;
+      final before = named();
+
+      await page.tap('The bank agrees');
+      expect(page.says('Take this step back'), isTrue);
+      expect(named(), greaterThan(before), reason: 'the sheet names the step it was opened from');
+      expect(page.says('A review or an approval already given no longer stands.'), isTrue);
+      await page.tap('Undo');
+
+      expect(page.last('$closingPath/11/checklist/bank').method, 'DELETE');
+      expect(page.asked.last.path, '$closingPath/11', reason: 'the period is read again');
+    });
+
     testWidgets('a step the books speak against leads to them and is not ticked', (tester) async {
       final page = await _period(
         tester,
