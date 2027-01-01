@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 globalThis.window = {};
-const { factWords, groupsOf, periodText, priceText, shortAddress, sidesOf } = await import('./know.js');
+const { amountOf, factWords, groupsOf, periodText, priceText, shortAddress, sidesOf } = await import('./know.js');
 const { heldOf, roleBody, statementBody } = await import('./knowForms.js');
 
 const bare = (text) => text?.replace(/[\u2066-\u2069]/g, '');
@@ -26,6 +26,13 @@ test('a price keeps the places of its currency, and a month is not called one ti
     assert.match(bare(priceText({ price: '12.5', currency: 'KWD', per: null }, 'KW', words)), /12\.500 KWD, Kuwait/);
     assert.equal(periodText({ every: 1, unit: 'month' }, words), 'everyOne periods:month');
     assert.equal(priceText({ price: null }, 'KW', words), null);
+});
+
+test('an amount worked out at a rate takes the places of its currency, and one that was written keeps its own', () => {
+    const bare = (said) => said.replace(/[\u2066-\u2069]/g, '');
+    assert.equal(bare(amountOf('33505473.421844', 'KWD', 'en', { isWorkedOut: true })), '33,505,473.422 KWD');
+    assert.equal(bare(amountOf('33505473.421844', 'KWD', 'en')), '33,505,473.421844 KWD');
+    assert.equal(bare(amountOf('0.0004', 'KWD', 'en', { isWorkedOut: true })), '0.0004 KWD', 'nothing would be left of it');
 });
 
 test('what disagrees is held together by its place, and rows by what they have in common', () => {
