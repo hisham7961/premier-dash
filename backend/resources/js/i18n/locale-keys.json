@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37883,
-    "web_count": 34310,
+    "count": 37884,
+    "web_count": 34311,
     "handset_count": 24391,
     "keys": [
         "abc.bandCount",
@@ -32013,6 +32013,7 @@
         "suppliers.lifetimeOrders",
         "suppliers.name",
         "suppliers.noDocuments",
+        "suppliers.nothingToArrive",
         "suppliers.nothingWaits",
         "suppliers.openCommitments",
         "suppliers.openPayable",
