@@ -1429,7 +1429,7 @@ class RivalAnswerScreen extends StatelessWidget {
                     strings,
                     basis: true,
                   ))
-                    note.text,
+                    note.said(Strings.of(context)),
                 ], isQuiet: true),
               ],
             ),

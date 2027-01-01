@@ -178,8 +178,8 @@ void main() {
     testWidgets('is two bounds where that is all that is known', (tester) async {
       await draw(tester, const LeadFigure(label: 'Exposure', metric: _range));
 
-      expect(times(tester, '90.000 KWD'), 1);
-      expect(times(tester, '110.000 KWD'), 1);
+      expect(times(tester, '90.000\u00A0KWD'), 1);
+      expect(times(tester, '110.000\u00A0KWD'), 1);
       expect(times(tester, 'Not available'), 0);
     });
 
@@ -220,6 +220,17 @@ void main() {
     for (final english in ['Not available', 'Estimate', 'Missing', 'Approved']) {
       expect(times(tester, english), 0, reason: english);
     }
+  });
+
+  test('a reason that is not about every figure says which ones it is about', () {
+    const strings = Strings(Locale('en'));
+    final left = Metric.from(unavailable('not_recorded', 'No budget was set.'));
+
+    final told = figureNotes([('Spent', _money('5')), ('Left', left)], strings);
+    expect(told.single.said(strings), 'Left: No budget was set.');
+
+    final alike = figureNotes([('Spent', left), ('Left', left)], strings);
+    expect(alike.single.said(strings), 'No budget was set.');
   });
 
   testWidgets('how figures are worked out is closed until somebody asks', (tester) async {

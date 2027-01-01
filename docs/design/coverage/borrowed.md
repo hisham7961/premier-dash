@@ -5,16 +5,16 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 159 | 993 | 821 |
-| A flow in bands (`flow`) | 66 | 2406 | 1883 |
+| A flow in bands (`flow`) | 66 | 2405 | 1883 |
 | A heading that states the finding (`finding`) | 92 | 155 | 122 |
-| Any of the three | 317 | 2476 of 3961 | 1912 |
+| Any of the three | 317 | 2475 of 3959 | 1912 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1333 lines)
-- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1333 lines)
+- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1332 lines)
+- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1332 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - paper, `kit/rows.dart:267`: a line between one row and the next (489 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
@@ -93,8 +93,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/border.dart:166`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1333 lines)
-- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1333 lines)
+- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1332 lines)
+- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1332 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -156,8 +156,8 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/access_gates.dart:82`: a shape with edges that curve (1 lines)
 - flow, `screens/access_gates.dart:85`: a shape with edges that curve (1 lines)
 - flow, `screens/access_gates.dart:89`: a shape with edges that curve (1 lines)
-- flow, `screens/account_pieces.dart:457`: a shape with edges that curve (1 lines)
-- flow, `screens/comparison_screen.dart:753`: a shape with edges that curve (1 lines)
+- flow, `screens/account_pieces.dart:472`: a shape with edges that curve (1 lines)
+- flow, `screens/comparison_screen.dart:758`: a shape with edges that curve (1 lines)
 - finding, `screens/dashboards_screen.dart:271`: "You are arranging this dashboard" (1 lines)
 - finding, `screens/definitions_screen.dart:83`: "{n} figures" (1 lines)
 - flow, `screens/enterprise/builder/builder_parts.dart:230`: a shape with edges that curve (3 lines)
@@ -598,7 +598,7 @@ Built of the new parts, and not finished:
 
 And 5 that wait for their redesign.
 
-## Legal and compliance (540 of 849 lines)
+## Legal and compliance (539 of 847 lines)
 
 Built of the new parts, and not finished:
 
@@ -1052,7 +1052,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WorkTurn`: flow ×2; first kit/draw/drawing.dart:530
 
-And 91 that wait for their redesign.
+And 90 that wait for their redesign.
 
 ## Strategy (440 of 487 lines)
 
@@ -1901,7 +1901,7 @@ Built of the new parts, and not finished:
 - `phone:screens/BrandsScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:_BrandSheet`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:_RuleSheet`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:ComparisonScreen`: flow ×3, paper ×1; first screens/comparison_screen.dart:753
+- `phone:ComparisonScreen`: flow ×3, paper ×1; first screens/comparison_screen.dart:758
 - `phone:DataQualityScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ErrorsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:FilesSetAsideScreen`: flow ×2; first kit/draw/drawing.dart:530

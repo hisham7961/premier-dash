@@ -222,10 +222,13 @@ class RecoveryScreen extends StatelessWidget {
     final made = _made(row);
     final main = _main(context, row);
     final acts = [?main, ..._others(context, row)];
-    final [first, ...rest] = [
+    final lines = [
       for (final line in _whatNow(context, row))
         if (line.isNotEmpty) line,
     ];
+    // Where the server gives no reason the state itself stands there: what can still be done stays under it.
+    final first = lines.firstOrNull ?? said(strings, row['state']);
+    final rest = lines.skip(1);
     final identity = mapOf(row['identity']);
 
     return Tile(
