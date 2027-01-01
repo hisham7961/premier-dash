@@ -119,7 +119,8 @@ const { write, revise } = useBudgetForms(dialog, api, ({ data }) => router.push(
         </Gripping>
         <Register v-if="all.length > 0" class="under" opening="line" :label="word('asWritten')" :noun="word('asWritten')" :held="shown.length" :notes="notes" :lenses="lenses" :on="on" @lens="on = $event">
           <StateBlock v-if="lines.length === 0" state="empty" depth="line" :body="word('noneHere')" :retryable="false" />
-          <RowList v-else :rows="lines" />
+          <!-- What a version came to that holds no longer: it has no lane above. -->
+            <RowList v-else :rows="lines"><template #aside="{ row }"><MoneyText v-if="!ORDER.includes(row.one.state.value)" :value="row.one.total" :currency="row.one.currency" :decimals="row.one.decimals" tone="neutral" /></template></RowList>
         </Register>
       </template>
       <p v-if="meta.not_yours && lanes.length + all.length > 0" class="quiet under">{{ word('notYours', { n: meta.not_yours }) }}</p>

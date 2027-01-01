@@ -90,7 +90,7 @@ defineExpose({ add, dialog });
       <Piece class="paper__way"><Stations :items="way" :label="word('about')" /></Piece>
       <Piece class="paper__sheet">
         <component :is="beside ? 'h3' : 'h2'" class="paper__title">{{ word('words') }}</component>
-        <p class="paper__note">{{ word(paper.state.key === 'draft' ? 'wordsNote' : 'wordsKept') }}</p>
+        <p v-if="paper.state.key === 'draft' || paper.read_at" class="paper__note">{{ word(paper.state.key === 'draft' ? 'wordsNote' : 'wordsKept') }}</p>
         <p v-if="orders > 0" class="paper__orders" role="note"><UiIcon name="alert" :size="18" />{{ isolateFigures(tn('workforce.academy.papers.orders', orders)) }}</p>
         <div v-if="text" class="paper__words" :dir="paper.language === 'ar' ? 'rtl' : 'ltr'" :lang="paper.language" tabindex="0" role="region" :aria-label="word('words')">{{ text }}</div>
         <p v-else>{{ paper.proposed?.state[locale] ?? word('emptyWords') }}</p>

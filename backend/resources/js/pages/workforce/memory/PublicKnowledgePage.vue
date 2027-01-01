@@ -4,6 +4,7 @@
  * company, and a person reads it before it is common: what waits for that lies on its shelf as an outline, and the first of them this reader may answer is open.
  */
 import { computed, nextTick, ref, watch } from 'vue';
+import AlertBanner from '../../../components/AlertBanner.vue';
 import CommonRead from '../../../components/workforce/memory/CommonRead.vue';
 import CommonShelf from '../../../components/workforce/memory/CommonShelf.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
@@ -39,11 +40,14 @@ const states = computed(() => ['approved', ...(meta.value?.states ?? []).filter(
 const state = computed(() => filters.value.state || 'approved');
 const kinds = computed(() => [{ value: '', label: word('everyKind') }, ...COMMON_KINDS.map((value) => ({ value, label: wordOf(t, 'kind', value) }))]);
 const isNarrowed = computed(() => filters.value.kind !== '' || filters.value.q !== '');
-
+/** The list did not come: what it is searched and narrowed by stays, for another question may be answered. */
+const hasFailed = computed(() => list.resource.blocked.value);
 
 /* What waits is asked for beside what is in use, by whoever may see it, and lies on the same shelves. */
 const asksWaiting = computed(() => state.value === 'approved' && (meta.value?.states ?? []).includes('proposed'));
 const waits = useWorkforceResource((ask) => ask('/public-knowledge', { state: 'proposed', ...(filters.value.kind && { kind: filters.value.kind }), ...(filters.value.q && { q: filters.value.q }) }), { also: () => [asksWaiting.value, filters.value.kind, filters.value.q], ready: () => asksWaiting.value });
+/** That it did not come is said: nobody is to think that nothing waits. */
+const waitsFailed = computed(() => asksWaiting.value && waits.blocked.value);
 const waiting = computed(() => (asksWaiting.value ? waits.data.value : null));
 const items = computed(() => [...(waiting.value?.data ?? []), ...rows.value.filter((one) => !(waiting.value?.data ?? []).some(({ id }) => id === one.id))]);
 const counts = computed(() => [
@@ -93,11 +97,12 @@ function act(name, one) {
     <template v-if="(meta?.may ?? []).includes('propose')" #actions><UiButton variant="primary" @click="propose()">{{ word('propose') }}</UiButton></template>
     <div class="which">
       <SegmentedTabs v-if="states.length > 1" :options="states" :model-value="state" :aria-label="word('state')" @update:model-value="set({ state: $event === 'approved' ? null : $event })" />
-      <FilterBar v-if="items.length > 0 || isNarrowed">
+      <FilterBar v-if="items.length > 0 || isNarrowed || hasFailed">
         <SearchField id="common-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />
         <UiField :label="word('kind')" for-id="common-kind"><UiSelect id="common-kind" :model-value="filters.kind" :options="kinds" @update:model-value="set({ kind: $event })" /></UiField>
       </FilterBar>
     </div>
+    <AlertBanner v-if="waitsFailed" :body="word('waitsNotKnown')"><template #actions><UiButton size="sm" @click="waits.load()">{{ t('app.retry') }}</UiButton></template></AlertBanner>
     <ResourceState :resource="list.resource">
       <template #coming="{ state: at, closed, again }"><PageComing :state="at" :told="closed" form="step" :wide="8" :rows="[220, 220]" @retry="again" /></template>
       <PageComing v-if="isComing" state="loading" form="step" :wide="8" :rows="[220, 220]" />

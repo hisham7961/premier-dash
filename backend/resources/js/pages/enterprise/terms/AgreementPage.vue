@@ -141,6 +141,7 @@ const hasCredits = computed(() => mayCredit.value || credits.value.length > 0);
           </Tile>
           <Tile v-else-if="waits === 'draft'" v-bind="onSignal(one.may_keep)" class="waits" :title="say(one.state.title)" :wide="12" :grips="grips">
             <p class="waits__first">{{ one.lacks.length > 0 ? word('lacks', { names: names(one.lacks) }) : unsaid === null ? word('numbersNotHeld') : word('draftMeans') }}</p>
+            <p v-if="unsaid === null && one.lacks.length > 0">{{ word('numbersNotHeld') }}</p>
             <p v-if="unsaidSaid">{{ unsaidSaid }}</p>
             <div v-if="one.may_keep" class="acts"><UiButton v-if="isReady" variant="primary" @click="ask">{{ word('askDo') }}</UiButton><UiButton v-else variant="primary" @click="edit">{{ word('change') }}</UiButton></div>
           </Tile>
