@@ -1151,6 +1151,15 @@ void main() {
       expect(screen.times(_words('home.toProfile')), 1);
     });
 
+    testWidgets('each part of the score says what it adds, and how parts are counted', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.brandScore');
+      expect(screen.says('Weight 20%, adds 20'), isTrue);
+      expect(screen.says('Weight 15%, adds 10'), isTrue);
+      expect(screen.times('A part that is not known is left out with its weight'), 1);
+    });
+
     testWidgets('a page of others is named also while the list could not be read', (tester) async {
       final screen = await _open(tester, 'strategy.reputation', answers: {'$_at/mentions': 500});
       expect(screen.lines, contains('Try again'));
