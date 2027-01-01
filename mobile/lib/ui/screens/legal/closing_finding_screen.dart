@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/formats.dart';
 import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../kit/kit.dart';

@@ -38,12 +38,6 @@ const skillStands = <String, Set<String>>{
 bool standsAmong(Json skill, String? stands) =>
     stands == null || (skillStands[stands]?.contains(standingOf(skill)) ?? true);
 
-final _marks = RegExp('[\u0300-\u036f\u064b-\u0652\u0640]');
-
-/// Without marks and small letters, so that a word is found as it is typed.
-String plainWords(Object? text) =>
-    '${text ?? ''}'.replaceAll(_marks, '').replaceAll(RegExp('[أإآ]'), 'ا').toLowerCase();
-
 /// Whether each word of [typed] stands in one of [texts].
 bool saysAll(String? typed, Iterable<Object?> texts) {
   final words = plainWords(typed).split(RegExp(r'\s+')).where((word) => word.isNotEmpty);

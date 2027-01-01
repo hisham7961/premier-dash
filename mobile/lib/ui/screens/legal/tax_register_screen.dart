@@ -349,7 +349,8 @@ class _Sum extends StatelessWidget {
                   else ...[
                     if (isEmpty)
                       SmallWords([
-                        own('none'),
+                        // Something was, and is closed: the list says that none of it is in force.
+                        if (listOf(data[register.name]).isEmpty) own('none'),
                         // That a nought is what is on record and not what is owed is never a fold away.
                         ?total.basisText(strings.isArabic, strings.or, strings('metric.estimate')),
                       ]),

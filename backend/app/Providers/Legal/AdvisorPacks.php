@@ -12,6 +12,7 @@ use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Obligations\ObligationPeriod;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\OutcomeWords;
 use App\Domain\Legal\Workspace\LegalDisclosure;
@@ -197,7 +198,7 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
             'due_on' => $duty->due_on?->toDateString(),
             'status' => LegalObligation::LABELS[$duty->compliance_status][$say],
             'rule_version' => $duty->determinedByVersion?->version_label,
-        ])->all(), $arabic);
+        ])->all(), $arabic, words: ['period' => [ObligationPeriod::ONCE => __('legal_registers.once', locale: $say)]]);
     }
 
     private function filings(LegalEntity $entity, string $from, string $to, bool $arabic): BundledTable
@@ -342,8 +343,9 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
      * @param  array<string, array{0: string, 1: string, 2: string}>  $columns
      * @param  list<array<string, string|int|null>>  $rows
      * @param  list<string>  $notes
+     * @param  array<string, array<string, string>>  $words
      */
-    private static function table(string $name, array $columns, array $rows, bool $arabic, array $notes = []): BundledTable
+    private static function table(string $name, array $columns, array $rows, bool $arabic, array $notes = [], array $words = []): BundledTable
     {
         $language = $arabic ? 1 : 0;
 
@@ -354,6 +356,7 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
             $rows,
             $rows === [] ? [self::NOTHING[$name][$language], ...$notes] : $notes,
             ArtifactClass::MANAGEMENT_REPORT,
+            words: $words,
         );
     }
 }

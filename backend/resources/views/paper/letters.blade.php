@@ -18,6 +18,6 @@
 @endforeach
 :root { --ink: #0a0a0c; --ink-2: #43454f; --ink-3: #5f626e; --line: #a9adb8; --face: 'Geist', 'Alexandria', 'Noto Sans Arabic', 'DejaVu Sans', system-ui, sans-serif; }
 * { box-sizing: border-box; }
-html, body { margin: 0; font-family: var(--face); color: var(--ink); print-color-adjust: exact; font-variant-ligatures: none; }
+html, body { margin: 0; font-family: var(--face); color: var(--ink); print-color-adjust: exact; font-variant-ligatures: none; font-variant-numeric: tabular-nums; }
 /* Pairs of Arabic letters drawn as one sign are read out of the finished file the wrong way round, and a word with one is not found in it. */
 h1, h2, p { margin: 0; }

@@ -259,7 +259,10 @@ String _titleOf(BuildContext context, Json worked, Object? id) => isolated(
 /// What there is, and each use of it from where the one before it ended, with what it takes, its points and what is left.
 /// It stands on the piece of whoever draws it.
 class LaidOrder extends StatelessWidget {
-  const LaidOrder(this.desk, this.worked, {super.key, required this.scope});
+  const LaidOrder(this.desk, this.worked, {super.key, required this.scope, this.grip});
+
+  /// What grips into the piece it stands on.
+  final Cuts? grip;
 
   final GroupDesk desk;
 
@@ -316,7 +319,7 @@ class LaidOrder extends StatelessWidget {
                   : formatsOf(context).date(worked['rates_on'] as String?),
             ),
           ]),
-          SaidLines(worked['said'], isQuiet: true),
+          AboveGrip(grip, child: SaidLines(worked['said'], isQuiet: true)),
         ],
       ),
     );

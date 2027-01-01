@@ -53,7 +53,6 @@ class _PortfolioRecordsScreenState extends State<PortfolioRecordsScreen> {
         filters: widget.filters,
         subject: subject,
         current: 'portfolioRecords',
-        saysWho: false,
         parts: (context, desk) => [
           CenterList(
             key: ValueKey(_withAside),

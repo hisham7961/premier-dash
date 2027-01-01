@@ -40,12 +40,12 @@ Json _faults(List<Json> rows, {required int open, int back = 0}) => {
   },
 };
 
-Json _files(List<Json> rows) => {
+Json _files(List<Json> rows, {int? total}) => {
   'data': rows,
   'meta': {
     'current_page': 1,
-    'last_page': 1,
-    'total': rows.length,
+    'last_page': total == null ? 1 : 2,
+    'total': total ?? rows.length,
     'words': {'least': 5, 'most': 1000},
     'scanner': {
       'state': {
@@ -84,6 +84,31 @@ void main() {
     expect(page.says('No file waits for a decision.'), isTrue);
     expect(page.says('Nothing was found in any file.'), isFalse);
     expect(page.says('Example finding'), isTrue);
+  });
+
+  testWidgets('of files that are still to be read it is not said that none waits', (tester) async {
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.overview,
+      permissions: const ['admin.view', 'admin.manage_files'],
+      page: (auth, filters) => FilesSetAsideScreen(auth: auth),
+      answers: {
+        '/admin/files': _files([
+          for (var id = 1; id <= 2; id++)
+            {
+              'id': id,
+              'name': 'statement-$id.pdf',
+              'bytes': 2048,
+              'finding': 'Example finding',
+              'standing': {'key': 'kept', 'name': 'Kept shut'},
+              'may': {'keep': false, 'destroy': false},
+            },
+        ], total: 27),
+      },
+    );
+
+    expect(page.says('None of the last 2 files waits for a decision.'), isTrue);
+    expect(page.says('No file waits for a decision.'), isFalse);
   });
 
   testWidgets(
