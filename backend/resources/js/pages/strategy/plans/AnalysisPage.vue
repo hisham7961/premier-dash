@@ -123,7 +123,7 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
             <PointField v-if="isPlaced" :analysis="one" :chosen="chosen?.id ?? null" :reads-under="narrow" :add="add" @choose="pressed = $event">
               <PointBody v-if="chosen" :key="chosen.id" :analysis="one" :point="chosen" :change="change" is-under @done="again" />
             </PointField>
-            <p v-else-if="isEmpty && kind !== 'bcg'" class="empty"><KindShape :kind="kind" is-open /><span>{{ t(`strategy.plans.kinds.${kind}.for`) }}<template v-if="!wants"> {{ word(`none.${kind}`) }}</template></span></p>
+            <p v-else-if="isEmpty && kind !== 'bcg'" class="empty"><KindShape :kind="kind" is-open /><span>{{ [t(`strategy.plans.kinds.${kind}.for`), wants ? null : word(`none.${kind}`)].filter(Boolean).join(' ') }}</span></p>
             <component :is="DRAWN[kind]" v-else-if="one.drawn" :drawn="one.drawn" v-bind="kind === 'scenarios' ? { changes } : kind === 'capital' ? { opens: true } : kind === 'bcg' ? { isToldBeside: needs.length > 0 } : {}">
               <template #opened="{ id: its }"><PointBody v-if="pointOf(its)" :analysis="one" :point="pointOf(its)" :change="change" is-under read-already @done="again" /></template>
             </component>

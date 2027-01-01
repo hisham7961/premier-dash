@@ -138,6 +138,9 @@ test('an analysis that is closed keeps the suggestions nobody decided on, and an
     const wanted = { key: 'x', text: 'A strength wants a figure of ours beside it.', text_ar: 'تحتاج نقطة القوة إلى رقم.' };
     const bare = { ...swot, items: [], suggestions: [], drawn: { ...swot.drawn, places: swot.drawn.places.map((one, at) => ({ ...one, missing: at === 0 ? wanted : null })) } };
     assert.match(await told('/strategy/analyses/1?entity=7', { [`${AT}/analyses/1`]: { data: bare } }, ADVISER), /A strength wants a figure of ours beside it/);
+
+    const empty = { ...read('analyses-7').data, items: [], suggestions: [], state: closed.state };
+    assert.match(await told('/strategy/analyses/7?entity=7', { [`${AT}/analyses/7`]: { data: empty } }, ADVISER), /No option was written\./);
 });
 
 test('what a use of capital comes to that nobody worked out is said of that one', async () => {
