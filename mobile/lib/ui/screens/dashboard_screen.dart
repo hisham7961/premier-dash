@@ -679,7 +679,6 @@ class _Companies extends StatelessWidget {
         'compare': 'previous_period',
         'limit': 50,
       }),
-      failed: (context, missed) => Tile(title: strings('filters.companies'), child: missed),
       builder: (context, found) {
         if (found == null) return const SizedBox.shrink();
         final rows = [

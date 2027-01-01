@@ -518,7 +518,11 @@ class _RenderFigureLines extends RenderFlex {
   void stand({required bool isUnder}) {
     crossAxisAlignment = isUnder ? CrossAxisAlignment.start : beside;
     // What is said under the figure can take a second line, which begins or ends with the first.
-    if (lastChild case final RenderParagraph said when childCount > 1) {
+    RenderObject? last = childCount > 1 ? lastChild : null;
+    while (last is RenderProxyBox) {
+      last = last.child;
+    }
+    if (last case final RenderParagraph said) {
       said.textAlign = crossAxisAlignment == CrossAxisAlignment.end
           ? TextAlign.end
           : TextAlign.start;
