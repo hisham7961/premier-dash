@@ -158,6 +158,7 @@ class HubHealth extends StatelessWidget {
     this.grip,
   });
 
+  /// Nothing where the answer that holds it did not come.
   final Json health;
 
   /// Asks how it stands over every company, for whoever runs the center.
@@ -199,13 +200,14 @@ class HubHealth extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final state = '${health['state']}';
-    final isMine = state == 'aside' && mayAgain;
+    final isMine = state == 'aside' && mayAgain && onShow != null;
 
     return Tile(
       rank: isMine ? Rank.signal : Rank.usual,
       block: switch (state) {
         _ when isMine => null,
         'fine' => (hues) => hues.teal,
+        _ when health.isEmpty => null,
         'nothing_yet' => null,
         'behind' => (hues) => hues.coral,
         _ => (hues) => hues.amber,
@@ -216,14 +218,17 @@ class HubHealth extends StatelessWidget {
   }
 
   Widget _content(BuildContext context, Strings strings, {required bool isMine}) {
+    final isKnown = health.isNotEmpty;
     final ways = [
-      if (onShow case final show?) ...[
+      if (!isKnown)
+        ...<(String, VoidCallback)>[]
+      else if (onShow case final show?) ...[
         if (idOf(health['aside']) > 0)
           (hubSay(strings, 'health.showAside'), () => show('set_aside')),
         if (idOf(health['held_back']) > 0)
           (hubSay(strings, 'health.showHeld'), () => show('held_back')),
       ],
-      if (idOf(health['turned_away']) > 0 && doors != null)
+      if (isKnown && idOf(health['turned_away']) > 0 && doors != null)
         (hubSay(strings, 'health.showDoors'), doors!),
     ];
 
@@ -232,15 +237,17 @@ class HubHealth extends StatelessWidget {
       spacing: Space.two,
       children: [
         BesideGrip(grip, child: Headline(hubSay(strings, 'health.title'))),
-        Text(_label(strings, health), style: context.type.titleMedium),
-        for (final one in _rest(strings, health)) Text(one),
+        if (isKnown) ...[
+          Text(_label(strings, health), style: context.type.titleMedium),
+          for (final one in _rest(strings, health)) Text(one),
+        ],
         if (everywhere case final ask?)
           AsyncSection<Json>(
             called: hubSay(strings, 'health.everywhere'),
             rows: 1,
             load: ask,
             builder: (context, all) => Text(
-              _said(strings, all) == _said(strings, health)
+              isKnown && _said(strings, all) == _said(strings, health)
                   ? hubSay(strings, 'health.same')
                   : '${hubSay(strings, 'health.everywhere')}: ${_said(strings, all)}',
               style: context.type.bodySmall,

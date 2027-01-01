@@ -114,6 +114,7 @@ class ViewOpening extends StatelessWidget {
       // Where a column of it leads, what is said of the register stands at its own head.
       if (opening.by == null) opening.register?.says,
       opening.said?.says,
+      opening.saysOf(opening.beside?.$1),
     ])
       if (one?.of(strings) case final says? when says.isNotEmpty) says,
   ];
@@ -303,6 +304,16 @@ class ViewOpening extends StatelessWidget {
 
   // ─── What waits ───
 
+  /// What is said of the part the matter was taken from, where nothing of that part is left beneath. Of a register that
+  /// leads with its count it stands there.
+  Told? get _saysOfIt => opening.saysOf(switch (opening) {
+    Opening(:final matter?) =>
+      opening.by == null && matter.$1.key == opening.register?.key ? null : matter.$1,
+    Opening(:final sentence?) => sentence.$1,
+    Opening(:final way?) => way.$1,
+    _ => null,
+  });
+
   Widget _waiting(BuildContext context, Cuts? grip) {
     final strings = Strings.of(context);
     final signal = opening.signal;
@@ -378,6 +389,8 @@ class ViewOpening extends StatelessWidget {
               Text(one.title.of(strings), style: context.type.titleLarge),
               if (one.says?.of(strings) case final says?) ProseText(says),
             ],
+            if (_saysOfIt?.of(strings) case final says? when says.isNotEmpty)
+              ProseText(says, style: context.type.bodySmall),
             if (opens != null)
               Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -631,8 +644,7 @@ class _BesideEachOther extends StatelessWidget {
         // What lies beneath is without this question, and so are its reasons.
         ...whyLine(context, [
           for (final one in block.things)
-            if (question.values[one.key]?.isEstimate ?? false)
-              (one.title.of(Strings.of(context)), question.values[one.key]),
+            (one.title.of(Strings.of(context)), question.values[one.key]),
         ]),
       ],
     );
@@ -690,7 +702,7 @@ class _Matter extends StatelessWidget {
         // The register beneath is without this row, and its foot without the reasons of it.
         ...whyLine(context, [
           for (final column in table.columns.skip(1))
-            if (column.type == 'figure' && (figureOf(row.cells[column.key])?.isEstimate ?? false))
+            if (column.type == 'figure')
               (column.title.of(strings), figureOf(row.cells[column.key])),
         ]),
       ],
@@ -750,7 +762,7 @@ class OtherFigures extends StatelessWidget {
   final Opening opening;
 
   static bool isFor(Opening opening) =>
-      opening.others.isNotEmpty || (opening.unknown.isNotEmpty && opening.lead != null);
+      opening.others.isNotEmpty || (opening.unknown.isNotEmpty && !opening.isOfUnknown);
 
   @override
   Widget build(BuildContext context) {
@@ -769,7 +781,16 @@ class OtherFigures extends StatelessWidget {
     ];
     final hues = huesOf(blocks);
     final names = [for (final one in opening.unknown) one.title.of(strings)];
-    final why = opening.lead == null ? whyEstimated(context, opening) : const <Widget>[];
+    final isFolded = names.isNotEmpty && !opening.isOfUnknown;
+    // Where a figure leads, its piece says both for all of them.
+    final foot = [
+      if (opening.lead == null) ...[
+        ...whyEstimated(context, opening),
+        if (!opening.isOfUnknown)
+          if (opening.figures?.says?.of(strings) case final says? when says.isNotEmpty)
+            ProseText(says, style: context.type.bodySmall),
+      ],
+    ];
 
     final figures = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -780,12 +801,18 @@ class OtherFigures extends StatelessWidget {
             for (final (at, one) in blocks.indexed)
               Span(Wide.pair, child: _block(context, one, hues[at])),
           ]),
-        if (rows.isNotEmpty || why.isNotEmpty || (names.isNotEmpty && opening.lead != null))
+        if (rows.isNotEmpty || foot.isNotEmpty || isFolded)
           RowPanel(
-            foot: why.firstOrNull,
+            foot: foot.isEmpty
+                ? null
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.two,
+                    children: foot,
+                  ),
             children: [
               ...figureRows(context, rows),
-              if (names.isNotEmpty && opening.lead != null)
+              if (isFolded)
                 FoldRow(
                   name: strings('metric.unavailable'),
                   about: names.join(strings.isArabic ? '، ' : ', '),

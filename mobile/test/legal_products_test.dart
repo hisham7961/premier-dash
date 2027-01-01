@@ -625,6 +625,22 @@ void main() {
     expect(page.lines.where((line) => RegExp('allowed|compliant').hasMatch(line)), isEmpty);
   });
 
+  testWidgets('where no market was looked at, a product without one is said to be not recorded', (
+    tester,
+  ) async {
+    final page = await list(
+      tester,
+      products: {
+        ..._products,
+        'data': [
+          {'id': 40, 'name': 'Example Gauze', 'reference': 'EX-40', 'markets': <Json>[]},
+        ],
+        'meta': {..._paging, 'markets': <Json>[], 'markets_total': 0},
+      },
+    );
+    expect(page.says('A market nobody has opened a file for reads as not recorded.'), isTrue);
+  });
+
   testWidgets('the list is searched, narrowed and asked for by the page on the server', (
     tester,
   ) async {

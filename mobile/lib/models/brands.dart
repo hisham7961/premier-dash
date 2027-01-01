@@ -13,6 +13,28 @@ library;
 
 import 'json.dart';
 
+/// A category a rule may name. Odoo's number for it is another category in the next account, so the two belong together.
+class BrandCategory {
+  const BrandCategory({
+    required this.accountId,
+    required this.account,
+    required this.number,
+    required this.name,
+  });
+
+  factory BrandCategory.from(Map<String, dynamic> json) => BrandCategory(
+    accountId: (json['odoo_connection_id'] as num?)?.toInt() ?? 0,
+    account: '${json['account'] ?? ''}',
+    number: '${json['number'] ?? ''}',
+    name: '${json['name'] ?? ''}',
+  );
+
+  final int accountId;
+  final String account;
+  final String number;
+  final String name;
+}
+
 /// One rule that claims products for a brand.
 class BrandRule {
   const BrandRule({
@@ -22,6 +44,8 @@ class BrandRule {
     required this.matchValue,
     required this.priority,
     required this.isActive,
+    this.category,
+    this.needsAccount = false,
   });
 
   factory BrandRule.from(Map<String, dynamic> json) => BrandRule(
@@ -31,6 +55,8 @@ class BrandRule {
     matchValue: '${json['match_value'] ?? ''}',
     priority: (json['priority'] as num?)?.toInt() ?? 0,
     isActive: json['is_active'] != false,
+    category: json['category'] == null ? null : BrandCategory.from(mapOf(json['category'])),
+    needsAccount: json['needs_account'] == true,
   );
 
   final int id;
@@ -41,6 +67,12 @@ class BrandRule {
   final String matchValue;
   final int priority;
   final bool isActive;
+
+  /// The category a rule by category names. Null where the server cannot say which it is: [matchValue] is its number then.
+  final BrandCategory? category;
+
+  /// A rule by category that names no account, while several have a category of its number.
+  final bool needsAccount;
 }
 
 /// One brand.
@@ -98,6 +130,7 @@ class BrandBook {
     required this.brands,
     required this.unassignedProducts,
     required this.matchTypes,
+    this.categories = const [],
   });
 
   factory BrandBook.from(Map<String, dynamic> json) {
@@ -107,6 +140,9 @@ class BrandBook {
       brands: [for (final brand in listOf(json['data'])) Brand.from(mapOf(brand))],
       unassignedProducts: (meta['unassigned_products'] as num?)?.toInt() ?? 0,
       matchTypes: [for (final type in listOf(meta['match_types'])) '$type'],
+      categories: [
+        for (final category in listOf(meta['categories'])) BrandCategory.from(mapOf(category)),
+      ],
     );
   }
 
@@ -116,4 +152,7 @@ class BrandBook {
   /// wants to know whether it caught anything, and a count of nought is an answer.
   final int unassignedProducts;
   final List<String> matchTypes;
+
+  /// The categories a rule may name, of the accounts this person looks after.
+  final List<BrandCategory> categories;
 }

@@ -94,6 +94,8 @@ class _GapsState extends State<_Gaps> {
       none: (_, {required isNarrowed}) =>
           nothingHere(desk.strings, isNarrowed: isNarrowed, otherwise: desk.t('gaps.none')),
       act: desk.mayJudge ? ActBar(firm: false, first: _enter(desk)) : null,
+      stays: ({required isMissing}) =>
+          isMissing && desk.mayJudge ? ActBar(firm: false, first: _enter(desk)) : null,
       firstStep: (_) => desk.mayJudge ? ActBar(first: _enter(desk)) : const SizedBox.shrink(),
       notes: (answer) => [
         desk.t('gaps.note'),

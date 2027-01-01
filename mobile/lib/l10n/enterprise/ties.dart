@@ -310,7 +310,7 @@ const Map<String, String> tiesAr = {
   'enterprise.ties.someSet': 'من {n} أنواع، {set} لها مبلغ معتمد.',
   'enterprise.ties.upTo': 'حتى',
   'enterprise.ties.orShare': 'أو حتى هذه النسبة من المتوقع',
-  'enterprise.ties.orPercent': 'أو {percent}%',
+  'enterprise.ties.orPercent': 'أو \u2066{percent}%\u2069',
   'enterprise.ties.mayPass': 'المسموح به',
   'enterprise.ties.approvedBy': 'اعتمده',
   'enterprise.ties.smallestCoin': 'أصغر وحدة نقد',

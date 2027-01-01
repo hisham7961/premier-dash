@@ -87,6 +87,8 @@ class _Mentions extends StatelessWidget {
           isNarrowed ? presenceSays(context, 'findings.noneSo') : t('none'),
       counted: (context, total) => presenceCounts(context, 'mentions.pagesOf', total),
       firstStep: (context) => reader.mayManage ? ActBar(first: _name(context)) : null,
+      stays: ({required isMissing}) =>
+          isMissing && reader.mayManage ? ActBar(firm: false, first: _name(context)) : null,
       notes: (_) => [t('subtitle'), t('monthsNote')],
       row: (_) => const SizedBox.shrink(),
       leadsOverNone: true,

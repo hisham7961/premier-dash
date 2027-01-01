@@ -337,6 +337,11 @@ class _UsersScreenState extends State<UsersScreen> {
               ),
             ],
           ),
+          if (_includeDeactivated)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.two),
+              child: Text(strings('users.showDeactivatedHint'), style: context.type.bodySmall),
+            ),
           const SizedBox(height: Space.two),
           if (shown.isEmpty)
             Blank(title: strings('users.none'), body: strings('users.noneBody'))

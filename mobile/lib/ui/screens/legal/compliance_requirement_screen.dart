@@ -188,6 +188,12 @@ class _Stands extends StatelessWidget {
                   strings('legal.compliance.ownedBy', {
                     'name': owner == null ? strings('legal.compliance.nobody') : isolated('$owner'),
                   }),
+                  // What applies has the day of its next look on a tile of its own.
+                  if (asked['applicability'] != 'applies' || !standing)
+                    if (asked['next_review_on'] case final String on)
+                      strings('legal.compliance.requirement.nextReview', {
+                        'date': isolated(formats.date(on)),
+                      }),
                 ].join('\n'),
                 style: context.type.bodySmall,
               ),
