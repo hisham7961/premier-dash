@@ -511,5 +511,13 @@ void main() {
       expect(asked(screen, 21).last.keys, isNot(contains('deployment_id')));
       expect(screen.says('Show everything'), isFalse);
     });
+
+    testWidgets('$name of one employee that cannot be read keep the way to all of them', (
+      tester,
+    ) async {
+      final screen = await open(tester, page, {...academy, '$office/academy/$name': 500});
+      await screen.tap('Show everything');
+      expect(asked(screen, 21).last.keys, isNot(contains('deployment_id')));
+    });
   }
 }

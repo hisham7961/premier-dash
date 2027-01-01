@@ -159,6 +159,11 @@ class _LedListState extends State<LedList> {
     // Narrowed to another state it keeps what is here until the answer has come.
     beside: _asked,
     load: _load,
+    // Opened on some of them it keeps the way to all of them where its rows do not come.
+    over: switch (widget.act) {
+      final act? => (_) => RegisterLine(shown: 0, total: 0, act: act),
+      _ => null,
+    },
     shape: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
