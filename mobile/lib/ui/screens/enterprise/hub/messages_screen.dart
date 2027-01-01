@@ -161,7 +161,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
           KeyedSubtree(
             key: _list,
             child: CenterList(
-              key: ValueKey('messages$_turn'),
+              // Of this company alone: [_list] outlives the choice of another, and would take its rows along.
+              key: ValueKey('messages${subject.desk}$_turn'),
               // The piece of its rows says it, with what it is narrowed by.
               title: '',
               start: _start,
