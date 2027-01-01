@@ -78,6 +78,7 @@ function measure() {
     const all = [...el.children].filter((one) => one.offsetHeight > 0 && !one.matches('.filters__chosen, .filters__clear, .filters__fold'));
     if (all.filter(folds).length === 0 || all.length < 2) return;
     if (isUnread(el.querySelector("[type='search']")) || all.some((one) => one.offsetTop >= all[0].offsetTop + all[0].offsetHeight)) { room.fold(el.clientWidth, held(el)); isFolded.value = true; }
+    else if ([...el.children].filter(folds).every((one) => one.offsetHeight > 0)) room.stood();
 }
 let sized = null;
 let changed = null;
