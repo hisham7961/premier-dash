@@ -380,9 +380,14 @@ class _TriedBoxState extends State<TriedBox> {
           style: context.type.titleMedium,
           decoration: InputDecoration(
             isDense: true,
-            // What it is counted in stands in the empty box, and after the digits once there are some.
-            hintText: widget.unit.isEmpty ? null : widget.unit,
-            suffixText: widget.unit.isEmpty || _typed.text.isEmpty ? null : widget.unit,
+            // What it is counted in stands in the empty box, and after the digits once there are some. The name of the box has
+            // said it to whoever hears the page.
+            hint: widget.unit.isEmpty
+                ? null
+                : ExcludeSemantics(child: Text(widget.unit, textAlign: TextAlign.end)),
+            suffix: widget.unit.isEmpty || _typed.text.isEmpty
+                ? null
+                : ExcludeSemantics(child: Text(widget.unit)),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: Space.three,
               vertical: Space.three,
