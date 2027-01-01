@@ -192,7 +192,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phoneform:assistant_screen` | form | screens/assistant_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:ConversationScreen._manage` | gone | screens/assistant_screen.dart |  |
 
-## Legal: audit and closing (30 lines, 11 surfaces within them)
+## Legal: audit and closing (30 lines, 13 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -211,10 +211,11 @@ Counts of everything are in `web.md`.
 | ····· | `phone:legal/_FileSheet` | sheet | screens/legal/audit_screen.dart, not reached: its screen was not opened | loading, error, forbidden, offline, old, sending, refused |
 | ····· | `phone:AuditYearScreen` | screen | screens/legal/audit_year_screen.dart, not reached: no address and no press led to it |  |
 | ····· | `phone:_LookBackSheet` | sheet | screens/legal/audit_year_screen.dart, not reached: its screen was not opened | sending, refused |
-| ····· | `phone:OwnFindingScreen` | screen | screens/legal/closing_finding_screen.dart |  |
-| ····· | `phone:ClosingFindingScreen` | screen | screens/legal/closing_finding_screen.dart | empty |
-| ····· | `phone:ClosingCleanChecksScreen` | screen | screens/legal/closing_finding_screen.dart |  |
-| ····· | `phone:ClosingPeopleScreen` | screen | screens/legal/closing_people_screen.dart | empty |
+| r···· | `phone:OwnFindingScreen` | screen | screens/legal/closing_finding_screen.dart |  |
+| r···· | `phone:ClosingFindingScreen` | screen | screens/legal/closing_finding_screen.dart |  |
+| r···· | `phone:ClosingCleanChecksScreen` | screen | screens/legal/closing_finding_screen.dart |  |
+| r···· | `phone:ClosingPeopleScreen` | screen | screens/legal/closing_people_screen.dart | empty |
+| | `phonepart:Signers`*, `phonepart:PartsHeld`* | part | in it | |
 | ····· | `phone:ClosingPeriodScreen` | screen | screens/legal/closing_period_screen.dart | empty, refused, waiting |
 | | `phonepart:ClosingAdvice`, `phonepart:ClosingExceptions`, `phonepart:ClosingFigures`*, `phonepart:ClosingPast`*, `phonepart:ClosingPapers`*, `phonepart:ClosingSignatures`*, `phonepart:ClosingWork` | part | in it | |
 | r···· | `phone:ClosingScreen` | screen | screens/legal/closing_screen.dart | empty, refused, waiting |
@@ -550,7 +551,7 @@ Counts of everything are in `web.md`.
 | rs··· | `phonesheet:WritingScreen._cite` | sheet | screens/legal/letter_writing.dart, on 2 pages, not reached: its screen was not opened |  |
 | rs··j | `phonesheet:PortalPartScreen._press` | sheet | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:file` | sheet | screens/legal/pricing_acts.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 186 pages |  |
+| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 185 pages |  |
 | ····· | `phonesheet:legal.owners.transfer.body` | sheet | screens/legal/share_transfer.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:signing_pieces.askOver` | sheet | screens/legal/signing_pieces.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phoneform:act_sheet` | form | screens/legal/act_sheet.dart, on 2 pages |  |
@@ -566,7 +567,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:LetterPart.ActRow` | gone | screens/legal/letter_parts.dart |  |
 | ····· | `phonesheet:Start.t` | gone | screens/legal/portal_screen.dart |  |
 
-## Strategy (121 lines, 101 surfaces within them)
+## Strategy (121 lines, 104 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -673,7 +674,8 @@ Counts of everything are in `web.md`.
 | r···· | `phone:ChannelScreen` | screen | screens/strategy/presence/channel_screens.dart | empty |
 | r···· | `phone:FindingScreen` | screen | screens/strategy/presence/finding_screen.dart |  |
 | r···· | `phone:MentionScreen` | screen | screens/strategy/presence/mention_screen.dart | empty |
-| ····· | `phone:ReputationScreen` | screen | screens/strategy/presence/reputation_screens.dart | empty |
+| r···· | `phone:ReputationScreen` | screen | screens/strategy/presence/reputation_screens.dart | empty, waiting |
+| | `phonepart:SpokenOfUs`*, `phonepart:RecurringConcerns`*, `phonepart:MentionsByStanding`* | part | in it | |
 | r···· | `phone:BrandScoreScreen` | screen | screens/strategy/presence/score_screen.dart |  |
 | | `phonepart:ScoreDays`*, `phonepart:ScoreLead`*, `phonepart:HoldsItBack`*, `phonepart:ScoreParts`*, `phonepart:ScoreCourse`* | part | in it | |
 | r···· | `phone:strategy/presence/PresenceScreen` | screen | screens/strategy/presence/site_screens.dart | empty |
@@ -693,8 +695,8 @@ Counts of everything are in `web.md`.
 | | `phonepart:RoomLeft`*, `phonepart:LimitsPanel`*, `phonepart:WorkPanel`*, `phonepart:SourcesPanel`*, `phonepart:BudgetsPart`, `phonepart:WaitingBudget`*, `phonepart:EveryCompany`*, `phonepart:ModelAdvice`*, `phonepart:PausesPart`, `phonepart:SaidFigure`* | part | in it | |
 | r···j | `phone:StrategyPage` | screen | screens/strategy/strategy_page.dart | empty, refused |
 | | `phonepart:SavedViews`*, `phonepart:StrategyNav` | part | in it | |
-| rs··j | `phonesheet:LookFirst.due` | sheet | screens/strategy/board/decisions_lead.dart, on 2 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:requests.title` | sheet | screens/strategy/board/decisions_lead.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:LookFirst.due` | sheet | screens/strategy/board/decisions_lead.dart, on 3 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:requests.title` | sheet | screens/strategy/board/decisions_lead.dart, on 3 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:open.title` | sheet | screens/strategy/board/session_lead.dart, on 3 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:strategy.phone.room.unsettled` | sheet | screens/strategy/board/war_room_screens.dart, on 2 pages |  |
 | rs··j | `phonesheet:CenterSwitch.t` | sheet | screens/strategy/center_switch.dart, on 2 pages |  |

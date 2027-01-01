@@ -4,17 +4,16 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../l10n/strings.dart';
-import '../../../../models/json.dart';
-import '../../../../models/papers.dart';
+import '../../../../models/papers.dart' hide valueText;
 import '../../../../state/app_state.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/primitives.dart' show isolated;
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../parts/asking.dart';
 import '../parts/listing.dart';
-import '../parts/said.dart';
 import '../strategy_page.dart';
+import 'mentions_drawn.dart';
 import 'presence_words.dart';
 
 class ReputationScreen extends StatefulWidget {
@@ -41,6 +40,7 @@ class _ReputationScreenState extends State<ReputationScreen> {
     page: 'strategy.reputation',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) => [
       _Mentions(
         PresenceReader(auth: widget.auth, filters: widget.filters, subject: subject),
@@ -50,161 +50,100 @@ class _ReputationScreenState extends State<ReputationScreen> {
   );
 }
 
-class _Mentions extends StatefulWidget {
+/// What comes with the list is of the whole company, whatever the list is narrowed to.
+class _Mentions extends StatelessWidget {
   const _Mentions(this.reader, {required this.start});
 
   final PresenceReader reader;
   final Map<String, String> start;
 
   @override
-  State<_Mentions> createState() => _MentionsState();
-}
-
-class _MentionsState extends State<_Mentions> {
-  /// What recurs and what was found in which month. It is of the whole company, whatever the list is narrowed
-  /// to, and comes with the list.
-  final _whole = ValueNotifier<Json>(const {});
-
-  PresenceReader get _reader => widget.reader;
-
-  @override
-  void dispose() {
-    _whole.dispose();
-    super.dispose();
-  }
-
-  Future<Json> _ask(Map<String, String> filters, int page) async {
-    final answer = await _reader.repository.mentions(filters, page);
-    if (mounted) _whole.value = mapOf(answer['meta']);
-
-    return answer;
-  }
-
-  @override
   Widget build(BuildContext context) {
     String t(String key) => presenceSays(context, 'mentions.$key');
 
-    return PartsBelow([
-      ListNote(t('subtitle')),
-      if (_reader.mayManage)
-        ActBar(
-          first: actAsking(
-            t('add'),
-            title: t('addTitle'),
-            body: t('addBody'),
-            action: t('read'),
-            done: t('added'),
-            asks: (_) => [
-              FormAsk.words('address', t('address'), hint: t('addressHint'), required: true),
-            ],
-            send: (said) async {
-              await _reader.repository.nameAPage('${said['address']}');
-
-              return null;
-            },
-          ),
+    return CenterList(
+      title: '',
+      search: presenceSays(context, 'words'),
+      start: {...start, 'q': ?start['words']},
+      ask: reader.repository.mentions,
+      filters: [
+        FormAsk.choice(
+          'state',
+          presenceSays(context, 'state'),
+          wordsOf(context, 'mentions.', ['open', 'looked_at', 'set_aside']),
         ),
-      ValueListenableBuilder(
-        valueListenable: _whole,
-        builder: (context, meta, _) => _recurring(context, rowsOf(meta['recurring'])),
-      ),
-      CenterList(
-        title: t('title'),
-        search: presenceSays(context, 'words'),
-        start: {...widget.start, 'q': ?widget.start['words']},
-        ask: _ask,
-        filters: [
-          FormAsk.choice(
-            'state',
-            presenceSays(context, 'state'),
-            wordsOf(context, 'mentions.', ['open', 'looked_at', 'set_aside']),
-          ),
-          FormAsk.choice('issue', t('issue'), [
-            ('any', t('anyIssue'), null),
-            ('none', t('noIssue'), null),
-            ...wordsOf(context, 'mentions.issues.', issues),
-          ]),
-          FormAsk.choice(
-            'kind',
-            presenceSays(context, 'kind'),
-            wordsOf(context, 'mentions.kinds.', mentionKinds),
-          ),
-        ],
-        none: (_, {required isNarrowed}) =>
-            isNarrowed ? presenceSays(context, 'findings.noneSo') : t('none'),
-        row: (one) => _row(context, one),
-      ),
-      ValueListenableBuilder(
-        valueListenable: _whole,
-        builder: (context, meta, _) => _months(context, rowsOf(meta['months'])),
-      ),
-    ]);
-  }
+        FormAsk.choice('issue', t('issue'), [
+          ('any', t('anyIssue'), null),
+          ('none', t('noIssue'), null),
+          ...wordsOf(context, 'mentions.issues.', issues),
+        ]),
+        FormAsk.choice(
+          'kind',
+          presenceSays(context, 'kind'),
+          wordsOf(context, 'mentions.kinds.', mentionKinds),
+        ),
+      ],
+      none: (_, {required isNarrowed}) =>
+          isNarrowed ? presenceSays(context, 'findings.noneSo') : t('none'),
+      counted: (context, total) => presenceCounts(context, 'mentions.pagesOf', total),
+      firstStep: (context) => reader.mayManage ? ActBar(first: _name(context)) : null,
+      notes: (_) => [t('subtitle'), t('monthsNote')],
+      row: (_) => const SizedBox.shrink(),
+      leadsOverNone: true,
+      leads: (context, rows, about) {
+        final recurring = rowsOf(about.meta['recurring']);
+        // The server puts what waits before everything else, so that the first row says whether anything does.
+        final waiting = rows.where(waitsForALook).firstOrNull;
+        final isWhole = about.filters.isEmpty;
 
-  Widget _recurring(BuildContext context, List<Json> all) => all.isEmpty
-      ? const SizedBox.shrink()
-      : NoteBox(
-          title: presenceSays(context, 'mentions.recurring'),
-          lines: [
-            for (final one in all)
-              presenceSays(context, 'mentions.concernOn', {
-                'label': codedOf(Strings.of(context), one),
-                'pages': presenceCounts(context, 'mentions.pagesOf', one['pages']),
-                'sites': presenceCounts(context, 'mentions.sitesOf', one['sites']),
-              }),
-          ],
-        );
-
-  Widget _months(BuildContext context, List<Json> months) {
-    String t(String key) => presenceSays(context, 'mentions.$key');
-    if (months.every((one) => (shareOf(one['pages']) ?? 0) == 0)) return const SizedBox.shrink();
-
-    return Card(
-      child: Folded(
-        title: t('months'),
-        children: [
-          ListNote(t('monthsNote')),
-          for (final one in months.reversed)
-            RowTile(
-              title: formatsOf(context).bucket('${one['month']}-01', 'month'),
-              children: [
-                Facts([
-                  (t('found'), countOf(context, one['pages'])),
-                  (t('toAsk'), countOf(context, one['to_ask'])),
-                ]),
-              ],
+        return PartsBelow(spacing: Space.two, [
+          _leading(
+            context,
+            (grip) => SpokenOfUs(
+              about.meta,
+              nothingWaits: waiting == null && isWhole,
+              nothingRecurs: recurring.isEmpty,
+              act: reader.mayManage ? ActBar(first: _name(context), firm: waiting == null) : null,
+              grip: grip,
             ),
-        ],
-      ),
+            waiting == null ? null : (grip) => LookFirst(waiting, reader: reader, grip: grip),
+            recurring.isEmpty ? null : RecurringConcerns(recurring),
+          ),
+          about.line(),
+          if (rows.isNotEmpty)
+            MentionsByStanding(rows, reader: reader, called: about.meta['called']),
+        ]);
+      },
     );
   }
 
-  Widget _row(BuildContext context, Json one) {
-    final strings = Strings.of(context);
-    final names = calledOf(strings, one['names'], one['called']);
-    final issue = codedOf(strings, one['issue']);
+  /// What recurs stands under what waits, in a wide window under whichever of the two ends higher.
+  Widget _leading(
+    BuildContext context,
+    Widget Function(Cuts? grip) lead,
+    Widget Function(Cuts? grip)? waiting,
+    Widget? recurring,
+  ) => Gripping.isFor(context)
+      ? Gripping(above: lead, below: waiting, beneath: [?recurring])
+      : PartsBelow(spacing: Space.two, [lead(null), ?waiting?.call(null), ?recurring]);
 
-    return RowTile(
-      title: isolated('${one['title'] ?? one['host']}'),
-      chips: [
-        codedChip(context, one['nature'], signalOfNature),
-        if (mapOf(one['state'])['value'] != 'open') codedChip(context, one['state'], signalOfState),
-      ],
-      lines: [
-        [
-          ?codedOf(strings, one['kind']),
-          if (one['title'] != null) isolated('${one['host']}'),
-        ].join('. '),
-        if (issue != null) [issue, ?codedOf(strings, one['strength'])].join('. '),
-        ratingOf(context, one['rating']),
-        if (mapOrNull(one['price']) case final price?)
-          if (figureOf(strings, price['amount'], price['currency']) case final amount?)
-            presenceSays(context, 'mentions.price', {'price': amount}),
-        if (namesOf(context, names) case final said?)
-          presenceSays(context, 'called', {'names': said}),
-        presenceSays(context, 'seenOnce', {'day': dayOf(context, one['last_seen_on'])}),
-      ],
-      onTap: _reader.tap(context, '/strategy/reputation?mention=${one['id']}'),
+  PageAct _name(BuildContext context) {
+    String t(String key) => presenceSays(context, 'mentions.$key');
+    // The beginning of an address keeps its slashes at its end, in Arabic too.
+    final addressHint = t('addressHint').replaceFirst('https://', isolated('https://'));
+
+    return actAsking(
+      t('add'),
+      title: t('addTitle'),
+      body: t('addBody'),
+      action: t('read'),
+      done: t('added'),
+      asks: (_) => [FormAsk.words('address', t('address'), hint: addressHint, required: true)],
+      send: (said) async {
+        await reader.repository.nameAPage('${said['address']}');
+
+        return null;
+      },
     );
   }
 }

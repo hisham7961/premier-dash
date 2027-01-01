@@ -49,6 +49,7 @@ class TaxWorkingsScreen extends StatelessWidget {
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.taxPosition,
     page: 'legal.taxWorkings',
+    saysNoBooks: (_) => true,
     title: Strings.of(context)('legal.taxWork.tabs.working'),
     auth: auth,
     filters: filters,
@@ -63,7 +64,7 @@ class TaxWorkingsScreen extends StatelessWidget {
         if (desk.book case final book?)
           _Working(desk, book, kind: kind, place: place, key: ValueKey((book.key, desk.entity)))
         else ...[
-          NoBooks(desk),
+          NoBooks(desk, 'legal.taxWork.tabs.working'),
           _KeptAsked(desk),
         ],
       ];
