@@ -113,6 +113,7 @@ class _Alternatives extends StatelessWidget {
         above: (grip) => offered.isEmpty
             ? Tile(
                 title: _said(strings, 'lead'),
+                about: whoseBooks(strings, desk),
                 rank: Rank.lead,
                 grip: grip,
                 child: Column(
@@ -133,7 +134,7 @@ class _Alternatives extends StatelessWidget {
                   ],
                 ),
               )
-            : _Lead(offered, note, grip: grip),
+            : _Lead(offered, note, whose: whoseBooks(strings, desk), grip: grip),
         below: offered.isEmpty ? null : (grip) => _Before(desk, offered, grip: grip),
       ),
       if (offered.isNotEmpty) InHue((hues) => hues.sky, child: _Offered(offered)),
@@ -150,10 +151,11 @@ class _Alternatives extends StatelessWidget {
 
 /// How many there are to review, and of each what its rule reads.
 class _Lead extends StatelessWidget {
-  const _Lead(this.offered, this.note, {this.grip});
+  const _Lead(this.offered, this.note, {this.whose, this.grip});
 
   final List<Json> offered;
   final String? note;
+  final String? whose;
   final Cuts? grip;
 
   @override
@@ -166,6 +168,7 @@ class _Lead extends StatelessWidget {
 
     return Tile(
       title: _said(strings, 'lead'),
+      about: whose,
       rank: Rank.lead,
       grip: grip,
       child: InHue(

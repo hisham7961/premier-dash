@@ -13,6 +13,7 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/figures.dart' show figureNotes;
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -151,12 +152,14 @@ List<String> eachSentenceOnce(Iterable<String?> reasons) {
   ];
 }
 
-/// What the figure a page leads with covers: the period, and whose books.
-List<Widget> coveredBy(BuildContext context, TaxDesk desk, {String? books}) => [
-  Text(desk.period.label(Strings.of(context)), style: Theme.of(context).textTheme.titleMedium),
-  if (books ?? desk.book?.called(Strings.of(context)) case final whose?)
-    ProseText(isolated(whose), style: Theme.of(context).textTheme.bodySmall),
-];
+/// Whose books the figures are of, where there is one set of them: among several they are picked by name in sight. Null as
+/// well where they go by the name of the entity, which the page says already.
+String? whoseBooks(Strings strings, TaxDesk desk) => switch (desk.book?.called(strings)) {
+  final whose?
+      when !hasBookChoice(desk.desk) && whose != legalEntityName(strings, desk.desk.entity) =>
+    isolated(whose),
+  _ => null,
+};
 
 /// Why figures are missing, each sentence once. What an estimate rests on is none of them ([basesOf]).
 Set<String> whyMissing(Strings strings, Iterable<Metric> metrics) => {

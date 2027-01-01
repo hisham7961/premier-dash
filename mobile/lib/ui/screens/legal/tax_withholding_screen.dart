@@ -170,6 +170,7 @@ class _Withholding extends StatelessWidget {
 
     return Tile(
       title: said('lead'),
+      about: whoseBooks(strings, desk),
       rank: Rank.lead,
       grip: grip,
       child: Builder(

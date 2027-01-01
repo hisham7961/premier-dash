@@ -46,6 +46,33 @@ class _TreatiesScreenState extends State<TreatiesScreen> {
   /// What was read last. The country the page is seen from is chosen over it, in the frame.
   _Known? _known;
 
+  /// The country whose ways were read, and the one they could not be read of. What is to be done next does not hang on them.
+  int? _readOf;
+  int? _unreadOf;
+
+  Future<Json> _coverage(int from) async {
+    try {
+      final answer = await TreatiesRepository(auth.api).coverage(from);
+      if (mounted) {
+        setState(() {
+          _readOf = from;
+          _unreadOf = null;
+        });
+      }
+
+      return answer;
+    } catch (_) {
+      // What was read before stays on the page, and the next step with it.
+      if (mounted && _readOf != from) {
+        setState(() {
+          _readOf = null;
+          _unreadOf = from;
+        });
+      }
+      rethrow;
+    }
+  }
+
   /// Seen from the country of the entity the center is looking at. An entity can sit in a part of a
   /// country, and a treaty binds the whole of it.
   Future<_Known> _load() async {
@@ -139,12 +166,13 @@ class _TreatiesScreenState extends State<TreatiesScreen> {
     final register = treaties.isEmpty ? null : _Register(known.register, auth: auth, onOpen: _open);
 
     if (from == null) return Sides([?first?.call(null), ?register]);
+    final next = first ?? _next(context, treaties);
 
     return Sides([
       AsyncSection<Json>(
         key: ValueKey(from),
         called: Strings.of(context)('legal.crossBorder.treaty.lead'),
-        load: () => TreatiesRepository(auth.api).coverage(from),
+        load: () => _coverage(from),
         rows: 4,
         panel: true,
         builder: (context, answer) => Column(
@@ -154,10 +182,11 @@ class _TreatiesScreenState extends State<TreatiesScreen> {
             context,
             above: (grip) =>
                 _lead(context, grip, answer, _nameOf(Strings.of(context), known, from)),
-            below: first ?? _next(context, treaties),
+            below: next,
           ),
         ),
       ),
+      if (_unreadOf == from) ?next?.call(null),
       if (register != null) Aside(register),
     ]);
   }
