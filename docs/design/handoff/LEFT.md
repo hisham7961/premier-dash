@@ -6,6 +6,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## Of every page
 
+- `layout/Register`: where a list cannot be had and the message is not the whole window, the place of its count stays as if it were still coming. `CenterRegister` of the strategy says it (`lost`); `LegalRegister` and the pages that use `Register` themselves do not yet (the last judge of `rs0`, 1 January).
 - `PresenceList` at 390: the button of the filters stands alone in a row under the heading of the list; it belongs into its head (the last judge of `rs0`, seen on presenceAdvice).
 - The day of a moment: `dayOn` (web, `lib/format.js`) and `Formats.dayOn` (app) read it by the clock in view; a moment is never cut after its tenth letter, and a test on each side holds that (1 January, 01:30).
 - At 390 the bar of the law and of the contracts takes 0.042 to 0.048 of the 0.05 that may move on eight of nine pages measured (the last judge of `rl0`): its pills wrap when the names in them arrive. They keep one line, or the room of two, from the start; any small move of a page's own goes over the limit until then. `rh0`, together with the next line.
