@@ -76,6 +76,12 @@ test('a term stands beside its passage, with what it came to and every order und
     ]) assert.ok(text.includes(words.trim()), words);
 });
 
+test('what was credited stands also where nothing could be worked out, and the other way round', async () => {
+    const of = async (over) => read(await one(whole({ beside: [], credits: [], reckoning: { why: null, periods: [period({ open: null, ...over })] } })));
+    assert.match(await of({ worked_out: null, credited: kwd('1000') }), /Credited\s*1,000/);
+    assert.match(await of({ worked_out: kwd('5400'), credited: null }), /Worked out\s*5,400/);
+});
+
 test('a draft is changed field by field, and what was cleared is said to be open', async () => {
     const sent = [];
     const page = await one(draft(), { [`PUT ${at}/1`]: ({ body }) => { sent.push(body); return { data: draft({ version: 3 }) }; } });

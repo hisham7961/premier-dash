@@ -90,11 +90,16 @@ class _Room {
     String t(String key, [Json? args]) => strings('legal.room.$key', args);
 
     return [
-      HeldTogether(above: (grip) => _lead(context, grip), below: (grip) => _below(context, grip)),
-      // Above what is shared, so that it is met before a paper is put in or a link is made.
-      if (_live)
-        if (saidIn(strings, _meta['limits']) case final limits?)
-          StateLine([Caution(title: t('limits'), body: limits)]),
+      HeldTogether(
+        above: (grip) => _lead(context, grip),
+        below: (grip) => _below(context, grip),
+        // Above what is shared, so that it is met before a paper is put in or a link is made.
+        beneath: [
+          if (_live)
+            if (saidIn(strings, _meta['limits']) case final limits?)
+              StateLine([Caution(title: t('limits'), body: limits)]),
+        ],
+      ),
       _papers(context),
       if (!_linksGrip(context)) _links(context),
       FoldedParts([
