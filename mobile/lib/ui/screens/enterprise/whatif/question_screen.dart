@@ -616,7 +616,10 @@ class _QuestionLead extends StatelessWidget {
                 ),
               if (one != null)
                 ProseText(
-                  [one.name, if (bars == null && date != null) amidLine(date)].join(strings.isArabic ? '، ' : ', '),
+                  [
+                    one.name,
+                    if (bars == null && date != null) amidLine(date),
+                  ].join(strings.isArabic ? '، ' : ', '),
                   style: quiet,
                 ),
               if (bars != null)
