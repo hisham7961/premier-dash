@@ -353,7 +353,7 @@ class HoldsItBack extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: Act(
                 name,
-                kind: lowest == null ? ActKind.main : ActKind.usual,
+                kind: lowest == null && reader.mayJudge ? ActKind.main : ActKind.usual,
                 after: Signs.onward,
                 onPressed: open,
               ),

@@ -2944,6 +2944,12 @@
       "page": "^strategy/board/RequestScreen$",
       "what": "^GET /strategy/companies/1/inbox\\?companies\\[\\]=1&page=1&whose=all$",
       "why": "The way to a request leads over the page of the decisions, whose first list is what waits for everybody: its first page is asked once there and serves the number, the colours and the list; the request itself is asked as before."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"(Example buyer without the assistant|Example head of connections|Example onlooker|Example reader without the center|Owner|Ruba Al-Kawthar|Second approver|طارق السحابي|هدى النخيل)\" \\(button\\)$",
+      "after": "^(على من|To whom)$",
+      "why": "To whom in Give it to somebody holds all nine, as the walk read them on meeting 3; on meeting 4 it pressed Give it to somebody, which opens the same sheet, and did not open the choice in it again."
     }
   ]
 }

@@ -32,6 +32,7 @@ class ThingScreen extends StatelessWidget {
     page: 'enterprise.thing',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final things = ThingsRepository(subject.desk);
 
@@ -199,36 +200,34 @@ class _ThingState extends State<_Thing> {
             said: saidBy(strings, thing['name']),
           );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (Gripping.isFor(context))
-          Gripping(above: lead, below: next)
-        else ...[
-          lead(null),
-          next(null),
-        ],
-        if (questions.length > 1)
-          RowPanel(
-            title: t('stillAsked'),
-            children: [
-              for (final one in questions.skip(1))
-                EntryRow(
-                  name: isolated(partName(strings, rowsOf(one['theirs']).firstOrNull ?? const {})),
-                  about: together(strings, [
-                    saidBy(strings, mapOf(one['sureness'])['title']) ?? '',
-                    saidBy(strings, mapOf(one['rule'])['title']) ?? '',
-                  ]),
-                  figure: one['worth'] == null ? null : Figure(Metric.from(one['worth'])),
-                  goesOn: true,
-                  onTap: open(one),
-                ),
-            ],
-          ),
-        if (asked != null) decisions(null),
-      ],
-    );
+    final rest = [
+      if (questions.length > 1)
+        RowPanel(
+          title: t('stillAsked'),
+          children: [
+            for (final one in questions.skip(1))
+              EntryRow(
+                name: isolated(partName(strings, rowsOf(one['theirs']).firstOrNull ?? const {})),
+                about: together(strings, [
+                  saidBy(strings, mapOf(one['sureness'])['title']) ?? '',
+                  saidBy(strings, mapOf(one['rule'])['title']) ?? '',
+                ]),
+                figure: one['worth'] == null ? null : Figure(Metric.from(one['worth'])),
+                goesOn: true,
+                onTap: open(one),
+              ),
+          ],
+        ),
+      if (asked != null) decisions(null),
+    ];
+
+    return Gripping.isFor(context)
+        ? Gripping(above: lead, below: next, beneath: rest)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [lead(null), next(null), ...rest],
+          );
   }
 }
 
