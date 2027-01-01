@@ -42,7 +42,7 @@ const isPublic = ref(false);
 
 <style scoped>
 .chosen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); min-height: 44px; font-size: var(--type-1); color: inherit; }
-.chosen__figure { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: 1; }
+.chosen__figure { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .chosen__tick { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; cursor: pointer; }
 .chosen__tick input { width: 18px; height: 18px; accent-color: currentColor; }
 .chosen__count { font-weight: var(--weight-name); }

@@ -88,6 +88,6 @@ const waits = computed(() => (draft.data.value?.data.may_make ? count.value : 0)
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .ready { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .count { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-4); font-size: var(--type-2); line-height: var(--leading-head); }
-.count b { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: 1; }
+.count b { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .holds { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
 </style>
