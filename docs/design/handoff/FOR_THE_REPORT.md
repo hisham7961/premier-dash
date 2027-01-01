@@ -129,6 +129,7 @@ BoundedProgram.php (حد الذاكرة بـprlimit) · WorkbookClaims.php (تع
 - Counted sentences that lack the form of their number: "1 days ago", "394 يوم", "1 things keep customers out." (`backend/lang/en/strategy_presence.php:241`); and in Arabic a per cent sign that stands before its figure.
 - `lang/ar/enterprise_whatif.php`, `demand_is_assumed`: a space stands before the per cent sign ("% 6"), so the sign can fall on the other side of the figure. The same in the release before.
 - A reader without the right is told which right is wanting only where the server's list of pages (`EnterprisePages.php`) holds the page; `project_plans`, `project_plan` and `creative_themes` answer 404 at `auth/pages/NAME`, and there the page says in general that it is not open to them. The same in the release before.
+- The list of kept scenarios of the business (`Desk::list` in `app/Domain/Enterprise/WhatIf`) loads who kept each and not whom it follows. In production that is one question to the database more for each scenario; wherever lazy loading is refused (tests, the machines of the work) two kept scenarios make `views/what-if` answer 500. The same in the release before.
 - The sentence of the cash outlook (`treasury.outlook`) speaks of "the last two columns"; the app draws no columns there. The same in the release before.
 
 ## Acts that no longer stand where the server would refuse them
