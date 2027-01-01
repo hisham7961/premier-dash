@@ -296,6 +296,7 @@ class _OnTheirWay extends StatelessWidget {
           children: [
             Headline(
               strings('legal.contractText.list.draft'),
+              about: strings('legal.contractText.list.draftAbout'),
               beside: isWhole
                   ? null
                   : Text(formats.count(count), style: FigureSize.head.style(context)),
