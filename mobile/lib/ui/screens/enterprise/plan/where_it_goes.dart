@@ -57,7 +57,7 @@ class WhereItGoes extends StatelessWidget {
   final PageAct? keep;
 
   /// What this draws itself. Whatever else the server tells stands on the page as it comes.
-  static const drawn = {'at_a_glance', 'course', 'periods'};
+  static const drawn = {'at_a_glance', 'course'};
 
   /// What a year without periods is held against itself by. What is left of it may be less than nothing, and stands in words.
   static const _onOneScale = ['planned', 'actual', 'seen'];

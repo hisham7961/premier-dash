@@ -108,7 +108,11 @@ class _WhoseState extends State<_Whose> {
         below: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
-          children: [ProseText(t('noCostsMeans')), ?bar],
+          children: [
+            ProseText(t('noCostsMeans')),
+            // The first rule begins the page, so its act is the step.
+            if (mayBegin) ActBar(first: acts.label(), others: [acts.driver()], isStep: true),
+          ],
         ),
       );
     }
