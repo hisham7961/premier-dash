@@ -11,14 +11,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/account_sync_repository.dart';
 import '../../l10n/strings.dart';
-import '../../models/compliance.dart' show Signal;
 import '../../models/json.dart';
 import '../../models/papers.dart';
 import '../../state/app_state.dart';
+import '../kit/kit.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/act_sheet.dart';
-import 'legal/compliance_pieces.dart' show FactRow, StateChip;
 
 class InvoiceLines extends StatelessWidget {
   const InvoiceLines({super.key, required this.auth, required this.account});
@@ -67,83 +66,87 @@ class _Lines extends StatelessWidget {
     num of(Json? row, String key) => row?[key] as num? ?? 0;
     String count(num n) => isolated(formats.count(n));
     String at(Object? moment) => isolated(formats.dateTime('$moment'));
-    Widget fact(String key, String value) => FactRow(w('facts.$key'), value: value);
+    (String, String) fact(String key, String value) => (w('facts.$key'), value);
 
     final documents = count(of(goes, 'documents'));
     final changed = of(goes, 'documents_whose_money_would_change');
 
-    return SectionCard(
-      title: w('title'),
-      subtitle: w('subtitle'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            // A state this build has no word for reads as the state, not as a key.
-            child: StateChip(strings.or('accountSync.lines.states.$state', state), switch (state) {
-              'done' => Signal.positive,
-              'under_way' => Signal.info,
-              _ => helps ? Signal.warning : Signal.none,
-            }),
+    return RowPanel(
+      children: [
+        FoldRow(
+          // Open where somebody has to do something about it.
+          isOpen: helps || changed > 0,
+          lead: const SignMark(Signs.rows),
+          name: w('title'),
+          // A state this build has no word for reads as the state, not as a key.
+          state: NewsMark(
+            strings.or('accountSync.lines.states.$state', state),
+            news: switch (state) {
+              'done' => News.good,
+              _ => helps ? News.watch : News.calm,
+            },
+            isQuiet: state == 'done',
           ),
-          if (strings.or('accountSync.lines.says.$state', '').isNotEmpty)
-            ProseText(
-              w('says.$state', {
-                'open': count(of(now, 'of_no_known_kind') + of(now, 'not_of_the_document')),
-                'unanswered': count(of(now, 'no_down_payment_answer')),
-                'held': count(of(now, 'held')),
-                'refused': count(of(last, 'refused')),
-                'percent': isolated('${now['percent_allowed_unasked']}%'),
-              }),
-              style: text.bodyMedium,
-            ),
-          // Where a document would lose money by it, somebody has to look before deciding.
-          if (goes != null && changed > 0)
-            NoteBox(
-              tone: Urgency.danger,
-              lines: [
-                w('moneyChanges', {'changed': count(changed), 'documents': documents}),
-              ],
-            )
-          else if (goes != null)
-            ProseText(w('moneySame', {'documents': documents}), style: text.bodyMedium),
-          if (asks && of(now, 'not_asked_for') > 0)
-            ProseText(
-              w('archived', {'n': count(of(now, 'not_asked_for'))}),
-              style: text.bodyMedium,
-            ),
-          Column(
+          within: (context) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
             children: [
-              fact('held', count(of(now, 'held'))),
-              fact('known', count(of(now, 'of_a_known_kind'))),
-              fact('unknown', count(of(now, 'of_no_known_kind'))),
-              fact('other', count(of(now, 'not_of_the_document'))),
-              fact('unanswered', count(of(now, 'no_down_payment_answer'))),
-              fact('gone', count(of(now, 'marked_gone'))),
-              fact('lastPass', switch (last) {
-                _ when state == 'under_way' => w('states.under_way'),
-                null => strings('accountSync.state.never_synced'),
-                {'status': 'succeeded'} => at(last['finished_at']),
-                // One that broke off is the last one too, and has not read the lines in full.
-                _ => w('facts.notFinished', {
-                  'when': at(last['finished_at'] ?? last['started_at']),
+              Text(w('subtitle'), style: context.type.bodySmall),
+              if (strings.or('accountSync.lines.says.$state', '').isNotEmpty)
+                ProseText(
+                  w('says.$state', {
+                    'open': count(of(now, 'of_no_known_kind') + of(now, 'not_of_the_document')),
+                    'unanswered': count(of(now, 'no_down_payment_answer')),
+                    'held': count(of(now, 'held')),
+                    'refused': count(of(last, 'refused')),
+                    'percent': isolated('${now['percent_allowed_unasked']}%'),
+                  }),
+                  style: text.bodyMedium,
+                ),
+              // Where a document would lose money by it, somebody has to look before deciding.
+              if (goes != null && changed > 0)
+                NoteBox(
+                  tone: Urgency.danger,
+                  lines: [
+                    w('moneyChanges', {'changed': count(changed), 'documents': documents}),
+                  ],
+                )
+              else if (goes != null)
+                ProseText(w('moneySame', {'documents': documents}), style: text.bodyMedium),
+              if (asks && of(now, 'not_asked_for') > 0)
+                ProseText(
+                  w('archived', {'n': count(of(now, 'not_asked_for'))}),
+                  style: text.bodyMedium,
+                ),
+              Pairs([
+                fact('held', count(of(now, 'held'))),
+                fact('known', count(of(now, 'of_a_known_kind'))),
+                fact('unknown', count(of(now, 'of_no_known_kind'))),
+                fact('other', count(of(now, 'not_of_the_document'))),
+                fact('unanswered', count(of(now, 'no_down_payment_answer'))),
+                fact('gone', count(of(now, 'marked_gone'))),
+                fact('lastPass', switch (last) {
+                  _ when state == 'under_way' => w('states.under_way'),
+                  null => strings('accountSync.state.never_synced'),
+                  {'status': 'succeeded'} => at(last['finished_at']),
+                  // One that broke off is the last one too, and has not read the lines in full.
+                  _ => w('facts.notFinished', {
+                    'when': at(last['finished_at'] ?? last['started_at']),
+                  }),
                 }),
-              }),
-              if (asks) ...[
-                fact('requests', count(of(expected, 'requests'))),
-                fact('minutes', switch (expected['seconds']) {
-                  final num seconds => count((seconds / 60).ceil()),
-                  _ => w('notMeasured'),
-                }),
-              ],
+                if (asks) ...[
+                  fact('requests', count(of(expected, 'requests'))),
+                  fact('minutes', switch (expected['seconds']) {
+                    final num seconds => count((seconds / 60).ceil()),
+                    _ => w('notMeasured'),
+                  }),
+                ],
+              ]),
+              if (helps) ProseText(w('onTheWeb'), style: text.bodySmall),
             ],
           ),
-          if (helps) ProseText(w('onTheWeb'), style: text.bodySmall),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

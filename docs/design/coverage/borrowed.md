@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 171 | 996 | 794 |
-| A flow in bands (`flow`) | 64 | 2376 | 1774 |
-| A heading that states the finding (`finding`) | 88 | 150 | 117 |
-| Any of the three | 323 | 2455 of 3943 | 1808 |
+| Ruled paper (`paper`) | 171 | 1000 | 798 |
+| A flow in bands (`flow`) | 65 | 2376 | 1778 |
+| A heading that states the finding (`finding`) | 89 | 151 | 118 |
+| Any of the three | 325 | 2455 of 3942 | 1812 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1303 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1303 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:177`: a line between one row and the next (435 lines)
+- paper, `kit/rows.dart:177`: a line between one row and the next (439 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -157,6 +157,7 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/access_gates.dart:82`: a shape with edges that curve (1 lines)
 - flow, `screens/access_gates.dart:85`: a shape with edges that curve (1 lines)
 - flow, `screens/access_gates.dart:89`: a shape with edges that curve (1 lines)
+- flow, `screens/account_pieces.dart:457`: a shape with edges that curve (1 lines)
 - finding, `screens/dashboards_screen.dart:271`: "You are arranging this dashboard" (1 lines)
 - finding, `screens/definitions_screen.dart:83`: "{n} figures" (1 lines)
 - flow, `screens/enterprise/builder/builder_parts.dart:230`: a shape with edges that curve (3 lines)
@@ -193,6 +194,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/searched_list.dart:602`: "{shown} of {total}" (6 lines)
 - finding, `screens/legal/sources_screen.dart:172`: "No source is on record yet" (1 lines)
 - finding, `screens/legal/thresholds_screen.dart:234`: "Limits this business is not held against" (1 lines)
+- finding, `screens/odoo_accounts_screen.dart:240`: "No Odoo account is connected" (1 lines)
 - finding, `screens/purchase_orders_screen.dart:883`: "Your role does not include supplier pricing." (2 lines)
 - finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:751`: "This report cannot be answered yet" (1 lines)
@@ -229,7 +231,7 @@ Built of the new parts, and not finished:
 
 And 2 that wait for their redesign.
 
-## Dashboard and analysis (138 of 207 lines)
+## Dashboard and analysis (138 of 206 lines)
 
 Built of the new parts, and not finished:
 
@@ -545,8 +547,10 @@ Built of the new parts, and not finished:
 - `web:legal.closing.people`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.closing.period`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.closing`: flow ×1; first components/ui/FirstShape.vue:43
+- `phone:ClosingPeriodScreen`: paper ×1, flow ×2; first kit/rows.dart:177
+- `phone:ClosingScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 
-And 47 that wait for their redesign.
+And 45 that wait for their redesign.
 
 ## Legal and compliance (538 of 852 lines)
 
@@ -1772,7 +1776,7 @@ Built of the new parts, and not finished:
 
 And 37 that wait for their redesign.
 
-## Settings and administration (44 of 55 lines)
+## Settings and administration (45 of 56 lines)
 
 Built of the new parts, and not finished:
 
@@ -1796,6 +1800,8 @@ Built of the new parts, and not finished:
 - `web:admin.errors`: paper ×1, finding ×1, flow ×1; first pages/admin/ErrorsPage.vue:425
 - `web:admin.integrations`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:settings`: flow ×1; first components/ui/FirstShape.vue:43
+- `phone:AccountSyncScreen`: paper ×1, flow ×2; first kit/rows.dart:177
+- `phone:OdooAccountsScreen`: finding ×1, flow ×3, paper ×1; first screens/odoo_accounts_screen.dart:240
 - `phone:PersonPermissionsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:SettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:UserFormScreen`: flow ×2; first kit/draw/drawing.dart:528
@@ -1804,10 +1810,11 @@ Built of the new parts, and not finished:
 - `phonesheet:app.cancel@settings_pieces`: flow ×2; first kit/draw/drawing.dart:528
 - `phonesheet:users.roleLabel`: flow ×2; first kit/draw/drawing.dart:528
 - `phoneform:user_form_screen`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:Lamps`: flow ×2; first kit/draw/drawing.dart:528
 
-And 16 that wait for their redesign.
+And 14 that wait for their redesign.
 
-## Between the centers (656 of 1472 lines)
+## Between the centers (655 of 1471 lines)
 
 Built of the new parts, and not finished:
 
@@ -2107,7 +2114,6 @@ Built of the new parts, and not finished:
 - `phonepart:MetricTile`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:MetricGrid`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:FreshnessBanners`: flow ×2; first kit/draw/drawing.dart:528
-- `phonepart:Notice`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:TrendChart`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:BarList`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:OldNote`: flow ×2; first kit/draw/drawing.dart:528
