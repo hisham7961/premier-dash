@@ -17,6 +17,19 @@
       "phonepart:InvoiceLines": "One row that says settled or not; its sentence and its numbers two by two open under it, and it opens itself where somebody has to read the lines again"
     }
   },
+  "phone:FilesSetAsideScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Does a file wait for my decision, and does anything look at the files at all?",
+      "leads": "Whether a scanner looks, in large words over the files as they run through its ring, with those it found fallen out under it; the file that waits longest grips in on lime",
+      "why": "The file to be decided was a row with a menu of dots. It is asked about by itself with its two answers on it, and is no row beneath; the others fold, each with what is known of it; the scanner became a drawing whose ring is broken where nothing looks."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
   "phone:OdooAccountsScreen": {
     "rethought": {
       "by": "mc0",
@@ -69,6 +82,32 @@
         "words": "A lamp for each permission of an area, the lit ones first",
         "looked": "mc0 saw it on the black piece in both languages, for an accountant and the owner"
       }
+    }
+  },
+  "phone:RecoveriesScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Who is locked out and waits, and can I let somebody back in?",
+      "leads": "Whoever waits, by name, over the hours of their recovery from its opening to its end, with a notch where a link begins to work and a bead where now is",
+      "why": "The reader's own missing step and a paragraph led, and the person was a row of four lines. The person leads and is no row beneath; the step of the reader, or the act that opens a recovery, grips into them in place of a button that floated; the waiting times became two lines with the act that changes them."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:RecoveryScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "What does this recovery wait for, and is it for me to answer?",
+      "leads": "The person and the state over the hours of the recovery; what it waits for grips in, on lime where this reader can take the step",
+      "why": "The answer floated at the foot, far from what it rests on. How the person was checked, by what and why now stands directly over Agree, in one piece with it; opened, works from and agree by became the drawing; the call to be made is an amber piece of its own, and where nothing can be done the sentence moves into the black piece."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
     }
   },
   "phone:SetPasswordScreen": {
