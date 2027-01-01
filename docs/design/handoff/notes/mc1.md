@@ -18,7 +18,11 @@
 
 **Without words in the register:** `SignatureRow`, `askOver`, `DayField` and the `LeftOut` of `each_company.dart`: none was thought anew.
 
-**Proofs.** 53078888076 is worked through for AuditComparisonScreen and AuditFindingScreen (reasons in `known/closing.mc1.json`). AuditCheckScreen was not opened by the walk of the new release (`gone page`): it gets no reason and is asked again. AuditYearScreen and AuditDutiesScreen were not in that run at all. 53072395004 is older than the new parts of ClosingPeriodScreen: ask anew, do not read it for that page. Open on AuditScreen: the questions to `/analytics/query`.
+**Judged** (1 January 2027): all fourteen screens and their parts, but `askOver` and the `LeftOut` of `each_company.dart`, which nobody has seen. Words of the maker are wanting for six parts (`mine.mjs mc1`).
+
+**Mended by the judge.** The first period says what is filed from it where the lead names another filing; whose turn it is stands in words under signing; what nobody needs any more is not counted as answered; two people of one name stay two; the tax of a period says which of its figures a reason is about; who closes the books fills a tablet; a finding without records has no empty heading.
+
+**Proofs.** 53081888055 is worked through: what was left had its reasons (`known/closing.mc1.json`). Open on ClosingPeriodScreen: the walk pressed "Ask a colleague" where it had pressed "Who takes it" before, so `POST /legal/tasks/2/assignment` was not sent; the sheet is there (`/legal/closing/2`, `TAP=` "Give it to somebody else") and no reason was written for it. Open on AuditScreen: the questions to `/analytics/query`.
 
 **To be seen, or to get a reason, when the proof answers**
 - The line of a permission for a time (`CompanyGrantRow`) also stands on `person_permissions_screen.dart`, which was not looked at after it changed. "Counts now" is no longer said there: the lane shows it. That wants a reason on both pages.

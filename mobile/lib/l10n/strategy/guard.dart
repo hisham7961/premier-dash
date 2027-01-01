@@ -548,7 +548,8 @@ const Map<String, String> guardEn = {
   'strategy.guard.incidents.sinceDay': 'since {day}',
   'strategy.guard.incidents.oldestSince': 'the oldest since {day}',
   'strategy.guard.incidents.strand': 'From the day it opened to the day it was found last.',
-  'strategy.guard.incidents.strandSince': 'From the day it opened to the day it was found last; a thin line since then.',
+  'strategy.guard.incidents.strandSince':
+      'From the day it opened to the day it was found last; a thin line since then.',
   'strategy.guard.incidents.unnamed': 'Where nobody is named, nobody has it.',
   'strategy.guard.incidents.read': 'Read it in full',
   'strategy.guard.incidents.takeFollows': 'It stands under your name from then on.',

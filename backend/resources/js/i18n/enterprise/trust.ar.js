@@ -100,7 +100,7 @@ export default {
     wholePercent: 'نسبة الأيام المطلوبة منذ ذلك الحين',
     freshMinutes: 'ألا تتجاوز مدتها، بالدقائق',
     tolerance: 'الفرق المسموح به، بالنسبة المئوية',
-    wholeLine: 'مكتملة منذ {day}، {percent}% من الأيام',
+    wholeLine: 'مكتملة منذ {day}، \u2066{percent}%\u2069 من الأيام',
     freshLine: { one: 'لا تتجاوز مدتها دقيقة واحدة', two: 'لا تتجاوز مدتها دقيقتين', few: 'لا تتجاوز مدتها {n} دقائق', many: 'لا تتجاوز مدتها {n} دقيقة', other: 'لا تتجاوز مدتها {n} دقيقة' },
-    toleranceLine: 'يُسمح بفرق حتى {percent}%',
+    toleranceLine: 'يُسمح بفرق حتى \u2066{percent}%\u2069',
 };

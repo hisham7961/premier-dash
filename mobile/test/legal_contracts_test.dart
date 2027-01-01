@@ -182,6 +182,7 @@ void main() {
       },
     });
 
+    expect(page.says('Contracts that are being written, one draft for each.'), isTrue);
     expect(page.says('Example services contract'), isTrue);
     expect(page.times('Version 1 by the legal officer'), 1);
     expect(page.times('Version 1 by Example writer'), 1);

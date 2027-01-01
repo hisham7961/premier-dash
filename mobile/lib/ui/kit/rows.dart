@@ -99,6 +99,76 @@ class _FigureColumn extends InheritedWidget {
   bool updateShouldNotify(_FigureColumn old) => old.width != width;
 }
 
+/// The rows of one list that open where they stand keep their figures in one place: where the name of one of them leaves
+/// its figure no room, all of them have it under the name, and elsewhere none. A tile is one list, and what opens under a
+/// row is another.
+class FiguresTogether extends StatefulWidget {
+  const FiguresTogether({super.key, required this.child});
+
+  final Widget child;
+
+  static _FigurePlace? _of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_FigurePlaceOf>()?.place;
+
+  @override
+  State<FiguresTogether> createState() => _FiguresTogetherState();
+}
+
+class _FiguresTogetherState extends State<FiguresTogether> {
+  final _place = _FigurePlace();
+
+  @override
+  Widget build(BuildContext context) => _FigurePlaceOf(
+    place: _place,
+    child: _SettlesFigures(place: _place, child: widget.child),
+  );
+}
+
+class _FigurePlaceOf extends InheritedWidget {
+  const _FigurePlaceOf({required this.place, required super.child});
+
+  final _FigurePlace place;
+
+  @override
+  bool updateShouldNotify(_FigurePlaceOf old) => old.place != place;
+}
+
+/// Where the figures of one list stand, and which rows would want theirs under the name if they stood alone.
+class _FigurePlace {
+  final Map<_RenderNameAndFigure, bool> wants = {};
+  bool isUnder = false;
+}
+
+class _SettlesFigures extends SingleChildRenderObjectWidget {
+  const _SettlesFigures({required this.place, required super.child});
+
+  final _FigurePlace place;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderSettlesFigures(place);
+}
+
+class _RenderSettlesFigures extends RenderProxyBox {
+  _RenderSettlesFigures(this.place);
+
+  final _FigurePlace place;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final isUnder = place.wants.containsValue(true);
+    if (isUnder == place.isUnder) return;
+    place.isUnder = isUnder;
+    // What a row wants does not hang on where the others stand, so once more is enough.
+    invokeLayoutCallback<BoxConstraints>((_) {
+      for (final row in place.wants.keys) {
+        row.markNeedsLayout();
+      }
+    });
+    super.performLayout();
+  }
+}
+
 /// A hairline that stands clear of the edges itself. Not for between two rows of a sheet, which are held apart by
 /// the room between them; for closing off a part from what follows it.
 class RowLine extends StatelessWidget {
@@ -345,6 +415,10 @@ class EntryRow extends StatelessWidget {
             child: beneath,
           );
 
+    final sign = goesOn || way != null
+        ? Icon(way ?? Signs.onward, size: 18, color: shades.text3)
+        : null;
+
     return RowTouch(
       onTap: onTap,
       child: Column(
@@ -361,19 +435,18 @@ class EntryRow extends StatelessWidget {
                   children: [
                     end == null
                         ? names
-                        : NameAndFigure(
+                        : NameAndFigure._inList(
+                            way == null ? null : FiguresTogether._of(context),
                             least: wide,
                             way: Directionality.of(context),
-                            children: [names, end],
+                            children: [names, end, ?sign],
                           ),
                     if (runsOn) ...[?quiet, ?below],
                   ],
                 ),
               ),
-              if (goesOn || way != null) ...[
-                const SizedBox(width: Space.one),
-                Icon(way ?? Signs.onward, size: 18, color: shades.text3),
-              ],
+              // Beside a figure it stands on the line of the figure.
+              if (end == null && sign != null) ...[const SizedBox(width: Space.one), sign],
             ],
           ),
           if (!runsOn) ?below,
@@ -449,20 +522,34 @@ class _RenderFigureLines extends RenderFlex {
 ///
 /// A row of a register and a line of a statement are read the same way and break the same way, so they
 /// are laid out by the same rule rather than by two that drift apart.
+///
+/// A third child is the sign that something opens: it ends the line the figure stands on, wherever that is.
 class NameAndFigure extends MultiChildRenderObjectWidget {
-  const NameAndFigure({super.key, required this.least, required this.way, required super.children});
+  const NameAndFigure({super.key, required this.least, required this.way, required super.children})
+    : _place = null;
+
+  const NameAndFigure._inList(
+    this._place, {
+    required this.least,
+    required this.way,
+    required super.children,
+  });
 
   final double least;
   final TextDirection way;
 
+  /// Where the figures of its list stand, for a row that keeps to it.
+  final _FigurePlace? _place;
+
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderNameAndFigure(least, way);
+  RenderObject createRenderObject(BuildContext context) => _RenderNameAndFigure(least, way, _place);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
       (renderObject as _RenderNameAndFigure)
         ..least = least
         ..way = way
+        ..place = _place
         ..markNeedsLayout();
 }
 
@@ -472,18 +559,42 @@ class _RenderNameAndFigure extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _NamePlace>,
         RenderBoxContainerDefaultsMixin<RenderBox, _NamePlace> {
-  _RenderNameAndFigure(this.least, this.way);
+  _RenderNameAndFigure(this.least, this.way, this._place);
 
   /// How wide the column of figures is.
   double least;
   TextDirection way;
 
+  _FigurePlace? _place;
+  set place(_FigurePlace? value) {
+    if (value == _place) return;
+    _place?.wants.remove(this);
+    _place = value;
+  }
+
   static const _between = Space.three;
+
+  RenderBox get _figure => childAfter(firstChild!)!;
+  RenderBox? get _sign => childAfter(_figure);
+
+  /// What the sign takes of the line of the figure, and the room before it.
+  double get _forSign => switch (_sign) {
+    final sign? => sign.getMaxIntrinsicWidth(double.infinity) + Space.one,
+    null => 0,
+  };
+
+  @override
+  void detach() {
+    _place?.wants.remove(this);
+    super.detach();
+  }
 
   @override
   void setupParentData(RenderBox child) {
     if (child.parentData is! _NamePlace) child.parentData = _NamePlace();
   }
+
+  double? _beside(double wide) => (_place?.isUnder ?? false) ? null : _alone(wide);
 
   /// How wide the figure stands beside the name in a line of [wide], or nothing where it stands under it.
   ///
@@ -492,8 +603,8 @@ class _RenderNameAndFigure extends RenderBox
   /// to leave a customer ninety points of a three-hundred-and-sixty-point screen and let the name fall down
   /// the side of the row one word at a time — which is what a register looks like on the narrowest handset
   /// still sold, to a reader who has turned the text up by half.
-  double? _beside(double wide) {
-    final figure = math.max(least, lastChild!.getMaxIntrinsicWidth(double.infinity).ceilToDouble());
+  double? _alone(double wide) {
+    final figure = math.max(least, _figure.getMaxIntrinsicWidth(double.infinity).ceilToDouble());
     final room = wide - figure - _between;
     if (figure > wide * 0.62 || room <= 0) return null;
 
@@ -528,40 +639,45 @@ class _RenderNameAndFigure extends RenderBox
 
   @override
   double computeMinIntrinsicWidth(double height) =>
-      math.max(firstChild!.getMinIntrinsicWidth(height), lastChild!.getMinIntrinsicWidth(height));
+      math.max(firstChild!.getMinIntrinsicWidth(height), _figure.getMinIntrinsicWidth(height)) +
+      _forSign;
 
   @override
   double computeMaxIntrinsicWidth(double height) =>
       firstChild!.getMaxIntrinsicWidth(height) +
       _between +
-      math.max(least, lastChild!.getMaxIntrinsicWidth(height));
+      math.max(least, _figure.getMaxIntrinsicWidth(height)) +
+      _forSign;
 
   @override
   double computeMinIntrinsicHeight(double width) => computeMaxIntrinsicHeight(width);
 
   @override
-  double computeMaxIntrinsicHeight(double width) => switch (_beside(width)) {
+  double computeMaxIntrinsicHeight(double width) => switch (_beside(width - _forSign)) {
     final figure? => math.max(
-      firstChild!.getMaxIntrinsicHeight(width - figure - _between),
-      lastChild!.getMaxIntrinsicHeight(figure),
+      firstChild!.getMaxIntrinsicHeight(width - _forSign - figure - _between),
+      _figure.getMaxIntrinsicHeight(figure),
     ),
     null =>
       firstChild!.getMaxIntrinsicHeight(width) +
           Space.one +
-          lastChild!.getMaxIntrinsicHeight(width),
+          _figure.getMaxIntrinsicHeight(width - _forSign),
   };
 
   @override
   void performLayout() {
-    final (name, figure) = (firstChild!, lastChild!);
-    final wide = constraints.maxWidth;
+    final (name, figure, sign) = (firstChild!, _figure, _sign);
+    final whole = constraints.maxWidth;
+    final wide = whole - _forSign;
+    if (_place case final place?) place.wants[this] = _alone(wide) == null;
     void put(RenderBox child, double fromStart, double top) =>
         (child.parentData! as _NamePlace).offset = Offset(
-          way == TextDirection.ltr ? fromStart : wide - fromStart - child.size.width,
+          way == TextDirection.ltr ? fromStart : whole - fromStart - child.size.width,
           top,
         );
 
     final beside = _beside(wide);
+    sign?.layout(const BoxConstraints(), parentUsesSize: true);
     if (figure is _RenderFigureLines) {
       invokeLayoutCallback((_) => figure.stand(isUnder: beside == null));
     }
@@ -573,15 +689,19 @@ class _RenderNameAndFigure extends RenderBox
       );
       name.layout(BoxConstraints.tightFor(width: wide - own - _between), parentUsesSize: true);
       final high = math.max(name.size.height, figure.size.height);
-      size = constraints.constrain(Size(wide, high));
+      size = constraints.constrain(Size(whole, high));
       put(name, 0, (high - name.size.height) / 2);
       put(figure, wide - figure.size.width, (high - figure.size.height) / 2);
+      if (sign != null) put(sign, whole - sign.size.width, (high - sign.size.height) / 2);
     } else {
-      name.layout(BoxConstraints.tightFor(width: wide), parentUsesSize: true);
+      name.layout(BoxConstraints.tightFor(width: whole), parentUsesSize: true);
       figure.layout(BoxConstraints(maxWidth: wide), parentUsesSize: true);
-      size = constraints.constrain(Size(wide, name.size.height + Space.one + figure.size.height));
+      final high = math.max(figure.size.height, sign?.size.height ?? 0);
+      final top = name.size.height + Space.one;
+      size = constraints.constrain(Size(whole, top + high));
       put(name, 0, 0);
-      put(figure, 0, name.size.height + Space.one);
+      put(figure, 0, top + (high - figure.size.height) / 2);
+      if (sign != null) put(sign, whole - sign.size.width, top + (high - sign.size.height) / 2);
     }
   }
 

@@ -198,10 +198,19 @@ class Opening {
   final List<ViewBlock> rest;
 
   bool get waits => signal != null || matter != null || sentence != null || way != null;
+
+  /// Nothing of its figures is known, and nothing else answers: then they lead, each over an empty place.
+  bool get isOfUnknown =>
+      lead == null && figures != null && register == null && beside == null && said == null;
+
+  /// What is said of a part all of which was told above, so that no part of it is left to say it.
+  Told? saysOf(ViewBlock? block) =>
+      block == null || rest.any((one) => one.key == block.key) ? null : block.says;
 }
 
-/// Null where nothing of the page can lead it, and its parts stand as they came.
-Opening? openingOf(ViewAnswer told) {
+/// Null where nothing of the page can lead it, and its parts stand as they came. [mayOpen] says of an address whether it
+/// is this reader's: a first step that is not theirs is none.
+Opening? openingOf(ViewAnswer told, {required bool Function(String? link) mayOpen}) {
   final blocks = _spoken(told);
   if (blocks.isEmpty) return null;
   final hint = _hints[told.view.key] ?? _hint();
@@ -248,7 +257,11 @@ Opening? openingOf(ViewAnswer told) {
   // A number nobody can go on from, and that names nobody, is one of the figures and no piece of its own.
   final signal = matter == null && sentence == null && numbered?.link == null ? null : numbered;
   final ways = lead == null && beside == null && !opensOnRows && matter == null && sentence == null
-      ? blocks.whereType<LeadsBlock>().where((one) => !one.holdsNothing).firstOrNull
+      ? [
+          for (final block in blocks.whereType<LeadsBlock>())
+            for (final one in block.leads)
+              if (mayOpen(one.link)) (block, one),
+        ].firstOrNull
       : null;
 
   final left = known.where((one) => one != lead && one != signal).toList();
@@ -296,7 +309,7 @@ Opening? openingOf(ViewAnswer told) {
     signal: signal,
     matter: matter,
     sentence: sentence,
-    way: ways == null ? null : (ways, ways.leads.first),
+    way: ways,
     rest: [
       for (final block in blocks)
         if (block == figures || block == course || (leadsBySaid && block == said))
@@ -307,8 +320,8 @@ Opening? openingOf(ViewAnswer told) {
           ?_without(matter!.$1, matter.$2)
         else if (block == sentence?.$1)
           ?_unsaid(sentence!.$1, sentence.$2)
-        else if (block == ways)
-          ?_unled(ways!)
+        else if (block == ways?.$1)
+          ?_unled(ways!.$1, ways.$2)
         else
           block,
     ],
@@ -416,8 +429,17 @@ SaidBlock? _unsaid(SaidBlock block, SentenceOf told) {
         });
 }
 
-LeadsBlock? _unled(LeadsBlock block) {
+LeadsBlock? _unled(LeadsBlock block, LeadOf told) {
   final rows = listOf(block.raw['leads']);
+  final at = block.leads.indexOf(told);
 
-  return rows.length < 2 ? null : LeadsBlock({...block.raw, 'leads': rows.skip(1).toList()});
+  return rows.length < 2
+      ? null
+      : LeadsBlock({
+          ...block.raw,
+          'leads': [
+            for (final (index, one) in rows.indexed)
+              if (index != at) one,
+          ],
+        });
 }

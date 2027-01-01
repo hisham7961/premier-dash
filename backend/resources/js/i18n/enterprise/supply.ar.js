@@ -37,5 +37,5 @@ export default {
     noLimit: 'لا حدّ مذكور لـ:',
     unknown: 'غير معروف',
     change: 'تعديل',
-    comesTo: 'المجموع {n}% من 100%',
+    comesTo: 'المجموع \u2066{n}%\u2069 من 100%',
 };
