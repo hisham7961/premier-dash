@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Balance, Finger;
 import 'package:premier_dashboard/ui/screens/strategy/markets/expansion_drawn.dart' show PartsLead;
+import 'package:premier_dashboard/ui/screens/strategy/markets/gaps_drawn.dart'
+    show FirstGap, GapRow;
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart' show WayThreads;
 import 'package:premier_dashboard/ui/screens/strategy/parts/project.dart' show amountSaid;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
@@ -728,6 +730,21 @@ void main() {
       expect(screen.lines, contains('What speaks against it: It rests on one source.'));
     });
 
+    testWidgets('the first that waits stands once, with what its row would say', (tester) async {
+      final screen = await _open(tester, 'strategy.gaps');
+      final waits = find.byType(FirstGap);
+      for (final said in ['Olive soap', 'Kuwait', 'What is asked for: ', 'Last seen: ']) {
+        expect(find.descendant(of: waits, matching: find.textContaining(said)), findsWidgets);
+      }
+      expect(screen.lines.where((line) => line.contains('Olive soap')), hasLength(1));
+      expect(tester.widgetList<GapRow>(find.byType(GapRow)).map((row) => row.one['id']), [
+        3,
+        2,
+        1,
+        5,
+      ]);
+    });
+
     testWidgets('of a market that is no choice any more are its own, under its name', (
       tester,
     ) async {
@@ -872,6 +889,41 @@ void main() {
       await screen.settle();
       await screen.tap('Save the answer');
       expect(_sent(screen), isEmpty, reason: 'the paper is missing');
+    });
+
+    testWidgets('a paper is found by a word of it, under what kind of paper it is', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.partner',
+        at: const {'party': '2'},
+        answers: {
+          for (final check
+              in ((centerAnswer('partners-one')['data'] as Map)['checks'] as List).cast<Map>())
+            'PUT $_at/partners/2/checks/${check['point']}': const {'data': <String, dynamic>{}},
+        },
+      );
+      await tester.tap(find.text('Answer').at(2));
+      await screen.settle();
+      await tester.tap(find.text('Not known').last);
+      await screen.settle();
+      await tester.tap(find.text('Yes').last);
+      await screen.settle();
+      await tester.tap(find.text('Paper it rests on').last);
+      await screen.settle();
+      expect(screen.lines, containsAllInOrder(['A paper of the company', '20 Dec 2026']));
+
+      await tester.enterText(find.byType(TextField).last, 'register');
+      await tester.pump(const Duration(milliseconds: 500));
+      await screen.settle();
+      expect(
+        screen.asked.lastWhere((one) => one.path == '$_at/market-papers').query,
+        containsPair('words', 'register'),
+      );
+      await tester.tap(find.text('Extract of the trade register'));
+      await screen.settle();
+      expect(screen.says('Extract of the trade register'), isTrue);
+      await screen.tap('Save the answer');
+      expect(_sent(screen).single.body, containsPair('evidence_id', 42));
     });
   });
 }
