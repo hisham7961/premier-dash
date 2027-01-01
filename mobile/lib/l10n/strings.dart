@@ -10225,6 +10225,14 @@ const Map<String, String> _en = {
       'Start a read-only comparison of {name} with its Odoo? It aggregates the source in passes '
       'and saves its place, so an interrupted run resumes rather than restarting. Nothing is '
       'written to Odoo.',
+  'reconciliation.first': 'First',
+  'reconciliation.runSays': 'A comparison only reads: the source is added up in passes, and nothing is written to Odoo.',
+  'reconciliation.thisRun': 'The last comparison',
+  'reconciliation.window': 'Days compared',
+  'reconciliation.differIn': '{n} periods differ',
+  'reconciliation.differInOne': '1 period differs',
+  'reconciliation.agreeIn': '{n} periods agree',
+  'reconciliation.agreeInOne': '1 period agrees',
   'reconciliation.queued': 'Comparison queued',
   'reconciliation.export': 'Export discrepancies',
   'reconciliation.neverTitle': 'Nothing has been compared yet',
@@ -10238,7 +10246,6 @@ const Map<String, String> _en = {
       'Its comparisons are about companies, and you may see none of the companies kept in this '
       'account.',
   'reconciliation.emptySoFar': 'The comparison is running and has not reached them yet.',
-  'reconciliation.differTitle': '{n} disagree',
   'reconciliation.differBody':
       'A difference confined to the oldest months is usually import history that does not reach '
       'that far. A difference in the current month is usually a step behind its schedule.',
@@ -10825,7 +10832,7 @@ const Map<String, String> _en = {
   'brands.createFollows': 'After saving, add a rule that says which products belong to it.',
   'brands.sortOrderLast': 'Last',
   'brands.noneTitle': 'No brands yet',
-  'brands.noneBody': 'A brand groups products so sales, stock and margin can be read by brand. Add one, then a rule that claims its products.',
+  'brands.noneBody': 'A brand groups products so sales, stock and margin can be read by brand. Add one, then a rule that claims its products. Nothing here is written to Odoo.',
   'targets.title': 'Targets',
   'targets.endsToday': 'Ends today',
   'targets.over': 'Over',
@@ -26592,6 +26599,18 @@ const Map<String, String> _ar = {
   'reconciliation.runConfirm':
       'هل تبدأ مقارنة للقراءة فقط بين {name} وأودو الخاص به؟ تُجمّع المصدر على دفعات وتحفظ '
       'موضعها، فتستأنف المقارنة المتوقفة ولا تبدأ من جديد. ولا يُكتب شيء إلى أودو.',
+  'reconciliation.first': 'أولاً',
+  'reconciliation.runSays': 'المقارنة تقرأ فقط: يُجمع المصدر على دفعات، ولا يُكتب شيء إلى أودو.',
+  'reconciliation.thisRun': 'آخر مقارنة',
+  'reconciliation.window': 'الأيام المقارَنة',
+  'reconciliation.differIn': '{n} فترة مختلفة',
+  'reconciliation.differInOne': 'فترة واحدة مختلفة',
+  'reconciliation.differInTwo': 'فترتان مختلفتان',
+  'reconciliation.differInFew': '{n} فترات مختلفة',
+  'reconciliation.agreeIn': '{n} فترة متفقة',
+  'reconciliation.agreeInOne': 'فترة واحدة متفقة',
+  'reconciliation.agreeInTwo': 'فترتان متفقتان',
+  'reconciliation.agreeInFew': '{n} فترات متفقة',
   'reconciliation.queued': 'أُدرجت المقارنة في الطابور',
   'reconciliation.export': 'صدّر الفروق',
   'reconciliation.neverTitle': 'لم تجرِ أي مقارنة بعد',
@@ -26603,7 +26622,6 @@ const Map<String, String> _ar = {
   'reconciliation.emptyNoCompany':
       'مقارناته عن شركات، ولا يحق لك رؤية أي من الشركات المحفوظة في هذا الحساب.',
   'reconciliation.emptySoFar': 'المقارنة جارية ولم تبلغها بعد.',
-  'reconciliation.differTitle': '{n} غير متطابقة',
   'reconciliation.differBody':
       'الفرق المحصور في أقدم الأشهر هو غالباً تاريخ استيراد لا يمتد إلى هناك. والفرق في الشهر '
       'الجاري هو غالباً خطوة متأخرة عن جدولها.',
@@ -27236,7 +27254,7 @@ const Map<String, String> _ar = {
   'brands.createFollows': 'بعد الحفظ أضف قاعدة تقول أي منتجات تتبعها.',
   'brands.sortOrderLast': 'في الآخر',
   'brands.noneTitle': 'لا توجد علامات بعد',
-  'brands.noneBody': 'العلامة تجمع المنتجات ليُقرأ البيع والمخزون والهامش حسب العلامة. أضف واحدة، ثم قاعدة تضمّ منتجاتها.',
+  'brands.noneBody': 'العلامة تجمع المنتجات ليُقرأ البيع والمخزون والهامش حسب العلامة. أضف واحدة، ثم قاعدة تضمّ منتجاتها. ولا يُكتب أي شيء هنا إلى أودو.',
   'targets.title': 'المستهدفات',
   'targets.endsToday': 'تنتهي اليوم',
   'targets.over': 'انتهت',

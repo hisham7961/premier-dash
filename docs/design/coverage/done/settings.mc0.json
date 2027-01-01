@@ -40,6 +40,29 @@
       }
     }
   },
+  "phone:ComparisonScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Do the figures here agree with Odoo?",
+      "leads": "How many comparisons disagree, and the two sides as two streams into one ring that says it",
+      "why": "Two stacked cards, a caution and two outlined buttons stood before the first figure that differs. Now the count leads over both sides running into one ring: dotted and hatched until somebody has compared, whole where they agree, coral where not. Each figure is a row with its periods as marks, the first that differs stands open with what each side said, and running and exporting lie under the thumb. The days compared and the reads are one line that opens."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:run": "The question before a comparison names the account under its title and says that it only reads.",
+      "phonetabs:ComparisonScreen.build": "One answer holds the page; a pull asks for it again, and while a comparison is under way it is asked for every five seconds as before.",
+      "phonetabs:ComparisonScreen.Column": "The choice of account and of company is one line of picks over the lead, there only where there are several, each opening a sheet.",
+      "phonetabs:ComparisonScreen.Scaffold": "One answer holds the page; a pull asks for it again, and while a comparison is under way it is asked for every five seconds as before.",
+      "phonepart:LeadOfBooks": {
+        "words": "The black piece of the page: what is known in words or as a count, over Odoo and Premier running into one ring; the choice of account and company stands over it as one line of picks.",
+        "looked": "mc0 drew it never compared and with differences; that both agree was not drawn"
+      }
+    }
+  },
   "phone:DataQualityScreen": {
     "rethought": {
       "by": "mc0",

@@ -116,8 +116,6 @@ class _BrandsScreenState extends State<BrandsScreen> {
           children: [
             BesideGrip(grip, child: Headline(strings('brands.noneTitle'))),
             ProseText(strings('brands.noneBody'), style: context.type.bodyMedium),
-            const SizedBox(height: Space.two),
-            ProseText(strings('brands.lead'), style: context.type.bodySmall),
             if (_canManage) ...[
               const SizedBox(height: Space.four),
               Act(
