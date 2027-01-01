@@ -65,7 +65,7 @@ class WhatItAsks extends StatelessWidget {
           _Named(
             t('how'),
             steps.length == 1
-                ? ProseText(steps.single)
+                ? ProseText(inParts(context, steps.single))
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -165,7 +165,7 @@ class _Step extends StatelessWidget {
         Expanded(
           child: Padding(
             padding: EdgeInsets.only(bottom: isLast ? 0 : Space.four),
-            child: ProseText(words),
+            child: ProseText(inParts(context, words)),
           ),
         ),
       ],
