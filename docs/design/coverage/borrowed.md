@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 171 | 1000 | 798 |
+| Ruled paper (`paper`) | 164 | 974 | 798 |
 | A flow in bands (`flow`) | 65 | 2376 | 1778 |
 | A heading that states the finding (`finding`) | 89 | 151 | 118 |
-| Any of the three | 325 | 2455 of 3942 | 1812 |
+| Any of the three | 318 | 2451 of 3942 | 1812 |
 
 ## Where mending reaches furthest
 
@@ -37,7 +37,6 @@ A place in a shared part goes from every surface at once.
 - paper, `components/workforce/memory/KeptElsewhere.vue:25`: .else.is-beside li + li has a line of its own (24 lines)
 - paper, `components/workforce/memory/TermsDrawn.vue:40`: .terms + .terms has a line of its own (24 lines)
 - paper, `components/workforce/plan/PlanCourse.vue:31`: .course__wave + .course__wave::before has a line of its own (24 lines)
-- paper, `screens/legal/audit_pieces.dart:323`: a line over each row (24 lines)
 - paper, `components/strategy/look/SeenLanes.vue:68`: .lanes__track .is-late lies on ruled paper (23 lines)
 - paper, `components/workforce/gov/HoldRow.vue:66`: .hold--short + .hold--short has a line of its own (23 lines)
 - paper, `components/workforce/memory/ReadsOfDay.vue:64`: .day + .day has a line of its own (23 lines)
@@ -53,6 +52,7 @@ A place in a shared part goes from every surface at once.
 - paper, `components/workforce/gov/TrailDays.vue:45`: .day + .day has a line of its own (22 lines)
 - paper, `components/workforce/people/EmployeeHead.vue:75`: .head__lines > div + div has a line of its own (22 lines)
 - paper, `components/workforce/people/FellShort.vue:38`: .short li + li has a line of its own (22 lines)
+- paper, `components/workforce/people/GapsPart.vue:39`: .kind li + li has a line of its own (22 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -187,7 +187,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/jurisdictions_screen.dart:230`: "No place has that name." (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:99`: "No country is on record yet" (1 lines)
 - finding, `screens/legal/portal_pieces.dart:248`: "These pages are closed to you now" (6 lines)
-- finding, `screens/legal/pricing_files_screen.dart:182`: "Files nobody has approved" (1 lines)
+- finding, `screens/legal/pricing_files_screen.dart:183`: "Files nobody has approved" (1 lines)
 - finding, `screens/legal/rule_version_screen.dart:624`: "Cases it has to pass" (1 lines)
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
 - finding, `screens/legal/scenario_screen.dart:445`: "This scenario cannot be worked out as it stands" (1 lines)
@@ -536,7 +536,7 @@ Built of the new parts, and not finished:
 
 And 3 that wait for their redesign.
 
-## Legal: audit and closing (54 of 83 lines)
+## Legal: audit and closing (50 of 83 lines)
 
 Built of the new parts, and not finished:
 
@@ -550,7 +550,7 @@ Built of the new parts, and not finished:
 - `phone:ClosingPeriodScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:ClosingScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 
-And 45 that wait for their redesign.
+And 41 that wait for their redesign.
 
 ## Legal and compliance (538 of 852 lines)
 
@@ -717,7 +717,7 @@ Built of the new parts, and not finished:
 - `phone:CalendarScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:legal/CaseScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:legal/CasesScreen`: paper ×1, flow ×2; first kit/rows.dart:177
-- `phone:CenterSettingsScreen`: paper ×3, flow ×2; first kit/rows.dart:177
+- `phone:CenterSettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:ChangeScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:CompaniesScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:BookScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/company_books.dart:502
@@ -802,7 +802,7 @@ Built of the new parts, and not finished:
 - `phone:PortalPartScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:legal/PresenceScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:PricingFileScreen`: paper ×1, flow ×2; first kit/rows.dart:177
-- `phone:PricingFilesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/pricing_files_screen.dart:182
+- `phone:PricingFilesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/pricing_files_screen.dart:183
 - `phone:ProductRecallsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:ProductReportsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:ProductFileScreen`: paper ×1, flow ×2; first kit/rows.dart:177
@@ -1726,7 +1726,7 @@ Built of the new parts, and not finished:
 - `phone:AuthorityScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:ConflictScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:enterprise/trust/QuestionsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
-- `phone:ViewPage`: paper ×2, flow ×2; first screens/enterprise/views/sources.dart:165
+- `phone:ViewPage`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:KeptScenarioScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:QuestionScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phonepart:Cable`: flow ×1; first screens/enterprise/builder/builder_parts.dart:230

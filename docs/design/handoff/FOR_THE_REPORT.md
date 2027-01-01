@@ -118,6 +118,11 @@ BoundedProgram.php (حد الذاكرة بـprlimit) · WorkbookClaims.php (تع
 - المتصفحات الأقدم: نحو ٧٠ ملفًا من الصفحات الجديدة كانت تطلب من المتصفح دالة (`groupBy`) لا يعرفها آيفون يقف عند iOS 16 (وكل Safari قبل 17.4)، فتبقى صفحات كالمتابعة والمراجعات والذاكرة شبه فارغة هناك. الإصدار السابق طلبها في ملفين فقط. تُعطى الآن للمتصفح قبل أي شيء (`platform/older.js`)، وفحص جديد يمنع طلب ما هو أحدث من المتصفحات التي يُبنى لها الموقع (ربيع 2023 فما بعد: Safari 16.4 وChrome 111 وFirefox 114). رُئي في متصفح نُزعت منه هذه الدوال: ست صفحات تفتح كاملة، وكانت أربع منها تنكسر.
 - التطبيق: شاشة المنافس وشاشة ما يبيعه تقرآن الآن أيضًا عنوانين كانت صفحة الويب للشيء نفسه تقرأهما من قبل (`rival-changes` و`rival-comparisons`). قراءة فقط، بالصلاحيات نفسها، ولم يتغير شيء في الخادم.
 
+## In the server, named by the judges of 1 January and left alone
+
+- Request 447 of the centre of the companies prints a key instead of its words in Arabic (`enterprise_keep.minutes`), where English says "1440 minutes". The dictionaries of both languages have the word (`lasts.minutes`), so the sentence was written down with a key that no dictionary holds.
+- Counted sentences that lack the form of their number: "1 days ago", "394 يوم"; and in Arabic a per cent sign that stands before its figure.
+
 ## Acts that no longer stand where the server would refuse them
 
 - The app, TaxWorkingsScreen (`ml1`): the button that keeps a working stands for whoever may keep one (`tax.prepare_calculations`), as on the web; before, everybody saw it and the server refused the others.

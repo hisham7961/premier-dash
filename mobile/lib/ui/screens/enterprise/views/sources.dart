@@ -11,6 +11,7 @@ import '../../../../models/enterprise_view.dart';
 import '../../../../models/papers.dart' show amidLine;
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' show nameOf;
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
@@ -162,14 +163,16 @@ class CoverageLine extends StatelessWidget {
                   : groundSay(strings, 'inCurrency', {'currency': isolated(told.currency!)}),
             ].where((words) => words.isNotEmpty).join(groundSay(strings, 'apart')),
           ),
-          for (final source in told.coverage) ...[const Divider(), SourceRow(source)],
+          // One line under what it all rests on; the rows after it are held apart by their own room.
+          if (told.coverage.isNotEmpty) const Divider(),
+          for (final source in told.coverage) SourceRow(source),
           if (told.gaps.isNotEmpty) ...[
-            const Divider(),
+            const SizedBox(height: Space.three),
             head('gaps'),
             for (final gap in told.gaps) line(gap.of(strings)),
           ],
           if (told.leftOut.isNotEmpty) ...[
-            const Divider(),
+            const SizedBox(height: Space.three),
             head('leftOut'),
             for (final one in told.leftOut)
               line(
@@ -177,7 +180,7 @@ class CoverageLine extends StatelessWidget {
               ),
           ],
           if (told.method?.of(strings) case final method?) ...[
-            const Divider(),
+            const SizedBox(height: Space.three),
             head('method'),
             line(method),
           ],

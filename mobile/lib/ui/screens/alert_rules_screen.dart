@@ -76,7 +76,7 @@ class _Rules extends StatelessWidget {
             children: [
               for (final (at, one)
                   in alerts.where((one) => one['configurable'] == true).indexed) ...[
-                if (at > 0) const Divider(),
+                if (at > 0) const SizedBox(height: Space.two),
                 _Alert(one, ways: ways, auth: auth),
               ],
             ],
