@@ -555,19 +555,10 @@ class _Work extends StatelessWidget {
           spacing: Space.three,
           children: [
             if (grip case final cut?) BesideGrip(cut, child: head) else head,
-            MergeSemantics(
-              child: Wrap(
-                spacing: Space.two,
-                crossAxisAlignment: WrapCrossAlignment.end,
-                children: [
-                  Text(countOf(context, now['results']), style: FigureSize.high.style(context)),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Text(t('results'), style: context.type.titleMedium),
-                  ),
-                ],
-              ),
-            ),
+            Text(switch (now['results']) {
+              final int many => strings.plural('workforce.quality.rules.results', many),
+              _ => '${t('results')}: ${amidLine(countOf(context, now['results']))}',
+            }, style: FigureSize.high.style(context)),
             Pairs([
               (t('open'), loadSaid(strings, mapOf(now['load']))),
               if (now['median_seconds'] case final num seconds)

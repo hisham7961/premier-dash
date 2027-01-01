@@ -9,10 +9,10 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
-import '../../../widgets/metrics.dart';
-import '../../../widgets/primitives.dart';
-import '../../legal/compliance_pieces.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/primitives.dart' show ProseText;
 import '../links/match_parts.dart' show saidBy;
+import '../views/figures.dart' show LengthBar, ViewFigure, longestOf;
 
 String trustSay(Strings strings, String key, [Map<String, Object?>? args]) =>
     strings('enterprise.trust.$key', args);
@@ -47,7 +47,7 @@ int placesIn(Object? currency, Iterable<Object?> amounts) =>
       math.max,
     );
 
-/// Those figures that would be others, before and after.
+/// Those figures that would be others: each as it is now and as it would be then, the two on one scale.
 class BeforeAfter extends StatelessWidget {
   const BeforeAfter(this.compared, {super.key});
 
@@ -56,25 +56,58 @@ class BeforeAfter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final other = [
+    final left = idOf(compared['left_out'] ?? 0);
+    final others = [
       for (final one in rowsOf(compared['rows']))
         if (one['is_other'] == true) one,
     ];
-    final left = idOf(compared['left_out'] ?? 0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
       children: [
-        if (other.isEmpty) ProseText(trustSay(strings, 'noOther')),
-        for (final one in other)
-          RowTile(
-            title: namedIn(strings, one['name']),
+        if (others.isEmpty) ProseText(trustSay(strings, 'noOther'), style: context.type.bodyMedium),
+        for (final one in others) _figure(context, one),
+        if (left > 0)
+          ProseText(
+            strings.plural('enterprise.trust.leftOut', left),
+            style: context.type.bodySmall,
+          ),
+      ],
+    );
+  }
+
+  Widget _figure(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+    final both = {
+      for (final when in const ['before', 'after']) when: Metric.from(one[when]),
+    };
+    final longest = longestOf(both.values);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
+      children: [
+        ProseText(namedIn(strings, one['name']), style: context.type.titleSmall),
+        for (final MapEntry(key: moment, value: metric) in both.entries) ...[
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: Space.three,
             children: [
-              for (final when in const ['before', 'after'])
-                FactRow(trustSay(strings, when), child: MetricText(Metric.from(one[when]))),
+              Text(trustSay(strings, moment), style: context.type.bodyMedium),
+              ViewFigure(metric, style: context.type.titleSmall),
             ],
           ),
-        if (left > 0) ProseText(strings.plural('enterprise.trust.leftOut', left)),
+          if (longest > 0)
+            LengthBar.of(
+              metric,
+              longest,
+              color: moment == 'before'
+                  ? context.shades.text3
+                  : (context.hues.block == null ? context.hues.teal.hue : null),
+            ),
+        ],
       ],
     );
   }

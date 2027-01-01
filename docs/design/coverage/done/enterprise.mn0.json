@@ -31,6 +31,37 @@
       "on": "2026-12-31"
     }
   },
+  "phone:AuthorityScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "question": "Whose figures count for each kind of data, and did anybody approve that?",
+      "leads": "How many of the kinds a source tells of, over a string of beads for every kind: whole where the choice is approved, a ring by the usual rule, small where a source only could count",
+      "why": "Fourteen cards with the same words and the same button became one drawing the finger runs over; the kind it stands on lies on lime beneath with its sources as the same beads and the step to another one. The usual state is said once in the key, the other kinds open in their row, those no source tells of are one line."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:BeforeAfter": {
+        "words": "Each figure stands twice on one scale, now over then, where it was four rows of labels; it takes the place of the sources in the piece the change was asked from",
+        "looked": "mn0 pressed Show what it changes with an answer by hand in English light, and read it in a change that waits"
+      },
+      "phonepart:BeadStrings": {
+        "words": "The drawing of the page: a string for each kind, a bead for each source; a finger on it chooses the kind and the lime piece follows, and a reader hears each by name",
+        "looked": "mn0 looked at it in both languages and grounds, at 360 with large letters and on a tablet; a test touches it and reads what changes beneath"
+      },
+      "phonepart:BelievedLead": {
+        "words": "The black piece: kinds told of all kinds, how many on an approved choice, the strings and their key in the foot beside the grip, so that the lime step stands in the first window",
+        "looked": "mn0 looked at it with nothing approved, with two kinds approved and where no source tells anything"
+      },
+      "phonepart:SourcesOf": {
+        "words": "One string from close by, with the names of its sources and the days on which another one counts; the same part lies in the opened row of every other kind",
+        "looked": "mn0 looked at it on lime, for a reader who may not ask, and opened the row of the stock with an approved choice"
+      }
+    }
+  },
   "phone:ConflictScreen": {
     "rethought": {
       "by": "mn0",
@@ -246,6 +277,11 @@
     "seen": {
       "by": "mn0",
       "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ChangesLead": "lanes of what was told against a dashed usual, three in sight and the rest behind one press, each read under the finger",
+      "phonepart:ChangeInHand": "the first change on lime: its figure, a bar with the usual marked in it, whose it is, what to do and the answer",
+      "phonepart:SourceChanges": "a fold for each source with its days, five of a lane at first; a row takes what somebody found"
     }
   },
   "phonepart:CaseLane": {
@@ -257,6 +293,39 @@
     "seen": {
       "by": "mn0",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:CourseLately": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "A small line without an axis beside the figure it belongs to; it shows only which way the figure went and says no amount"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:CoursePart": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "The days of a figure are drawn with their key and the read day under the finger; it leaves its place where its course already lies on the lead"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:LengthBar": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "The bar under a figure on the scale of its neighbours, hatched for an estimate and empty for the unknown; it also carries now and then of a changed choice"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
     }
   },
   "phonepart:QuestionInHand": {
@@ -282,6 +351,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:TableRowTile": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "A row of a register of the server: its name, its state where it wants a hand, its figure at the end; what is over that lies in the opened row"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:ToldBlocks": {
     "rethought": {
       "by": "mn0",
@@ -291,6 +371,39 @@
     "seen": {
       "by": "mn0",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:ToneMark": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "The sign of a judged row before its name; a row nobody judged has none, so that only what differs carries a shape"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:ViewBlockCard": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "The ground of one block of a view with its name and its way on; the name is left out where the lead has said it already"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:ViewFigure": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "Writes one figure of a view by its currency and its places, says the unknown as a word and marks an estimate at the figure itself"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
     }
   },
   "phonepart:enterprise/links/Compared": {
