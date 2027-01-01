@@ -105,3 +105,15 @@ test('the figure of what waits says what it was before, and so does one that is 
     assert.match(text, /payment_refunds: Before: 31/);
     assert.match(await told(Needs, { block: waits, figure: { ...signal, label: 'Disputes', note: null, before: 'Before: 9', moved: null } }), /Before: 9/);
 });
+
+test('a course that leads names its lines and what was expected, also where it is called as its figure is', async () => {
+    const Drawing = await part('./opening/OpeningDrawing.vue');
+    const steps = ['2026-10-01', '2026-11-01', '2026-12-01'];
+    const line = (key) => ({ key, title: say(key), values: ['3', '4', '5'].map((value) => count(value)) });
+    const course = (lines, band) => ({ key: 'course', kind: 'course', title: say('Seen'), says: null, every: 'month', steps, lines, marks: [], band });
+    const lead = { key: 'seen', label: 'Seen', value: count('5'), course: [] };
+    const [two, band] = [course([line('One line'), line('Other line')], null), course([line('One line')], steps.map(() => ({ low: '2', high: '6' })))];
+
+    assert.match(await told(Drawing, { drawing: { kind: 'course', block: two }, lead, hue: 'teal' }), /^.*One line.*Other line.*Show as|One line\s*Other line/);
+    assert.match(await told(Drawing, { drawing: { kind: 'course', block: band }, lead, hue: 'teal' }), /Expected/);
+});

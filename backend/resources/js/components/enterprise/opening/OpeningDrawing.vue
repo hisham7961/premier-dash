@@ -210,9 +210,9 @@ const table = computed(() => {
 
 <template>
   <div class="drawn">
-    <div v-if="title && title !== lead.label" class="drawn__head">
-      <h3 class="drawn__title">{{ title }}<span v-if="drawing.kind === 'steps' && money" class="drawn__unit">{{ ' ' }}{{ money }}</span></h3>
-      <ul v-if="lines.length > 1" class="drawn__keys"><li v-for="(line, at) in lines" :key="line.key"><i :style="{ background: hueOf(at) }" aria-hidden="true" />{{ line.name }}</li></ul>
+    <div v-if="(title && title !== lead.label) || lines.length > 1 || hasBand" class="drawn__head">
+      <h3 v-if="title && title !== lead.label" class="drawn__title">{{ title }}<span v-if="drawing.kind === 'steps' && money" class="drawn__unit">{{ ' ' }}{{ money }}</span></h3>
+      <ul v-if="lines.length > 1 || hasBand" class="drawn__keys"><li v-for="(line, at) in lines" :key="line.key"><i :style="{ background: lines.length > 1 ? hueOf(at) : 'var(--text)' }" aria-hidden="true" />{{ line.name }}</li><li v-if="hasBand"><i :style="{ background: 'repeating-linear-gradient(135deg, var(--edge) 0 1.5px, transparent 1.5px 4.5px)' }" aria-hidden="true" />{{ t('enterprise.ground.expected') }}</li></ul>
     </div>
     <template v-if="drawing.kind === 'steps'">
       <Falls v-if="way === 'falls'" v-bind="falls" :label="label" :height="330" :most="150" :start="128" />
