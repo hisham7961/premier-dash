@@ -221,6 +221,39 @@ void main() {
     },
   );
 
+  testWidgets('a source whose files are all on older pages says what it is without a press', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => FilesScreen(auth: auth, filters: filters),
+      answers: {
+        _at: _list(
+          sources: [
+            _source,
+            {
+              ..._source,
+              'id': 6,
+              'name': 'Invented shelf',
+              'kind': _both('warehouse', 'What a warehouse counts'),
+              'covered_to': null,
+              'has_files': true,
+            },
+          ],
+        ),
+      },
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('source.6'), skipOffstage: false),
+        matching: find.textContaining('What a warehouse counts', skipOffstage: false),
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
+    expect(screen.says('Nothing brought yet'), isFalse);
+  });
+
   testWidgets('what is asked is confirmed and given a reason before it is taken in', (
     tester,
   ) async {
