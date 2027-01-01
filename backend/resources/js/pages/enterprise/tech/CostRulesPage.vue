@@ -32,10 +32,10 @@ import { useI18n } from '../../../i18n/index.js';
 import { useTechnologyWords } from '../../../lib/enterprise/technology.js';
 
 const { t, locale } = useI18n();
-const { word, say, day, entity, named, toneOf, signed } = useTechnologyWords();
+const { word, say, day, entity, named, ofProjects, toneOf, signed } = useTechnologyWords();
 const api = useEnterpriseApi();
 const answer = useEnterpriseResource((ask) => ask('/cost-rules'));
-const all = computed(() => answer.data.value?.data ?? []);
+const all = computed(() => ofProjects(answer.data.value?.data, answer.data.value?.meta?.projects));
 const meta = computed(() => answer.data.value?.meta ?? {});
 const mayPropose = computed(() => meta.value.may_propose && meta.value.projects?.length > 0);
 const standing = ({ state }) => (['proposed', 'holds'].includes(state.value) ? state.value : 'over');

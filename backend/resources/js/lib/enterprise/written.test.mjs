@@ -1,7 +1,7 @@
 /* What a version says beside its own steps, and against the version before it. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { besideItsSteps, linesAgainst, stepsAgainst, wayOf } from './written.js';
+import { besideItsSteps, linesAgainst, stepsAgainst, stepSaid, wayOf } from './written.js';
 
 const step = (text, over = {}) => ({ text, is_must: true, activity: null, ...over });
 
@@ -30,4 +30,10 @@ test('what the cases say stands at its step, and what no step is about comes bac
     assert.deepEqual(way.elsewhere.map(({ activity }) => activity), ['gone']);
     assert.deepEqual(way.unmeasured, ['old']);
     assert.deepEqual(wayOf([step('a', { activity: 'x' })], null).steps.map(({ told, isMeasured }) => [told.length, isMeasured]), [[0, false]]);
+});
+
+test('a step a case went around is told in the words of the version it was worked by, and a code stays where no version names it', () => {
+    const said = stepSaid([{ version: 2, steps: [step('Match it', { activity: 'match' }), step('Open it', { activity: 'open' })] }, { version: 1, steps: [step('Look at the bank', { activity: 'match' })] }]);
+
+    assert.deepEqual([said('match', 1), said('match', 2), said('open', 1), said('gone', 1)], ['Look at the bank', 'Match it', 'Open it', 'gone']);
 });
