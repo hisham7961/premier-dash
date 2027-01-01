@@ -1,5 +1,11 @@
 {
-  "renamed": [],
+  "renamed": [
+    {
+      "before": "ينتهي اليوم بتوقيت الكويت.",
+      "after": "ينتهي يوم الموعد بتوقيت الكويت.",
+      "why": "The words could be read as Ends today, beside a letter that is days late or has weeks to go; they say now that the day of the answer ends by that clock."
+    }
+  ],
   "reasons": [
     {
       "page": "legal.entity",

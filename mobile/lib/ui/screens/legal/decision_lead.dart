@@ -237,6 +237,14 @@ class DecidedLead extends StatelessWidget {
     final stands = RecordFold.stateOf(standing);
     // In order needs no mark, but a decision an authority registered is what a reader comes to make sure of.
     final isLed = _isLedByWord;
+    final said = textIn(strings, act['effect']);
+    // Its ink is that of the piece it stands on.
+    final effect = Builder(
+      builder: (context) =>
+          ProseText(said, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+    );
+    // Beside the corner there is room for one short line; a sentence takes the whole width above it.
+    final isShort = said.length <= 40;
 
     return Tile(
       rank: Rank.lead,
@@ -262,13 +270,12 @@ class DecidedLead extends StatelessWidget {
               ),
             ?_line(context),
             if (acts.isNotEmpty) ActRow(acts, done: (_) => written()),
-            AboveGrip(
-              grip,
-              child: ProseText(
-                textIn(strings, act['effect']),
-                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-              ),
-            ),
+            if (isShort)
+              AboveGrip(grip, child: effect)
+            else ...[
+              effect,
+              if (grip != null) AboveGrip(grip),
+            ],
           ],
         ),
       ),
