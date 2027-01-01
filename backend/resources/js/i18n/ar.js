@@ -14043,6 +14043,7 @@ export default {
         inPeriod: 'من الطلب إلى السداد',
         owed: 'مستحق له،',
         nothingWaits: 'لا طلب ينتظر وصوله، ولا فاتورة متأخرة له.',
+        nothingToArrive: 'لا طلب ينتظر وصوله.',
         lateIn: 'واردات متأخرة',
         title: 'الموردون',
         name: 'المورد',

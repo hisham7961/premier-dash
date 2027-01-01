@@ -411,7 +411,7 @@ const isOut = computed(() => product.value?.is_storable === true && onHand.value
 const freePart = computed(() => (isAvailable(held.value[0].total) && Number(onHand.value) > 0 ? Math.max(0, Number(held.value[0].total.value)) / Number(onHand.value) : null));
 const inWarehouses = computed(() => (warehouses.value?.available ? warehouses.value.rows : []));
 /** All of it in one place, and both figures known: the head has them already and names the place, and no table says them again. */
-const isSpread = computed(() => inWarehouses.value.length > 1 || inWarehouses.value.some((row) => held.value.some((one) => !isAvailable(one.of(row)))));
+const isSpread = computed(() => inWarehouses.value.length > 1 || inWarehouses.value.some((row) => onHand.value === null || held.value.some((one) => !isAvailable(one.of(row)) || isEstimate(one.of(row)))));
 
 /** What the catalogue says of it. A price and a cost each carry their own currency. */
 const money = (value, code, decimals) => (value === null || value === undefined ? '—' : figure(formatDecimal(value, { decimals, locale: locale.value }), code));
@@ -491,7 +491,10 @@ watch(() => route.params.id, () => load());
                 </template>
             </RecordHead>
             <!-- Under the days sold it is said there. Without them nothing else would say why a figure of the head is not known. -->
-            <NoteLine v-if="available && !columns.length" :notes="whyMissing(qualifiers, { t, locale }, [period.revenue])" marked />
+            <template v-if="available && !columns.length">
+                <NoteLine :notes="[...whyMissing(qualifiers, { t, locale }, [period.revenue]), ...unitNotes]" marked />
+                <RowNotes :figures="noted(['revenue', ...QUALIFIERS])" />
+            </template>
 
             <!--
                 Two columns, each as long as what it holds: on the wide one what was sold day by day and who bought it, beside it what it

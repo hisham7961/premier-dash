@@ -41,6 +41,8 @@ import StateBlock from '../components/StateBlock.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import DataTable from '../components/DataTable.vue';
 import { moneyDecimals } from '../lib/money.js';
+import Untold from '../components/ui/Untold.vue';
+import { basesOf, untoldOf } from '../lib/untold.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useAges } from '../composables/useAges.js';
@@ -136,6 +138,18 @@ const passed = computed(() => [
     { key: 'paid', name: t('suppliers.periodPaid'), metric: period.value.paid, hue: 'azure' },
 ]);
 
+/* Why a figure of theirs is not known, and what one that is an estimate rests on, each once with the names it holds for. The head says its own reason, and the note under it what a role may not see. */
+const unsaid = computed(() => {
+    const words = { t, locale: locale.value };
+    const owed = { name: t('suppliers.openPayable'), metric: supplier.value.open_payable };
+    const others = [{ name: t('suppliers.lifetimeCommitted'), metric: lifetime.value.committed }, ...passed.value.filter(({ metric }) => metric)];
+
+    return [...untoldOf(canSeePayables.value ? others : others.slice(1), { ...words, least: 1 }).untold, ...basesOf([owed, ...others], words)];
+});
+
+/* None of their bills is late only where every age of what is owed was counted for this reader. */
+const calm = computed(() => t(ageColumns.value.length > 0 && ageColumns.value.every(({ value }) => value !== null) ? 'suppliers.nothingWaits' : 'suppliers.nothingToArrive'));
+
 const whoTheyAre = computed(() => [
     { key: 'email', label: t('suppliers.email'), value: supplier.value.email, isMark: true },
     { key: 'phone', label: t('suppliers.phone'), value: supplier.value.phone, isMark: true },
@@ -224,6 +238,7 @@ watch(() => route.params.id, () => load());
             </RecordHead>
 
             <NoteLine class="note" :notes="[canSeePayables ? null : t('suppliers.payablesWithheld'), t('suppliers.committedNote')]" />
+            <Untold :groups="unsaid" />
 
             <TileGrid>
                 <Tile v-if="ageColumns.length" rank="lead" :title="t('suppliers.aging')" :wide="8" :to="lateWay">
@@ -240,7 +255,7 @@ watch(() => route.params.id, () => load());
                     />
                 </Tile>
                 <div class="waits" :class="{ 'waits--alone': !ageColumns.length }" :style="{ '--of-twelve': ageColumns.length ? 4 : 12 }">
-                    <NeedsYou :title="t('finance.needsYou')" :items="signal" :nothing="t('suppliers.nothingWaits')">
+                    <NeedsYou :title="t('finance.needsYou')" :items="signal" :nothing="calm">
                         <template #first="{ item }"><DotCount v-if="item.count" class="waits__dots" :count="item.count" :lines="2" large /></template>
                         <template #acts="{ item }"><OpenableLink class="waits__act" :to="item.to">{{ t('sales.openThem') }}</OpenableLink></template>
                     </NeedsYou>

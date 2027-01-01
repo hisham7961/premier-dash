@@ -73,3 +73,30 @@ test('each period says how much of its plan is reached, and one that is still to
     assert.doesNotMatch(said, /of 31 days/);
     page.close();
 });
+
+test('the company of a plan is named where several are chosen at the top, though one alone has a plan', async () => {
+    const textFor = async (companies) => {
+        const page = await openPage('/budgets', { companies, answers: { '/budgets': { data: [under('total_sales', 'earn', false)], meta: {} }, '/budgets/measures': { data: [], meta: {} } } });
+        const said = page.text();
+        page.close();
+
+        return said;
+    };
+
+    assert.match(await textFor([{ id: 1, name: 'First Trading' }, { id: 2, name: 'Second Trading' }]), /total_sales, First Trading/);
+});
+
+test('nobody is told that no budget is past its plan where one of them could not be judged', async () => {
+    const textFor = async (over) => {
+        const plan = under('total_sales', 'earn', false);
+        plan.periods[0] = { ...plan.periods[0], ...over };
+        const page = await openPage('/budgets', { answers: { '/budgets': { data: [plan], meta: {} }, '/budgets/measures': { data: [], meta: {} } } });
+        const said = page.text();
+        page.close();
+
+        return said;
+    };
+
+    assert.match(await textFor({}), /No budget is past its plan/);
+    assert.doesNotMatch(await textFor({ status: 'unknown', actual: unknown, variance: unknown }), /No budget is past its plan/);
+});

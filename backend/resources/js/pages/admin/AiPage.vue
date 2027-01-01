@@ -215,7 +215,7 @@ function recorded(price) {
 }
 
 function editProvider(provider) {
-    editing.value = { kind: 'provider', id: provider?.id ?? null };
+    editing.value = { kind: 'provider', id: provider?.id ?? null, about: provider?.name ?? null };
     draftErrors.value = {};
     draft.value = provider
         ? {
@@ -230,7 +230,7 @@ function editProvider(provider) {
 }
 
 function editModel(model) {
-    editing.value = { kind: 'model', id: model.id };
+    editing.value = { kind: 'model', id: model.id, about: model.gateway_name };
     draftErrors.value = {};
     draft.value = {
         name: model.name_en,
@@ -248,7 +248,7 @@ function editModel(model) {
 
 function editProfile(profile) {
     isReordered.value = false;
-    editing.value = { kind: 'profile', id: profile?.id ?? null };
+    editing.value = { kind: 'profile', id: profile?.id ?? null, about: profile?.name ?? null };
     draftErrors.value = {};
     draft.value = profile
         ? {
@@ -264,7 +264,7 @@ function editProfile(profile) {
 }
 
 function editBudget(budget) {
-    editing.value = { kind: 'budget', id: null };
+    editing.value = { kind: 'budget', id: null, about: budget ? budgetName(budget) : null };
     draftErrors.value = {};
     draft.value = budget
         ? { scope: budget.scope, period: budget.period, limit_usd: budget.limit, warn_at_fraction: '0.8', is_enabled: true }
@@ -319,6 +319,8 @@ const editorSays = computed(() => {
     return kind === 'budget' ? t('ai.budgets.says') : null;
 });
 
+/** The record under the title, for the row it was opened from lies under the window. */
+const editorAbout = computed(() => editing.value?.about ?? null);
 const editorTitle = computed(() => {
     if (!editing.value) return '';
     return {
@@ -516,7 +518,7 @@ onMounted(async () => {
                         <!-- The other limits, a line each: the one closest to its end is told above. -->
                         <ul v-if="budgets.length > 1" class="limits">
                             <li v-for="budget in budgets.filter((one) => one !== tightest)" :key="`${budget.scope}-${budget.period}`">
-                                <p>{{ budgetName(budget) }}<span class="quiet"><bdi dir="ltr">{{ usd(budget.committed) }}</bdi> {{ t('ai.budgets.of', { limit: usd(budget.limit) }) }}</span><span v-if="isSpent(budget) || budget.warn" class="quiet bad">{{ t(isSpent(budget) ? 'ai.budgets.spent' : 'ai.budgets.nearLimit') }}</span></p>
+                                <p>{{ budgetName(budget) }}<span class="quiet"><bdi dir="ltr">{{ usd(budget.committed) }}</bdi> {{ t('ai.budgets.of', { limit: usd(budget.limit) }) }}</span><span class="quiet">{{ t('ai.budgets.remaining') }} <bdi dir="ltr">{{ usd(budget.remaining) }}</bdi></span><span v-if="budget.unmeasured !== '0.000000'" class="quiet">{{ t('ai.budgets.unmeasured') }} <bdi dir="ltr">{{ usd(budget.unmeasured) }}</bdi>. {{ t('ai.budgets.unmeasuredHint') }}</span><span v-if="isSpent(budget) || budget.warn" class="quiet bad">{{ t(isSpent(budget) ? 'ai.budgets.spent' : 'ai.budgets.nearLimit') }}</span></p>
                                 <UiButton size="sm" :aria-label="`${t('app.edit')}: ${budgetName(budget)}`" @click="editBudget(budget)">{{ t('app.edit') }}</UiButton>
                             </li>
                         </ul>
@@ -565,7 +567,7 @@ onMounted(async () => {
             <!-- What is decided once: a line each with what holds now, and the way in is open until it is set up. -->
             <Tile :title="t('ai.rules')" :wide="12">
             <FoldedLines class="settled">
-                <FoldedPart :label="t('ai.privacy.title')" :says="`${t(privacy.protected ? 'ai.privacy.protected' : 'ai.privacy.approved')}. ${t('ai.privacy.hostedCeiling')}: ${classification(privacy.hosted_ceiling)}`">
+                <FoldedPart :label="t('ai.privacy.title')" :says="`${t(privacy.protected ? 'ai.privacy.protected' : 'ai.privacy.approved')}. ${t('ai.privacy.hostedCeiling')}: ${classification(privacy.hosted_ceiling)}`" :open="!privacy.protected">
                     <div class="now">
                         <p>{{ privacy.explained }}</p>
                         <p v-if="!privacy.protected" class="bad">{{ t('ai.privacy.approvedWarning') }}</p>
@@ -608,6 +610,7 @@ onMounted(async () => {
             :open="editing !== null"
             :holds="editing?.kind === 'profile' && isReordered"
             :title="editorTitle"
+            :about="editorAbout"
             :body="editorSays"
             :action="t('app.save')"
             :busy="draftBusy"

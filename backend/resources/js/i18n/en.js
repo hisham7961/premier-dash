@@ -13475,6 +13475,7 @@ export default {
         inPeriod: 'From order to payment',
         owed: 'Owed to them,',
         nothingWaits: 'No order waits to arrive, and none of their bills is late.',
+        nothingToArrive: 'No order waits to arrive.',
         lateIn: 'Late to arrive',
         title: 'Suppliers',
         name: 'Supplier',

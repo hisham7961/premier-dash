@@ -388,10 +388,7 @@ onMounted(() => {
              belong, because which of the three is being read changes what one row is. -->
         <PageHeader :title="t('stock.pageTitle')" />
 
-        <StateBlock v-if="blocked" :state="state" page @retry="load" />
-
         <Register
-            v-else
             :label="t('stock.pageTitle')"
             :noun="noun"
             :held="meta?.total ?? null"
@@ -444,7 +441,8 @@ onMounted(() => {
                 other screens draw through.
             -->
             <template v-if="tab === 'items'">
-                <StateBlock v-if="state === 'loading' && !rows.length" state="loading" :rows="6" />
+                <StateBlock v-if="blocked" :state="state" @retry="load" />
+                <StateBlock v-else-if="state === 'loading' && !rows.length" state="loading" :rows="6" />
                 <NothingFound v-else-if="!rows.length" :narrowed="isNarrowed" :nothing="t('stock.empty')" @all="letAll" />
 
                 <div v-else class="items" :class="{ 'items--worth': valued }">

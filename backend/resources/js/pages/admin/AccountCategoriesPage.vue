@@ -203,7 +203,7 @@ async function discover() {
 
         <div class="bar">
             <SegmentedTabs v-model="side" :options="sideOptions" :aria-label="t('accounts.sideLabel')" />
-            <UiButton v-if="canManage && data && side !== 'roles' && !accounts.length" :loading="discovering" @click="discover">{{ t('accounts.discover') }}</UiButton>
+            <UiButton v-if="canManage && side !== 'roles' && !accounts.length && !['idle', 'loading'].includes(sheet.state.value)" :loading="discovering" @click="discover">{{ t('accounts.discover') }}</UiButton>
         </div>
 
         <AccountRoleSheet v-if="side === 'roles'" :company-id="askedAbout" :may-change="canManage" />
@@ -242,7 +242,7 @@ async function discover() {
 
             <!-- Before anything was copied the categories have no drawers to stand in, and what each means is said all the same. -->
             <template v-if="!accounts.length">
-                <StateBlock state="empty" :title="t(`accounts.empty.${side}`)" :body="t('accounts.emptyBody')" />
+                <StateBlock state="empty" :title="[data.company_name, t(`accounts.empty.${side}`)].filter(Boolean).join(': ')" :body="t('accounts.emptyBody')" />
                 <FoldedPart :label="t('accounts.catalogue')"><FactList :facts="options.map(({ value, label }) => ({ key: value, label, value: meaningOf(value), sentence: true }))" /></FoldedPart>
             </template>
 
