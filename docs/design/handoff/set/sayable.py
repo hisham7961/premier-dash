@@ -13,7 +13,7 @@ import re,os,sys,json,glob,bisect,collections,subprocess,functools
 kind=sys.argv[1]; args=[a for a in sys.argv[2:] if not a.startswith('--')]; opt={a.split('=')[0]:(a.split('=')+[''])[1] for a in sys.argv[2:] if a.startswith('--')}
 if args and re.fullmatch(r'[a-z]{2}\d+',args[0]):
     # a piece of the work: the pages it made, as `mine.mjs --map` knows them
-    of=json.loads(subprocess.run(['node',os.path.join(os.path.dirname(os.path.abspath(__file__)),'mine.mjs'),'--map'],capture_output=True,text=True).stdout)
+    of=json.JSONDecoder().raw_decode(subprocess.run(['node',os.path.join(os.path.dirname(os.path.abspath(__file__)),'mine.mjs'),'--map'],capture_output=True,text=True).stdout)[0]
     names=[k.split(':',1)[1] for k,v in of.items() if v==args[0] and k.split(':',1)[0]==('web' if kind=='web' else 'phone')]
     args[0]='^('+'|'.join(re.escape(n) for n in names)+')$' if names else '(?!)'
 want=re.compile(args[0]) if args else None
@@ -193,23 +193,47 @@ class Side:
             members=set(re.findall(r'(?:^  |\s)(?:get )?(\w+)\s*(?:\(|=>|\{)',body)) if head.startswith('extension') else set()
             out.append([name,a,b,head.strip()=='' ,members,frozenset(re.findall(r'\b[A-Za-z_]\w*\b',body))])
         s.made[f]=out; return out
-    def reach(s,f,name):
-        """the pieces a screen is made of, over all files it takes in: [(file, from, to)], without other screens"""
-        files=s.closure(f); know=collections.defaultdict(list); wide=[]
-        for g in files:
-            if g.startswith(('data/','state/','l10n/')): continue
-            for p in s.pieces(g):
-                if p[0]: know[p[0]].append((g,p))
-                if p[4]: wide.append((g,p))
-        go=[(g,p) for g,p in know[name] if g==f]; seen={(g,p[1]) for g,p in go}; out=[]
+    @functools.lru_cache(None)
+    def near(s,f):
+        """the files whose names a file knows: itself, what it takes in, and what those hand on"""
+        if not hasattr(s,'hands'):
+            s.hands={}
+            for g,t in s.src.items():
+                out=[]
+                for m in re.finditer(r"^(?:export|part)\s+'([^']+)'",t,re.M):
+                    q=m.group(1); q=re.sub(r'^package:[^/]+/','',q) if q.startswith('package:') else os.path.normpath(os.path.join(os.path.dirname(g),q))
+                    if q in s.src: out.append(q)
+                s.hands[g]=out
+        seen={f}; go=s.links(f)+[g for g in s.src if os.path.dirname(g)==os.path.dirname(f) and f in s.hands[g]]
         while go:
-            g,p=go.pop(); out.append((g,p[1],p[2]))
+            g=go.pop()
+            if g in seen: continue
+            seen.add(g); go+=s.hands[g]
+        return seen
+    def known(s):
+        if not hasattr(s,'names'):
+            s.names=collections.defaultdict(list); s.wide=collections.defaultdict(list)
+            for g in s.src:
+                # a file that leads to many pages and draws nothing knows their titles and says none of their words
+                if g.startswith(('data/','state/','l10n/')) or (g not in s.isEntry and 'Widget build(' not in s.src[g] and len(set(re.findall(r'\b\w+Screen\b',s.src[g]))&s.screens)>=4): continue
+                for p in s.pieces(g):
+                    if p[0]: s.names[p[0]].append((g,p))
+                    if p[4]: s.wide[g].append(p)
+        return s.names
+    def reach(s,f,name):
+        """the pieces a screen is made of, over all files it takes in: [(file, from, to)], without other screens. Followed by the name of each piece, so a
+        part that leads to many pages, or stands in the file of another page, is read as well; the walk ends where the name of another page stands"""
+        know=s.known(); go=[(g,p) for g,p in know[name] if g==f]; seen={(g,p[1]) for g,p in go}; out=[]
+        while go:
+            g,p=go.pop(); out.append((g,p[1],p[2])); near=s.near(g)
             for x in p[5]:
+                if x!=name and x in s.screens: continue
                 for h,q in know.get(x,()):
-                    if (h,q[1]) in seen or (x.startswith('_') and h!=g and os.path.dirname(h)!=os.path.dirname(g)) or (x!=name and x in s.screens): continue
+                    if (h,q[1]) in seen or h not in near or (x.startswith('_') and h!=g and os.path.dirname(h)!=os.path.dirname(g)): continue
                     seen.add((h,q[1])); go.append((h,q))
-            for h,q in wide:
-                if (h,q[1]) not in seen and q[4]&p[5]-{'call','toString'}: seen.add((h,q[1])); go.append((h,q))
+            for h in near:
+                for q in s.wide.get(h,()):
+                    if (h,q[1]) not in seen and q[4]&p[5]-{'call','toString'}: seen.add((h,q[1])); go.append((h,q))
         return out
     def match(s,p):
         """what may fill a pattern, and the key it makes; and the keys whose filling no source names, which the server sends"""
