@@ -1464,15 +1464,15 @@
   },
   "web:enterprise.messages": {
     "rethought": {
-      "by": "dn2",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "Do the providers still tell us by themselves, and does anything they tell get lost?",
-      "leads": "Each source that can tell is a lane: how its address stands and its messages as dots on their days, hued by what became of them; beside it what is in the way first.",
-      "why": "The list of addresses and the list of messages were two registers one under the other, both saying nothing on a first day. The addresses became the lanes of the field the messages stand on, what is wrong with one stands under its lane, the acts of an address went behind its round button and the one that is needed now stands on lime. Kind and reason went under the name, state and source are said once where most rows share them, and the drawing narrows the list."
+      "leads": "How many messages came and every one as a dot on the lane of its source, hued by what became of it; beside it what is in the way first",
+      "why": "The addresses became the lanes of the field their messages stand on, and the needed act stands on lime. What else is in the way parts the height of that block, each a press. Addresses and messages are two answers again: one that fails names itself and leaves the other whole. A filter no longer changes how many came in all."
     },
     "seen": {
-      "by": "dn2",
-      "on": "2026-12-30"
+      "by": "rn0",
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:enterprise.hub.messages.makeTitle": {
@@ -1501,14 +1501,9 @@
         "looked": "web-designer, after making an address"
       },
       "part:enterprise/hub/NextAtDoors": {
-        "words": "A secret that is missing, messages set aside, turned away, a provider gone quiet, an address that could be made: the first with its step, the rest as lines",
-        "looked": "web-designer, in five states with answers of the tests"
+        "words": "What is in the way first with its step, the others each on a ruled line that can be pressed where something can be done; with nothing in the way, when each source last told",
+        "looked": "rn0 opened it with four addresses in five states given by hand, with nothing in the way, and as a reader who can do nothing"
       }
-    },
-    "judged": {
-      "by": "judge-dn2",
-      "on": "2026-12-30",
-      "words": "With four sources each is a lane with its address, its days and what it was turned away for; the secret that is missing leads on lime, and on amber without a button for a reader who may not enter it. With none that can tell, one sentence has the window and leads to the event page."
     }
   },
   "web:enterprise.money": {
