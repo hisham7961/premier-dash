@@ -127,7 +127,7 @@ export default {
     },
     lines: { stood: 'Filled in by themselves: {n}. Look at them.', stoodSays: 'Nobody has said anything to these yet. What is not right is changed in its step.', right: 'These are right', all: 'All of them', take: 'Take these on', leave: 'Leave these out', settled: '{n} answered' },
     preview: {
-        sum: '{came} rows came: {taken} fit, {refused} are refused.',
+        sum: { one: 'One row came: {taken} fit, {refused} refused.', other: '{came} rows came: {taken} fit, {refused} are refused.' },
         goesOn: 'There are more pages.',
         askedOnce: 'The system was asked once. Neither its answer nor the right was kept.',
         askedAccount: 'The provider was asked once. Its answer was not kept.',

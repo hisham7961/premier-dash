@@ -18,7 +18,7 @@ import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/ways_out.dart';
 import 'hours_of_day.dart' show nextDaySaid;
-import 'ops_parts.dart' show CameTo;
+import 'ops_parts.dart' show CameTo, overGrip;
 import 'ops_words.dart';
 
 /// What came of one time. One that was finished and became no work of its own is the summary that was told.
@@ -89,12 +89,12 @@ class _TimesOfItState extends State<TimesOfIt> {
     final isLast = last != null && last['slot'] == told['slot'];
     final missed = (one['missed_in_a_row'] as num? ?? 0).toInt();
 
-    final tells = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.one,
-      children: [
-        Text(dayOf(context, told['slot']), style: context.type.titleSmall),
-        CameTo({
+    final ways = isLast && rowsOf(last['ways']).isNotEmpty;
+    final isAgain = isLast && missed > 1;
+    final tells = <Widget>[
+      Text(dayOf(context, told['slot']), style: context.type.titleSmall),
+      CameTo(
+        {
           ...told,
           'came_to': turnOf(one, told),
           if (isLast) ...{
@@ -102,17 +102,17 @@ class _TimesOfItState extends State<TimesOfIt> {
             'order': last['order'] ?? told['order'],
             'project': last['project'] ?? told['project'],
           },
-        }, tap: widget.tap),
-        if (isLast) ...[
-          if (missed > 1)
-            Text(
-              strings.plural('workforce.ops.schedules.missedInARow', missed),
-              style: context.type.titleSmall,
-            ),
-          if (rowsOf(last['ways']).isNotEmpty) WaysOut(last['ways'], tap: widget.tap),
-        ],
-      ],
-    );
+        },
+        tap: widget.tap,
+        grip: ways || isAgain ? null : widget.grip,
+      ),
+      if (ways) WaysOut(last['ways'], tap: widget.tap),
+      if (isAgain)
+        Text(
+          strings.plural('workforce.ops.schedules.missedInARow', missed),
+          style: context.type.titleSmall,
+        ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,7 +128,11 @@ class _TimesOfItState extends State<TimesOfIt> {
             return _drawn(context, times, told, next);
           },
         ),
-        if (widget.grip case final cut?) AboveGrip(cut, child: tells) else tells,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: overGrip(ways || isAgain ? widget.grip : null, tells),
+        ),
       ],
     );
   }

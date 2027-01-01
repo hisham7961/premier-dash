@@ -4,6 +4,7 @@ library;
 export 'asked.dart';
 export 'bars.dart';
 export 'bodies.dart';
+export 'books.dart';
 export 'border.dart';
 export 'carry.dart';
 export 'columns.dart';

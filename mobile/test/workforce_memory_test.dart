@@ -13,6 +13,8 @@ import 'package:premier_dashboard/ui/screens/workforce/memory/memory_screen.dart
 import 'package:premier_dashboard/ui/screens/workforce/memory/memory_words.dart';
 import 'package:premier_dashboard/ui/screens/workforce/memory/preferences_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/memory/public_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/memory/wishes.dart';
+import 'package:premier_dashboard/ui/screens/workforce/parts/amounts.dart' show CountedDisc;
 
 import 'legal_screen.dart' show Asked, LegalScreen;
 import 'workforce_memory_answers.dart';
@@ -403,6 +405,29 @@ void main() {
         screen.asked.where((one) => one.method == 'POST').single.body,
         containsPair('kind', kind),
       );
+    });
+
+    testWidgets('where nothing was said yet, the sentence stands clear of the piece under it', (
+      tester,
+    ) async {
+      final screen = await preferences(
+        tester,
+        answers: {
+          '/workforce/mine/preferences': {...wishes, 'data': <Object>[]},
+        },
+      );
+      expect(screen.says('You have not said anything yet.'), isTrue);
+      // The places that are still free end before the piece under it begins, which reaches up beside them.
+      final words = tester.getRect(find.text('Not said yet'));
+      final under = tester.getRect(find.byType(WishesOpen));
+      final places = find.descendant(
+        of: find.byType(WishesKept),
+        matching: find.byType(CountedDisc),
+      );
+      for (final place in places.evaluate()) {
+        final stands = tester.getRect(find.byWidget(place.widget));
+        expect(stands.right <= words.left || stands.bottom <= under.top, isTrue, reason: '$stands');
+      }
     });
 
     testWidgets('is taken back', (tester) async {

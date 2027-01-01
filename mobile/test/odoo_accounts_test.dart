@@ -39,7 +39,7 @@ import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/kit/act.dart' show Act;
 import 'package:premier_dashboard/ui/screens/login_screen.dart';
 import 'package:premier_dashboard/ui/screens/odoo_accounts_screen.dart';
-import 'package:premier_dashboard/ui/widgets/company_chip.dart';
+import 'package:premier_dashboard/ui/kit/bar.dart' show WhoseMark;
 
 /// The four characters the server publishes of an installed key, and which this client
 /// deliberately does not parse. Searched for across the whole rendered tree.
@@ -369,6 +369,14 @@ List<String> _allText(WidgetTester tester) => [
 
 List<OdooAccount> _accounts() => OdooAccount.listFrom(_accountsPayload());
 
+/// Opens the row of a part: what it says at length lies under it.
+Future<void> _open(WidgetTester tester, String name) async {
+  final row = find.text(name);
+  await tester.ensureVisible(row);
+  await tester.tap(row);
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 void main() {
   group('choosing which account is read', () {
     test('an account asked for by name wins, because that is how a reminder arrives', () {
@@ -590,6 +598,7 @@ void main() {
       final auth = await _session(client);
 
       await _pump(tester, OdooAccountsScreen(auth: auth));
+      await _open(tester, 'المضيف المعتمد');
 
       expect(find.text('books.example.test'), findsOneWidget);
       expect(find.text('معتمد'), findsOneWidget);
@@ -603,6 +612,7 @@ void main() {
       final auth = await _session(client);
 
       await _pump(tester, OdooAccountsScreen(auth: auth, requestedAccountId: 12));
+      await _open(tester, 'المضيف المعتمد');
 
       expect(find.text('لم يعتمده أحد'), findsOneWidget);
       expect(find.text('معتمد'), findsNothing);
@@ -617,6 +627,7 @@ void main() {
       final auth = await _session(client);
 
       await _pump(tester, OdooAccountsScreen(auth: auth));
+      await _open(tester, 'المضيف المعتمد');
 
       expect(find.textContaining('من الويب'), findsWidgets);
 
@@ -682,7 +693,7 @@ void main() {
 
       await _pump(tester, OdooAccountsScreen(auth: auth));
 
-      expect(find.byType(CompanyChip), findsNWidgets(2));
+      expect(find.byType(WhoseMark), findsNWidgets(2));
       expect(find.textContaining('مخابز النهضة'), findsOneWidget);
       expect(find.textContaining('النهضة للتوزيع'), findsOneWidget);
       // And the one the owner has kept out of Premier says so, beside its name.
@@ -696,6 +707,9 @@ void main() {
       // Every card laid out, not only the ones above the fold: the promise is about the whole
       // screen, and a `ListView` does not build what is not visible.
       await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 3200));
+      await _open(tester, 'مفتاح الواجهة');
+      await _open(tester, 'البروتوكول والإصدار');
+      await _open(tester, 'ما يحمله هذا الحساب');
 
       final drawn = _allText(tester).join('\n');
 
@@ -1032,6 +1046,7 @@ void main() {
       final auth = await _session(client);
 
       await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 3600));
+      await _open(tester, 'ما ثبت أن هذا الحساب يستطيعه');
 
       expect(find.text('ما ثبت أن هذا الحساب يستطيعه'), findsOneWidget);
       // Not verified, whatever the health chip above it says.
@@ -1070,6 +1085,7 @@ void main() {
       final auth = await _session(_Client());
 
       await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 4200));
+      await _open(tester, 'البروتوكول والإصدار');
 
       expect(find.text('البروتوكول والإصدار'), findsOneWidget);
 
@@ -1092,6 +1108,7 @@ void main() {
       final auth = await _session(_Client());
 
       await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 4200));
+      await _open(tester, 'البروتوكول والإصدار');
 
       final run = tester.widget<Directionality>(
         find.ancestor(of: find.text('XML-RPC'), matching: find.byType(Directionality)).first,
@@ -1117,6 +1134,7 @@ void main() {
       final auth = await _session(_Client(accounts: payload));
 
       await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 4200));
+      await _open(tester, 'البروتوكول والإصدار');
 
       final texts = _allText(tester);
 

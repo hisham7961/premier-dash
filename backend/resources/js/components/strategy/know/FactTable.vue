@@ -2,6 +2,7 @@
 /* Statements about the company, together by what they are about: narrowed in the address, many decided in one press. */
 import { computed, useId } from 'vue';
 import ConflictPairs from './ConflictPairs.vue';
+import DecideBeside from './DecideBeside.vue';
 import DecideChosen from './DecideChosen.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import ListNotes from '../../legal/ListNotes.vue';
@@ -71,7 +72,7 @@ const { isSaid, usual } = useUsualState(() => list.rows.value.map(stateOf));
 
 <template>
   <div class="list">
-    <FilterBar :hidden="list.filters.value.origin ? 1 : 0">
+    <FilterBar slim :hidden="list.filters.value.origin ? 1 : 0">
       <UiField :label="word('state')" :for-id="`${ids}-state`"><UiSelect :id="`${ids}-state`" :options="states" :model-value="state" @update:model-value="list.set({ state: $event === 'proposed' ? '' : $event })" /></UiField>
       <UiField :label="word('section')" :for-id="`${ids}-section`"><UiSelect :id="`${ids}-section`" :options="sections" :model-value="list.filters.value.section" @update:model-value="list.set({ section: $event })" /></UiField>
       <template #more><UiField :label="word('origin')" :for-id="`${ids}-origin`"><UiSelect :id="`${ids}-origin`" :options="origins" :model-value="list.filters.value.origin" @update:model-value="list.set({ origin: $event })" /></UiField></template>
@@ -80,12 +81,14 @@ const { isSaid, usual } = useUsualState(() => list.rows.value.map(stateOf));
       <NothingHere v-if="list.rows.value.length === 0" :list="list" :none="word('nothing')" :none-so="word(state === 'conflicts' ? 'noConflicts' : state === 'proposed' && !list.filters.value.section && !list.filters.value.origin ? 'nothing' : 'noneSo')" :opens-with="know.nameOf('fact_states', 'proposed')" />
       <ConflictPairs v-else-if="state === 'conflicts'" :facts="list.rows.value" @changed="list.resource.load(); emit('changed')" />
       <template v-else>
-        <DecideChosen v-if="mayDecide" :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :may-be-public="mayBePublic" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/facts', chosen, 'confirm', { is_public: $event })" @refuse="decide('/facts', chosen, 'refuse')" />
-        <Tile :title="state === 'all' ? word('says') : know.nameOf('fact_states', state)" :wide="12">
-          <TickShelves :shelves="shelves" :choose="word('choose')" :chosen="chosen" :may="mayDecide" @tick="tick">
-            <template #after="{ row }"><StatusChip v-if="isSaid(stateOf(row))" :tone="stateOf(row).tone" :label="stateOf(row).state" /><StandingChip v-if="row.is_disputed" standing="conflicting" /></template>
-          </TickShelves>
-        </Tile>
+        <DecideBeside>
+          <template v-if="mayDecide" #word><DecideChosen :is-part="list.meta.value?.last_page > 1" :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :may-be-public="mayBePublic" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/facts', chosen, 'confirm', { is_public: $event })" @refuse="decide('/facts', chosen, 'refuse')" /></template>
+          <Tile :title="state === 'all' ? word('says') : know.nameOf('fact_states', state)" :wide="12">
+            <TickShelves :shelves="shelves" :choose="word('choose')" :chosen="chosen" :may="mayDecide" @tick="tick">
+              <template #after="{ row }"><StatusChip v-if="isSaid(stateOf(row))" :tone="stateOf(row).tone" :label="stateOf(row).state" /><StandingChip v-if="row.is_disputed" standing="conflicting" /></template>
+            </TickShelves>
+          </Tile>
+        </DecideBeside>
         <ListNotes v-if="usual.length > 0" :notes="usual" />
       </template>
       <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />
