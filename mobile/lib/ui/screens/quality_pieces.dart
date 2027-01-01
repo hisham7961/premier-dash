@@ -47,8 +47,13 @@ class QualityMatter {
   String? get grade =>
       gradesOfFindings.contains('${first['severity']}') ? '${first['severity']}' : null;
 
-  Iterable<String> get figures =>
-      listOf(first['affected_figures']).map((one) => '${mapOf(one)['key']}');
+  /// The figures any of [rows] spoils, each once: a table that is missing takes others with it than the next one does.
+  List<Map<String, dynamic>> get spoils => {
+    for (final row in rows)
+      for (final one in listOf(row['affected_figures']).map(mapOf)) '${one['key']}': one,
+  }.values.toList();
+
+  Iterable<String> get figures => spoils.map((one) => '${one['key']}');
 
   /// From so many on they are one matter. Two are read as quickly as they are counted.
   static const _from = 3;
@@ -60,6 +65,11 @@ class QualityMatter {
   /// What all of [rows] say under [key], or null where one of them says something else.
   Object? shared(String key) =>
       rows.every((row) => '${row[key]}' == '${first[key]}') ? first[key] : null;
+
+  /// Where all of [rows] were found, as far as that is one place.
+  Map<String, dynamic> get where => {
+    for (final key in const ['dataset', 'company', 'connection']) key: shared(key),
+  };
 
   /// The findings, worst first, with those of one cause as one. Rows of one check, one account and one company, as grave as
   /// each other, stand together where the check says the same of each: the web joins them by the same rule
@@ -135,7 +145,7 @@ typedef SpoiltFigure = ({String key, String name, List<String?> causes});
 List<SpoiltFigure> spoiltBy(List<QualityMatter> matters, bool isArabic) {
   final figures = <String, SpoiltFigure>{};
   for (final matter in matters) {
-    for (final one in listOf(matter.first['affected_figures']).map(mapOf)) {
+    for (final one in matter.spoils) {
       final name = (isArabic ? one['name_ar'] : null) ?? one['name'];
       figures
           .putIfAbsent('${one['key']}', () => (key: '${one['key']}', name: '$name', causes: []))

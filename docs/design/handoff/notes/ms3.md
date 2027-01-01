@@ -87,6 +87,20 @@
 
 **Judged (1 January, second judge):** PortfolioRecordsScreen, PortfolioRecordScreen (all four kinds), CapitalScreen, CapitalOptionsScreen, CapitalOptionScreen, IncidentsScreen, RemediesScreen with their parts and the sheet of the file; the source of each was read beside that of the release before, every `if`. Found and put back: a worst that is no worse than planned (the foot of the list called it unwritten); how the uses of several companies stand where all stand alike; in a what if an account that did not answer beside one that did, the cash where the need is not known, what the figures were worked out from, why a need is not known, and the sum of a use without a plan, whose company stood in the lead with nothing under its name; the way to the companies of a record where its versions fail; guardian and urgency of the incident that leads; how far a late remedy is. The steps of a record and of a use of capital name it under their title, and so does taking a tie back (`untieAct(named:)`). A month nought that comes as an empty word is no month in `ProjectCash`.
 
-**Reasons:** `known/strategy.ms3.json` has those of these seven pages; what is left of them in `still.mjs` is the worst sum of 9,000, which is back. Those of the six pages judged before (167 lines in `still.mjs strategy '^(...)$' --phone --words`, all moved or renamed as said above) still want writing down.
+**Reasons:** `known/strategy.ms3.json` has those of these seven pages; what is left of them in `still.mjs` is the worst sum of 9,000, which is back. Those of the six pages judged before are written too; `still.mjs` names for them only four requests of FindingScreen, for the two walks opened two different findings (10 before, the price of the night cream after). They get no reason: the next proof has to open the same one.
 
 **Not seen:** an order laid on CapitalScreen itself (the app that draws sends no POST; its parts were seen on a record, and a test holds the rest), a reader of several companies who may only read (a test holds it).
+
+**Mended after the judges (1 January, seventh hand):**
+- Kit: what stands in `AboveGrip` and is a sentence alone (`Text`, `ProseText`) or says `isRead: true` has the whole width, over the corner, as soon as it would take more than two lines beside it. Everything else there is laid out as before. Nothing is done by hand on a page.
+- MentionScreen: who had answered before and why have the whole width, whose answer it is now stands under them.
+- The sheet that lays the order and the one of the file name the companies in view under their title (`namesIn`). The sheet that ties two uses and the one that keeps a choice have them as their fields.
+- PortfolioRecordScreen, a what if: a figure of a use of capital that is not there says why, once for all it holds for.
+- Seen in pictures since: three filter sheets of IncidentsScreen (`TAP='strategy.guard.incidents.severity'`, `.guardian`, `.whose`), the sheet that takes an incident in English and dark, withdrawing under Actions of CapitalOptionScreen.
+
+**Mended (1 January, eighth hand):** PortfolioRecordsScreen, CapitalOptionsScreen, RemediesScreen, each source read beside the release before once more, seen in both languages and grounds, at 360 with letters of 1.5 (the corner `ar-light-360-1.5` draws them) and at 1024; the sheets of the state and the one that keeps a choice opened.
+- `sentenceApart` (`parts/told.dart`) takes the place of `isolated(sentence(…))`: a sentence of ours that begins with a name of the other language is laid from the side of its own language; what somebody typed keeps its direction. In use on every page of the guardians.
+- `CenterList`: where the server narrows an unanswered question by itself (`Opening(all:)` without `value:`), the sheet calls that answer by what it shows and no longer "Show all". This holds for the analyses, the decisions, the rivals and the remedies.
+- Remedies: under the one that leads the head says how many more there are; where those that go on and those that are over stand on one page, the line over them counts all of them together, for their order is one and what is not read yet is not known apart.
+- Records stand in two columns on a tablet. Where a company has no use of capital yet, where one is written is said once.
+- `sayable.py phone ms3` names no sentence and no field of its own for the piece.

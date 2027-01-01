@@ -79,6 +79,12 @@ test('one that is over and that nobody has read is asked for by its state, and n
     const none = await open('/enterprise/marketing/experiments?entity=7', { [`${at}/experiments`]: list([]) });
     assert.doesNotMatch(read(none), /Ended, waiting to be read/);
     none.close();
+
+    // Drafts alone: nothing was read and nothing is under way, so the list opens with its own count.
+    const headsOf = (page) => page.all('header').map((head) => JSON.stringify(head.props.class ?? '')).join(' ');
+    const drafts = await open('/enterprise/marketing/experiments?entity=7', { [`${at}/experiments`]: ({ query }) => (query.get('state') ? { data: [], meta: { ...page1, total: 0 } } : { data: [one()], meta: { ...page1, total: 1 } }) });
+    assert.match(headsOf(drafts), /reg__head--band/);
+    drafts.close();
 });
 
 test('one that was read tells its span and its limits, and calls only a drawn one by chance', async () => {

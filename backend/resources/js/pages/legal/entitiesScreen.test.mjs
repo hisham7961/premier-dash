@@ -7,6 +7,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import en from '../../i18n/en.js';
 import { act, companies, fact, lack, masked, place, recordOf, refusal, registration, registrations, section, twin } from '../../testing/company.mjs';
 import { LEGAL_MODULES } from '../../lib/legalModules.js';
 import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
@@ -32,6 +33,17 @@ test('the register is one page of the one legal section, open to whoever may rea
     });
     assert.match(text, /Example Trading/);
     assert.doesNotMatch(text, /Add a company/);
+});
+
+test('a company can be added, and one half entered is gone on with, where the list fails and where no company stands yet', async () => {
+    const failed = () => new Response('{}', { status: 500 });
+    const halfEntered = { data: { unfinished: [{ entity: { id: 4, name: 'Example Half Entered', name_ar: null }, parts: 6, gone_through: 1, next: null, started_by: null, last_at: '2026-12-20T09:00:00Z' }], companies: [] }, meta: { ways: [] } };
+
+    await visit('/legal/entities', { ...list(), '/legal/entities': failed }, {}, (page) => {
+        assert.equal(page.all('button').filter((one) => one.text().trim() === 'Add a company').length, 1);
+    });
+    await visit('/legal/entities', { ...list(), '/legal/entities': failed }, { permissions: READER }, (page) => assert.doesNotMatch(page.text(), /Add a company/));
+    inOrder(await visit('/legal/entities', { ...list(), '/legal/onboarding': halfEntered }), 'Started and not finished', 'Example Half Entered', 'Add a company');
 });
 
 test('companies that exist and companies that are planned are counted apart', async () => {
@@ -600,6 +612,21 @@ test('somebody who only reads is offered nothing to write', async () => {
     for (const act of ['Add', 'Change', 'End this', 'Set aside', 'Mark as checked', 'Close this place', 'Separate', 'Fill in what is missing']) {
         assert.ok(!lines(text).includes(act), `${act} is offered to a reader`);
     }
+});
+
+test('capital that is withheld or did not come is not called capital nobody recorded', async () => {
+    const capital = async (answer) => {
+        let said = null;
+        await visit('/legal/entities/1/ownership', recordOf({ '/capital': answer }), {}, (page) => { said = page.text(); });
+        const from = said.indexOf(en.legal.folder.capital);
+
+        return said.slice(from, said.indexOf(en.legal.owners.dividends, from));
+    };
+    const of = (over) => ({ data: { as_of: '2026-12-22', withheld: false, state: 'unknown', classes: [], history: [], ...over } });
+
+    assert.ok((await capital(of())).includes(en.legal.record.none));
+    for (const answer of [of({ withheld: true }), () => new Response('{}', { status: 500 })]) assert.ok(!(await capital(answer)).includes(en.legal.record.none));
+    assert.ok((await capital(of({ withheld: true }))).includes(en.legal.shared.withheld));
 });
 
 test('no figure drifts out of an Arabic sentence', async () => {

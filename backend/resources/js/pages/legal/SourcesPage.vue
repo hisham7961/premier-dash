@@ -104,6 +104,9 @@ function changed() {
 
 <template>
   <LegalPage :title="t('legal.source.title')" :subtitle="t('legal.source.subtitle')" :follows="['place']">
+    <template v-if="mayKeep && known.length > 0 && part === 'record' && list.data.value === null && list.error.value" #actions>
+      <UiButton size="sm" variant="secondary" @click="add">{{ t('legal.source.add') }}</UiButton>
+    </template>
     <SegmentedTabs v-if="!auth.isFromOutside" class="parts" :model-value="part" :options="PARTS.map((value) => ({ value, label: t(`legal.lawSearch.parts.${value}`) }))" :aria-label="t('legal.lawSearch.partsLabel')" @update:model-value="turnTo" />
 
     <FoundPages v-if="part === 'found'" :within="view">
@@ -129,7 +132,7 @@ function changed() {
           <ChangeFeed :within="view" :waiting="waiting" :model-value="filters.changes || 'open'" @update:model-value="set({ changes: $event === 'open' ? '' : $event })" />
         </TileGrid>
         <StateBlock v-else state="empty" :title="t(viewed ? 'legal.source.noneMatch' : 'legal.source.none')" :body="t(viewed ? 'legal.view.nothing' : known.length > 0 ? 'legal.source.noneBody' : 'legal.source.noPlaceBody')" :retryable="false">
-          <UiButton v-if="mayKeep && known.length > 0 && !viewed" variant="primary" @click="add">{{ t('legal.source.add') }}</UiButton>
+          <UiButton v-if="mayKeep && known.length > 0" variant="primary" @click="add">{{ t('legal.source.add') }}</UiButton>
         </StateBlock>
       </ResourceState>
 

@@ -137,14 +137,10 @@ class MentionScreen extends StatelessWidget {
               presenceSays(context, 'seenOnce', {'day': dayOf(context, first)}),
               style: context.type.bodySmall,
             ),
-          AboveGrip(
-            grip,
-            child: PartsBelow(spacing: Space.two, [
-              DecidedNote(one),
-              if (one['because'] case final String why) QuoteText(why),
-              FormerAnswers(one['answered_before']),
-            ]),
-          ),
+          // What is read has the whole width: why, and who had answered before. Whose answer it is now stands under it.
+          FormerAnswers(one['answered_before']),
+          if (one['because'] case final String why) QuoteText(why),
+          AboveGrip(grip, isRead: true, child: DecidedNote(one)),
         ]),
       ),
     );

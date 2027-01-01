@@ -336,16 +336,27 @@ class _ExportsScreenState extends State<ExportsScreen> {
                 ? _toRun(data.reports, leads: true)
                 : Aside(_toRun(data.reports, leads: false)),
           if (first == null || rest.isNotEmpty)
-            first == null ? Aside(_runs(rest, file)) : _runs(rest, file),
+            first == null
+                ? Aside(_runs(rest, file, hours: data.retentionHours))
+                : _runs(rest, file, hours: data.retentionHours),
         ]),
       ],
     );
   }
 
-  Widget _runs(List<ExportRecord> rest, Widget Function(ExportRecord one) file) => Tile(
+  /// The other files. Where there is none yet, how long one will be kept: no line over the page says it then.
+  Widget _runs(
+    List<ExportRecord> rest,
+    Widget Function(ExportRecord one) file, {
+    required int hours,
+  }) => Tile(
     title: Strings.of(context)('exports.history'),
     child: rest.isEmpty
-        ? Blank(title: Strings.of(context)('exports.noRuns'), room: Room.row)
+        ? Blank(
+            title: Strings.of(context)('exports.noRuns'),
+            body: Strings.of(context).plural('exports.retention', hours),
+            room: Room.row,
+          )
         : ShortList([for (final one in rest) file(one)], first: 8),
   );
 

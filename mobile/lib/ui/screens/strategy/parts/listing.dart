@@ -73,7 +73,11 @@ class CenterList extends StatefulWidget {
     this.isLed = false,
     this.scope = const [],
     this.stays,
+    this.of,
   });
+
+  /// What the question hangs on that the page itself is told, as [AsyncSection.of]. What the rows are narrowed by stays.
+  final Object? of;
 
   /// What the page offers beside its rows, for where they did not come or none is so narrow: whatever leads the rows says
   /// it otherwise. Told whether an answer is missing.
@@ -195,6 +199,14 @@ class _CenterListState extends State<CenterList> {
   bool _isMissing = false;
   bool get _saysItself => _isMissing && _last == null && _filters.isEmpty && widget.scope.isEmpty;
 
+  @override
+  void didUpdateWidget(CenterList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.of == widget.of) return;
+    _last = null;
+    _isMissing = false;
+  }
+
   void _narrow(Map<String, String> filters) => setState(
     () => _filters = {
       for (final MapEntry(key: name, :value) in filters.entries)
@@ -285,6 +297,21 @@ class _CenterListState extends State<CenterList> {
     );
   }
 
+  /// A question the server answers by itself where nobody did: unanswered it says what the register opens with, for it
+  /// does not show everything then.
+  FormAsk _asOpened(FormAsk ask) => switch (widget.opening) {
+    final opening? when opening.name == ask.name && opening.value == null && ask.isChoice =>
+      FormAsk.choice(
+        ask.name,
+        ask.label,
+        ask.choices,
+        hint: ask.hint ?? opening.said,
+        required: ask.required,
+        emptyMeans: ask.emptyMeans,
+      ),
+    _ => ask,
+  };
+
   /// What narrows it, all in one sheet with the answers in sight.
   Future<void> _more(List<FormAsk> asks) async {
     final strings = Strings.of(context);
@@ -298,7 +325,7 @@ class _CenterListState extends State<CenterList> {
             if (asks.any((ask) => ask.name == name)) name: value,
         },
         send: (answers) async => answers,
-        asks: (_) => askedInSight(strings, asks),
+        asks: (_) => askedInSight(strings, [for (final ask in asks) _asOpened(ask)]),
       ),
     );
     if (answers != null && mounted) {
@@ -326,7 +353,7 @@ class _CenterListState extends State<CenterList> {
         title: ask.label,
         value: now ?? '',
         choices: [
-          ('', unnarrowed(strings, ask), null),
+          ('', unnarrowed(strings, _asOpened(ask)), null),
           ...ask.choices.where((one) => one.$1 == now),
           ...ask.choices.where((one) => one.$1 != now),
         ],
@@ -341,7 +368,7 @@ class _CenterListState extends State<CenterList> {
       fits: ask.choices.length < 8,
       builder: (sheet) => Choices<String>(
         choices: [
-          ('', unnarrowed(strings, ask), null),
+          ('', unnarrowed(strings, _asOpened(ask)), null),
           for (final (value, name, about) in ask.choices) (value, name, about),
         ],
         chosen: _filters[ask.name] ?? '',
@@ -482,6 +509,7 @@ class _CenterListState extends State<CenterList> {
       AsyncSection<Json>(
         // Named by what is asked for: an answer to another question is never drawn under this one.
         key: ValueKey('$_filters'),
+        of: widget.of,
         load: _first,
         rows: 4,
         // In the shape of what is coming, under the line that is already there: a register being read is
@@ -497,7 +525,10 @@ class _CenterListState extends State<CenterList> {
                   Shape.rows(6),
                 ],
               ),
-        over: _filters.isEmpty && widget.scope.isEmpty
+        // What can be done with the register is not lost with its rows: the press stands over the words that they did not come,
+        // where the page does not hand it over for that by itself.
+        over:
+            _filters.isEmpty && widget.scope.isEmpty && (widget.act == null || widget.stays != null)
             ? null
             : (context) => _isOnePiece
                   ? Padding(

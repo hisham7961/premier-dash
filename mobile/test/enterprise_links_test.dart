@@ -5,6 +5,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/links/match_parts.dart' show QuestionInHand;
 import 'package:premier_dashboard/ui/screens/enterprise/links/match_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/links/matches_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/links/thing_screen.dart';
@@ -100,6 +101,113 @@ void main() {
 
     expect(screen.says('77.250'), isTrue, reason: screen.lines.join('\n'));
     expect(screen.says('18.125'), isTrue);
+  });
+
+  testWidgets(
+    'a row says what both sides hold also where their records say it: nobody sees those here',
+    (tester) async {
+      Map<String, dynamic> side(int id) => {
+        ..._part(id, 'Rose cream', 'Store of invention'),
+        'values': [
+          {'key': 'sku', 'title': _said('SKU'), 'type': 'code', 'value': 'RC-$id'},
+        ],
+      };
+      Map<String, dynamic> question(int id) => _match(id, {
+        'rule': _word('same_sku', 'The same SKU'),
+        'ours': [side(id)],
+        'theirs': [side(id)],
+        'for': [
+          {'code': 'same_sku', 'title': _said('Same SKU'), 'ours': 'RC-$id', 'theirs': 'RC-$id'},
+        ],
+      });
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) => MatchesScreen(auth: auth, filters: filters),
+        permissions: const ['enterprise.view', 'enterprise.match'],
+        answers: {
+          '$_at/matches': {
+            'data': [question(1), question(2), question(3)],
+            'meta': {'page': 1, 'last_page': 1, 'total': 3},
+          },
+        },
+      );
+
+      for (final sku in ['RC-1', 'RC-2', 'RC-3']) {
+        expect(screen.says(sku), isTrue, reason: screen.lines.join('\n'));
+      }
+    },
+  );
+
+  testWidgets(
+    'an open question says by which rule it was found, and two currencies as two amounts',
+    (tester) async {
+      Map<String, dynamic> side(int id, String currency) => {
+        ..._part(id, 'Brand words', 'Store of invention'),
+        'values': [
+          {
+            'key': 'budget_day',
+            'title': _said('A day'),
+            'type': 'figure',
+            'value': {..._money('45.250'), 'currency': currency},
+          },
+        ],
+      };
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) => MatchScreen(1, auth: auth, filters: filters),
+        permissions: const ['enterprise.view', 'enterprise.match'],
+        answers: {
+          '$_at/matches/1': {
+            'data': {
+              ..._match(1, {
+                'rule': _word('campaign_words', 'Orders and visits name the campaign'),
+                'ours': [side(11, 'KWD')],
+                'theirs': [side(21, 'USD')],
+              }),
+              'touches': {'keys': 1, 'money': <Object>[], 'rests': <Object>[]},
+            },
+          },
+        },
+      );
+
+      expect(screen.says('Orders and visits name the campaign'), isTrue);
+      expect(screen.says('KWD'), isTrue);
+      expect(screen.says('USD'), isTrue);
+    },
+  );
+
+  testWidgets('the question asked first says how sure it is, over what speaks for it', (
+    tester,
+  ) async {
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => MatchesScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.match'],
+      answers: {
+        '$_at/matches': {
+          'data': [_match(1), _match(2)],
+          'meta': {'page': 1, 'last_page': 1, 'total': 2},
+        },
+      },
+    );
+
+    expect(
+      find.descendant(of: find.byType(QuestionInHand), matching: find.text('Likely')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('where the queue could not be read it can still be looked for once more', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => MatchesScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.match'],
+      answers: const {'$_at/matches': 500},
+    );
+
+    expect(screen.says('Look again now'), isTrue, reason: screen.lines.join('\n'));
   });
 
   testWidgets(

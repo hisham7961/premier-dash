@@ -877,6 +877,8 @@ class ScheduleLine extends StatelessWidget {
             daysSaid(strings, one),
           if (who == null) t('nobody') else isolated(who.name(strings)),
           if (one['does'] == 'day_end') amidLine(opsSay(strings, 'coming.summary')),
+          // One piece of work is the usual case and has no word.
+          if (one['does'] == 'project') amidLine(opsSay(strings, 'form.comesToA.project')),
         ]),
       ],
       children: [

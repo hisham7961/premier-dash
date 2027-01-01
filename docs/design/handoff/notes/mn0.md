@@ -180,3 +180,21 @@
 - Two tests hold the first two. **Expect in a proof:** "Nothing is connected for this yet" on `technology.recurring` is "Not known" with "Connect a service"; the sentence of each figure there is in the fold.
 - `RequestScreen` was looked at once more (447, 442, 427 in both languages): nothing to mend in the app.
 - Proof 53085890405 was still running; it was asked before this and before `NameText`.
+
+**Judged again 1 January 2027, 05:00 UTC:**
+
+- `marketing.overview` was the one view of 102 that led with the count of a register though its figures are known ("By account 2"). It leads with what is left after advertising now, the end of the steps, over what was ordered and what was spent on one scale (`Hint.lead` may name a block of steps; `Opening.isEnd`). **Expect in a proof:** "What was spent" is no heading there any more, the piece is called "Left after advertising"; "Spent on advertising" stands in that piece.
+- `QuestionInHand` says how sure it is ("Likely") over its reasons; the release before had it as a badge on the first row too.
+- `MatchesScreen`: where the list did not come, "Look again now" stands under the failure (`stays`).
+- `RegisterLine(act:)` draws its act only where there are cautions (`kit/page/register.dart`, `StateLine` with none is empty): a `CenterList(act:)` without `notes` loses it. Not mended here; `accounts_screen`, `cases_screen` and `advice_screens` are to be looked at, when their list fails and when it holds nothing.
+- Proof 53085890405 is read to its end: no gone line is without its reason. The reason `"."` of `AreaScreen` hides two lines without a trace there, both told by the server and on their own view. Of the older answers of `QuestionScreen` only what the walk asked in the areas beside it remains.
+- Kept scenarios are reached by `menu:nav.whatIf` with `TAP='name of it'`, the questions by their own words.
+
+**1 January 2027, after 05:15 UTC (the code of both releases beside each other, state by state; `sayable.py --beside` and `--unread` read whole):**
+
+- Read through in both releases: `AlertScreen`, `RequestScreen`, `WeightsScreen`, `EnterpriseSettingsScreen` with its switch, `ConflictScreen`, `AuthorityScreen`, `MatchScreen`, `MatchesScreen`, `ThingScreen`, `QuestionsScreen`, `AreaScreen`, `QuestionScreen`, `KeptScenarioScreen`, the frame `EnterprisePage`. Of `ViewPage` only the page itself: its parts (`opening_of`, `opening`, `figures`, `table`, `course`, `view_block`) were not read again after the judge before.
+- **Lost, and back with a test of that state each:** a weight with places after its point was rounded (`WeightsScreen`); the rule by which an open question was found (`MatchScreen`, `QuestionInHand`, so the first question of `ThingScreen` too; `ruleOf` leaves it out where the evidence says the same); two amounts of the same digits in two currencies were drawn as one (`Compared`); what both sides hold for a reason where only their records say it (`MatchesScreen`); what to do about a change, for a reader who may not answer it, and the figures of every change where those of one kind of data differ (`QuestionsScreen`); the contradiction in hand and the choice of what was settled, where the changes did not come (same page); what a closed area is about, and the areas and companies of the tower where its pages did not come (`AreaScreen`); keeping an answer that has no three cases (`QuestionScreen`).
+- Mended beside it: an answered request says what it was asked for; where the contradictions did not come, the page says only of the changes that there are none.
+- Clean: `AlertScreen`, `EnterpriseSettingsScreen`, `ConflictScreen`, `AuthorityScreen`, `KeptScenarioScreen`, the frame. What `sayable.py` still names of these pages is said in other words or by a key put together.
+- None of these had a reason over it: the walk never came to those states.
+- **Left:** the parts of `ViewPage`, state by state. Proof 53091301315 was still running and began before this. `hides.mjs` wants `--words` for these pages; its 42 lines without a trace were looked through by name: areas and prices the walk reached out of another area, and choices of sheets; none was opened on a page again.

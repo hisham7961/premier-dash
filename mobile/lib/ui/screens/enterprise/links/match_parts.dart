@@ -41,6 +41,17 @@ List<String> namesOf(Strings strings, Json match) {
   return one.trim().toLowerCase() == other.trim().toLowerCase() ? [one] : [one, other];
 }
 
+/// A rule that is called what the evidence is called that it found.
+const _evidenceOf = {'same_gtin': 'same_bar_code', 'same_place_code': 'same_code'};
+
+/// By which rule the two were found, where what speaks for it does not say that in the same words already.
+String? ruleOf(Strings strings, Json match) {
+  final key = mapOf(match['rule'])['key'];
+  final isTold = rowsOf(match['for']).any((one) => one['code'] == (_evidenceOf[key] ?? key));
+
+  return isTold ? null : saidBy(strings, mapOf(match['rule'])['title']);
+}
+
 /// From where to where: once where both stand in the same source. Each on a line of its own, for a name may hold a comma.
 String originsOf(Strings strings, Json match) => {
   for (final side in const ['ours', 'theirs'])
@@ -221,7 +232,17 @@ class QuestionInHand extends StatelessWidget {
             ),
             if (match['worth'] != null) Figure(Metric.from(match['worth']), size: FigureSize.high),
             if (against.isNotEmpty) Reasons(against, against: true),
-            Reasons(rowsOf(match['for'])),
+            // How sure it is decides the answer, and stands over what it rests on.
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                if ([?saidBy(strings, mapOf(match['sureness'])['title']), ?ruleOf(strings, match)]
+                    case final sure when sure.isNotEmpty)
+                  Text(together(strings, amidLines(sure)), style: context.type.titleSmall),
+                Reasons(rowsOf(match['for'])),
+              ],
+            ),
             if (mayDecide) ...[
               ActBar(isEven: true, first: acts.yes(match), others: [acts.no(match)]),
               if (open case final open?)

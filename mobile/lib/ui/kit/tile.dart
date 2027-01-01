@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/figure_text.dart';
+import '../widgets/primitives.dart' show ProseText;
 import 'act.dart';
 import 'light.dart';
 import 'rows.dart' show FiguresTogether;
@@ -538,11 +539,17 @@ class BesideGrip extends StatelessWidget {
 /// What stands at the foot of an upper piece beside the head that grips into it: no wider than that foot, and at least as high, so that
 /// nothing over it comes to lie in the corner that is taken out. Without words of its own it keeps the room alone, and a little
 /// more, so that a drawing over it stands clear of the corner.
+///
+/// Half a line is the place of something short. A sentence that would become a narrow column there has the whole width, over the
+/// corner.
 class AboveGrip extends StatelessWidget {
-  const AboveGrip(this.grip, {super.key, this.child});
+  const AboveGrip(this.grip, {super.key, this.child, this.isRead = false});
 
   final Cuts? grip;
   final Widget? child;
+
+  /// Sentences that somebody reads, in whatever they are laid out. A sentence alone is known as one.
+  final bool isRead;
 
   /// Whether this stands beside the corner that is taken out: a quiet act there has half the line, and is words at the edge of the text.
   static bool isAround(BuildContext context) =>
@@ -551,6 +558,12 @@ class AboveGrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (grip?.bottomEnd) {
     null => child ?? const SizedBox.shrink(),
+    final notch when child != null && (isRead || child is ProseText || child is Text) => _ReadAbove(
+      deep: notch.height - Tile.room.bottom,
+      corner: notch.width - Tile.room.right + Space.one,
+      way: Directionality.of(context),
+      child: _Narrowed(child: child!),
+    ),
     final notch => Container(
       constraints: BoxConstraints(
         minHeight: notch.height - Tile.room.bottom + (child == null ? Space.two : 0),
@@ -563,6 +576,97 @@ class AboveGrip extends StatelessWidget {
       },
     ),
   };
+}
+
+/// Lays out what is read above a corner: beside it while it is no higher than the corner (two lines), over it in the whole width where it is.
+class _ReadAbove extends SingleChildRenderObjectWidget {
+  const _ReadAbove({
+    required this.deep,
+    required this.corner,
+    required this.way,
+    required super.child,
+  });
+
+  final double deep;
+  final double corner;
+  final TextDirection way;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderReadAbove(deep, corner, way);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderReadAbove object) => object
+    ..deep = deep
+    ..corner = corner
+    ..way = way
+    ..markNeedsLayout();
+}
+
+class _RenderReadAbove extends RenderShiftedBox {
+  _RenderReadAbove(this.deep, this.corner, this.way) : super(null);
+
+  double deep;
+  double corner;
+  TextDirection way;
+
+  double _beside(double width) => math.max(0, width - corner);
+
+  /// Whether it is too much for the room beside the corner, and the whole width makes it lower.
+  bool _isOver(double width) {
+    if (!width.isFinite) return false;
+    final narrow = child!.getMaxIntrinsicHeight(_beside(width));
+
+    return narrow > deep * 1.2 && child!.getMaxIntrinsicHeight(width) < narrow;
+  }
+
+  double _highAt(double width) {
+    final isOver = _isOver(width);
+    final high = child!.getMaxIntrinsicHeight(isOver ? width : _beside(width));
+
+    return isOver ? high + deep : math.max(deep, high);
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _highAt(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _highAt(width);
+
+  @override
+  double computeMinIntrinsicWidth(double height) => child!.getMinIntrinsicWidth(height) + corner;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => child!.getMaxIntrinsicWidth(height) + corner;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final isOver = _isOver(constraints.maxWidth);
+    final inner = child!.getDryLayout(_room(constraints, isOver: isOver));
+
+    return _sizeOf(constraints, inner, isOver: isOver);
+  }
+
+  BoxConstraints _room(BoxConstraints constraints, {required bool isOver}) =>
+      BoxConstraints(maxWidth: isOver ? constraints.maxWidth : _beside(constraints.maxWidth));
+
+  Size _sizeOf(BoxConstraints constraints, Size inner, {required bool isOver}) =>
+      constraints.constrain(
+        Size(
+          constraints.maxWidth.isFinite ? constraints.maxWidth : inner.width + corner,
+          isOver ? inner.height + deep : math.max(deep, inner.height),
+        ),
+      );
+
+  @override
+  void performLayout() {
+    final isOver = _isOver(constraints.maxWidth);
+    child!.layout(_room(constraints, isOver: isOver), parentUsesSize: true);
+    size = _sizeOf(constraints, child!.size, isOver: isOver);
+    (child!.parentData! as BoxParentData).offset = Offset(
+      way == TextDirection.rtl ? size.width - child!.size.width : 0,
+      0,
+    );
+  }
 }
 
 class _Narrowed extends InheritedWidget {

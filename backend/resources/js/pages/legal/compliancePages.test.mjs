@@ -276,6 +276,12 @@ test('a requirement says who asks and where it is written, and a document alone 
     });
 });
 
+test('a requirement nobody has assessed says to a reader when it is looked at again', async () => {
+    await look('/legal/controls/licences_permits/requirements/2', { [`${OF}/compliance-requirements/2`]: requirementPage({ next_review_on: '2027-02-10' }) }, { permissions: ['legal.view'] }, async (page) => {
+        assert.match(page.text(), /To be looked at again on Feb 10, 2027\./);
+    });
+});
+
 test('calling something met without a document is refused beside the documents', async () => {
     await look('/legal/controls/licences_permits/requirements/2', {
         [`${OF}/compliance-requirements/2`]: requirementPage(),
@@ -326,6 +332,16 @@ const screeningAnswers = (list) => ({
 });
 const neverRan = { state: 'unavailable', value: null, reason: 'no_activity', detail: 'No comparison reached a list.', detail_ar: 'لم تصل أي مقارنة إلى قائمة.', meta: { runs_that_searched_a_dated_list: 0, runs_that_reached_no_usable_list: 1, potential_matches_awaiting_a_person: 0 } };
 
+test('whoever is on a list is counted where no decision is shown, and a comparison that found nobody says what it left out', async () => {
+    const list = runs([run({ outcome: 'completed', potential_matches: 0, because: 'The list bears no date.', because_ar: 'القائمة بلا تاريخ.' })], neverRan);
+    list.meta = { ...list.meta, listed: 1, decisions: [] };
+
+    await look('/legal/controls/sanctions_screening', screeningAnswers(list), {}, async (page) => {
+        assert.match(page.text(), /1 party is confirmed to be on a list\./);
+        assert.match(page.text(), /Example Traders[\s\S]*The list bears no date\./);
+    });
+});
+
 test('a comparison that reached no list is not a clear result, and no name is ever called clear', async () => {
     await look('/legal/controls/sanctions_screening', { ...screeningAnswers(runs([run()], neverRan)), [`POST ${OF}/sanctions-runs`]: { data: [run({ id: 2 })] } }, {}, async (page) => {
         const text = page.text();
@@ -337,6 +353,27 @@ test('a comparison that reached no list is not a clear result, and no name is ev
         assert.doesNotMatch(text, /Similar names waiting for a person\n0/, 'nothing compared is not nothing found');
         assert.doesNotMatch(text, /no match|is clear|cleared/i);
     });
+});
+
+test('an area led by its cases or its comparisons says whether it applies and what falls due, also where that did not come', async () => {
+    const disputes = area({ key: 'disputes', label: 'Disputes', panels: ['cases'], record_kinds: [] });
+    const at = (list, due = dueItems([dueItem()])) => ({
+        [`${OF}/compliance-modules/disputes`]: { ...areaPage(disputes), data: { ...areaPage(disputes).data, on_file: { registrations: [], cases: { open: 0, next_hearing_on: null } } } },
+        [`${OF}/compliance-due-items`]: due, [`${OF}/compliance-requirements`]: requirements(), '/legal/cases': list, [`${OF}/cases`]: list,
+    });
+    const failed = () => new Response('{}', { status: 500 });
+    const ofACase = dueItem({ key: 'legal_case:3', subject: 'legal_case', subject_id: 3, title: 'Example hearing' });
+
+    for (const list of [{ data: [], meta: {} }, failed]) {
+        await look('/legal/controls/disputes', at(list, dueItems([dueItem(), ofACase])), {}, async (page) => {
+            const text = page.text();
+
+            assert.match(text, /Applies here/);
+            assert.match(text, /Dates already passed\nTrade licence 2026 ?15 days ago/);
+            assert.doesNotMatch(text, /Example hearing/, 'a case has its days in the list of cases');
+        });
+    }
+    await look('/legal/controls/sanctions_screening', { ...screeningAnswers(runs([run()], neverRan)), [`${OF}/sanctions-runs`]: failed }, {}, async (page) => assert.match(page.text(), /Applies here/));
 });
 
 /* ── Workflows ────────────────────────────────────────────────────────────────────────── */

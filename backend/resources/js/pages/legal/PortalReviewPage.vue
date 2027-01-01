@@ -61,7 +61,9 @@ const page = computed(() => opens(recordPath(review.value.subject, mine.entityId
 
 const isAnswered = computed(() => review.value.verdict !== null);
 /** Neither answered nor theirs to answer: what became of it stands over the question, and nothing beside it. */
-const isTakenBack = computed(() => !isAnswered.value && !review.value.may_answer && cannotAnswer.value.length === 0);
+const isTakenBack = computed(() => !isAnswered.value && review.value.state !== 'open');
+/** What stands beside the question: the answer there is, the place for one, or why none can be given. */
+const hasBeside = computed(() => isAnswered.value || review.value.may_answer || cannotAnswer.value.length > 0);
 const asked = computed(() => isolateFigures(t('legal.adviser.askedBy', { who: asWritten(review.value.asked_by), date: day(review.value.asked_at) })));
 const wanted = computed(() => (review.value.wanted_by ? isolateFigures(t('legal.adviser.wantedBy', { date: day(review.value.wanted_by) })) : null));
 
@@ -161,7 +163,7 @@ async function readAgain() {
         </Tile>
       </template>
 
-      <template v-if="!isTakenBack" #beside="{ grips }">
+      <template v-if="hasBeside" #beside="{ grips }">
         <Tile v-if="isAnswered" :hue="hueOfVerdict(review.verdict)" :title="t('legal.portal.review.yourAnswer')" :wide="12" :grips="grips" class="given">
           <p class="given__word">{{ inLocale(review.verdict_label, 'name', locale) }}</p>
           <p v-if="review.remarks" class="given__said"><bdi>{{ review.remarks }}</bdi></p>
@@ -184,7 +186,8 @@ async function readAgain() {
             <div class="answer__acts">
               <UiButton type="submit" variant="primary" :loading="busy" :disabled="verdict === null">{{ t(signing ? 'legal.portal.review.signIt' : 'legal.portal.review.send') }}</UiButton>
               <UiButton v-if="moved" variant="secondary" @click="readAgain">{{ t('legal.portal.review.readAgain') }}</UiButton>
-              <p>{{ signing ? t('legal.portal.review.signNote') : inLocale(meta.verdicts, 'text', locale) }}</p>
+              <p v-if="signing">{{ t('legal.portal.review.signNote') }}</p>
+              <p>{{ inLocale(meta.verdicts, 'text', locale) }}</p>
             </div>
           </form>
         </Tile>

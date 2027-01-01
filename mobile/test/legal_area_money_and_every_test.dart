@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/models/papers.dart' show rowsOf;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
 import 'compliance_answers.dart';
@@ -206,5 +207,65 @@ void main() {
     });
     inOrder(page, const ['No budget is set for 2026.', 'No account was given to it.']);
     expect(page.says('0.000'), isFalse);
+  });
+
+  testWidgets('a figure of a budget nobody knows is named with its reason', (tester) async {
+    const why = 'No account was given to it.';
+    final data = mapOf(_budget()['data']);
+    final book = rowsOf(data['books']).first;
+    final budget = rowsOf(book['budgets']).first;
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.controls,
+      page: areaOf('legal_cost_forecast'),
+      permissions: const [
+        'legal.view',
+        'legal.view_financial_exposure',
+        'targets.view',
+        'finance.view_expenses',
+      ],
+      answers: panelOf(tool('legal_cost_forecast', 'Legal costs', 'التكاليف القانونية', ['cost']), {
+        '$of/legal-costs': {
+          'data': {
+            'currency': 'KWD',
+            'window': {'from': '2026-01-01', 'to': '2026-12-22'},
+            'incurred': estimate('90.000', basis: 'Two bills are not final.'),
+            'committed': estimate('40.000', basis: 'One offer is not signed.'),
+            'forecast': unavailable('insufficient_history', 'Two months are too few.'),
+          },
+          'meta': {'horizon_months': 6},
+        },
+        '$of/legal-cost-entries': {
+          'data': <Json>[],
+          'meta': {'total': 0},
+        },
+        '$of/cost-budget': {
+          ..._budget(),
+          'data': {
+            ...data,
+            'books': [
+              {
+                ...book,
+                'budgets': [
+                  {
+                    ...budget,
+                    'year': {
+                      ...mapOf(budget['year']),
+                      'actual_to_date': unavailable('accounts_not_classified', why),
+                      'remaining': unavailable('accounts_not_classified', why),
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      }),
+    );
+
+    expect(page.says('Spent, from the books and Left of it: $why'), isTrue);
+    // What an estimate rests on is said beside it, for what was spent and for what is owed.
+    expect(page.says('Two bills are not final.'), isTrue);
+    expect(page.says('One offer is not signed.'), isTrue);
   });
 }

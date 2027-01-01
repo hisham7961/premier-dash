@@ -962,24 +962,24 @@
   },
   "web:enterprise.conflict": {
     "rethought": {
-      "by": "dn2",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "Which of the two records is right?",
-      "leads": "The amount of each record, large and face to face on one scale, with what one of them lacks hatched",
-      "why": "The comparison was a grey table with the amount in it unformatted, and the answer waited in a window that named no record. The two records now stand against each other, only what differs is between them, and the three answers with what follows from each stand on lime beside them."
+      "leads": "The two amounts against each other on one scale, with what one of them lacks hatched, and under each who told it and when",
+      "why": "The comparison was a grey table and the answer waited in a window that named no record. The amounts stood under the names, the hours and the numbers of both records and came half a window down; they are the first thing now, at 390 as well, where one line holds each with its currency. The three answers with what follows from each stand beside them on lime, on graphite for whoever may not answer, and teal once it is settled."
     },
     "seen": {
-      "by": "dn2",
-      "on": "2026-12-30"
+      "by": "rn0",
+      "on": "2027-01-01"
     },
     "with": {
       "part:enterprise/trust/BothRecords": {
-        "words": "Each record under its own source and hour, the amount first; what may not be shown is named once and not in both columns",
-        "looked": "dn2 opened contradiction 1 of company 1 in Arabic and English, light and dark, at 1440 and 390"
+        "words": "The amounts over their bar, each record under its own end of it; what may not be shown is named once and not in both columns",
+        "looked": "rn0, with a contradiction given by hand (g-conflict.mjs): open, settled and for a reader without the right, Arabic and English, dark and light, 1440 and 390"
       },
       "part:enterprise/trust/ConflictAnswer": {
-        "words": "The answer left its window: each choice says what follows, the reason opens under the chosen one, and a settled one says who and why",
-        "looked": "dn2 looked at it open, settled and as a reader who may not decide, on contradictions 1 and 3"
+        "words": "Choosing an answer opens its reason and the button under it, in the same piece",
+        "looked": "rn0 pressed The other one is right at 1440 in Arabic and at 390 in English"
       }
     },
     "exceptions": [
@@ -987,12 +987,7 @@
         "what": "old clothes",
         "why": "The two amounts lead. The names of the two sources stand over them, because an amount without its source would answer nothing, and that puts it at the middle of the window."
       }
-    ],
-    "judged": {
-      "by": "judge-dn2",
-      "on": "2026-12-30",
-      "words": "48.500 against 41.250 on one scale with the missing part hatched, and the three answers with their consequences on lime beside it. Decided, the losing amount goes grey and the lime turns teal with who said it and why. At 390 the two sources stay side by side."
-    }
+    ]
   },
   "web:enterprise.connect": {
     "rethought": {
@@ -1312,24 +1307,19 @@
   },
   "web:enterprise.follows": {
     "rethought": {
-      "by": "dn2",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "What does each kind of event set off in this company, and has anybody here changed it?",
-      "leads": "The kinds of event as beads over the three things they can set off and the line of those only written down, each with its count; beside it whether this company chose otherwise, and for which kinds.",
-      "why": "A black band with the number of kinds stood over a register whose effects were sentences. The effects are now the lines of a drawing and the columns of ticks under it, so what sets off much or nothing is seen as a shape. What was changed here is named beside the lead with its way back to the usual, its rows come first and then the gravest, and the severity from which it holds is said once where all agree."
+      "leads": "Where nobody chose otherwise that sentence itself, over the kinds as beads on the lines of what they can set off; where somebody did, the beads with the changed kinds beside them",
+      "why": "The effects are lines of a drawing and columns of ticks under it, so what sets off much or nothing is seen as a shape. A whole teal block held one sentence: it is the answer, so it leads over the drawing, which has the width to itself. Only what was changed here takes a piece beside it, by name and with its way back."
     },
     "seen": {
-      "by": "dn2",
-      "on": "2026-12-30"
+      "by": "rn0",
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:enterprise.hub.rules.title@FollowsPage": "Names the kind in its title and how grave it usually is under it, then what follows and from which severity on",
       "dialog:enterprise.hub.rules.title@FollowsPage~2": "Going back to the usual says that the choice of this company goes; it is opened beside the lead where the changed kinds are named"
-    },
-    "judged": {
-      "by": "judge-dn2",
-      "on": "2026-12-30",
-      "words": "Twenty kinds on three wires: that sixteen wake a guardian, six reach the brief and four are only written down is one look. Under it a tick per act instead of a sentence per row, and the window of a kind asks three ticks and a severity."
     }
   },
   "web:enterprise.holders": {
@@ -1355,15 +1345,15 @@
   },
   "web:enterprise.hosts": {
     "rethought": {
-      "by": "dn2",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "Which servers of our own may be asked, and is one waiting for me at the gate?",
       "leads": "How many of the named servers may be asked, over a way for each that stops at or passes the second person; the first that waits stands on lime",
-      "why": "The three rows of sentences became ways drawn from whoever named a server to the server itself; the first one to decide moved onto the signal with its days of waiting and what approving means beside its button"
+      "why": "The three rows of sentences are ways drawn from whoever named a server to the server itself; the first to decide stands on the signal with its days of waiting and what approving means beside its button. What was said of a server and what can be done about it share one line under its way, so three servers and the first decision fit one window without an empty half."
     },
     "seen": {
-      "by": "dn2",
-      "on": "2026-12-30"
+      "by": "rn0",
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:enterprise.center.hosts.nameTitle": {
@@ -1381,12 +1371,7 @@
         "what": "old clothes",
         "why": "Where a server waits for this reader it leads on a phone, and its days are the first figure; how many may be asked follows under it."
       }
-    ],
-    "judged": {
-      "by": "judge-dn2",
-      "on": "2026-12-30",
-      "words": "Each server is a way with a gate in it, and the line is broken where the second person has not agreed. The one that waits stands on lime with 52 days as 52 dots and its three answers; for a reader who cannot decide the same piece is graphite."
-    }
+    ]
   },
   "web:enterprise.keeping": {
     "rethought": {

@@ -47,13 +47,19 @@ const open = (row) => ({ name: 'legal.advisor', params: { advisor: row.id } });
 const toEngagement = (one) => ({ name: 'legal.engagement', params: { entity: one.entity.id, engagement: one.id } });
 
 /** Each engagement along its days, the first to end first. An account that was stopped keeps its engagement and opens nothing. */
+/** What stands in the way of somebody signing in: an account that was closed, a link nobody opened. Who signs in has no word for it. */
+const accountOf = (row) => {
+    if (!row.active) return t('legal.adviser.blocked');
+
+    return row.invitation === null || row.invitation.state === 'accepted' ? null : name(row.invitation.state_label);
+};
 const along = computed(() => engaged.value.map((one) => ({
     key: one.id,
     name: one.person.name,
     to: open(one.person),
     under: inOneLine([name(one.discipline_label), name(one.entity)], locale.value),
     underTo: toEngagement(one),
-    note: one.person.active ? null : t('legal.adviser.blocked'),
+    note: inOneLine([one.person.role && name(one.person.role), accountOf(one.person)], locale.value) || null,
     from: one.from,
     until: one.until,
     looks: one.state,
@@ -72,7 +78,7 @@ const ofThem = computed(() => waits('reviews'));
 /** Everybody who does nothing for us today, with what is so about their account. An account in use says nothing about itself. */
 const idle = computed(() => people.value.filter((row) => current(row).length === 0).map((row) => ({
     row,
-    account: !row.active ? t('legal.adviser.blocked') : row.invitation === null || row.invitation.state === 'accepted' ? null : inLocale(row.invitation.state_label, 'name', locale.value),
+    account: accountOf(row),
     isDue: row.active && ['expired', 'ended'].includes(row.invitation?.state),
     until: row.active && row.invitation?.state === 'open' ? t('legal.adviser.untilWhen', { date: formatDate(row.invitation.expires_at, locale.value) }) : null,
 })));

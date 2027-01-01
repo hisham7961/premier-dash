@@ -99,6 +99,8 @@ class _MatchesScreenState extends State<MatchesScreen> with ToldOfOne {
           notes: (_) => [t('order')],
           act: ActBar(others: [again], firm: false),
           firstStep: (_) => ActBar(others: [again]),
+          // That the questions did not come takes no act away.
+          stays: ({required isMissing}) => isMissing ? ActBar(others: [again], firm: false) : null,
           leads: (context, rows, about) => _Register(
             rows,
             meta: about.meta,
@@ -420,14 +422,13 @@ class MatchRow extends StatelessWidget {
     final strings = Strings.of(context);
     final names = namesOf(strings, match);
     final against = rowsOf(match['against']);
-    // What both sides say of a reason, where their names do not say it already: an amount, a day, a number. What is said
-    // over all rows is why they are asked, and never that.
+    // What both sides say of a reason, where their names do not say it already: an amount, a day, a number. Nothing else of
+    // the two stands in the row. What is said over all rows is why they are asked, and never that.
     final named = names.join(' / ').toLowerCase();
     final held = [
       for (final one in rowsOf(match['for']))
         if ([?one['ours'], ?one['theirs']] case final said when said.isNotEmpty)
-          if (!isTold(one, match) && !said.every((its) => named.contains('$its'.toLowerCase())))
-            one,
+          if (!said.every((its) => named.contains('$its'.toLowerCase()))) one,
     ];
 
     return Row(

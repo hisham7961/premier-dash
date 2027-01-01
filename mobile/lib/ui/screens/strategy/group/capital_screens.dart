@@ -27,6 +27,7 @@ import '../know/brands_drawn.dart' show leading;
 import '../parts/listing.dart';
 import '../parts/project.dart' show ProjectCash, ProjectFigures, placesOfCurrency;
 import '../parts/record.dart';
+import '../parts/said.dart' show shareOf;
 import '../parts/statement.dart';
 import '../strategy_links.dart';
 import '../strategy_page.dart';
@@ -116,7 +117,7 @@ class _CapitalScreenState extends State<CapitalScreen> {
   Widget _otherwise(BuildContext context, GroupDesk desk, {PageAct? keep}) {
     final again = PageAct.asking(
       told(context, 'capital.orderAgain'),
-      (_) async => _order(_asks ?? await desk.repository.capital(1)),
+      (_) async => _order(desk, _asks ?? await desk.repository.capital(1)),
     );
     final close = PageAct.asking(
       told(context, 'capital.close'),
@@ -229,7 +230,7 @@ class _CapitalScreenState extends State<CapitalScreen> {
                   (grip) => all(rows, grip),
                   (grip) => _WhichFirst(
                     grip: grip,
-                    onOrder: () => unawaited(_order({...answer, 'data': rows})),
+                    onOrder: () => unawaited(_order(desk, {...answer, 'data': rows})),
                   ),
                 ),
           empty: LeadWords(told(context, 'capital.none'), name: told(context, 'capital.asked')),
@@ -239,9 +240,10 @@ class _CapitalScreenState extends State<CapitalScreen> {
     );
   }
 
-  Future<void> _order(Json asks) async {
+  Future<void> _order(GroupDesk desk, Json asks) async {
     final by = await askForOrder(
       context,
+      desk,
       held: _by ?? {'currency': _likely(rowsOf(asks['data']))},
       weights: mapOf(asks['weights']),
     );
@@ -398,6 +400,8 @@ class _CapitalOptionsScreenState extends State<CapitalOptionsScreen> {
           leads: (context, rows, about) {
             final isOpen = rows.any((one) => one['state'] == 'asked' || one['state'] == 'draft');
             final states = {for (final one in rows) one['state']};
+            // Of the first page, so that it does not change under a reader who reads on.
+            final page = (shareOf(about.meta['per_page']) ?? rows.length).toInt();
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -417,7 +421,12 @@ class _CapitalOptionsScreenState extends State<CapitalOptionsScreen> {
                     child: AskedFor(rows, open: open, grip: grip),
                   ),
                   isOpen
-                      ? (grip) => WaitsToDecide(rows, open: open, isYours: writes, grip: grip)
+                      ? (grip) => WaitsToDecide(
+                          rows.take(page).toList(),
+                          open: open,
+                          isYours: writes,
+                          grip: grip,
+                        )
                       : null,
                 ),
               ],
@@ -425,9 +434,8 @@ class _CapitalOptionsScreenState extends State<CapitalOptionsScreen> {
           },
           none: (_, {required isNarrowed}) =>
               told(context, isNarrowed ? 'options.noneFound' : 'options.none'),
-          firstStep: (context) => writes
-              ? ProseText(told(context, 'phone.optionsOnTheWeb'), style: context.type.bodySmall)
-              : null,
+          // Where it is written stands at the foot of the page, and there once.
+          firstStep: (_) => null,
         ),
         if (group != null)
           RowPanel(
@@ -546,6 +554,9 @@ class _Option extends StatelessWidget {
                   Figure(need, size: FigureSize.lead)
                 else
                   Text(told(context, 'options.noNeed'), style: FigureSize.high.words(context)),
+                // Why there is none stands under it, and never behind the drawing.
+                if (!need.isAvailable)
+                  for (final note in notes) ProseText(note, style: context.type.bodySmall),
                 if (worst.isAvailable && '${worst.raw}' != '${need.raw}')
                   Text(
                     '${_t(context, 'needAtWorst')}: ${metricTold(context, one['need_at_worst'])}',
@@ -554,7 +565,7 @@ class _Option extends StatelessWidget {
               ],
             ),
             if (worked case final worked?)
-              ProjectCash(worked, isWithin: true, how: notes)
+              ProjectCash(worked, isWithin: true, how: need.isAvailable ? notes : const [])
             else if ((sum('low'), sum('high')) case (final low?, final high?)
                 when double.parse('$low') < double.parse('$high'))
               InHue(
@@ -571,7 +582,7 @@ class _Option extends StatelessWidget {
                   ),
                 ),
               ),
-            if (worked == null)
+            if (worked == null && need.isAvailable)
               for (final note in notes) ProseText(note, style: context.type.bodySmall),
             AboveGrip(
               grip,

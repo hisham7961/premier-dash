@@ -843,6 +843,32 @@ void main() {
       });
     });
 
+    testWidgets('whoever ticks several reads what each came to and what is open about it', (
+      tester,
+    ) async {
+      final page = await _open(
+        tester,
+        '$_page/matches',
+        answers: {
+          _group: {'data': _groupOf()},
+          '$_group/matches': _pairs([
+            _pairOf(5, _seen.first),
+            _pairOf(6, _seen.last, {
+              'difference': money('1.250'),
+              'remarks': [_notKnown],
+            }),
+          ]),
+          '$_group/matches/contacts': _contacts(const []),
+        },
+      );
+      expect(page.says('${_notKnown['en']}'), isTrue, reason: 'on the closed row');
+
+      await page.tap(en('consolidation.matches.choose'));
+      expect(page.says('62.000'), isTrue);
+      expect(page.says('1.250'), isTrue);
+      expect(page.says('${_notKnown['en']}'), isTrue);
+    });
+
     testWidgets('several are verified each with what was shown of it, and one that lost a document '
         'is not among them', (tester) async {
       final page = await _open(
@@ -1091,6 +1117,42 @@ void main() {
       basis.says(en('consolidation.basis.givenOn', {'on': Formats('en').date('2026-03-01')})),
       isTrue,
     );
+  });
+
+  testWidgets('every group of the list names the company at its head', (tester) async {
+    Json group(int id, String name, String head, {String? putAway}) => {
+      'id': id,
+      'name': name,
+      'name_ar': name,
+      'head': {'id': id, 'name': head},
+      'companies': [
+        {'id': id, 'name': head, 'currency': 'KWD'},
+      ],
+      'holds_all': true,
+      'archived_at': putAway,
+    };
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.approvals,
+      page: (auth, filters) => GroupsScreen(auth: auth, filters: filters),
+      permissions: const ['finance.view_consolidation'],
+      answers: {
+        '/finance/consolidation/groups': {
+          'data': [
+            group(3, 'First group', 'Cedarline'),
+            group(4, 'Second group', 'Northwind'),
+            group(5, 'Third group', 'Harbour', putAway: '2026-10-01'),
+          ],
+        },
+        '/finance/consolidation/groups/3': {'data': group(3, 'First group', 'Cedarline')},
+      },
+    );
+
+    for (final head in ['Cedarline', 'Northwind']) {
+      expect(page.says(en('consolidation.groups.head', {'company': head})), isTrue, reason: head);
+    }
+    await page.tap(en('consolidation.groups.isPutAway'));
+    expect(page.says(en('consolidation.groups.head', {'company': 'Harbour'})), isTrue);
   });
 
   testWidgets('an address opens the page the web has under it, for whoever may open the group', (

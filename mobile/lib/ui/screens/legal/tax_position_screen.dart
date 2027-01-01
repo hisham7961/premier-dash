@@ -164,6 +164,17 @@ class _Position extends StatelessWidget {
       if (_isSomething(figure('base_relieved'))) ('base_relieved', 'baseRelieved'),
       ('base_without_a_decided_rate', 'baseUndecided'),
     ];
+    final theirs = [
+      for (final (key, label) in const [
+        ('tax_collected', 'collected'),
+        ('tax_paid', 'paid'),
+        ('tax_net', 'netLabel'),
+        ('tax_estimated', 'estimated'),
+        ('estimate_difference', 'difference'),
+      ])
+        if (mapOf(yours['figures'])[key] case final shown?)
+          (strings('legal.tax.$label'), Metric.from(shown)),
+    ];
     final sales = [for (final (key, _) in rated) _sized(figure(key))].fold(0.0, (a, b) => a + b);
 
     return Sides([
@@ -190,8 +201,10 @@ class _Position extends StatelessWidget {
             children: [
               for (final (key, label) in recorded)
                 EntryRow(name: strings('legal.tax.$label'), figure: Figure(figure(key))),
-              if (whyMissing(strings, [for (final (key, _) in recorded) figure(key)]) case final why
-                  when why.isNotEmpty)
+              if (whyOfEach(strings, [
+                    for (final (key, label) in recorded) (strings('legal.tax.$label'), figure(key)),
+                  ])
+                  case final why when why.isNotEmpty)
                 SmallWords([...why]),
             ],
           ),
@@ -214,8 +227,15 @@ class _Position extends StatelessWidget {
                       : null,
                 ),
               SmallWords([
-                ...basesOf(strings, [figure('tax_estimated')]),
-                ...whyMissing(strings, [for (final (key, _) in rated) figure(key)]),
+                ...whyOfEach(strings, [
+                  // These two stand in the piece above, with why one of them is missing.
+                  for (final (key, label) in const [
+                    ('tax_estimated', 'estimated'),
+                    ('estimate_difference', 'difference'),
+                  ])
+                    if (figure(key).isEstimate) (strings('legal.tax.$label'), figure(key)),
+                  for (final (key, label) in rated) (strings('legal.tax.$label'), figure(key)),
+                ], basis: true),
               ]),
             ],
           ),
@@ -233,21 +253,8 @@ class _Position extends StatelessWidget {
               'on': isolated(formats.date('${yours['on']}')),
             }),
             children: [
-              for (final (key, label) in const [
-                ('tax_collected', 'collected'),
-                ('tax_paid', 'paid'),
-                ('tax_net', 'netLabel'),
-                ('tax_estimated', 'estimated'),
-                ('estimate_difference', 'difference'),
-              ])
-                if (mapOf(yours['figures'])[key] case final shown?)
-                  EntryRow(name: strings('legal.tax.$label'), figure: Figure(Metric.from(shown))),
-              AmongRows([
-                ...whyMissing(strings, [
-                  for (final shown in mapOf(yours['figures']).values)
-                    if (shown != null) Metric.from(shown),
-                ]),
-              ]),
+              for (final (name, metric) in theirs) EntryRow(name: name, figure: Figure(metric)),
+              AmongRows([...whyOfEach(strings, theirs)]),
             ],
           ),
         ),
@@ -379,7 +386,12 @@ class _Lead extends StatelessWidget {
                 ],
               ),
               SmallWords([
-                ...whyMissing(strings, [net, collected, estimated, gap]),
+                ...whyOfEach(strings, [
+                  (strings('legal.tax.netLabel'), net),
+                  (strings('legal.tax.collected'), collected),
+                  (strings('legal.tax.estimated'), estimated),
+                  (strings('legal.tax.difference'), gap),
+                ]),
               ]),
               AboveGrip(grip, child: SmallWords(covers)),
             ],
