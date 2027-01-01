@@ -119,7 +119,9 @@ Every section but the first is one piece of the last round; its designer reads t
 - At 390 the frame takes four to six rows before a page of the centre begins (title, area and page, office and month, the act, the parts), so its lead starts 230 to 330 px down. Hold it against the same pages in the app and against `docs/design/handoff/pictures`: what can share a row does, and nothing of it goes (`rh0`).
 - One pass with a short context over the reasons of `workforce.{dw0,dw2,dp0}` in `known/` before the closing: sieved for patterns that take too much, not held against the pages.
 - `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, `ComingLine`, `OpenThreads`, `DivisionPart`, `VersionChanges` and three windows of a project (`ask_for_yes`, `change`, `older`) want a judgement; the invented world has no office that is a group and no version that changes one before it.
-- Run 53055893862 is to be read; 53052833508 and 53053372339 are (`notes/rw0.md`).
+- Of runs 53055893862 and 53052833508 some lines of quality.item, results.item and office have no reason yet (`notes/rw0.md`).
+- `ResultCard` and `ReviewNote`, web and app: no page opens them any more, only an example in a test; they go together with it, or a page takes them.
+- `workforce.rooms` at 390: a row of Who sits where is some 140 px high, its one act behind the word Change; name, desk and act fit two lines.
 - `performance.item` with measures: the blue piece The work stands more than half empty on a desk (the last judge of `rw0`).
 
 ## The connected companies (`rn0`)
@@ -210,6 +212,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - `LegalPage` on a tablet without `hasSides` centres its body while the title and the company stay at the edges of the window (the last judge of `ml4`): the head follows the body, or every page of the law takes `hasSides`. One look at each place of the law on the tablet at the closing.
 - Two saves are sent by no walk and by tests alone: `POST packs/#/versions` (PackScreen) and `PUT research/foreign_ownership` (ExpansionSubjectScreen); by the notes of `ml4` both were pressed by hand.
 - The web, `components/legal/law/Differences.vue`: a cell that begins with "nothing" in English begins with a small letter (`legal.law.saidNothing`); the app writes it as the beginning of a line.
+- The web, `SalesPage.vue:149`: the open quotations are counted with those already sent, and the press leads to the drafts alone (`/orders?state=draft`, the lens "Quotations" of the register). It says so with the words `mb0` gives the same press in the app, once these are joined.
+- A bare `Text` in the head of a page of the app puts the full stop of a Latin name in front in Arabic; `ScreenTitle` keeps its direction (`mw0`).
 
 ## Register
 
@@ -234,3 +238,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - The pages before one is in (Login, TwoFactor, WayBack and the rest) are compared by no part at GitHub, which walks as the owner: they are held by a walk as a guest on a machine alone, and want one more at the end.
 - `TAP` of `phone.sh` presses the last thing that holds the words, a sentence too: in Arabic it is to prefer a button, or the finding is of the sentence.
 - When a second part of the same name is joined, the register's key of the first gets its folder in front, and its words and its judge count as missing without a word about it (`ForAndAgainst`): the joining is to name such lines.
+- Every page that counts by month is looked at once on the first day of a month, when nothing of it has happened yet: a large nought with further noughts under it is no lead (the last judge of `rw0`, seen on 1 January).
+- Where the focus goes after a window closes was named on `strategy.entry` and on `strategy.analysis`, both through `UiModal.vue`: one look in the shared part, with `look/access` (the last judge of `rs0`).
+- At 390 an act beside two or more choices of the bar falls into a row of its own; a plus at the end of the parts, or the act in the head of the lead, takes it away (brands, opportunities, analyses; the last judge of `rs0`).

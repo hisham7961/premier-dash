@@ -492,8 +492,8 @@ class ThoughtTold extends StatelessWidget {
   }
 }
 
-/// What was seen on both sides of a line: a bead for each that speaks for it before the line, against it behind it, and
-/// under them what they say.
+/// What was seen on both sides of a line: a piece of one lane for each that speaks for it before the line, against it behind
+/// it, and under them what they say.
 class ForAndAgainst extends StatelessWidget {
   const ForAndAgainst(this.evidence, {super.key});
 
@@ -507,42 +507,26 @@ class ForAndAgainst extends StatelessWidget {
       for (final one in evidence)
         if (one['side'] == side) one,
     ];
-    Widget beads(String side) => Wrap(
-      spacing: Space.one,
-      runSpacing: Space.one,
-      children: [
-        for (final _ in of(side))
-          HueMark((hues) => side == 'for' ? hues.teal : hues.coral, size: 14),
-      ],
-    );
+    final (fors, all) = (of('for').length, of('for').length + of('against').length);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.three,
       children: [
-        ExcludeSemantics(
-          child: IntrinsicHeight(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Align(alignment: AlignmentDirectional.centerEnd, child: beads('for')),
+        if (all > 0)
+          Stretches(
+            [
+              for (var at = 0; at < all; at++)
+                (
+                  from: (at + 0.02) / all,
+                  to: (at + 0.98) / all,
+                  look: StretchLook.whole,
+                  hue: (hues) => at < fors ? hues.teal : hues.coral,
                 ),
-                Container(
-                  width: 2,
-                  height: 26,
-                  margin: const EdgeInsets.symmetric(horizontal: Space.two),
-                  color: context.shades.text,
-                ),
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: beads('against'),
-                  ),
-                ),
-              ],
-            ),
+            ],
+            high: 22,
+            marks: [fors / all],
           ),
-        ),
         for (final side in const ['for', 'against'])
           if (of(side).isEmpty)
             Text(t('evidence.no.$side'), style: context.type.bodySmall)

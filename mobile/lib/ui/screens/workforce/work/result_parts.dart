@@ -294,6 +294,9 @@ class ResultCounts extends StatelessWidget {
                 ],
               ),
               if (why != null) ProseText(why, style: context.type.bodyMedium),
+              // The words of whoever refused it or sent it back.
+              if ('${result['note'] ?? ''}'.trim() case final note when !isFinal && note.isNotEmpty)
+                ProseText(note, style: context.type.titleMedium),
               if (!isFinal) ProseText(_t(strings, 'draft'), style: context.type.bodyMedium),
               if (result['is_of_a_former_aim'] == true)
                 ProseText(_t(strings, 'former'), style: context.type.bodyMedium),

@@ -720,7 +720,7 @@ class PagedRowsState extends State<PagedRows> with Acts {
 
   /// The next page comes while the reader is looking at the rows above it, rather than when they find a
   /// button at the foot. A reader who has not moved has not reached the end of anything, so nothing is
-  /// asked for before they do: the press at the foot is for the page that failed, not for every page.
+  /// asked for before they do. The press at the foot brings it as well, for whoever does not scroll.
   void _onScroll() {
     final at = _scroll;
     if (at == null || !at.hasPixels || at.pixels <= 0) return;
@@ -747,9 +747,9 @@ class PagedRowsState extends State<PagedRows> with Acts {
     });
   });
 
-  /// The last row of a register: the next page in the shape of the rows it will be, what went wrong with
-  /// the press that asks again, or the end. Nothing is gained by asking again for a page this account
-  /// may not read.
+  /// The last row of a register: the press that brings the next page, that page in the shape of the rows it
+  /// will be, what went wrong with the press that asks again, or the end. Nothing is gained by asking again
+  /// for a page this account may not read.
   Widget _tail(BuildContext context) {
     final failure = refused;
 
@@ -766,6 +766,7 @@ class PagedRowsState extends State<PagedRows> with Acts {
                   : 'state.error',
             ),
       onAgain: failure == null || failure.isForbidden || busy ? null : _more,
+      onMore: busy || _rows.isEmpty ? null : _more,
     );
   }
 
