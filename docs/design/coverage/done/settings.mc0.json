@@ -17,6 +17,52 @@
       "phonepart:InvoiceLines": "One row that says settled or not; its sentence and its numbers two by two open under it, and it opens itself where somebody has to read the lines again"
     }
   },
+  "phone:AlertRulesScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "What does the house tell me of, by which way, and what have I switched off?",
+      "leads": "How many alerts are on, on black, over a line out to each way: whole into the app, broken off where nothing is connected",
+      "why": "Forty-odd switches under each other became five matters with a lamp for each alert, and a matter opens to its switches; one that is switched off is named in the closed row. The ways stood last and lead now, with their reasons and the quiet hours folded under them. What an alert is limited to is the press that changes it, where a fact and a button stood before. What cannot be switched off is one row with its reason. Drawn in both languages and grounds, with the sheet of a limit and a refused switch, at 360 with large letters and on a tablet; a saved switch was not drawn, for the invented house takes no writes here."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:Alert.build": {
+        "words": "The limits of one alert, empty for every case, opened by the press that says what the limit is",
+        "looked": "the amount of a large order was opened in Arabic on dark"
+      },
+      "phonetabs:AlertRulesScreen.build": {
+        "words": "Five matters that open to their switches, in place of one long card",
+        "looked": "sales, money and stock was opened in both languages"
+      }
+    }
+  },
+  "phone:DataQualityScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "What is wrong in the data, which figures does it spoil, and what do I do about it?",
+      "leads": "How many conditions are confirmed, on black, over the figures they spoil with a stone for each cause; the gravest grips in under it with what to do",
+      "why": "One card for each of forty findings became seven rows: what one cause did thirty-two times is one row that says of how many, and each opens under it. The four groups left the sheet of filters and are heaps of beads that are pressed; the grade is said once over its rows. Checks run, whose data and as of when are one piece at the end with the press that runs them again. Nothing confirmed, a failed read and a refused one are held by tests and were not drawn."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:SpoiltFigures": {
+        "words": "A figure the faults spoil is a name over one stone for each cause, as grave as it is coloured and open where it is low; the press leaves what spoils it in the list under it, and the others step back",
+        "looked": "drawn on the page, and the third figure pressed in Arabic"
+      },
+      "phonepart:FoundHeaps": {
+        "words": "The four states of the findings stand beside each other as heaps of beads in the colour of their grade, rings where nothing could be known; pressing one reads it below, and the sheet of filters went for it",
+        "looked": "drawn on the page, and the unknown ones pressed in both languages"
+      }
+    }
+  },
   "phone:ErrorsScreen": {
     "rethought": {
       "by": "mc0",

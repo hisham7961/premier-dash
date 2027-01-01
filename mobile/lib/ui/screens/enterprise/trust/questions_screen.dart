@@ -111,6 +111,7 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts {
     page: 'enterprise.questions',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
       final strings = Strings.of(context);
       final trust = TrustRepository(subject.desk);
@@ -137,6 +138,7 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts {
         CenterList(
           key: ValueKey('${subject.desk}conflicts$_isSettled'),
           title: '',
+          called: t('conflicts'),
           start: widget.start,
           isLed: true,
           isNarrowed: _isSettled,

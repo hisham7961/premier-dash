@@ -34,6 +34,7 @@ class WeightsScreen extends StatelessWidget {
     page: 'enterprise.weights',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) => [
       AsyncSection<List<Json>>(
         key: ValueKey('${subject.desk}'),
@@ -95,12 +96,13 @@ class _Weights extends StatelessWidget {
           Gripping(
             above: next,
             below: (grip) => _Kinds(kinds, grip: grip),
+            beneath: [if (others.isNotEmpty) _others(context, others)],
           )
         else ...[
           ?next?.call(null),
           if (kinds.isNotEmpty) _Kinds(kinds),
+          if (others.isNotEmpty) _others(context, others),
         ],
-        if (others.isNotEmpty) _others(context, others),
       ],
     );
   }
