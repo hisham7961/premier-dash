@@ -136,10 +136,9 @@ class PartyActs {
     proposed: proposed,
     about: partyName(strings, party),
   );
-  RecordAct end(Json party) => RecordActs(strings).end(
-    (body) => _read(api.endParty(idOf(party['id']), body)),
-    about: partyName(strings, party),
-  );
+  RecordAct end(Json party) => RecordActs(
+    strings,
+  ).end((body) => _read(api.endParty(idOf(party['id']), body)), about: partyName(strings, party));
   RecordAct refuse(Json party) =>
       RecordActs(strings).refuse(party, (body) => _read(api.endParty(idOf(party['id']), body)));
 
