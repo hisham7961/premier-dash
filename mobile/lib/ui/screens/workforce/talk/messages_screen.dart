@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../center/told_of_one.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../strategy/parts/listing.dart' show CenterList, CenterTabs;
 import '../../strategy/parts/words.dart' show countOf;
@@ -49,7 +50,7 @@ class MessagesScreen extends StatefulWidget {
   State<MessagesScreen> createState() => _MessagesScreenState();
 }
 
-class _MessagesScreenState extends State<MessagesScreen> {
+class _MessagesScreenState extends State<MessagesScreen> with ToldOfOne {
   final _foot = FootActs();
   late String _box = _boxes.contains(widget.start['box']) ? widget.start['box']! : 'inbox';
   late (String, int)? _only = [
@@ -62,13 +63,16 @@ class _MessagesScreenState extends State<MessagesScreen> {
   Json _meta = const {};
 
   @override
+  void letGo() => _meta = const {};
+
+  @override
   void dispose() {
     _foot.dispose();
     super.dispose();
   }
 
-  void _take(TalkRepository talk, Json meta) {
-    if (!mounted) return;
+  void _take(TalkRepository talk, Json meta, Object desk) {
+    if (!isStillOf(desk)) return;
     setState(() => _meta = meta);
     final to = _to;
     if (to == null || !listOf(meta['may']).contains('write')) return;
@@ -92,6 +96,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
     filters: widget.filters,
     foot: FootBar(_foot),
     regions: (context, office) {
+      nowOf(office.desk);
       final strings = Strings.of(context);
       final talk = TalkRepository(office.desk);
       String t(String key, [Map<String, Object?>? args]) => talkSay(strings, 'messages.$key', args);
@@ -144,7 +149,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 ...narrowed,
                 if (only != null) only.$1: '${only.$2}',
               }, page);
-              _take(talk, mapOf(answer['meta']));
+              _take(talk, mapOf(answer['meta']), office.desk);
 
               return answer;
             },
