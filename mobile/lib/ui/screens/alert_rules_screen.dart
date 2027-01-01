@@ -415,6 +415,12 @@ class _AlertState extends State<_Alert> with Acts {
   String get _currency =>
       '${_rule['threshold_currency'] ?? widget.auth.user?.reportingCurrency ?? ''}';
 
+  /// A limit as somebody writes it: the server keeps six places after the point and says all of them.
+  static String _written(Object? held) => switch ('${held ?? ''}') {
+    final kept when kept.contains('.') => kept.replaceFirst(RegExp(r'\.?0+$'), ''),
+    final kept => kept,
+  };
+
   /// Everything about this alert as it is to be from now on, because the server keeps what it is
   /// sent.
   ///
@@ -428,7 +434,12 @@ class _AlertState extends State<_Alert> with Acts {
           if (widget.ways.any((way) => way['key'] == key && way['available'] == true)) key,
     ];
     final typed = {
-      for (final name in listOf(widget.entry['thresholds'])) '$name': plainNumber(limits[name]),
+      // A limit nobody changed goes back as it came.
+      for (final name in listOf(widget.entry['thresholds']))
+        '$name': switch (plainNumber(limits[name])) {
+          final same when same == _written(_rule[name]) => '${_rule[name] ?? ''}',
+          final changed => changed,
+        },
     };
 
     return {
@@ -457,7 +468,9 @@ class _AlertState extends State<_Alert> with Acts {
       title: inLanguage(strings, widget.entry['name'], widget.entry['name_ar']) ?? '',
       body: strings('notifications.limitHint'),
       action: strings('app.save'),
-      held: {for (final name in limits.keys) name: _rule[name]},
+      held: {
+        for (final name in limits.keys) name: _rule[name] == null ? null : _written(_rule[name]),
+      },
       asks: (_) => [
         for (final MapEntry(key: name, value: label) in limits.entries)
           FormAsk.words(name, label, number: true),
@@ -510,7 +523,7 @@ class _AlertState extends State<_Alert> with Acts {
                     value:
                         '$label: ${switch (_rule[name]) {
                           null => strings('notifications.limitNone'),
-                          final held => isolated('$held'),
+                          final held => isolated(_written(held)),
                         }}',
                     onTap: () async {
                       final changed = await showSheet<Object?>(context, _sheet());
