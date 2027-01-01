@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 164 | 979 | 803 |
-| A flow in bands (`flow`) | 65 | 2382 | 1790 |
+| Ruled paper (`paper`) | 164 | 980 | 804 |
+| A flow in bands (`flow`) | 65 | 2382 | 1794 |
 | A heading that states the finding (`finding`) | 89 | 151 | 118 |
-| Any of the three | 318 | 2457 of 3949 | 1824 |
+| Any of the three | 318 | 2457 of 3949 | 1828 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1309 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1309 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:177`: a line between one row and the next (444 lines)
+- paper, `kit/rows.dart:177`: a line between one row and the next (445 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -559,7 +559,7 @@ Built of the new parts, and not finished:
 
 And 38 that wait for their redesign.
 
-## Legal and compliance (538 of 853 lines)
+## Legal and compliance (538 of 852 lines)
 
 Built of the new parts, and not finished:
 
@@ -1788,7 +1788,7 @@ Built of the new parts, and not finished:
 
 And 37 that wait for their redesign.
 
-## Settings and administration (45 of 56 lines)
+## Settings and administration (45 of 57 lines)
 
 Built of the new parts, and not finished:
 
@@ -1813,8 +1813,12 @@ Built of the new parts, and not finished:
 - `web:admin.integrations`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:settings`: flow ×1; first components/ui/FirstShape.vue:43
 - `phone:AccountSyncScreen`: paper ×1, flow ×2; first kit/rows.dart:177
+- `phone:ErrorsScreen`: flow ×2; first kit/draw/drawing.dart:528
+- `phone:FilesSetAsideScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:OdooAccountsScreen`: finding ×1, flow ×3, paper ×1; first screens/odoo_accounts_screen.dart:240
 - `phone:PersonPermissionsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
+- `phone:RecoveriesScreen`: paper ×1, flow ×2; first kit/rows.dart:177
+- `phone:RecoveryScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:SettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:UserFormScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:SetPasswordScreen`: flow ×2; first kit/draw/drawing.dart:528
@@ -1824,7 +1828,7 @@ Built of the new parts, and not finished:
 - `phoneform:user_form_screen`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:Lamps`: flow ×2; first kit/draw/drawing.dart:528
 
-And 14 that wait for their redesign.
+And 10 that wait for their redesign.
 
 ## Between the centers (655 of 1471 lines)
 
