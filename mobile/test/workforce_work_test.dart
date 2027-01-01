@@ -589,6 +589,24 @@ void main() {
       },
     );
 
+    testWidgets('says who made it with their title and department', (tester) async {
+      final told = kept('work')['$_office/results/9'];
+      final screen = await open(
+        tester,
+        _result,
+        answers: {
+          '$_office/results/9': withData(told, {
+            'who': {
+              ...mapOf(mapOf(mapOf(told)['data'])['who']),
+              'department': {'id': 2, 'name': 'Finance', 'name_ar': 'المالية'},
+            },
+          }),
+        },
+      );
+
+      expect(screen.says('Financial analyst, Finance'), isTrue);
+    });
+
     testWidgets('is made into a file only for whoever may', (tester) async {
       final screen = await open(
         tester,

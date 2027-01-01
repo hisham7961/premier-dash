@@ -468,6 +468,10 @@ void main() {
         of: find.textContaining('First floor'),
         matching: find.byType(ChoiceChip),
       );
+      final name = tester.widget<Text>(
+        find.descendant(of: chip.first, matching: find.byType(Text)).first,
+      );
+      expect(name.semanticsLabel, matches(r'\d+ of \d+'), reason: 'its plate is only drawn');
       await tester.ensureVisible(chip.first);
       await tester.pump();
       await tester.tap(chip.first);

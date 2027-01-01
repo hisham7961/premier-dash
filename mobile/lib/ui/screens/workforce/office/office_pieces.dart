@@ -470,11 +470,17 @@ class FloorsRow extends StatelessWidget {
       return picture.gatherings.any((one) => rooms.contains(one['room']));
     }
 
-    Widget one(String words, bool isHere, VoidCallback onTap, {bool meets = false}) => InSight(
+    Widget one(
+      String words,
+      bool isHere,
+      VoidCallback onTap, {
+      bool meets = false,
+      String? heard,
+    }) => InSight(
       isChosen: isHere,
       child: ChoiceChip(
         avatar: meets ? const Icon(Signs.talk, size: 18) : null,
-        label: Text(words),
+        label: Text(words, semanticsLabel: heard),
         selected: isHere,
         showCheckmark: false,
         materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -482,6 +488,24 @@ class FloorsRow extends StatelessWidget {
       ),
     );
     final isHere = !session.showsHouses;
+    Widget chipOf(Json floor) {
+      final count = manyOf(strings, picture.countOf('floors', '${floor['id']}'));
+      String said({required bool isCounted}) => [
+        labelOf(strings, floor),
+        if (isCounted) ?count,
+        if (meets(floor)) officeSay(strings, 'floors.meets'),
+      ].join('  ');
+
+      return one(
+        // Over the whole house the count of a floor stands on its plate, and is heard with its name. Among the houses
+        // there is no plate.
+        said(isCounted: !isHere || session.floor != null),
+        isHere && session.floor == floor['id'],
+        () => session.go('${floor['id']}'),
+        meets: meets(floor),
+        heard: said(isCounted: true),
+      );
+    }
 
     return Semantics(
       container: true,
@@ -498,19 +522,7 @@ class FloorsRow extends StatelessWidget {
                 isHere && session.floor == null,
                 () => session.go(null),
               ),
-            for (final floor in floors)
-              one(
-                [
-                  labelOf(strings, floor),
-                  // Over the whole house the count of a floor stands on its plate. Among the houses there is no plate.
-                  if (!isHere || session.floor != null)
-                    ?manyOf(strings, picture.countOf('floors', '${floor['id']}')),
-                  if (meets(floor)) officeSay(strings, 'floors.meets'),
-                ].join('  '),
-                isHere && session.floor == floor['id'],
-                () => session.go('${floor['id']}'),
-                meets: meets(floor),
-              ),
+            for (final floor in floors) chipOf(floor),
             if (hasHouses)
               one(
                 officeSay(strings, 'houses.title'),

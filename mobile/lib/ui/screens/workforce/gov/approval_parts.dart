@@ -132,6 +132,12 @@ class AskedLead extends StatelessWidget {
           spacing: Space.four,
           children: [
             _Whom(request, tap: tap),
+            // What is decided elsewhere has no piece of its own for what is asked, where the version stands otherwise.
+            if (isElsewhere && !AskedInFull.isVersionTold(request))
+              Text(
+                '${_t(strings, 'version')} ${isolated('${request['version']}')}',
+                style: context.type.bodyMedium,
+              ),
             if (isElsewhere && request['status'] == 'pending')
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -526,6 +532,11 @@ class AskedInFull extends StatelessWidget {
   final AskedLines lines;
   final LinkTap tap;
 
+  /// A long print of the words is no version, and what is asked for may have said its own.
+  static bool isVersionTold(Json request) =>
+      num.tryParse('${request['version']}') == null ||
+      rowsOf(request['asked']).any((line) => AskedLines._isNamed(line, 'Version'));
+
   /// The number of its version and what a yes costs, for the piece they stand in where all the rest is told.
   static (List<(String, Object)>, String) smallOf(
     BuildContext context,
@@ -533,18 +544,14 @@ class AskedInFull extends StatelessWidget {
     AskedLines lines,
   ) {
     final strings = Strings.of(context);
-    final version = request['version'];
     final all = rowsOf(request['asked']);
-    // A long print of the words is no version, and what is asked for may have said its own.
-    final isVersionTold =
-        num.tryParse('$version') == null || all.any((line) => AskedLines._isNamed(line, 'Version'));
 
     return (
       [
         for (final line in lines.rest)
           if (line['kind'] != 'list' || rowsOf(line['items']).isEmpty)
             (askedLabel(strings, line), askedValue(context, line)),
-        if (!isVersionTold) (_t(strings, 'version'), isolated('$version')),
+        if (!isVersionTold(request)) (_t(strings, 'version'), isolated('${request['version']}')),
       ],
       _t(strings, all.any((line) => line['kind'] == 'money') ? 'costIsAsked' : 'costNone'),
     );
