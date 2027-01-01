@@ -5,6 +5,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/models/papers.dart' show rowsOf;
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/workforce/cost/budget_form.dart';
 import 'package:premier_dashboard/ui/screens/workforce/cost/budgets_screen.dart';
@@ -243,7 +244,7 @@ void main() {
         '$office/costs/budgets': withData(kept('cost')['$office/costs/budgets'], {
           'before': [
             {
-              ...mapOf(listOf(budgets['in_force']).first),
+              ...rowsOf(budgets['in_force']).first,
               'id': 3,
               'name': 'The first one',
               'state': 'ended',
