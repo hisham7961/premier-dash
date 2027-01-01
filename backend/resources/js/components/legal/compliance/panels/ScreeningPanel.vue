@@ -225,6 +225,8 @@ const addList = () => props.actions.ask({
 <style scoped>
 .figure { margin: 0; font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-lead); color: var(--text); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
+/* The word for a figure there is none of reaches below its line. */
+.figure + .quiet { margin-block-start: var(--space-3); }
 .listed { margin: 0 0 var(--space-3); font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .do { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; }
 .foot { margin-block-start: auto; padding-block-start: var(--space-4); }
