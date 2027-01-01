@@ -156,8 +156,8 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/access_gates.dart:82`: a shape with edges that curve (1 lines)
 - flow, `screens/access_gates.dart:85`: a shape with edges that curve (1 lines)
 - flow, `screens/access_gates.dart:89`: a shape with edges that curve (1 lines)
-- flow, `screens/account_pieces.dart:457`: a shape with edges that curve (1 lines)
-- flow, `screens/comparison_screen.dart:753`: a shape with edges that curve (1 lines)
+- flow, `screens/account_pieces.dart:472`: a shape with edges that curve (1 lines)
+- flow, `screens/comparison_screen.dart:758`: a shape with edges that curve (1 lines)
 - finding, `screens/dashboards_screen.dart:271`: "You are arranging this dashboard" (1 lines)
 - finding, `screens/definitions_screen.dart:83`: "{n} figures" (1 lines)
 - flow, `screens/enterprise/builder/builder_parts.dart:230`: a shape with edges that curve (3 lines)
@@ -1901,7 +1901,7 @@ Built of the new parts, and not finished:
 - `phone:screens/BrandsScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:_BrandSheet`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:_RuleSheet`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:ComparisonScreen`: flow ×3, paper ×1; first screens/comparison_screen.dart:753
+- `phone:ComparisonScreen`: flow ×3, paper ×1; first screens/comparison_screen.dart:758
 - `phone:DataQualityScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ErrorsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:FilesSetAsideScreen`: flow ×2; first kit/draw/drawing.dart:530
