@@ -1,4 +1,17 @@
 {
+  "phone:AuditPage": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "How far apart are the tax on record and the rule of that period, and who puts it right?",
+      "leads": "The difference on black, and under it both amounts on one scale: what is recorded whole, what the rule gives hatched, the gap in amber",
+      "why": "The period is the name of the page and no longer a heading over it. Three amounts in a grey list became the figure and its two bars; what is to be done came from the foot of the page to the piece that grips into the lead, and gives way there to who has it once it was asked for. What it was read from, the rules, how sure it is and that this is no audit opinion are one piece at the end. Without amounts the finding says what it is in words, and a role that may not see them is told so."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phone:AuditScreen": {
     "rethought": {
       "by": "mc1",
@@ -95,6 +108,19 @@
       }
     }
   },
+  "phone:CorrectionSheet": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "It names the period or the check it is about under its title, and what the press does, a task and nothing sent to Odoo, stands beside the button and not over the boxes.",
+      "question": "What should be done about it, and by when?",
+      "leads": "The words of the task, in the first box, under the name of what is to be put right"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phone:OwnFindingScreen": {
     "rethought": {
       "by": "mc1",
@@ -134,11 +160,33 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:AuditButton": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "As wide as its words, and now 48 high for the thumb. On a signal it takes the ink of that ground; where asking once more is not what is waited for it is the quiet one."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:AuditOutcomes": {
     "rethought": {
       "by": "mc1",
       "on": "2027-01-01",
       "why": "A panel for how grave it is instead of a mark in every row, bars on one scale, and the reasons of what could not be looked at said once"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:AuditStanding": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "On the page of a past period it is the foot of the piece that says how the finding was made, and no longer a line between two pieces. Where the other pages of the audit still lay it between pieces it goes with them."
     },
     "seen": {
       "by": "mc1",
@@ -222,11 +270,59 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:RequestList": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "Whoever has the task leads each request, with its state and its day on the same line; the words it was asked in, and what was done about it, stand under that. It can grip into a lead, and is on lime where a task in it is this reader's to finish."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:RunProgress": {
     "rethought": {
       "by": "mc1",
       "on": "2027-01-01",
       "why": "How far the run is is a bar under its sentence, with the press that stops it below, in one piece of the kit"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SaidBy": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "One quiet line with a name and a day, looked at and kept: it stands under the words somebody wrote, and beside the state once the task is done."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonesheet:AuditStanding.showAct": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The sheet an act of the audit opens from, asking for a correction or finishing a task: it answers yes once the server took it, and the page under it is asked again. Looked at with the correction of a quarter.",
+      "question": "What does the server want to be told before this act?",
+      "leads": "The name of the act and, for a correction, of what it is about"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonetabs:CorrectionSheet.ActSheet": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The boxes stand in the order of thinking: what, then who where somebody in particular may be asked, then the day; only the first is needed, and the press waits for it.",
+      "question": "What, who and by when?",
+      "leads": "What should be done, the only box that has to be filled"
     },
     "seen": {
       "by": "mc1",
