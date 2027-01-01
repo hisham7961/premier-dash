@@ -24,6 +24,7 @@ import 'act_sheet.dart';
 import 'common_asks.dart' show entitiesInView;
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'paper_pieces.dart';
 import 'market_pieces.dart';
 
 /// Something asked of every entity: where its figure stands in the answer, and the page that answers
@@ -208,6 +209,12 @@ class _ComparedState extends State<_Compared> with Acts {
   static int _countIn(Json entity, String key) =>
       _figure(_lines.firstWhere((line) => line.key == key), entity).count ?? 0;
 
+  bool _isKnown(Json entity, String key) =>
+      _known(_figure(_lines.firstWhere((line) => line.key == key), entity));
+
+  /// Whether anything open on it could be counted at all.
+  bool _isCounted(Json entity) => _hues.keys.any((key) => _isKnown(entity, key));
+
   bool _leadsTo(_Line line, Json entity) =>
       _known(_figure(line, entity)) &&
       widget.opens.contains(idOf(entity['id'])) &&
@@ -242,6 +249,14 @@ class _ComparedState extends State<_Compared> with Acts {
     final first = named
         .where((entity) => _countIn(entity, 'in_breach') + _countIn(entity, 'overdue') > 0)
         .firstOrNull;
+    // Nothing is late only where that was counted for everybody there is.
+    final uncounted = [
+      for (final entity in _entities)
+        if (!_isKnown(entity, 'in_breach') || !_isKnown(entity, 'overdue')) entity,
+    ];
+    final begins =
+        named.isNotEmpty &&
+        (first != null || uncounted.isNotEmpty || _of('current_page') >= _of('last_page'));
     // What this reader may not see is for them to know at once. Why the records give no figure
     // waits to be asked.
     final withheld = _entities.any(
@@ -254,7 +269,7 @@ class _ComparedState extends State<_Compared> with Acts {
       grip: grip,
       child: Builder(builder: (context) => _byCompany(context, named, silent, grip)),
     );
-    Widget begin([Cuts? grip]) => _begin(first, grip);
+    Widget begin([Cuts? grip]) => _begin(first, uncounted, grip);
 
     // Every line that is an estimate is called one, so its figures go without the mark.
     return SupposedFigures(
@@ -262,51 +277,51 @@ class _ComparedState extends State<_Compared> with Acts {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
         children: [
-          if (named.isNotEmpty && Gripping.isFor(context))
-            Gripping(above: lead, below: begin)
-          else ...[
-            lead(),
-            if (named.isNotEmpty) begin(),
-          ],
-          if (refusals.isNotEmpty) RefusalNote(refusals),
-          RowPanel(
-            children: [
-              if (missing.isNotEmpty)
-                FoldRow(
-                  name: _said('missing'),
-                  isOpen: withheld,
-                  within: (context) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final one in missing)
-                        EntryRow(
-                          name: formats.list([for (final line in one.lines) _label(line)]),
-                          about: [
-                            one.why,
-                            if (one.entities.length < _entities.length)
-                              formats.list([
-                                for (final entity in one.entities)
-                                  isolated(nameOf(strings, entity) ?? ''),
-                              ]),
-                          ].join('\n'),
-                        ),
-                    ],
+          HeldTogether(
+            above: lead,
+            below: begins ? begin : null,
+            beneath: [
+              if (refusals.isNotEmpty) RefusalNote(refusals),
+              RowPanel(
+                children: [
+                  if (missing.isNotEmpty)
+                    FoldRow(
+                      name: _said('missing'),
+                      isOpen: withheld,
+                      within: (context) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final one in missing)
+                            EntryRow(
+                              name: formats.list([for (final line in one.lines) _label(line)]),
+                              about: [
+                                one.why,
+                                if (one.entities.length < _entities.length)
+                                  formats.list([
+                                    for (final entity in one.entities)
+                                      isolated(nameOf(strings, entity) ?? ''),
+                                  ]),
+                              ].join('\n'),
+                            ),
+                        ],
+                      ),
+                    ),
+                  FoldRow(
+                    name: strings('legal.compliance.howToRead'),
+                    within: (context) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Space.two,
+                      children: [
+                        for (final note in [
+                          inLanguage(strings, _meta['note'], _meta['note_ar']),
+                          inLanguage(strings, _meta['estimate_note'], _meta['estimate_note_ar']),
+                        ])
+                          if (note != null) ProseText(note, style: context.type.bodySmall),
+                        const SizedBox(height: Space.one),
+                      ],
+                    ),
                   ),
-                ),
-              FoldRow(
-                name: strings('legal.compliance.howToRead'),
-                within: (context) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: Space.two,
-                  children: [
-                    for (final note in [
-                      inLanguage(strings, _meta['note'], _meta['note_ar']),
-                      inLanguage(strings, _meta['estimate_note'], _meta['estimate_note_ar']),
-                    ])
-                      if (note != null) ProseText(note, style: context.type.bodySmall),
-                    const SizedBox(height: Space.one),
-                  ],
-                ),
+                ],
               ),
             ],
           ),
@@ -344,10 +359,16 @@ class _ComparedState extends State<_Compared> with Acts {
               countryName(strings, entity['country_code']),
               entity['currency'] as String?,
             ]),
-            figureText: switch (counted.fold(0, (sum, one) => sum + _countIn(entity, one.$1))) {
-              0 => null,
-              final all => formats.count(all),
-            },
+            // Nought is what was counted. A company nobody could count for is told from it in a word.
+            figure: _isCounted(entity)
+                ? null
+                : Text(
+                    strings('metric.unavailable'),
+                    style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                  ),
+            figureText: _isCounted(entity)
+                ? formats.count(_hues.keys.fold<int>(0, (sum, key) => sum + _countIn(entity, key)))
+                : null,
             beneath: CountDots(
               [for (final (key, hue) in counted) (_said('line.$key'), _countIn(entity, key), hue)],
               says: formats.list([
@@ -370,6 +391,18 @@ class _ComparedState extends State<_Compared> with Acts {
                       goesOn: _leadsTo(line, entity),
                       onTap: _leadsTo(line, entity) ? () => _open(line, entity) : null,
                     ),
+                // What is not known of it is named here, where its figures are looked for; why is told below.
+                if ([
+                      for (final line in _lines)
+                        if (!_known(_figure(line, entity)) &&
+                            _entities.any((one) => _known(_figure(line, one))))
+                          _label(line),
+                    ]
+                    case final unknown when unknown.isNotEmpty)
+                  EntryRow(
+                    name: strings('metric.unavailable'),
+                    about: together(strings, amidLines(unknown)),
+                  ),
               ],
             ),
           ),
@@ -416,14 +449,17 @@ class _ComparedState extends State<_Compared> with Acts {
     );
   }
 
-  /// The company to begin with, and why it is this one.
-  Widget _begin(Json? first, Cuts? grip) {
+  /// The company to begin with, and why it is this one. Where none is late as far as anybody knows, whom that is not
+  /// known of.
+  Widget _begin(Json? first, List<Json> uncounted, Cuts? grip) {
     final status = _lines.firstWhere((line) => line.key == 'in_breach');
     final leads = first != null && _leadsTo(status, first);
 
     return Tile(
       rank: leads ? Rank.signal : Rank.usual,
-      block: leads ? null : (hues) => first == null ? hues.teal : hues.coral,
+      block: leads || (first == null && uncounted.isNotEmpty)
+          ? null
+          : (hues) => first == null ? hues.teal : hues.coral,
       grip: grip,
       child: Builder(
         builder: (context) {
@@ -435,11 +471,19 @@ class _ComparedState extends State<_Compared> with Acts {
             children: [
               BesideGrip(grip, child: Headline(strings('legal.folder.beginHere'))),
               Text(
-                first == null
-                    ? strings('legal.folder.allDone')
-                    : isolated(nameOf(strings, first) ?? ''),
+                first != null
+                    ? isolated(nameOf(strings, first) ?? '')
+                    : strings(uncounted.isEmpty ? 'legal.folder.allDone' : 'metric.unavailable'),
                 style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.four, height: 1.3),
               ),
+              if (first == null && uncounted.isNotEmpty)
+                Text(
+                  [
+                    together(strings, amidLines([_said('line.in_breach'), _said('line.overdue')])),
+                    for (final entity in uncounted) isolated(nameOf(strings, entity) ?? ''),
+                  ].join('\n'),
+                  style: context.type.bodyMedium,
+                ),
               if (first != null)
                 Text(
                   together(

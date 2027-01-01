@@ -2568,12 +2568,53 @@ void main() {
       expect(page.says(said), isTrue, reason: '$said is not in:\n${page.lines.join('\n')}');
     }
     // A label that calls a figure an estimate is not followed by a mark that says it again.
-    expect(page.times('Estimated sales tax'), 1);
-    await page.tap('Why some figures are missing');
+    // It stands with its figure under the first, and under the second among what is not available.
     expect(page.times('Estimated sales tax'), 2);
+    await page.tap('Why some figures are missing');
+    expect(page.times('Estimated sales tax'), 3);
     expect(page.lines.contains('Estimate'), isFalse);
     // Neither what the two come to, nor a word for it.
     expect(page.lines.where((line) => RegExp(r'1,000\.75|22\.00|^Total').hasMatch(line)), isEmpty);
+  });
+
+  testWidgets('what could not be counted is told from nought, and nobody is said to be in time', (
+    tester,
+  ) async {
+    final uncounted = _missing('not_permitted', 'It needs the permission “View duties”.', '');
+    Json none(int id, String name) => _owes(id, {
+      'name': name,
+      'duties': {'in_breach': _counted(0), 'overdue': _counted(0), 'unknown': _counted(0)},
+      'questions_open': _counted(0),
+    });
+    final unknown = _owes(3, {
+      'name': 'Third Trading Company W.L.L.',
+      'duties': {'in_breach': uncounted, 'overdue': uncounted, 'unknown': uncounted},
+      'questions_open': uncounted,
+    });
+
+    final mixed = await _open(tester, _comparedPage, {
+      _sideBySide: _beside([none(1, 'First Trading Company W.L.L.'), unknown]),
+    });
+    expect(mixed.lines.join('|'), contains('First Trading Company W.L.L.|Kuwait, KWD|0|Third'));
+    expect(
+      mixed.lines.join('|'),
+      contains('Third Trading Company W.L.L.|Kuwait, KWD|Not available|'),
+    );
+    expect(mixed.says('Nothing is late'), isFalse);
+    // Beside its name, and where the work would begin.
+    expect(mixed.times('Not available'), 2);
+    await _unfold(mixed, 'Third Trading Company W.L.L.');
+    expect(mixed.times('Not available'), 3);
+
+    final known = await _open(tester, _comparedPage, {
+      _sideBySide: _beside([none(1, 'First Trading Company W.L.L.')]),
+    });
+    expect(known.says('Nothing is late'), isTrue);
+
+    final more = await _open(tester, _comparedPage, {
+      _sideBySide: _beside([none(1, 'First Trading Company W.L.L.')], {'last_page': 2}),
+    });
+    expect(more.says('Nothing is late'), isFalse);
   });
 
   testWidgets('each reason a figure is missing is said once, when it is asked for', (tester) async {
