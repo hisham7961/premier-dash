@@ -10,9 +10,10 @@ const AWAITED = 800;
 
 const nameOf = (el) => `${el.tagName} ${(el.getAttribute?.('aria-label') || el.textContent || '').trim()}`;
 
-/** What is remembered of the piece that opened a window. */
-export function placeOf(el) {
-    if (!el || el === el.ownerDocument?.body) return null;
+/** What is remembered of the piece that opened a window. A line of a menu is gone with its menu, so the button of that menu is what is gone back to. */
+export function placeOf(pressed) {
+    if (!pressed || pressed === pressed.ownerDocument?.body) return null;
+    const el = pressed.closest?.('[data-passes]')?.parentElement?.querySelector('button') ?? pressed;
     const round = [];
     for (let at = el.parentElement; at; at = at.parentElement) round.push(at);
 

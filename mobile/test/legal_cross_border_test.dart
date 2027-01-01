@@ -2045,6 +2045,41 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('18%.*26%', dotAll: true)), findsOneWidget);
   });
 
+  testWidgets('who may only read is told what a pricing file is for, and reads its conclusion', (
+    tester,
+  ) async {
+    final none = await _open(
+      tester,
+      _filesPage,
+      {
+        _files: {
+          'data': <Json>[],
+          'meta': {
+            'note': 'It explains a price the books already hold.',
+            'note_ar': 'يشرح سعراً موجوداً في الدفاتر.',
+          },
+        },
+      },
+      permissions: const ['legal.view'],
+    );
+    _inOrder(none, [
+      'Files nobody has approved',
+      'No file covers this period.',
+      'Transfer pricing files',
+      'It explains a price the books already hold.',
+    ]);
+
+    final page = await _open(
+      tester,
+      _filePage,
+      {
+        '$_files/21': _wholeFile({'conclusion': 'The price is that of others.'}),
+      },
+      permissions: const ['legal.view'],
+    );
+    _inOrder(page, ['Range found', 'Conclusion', 'The price is that of others.', 'A draft']);
+  });
+
   // Whoever typed the name of an agreement often named the other side in it.
   testWidgets('an agreement goes by its kind for who may not be told whom it is with', (
     tester,

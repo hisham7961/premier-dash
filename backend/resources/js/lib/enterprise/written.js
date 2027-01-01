@@ -72,3 +72,15 @@ export function wayOf(steps, followed) {
         unmeasured: [...untold].filter((text) => !steps.some((step) => step.text === text)),
     };
 }
+
+/**
+ * A step a case went around, in the words of the version the case was worked by, and else of any other. The source knows it by a code alone,
+ * which stays where no version names it.
+ * @param {object[]} versions as `/procedures/{id}` answers them
+ * @returns {(activity: string, version?: number) => string}
+ */
+export function stepSaid(versions) {
+    const of = (its, activity) => its?.steps?.find((step) => step.activity === activity)?.text;
+
+    return (activity, version = null) => of(versions.find((one) => one.version === version), activity) ?? versions.map((one) => of(one, activity)).find(Boolean) ?? activity;
+}

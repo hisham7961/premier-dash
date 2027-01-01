@@ -109,7 +109,7 @@ const Map<String, String> techEn = {
   'enterprise.tech.noPlanHere': 'No plan of this kind.',
   'enterprise.tech.built': 'What stands of the plan',
   'enterprise.tech.nextUnseen': 'Nobody has said it was seen at work',
-  'enterprise.tech.nothingNamed': 'Nothing was named that would show it',
+  'enterprise.tech.nothingNamed': 'Proof still to be named',
   'enterprise.tech.nothingNamedMeans':
       'A next version of the plan can name the change, the run, the release or the feature.',
   'enterprise.tech.weightOf': 'Weight {n}',
@@ -125,6 +125,7 @@ const Map<String, String> techEn = {
   'enterprise.tech.days': 'Days',
   'enterprise.tech.people': 'By whom',
   'enterprise.tech.nothingShowsAt': 'Nothing was named that would show: {items}',
+  'enterprise.tech.atEveryItem': 'At every item. {steps}.',
 };
 
 const Map<String, String> techAr = {
@@ -238,7 +239,7 @@ const Map<String, String> techAr = {
   'enterprise.tech.noPlanHere': 'لا توجد خطة من هذا النوع.',
   'enterprise.tech.built': 'ما قام من الخطة',
   'enterprise.tech.nextUnseen': 'لم يقل أحد إنه شاهده يعمل',
-  'enterprise.tech.nothingNamed': 'لم يُذكر ما يُثبته',
+  'enterprise.tech.nothingNamed': 'ما لم يُسمَّ إثباته بعد',
   'enterprise.tech.nothingNamedMeans':
       'يمكن لإصدار تالٍ من الخطة أن يسمّي التعديل أو الاختبار أو الإصدار أو الميزة.',
   'enterprise.tech.weightOf': 'الوزن {n}',
@@ -254,4 +255,5 @@ const Map<String, String> techAr = {
   'enterprise.tech.days': 'الأيام',
   'enterprise.tech.people': 'من',
   'enterprise.tech.nothingShowsAt': 'لم يُذكر ما يُثبت: {items}',
+  'enterprise.tech.atEveryItem': 'في كل بند. {steps}.',
 };

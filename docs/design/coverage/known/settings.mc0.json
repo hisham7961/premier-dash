@@ -37,7 +37,7 @@
     },
     {
       "page": "^RecoveryScreen$",
-      "what": "^\"(لا أوافق|سحب الاستعادة|Do not agree|Withdraw the recovery)\", 2 times before and 1 now$",
+      "what": "^\"(لا أوافق|سحب الاستعادة|Do not agree|Withdraw the recovery)\"(, 2 times before and 1 now)?$",
       "why": "Each stood at the foot and once more in a piece. They stand once, under what the decision rests on."
     },
     {
@@ -47,7 +47,7 @@
     },
     {
       "page": "^AccountSyncScreen$",
-      "what": "^(\\d{4}-\\d\\d-\\d\\d|\\d\\d:\\d\\d) \"(آخر نجاح|Last success)\", 32 times before",
+      "what": "^(\\d{4}-\\d\\d-\\d\\d|\\d\\d:\\d\\d) \"(آخر نجاح|Last success)\"(, 32 times before and \\d+ now)?$",
       "why": "All of them succeeded in the same minute, which the row of their state says once; where the minutes differ each name has its own."
     },
     {

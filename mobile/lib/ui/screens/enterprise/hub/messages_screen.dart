@@ -16,6 +16,7 @@ import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart' show isolated;
 import '../../../widgets/states.dart';
+import '../../center/told_of_one.dart';
 import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../strategy/parts/asked_acts.dart';
 import '../../strategy/parts/listing.dart' show CenterList;
@@ -48,7 +49,7 @@ class MessagesScreen extends StatefulWidget {
 /// What came, as the threads show it: all of it, also while the list under them keeps to one state.
 typedef _Came = ({Object? company, List<Json> all, int total, bool isWhole});
 
-class _MessagesScreenState extends State<MessagesScreen> {
+class _MessagesScreenState extends State<MessagesScreen> with ToldOfOne {
   List<Json> _states = const [];
   _Came? _came;
   String? _kept;
@@ -58,6 +59,12 @@ class _MessagesScreenState extends State<MessagesScreen> {
   int _turn = 0;
 
   final _list = GlobalKey();
+
+  @override
+  void letGo() {
+    _states = const [];
+    _came = null;
+  }
 
   void _keepTo(String? state) => setState(() {
     _start = {'state': ?state};
@@ -130,6 +137,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
+      nowOf(subject.desk);
       final strings = Strings.of(context);
       final hub = HubRepository(subject.desk);
       final company = subject.companies.single['id'];
@@ -176,7 +184,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
               ],
               ask: (narrowed, page) async {
                 final answer = await hub.messages(narrowed, page);
-                if (mounted) _take(company, answer, narrowed, page);
+                if (isStillOf(subject.desk)) _take(company, answer, narrowed, page);
 
                 return answer;
               },

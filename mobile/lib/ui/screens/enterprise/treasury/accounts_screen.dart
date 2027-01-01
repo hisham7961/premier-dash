@@ -21,6 +21,7 @@ import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
+import '../../center/told_of_one.dart';
 import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/listing.dart' show CenterList;
@@ -48,7 +49,7 @@ class AccountsScreen extends StatefulWidget {
   State<AccountsScreen> createState() => _AccountsScreenState();
 }
 
-class _AccountsScreenState extends State<AccountsScreen> {
+class _AccountsScreenState extends State<AccountsScreen> with ToldOfOne {
   /// The movements as they stand unnarrowed: the first of them is asked beside the accounts.
   List<Json> _rows = const [];
 
@@ -57,12 +58,19 @@ class _AccountsScreenState extends State<AccountsScreen> {
   bool _wordsAreClosed = false;
 
   @override
+  void letGo() {
+    _rows = const [];
+    _wordsAreClosed = false;
+  }
+
+  @override
   Widget build(BuildContext context) => EnterprisePage(
     page: 'enterprise.accounts',
     hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
+      nowOf(subject.desk);
       final strings = Strings.of(context);
       final desk = AccountsRepository(subject.desk);
       final acts = AccountActs(strings, desk, day: (day) => formatsOf(context).date(day));
@@ -73,13 +81,19 @@ class _AccountsScreenState extends State<AccountsScreen> {
           rows: 6,
           panel: true,
           load: desk.accounts,
-          builder: (context, told) => _told(context, told, desk, acts),
+          builder: (context, told) => _told(context, told, desk, acts, subject.desk),
         ),
       ];
     },
   );
 
-  Widget _told(BuildContext context, Json told, AccountsRepository desk, AccountActs acts) {
+  Widget _told(
+    BuildContext context,
+    Json told,
+    AccountsRepository desk,
+    AccountActs acts,
+    Object whose,
+  ) {
     final strings = Strings.of(context);
     final accounts = rowsOf(told['accounts']);
     final may = mapOf(told['may'])['decide'] == true;
@@ -154,7 +168,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
         ask: (narrowed, page) async {
           final answer = await desk.movements({...narrowed, 'movement': ?_only}, page);
           final closed = mapOf(answer['meta'])['words_are_closed'] == true;
-          if (mounted) {
+          if (isStillOf(whose)) {
             setState(() {
               _wordsAreClosed = closed;
               if (narrowed.isEmpty && page == 1 && _only == null) _rows = rowsOf(answer['data']);

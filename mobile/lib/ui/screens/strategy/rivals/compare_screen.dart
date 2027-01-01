@@ -139,7 +139,9 @@ class _Matches extends StatelessWidget {
                 child: MatchTile(asked, reader: reader, isAsked: true),
               ),
             if (rest.isNotEmpty)
-              RowPanel(children: [for (final one in rest) MatchTile(one, reader: reader)]),
+              RowPanel(
+                children: [for (final one in rest) MatchTile(one, reader: reader, isInPanel: true)],
+              ),
           ]);
         },
         row: (one) => MatchTile(one, reader: reader),

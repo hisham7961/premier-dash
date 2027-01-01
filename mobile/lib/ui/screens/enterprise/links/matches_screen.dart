@@ -13,6 +13,7 @@ import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
+import '../../center/told_of_one.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/asked_acts.dart';
@@ -41,9 +42,15 @@ class MatchesScreen extends StatefulWidget {
   State<MatchesScreen> createState() => _MatchesScreenState();
 }
 
-class _MatchesScreenState extends State<MatchesScreen> {
+class _MatchesScreenState extends State<MatchesScreen> with ToldOfOne {
   Json _meta = const {};
   final _chosen = <int, Json>{};
+
+  @override
+  void letGo() {
+    _meta = const {};
+    _chosen.clear();
+  }
 
   void _tick(Json match, bool on) =>
       setState(() => on ? _chosen[idOf(match['id'])] = match : _chosen.remove(idOf(match['id'])));
@@ -55,6 +62,7 @@ class _MatchesScreenState extends State<MatchesScreen> {
     filters: widget.filters,
     hasSides: true,
     regions: (context, subject) {
+      nowOf(subject.desk);
       final strings = Strings.of(context);
       final things = ThingsRepository(subject.desk);
       final acts = ThingActs(strings, things);
@@ -78,7 +86,7 @@ class _MatchesScreenState extends State<MatchesScreen> {
           ],
           ask: (narrowed, page) async {
             final answer = await things.matches(narrowed, page);
-            if (mounted) {
+            if (isStillOf(subject.desk)) {
               setState(() {
                 _meta = mapOf(answer['meta']);
                 if (page == 1) _chosen.clear();
@@ -207,10 +215,13 @@ class _Register extends StatelessWidget {
 }
 
 /// How sure, and what speaks for it.
-String _why(Strings strings, Json match) => together(strings, [
-  saidBy(strings, mapOf(match['sureness'])['title']) ?? '',
-  for (final one in rowsOf(match['for'])) saidBy(strings, one['title']) ?? '',
-]);
+String _why(Strings strings, Json match) => together(
+  strings,
+  amidLines([
+    saidBy(strings, mapOf(match['sureness'])['title']) ?? '',
+    for (final one in rowsOf(match['for'])) saidBy(strings, one['title']) ?? '',
+  ]),
+);
 
 /// How many are asked: a lane for each kind, two circles for each question, larger the more money lies on it. A press
 /// on a lane leaves the rest out.

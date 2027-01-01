@@ -334,6 +334,8 @@ html[data-theme='dark'] .is-wide .reg__on { background: linear-gradient(var(--fi
 
 @media (max-width: 640px) {
     .reg { --table-inset: var(--space-4); }
+    /* Under a note the acts have a row of their own and begin it. */
+    .reg__line > .reg__notes + .reg__acts { margin: var(--space-2) 0 0; }
     /* The figures of the head in one line, and the drawing a press away: the rows begin in the first window. */
     .reg__lead, .reg__head--tall .reg__lead, .is-drawn.reg__head--tall .reg__lead { flex: 1 1 100%; grid-template: 'held second show' auto 'drawing drawing drawing' auto 'notes notes notes' auto / auto minmax(0, 1fr) auto; gap: 0 var(--space-4); min-block-size: 0; padding: var(--space-3) var(--space-4); }
     .reg__head--tall .reg__lead:has(> .reg__acts) { padding-block-end: var(--space-3); }
