@@ -14,6 +14,9 @@ import '../../widgets/primitives.dart';
 import '../legal/act_sheet.dart';
 import 'office/brief_points.dart' show PointLight;
 
+/// The two parts of it, for a page that puts something of its own between them.
+enum SwitchPart { center, companies }
+
 class CenterSwitch extends StatelessWidget {
   const CenterSwitch({
     super.key,
@@ -21,6 +24,7 @@ class CenterSwitch extends StatelessWidget {
     required this.turn,
     required this.done,
     this.own = const {},
+    this.only,
   });
 
   /// `{is_on, since, by, reason, may, companies: [{id, name, name_ar, is_on, is_paused, since, by, reason, may}]}`.
@@ -35,6 +39,9 @@ class CenterSwitch extends StatelessWidget {
 
   /// Keys of a center for what it says otherwise than the strategic one, by the key that is replaced.
   final Map<String, String> own;
+
+  /// The one part that is drawn here. Without it both are, beside each other where there is room.
+  final SwitchPart? only;
 
   String _say(Strings strings, String key, [Map<String, Object?>? args]) =>
       strings(own[key] ?? 'strategy.web.settings.$key', args);
@@ -87,6 +94,8 @@ class CenterSwitch extends StatelessWidget {
     Widget lead([Cuts? grip]) => _whole(context, rows, grip);
     Widget among([Cuts? grip]) => _among(context, rows, grip);
 
+    if (only == SwitchPart.companies) return _each(context, rows);
+
     // On a tablet every company stands beside the switch of all of them, where half the window was empty.
     return Sides([
       if (rows.isEmpty)
@@ -97,7 +106,7 @@ class CenterSwitch extends StatelessWidget {
         lead(),
         among(),
       ],
-      Aside(_each(context, rows)),
+      if (only == null) Aside(_each(context, rows)),
     ]);
   }
 

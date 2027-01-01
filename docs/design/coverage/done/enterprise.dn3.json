@@ -697,8 +697,8 @@
     },
     "judged": {
       "by": "judge-dn3",
-      "on": "2026-12-31",
-      "words": "Fourteen rows of one text became two rows with the forms each ran in, and over them the words of the company as dots, those without a word as rings. The text most of them share is on lime, and one press gives its creatives a word with every one ticked and free to be left out. With no word given yet the count and the rings stand beside each other over the whole width."
+      "on": "2027-01-01",
+      "words": "With words given they are rows of dots in their own hues and the creatives without one are rings at the end; with none given fourteen rings say it alone. Two texts are two rows with the forms they ran in. The window for a word has every form ticked. Who may only read sees the same on graphite without a press. With no creatives at all it says what a word is good for and leads to where a system is connected."
     }
   },
   "web:enterprise.experiment": {
@@ -727,8 +727,8 @@
     },
     "judged": {
       "by": "judge-dn3",
-      "on": "2026-12-31",
-      "words": "The question leads, then what was found in words, the figure, and its span against nought in coral, teal or hatched where it may be nothing. The two groups stand beside it by their rates, the plan under it. Before it is read the same place shows its days with today marked. A span with two negative ends reads in order in Arabic, from the first to the second."
+      "on": "2027-01-01",
+      "words": "Read, it answers in words first, then the figure, then the span on its side of nought; no difference is grey and hatched across the line. A draft on its first day shows its days and asks on lime whether it has begun. What was counted is entered group by group in one window that fits 900 high, and the plan is changed with all it said before standing in the boxes."
     }
   },
   "web:enterprise.experiments": {
@@ -751,8 +751,8 @@
     ],
     "judged": {
       "by": "judge-dn3",
-      "on": "2026-12-31",
-      "words": "Every experiment that was read is a span around one line of no difference, so less, more and no difference are told apart by where they lie and not by a word; what is ended and unread leads on lime, what runs shows its days on sky. The empty page says once what to write, what is then kept, and that nothing is changed from here."
+      "on": "2027-01-01",
+      "words": "Five answers are five spans around one line, so which way each went is seen before a word is read, and the one observed without chance is hatched among the full ones. What ended unread is on lime and what runs lies on sky along its days. A row reads as one sentence now: days, how it was divided, what came of it. The first day has one sentence and the press that writes the first."
     }
   },
   "web:enterprise.improvement": {
@@ -854,8 +854,8 @@
     },
     "judged": {
       "by": "judge-dn3",
-      "on": "2026-12-31",
-      "words": "One bar holds the whole question: what arrived is solid, what is missing hatched in coral, and under it how much came back against the most that was suspected. Nobody follows it is lime with two presses; followed, explained, waiting, settled and let go each have their own colour and sentence. Its area is marked in the row of the center though its address begins otherwise. Seen in seven states, letting go asks in coral and names the second person."
+      "on": "2027-01-01",
+      "words": "The sum that is missing is the largest figure, and the band under it shows it as the hatched end of what was expected; taken too much, the band turns and the end is what is over; not known, the whole band is grey and says so. Who follows it stands beside it, on lime only while nobody does. Its period is a month in words and no longer a code. Letting it go names the payout and says that a second person has to agree."
     }
   },
   "web:enterprise.plan": {
@@ -980,8 +980,8 @@
     },
     "judged": {
       "by": "judge-dn3",
-      "on": "2026-12-31",
-      "words": "The stores stand under each other with a dot for every least price and a line for how far a price may differ, so the store with the loosest rule is seen before a word is read; what waits is dotted. The waiting rule is on lime, the one that ends next on graphite with its day. In a hand the dots keep their heading. Where nothing was said yet both proposals and the way to the audit stand in the empty page."
+      "on": "2027-01-01",
+      "words": "Each store is a lane: a dot for every least price, and along one scale how far a price may differ, the asked part dotted beyond what holds. The rule that waits and the one that ends next stand over each other beside it. In the rows the number comes first and the day at the end of a line is no longer torn from its year. Nothing said yet offers both kinds of rule and the audit."
     }
   },
   "web:enterprise.procedure": {
@@ -1081,26 +1081,26 @@
   "web:enterprise.processes": {
     "rethought": {
       "by": "dn3",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "How does this process run as it was agreed, and what is to change about it?",
-      "leads": "The way itself: its steps from the first to the last, work and waiting between them, the agreed times as brackets over the stretch they hold for; on lime the change, the target or the thought that waits for somebody",
-      "why": "What was agreed was a list of labels, some of them the names the server uses. The agreed way is drawn, a proposal stands against what holds, targets and thoughts follow where they are worked on, and every process there is stands below with what it has and what it lacks."
+      "leads": "The way itself: its steps from the first to the last, work and waiting between them, the agreed times as brackets over the stretch they hold for; on lime the change, the target or the thought that waits for somebody, and under that what would change or what is agreed",
+      "why": "What was agreed was a list of labels, some of them the names the server uses. The agreed way is drawn and lies across from 768 on; an agreement of a line or two stands beside it under what waits, a longer one faces its proposal below. Targets and thoughts follow where they are worked on, and every process there is stands last with what it has and what it lacks."
     },
     "seen": {
       "by": "dn3",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "with": {
       "steps:AgreedWay": {
-        "words": "The way is a line with its stretches, since an agreed time is about a stretch and not about a step",
-        "looked": "Agreed, waiting and nothing agreed, both languages, 1440 and 390"
+        "words": "The way is a line with its stretches, since an agreed time is about a stretch and not about a step; it runs down only where a step would have less than 74 for its name",
+        "looked": "Agreed, waiting and nothing agreed, both languages, 1440, 1280, 768 and 390"
       },
       "part:enterprise/ops/AgreedVersion": {
-        "words": "What holds in words, by whom and why; beside its proposal it says it shorter",
-        "looked": "Agreed and waiting, light and dark"
+        "words": "A piece of its own for one version: what it says, why and by whom; a proposal says it shorter, for its why stands on lime",
+        "looked": "Agreed, waiting and with five lines, light and dark"
       },
       "part:enterprise/ops/EveryProcess": {
-        "words": "All processes as presses, with what is written of each",
+        "words": "All processes as presses, with what is written of each in one sentence; the open one lies on a ground that keeps its words in line",
         "looked": "As it is and with none agreed, 1440 and 390"
       },
       "part:enterprise/ops/EvidenceSides": {
@@ -1108,12 +1108,12 @@
         "looked": "A thought with both and with one of them, light and dark"
       },
       "part:enterprise/ops/ProcessNext": {
-        "words": "The one thing this process needs next, on lime where the reader can do it",
+        "words": "The one thing this process needs next, on lime where the reader can do it; a proposal is told as one that waits",
         "looked": "Each of its states through changed answers"
       },
       "part:enterprise/ops/ProcessTargets": {
-        "words": "Each target with what it was, what it is to be and its acts called by its name",
-        "looked": "Holding and waiting, 1440"
+        "words": "Each target with its days and who answers for it in one line, what it was before in the next, and its acts called by its name",
+        "looked": "Holding, set apart and waiting, 1440 and 768"
       },
       "part:enterprise/ops/ThoughtRows": {
         "words": "Each thought with how it is tried and its two sides, its acts called by its name",
@@ -1122,8 +1122,8 @@
     },
     "judged": {
       "by": "judge-dn3",
-      "on": "2026-12-31",
-      "words": "A process is its way from the first step to the last, and the time agreed for a stretch is a bracket under exactly that stretch, hatched while it is only proposed. What comes first is on lime: an answer, an agreement, or a thought nobody tried. Every other process is at the foot, those with nothing written as names to press. The page comes at the height it keeps."
+      "on": "2027-01-01",
+      "words": "The way lies across the lead down to 768 with the agreed hours as brackets under the stretch they hold for. What would change stands right beside it, under the reason and the way to the answer, where a tall lime piece stood half empty before; an agreement of many lines faces its proposal below instead. A target says its days and who answers for it in one line. With nothing written the three presses that begin it are on lime."
     }
   },
   "web:enterprise.project_plan": {
@@ -1155,7 +1155,7 @@
     "judged": {
       "by": "judge-dn3",
       "on": "2027-01-01",
-      "words": "The items stand as houses, as wide as they weigh and as high as their steps, under the range they come to. The one nobody saw at work has its act on lime. What all items share of their steps is said once under the rows."
+      "words": "Five items are five houses, as wide as they weigh, and the one with a dashed top floor is the one nobody has seen at work, named on lime with its press. The range over them says how much is only assumed. Reasons, days and people stand once beside them. At 390 the houses keep their floors and the narrow ones turn their names. Saying that it was seen names the item and asks how."
     }
   },
   "web:enterprise.project_plans": {
@@ -1187,7 +1187,7 @@
     "judged": {
       "by": "judge-dn3",
       "on": "2027-01-01",
-      "words": "Every project is a lane on one hundred, the one something is told of first, the silent one hatched whole, the unanswered one an outline. The plan that waits is on lime and the projects without a plan are presses. Before it was three lists of sentences."
+      "words": "Each project is a lane on one hundred: hatched as far as it may have come, grey where nothing tells it, an outline where its plan still waits. That waiting plan is on lime with its reason, and under it stand the projects nobody wrote a plan for, each a press that opens the form with it chosen. On the first day one sentence says what a plan is needed for and the way to the work itself stays."
     }
   },
   "web:enterprise.supply_rules": {

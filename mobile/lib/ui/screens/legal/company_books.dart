@@ -50,38 +50,34 @@ class BooksPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
 
     return AsyncSection<Json>(
+      called: strings('legal.books.title'),
       load: desk.record.books,
       panel: true,
       builder: (context, read) {
         final (books, meta) = (rowsOf(read['data']), mapOf(read['meta']));
         final areSomewhere = meta['source'] != null;
+        final days = [
+          for (final book in books)
+            if ((
+                  DateTime.tryParse('${book['covers_from']}'),
+                  DateTime.tryParse('${book['covers_to']}'),
+                )
+                case (final from?, final to?))
+              (from, to),
+        ];
+        // One lane for all the files: what one of them leaves open beside the others is seen in it.
+        final (first, last) = days.length < 2
+            ? (null, null)
+            : (
+                days.map((one) => one.$1).reduce((one, other) => one.isBefore(other) ? one : other),
+                days.map((one) => one.$2).reduce((one, other) => one.isAfter(other) ? one : other),
+              );
 
-        return Panel(
+        return RowPanel(
           title: strings('legal.books.title'),
-          note: textIn(strings, meta['note']),
-          rows: [
-            if (!areSomewhere)
-              SaidInstead(strings('legal.books.noSource'))
-            else if (books.isEmpty)
-              SaidInstead(strings('legal.books.none')),
-            for (final book in books)
-              PanelRow(
-                onTap: () => _open(context, book),
-                children: [
-                  FigureRow(
-                    start: Text(
-                      isolated('${book['file_name']}'),
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    end: StandingChip(bookStanding(strings, book)),
-                  ),
-                  ProseText(_covers(context, book), style: theme.textTheme.bodySmall),
-                ],
-              ),
-          ],
+          about: textIn(strings, meta['note']),
           foot: mapOf(meta['rights'])['prepare'] == true && areSomewhere
               ? ActRow(
                   [RecordAct.asking(strings('legal.books.add'), () => _adding(context, meta))],
@@ -92,6 +88,25 @@ class BooksPanel extends StatelessWidget {
                   },
                 )
               : null,
+          children: [
+            if (!areSomewhere)
+              SaidInstead(strings('legal.books.noSource'))
+            else if (books.isEmpty)
+              SaidInstead(strings('legal.books.none')),
+            for (final book in books)
+              EntryRow(
+                name: isolated('${book['file_name']}'),
+                about: _covers(context, book),
+                state: switch (bookStanding(strings, book)) {
+                  // Which of them counts is what tells the files apart.
+                  (:final label, mark: Mark.good) => NewsMark(label, news: News.good),
+                  final standing => RecordFold.stateOf(standing),
+                },
+                beneath: first == null || last == null ? null : _Covered(book, first, last),
+                goesOn: true,
+                onTap: () => _open(context, book),
+              ),
+          ],
         );
       },
     );
@@ -139,6 +154,39 @@ class BooksPanel extends StatelessWidget {
         ...asks,
       ],
       send: (said) => desk.record.readBooks(said['file'] as ChosenFile, sendable(asks, said)),
+    );
+  }
+}
+
+/// The days one file holds, on the days of all of them: whole where it counts, hatched until somebody
+/// approved it.
+class _Covered extends StatelessWidget {
+  const _Covered(this.book, this.first, this.last);
+
+  final Json book;
+  final DateTime first;
+  final DateTime last;
+
+  @override
+  Widget build(BuildContext context) {
+    final (from, to) = (
+      DateTime.tryParse('${book['covers_from']}'),
+      DateTime.tryParse('${book['covers_to']}'),
+    );
+    if (from == null || to == null) return const SizedBox.shrink();
+    final all = last.difference(first).inDays + 1;
+
+    return ExcludeSemantics(
+      child: HoldLane(
+        from.difference(first).inDays / all,
+        (to.difference(first).inDays + 1) / all,
+        today: -1,
+        how: const {'accepted', 'approved'}.contains(book['state'])
+            ? Holding.stands
+            : Holding.ahead,
+        hue: (hues) => hues.azure,
+        high: Space.two,
+      ),
     );
   }
 }

@@ -12,9 +12,8 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/signs.dart';
-import '../../widgets/choice_menu.dart';
+import '../../kit/kit.dart' hide Choice;
+import 'books_year.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -74,23 +73,37 @@ RecordAct _asking(
   quiet: quiet,
 );
 
-class CompletePanel extends StatefulWidget {
-  const CompletePanel(this.desk, {super.key, required this.onWritten});
+/// How far each month of the year is closed, as books on a shelf under one word for all of them; then the
+/// months by name, those that stand the same in one line, and last what is expected in the books.
+class CompletePanel extends StatelessWidget {
+  const CompletePanel(
+    this.desk, {
+    super.key,
+    required this.onWritten,
+    required this.year,
+    required this.onYear,
+  });
 
   final CompanyDesk desk;
   final Future<void> Function() onWritten;
 
-  @override
-  State<CompletePanel> createState() => _CompletePanelState();
-}
+  /// Null until the reader chose one: the server answers with the year that runs.
+  final int? year;
+  final ValueChanged<int> onYear;
 
-class _CompletePanelState extends State<CompletePanel> {
-  int? _year;
+  static const _stand = {
+    'no_data': BookIs.unopened,
+    'partial': BookIs.again,
+    'unverified': BookIs.open,
+    'reconciled': BookIs.waits,
+    'approved': BookIs.closed,
+  };
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
-    key: ValueKey(_year),
-    load: () => widget.desk.record.booksComplete(year: _year),
+    key: ValueKey(year),
+    called: _said(Strings.of(context), 'title'),
+    load: () => desk.record.booksComplete(year: year),
     panel: true,
     builder: (context, read) {
       final (months, meta) = (rowsOf(read['data']), mapOf(read['meta']));
@@ -98,54 +111,108 @@ class _CompletePanelState extends State<CompletePanel> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
-        children: [_months(context, months, meta), _expected(context, months, meta)],
+        children: [
+          HeldTogether(
+            above: (grip) => _shelf(context, months, meta, grip),
+            below: months.isEmpty
+                ? null
+                : (grip) => _months(context, months, mapOf(meta['together'])['key'], grip),
+          ),
+          _expected(context, months, meta),
+        ],
       );
     },
   );
 
-  Widget _months(BuildContext context, List<Json> months, Json meta) {
-    final strings = Strings.of(context);
-    final years = listOf(meta['years']);
+  Widget _shelf(BuildContext context, List<Json> months, Json meta, Cuts? grip) => Tile(
+    rank: Rank.lead,
+    beside: YearPick.among(meta, onYear),
+    title: _said(Strings.of(context), 'title'),
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final inOrder = [...months]
+          ..sort((one, other) => '${one['month']}'.compareTo('${other['month']}'));
+        final together = nameOf(strings, meta['together']);
 
-    return Panel(
-      title: _said(strings, 'title'),
-      note: _said(strings, 'body'),
-      rows: [
-        if (years.length > 1)
-          PanelRow(
-            children: [
-              ChoiceMenu<int>(
-                label: strings('legal.books.months.year'),
-                value: countOf(meta['year']),
-                choices: [for (final year in years) (countOf(year), '$year')],
-                onChanged: (year) => setState(() => _year = year),
-              ),
-            ],
-          ),
-        if (months.isEmpty) SaidInstead(strings('legal.books.months.none')),
-        for (final month in months)
-          PanelRow(
-            onTap: () => openPage<void>(
-              context,
-              MonthScreen(
-                desk: widget.desk,
-                month: '${month['month']}',
-                onWritten: widget.onWritten,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (together != null && months.isNotEmpty)
+              Text(together, style: FigureSize.high.words(context)),
+            if (months.isEmpty)
+              SaidInstead(strings('legal.books.months.none'))
+            else if (months.length > 1)
+              MonthShelf([
+                for (final one in inOrder)
+                  MonthBook(
+                    _monthName(context, one['month']),
+                    _stand[one['state']] ?? BookIs.unopened,
+                    bookStanding(strings, one).label,
+                  ),
+              ], says: _said(strings, 'title')),
+            AboveGrip(
+              grip,
+              child: Text(
+                _said(strings, 'body'),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
               ),
             ),
-            children: [
-              FigureRow(
-                start: Text(
-                  _monthName(context, month['month']),
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                end: StandingChip(bookStanding(strings, month)),
+          ],
+        );
+      },
+    ),
+  );
+
+  Widget _months(BuildContext context, List<Json> months, Object? together, Cuts? grip) {
+    final strings = Strings.of(context);
+
+    return HeldPart(
+      grip: grip,
+      title: strings('legal.audit.law.by.month'),
+      children: [
+        for (final run in runsOf(months, (one) => '${one['state']} ${_because(strings, one)}'))
+          if (run case [final one])
+            // The word over the shelf is of this month alone where it is the only one.
+            _month(context, one, isSaid: months.length == 1 && one['state'] == together)
+          else
+            FoldRow(
+              name: runName(context, run),
+              about: _because(strings, run.first),
+              state: _news(bookStanding(strings, run.first)),
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [for (final one in run) _month(context, one, isSaid: true)],
               ),
-              if (_because(strings, month) case final words?)
-                ProseText(words, style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
+            ),
       ],
+    );
+  }
+
+  static NewsMark _news(Standing standing) => NewsMark(
+    standing.label,
+    news: switch (standing.mark) {
+      Mark.warning => News.watch,
+      Mark.good => News.good,
+      _ => News.calm,
+    },
+  );
+
+  /// [isSaid] where the line over it says already how it stands and why.
+  Widget _month(BuildContext context, Json month, {bool isSaid = false}) {
+    final strings = Strings.of(context);
+
+    return EntryRow(
+      name: _monthName(context, month['month']),
+      about: isSaid ? null : _because(strings, month),
+      state: isSaid ? null : _news(bookStanding(strings, month)),
+      goesOn: true,
+      onTap: () => openPage<void>(
+        context,
+        MonthScreen(desk: desk, month: '${month['month']}', onWritten: onWritten),
+      ),
     );
   }
 
@@ -167,47 +234,51 @@ class _CompletePanelState extends State<CompletePanel> {
 
   Widget _expected(BuildContext context, List<Json> months, Json meta) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final (expected, proposed) = (rowsOf(meta['expected']), rowsOf(meta['proposed']));
     final mayReview = mapOf(meta['rights'])['review'] == true;
     final chosen = <Choice>[
       for (final month in months) ('${month['month']}', _monthName(context, month['month']), null),
     ];
-    Future<void> written(Object _) => widget.onWritten();
-    Widget row(Json one, List<String?> about, RecordAct act) => PanelRow(
-      children: [
-        Text(accountName(one), style: Theme.of(context).textTheme.titleSmall),
-        for (final line in about.nonNulls) ProseText(line, style: small),
-        if (mayReview) ActRow([act], done: written),
-      ],
+    Future<void> written(Object _) => onWritten();
+    Widget row(Json one, List<String?> about, RecordAct act) => FoldRow(
+      name: accountName(one),
+      about: [_expects(strings, one), ?about.firstOrNull].join('\n'),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          for (final line in about.skip(1).nonNulls) ProseText(line, style: context.type.bodySmall),
+          if (mayReview) ActRow([act], done: written),
+        ],
+      ),
     );
 
-    return Panel(
+    return RowPanel(
       title: _said(strings, 'expected'),
-      rows: [
-        if (expected.isEmpty) SaidInstead(_said(strings, 'noneExpected')),
+      about: expected.isEmpty ? _said(strings, 'noneExpected') : null,
+      foot: mayReview ? ActRow([_expect(context, chosen)], done: written) : null,
+      children: [
         for (final one in expected)
           row(one, [
-            _expects(strings, one),
             _said(strings, 'since', {'month': _monthName(context, one['from'])}),
             if (one['until'] case final until?)
               _said(strings, 'until', {'month': _monthName(context, until)}),
             _byOn(strings, one['said_by'], one['said_at']),
           ], _noLonger(strings, one, chosen)),
         if (proposed.isNotEmpty) ...[
-          PanelRow(
-            children: [
-              Text(_said(strings, 'proposed'), style: Theme.of(context).textTheme.labelLarge),
-            ],
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: Space.two),
+            child: Text(
+              _said(strings, 'proposed'),
+              style: context.type.labelMedium?.copyWith(color: context.shades.text2),
+            ),
           ),
           for (final one in proposed)
             row(one, [
-              _expects(strings, one),
               strings.plural('legal.books.complete.seenIn', countOf(one['in_months'])),
             ], _expect(context, chosen, from: one)),
         ],
       ],
-      foot: mayReview ? ActRow([_expect(context, chosen)], done: written) : null,
     );
   }
 
@@ -249,7 +320,7 @@ class _CompletePanelState extends State<CompletePanel> {
         'every_months': '${from?['every_months'] ?? 1}',
         'from': ?first,
       },
-      (said) => widget.desk.record.expectInBooks({
+      (said) => desk.record.expectInBooks({
         ...sendable(asks, said),
         'every_months': int.parse('${said['every_months']}'),
       }),
@@ -272,7 +343,7 @@ class _CompletePanelState extends State<CompletePanel> {
       'noLonger',
       asks: asks,
       quiet: true,
-      (said) => widget.desk.record.expectNoLonger(idOf(one['id']), sendable(asks, said)),
+      (said) => desk.record.expectNoLonger(idOf(one['id']), sendable(asks, said)),
     );
   }
 }

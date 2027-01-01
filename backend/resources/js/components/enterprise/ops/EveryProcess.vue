@@ -7,7 +7,7 @@ import { computed } from 'vue';
 import RowList from '../../legal/RowList.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
-import { inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, inOneLine } from '../../../lib/bilingual.js';
 import { useProcessWords } from '../../../lib/enterprise/processes.js';
 
 const props = defineProps({
@@ -25,7 +25,7 @@ const told = computed(() => props.processes.map((one) => {
     const says = [
         one.stands ? word('agreedSince', { day: day(one.stands.approved_at) }) : null, one.waits ? word('changeWaits') : null,
         targets > 0 ? tn('enterprise.ops.targetsOf', targets) : null, thoughts > 0 ? tn('enterprise.ops.thoughtsOf', thoughts) : null,
-    ].filter(Boolean);
+    ].filter(Boolean).map((its, n) => (n > 0 ? amidLine(its) : its));
 
     return { key: one.key, name: say(one.name), says };
 }));

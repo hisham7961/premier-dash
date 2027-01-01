@@ -4,7 +4,7 @@ import FoldedPart from '../../legal/FoldedPart.vue';
 import RowList from '../../legal/RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { computed } from 'vue';
-import { calledBy } from '../../../lib/bilingual.js';
+import { calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -19,9 +19,8 @@ const days = (one) => (one.until_day ? word('fromTo', { from: day(one.from_day),
 const asRow = (one) => ({
     key: one.id, one, name: one.says, state: word(`states.${one.state}`), tone: TONES[one.state],
     about: [
-        days(one),
+        inOneLine([days(one), one.owner && word('aim.answers', { name: one.owner })], locale.value),
         one.was ? word('aim.was', { was: one.was, from: day(one.was_from), to: day(one.was_to) }) : word('aim.wasUnknown'),
-        one.owner && word('aim.answers', { name: one.owner }),
         one.state === 'proposed' && word('waitsFor'),
         ...one.exceptions.filter(({ is_over: over }) => !over).map((its) => word('aim.excepted', { days: days(its), why: its.why })),
     ],
