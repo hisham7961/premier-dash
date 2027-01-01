@@ -531,20 +531,15 @@
   },
   "web:workforce.messages.one": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "What does this one message say, and what do I answer",
-      "leads": "Its words, large, with the work it is about and the answer under them",
-      "why": "A page behind the list became the reading side of the list, and its address opens it there"
+      "by": "rw0",
+      "on": "2027-01-01",
+      "question": "What was written to me here, and does it want an answer?",
+      "leads": "the words of the open message, large, with its sender, the work it became and Answer",
+      "why": "A message opened by its address that is in no box now has its sender, first words and state in the list as well, taken from the one that is read beside it, in place of a row that only said Message"
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Opened from its row on a phone it takes the page, with the way back to the inbox over it: kind, from whom to whom, the hour, then the words as the largest thing and the one act. What it is about is a link where the reader may go, and else the title says it once."
+      "by": "rw0",
+      "on": "2027-01-01"
     }
   },
   "web:workforce.mine": {
@@ -648,14 +643,14 @@
   "web:workforce.performance.item": {
     "rethought": {
       "by": "rw0",
-      "on": "2026-12-31",
-      "question": "How good is the work of this employee, and on how many results does that rest?",
-      "leads": "The measure that speaks for the employee, large, as so many of so many, with the others as counts one can see under it",
-      "why": "Of the seven facts beside it five often said that there was none of something, each with a name of its own; now what there is stands by name and what there is none of is said in one paragraph, so that the time of a run and the version are found at once."
+      "on": "2027-01-01",
+      "question": "How good is the work of this one employee?",
+      "leads": "the measure that speaks for it, its bars as tall as the room, with every other counted measure under it",
+      "why": "How each measure is counted came out of its fold and stands under the blue piece where nothing is unknown, so the work is as tall as its words; with few measures the first bars take the room that was empty"
     },
     "seen": {
       "by": "rw0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "exceptions": [
       {
@@ -663,12 +658,7 @@
         "why": "An employee of whom nothing is counted yet is led by the sentence that says so and what would fill it, and has no figure to lift"
       }
     ],
-    "with": {},
-    "judged": {
-      "by": "judge-rw0",
-      "on": "2026-12-31",
-      "words": "2 of 2 accepted the first time as two wide bars, seven other measures under it; one with nothing counted yet, Faisal, is led by that sentence with the reasons beneath, and no nought is drawn."
-    }
+    "with": {}
   },
   "web:workforce.person": {
     "rethought": {
@@ -745,14 +735,14 @@
   "web:workforce.quality.item": {
     "rethought": {
       "by": "rw0",
-      "on": "2026-12-31",
-      "question": "May this result count, and what was checked?",
-      "leads": "The result with its figure and drawing, the verdict gripping beside it",
-      "why": "The checks stand with the result while a verdict is awaited and with what is told of the review afterwards; only two unknown things beside the result keep them under it, so neither column stands half empty."
+      "on": "2027-01-01",
+      "question": "Does this result hold, and may it count?",
+      "leads": "the result with its drawing and checks, the verdict on the lime gripping into it, what is not known right under the verdict",
+      "why": "While a verdict is awaited up to six reasons for what is not known stand in two columns beside the result, over what is told of the review; the note box is lower for it, and no side piece ends empty"
     },
     "seen": {
       "by": "rw0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "exceptions": [
       {
@@ -765,11 +755,6 @@
         "words": "The checks that may be set aside, ticked, then the reason; it names the piece of work under its title and says that nothing leaves the platform by it",
         "looked": "Set checks aside, Arabic, dark, 1440, on review 12 with the answer altered in the browser: no review of the invented world has a check that fails"
       }
-    },
-    "judged": {
-      "by": "judge-rw0",
-      "on": "2027-01-01",
-      "words": "Seen waiting and accepted: 1,288,070 KWD with its days as posts and the ten checks on black, the verdict given on lime beside it with its note; once accepted the same place is teal with the word, by whom and when, and the checks go over to the review."
     }
   },
   "web:workforce.results": {

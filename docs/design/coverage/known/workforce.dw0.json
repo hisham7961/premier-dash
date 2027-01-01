@@ -76,7 +76,7 @@
         {
             "page": "^workforce\\.mine$",
             "what": "^(لا عمل بين يديك\\.|لم يُعتذر عن أي عمل\\.|لا شيء متوقف\\.)$",
-            "why": "A kind with nothing in it says 0 beside its name in the ink piece and opens no empty list"
+            "why": "Kinds with nothing in them are named together in one line at the foot of the ink piece, after Nothing in, each still to be pressed; seen as a colleague with one kind of five and as a manager with four"
         },
         {
             "page": "^workforce\\.work$",

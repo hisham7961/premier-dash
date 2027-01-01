@@ -187,7 +187,19 @@ class _Limits extends StatelessWidget {
             ],
           ),
         )
-      else
+      else if (nearest.state == LimitState.unknown &&
+          nearest.dutyLink == null &&
+          nearest.days(strings.isArabic).isEmpty) ...[
+        // Nothing is known of this limit but that it was not compared, which the lead says.
+        _Nearest(
+          limit: nearest,
+          grip: null,
+          outlook: forecastFailed
+              ? strings('legal.threshold.outlookFailed')
+              : _outlook(strings, nearest),
+        ),
+        if (registrations != null) Tile(child: registrations),
+      ] else
         ...gripped(
           context,
           above: (grip) => _Nearest(
@@ -233,7 +245,11 @@ class _Limits extends StatelessWidget {
         ),
       if (RegistrationLimit.notSaid(data, strings.isArabic).toList() case final said
           when said.isNotEmpty)
-        Aside(Tile(child: SmallWords(said))),
+        // Alone beside the limit it would hold a whole column for one sentence.
+        if (others.isEmpty && leftOut.isEmpty)
+          Tile(child: SmallWords(said))
+        else
+          Aside(Tile(child: SmallWords(said))),
       notes,
     ]);
   }

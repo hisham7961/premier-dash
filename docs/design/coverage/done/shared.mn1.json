@@ -8,6 +8,11 @@
     "seen": {
       "by": "mn1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "Only the looks that really stand in the drawing above are named, shown, follows from the days, not yet, not told, each with a small floor in its own texture; a finished plan has a key of one word, and beside the corner it goes into lines by itself."
     }
   },
   "phonepart:HouseFront": {
@@ -19,6 +24,11 @@
     "seen": {
       "by": "mn1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "One plot of the street, filled from the ground as high as is shown and hatched up to where it might be; what waits for a second person is an empty front with its words in it. Two fronts with the same name are still told apart by how high they stand."
     }
   }
 }

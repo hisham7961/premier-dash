@@ -49,6 +49,12 @@ test('opening a thread reads what was unread and nothing else, and "told" stands
     page.close();
 });
 
+test('a message that is in no box of the list is told there from the one that is read beside it', async () => {
+    const page = await open('/workforce/messages/51', { '/messages': { data: [], meta: { page: 1, pages: 1, total: 0, unread: 0, may: [] } }, '/messages/51': thread([request({ id: 51, words: 'What do the gloves cost us' })]) });
+    assert.match(page.text().split('About this work')[0], /What do the gloves cost us/, 'its row stands before what is read, and says its words');
+    page.close();
+});
+
 test('a request shows the work it became and what came of that, and a result that is not the reader’s is said to be there', async () => {
     const page = await open('/workforce/messages/51', { '/messages/51': thread([request()]) });
     says(page, /This became work: Cost of the gloves/, /The second supplier is 4\.2% cheaper/, /3 sources/, /One point is not known/);

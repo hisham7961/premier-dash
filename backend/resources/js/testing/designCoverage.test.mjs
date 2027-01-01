@@ -11,9 +11,10 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { keepFound, needs, repeated, takeIn, together } from '../../../../docs/design/coverage.mjs';
 import { closes, keysIn, phone, phoneNames } from '../../../../docs/design/surfaces.mjs';
-import { comparedAll, explainedHere, written } from '../../../../tools/screens/compare.mjs';
+import { comparedAll, explainedHere, tonguesIn, written } from '../../../../tools/screens/compare.mjs';
 import { looks, parts, telephones } from '../../../../tools/screens/proof/parts.mjs';
 import { compared, explained, flat, lost } from '../../../../tools/screens/tour/compared.mjs';
 import { fileName, filesOf, keep, keptBefore } from '../../../../tools/screens/tour/kept.mjs';
@@ -175,6 +176,7 @@ test('a page that is not there any more is said', () => {
     const [found] = comparedAll([page()], []);
     assert.equal(found.whole, false);
     assert.match(written([found]), /Gone/);
+    assert.match(written([found, { ...found, page: 'budgets', whole: true }]), /^Asked for: budgets cash-flow$/m, 'a page that is whole is named as well');
 });
 
 test('words are compared bare, and Arabic as it is written with and without its marks', () => {
@@ -320,6 +322,40 @@ test('two releases of a page of the app are compared, and what a press opens bel
     const other = { ...before, address: '/budgets', name: 'BudgetsScreen', things: [], asks: [] };
     const [page] = comparedAll([before], [after, other]);
     assert.deepEqual(page.gone.map(({ what }) => what), ['Money without a day is left out']);
+});
+
+test('a page of the app that was gone through in two languages loses a thing once, and what one language alone lost is missed', () => {
+    const say = (n, more) => ({ kind: 'word', part: 'page', in: '', n, ...more });
+    const said = (language, things, more) => ({ name: 'CashFlowScreen', address: '/CashFlowScreen', file: 'mobile/lib/ui/screens/cash_flow_screen.dart', reader: 'owner', language, width: 'phone', asks: [], presses: [], rounds: [], things, ...more });
+    const words = [['Cash now', 'النقد الآن'], ['What is due', 'المستحق'], ['The days ahead', 'الأيام القادمة'], ['Money without a day', 'مبالغ بلا موعد']];
+    const tongues = { words: new Map(words.map(([en, ar]) => [flat(en), new Set([flat(ar)])])), back: new Map(words.map(([en, ar]) => [flat(ar), new Set([flat(en)])])), others: new Set(words.map(([, ar]) => flat(ar))) };
+    const was = ([en, ar]) => [said('ar', [say(words[0][1]), say(ar), say(words[1][1]), say(words[2][1]), say(words[3][1])]), said('en', [say(words[0][0]), say(en), say(words[1][0]), say(words[2][0]), say(words[3][0])])];
+    const names = ['Palm Coast Pharmacy', 'صيدلية ساحل النخيل'];
+    const open = (after, reasons = [], before = was(names)) => comparedAll(before, after, { reasons, tongues }).filter(({ page }) => page === 'CashFlowScreen').flatMap(({ language, gone }) => gone.map(({ what }) => `${language} ${what}`));
+    const less = (pages, ...those) => pages.map((one) => ({ ...one, things: one.things.filter(({ n }) => !those.includes(n)) }));
+
+    assert.deepEqual(open(was(names)), []);
+    assert.deepEqual(open(less(was(names), 'المستحق', 'What is due')), ['ar المستحق'], 'it is counted in the language that is read first');
+    assert.deepEqual(open(less(was(names), 'المستحق', 'What is due'), [{ page: 'CashFlowScreen', what: '^المستحق$', why: 'it leads the page as its figure now' }]), [], 'and one reason is enough');
+    assert.deepEqual(open(less(was(names), 'What is due')), ['en What is due'], 'what English alone lost has no reason from Arabic');
+
+    // No dictionary has the name of a customer: it is known by what stands before and after it, and at the end of a page by nothing.
+    const why = [{ page: 'CashFlowScreen', what: '^صيدلية ساحل النخيل$', why: 'each customer stands in the row of their own day' }];
+    assert.deepEqual(open(less(was(names), ...names), why), []);
+    const last = was(names).map((one) => ({ ...one, things: [...one.things.filter(({ n }) => !names.includes(n)), say(one.language === 'en' ? names[0] : names[1])] }));
+    assert.deepEqual(open(less(last, ...names), why, last), ['en Palm Coast Pharmacy']);
+
+    // The dictionary is the app's: a page of the web is asked in each of its languages.
+    const web = (pages) => pages.map((one) => ({ ...one, file: undefined }));
+    assert.deepEqual(open(web(less(was(names), ...names)), why, web(was(names))), ['en Palm Coast Pharmacy']);
+});
+
+test('the app says every text of its dictionary in both languages, and each is found from the other', () => {
+    const { words, back, others } = tonguesIn(fileURLToPath(new URL('../../../../mobile/lib/l10n', import.meta.url)));
+    assert.ok(words.size > 8000, `${words.size} texts were read`);
+    assert.ok([...words.values()].every((those) => [...those].every((one) => others.has(one) && back.has(one))));
+    assert.ok(words.get(flat('Load more')).has(flat('عرض المزيد')));
+    assert.equal(tonguesIn('/nowhere'), null);
 });
 
 test('a page that a press leads to is told under its own name, and the press says where it leads', () => {
