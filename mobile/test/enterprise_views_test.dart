@@ -211,6 +211,29 @@ void main() {
       expect(screen.says('Ordered'), isTrue);
     });
 
+    testWidgets('an estimate that leads says what it rests on, and so does one beside it', (
+      tester,
+    ) async {
+      final answer = viewTold('figures');
+      Map<String, dynamic> tile(String key) => (partOf(answer)['tiles'] as List)
+          .cast<Map<String, dynamic>>()
+          .firstWhere((one) => one['key'] == key);
+      (tile('ordered')['value'] as Map<String, dynamic>).addAll({
+        'state': 'estimated',
+        'basis': 'One shop told only half of its days.',
+      });
+      (tile('return_rate')['value'] as Map<String, dynamic>).addAll({
+        'state': 'estimated',
+        'basis': 'At least this much.',
+      });
+      final screen = await openView(tester, answer);
+
+      // The word of it stands beside the figure and on the line that opens.
+      await screen.tap('Estimate, range');
+      expect(screen.says('One shop told only half of its days.'), isTrue);
+      expect(screen.says('At least this much.'), isTrue);
+    });
+
     testWidgets('partly there: which parts are closed, what is missing and whose', (tester) async {
       final screen = await openView(tester, viewTold('state_partial'));
 
@@ -218,7 +241,8 @@ void main() {
       await screen.tap('Partly there');
       expect(screen.says('The center is off for this company.'), isTrue);
       expect(screen.says('22 Nov 2026'), isTrue);
-      expect(screen.says('Without tax'), isTrue);
+      // In the middle of a line it begins small.
+      expect(screen.says('without tax'), isTrue);
     });
   });
 
