@@ -39,24 +39,25 @@ HueStep _hueOf(Spectrum hues, Json model) => switch (mapOf(model['state'])['code
 
 String _named(Strings strings, Json model) => isolated(namedIn(strings, model));
 
-/// The lead: every kind with who is good enough for it, over its rail. A press tells the kind.
+/// The lead: every kind with who is good enough for it, over its rail. A press tells the kind. Where no model is approved
+/// the rails say what each kind asks for, and there is nothing to press.
 class ModelLevels extends StatelessWidget {
   const ModelLevels(
     this.kinds, {
     super.key,
-    required this.chosen,
+    this.chosen,
     required this.guarded,
-    required this.onChoose,
+    this.onChoose,
     this.grip,
   });
 
   /// The lines of `GET quality/models`.
   final List<Json> kinds;
-  final String chosen;
+  final String? chosen;
 
   /// Those that are never handed to a cheaper model.
   final List<Object?> guarded;
-  final ValueChanged<String> onChoose;
+  final ValueChanged<String>? onChoose;
   final Cuts? grip;
 
   static String codeOf(Json one) => '${mapOf(one['kind'])['code']}';
@@ -93,7 +94,12 @@ class ModelLevels extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            if (!hasAny) Text(_say(context, 'noneAnywhere'), style: FigureSize.high.words(context)),
+            if (!hasAny)
+              Text(
+                _say(context, models.isEmpty ? 'noneApproved' : 'noneAnywhere'),
+                style: FigureSize.high.words(context),
+              ),
+            if (models.isEmpty) ProseText(_say(context, 'noneMeans'), style: quiet),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -105,7 +111,7 @@ class ModelLevels extends StatelessWidget {
                     isChosen: codeOf(one) == chosen,
                     isGuarded: guarded.contains(codeOf(one)),
                     saysWho: hasAny,
-                    onTap: () => onChoose(codeOf(one)),
+                    onTap: onChoose == null ? null : () => onChoose!(codeOf(one)),
                   ),
               ],
             ),
@@ -200,7 +206,7 @@ class _Kind extends StatelessWidget {
 
   /// Where nobody is good enough for any kind that is said once over them all.
   final bool saysWho;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -226,8 +232,8 @@ class _Kind extends StatelessWidget {
     ].join('. ');
 
     return Semantics(
-      button: true,
-      selected: isChosen,
+      button: onTap != null,
+      selected: onTap == null ? null : isChosen,
       label: '${saidIn(strings, one['kind']) ?? ''}. $heard',
       onTap: onTap,
       child: ExcludeSemantics(
@@ -265,7 +271,7 @@ class _Kind extends StatelessWidget {
                               ),
                           ],
                         ),
-                        style: isChosen
+                        style: isChosen || onTap == null
                             ? context.type.titleMedium
                             : context.type.titleMedium?.copyWith(color: context.shades.text2),
                       ),
