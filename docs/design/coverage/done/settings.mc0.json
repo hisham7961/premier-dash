@@ -40,6 +40,29 @@
       }
     }
   },
+  "phone:ComparisonScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Do the figures here agree with Odoo?",
+      "leads": "How many comparisons disagree, and the two sides as two streams into one ring that says it",
+      "why": "Two stacked cards, a caution and two outlined buttons stood before the first figure that differs. Now the count leads over both sides running into one ring: dotted and hatched until somebody has compared, whole where they agree, coral where not. Each figure is a row with its periods as marks, the first that differs stands open with what each side said, and running and exporting lie under the thumb. The days compared and the reads are one line that opens."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:run": "The question before a comparison names the account under its title and says that it only reads.",
+      "phonetabs:ComparisonScreen.build": "One answer holds the page; a pull asks for it again, and while a comparison is under way it is asked for every five seconds as before.",
+      "phonetabs:ComparisonScreen.Column": "The choice of account and of company is one line of picks over the lead, there only where there are several, each opening a sheet.",
+      "phonetabs:ComparisonScreen.Scaffold": "One answer holds the page; a pull asks for it again, and while a comparison is under way it is asked for every five seconds as before.",
+      "phonepart:LeadOfBooks": {
+        "words": "The black piece of the page: what is known in words or as a count, over Odoo and Premier running into one ring; the choice of account and company stands over it as one line of picks.",
+        "looked": "mc0 drew it never compared and with differences; that both agree was not drawn"
+      }
+    }
+  },
   "phone:DataQualityScreen": {
     "rethought": {
       "by": "mc0",
@@ -259,6 +282,58 @@
       }
     }
   },
+  "phone:_BrandSheet": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "It opens on the brand as its row will read, filling with the name and the colour while one writes. The order is folded and says where the brand stands, and a name that is refused stays in the sheet with what was written.",
+      "question": "How will this brand stand among the others?",
+      "leads": "Its own row, filling while one writes"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:_RuleSheet": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "Three kinds of rule with their line each, and the field under them takes the name of the kind, so that both read as the rule they make. What follows with the next synchronisation is said over the buttons.",
+      "question": "By what are its products recognised?",
+      "leads": "What is looked at: the SKU, the category or the name"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:screens/BrandsScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Which of what I sell still belongs to no brand?",
+      "leads": "The number of products without a brand, over every product as a dot in the colour of its brand",
+      "why": "The grey line that counted the products without a brand now leads, and under it every product is a dot: open where it has no brand, then brand by brand in its own colour, and a finger reads out whose a dot is. The cards became one list, each row with what brings its products in and its count; rules and the four acts open under the name, and the menu of three dots is gone. What the page is for stands once at the foot."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phoneform:brands_screen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "Name, Arabic name and colour in sight, the order folded; what is missing or out of range is said at its field before anything is sent.",
+      "question": "What decides how a brand reads everywhere?",
+      "leads": "The name, then the one in Arabic, then the colour"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
   "phoneform:user_form_screen": {
     "rethought": {
       "by": "mc0",
@@ -266,6 +341,28 @@
       "why": "The fields stand in the order of thinking: who and as what, which companies, then the way in with its password; the role opens a sheet instead of a dropdown, companies are rows with a ring, and the button turns lime once the pass is complete",
       "question": "What has to be written before the account can be made or saved?",
       "leads": "The name and the role, gripping into the pass they appear on"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:Lamps": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "One small lamp for each of what is counted, the lit ones first, in the hue of what they are; it stands under a name where a count of so many out of so many stood in words."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:PlaceKey": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "A place of the bar or the rail: its sign over its name, and the one the reader is at lies on lime instead of having another colour of ink."
     },
     "seen": {
       "by": "mc0",
@@ -283,6 +380,84 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:WhoseMark": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "The first letter of a company, and now of a brand as well, on its own colour with the ink that is read best on it; several together carry layers."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonesheet:BrandsScreen._addRule": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "Opened from the brand it is for, whose name stands under the title; a rule the server refuses is told inside it and can be put right there.",
+      "question": "Which products shall belong to this brand?",
+      "leads": "The three kinds of rule, the first one taken"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonesheet:BrandsScreen._create": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "joined": {
+      "into": "phonesheet:BrandsScreen._write",
+      "why": "Making a brand and changing one ask the same four things, so one sheet does both: it opens empty for a new brand and with what is kept for one that is there."
+    }
+  },
+  "phonesheet:BrandsScreen._edit": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "joined": {
+      "into": "phonesheet:BrandsScreen._write",
+      "why": "The sheet that changes a brand is the one that makes it, filled with what is kept and named after the brand it changes."
+    }
+  },
+  "phonesheet:BrandsScreen._write": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "One sheet for a new brand and for a change of one; it was closed before the server had answered and lost what was written, and now it stays until the brand is kept.",
+      "question": "What is the brand called, and by which colour is it known?",
+      "leads": "The brand itself on black, its letter and its dots in the colour just chosen"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonesheet:app.cancel": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "Every question before something ends is one sheet now: what ends stands in the title, whose it is under it, what follows in a sentence, and the act in red ink over a quiet way back.",
+      "question": "Shall this really end?",
+      "leads": "The name of what ends, under what is about to happen to it"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
   "phonesheet:users.roleLabel": {
     "rethought": {
       "by": "mc0",
@@ -290,6 +465,19 @@
       "question": "As what will this person work?",
       "leads": "The roles one under another, the one that holds now marked",
       "why": "The dropdown of the form became a sheet under the thumb: every role is a whole row, it names whom it is for, and a press takes the role and closes it"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonetabs:BrandsScreen.Scaffold": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "Lead and rows come out of one answer and are asked for together, by a pull and after every act; the act at the foot waits until it is known whether there is a brand, so that it never stands twice.",
+      "question": "Is what stands here still so?",
+      "leads": "The whole page, which a pull asks for again"
     },
     "seen": {
       "by": "mc0",

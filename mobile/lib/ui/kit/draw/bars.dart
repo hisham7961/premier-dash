@@ -153,6 +153,7 @@ class Bullet extends StatelessWidget {
     required this.of,
     this.from = 0,
     this.goal,
+    this.gapTo,
     this.color,
     this.high = 12,
     this.isNotYet = false,
@@ -167,6 +168,10 @@ class Bullet extends StatelessWidget {
   /// What the whole length is.
   final double of;
   final double? goal;
+
+  /// How far the amount beside it goes, where that is further: what lies between the two is a
+  /// thinner band in amber, for it is no amount of this bar.
+  final double? gapTo;
   final Color? color;
   final double high;
   final bool isNotYet;
@@ -184,6 +189,7 @@ class Bullet extends StatelessWidget {
           from: from,
           of: of,
           goal: goal,
+          gapTo: gapTo,
           color: color ?? (isChosen ? context.shades.accent : null),
           isNotYet: isNotYet,
           isStart: Directionality.of(context) == TextDirection.rtl,
@@ -200,6 +206,7 @@ class _Bullet extends Painted {
     required this.from,
     required this.of,
     required this.goal,
+    required this.gapTo,
     required this.color,
     required this.isNotYet,
     required this.isStart,
@@ -209,12 +216,13 @@ class _Bullet extends Painted {
   final double from;
   final double of;
   final double? goal;
+  final double? gapTo;
   final Color? color;
   final bool isNotYet;
   final bool isStart;
 
   @override
-  List<Object?> get drawn => [value, from, of, goal, color, isNotYet, isStart];
+  List<Object?> get drawn => [value, from, of, goal, gapTo, color, isNotYet, isStart];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -259,6 +267,17 @@ class _Bullet extends Painted {
                   : own,
               isStart: isStart,
             );
+    }
+    if (gapTo case final end? when end > (value ?? 0)) {
+      final (a, b) = (until(value ?? 0), until(end));
+      final apart = a.width == 0 ? 0.0 : 3.0;
+      final wide = math.max(3.0, b.width - a.width - apart);
+      final left = isStart ? b.left : b.right - wide;
+      final area = RRect.fromRectAndRadius(
+        Rect.fromLTWH(left, size.height * 0.3, wide, size.height * 0.4),
+        round,
+      );
+      lying(canvas, area, hues.amber, isStart: isStart);
     }
     if (goal case final goal?) {
       final box = until(goal);

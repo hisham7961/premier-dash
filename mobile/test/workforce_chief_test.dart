@@ -7,12 +7,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/workforce/people/employee_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/plan/ask_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/plan/plan_words.dart';
 import 'package:premier_dashboard/ui/screens/workforce/plan/project_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/plan/projects_screen.dart';
 
 import 'legal_screen.dart';
+import 'workforce_answers.dart' show wholeEmployee;
 import 'workforce_kept.dart';
 import 'workforce_screen.dart';
 
@@ -285,6 +287,22 @@ void main() {
         {'number': 1, 'why': 'Too dear', 'seen': 3},
         {'number': 1, 'why': 'Too dear', 'seen': 7},
       ]);
+    });
+
+    testWidgets('names the Chief of Staff who follows it, with the way to them', (tester) async {
+      final chief = mapOf(mapOf((kept('chief')['$_office/projects/5']! as Map)['data'])['chief']);
+      final screen = await open(
+        tester,
+        _project(5),
+        answers: {
+          '$_office/deployments/${'${chief['id']}'.substring(1)}': {'data': wholeEmployee},
+          '$_office/performance/12': {'data': <String, Object>{}},
+          for (final rest in const ['orders', 'results']) '$_office/$rest': {'data': <Object>[]},
+        },
+      );
+      await screen.tap('${chief['name']}');
+
+      expect(find.byType(EmployeeScreen), findsOneWidget);
     });
 
     testWidgets('under way tells each part by its piece of work alone', (tester) async {
