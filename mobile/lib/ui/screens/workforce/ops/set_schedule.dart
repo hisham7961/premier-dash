@@ -487,9 +487,8 @@ class _QuestionsState extends State<_Questions> {
   };
 
   /// A question can be gone to once all before it are answered.
-  bool _isOpen(Strings strings, String step) => _steps
-      .take(_steps.indexOf(step))
-      .every((one) => _missing(strings, one).isEmpty);
+  bool _isOpen(Strings strings, String step) =>
+      _steps.take(_steps.indexOf(step)).every((one) => _missing(strings, one).isEmpty);
 
   Future<void> _next(Strings strings) async {
     final errors = _missing(strings, _at);
