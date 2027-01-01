@@ -155,3 +155,5 @@ What the web settled for the next ones: `costs.budgets` opens on the budget that
 - KEPT, to be asked with `proof.sh --kept mw2`: ReviewsScreen, MemoryScreen, PerformanceOfScreen, ProjectScreen, ProjectsScreen.
 
 **The reasons of `workforce.mw1.json` read against the release before** (1 January): all 132, in the code of both and over run 53077668118. What one state alone had lost stands again in the academy, the skills and the studio; each has its test in `workforce_academy_test.dart`, `workforce_skills_test.dart` or `workforce_studio_test.dart`. `Refused` (academy_words.dart) is the line under a question of a form in steps that draws its own answers.
+
+**The reasons of `dashboard.ma0.json`, `finance.ma0.json` and `treasury.ma0.json` read the same way** (1 January): 76, 53 and 19. In the dashboard three states stand whole again, each with its test: the book on a single day and a span that cannot be measured yet (SubscriptionsScreen), a count whose digits stand in a day or a percentage (InsightsScreen), what a single section holds (StatisticsScreen). One reason is worded anew. Nothing was missing in the finance and the treasury.
