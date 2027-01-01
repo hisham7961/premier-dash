@@ -16,6 +16,7 @@ import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show FewRows;
 import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart' show ActRow, RecordAct;
+import 'package:premier_dashboard/ui/widgets/figure_text.dart' show isolateFigure;
 import 'package:premier_dashboard/ui/widgets/primitives.dart' show ScreenTitle, isolated;
 
 import 'fonts.dart';
@@ -149,6 +150,7 @@ void main() {
             EntryRow(name: 'الموعد', figureText: isolated('10 أغسطس 2026')),
             const EntryRow(name: 'المبلغ', figureText: '980.000'),
             EntryRow(name: 'الخصم', figureText: '${isolated('+1.3')} نقطة'),
+            const EntryRow(name: 'الهامش', figureText: '-2.50 نقطة'),
           ],
         ),
       ),
@@ -160,6 +162,8 @@ void main() {
     expect(find.text(isolated('9 أغسطس 2026')), findsOneWidget);
     expect(find.text(isolated('10 أغسطس 2026')), findsOneWidget);
     expect(find.text('980.000'), findsOneWidget);
+    // The sign stays with its number where a word of Arabic follows it.
+    expect(find.text(isolated('${isolateFigure('-2.50')} نقطة')), findsOneWidget);
   });
 
   testWidgets('a long amount stands under a name it would leave no room', (tester) async {
@@ -473,6 +477,41 @@ void main() {
       ),
     );
     expect(find.text(isolated('Nothing is known.')), findsOneWidget);
+  });
+
+  testWidgets('a choice says all of its words, in large letters on a narrow phone as well', (
+    tester,
+  ) async {
+    const said = 'من الأحد إلى الخميس، في الفترة الصباحية: 3 ساعات ونصف';
+    tester.view
+      ..physicalSize = const Size(360, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.show(
+      host(
+        locale: 'ar',
+        MediaQuery(
+          data: const MediaQueryData(size: Size(360, 800), textScaler: TextScaler.linear(1.5)),
+          child: ScopeLine([
+            Choice('يوم الجمعة: 6 ساعات', isOn: false, onChange: (_) {}),
+            Choice(said, isOn: true, onChange: (_) {}),
+            Choice('يوم السبت: 4 ساعات', isOn: false, onChange: (_) {}),
+          ]),
+        ),
+      ),
+    );
+
+    final line = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(said), matching: find.byType(RichText)),
+    );
+    expect(line.didExceedMaxLines, isFalse);
+    expect(line.size.width, lessThan(360 * 0.66));
+    expect(
+      line.size.height,
+      greaterThan(line.getMinIntrinsicHeight(double.infinity) * 1.9),
+      reason: 'it goes on beneath',
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a segment moves with a touch that is felt, and the chosen one is said', (

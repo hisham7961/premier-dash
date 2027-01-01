@@ -139,6 +139,8 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The app (`rp0`)
 
+- `Gripping` on a tablet with a short black piece beside a long list leaves half the window empty: what follows belongs into its `beneath:`, as MonitoringScreen has it (the judge of `ml2`, 1 January, 00:15). Every other page that grips a list is looked at once at 1024 (`grep -rln 'Gripping(' mobile/lib/ui/screens`).
+- A figure at the end of a row, a bar with its words and a row of choices keep the order of Arabic and all of their words since 1 January, 00:40 (`inOwnOrder` in `widgets/figure_text.dart`, `Choice`). A `Text` of one's own with `textDirection: TextDirection.ltr` and Arabic in it asks `inOwnOrder` as well. A movement in points (`Delta`) stays one run from left to right, as the release before had it and `change_semantics_test` holds.
 - `openBareSheet` opens the old sheet, without the head of the kit: `data_quality_screen`, `filter_sheet`, `legal/audit_comparison_screen`, `legal/adviser_pieces`, `legal/act_sheet` (`showSheet`, every act of the law), `users_screen`, `reauth_sheet`, `brands_screen`, `ask_sheet`, `widgets/ranking`.
 - The kit changed under pages that were judged before (`ms1`, d663fec40, 31 December, 17:10): `Gripping` beside each other from 680 points, `WordLink` at the edge, `ScopeLine` with the choice first, `EntryRow(under:)` without a figure. Every page that grips is drawn once at 1024 on one sheet, and looked over.
 - An amount and its currency can part at the end of a line (seen by `ms0`: "KWD" alone on the next line in the budget of a row, PlansScreen, Arabic, 390). `Strings.bound` is there for this and only three places call it: the texts of the kit that draw a fact (`Quiet`, `about` of a row, `LeadWord` and their like) call it when they draw. 256 lines in 58 files of the tests write an amount with its currency: they read through one helper that takes the space that never breaks for a space, and what they expect stays word for word.
@@ -221,6 +223,8 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## For the closing
 
+- What was refused or sent back says the reviewer's own words beside that state, where the server sends them (`note`): done on the records of the workforce by the last judge of `rw0` (1 January, 00:20); the other records with a verdict, in the law, the strategy and the app, are looked over once for it.
+- A script of one's own over `dev.sh` opens its page with `bypassCSP: true` and answers for `/api/` alone; without the first the page is pictured without its tokens.
 - The desk's film anew; the pictures of the guide anew, each held against its words, and the line of `docs/v7/USER_GUIDE.md` that says the look is being worked on taken out.
 - Every test that changed its expectation since V7 is read by an independent reviewer: `python3 tools/release/tests_gone.py` names none that is gone.
 - The tests that changed after `08b07c30f` (31 December, 17:25). What stands before was read: up to `402e946c1` in the morning, from there on all 124 lines in 90 tests (`checks.py 402e946c1 08b07c30f`); what had become looser was given back or is with its piece (`legal.redaction.subtitle`, `ml3`). Of `legal_cross_border_test` one more look: the basis of an unchecked party stands in the leading piece alone, the distance to the last day before the name.
@@ -232,7 +236,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - The parts no page uses (`FormAndEffect`, `FormSteps`, `RangeInput`): a page that wants them takes them, or they go with their pictures in the gallery.
 - Words no page says any more (`who`, `engagedFor`, `untilDay`, `howItEnded` of the advisers, and what else `unused` names) leave the dictionaries.
 - The paper of the registers of compliance (`ComplianceReportController`, dataset `registers`) is 1010 points wide where A4 lying has 842, and says so at its head: its ten columns hold short words that differ from row to row (`dp0`).
-- The turn of the year: in the app a day of a list leaves its year out within 60 days of today, and within 300 in the same year (`Formats.goesWithoutYear`, held by `day_in_list_test`). The lists of the web have not been looked at since the year turned and want the same look.
+- The turn of the year: a day of a list leaves its year out within 60 days of today, and within 300 in the same year, in the app (`Formats.goesWithoutYear`, held by `day_in_list_test`) and in the web (`formatDay` in `lib/format.js`, since 31 December, 22:25). Pages of the web that write a day by another way are asked for once more at the closing (`grep -rn 'toLocaleDateString\|Intl.DateTimeFormat'` outside `lib/`).
 - The pages before one is in (Login, TwoFactor, WayBack and the rest) are compared by no part at GitHub, which walks as the owner: they are held by a walk as a guest on a machine alone, and want one more at the end.
 - `TAP` of `phone.sh` presses the last thing that holds the words, a sentence too: in Arabic it is to prefer a button, or the finding is of the sentence.
 - When a second part of the same name is joined, the register's key of the first gets its folder in front, and its words and its judge count as missing without a word about it (`ForAndAgainst`): the joining is to name such lines.
