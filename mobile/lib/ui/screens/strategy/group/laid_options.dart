@@ -139,7 +139,7 @@ class _LaidOptionsState extends State<LaidOptions> {
             name: isolated('${one['title']}'),
             state: NewsMark(told(context, 'states.${one['state']}')),
             about: '${_called(one['company_id'])}\n${told(context, 'laid.outsideNote')}',
-            goesOn: true,
+            goesOn: _open(one) != null,
             onTap: _open(one),
           ),
       ],

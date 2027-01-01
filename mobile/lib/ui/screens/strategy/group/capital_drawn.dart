@@ -120,7 +120,7 @@ class AskedFor extends StatelessWidget {
     final (need, worst) = (Metric.from(one['need']), Metric.from(one['need_at_worst']));
     final (long, longer) = (_long(need), _long(worst));
     final tap = open(one);
-    final isWorse = longer != null && longer != long;
+    final isWorse = longer != null && long != null && longer > long;
     final month = monthTold(context, one['begins_in']);
 
     final lines = [
@@ -131,7 +131,8 @@ class AskedFor extends StatelessWidget {
         countryName(strings, one['country']),
       ]),
       if (month != null) '${told(context, 'options.begins')}: $month',
-      if (isWorse)
+      // No worse than planned is said as well, or its place would read as never written.
+      if (worst.isAvailable)
         '${told(context, 'options.atWorst')}: ${metricTold(context, one['need_at_worst'])}',
       if (!need.isAvailable) metricTold(context, one['need']),
     ].where((line) => line.isNotEmpty).join('\n');
@@ -151,7 +152,7 @@ class AskedFor extends StatelessWidget {
             Bullet(
               value: long,
               of: most[need.currency]!,
-              gapTo: isWorse && longer > long ? longer : null,
+              gapTo: isWorse ? longer : null,
               isNotYet: one['state'] == 'draft',
               color: context.hues.azure.hue,
             ),
