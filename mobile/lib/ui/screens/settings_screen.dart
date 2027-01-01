@@ -108,7 +108,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await _loadIdentities();
     } catch (_) {
       if (!mounted) return;
-      toast(context, Strings.of(context)('settings.federated.removeFailed'));
+      toast(context, Strings.of(context)('settings.federated.removeFailed'), isRefused: true);
     }
   }
 

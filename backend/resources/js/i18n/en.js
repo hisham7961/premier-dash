@@ -847,6 +847,7 @@ export default {
             held: 'Written already: {names}.',
             rest: 'Can be added: {names}',
             typeToSearch: 'Type a name or a code',
+            nameNotKnown: 'On record as number {n}; its name is not known',
             needed: 'Still needed: {fields}.',
             unchosen: 'Choose one from the list, or clear the box: {fields}.',
             chooseFile: 'Choose a file',

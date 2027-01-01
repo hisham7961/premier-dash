@@ -208,7 +208,8 @@ class FindPick extends StatelessWidget {
       onClear: term.isEmpty ? null : () => onFind(''),
       onTap: () => openSheet<void>(
         context,
-        title: says,
+        // What can be looked for stands in the field.
+        title: strings('app.search'),
         fits: true,
         builder: (_) => _FindSheet(says: says, onFind: onFind),
       ),

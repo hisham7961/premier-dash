@@ -194,6 +194,71 @@
       "page": "^AuthorityScreen$",
       "what": "^\"تغيير المصدر المعتمد\"$",
       "why": "Each of the thirteen kinds a source tells has the button, one on the lime piece and twelve in their opened rows; the fourteenth was the same button once more under the other company."
+    },
+    {
+      "page": "^QuestionScreen$",
+      "what": "^تقديري\\. حتى # \\. (ذكر (Marsa Shop|Majlis Social) example يوم #|قبل خصم خسائر الاعتراضات|لا يذكر # من أصل # من الطلبات)",
+      "why": "What each known value rests on stood under its own box; it lies in the one line at the foot of the piece, with the name of each value before its reason, and a sentence that is true of many days is said once with all of them."
+    },
+    {
+      "page": "^QuestionScreen$",
+      "what": "\"تقديري حتى (قبل خصم|ذكر|لا يذكر)",
+      "why": "The days and counts of these reasons are read in the same reasons at the foot of the piece, where the days of one sentence stand together, as in 4, 8 December."
+    },
+    {
+      "page": "^QuestionScreen$",
+      "what": "\"مستنتج من أسبوعاً من الإنفاق والمبيعات\"",
+      "why": "Of how many weeks it was learned was said under each of three boxes of every account; it is said once for the three, by their names, when the line at the foot is opened."
+    },
+    {
+      "page": "^QuestionScreen$",
+      "what": "^\"(الإنفاق \\(KWD\\)|المبيعات لكل وحدة إنفاق \\(مرة\\))\" \\(number\\)$",
+      "why": "The box is heard with the account it belongs to before its name, for there is one of each in every account."
+    },
+    {
+      "page": "^QuestionScreen$",
+      "what": "^\"(أقصى ما يجلبه في أسبوع|الإنفاق الأسبوعي الذي يجلب نصف ذلك|أعلى إنفاق أسبوعي حتى الآن) \\(KWD\\)\" \\(number\\)$",
+      "why": "These three of an account lie in its line More to change, which names them while it is closed."
+    },
+    {
+      "page": "^QuestionScreen$",
+      "what": "^\"(الباقي من المبيعات قبل الإعلان \\(%\\)|قيمة الطلب \\(KWD\\)|طلبات العملاء الجدد \\(%\\)|المبيعات في أسبوع بجانب ما تجلبه هذه \\(KWD\\)|المنفق على حسابات أخرى \\(KWD\\)|النقد المتاح للإنفاق \\(KWD\\))\" \\(number\\)$",
+      "why": "The box stands on the page under this name; the walk heard its unit a second time out of the empty box, which is said once now."
+    },
+    {
+      "page": "^QuestionScreen$",
+      "what": "^\"أضف آخر: الحساب أو الحملة\" \\(text\\)$",
+      "why": "Another account is named in the sheet that the button of the same words opens under the accounts."
+    },
+    {
+      "page": "^QuestionScreen$",
+      "what": "^(POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=1)$",
+      "why": "Asked by the home screen that lay under this page when it was opened, and by nothing on it; that screen asks them when it is looked at."
+    },
+    {
+      "page": "^QuestionScreen$",
+      "what": "^POST /enterprise/views/what-if/models/marketing_budget/run with",
+      "why": "The same is sent with the same words; the address names the company as well, as every question about the views does."
+    },
+    {
+      "page": "^enterprise/trust/QuestionsScreen$",
+      "what": "^\"الحالة\" is \"الحالة: بانتظار إجابة\" now",
+      "why": "Waiting or settled is chosen at the head of By source; the press says which of the two is on the page."
+    },
+    {
+      "page": "^enterprise/trust/QuestionsScreen$",
+      "what": "^(228145 \"سجلاً والمعتاد\"|456\\.81 USD \"USD والمعتاد USD\")",
+      "why": "What is usual stood in the sentence of every change; it stands under the figure of each day in the opened source, where the first five days of a kind are in sight and the others follow one press."
+    },
+    {
+      "page": "^enterprise/trust/QuestionsScreen$",
+      "what": "^\"تمت المراجعة\"( \\(button\\))?$",
+      "why": "One button for each of twenty-six changes: the one to look at first has it on lime, and every other is its row with a check mark, in its opened source, asking the same in the same sheet."
+    },
+    {
+      "page": "^enterprise/trust/QuestionsScreen$",
+      "what": "^GET /enterprise/companies/[15]/trust/drifts\\?companies\\[\\]=1( is |$|, by a press$)",
+      "why": "The same changes are read fifty at a time, as on the web, and the rest by the line that says how many more there are; before, those after the twenty-fifth were not told of."
     }
   ]
 }

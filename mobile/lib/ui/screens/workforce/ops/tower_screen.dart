@@ -91,25 +91,37 @@ class _TowerScreenState extends State<TowerScreen> {
   );
 }
 
-/// The tower as it was read, and with it the first of what waits for this reader, so that the piece it stands on comes whole.
-typedef _Read = ({Json answer, String? key, Json? first});
+/// The tower as it was read, and with it the first of each number that waits for this reader, so that the piece they stand
+/// on comes whole.
+typedef _Read = ({Json answer, List<_Waiting> yours});
+
+/// One of what waits for this reader: the number it was counted in, its row, and when it was counted.
+typedef _Waiting = ({String key, Json row, Object? asOf});
+
+/// So many of each number are read out.
+const _ofEach = 3;
 
 Future<_Read> _read(OpsRepository ops) async {
   final answer = await ops.tower();
-  final key = _forYou(mapOf(mapOf(answer['data'])['counts'])).firstOrNull;
-  Json? first;
-  if (key != null) {
-    try {
-      final list = await ops.behind(key, most: 1);
-      first = rowsOf(list['data']).where((row) => !_isClosed(key, row)).firstOrNull;
-      if (first != null) first = {...first, '_as_of': mapOf(list['meta'])['as_of']};
-    } on ApiException {
-      // The number is known all the same, and leads to its list.
-      first = null;
-    }
-  }
+  final told = await Future.wait([
+    for (final key in _forYou(mapOf(mapOf(answer['data'])['counts'])))
+      () async {
+        try {
+          final list = await ops.behind(key, most: _ofEach);
+          final asOf = mapOf(list['meta'])['as_of'];
 
-  return (answer: answer, key: key, first: first);
+          return [
+            for (final row in rowsOf(list['data']).take(_ofEach))
+              if (!_isClosed(key, row)) (key: key, row: row, asOf: asOf),
+          ];
+        } on ApiException {
+          // The number is known all the same, and leads to its list.
+          return const <_Waiting>[];
+        }
+      }(),
+  ]);
+
+  return (answer: answer, yours: [for (final some in told) ...some]);
 }
 
 List<String> _forYou(Json counts) => [
@@ -195,14 +207,8 @@ class _TowerState extends State<_Tower> {
     final dueAndWaiting = countIn(counts, 'schedules.due_and_waiting') ?? 0;
 
     Widget lead([Cuts? grip]) => _Open(counts, figures: _figures, tap: tap, grip: grip);
-    Widget waits([Cuts? grip]) => _Yours(
-      yours,
-      counts,
-      key_: widget.read.key,
-      first: widget.read.first,
-      tap: tap,
-      grip: grip,
-    );
+    Widget waits([Cuts? grip]) =>
+        _Yours(yours, counts, first: widget.read.yours, tap: tap, grip: grip);
     Widget isWrongNow([Cuts? grip]) =>
         _WrongNow(wrong, counts, stands: stands, tap: tap, grip: grip);
     final beside = yours.isNotEmpty
@@ -343,21 +349,13 @@ class _Open extends StatelessWidget {
 // ─── What waits for this reader ───
 
 class _Yours extends StatelessWidget {
-  const _Yours(
-    this.keys,
-    this.counts, {
-    required this.key_,
-    required this.first,
-    required this.tap,
-    this.grip,
-  });
+  const _Yours(this.keys, this.counts, {required this.first, required this.tap, this.grip});
 
   final List<String> keys;
   final Json counts;
 
-  /// The number [first] was counted in.
-  final String? key_;
-  final Json? first;
+  /// The first of each number. The very first has its act under it, the others are a row each.
+  final List<_Waiting> first;
   final Tap tap;
   final Cuts? grip;
 
@@ -369,9 +367,10 @@ class _Yours extends StatelessWidget {
       builder: (context) {
         final strings = Strings.of(context);
         final name = Headline(opsSay(strings, 'tower.yours'));
-        final it = first == null || key_ == null
-            ? null
-            : needOf(context, strings, key_!, first!, first!['_as_of']);
+        final needs = [
+          for (final one in first) needOf(context, strings, one.key, one.row, one.asOf),
+        ];
+        final it = needs.firstOrNull;
         final open = it == null ? null : tap(it.to);
 
         return Column(
@@ -399,6 +398,20 @@ class _Yours extends StatelessWidget {
                   ),
                 ),
             ],
+            if (first.length > 1)
+              Column(
+                children: [
+                  for (final (at, one) in first.indexed.skip(1))
+                    NeedRow(
+                      one.key,
+                      one.row,
+                      asOf: one.asOf,
+                      tap: tap,
+                      // Why they wait is said by the first of those that wait for the same.
+                      isWhyTold: needs[at].why == needs[at - 1].why,
+                    ),
+                ],
+              ),
             CountGrid(keys, counts, tap: tap),
           ],
         );
@@ -496,8 +509,7 @@ class _ReadOut extends StatelessWidget {
     return came;
   }
 
-  /// So many of each number, and so many before somebody asks for the others.
-  static const _ofEach = 3;
+  /// So many before somebody asks for the others.
   static const _inView = 4;
 
   /// Numbers no other piece of the page says: a few of theirs are read out, and the number opens all of them.

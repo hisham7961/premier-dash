@@ -468,11 +468,29 @@ void main() {
         of: find.textContaining('First floor'),
         matching: find.byType(ChoiceChip),
       );
+      final name = tester.widget<Text>(
+        find.descendant(of: chip.first, matching: find.byType(Text)).first,
+      );
+      expect(name.semanticsLabel, matches(r'\d+ of \d+'), reason: 'its plate is only drawn');
       await tester.ensureVisible(chip.first);
       await tester.pump();
       await tester.tap(chip.first);
       await screen.settle();
       expect(tester.widget<ChoiceChip>(chip.first).selected, isTrue);
+      expect(
+        find.descendant(of: chip.first, matching: find.textContaining(RegExp(r'\d+ of \d+'))),
+        findsOneWidget,
+        reason: 'how many are at work there',
+      );
+      await tester.ensureVisible(find.text('All houses'));
+      await tester.pump();
+      await tester.tap(find.text('All houses'));
+      await screen.settle();
+      expect(
+        find.descendant(of: chip.first, matching: find.textContaining(RegExp(r'\d+ of \d+'))),
+        findsOneWidget,
+        reason: 'among the houses no plate says it',
+      );
     });
 
     testWidgets(

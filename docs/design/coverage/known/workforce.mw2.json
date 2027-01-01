@@ -831,6 +831,22 @@
       "page": "^workforce/ops/HealthScreen$",
       "what": "^2026-12-29 \"عُدّت في\" stands under another name: \"الثلاثاء تاريخ اليوم\"$",
       "why": "When it was counted is said under the way of the work, with its day without the year and its hour."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^2026-12-18 \"عدد العملاء حتى وكان في الفترة السابقة\"",
+      "why": "Each figure of the joined result is one sentence with its number, the day it is of and the number of the period before. The same three stood a second time in a table of figures under it."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^\"فريق هذا العمل\" \\(button\\)$",
+      "after": "^كتابة رسالة$",
+      "why": "The sheet that chooses to whom a message goes has not been changed (talk/write_message.dart): over a project it offers the team of this work still. The walk went through that sheet on the project before this one, where it read the first names of the list alone."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^POST /workforce/offices/1/messages\\?companies\\[\\]=1 with .*\"about\":\\{\"id\":4,\"kind\":\"project\"\\}",
+      "why": "The sheet is the one the walk sends from on the messages, an employee and a colleague, and it sends the same there; over a project it was read and not sent from this time. In its code only the order of two fields is another one."
     }
   ]
 }

@@ -151,9 +151,7 @@ class _DealingsState extends State<_Dealings> {
             ...gripped(
               context,
               above: (grip) => _lead(data, lead, movements, isEmpty: isEmpty, grip: grip),
-              below: figures.isEmpty
-                  ? null
-                  : (grip) => isEmpty ? _nought(figures, grip) : _payments(figures, grip),
+              below: figures.isEmpty ? null : (grip) => _payments(figures, grip, isNought: isEmpty),
             ),
           if (countries.isNotEmpty && movements.isNotEmpty)
             _byCountry(data, meta, movements, countries)
@@ -254,8 +252,9 @@ class _DealingsState extends State<_Dealings> {
 
   String _codeOf(Json row) => '${mapOf(row['country'])['code'] ?? 'none'}';
 
-  /// What was paid each way across a border, and the largest single payments.
-  Widget _payments(List<_Beside> figures, Cuts? grip) {
+  /// What was paid each way across a border, and the largest single payments. Where the books hold nothing of it
+  /// [isNought], and the piece has no hue.
+  Widget _payments(List<_Beside> figures, Cuts? grip, {bool isNought = false}) {
     final strings = Strings.of(context);
     final first = figures.first;
     final rest = figures.skip(1);
@@ -263,7 +262,7 @@ class _DealingsState extends State<_Dealings> {
     final isLeast = figures.every((one) => one.isLeast || !one.metric.isAvailable);
 
     return Tile(
-      block: (hues) => first.isPaid ? hues.coral : hues.azure,
+      block: isNought ? null : (hues) => first.isPaid ? hues.coral : hues.azure,
       grip: grip,
       child: Builder(
         builder: (context) => Column(
@@ -287,20 +286,6 @@ class _DealingsState extends State<_Dealings> {
       ),
     );
   }
-
-  /// The same where the books hold nothing: one line for all of them.
-  Widget _nought(List<_Beside> figures, Cuts? grip) => Tile(
-    grip: grip,
-    child: Builder(
-      builder: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          BesideGrip(grip, child: const SizedBox(height: Space.four)),
-          ..._figureLines(figures, isLeastSaid: false),
-        ],
-      ),
-    ),
-  );
 
   /// Each country with what went each way, those abroad first and held against each other. A country opens on the
   /// records behind each figure, on whom was sold to in it and in which of its states.

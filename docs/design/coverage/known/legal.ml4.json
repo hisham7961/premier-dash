@@ -13,11 +13,6 @@
     },
     {
       "page": "ProductMakersScreen",
-      "what": "^(اثنان مسجَّلان|# recorded)$",
-      "why": "How many makers there are is the count over their rows; the word recorded is not said beside it again."
-    },
-    {
-      "page": "ProductMakersScreen",
       "what": "^(من يصنّع منتجاتك ويستوردها ويمثلها، وما تحمله مواقعهم من شهادات|Who makes, imports and represents your products, and what their sites hold)$",
       "why": "What the page is for is heard with its title and stands under its name in the sheet of all pages."
     },
@@ -25,11 +20,6 @@
       "page": "ProductReportsScreen",
       "what": "^ما أُبلغ عنه بشأن المنتجات، ومدى خطورته، وما انتهى إليه$",
       "why": "What the page is for is heard with its title and stands under its name in the sheet of all pages."
-    },
-    {
-      "page": "ProductReportsScreen",
-      "what": "^اثنان مسجَّلان$",
-      "why": "How many reports are open is the figure that leads the page."
     },
     {
       "page": "legal/ProductsScreen",
@@ -234,24 +224,6 @@
       "why": "The two neighbours of the page stand in the sheet that the button of the area opens, by the same names; seen there under the area on 31 December."
     },
     {
-      "page": "^AdviserScreen$",
-      "what": "^\"(أبوظبي|أم القيوين|الإمارات العربية المتحدة|البحرين|الشارقة|العراق|الفجيرة|الكويت|المملكة العربية السعودية|المنطقة الحرة|الولايات المتحدة|دبي|ديلاوير|رأس الخيمة|سوريا|عجمان|عُمان|مركز دبي|نيوجيرسي|وايومنغ|سوق أبوظبي)",
-      "after": "الدولة أو المكان الذي أصدرها",
-      "why": "The country or place that issued a standing is chosen from the same list, searched at its head, in a sheet over the form; opened by hand from Record a standing."
-    },
-    {
-      "page": "^AdviserScreen$",
-      "what": "^(هذا مطلوب أولاً\\.|بحث|مربع حوار|تعذّر تنفيذ هذا\\. حاول مرة أخرى بعد قليل\\.)$|^\"(رفض|إلغاء)\"",
-      "after": "تسجيل صفة مهنية",
-      "why": "The form of a standing opens over the page with Cancel beside Record it, marks each field that is needed when it is sent empty, and says a failure in the form; it was sent empty by hand, and a test fills it in and sends it."
-    },
-    {
-      "page": "^AdviserScreen$",
-      "what": "^2026-12-29 \"(تسري من|اتركه فارغاً)",
-      "after": "تسجيل صفة مهنية",
-      "why": "The two days of a standing are chosen in the calendar of the kit, which the walk does not open; the fields Valid from and Valid until stand in the form."
-    },
-    {
       "page": "^AdvisersScreen$",
       "what": "^\"(Example Tax Adviser|Example Law Office, Partner in Charge of Commercial Disputes)\\s.*(is|مكلَّف)",
       "why": "That somebody is engaged is the full lane with its days left; what waits for an answer is counted on the lime piece under the lanes."
@@ -413,18 +385,6 @@
       "why": "The part folds behind its name, and the sentence about the characters is the first line in it."
     },
     {
-      "page": "^AdviserScreen$",
-      "what": "^\"بحث\" \\(text\\)$",
-      "after": "الدولة أو المكان الذي أصدرها",
-      "why": "The list of the countries is searched in the field at the head of its sheet, Search."
-    },
-    {
-      "page": "^AdviserScreen$",
-      "what": "^\"(المجال (القانون|المحاسبة)|الدولة أو المكان الذي أصدرها أبوظبي|تسري (من|حتى) 29 ديسمبر 2026).* is |^\"مسح\"",
-      "after": "تسجيل صفة مهنية",
-      "why": "The field keeps what was chosen in it; the walk before had filled the form and this one closed it again, so its fields are read empty. A test chooses in each and reads it back."
-    },
-    {
       "page": "^CrossBorderScreen$",
       "what": "^\"بحث\"$",
       "why": "Search stands once, in the head of the documents; the kinds and the companies without documents have no field of their own."
@@ -486,11 +446,6 @@
     },
     {
       "page": "^ExpansionStudyScreen$",
-      "what": "^\"(الملكية الأجنبية|الأنشطة المسموح بها|الإقامة) الكويت .*\" is \"الكويت\" now",
-      "why": "The subject is a row of the board in the lead now: its name stands over the answers of the places, and a press on the row opens the subject as before."
-    },
-    {
-      "page": "^ExpansionStudyScreen$",
       "what": "^\"(الملكية الأجنبية فوق الحدّ|الأنشطة المسموح بها متاح|الإقامة متاحة|متطلبات التدقيق لا يستدعيه الحجم)\"",
       "after": "الأماكن المقارَنة",
       "why": "With one place chosen as well the subject is a row of the board in the lead: its name over the answer of that place, and the press opens the subject."
@@ -504,12 +459,6 @@
       "page": "^ExpansionSubjectScreen$",
       "what": "^(الملكية الأجنبية|فوق الحدّ|ضمن المسموح|نسبة # المقصودة تتجاوز حدّ # ، فيلزم شريك محلي أو نوع آخر من الشركات\\.|للمالك الأجنبي أن يملك حتى # دون ترخيص بما يزيد \\(مثال\\)\\.|الملكية الأجنبية الكاملة مسموح بها، فنسبة # المقصودة مقبولة\\.|للمالك الأجنبي أن يملك شركة المنطقة الحرة كاملة \\(مثال\\)\\.)$|^17 \"Example fee schedule page\"|^\\d+% \"(نسبة المقصودة تتجاوز حدّ|للمالك الأجنبي أن يملك حتى|الملكية الأجنبية الكاملة مسموح بها)",
       "why": "The walk opened the subject of import and export here, for the subjects stand in another order in the study. Foreign ownership was opened by hand: each place with its bar, its answer and the sentence it rests on stands there."
-    },
-    {
-      "page": "^ExpansionSubjectScreen$",
-      "what": "^الملكية الأجنبية، الكويت\\. وما تكتبه يُستخدم في كل دراسة لهذا المكان\\.$|النسبة التي يقف عندها الحدّ|هل للأجنبي أن يملك الشركة؟|^\"(نعم، كاملة|نعم، حتى نسبة معيّنة|لا|لم يُحسم)\"",
-      "after": "^تصحيح هذا",
-      "why": "These fields are asked for foreign ownership alone, and the walk opened another subject. The form was opened from foreign ownership by hand, with the choice and the share filled in, and sent."
     },
     {
       "page": "^legal/ProductsScreen$",
@@ -538,11 +487,6 @@
     },
     {
       "page": "^PortalScreen$",
-      "what": "^\"(المركز الضريبي|وضع الامتثال|كل التسجيلات الضريبية) صفحة عن الكيان كله",
-      "why": "The pages that were opened stand under Pages open to you, each by the name the page itself carries: tax position, compliance status, tax registrations. The reason they were given for stands once over them, and that they are to be read only until the last day stands once under what was assigned."
-    },
-    {
-      "page": "^PortalScreen$",
       "what": "^2027-02-07 \"(صفحة عن الكيان كله للقراءة فقط|التزام للقراءة فقط|إقرار للقراءة فقط) حتى\"",
       "why": "That most of what was assigned is to be read only, and until the last day of the engagement, is said once at the foot of the list."
     },
@@ -565,11 +509,6 @@
       "page": "^PortalScreen$",
       "what": "^\"(Cancel the three draft invoices of September in Odoo|The signed stock count of the end of the month) بانتظار المنشأة",
       "why": "A request that is still open says until which day it is needed and how many days are left, with the amber mark; one that was answered says so in its place. The page of the request says whom it waits for."
-    },
-    {
-      "page": "^PortalScreen$",
-      "what": "^\"عرض أقل\"$",
-      "why": "What was assigned is no longer one long list, so one list less has to be shortened again; those that open whole still close."
     },
     {
       "page": "^ProductMarketsScreen$",
@@ -603,11 +542,6 @@
       "why": "The country without a file has this act in its own row, and the one for any country at the foot of the piece is called Open another market file, so the two are told apart."
     },
     {
-      "page": "^AdviserScreen$",
-      "what": "^POST /legal/advisors/\\d+/credentials\\?.* sends ",
-      "why": "The standing is sent with the same fields. The name of the body in Arabic is not needed and lies in the fold What can be added later, which the tour leaves shut; a test fills it in and it is sent."
-    },
-    {
       "page": "^EngagementScreen$",
       "what": "^2026-10-19 \"Owner\"$",
       "why": "Who engaged the adviser and on which day stands in the fold How the engagement was granted; in the log below it that day is the heading over all that was done on it, and is not said again at each entry."
@@ -626,11 +560,6 @@
       "page": "^ExpansionStudyScreen$",
       "what": "^\"(التجارة الاستيراد والتصدير|تشغيل العمل الخدمات المصرفية|المخاطر المخاطر محتملة) .*\" is \"(الاستيراد والتصدير|الخدمات المصرفية|المخاطر محتملة) |^\"(Trade Import and export|Running the business Banking) Kuwait .*\" is \"(Import and export|Banking) Kuwait ",
       "why": "The name of the group is the heading of its piece and no longer part of its first row, which says the same as before."
-    },
-    {
-      "page": "^ExpansionStudyScreen$",
-      "what": "^\"الإقامة الكويت متاحة .*\" is \"(تكاليف التشغيل والتجديد|الاستيراد والتصدير) ",
-      "why": "Residence is a row of the board in the lead, its name over the answers of the places; the press opens the subject. What stands at its old place is the next subject."
     },
     {
       "page": "^ExpansionStudyScreen$",
@@ -673,16 +602,6 @@
       "page": "^ExpansionSubjectScreen$",
       "what": "^PUT /legal/jurisdictions/1/research/foreign_ownership\\?",
       "why": "The tour opened another subject here, for the subjects stand in another order in the study. The correction of foreign ownership was filled in by hand and sent to the same address with the same fields."
-    },
-    {
-      "page": "^PackScreen$",
-      "what": "^POST /legal/packs/146/versions\\?|^تعذّر تنفيذ هذا\\. حاول مرة أخرى بعد قليل\\.$|^\"(يسري من|نُشر في) 29 ديسمبر 2026\" is|^2026-12-29 \"نُشر في\"$",
-      "why": "The days of a version are chosen in the calendar of the app, which the tour does not press through, so its form stayed unfinished here. It was filled in by hand on this same page and sent to the same address with the same fields, and a test does the same."
-    },
-    {
-      "page": "^PackScreen$",
-      "what": "^\"مسح\"$",
-      "why": "A day that was chosen can be cleared at its field; the tour chose none here, so it had none to clear."
     },
     {
       "page": "^PackScreen$",
@@ -737,12 +656,6 @@
     },
     {
       "page": "^legal/ProductsScreen$",
-      "what": "^\"(أعمالي|إضافة شركة|إعدادات الضرائب)\" to /",
-      "after": "^القطاعات والمنتجات",
-      "why": "The pages of the center lie in the sheet behind the pill over the page, each under its part, by the same names."
-    },
-    {
-      "page": "^legal/ProductsScreen$",
       "what": "^\"مسح\"$",
       "why": "What was searched for is cleared in its field, and a filter at its own pick over the rows; the tour had filled in one of them less here."
     },
@@ -791,16 +704,6 @@
       "what": "^\"المُبلِّغ جهة أخرى\" is \"جهة أخرى\" now",
       "after": "^تصحيح",
       "why": "The one who reported it is chosen in the field of that name; the choice itself carries its own word alone."
-    },
-    {
-      "page": "^ProductReportScreen$",
-      "what": "^2026-12-(19|22|25|28) \"(تاريخ البلاغ|Reported)\"|^تاريخ البلاغ$",
-      "why": "The day it was reported stands under the first of the four steps, Recorded, and in the form that corrects it."
-    },
-    {
-      "page": "^ProductReportScreen$",
-      "what": "^GET /legal/products\\?.*search=",
-      "why": "The product is looked for in the form of the recall by its field with the glass, as before; the tour did not type into it here."
     },
     {
       "page": "^CrossBorderScreen$",
@@ -990,6 +893,28 @@
       "page": "^ExpansionStudyScreen$",
       "what": "^PUT /legal/jurisdictions/1/research/formation_cost\\?",
       "why": "Record what was found, with the formation cost chosen, sends the same fields to the same address, pressed to its end on this page in both releases on 1 January; two tests press the form from this page to Save, one for the formation cost with its amounts and its place, one with an assumption and an official text, and hold every field that is sent."
+    },
+    {
+      "page": "^ProductReportsScreen$",
+      "what": "^(اثنان مسجَّلان|2 recorded|# recorded)$",
+      "why": "The page opens on the open reports, and how many those are is the figure that leads it. With All chosen the count of everything on record stands over the rows in the same words as before."
+    },
+    {
+      "page": "^ProductReportScreen$",
+      "what": "^(تاريخ البلاغ|Reported)$",
+      "why": "The label stands before its day on one line under the product, in the black piece: Reported, and the day a duty is counted from."
+    },
+    {
+      "page": "^AdviserScreen$",
+      "what": "^المعروض الآن: Cedarline Trading FZ",
+      "after": "^تسجيل صفة مهنية",
+      "why": "The short notice that another company is shown now, left over from the engagement the walk had opened just before; of_entity.dart says it at the same moment in both releases."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^(بانتظار القرار|لصالح)$",
+      "after": "جميع الشركات المصرَّح لي ب",
+      "why": "In the sheet that decides an engagement the company stands on the black piece under the name of the adviser and opens from there, and that it waits is said by Approve, Refuse and Withdraw at its foot. Opened by hand in both releases from the piece Waiting for approval."
     }
   ]
 }
