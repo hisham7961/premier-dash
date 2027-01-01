@@ -538,6 +538,31 @@ void main() {
       expect(usual.says('A channel nobody can open'), isFalse);
     });
 
+    testWidgets(
+      'one that cannot be opened but has posts out of a table does not say that none is known',
+      (tester) async {
+        Future<LegalScreen> gone({required int posts}) => _open(
+          tester,
+          'strategy.channels',
+          at: const {'channel': '2'},
+          answers: {
+            '$_at/channels/2': _changed('presence-channels-one', (data) {
+              data
+                ..['state'] = 'gone'
+                ..['rhythm'] = null;
+              for (final one in data['reactions'] as List) {
+                (one as Map)['of'] = posts;
+              }
+            }),
+          },
+        );
+        final some = await gone(posts: 6);
+        expect(some.says('Posts a week: not known'), isTrue);
+        expect(some.says('No post of it is known.'), isFalse);
+        expect((await gone(posts: 0)).says('No post of it is known.'), isTrue);
+      },
+    );
+
     testWidgets('a link to what people write opens beside the figures that were brought', (
       tester,
     ) async {
