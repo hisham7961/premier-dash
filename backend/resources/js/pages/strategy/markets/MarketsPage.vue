@@ -109,6 +109,7 @@ const more = computed(() => [
           <Tile rank="lead" :title="word('followed')" :period="followed.length > 0 && !pager ? tn('strategy.markets.list.count', followed.length) : null" :wide="12" :grips="grips">
             <MarketLanes v-if="groups.length > 0" :groups="groups" />
             <p v-else class="quiet">{{ isNarrowed ? t('strategy.parts.region.narrowed') : word('none') }}</p>
+            <UiButton v-if="groups.length === 0 && isNarrowed" class="quiet__all" size="sm" @click="clear()">{{ t('strategy.markets.showAll') }}</UiButton>
             <template v-if="meta?.official_is_off_because || meta?.withheld" #foot><p class="quiet">{{ [meta.official_is_off_because ? word('officialOff') : null, meta.withheld ? t('strategy.parts.region.withheld') : null].filter(Boolean).join(' ') }}</p></template>
           </Tile>
         </template>

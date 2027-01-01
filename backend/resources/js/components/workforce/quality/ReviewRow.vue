@@ -43,7 +43,7 @@ const issues = computed(() => [...new Set(props.review.findings.map(({ issue }) 
     </template>
     <template #end>
       <strong v-if="mine">{{ word('review.yours') }}</strong>
-      <span v-else-if="review.reviewer">{{ word(review.given_at ? 'review.lookedBy' : review.state.code === 'waiting' ? 'review.waitsFor' : 'review.wasWith') }} <bdi>{{ inLocale(review.reviewer, 'name', locale) }}</bdi></span>
+      <span v-else-if="review.reviewer || review.given_at">{{ word(review.given_at ? 'review.lookedBy' : review.state.code === 'waiting' ? 'review.waitsFor' : 'review.wasWith') }} <bdi>{{ inLocale(review.reviewer, 'name', locale) ?? t('workforce.parts.nobody') }}</bdi></span>
       <span v-else>{{ word('overview.nobodyAsked') }}</span>
       <StateMark v-if="!without.includes(review.verdict ? 'verdict' : 'state')" :told="told" />
     </template>

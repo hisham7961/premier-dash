@@ -33,8 +33,8 @@ const props = defineProps({
     /** The page around it says already until when it is complete and why nothing can be read. */
     isTold: { type: Boolean, default: false },
 });
-/** `read` hands over what the server answered, for a page that leads with it. */
-const emit = defineEmits(['changed', 'read']);
+/** `read` hands over what the server answered, for a page that leads with it; `failed` says whether it did not answer. */
+const emit = defineEmits(['changed', 'read', 'failed']);
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`enterprise.center.reading.${key}`, values);
 const api = useEnterpriseApi();
@@ -44,6 +44,7 @@ const streams = useEnterpriseResource((ask) => ask(at.value), { also: () => prop
 useWhileUnderWay(() => (streams.data.value?.data ?? []).some(({ runs }) => (runs ?? []).length > 0), streams.load);
 
 watch(() => streams.data.value, (now) => { if (now) emit('read', now); }, { immediate: true });
+watch(() => streams.error.value !== null && streams.error.value !== undefined, (now) => emit('failed', now));
 
 const changed = async () => { await streams.load(); emit('changed'); };
 const dialog = useDialog(changed);

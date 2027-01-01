@@ -23,7 +23,7 @@ import WaitingList from './WaitingList.vue';
 import { inOneLine } from '../../../lib/bilingual.js';
 import { cardsOf, lineOf } from '../../../lib/strategy/office.js';
 import { daysOf, sentenceOf } from '../../../lib/strategy/words.js';
-import { formatDate, formatDateTime, formatDay, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatDateTime, formatDay, formatList, formatNumber } from '../../../lib/format.js';
 import { formatDecimal } from '../../../lib/money.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
 import { isolateFigures } from '../../figureText.js';
@@ -73,7 +73,11 @@ const threads = computed(() => groups.value.reduce((sum, { rows }) => sum + rows
 
 /* What the threads come to, counted from the cards the server sent. */
 const heldBy = (state) => formatNumber(groups.value.reduce((sum, { rows }) => sum + rows.filter((one) => one.state === state).length, 0), { locale: locale.value });
-const tells = computed(() => t('current.pressing', { act: heldBy('act'), watch: heldBy('watch'), n: formatNumber(threads.value, { locale: locale.value }) }));
+const has = (state) => groups.value.some(({ rows }) => rows.some((one) => one.state === state));
+/** That none of them calls for action is said of those something is known of: how many are not known stands right behind it. */
+const tells = computed(() => `${t('current.pressing', { act: heldBy('act'), watch: heldBy('watch'), n: formatNumber(threads.value, { locale: locale.value }) })}${!has('act') && has('unknown') ? `. ${t('current.states.unknown')}: ${heldBy('unknown')}` : ''}`);
+/** A question nothing was reported to has no thread, and is named: that is no good news. */
+const silent = computed(() => (threads.value > 0 ? groups.value.filter(({ rows }) => rows.length === 0).map(({ name }) => name) : []));
 
 /* What other parts of the center say in their own answers. A part that is closed to this reader leaves its place out. They stand under
  * the first window. The two that take the server about as long as the tower begin right behind it; those it answers at once wait for the
@@ -96,7 +100,9 @@ const aims = useStrategyResource((ask) => ask('/objectives'), afterTheTower);
 const AIM = { on_track: 'teal', ahead: 'aqua', reached: 'aqua', behind: 'coral', not_known: 'graphite' };
 const lines = computed(() => (aims.data.value?.data ?? []).flatMap(({ scorecard }) => scorecard?.lines ?? []).slice(0, 5).map((one) => ({ key: one.key, name: one.name, state: sentenceOf(one.state.label, locale.value), hue: AIM[one.state.value] ?? 'sky', reached: one.reached_percent?.value ?? null })));
 const board7 = useStrategyResource((ask) => ask('/decisions'), afterTheTower);
-const decisions = computed(() => (board7.data.value?.data ?? []).slice(0, 5).map((one) => ({ key: one.id, title: one.title?.[locale.value] ?? one.title?.en, state: sentenceOf(one.state_name, locale.value), when: one.decide_by ? formatDate(one.decide_by, locale.value) : t('current.noDay'), isDated: Boolean(one.decide_by), hue: GRAVE.find(([key]) => key === one.severity)?.[1] ?? 'mute', to: one.link })));
+/** A piece under the first window whose answer did not come is named, with the way to ask for it again. */
+const lost = computed(() => [[health, 'score'], [guard, 'openCases'], [board, 'stages'], [aims, 'reached'], [board7, 'decisions']].filter(([{ state }]) => ['error', 'offline'].includes(state.value)).map(([its, key]) => ({ its, name: t(`current.${key}`) })));
+const decisions = computed(() => (board7.data.value?.data ?? []).slice(0, 5).map((one) => ({ key: one.id, title: one.title?.[locale.value] ?? one.title?.en, state: inOneLine([sentenceOf(one.state_name, locale.value), one.severity ? t(`strategy.parts.severity.${one.severity}`) : null], locale.value), when: one.decide_by ? formatDate(one.decide_by, locale.value) : t('current.noDay'), isDated: Boolean(one.decide_by), hue: GRAVE.find(([key]) => key === one.severity)?.[1] ?? 'mute', to: one.link })));
 
 /* The books day by day, as the tower sent them. A day it does not know is a gap, and the sentence for it stands beneath. */
 const courses = computed(() => (tower.value?.lines ?? []).flatMap((line) => line.lines.map((one, n) => {
@@ -109,6 +115,8 @@ const courses = computed(() => (tower.value?.lines ?? []).flatMap((line) => line
     };
 })));
 const short = (value) => (value === null || value === undefined ? t('metric.unavailable') : formatDecimal(String(value), { compact: true, decimals: 0, locale: locale.value }));
+/** A brief that brought no line is still named with its day. */
+const noLines = computed(() => [tower.value.lines_are_of ? word('linesOf', { day: formatDate(tower.value.lines_are_of, locale.value) }) : null, word('noLines')].filter(Boolean).join(' '));
 /** Everybody asked has answered and nothing waits: that is a line, and the threads have the width. */
 const isCalm = computed(() => { const { first, count, has_more: more, parts_that_could_not_say: silent } = tower.value.waiting; return first.length === 0 && !count && !more && !silent; });
 /** No open case and no goal stand beside the strength of the position. */
@@ -120,6 +128,8 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 </script>
 
 <template>
+  <!-- Where there is no answer the lead that holds the choice of days is not there either, and other days may well answer. -->
+  <div v-if="['error', 'offline'].includes(read.state.value)" class="days"><slot name="days" /></div>
   <ResourceState :resource="read" :rows="8">
     <div v-if="tower" class="tower-page">
       <AlertBanner v-if="tower.parts_failed > 0" tone="warning" :body="tn('strategy.office.tower.failed', tower.parts_failed)" />
@@ -132,6 +142,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
         </Tile>
         <WaitingList v-if="!isCalm" class="wait" :waiting="tower.waiting" />
       </TileGrid>
+      <p v-if="silent.length > 0" class="calm"><UiIcon name="info" :size="18" /><span><b>{{ formatList(silent, locale) }}</b> {{ word('nothing') }}</span></p>
       <p v-if="isCalm" class="calm"><UiIcon name="done" :size="18" />{{ t('strategy.office.waiting.none') }}</p>
 
       <TileGrid>
@@ -149,6 +160,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
               <li v-for="(part, n) in petals" :key="part.key" :class="{ 'is-quiet': nearPart !== null && nearPart !== part.key }" @pointerenter="nearPart = part.key" @pointerleave="nearPart = null"><i :class="{ 'is-none': part.value === null }" :style="{ '--a': `var(--${PETAL[n % 7]}-a)`, '--b': `var(--${PETAL[n % 7]}-b)` }" /><span>{{ part.name }}<small v-if="part.value === null && part.why">{{ isolateFigures(part.why) }}</small></span><b class="num">{{ part.value === null ? t('current.states.unknown') : formatNumber(part.value, { locale, decimals: 0 }) }}</b></li>
             </ul>
           </div>
+          <NoteLine v-if="score.score.value === null && score.score.why_none" :notes="[sentenceOf(score.score.why_none, locale)]" />
         </Tile>
         <Tile v-else-if="health.isLoading.value" :title="t('current.score')" :wide="5" loading />
         <Tile v-if="allCases > 0" :title="t('current.openCases')" :wide="3" tint="coral" to="/strategy/incidents">
@@ -173,7 +185,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
           <Posts v-if="course.isKnown" :label="course.name" :items="course.points" :currency="course.currency" hue="violet" ends :feet="false" :height="300" />
           <NoteLine :notes="[tower.lines_are_of ? word('linesOf', { day: formatDate(tower.lines_are_of, locale) }) : null, ...course.gaps].filter(Boolean)" />
         </Tile>
-        <Tile v-if="courses.length === 0 && hasBeside" :title="word('linesTitle')" :wide="5"><NothingYet :text="word('noLines')" /></Tile>
+        <Tile v-if="courses.length === 0 && hasBeside" :title="word('linesTitle')" :wide="5"><NothingYet :text="noLines" /></Tile>
         <Tile v-if="stages.length" :title="t('current.stages')" :wide="3" tint="aqua" to="/strategy/pipeline">
           <ul class="steps"><li v-for="one in stages" :key="one.key"><span>{{ one.name }}</span><i aria-hidden="true"><i :style="{ inlineSize: `${(one.share * 100).toFixed(2)}%` }" /></i><b class="num">{{ formatNumber(one.total, { locale }) }}</b></li></ul>
         </Tile>
@@ -184,7 +196,8 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
         </Tile>
       </TileGrid>
 
-      <p v-if="courses.length === 0 && !hasBeside" class="calm"><UiIcon name="info" :size="18" /><span><b>{{ word('linesTitle') }}</b> {{ word('noLines') }}</span></p>
+      <AlertBanner v-if="lost.length > 0" tone="warning" :body="word('lost', { names: formatList(lost.map(({ name }) => name), locale) })"><template #actions><UiButton size="sm" @click="lost.forEach(({ its }) => its.load())">{{ t('app.retry') }}</UiButton></template></AlertBanner>
+      <p v-if="courses.length === 0 && !hasBeside" class="calm"><UiIcon name="info" :size="18" /><span><b>{{ word('linesTitle') }}</b> {{ isolateFigures(noLines) }}</span></p>
 
       <TileGrid>
         <Tile v-if="watched.length" :title="t('current.watched')" :wide="calm.length + (isLong ? 0 : unknown.length) ? 6 : 12">
@@ -211,6 +224,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 
 <style scoped>
 .tower-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.days { display: flex; justify-content: flex-end; margin-block-end: var(--space-2); }
 .great__tells { margin: 0 0 var(--space-3); font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-lead); }
 .great__way { overflow-x: auto; overflow-y: clip; }
 /* Beside a longer list of what waits the threads stand in the middle of the room left to them. */

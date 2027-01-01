@@ -41,6 +41,7 @@ const gaps = computed(() => props.plan.missing.length);
 
 <template>
   <Tile v-bind="look" :wide="12" :title="title" :grips="grips">
+    <SaidLines v-if="plan.question && plan.problems.length > 0" tone="danger" :said="plan.problems" />
     <QuestionPart v-if="plan.question" :question="plan.question" may :send="answer" />
     <div v-else class="answers">
       <SaidLines v-if="plan.problems.length > 0" tone="danger" :said="plan.problems" />

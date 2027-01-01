@@ -7,6 +7,7 @@ import OpenableName from '../../OpenableName.vue';
 import StateMark from '../shared/StateMark.vue';
 import Tile from '../../layout/Tile.vue';
 import WhoLine from '../shared/WhoLine.vue';
+import StatusChip from '../../StatusChip.vue';
 import { formatDateTime } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { inOffice } from '../../../lib/workforce/filters.js';
@@ -39,7 +40,7 @@ const why = computed(() => inLocale(props.order.why, 'text', locale.value));
       <div class="first__says">
         <p v-if="order.note" class="first__note"><bdi>{{ isolateFigures(noteOf(order, locale)) }}</bdi></p>
         <p v-if="why">{{ isolateFigures(why) }}</p>
-        <p class="first__about"><StateMark of="order" :state="order.stage" /><DueDay v-if="order.due" :on="order.due" :late="order.is_overdue" /><bdi>{{ inLocale(order.office, 'name', locale) }}</bdi><bdi v-if="order.accepted_at">{{ isolateFigures(word('accepted', { when: formatDateTime(order.accepted_at, locale) })) }}</bdi></p>
+        <p class="first__about"><StateMark of="order" :state="order.stage" /><StatusChip v-if="['high', 'urgent'].includes(order.priority)" :tone="order.priority === 'urgent' ? 'danger' : 'warning'" :label="t(`workforce.parts.priority.${order.priority}`)" /><DueDay v-if="order.due" :on="order.due" :late="order.is_overdue" /><bdi>{{ inLocale(order.office, 'name', locale) }}</bdi><bdi v-if="order.accepted_at">{{ isolateFigures(word('accepted', { when: formatDateTime(order.accepted_at, locale) })) }}</bdi></p>
       </div>
       <MineActs prime :order="order" :acts="acts" :busy="busy" :leads="leads" @act="$emit('act', $event)" />
     </div>

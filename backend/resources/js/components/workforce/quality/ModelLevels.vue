@@ -27,15 +27,17 @@ const nameOf = (one) => asWritten(inLocale(one, 'name', locale.value));
 /** The scale begins a step under the lowest that stands on it, so that what lies close together is told apart. */
 const from = computed(() => Math.max(0, Math.floor(Math.min(...props.kinds.flatMap(({ floor, models }) => [floor, ...models.filter(({ share }) => share !== null).map(({ share }) => Number(share))])) / 10) * 10 - 10));
 const at = (share) => `${((Number(share) - from.value) / (100 - from.value)) * 100}%`;
+/** Asked, and nothing that was answered says how many were right. */
+const wasAsked = (one) => one.share !== null || one.evaluated_on !== null;
 /** A model nobody asked about any kind stands on no rail and is named once under them all. */
-const isKnown = (id) => props.kinds.some(({ models }) => models.some((one) => one.id === id && one.share !== null));
+const isKnown = (id) => props.kinds.some(({ models }) => models.some((one) => one.id === id && wasAsked(one)));
 const never = computed(() => [...new Map(props.kinds.flatMap(({ models }) => models).filter(({ id }) => !isKnown(id)).map((one) => [one.id, nameOf(one)])).values()]);
 const hasAny = computed(() => props.kinds.some(({ models }) => models.some(({ state }) => state.code === 'good_enough')));
 const rows = computed(() => props.kinds.map(({ kind, floor, models }) => ({
     code: kind.code, name: saidIn(kind, locale.value), floor: shareText(floor, locale.value), part: (floor - from.value) / (100 - from.value), isGuarded: props.guarded.includes(kind.code),
     fits: formatList(models.filter(({ state }) => state.code === 'good_enough').map(nameOf), locale.value),
     lanes: bestFirst(models.filter(({ id }) => isKnown(id))).map((one) => ({
-        id: one.id, name: nameOf(one), state: one.state.code, said: one.share === null ? word('never') : shareText(one.share, locale.value), at: one.share === null ? '0%' : at(one.share),
+        id: one.id, name: nameOf(one), state: one.state.code, said: one.share === null ? (wasAsked(one) ? t('strategy.parts.notKnown') : word('never')) : shareText(one.share, locale.value), at: one.share === null ? '0%' : at(one.share),
     })),
 })));
 const steps = computed(() => [from.value, (from.value + 100) / 2, 100]);

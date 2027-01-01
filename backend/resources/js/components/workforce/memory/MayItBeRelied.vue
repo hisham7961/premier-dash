@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
+import OpenableLink from '../../legal/OpenableLink.vue';
 import { isolateFigures } from '../../figureText.js';
 import { onSignal } from '../../../lib/signal.js';
 import { wordOf } from '../../../lib/workforce/memory.js';
@@ -19,6 +20,12 @@ const emit = defineEmits(['act']);
 const { t } = useI18n();
 const word = (key) => t(`workforce.memory.item.${key}`);
 const isFlagged = computed(() => props.item.flags.length > 0 && !props.item.withheld);
+/** Something else that is so as well is never left out for the one that leads. */
+const also = computed(() => [
+    props.matter !== 'late' && props.item.out_of_date && { key: 'late', says: wordOf(t, 'outOfDate', props.item.out_of_date) },
+    props.matter !== 'replaced' && props.item.replaced_by_id !== null && { key: 'replaced', says: word('replacedBy'), to: `/workforce/memory/${props.item.replaced_by_id}` },
+    props.matter !== 'flagged' && isFlagged.value && { key: 'flagged', says: t('workforce.memory.flagged') },
+].filter(Boolean));
 const its = computed(() => ({
     waits: { ground: onSignal(props.acts.length > 0), title: t('workforce.memory.list.stands.waiting'), says: word('waitsFor') },
     late: { ground: { hue: 'amber' }, title: t('workforce.memory.list.stands.outdated'), says: wordOf(t, 'outOfDate', props.item.out_of_date) },
@@ -31,7 +38,7 @@ const its = computed(() => ({
   <Tile v-bind="its.ground" :title="its.title" :to="its.to ?? null" :grips="grips">
     <div class="rely">
       <p class="rely__says">{{ isolateFigures(its.says) }}</p>
-      <p v-if="isFlagged && matter !== 'flagged'">{{ t('workforce.memory.flagged') }}</p>
+      <p v-for="one in also" :key="one.key">{{ isolateFigures(one.says) }} <OpenableLink v-if="one.to" :to="one.to">{{ word('readNow') }}</OpenableLink></p>
       <div v-if="acts.length > 0" class="rely__acts"><UiButton v-for="(one, index) in acts" :key="one" :variant="index === 0 ? 'primary' : 'ghost'" @click="emit('act', one)">{{ t(`workforce.memory.act.${one}`) }}</UiButton></div>
     </div>
   </Tile>

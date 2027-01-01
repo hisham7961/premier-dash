@@ -29,6 +29,7 @@ const says = computed(() => [
   <OneLine :who="project.responsible" :name="project.title" :to="project.to">
     <template #under>
       <bdi v-if="project.responsible">{{ inLocale(project.responsible, 'name', locale) }}</bdi>
+      <span v-else>{{ t('workforce.parts.nobody') }}</span>
       <span v-for="one in says" :key="one">{{ isolateFigures(one) }}</span>
       <p v-if="because.length > 0" class="whole">{{ word('because') }} {{ isolateFigures(formatFacts(because, locale)) }}</p>
     </template>

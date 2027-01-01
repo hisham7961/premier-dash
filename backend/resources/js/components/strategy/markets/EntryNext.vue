@@ -25,6 +25,8 @@ const props = defineProps({
     act: { type: Function, required: true },
     mayPrepare: { type: Boolean, default: false },
     isReady: { type: Boolean, default: true },
+    /** An earlier version is read: the state of the paper as it is now, without what holds back a version that is not in view. */
+    brief: { type: Boolean, default: false },
     grips: { type: Object, default: () => ({}) },
 });
 defineEmits(['revise', 'done']);
@@ -35,15 +37,15 @@ const word = (key, values) => t(`strategy.markets.entry.${key}`, values);
 const FIRST = 4;
 const showsAll = ref(false);
 const isDraft = computed(() => props.entry.state.value === 'draft');
-const inTheWay = computed(() => props.entry.holds_back.filter((each) => each.is_in_the_way));
+const inTheWay = computed(() => (props.brief ? [] : props.entry.holds_back.filter((each) => each.is_in_the_way)));
 const shown = computed(() => (showsAll.value || inTheWay.value.length <= FIRST + 1 ? inTheWay.value : inTheWay.value.slice(0, FIRST)));
 const decided = computed(() => (props.entry.decided_by ? formatFacts([asWritten(props.entry.decided_by), formatDateTime(props.entry.decided_at, locale.value)], locale.value) : null));
-const look = computed(() => (props.entry.state.value === 'ready' ? { hue: 'teal' } : onSignal(isDraft.value && props.mayPrepare)));
+const look = computed(() => (props.brief ? {} : props.entry.state.value === 'ready' ? { hue: 'teal' } : onSignal(isDraft.value && props.mayPrepare)));
 </script>
 
 <template>
-  <Tile v-bind="look" class="next" :title="isDraft ? word('holdsBack') : labelOf(entry.state, locale)" :period="isDraft ? labelOf(entry.state, locale) : null" :wide="12" :grips="grips">
-    <template v-if="isDraft">
+  <Tile v-bind="look" class="next" :title="isDraft && !brief ? word('holdsBack') : labelOf(entry.state, locale)" :period="brief ? isolateFigures(word('versionOf', { n: formatNumber(entry.version, { locale }) })) : isDraft ? labelOf(entry.state, locale) : null" :wide="12" :grips="grips">
+    <template v-if="isDraft && !brief">
       <p v-if="inTheWay.length === 0" class="next__says">{{ entry.holds_back.length === 0 ? word('nothingHolds') : word('nothingInTheWay') }}</p>
     </template>
     <p v-if="entry.decided_because" class="next__says"><bdi :dir="runs(entry.decided_because, locale)">{{ entry.decided_because }}</bdi></p>

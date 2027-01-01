@@ -1,5 +1,6 @@
 <script setup>
 /* What the reader does in this office: how much, the soonest of it, and the way to all. */
+import MoreOf from '../ops/MoreOf.vue';
 import { computed } from 'vue';
 import LineRows from '../shared/LineRows.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
@@ -26,6 +27,7 @@ const label = computed(() => inLocale(props.group, 'label', locale.value));
       <div class="hand__rows">
         <LineRows :label="label"><WorkRow v-for="row in group.rows.slice(0, FIRST)" :key="row.id" :row="row" own /></LineRows>
         <OpenableLink v-if="group.what === 'yours' && group.total > FIRST" class="hand__all" to="/workforce/work?as=list&who=me">{{ tn('workforce.work.yours.all', group.total) }}</OpenableLink>
+        <MoreOf v-else :rows="group.rows.slice(0, FIRST)" :count="group.total" :all="{ path: '/workforce/my-work', query: { of: group.what } }" />
       </div>
     </div>
   </Tile>
