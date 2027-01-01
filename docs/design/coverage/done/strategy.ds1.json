@@ -365,7 +365,13 @@
       "by": "judge-rs0",
       "on": "2027-01-01",
       "words": "Fourteen visits over two months as posts on their days under 100 %, with the sentence that nothing is known between them; the wrong price of the night cream is named on lime with both amounts."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Every visit of ours is a block in the hue of the answer, and that field leads; in a hand the count of visits is written under it"
+      }
+    ]
   },
   "web:strategy.readPage": {
     "rethought": {

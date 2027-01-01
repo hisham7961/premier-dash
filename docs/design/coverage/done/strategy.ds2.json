@@ -1955,7 +1955,7 @@
       "on": "2026-12-30",
       "question": "How does each of my companies stand, and what waits for me in them?",
       "leads": "The strategic health of each company, on black, with the open decisions and the capital asked for on lime beside it",
-      "why": "An owner of several companies asks first which of them is not well, and next what he himself has to decide; the matters side by side and where the companies meet come after it."
+      "why": "An owner of several companies asks first which of them is not well, and next what he himself has to decide; the matters side by side and where the companies meet come after it. In a hand the file and the keeping of the choice stand behind one mark at the end of the parts, so that the first figure begins a row sooner."
     },
     "seen": {
       "by": "ds2",
@@ -1970,8 +1970,14 @@
     "judged": {
       "by": "judge-rs0",
       "on": "2027-01-01",
-      "words": "An empty choice shows the outline of company cards under two streams that go round a ring; in both languages one sentence and one press are all there is to read."
-    }
+      "words": "Two companies stand as two dials at a desk and as two lines with their figure in a hand, decisions on lime and incidents on coral beside them; on a phone Download and Keep this choice open from one mark beside the parts, and the first figure is a row nearer."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "In a hand the health of each company is a line with its figure at the end; the figure stands under the row of what is compared and the row of the parts, which three pages share"
+      }
+    ]
   },
   "web:strategy.portfolioCapital": {
     "rethought": {
