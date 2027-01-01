@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Balance, Finger;
 import 'package:premier_dashboard/ui/screens/strategy/markets/expansion_drawn.dart' show PartsLead;
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart' show WayThreads;
+import 'package:premier_dashboard/ui/screens/strategy/parts/project.dart' show amountSaid;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
 import 'legal_screen.dart';
@@ -504,6 +506,20 @@ void main() {
   });
 
   group('the comparison', () {
+    test(
+      'an amount worked out at a rate has the places of its currency, a written one its own',
+      () {
+        final strings = Strings(const Locale('en'));
+        String? said(String amount, {bool isWorkedOut = false}) =>
+            amountSaid(strings, amount, 'KWD', isWorkedOut: isWorkedOut);
+
+        expect(said('33505473.421844', isWorkedOut: true), contains('33,505,473.422 KWD'));
+        expect(said('0.000421', isWorkedOut: true), contains('0.000421 KWD'));
+        expect(said('0.421844'), contains('0.421844 KWD'));
+        expect(said('4200000.000000'), contains('4,200,000.000 KWD'));
+      },
+    );
+
     testWidgets('gives no score to what is too little known, and says why', (tester) async {
       final screen = await _open(
         tester,

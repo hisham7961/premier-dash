@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show Columns;
+import 'package:premier_dashboard/ui/kit/kit.dart' show Act, ActKind, Bullet, Columns;
 import 'package:premier_dashboard/ui/screens/strategy/presence/site_drawn.dart' show VisitDays;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
@@ -448,6 +448,36 @@ void main() {
       expect(apart.lines, isNot(contains('410')));
     });
 
+    testWidgets('each competitor has a lane by name, and one never read is named once', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.channels',
+        at: const {'channel': '2', 'tab': 'beside'},
+        answers: {
+          '$_at/channels/2': _changed('presence-channels-one', (data) {
+            final peers = data['beside_peers'] as List;
+            peers.add({
+              ...peers.first as Map<String, dynamic>,
+              'place_id': 7,
+              'name': 'Olive and Salt',
+              'read_at': null,
+              'rhythm': null,
+              'reactions': <Object>[],
+              'why_not_read': {'text': 'It turns visitors away.', 'text_ar': 'لا تفتح للزوار.'},
+            });
+          }),
+        },
+      );
+      // Posts a week, weeks with a post, the longest pause and the views: ours and theirs on each.
+      expect(find.byType(Bullet), findsNWidgets(8));
+      expect(screen.says('0.8'), isTrue);
+      expect(screen.says('410'), isTrue);
+      expect(screen.says('Not known: Olive and Salt'), isTrue);
+      expect(screen.says('It turns visitors away.'), isTrue);
+    });
+
     testWidgets('posts of a competitor are asked for at their own channel', (tester) async {
       final screen = await _open(
         tester,
@@ -463,6 +493,28 @@ void main() {
       expect(screen.asked.last.query, isNot(contains('of')));
     });
   });
+
+  for (final (page, press) in const [
+    ('strategy.presence', 'See this finding'),
+    ('strategy.brandScore', 'Digital presence'),
+  ]) {
+    testWidgets('$page has the signal only for who may judge', (tester) async {
+      Act act() =>
+          find.byWidgetPredicate((one) => one is Act && one.words == press).evaluate().first.widget
+              as Act;
+      final answers = {
+        '$_at/score': _changed('presence-score', (data) {
+          (data['score'] as Map)['blockers'] = [
+            {'text': 'A site turns everybody away.', 'text_ar': 'موقع يمنع كل زائر.'},
+          ];
+        }),
+      };
+      await _open(tester, page, answers: answers);
+      expect(act().kind, ActKind.main);
+      await _open(tester, page, answers: answers, permissions: const ['strategy.view']);
+      expect(act().kind, ActKind.usual);
+    });
+  }
 
   group('our channels', () {
     testWidgets('one that is not there says why, and leads to where its address is kept', (

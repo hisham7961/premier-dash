@@ -46,15 +46,18 @@ int placesOfCurrency(Object? currency) =>
     : 2;
 
 /// An amount inside a sentence, at the places its currency has and never fewer than were written. A nought
-/// the server only filled up with is left out.
-String? amountSaid(Strings strings, Object? amount, Object? currency) {
+/// the server only filled up with is left out. What was worked out from it at a rate ([isWorkedOut]) has no places of its
+/// own: it takes those of its currency, unless nothing would be left of it.
+String? amountSaid(Strings strings, Object? amount, Object? currency, {bool isWorkedOut = false}) {
   final number = amount == null ? null : Decimal.tryParse('$amount');
   if (number == null) return null;
   final written = '$amount'.contains('.') ? '$amount'.replaceFirst(RegExp(r'0+$'), '') : '$amount';
   final places = placesOfCurrency(currency);
+  final isSeen = (num.tryParse('$amount') ?? 0).abs() * math.pow(10, places) >= 1;
+  final decimals = isWorkedOut && isSeen ? places : math.max(places, placesOf(written));
 
   return named(
-    '${const MoneyFormat().format(number, decimals: math.max(places, placesOf(written)))} '
+    '${const MoneyFormat().format(number, decimals: decimals)} '
             '${currency ?? ''}'
         .trim(),
   );
