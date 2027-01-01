@@ -7,6 +7,10 @@
 /// It is always one account that is compared, with its own server. So the page opens on the account of
 /// the company its reader was looking at, names it, and asks for that account's companies: several
 /// together only where the reader may see several together.
+///
+/// The page opens on the answer: how many comparisons disagree, and the two sides as two streams into one ring, which is whole
+/// where they agree, coral where they do not, and hatched until somebody has compared. Each figure is a row with its
+/// months as marks, those that differ first.
 library;
 
 import 'dart:async';
@@ -17,19 +21,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/money.dart';
 import '../../data/account_sync_repository.dart';
 import '../../l10n/strings.dart';
-import '../../models/compliance.dart' show Signal;
 import '../../models/json.dart';
 import '../../models/papers.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
+import '../kit/kit.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
-import 'account_pieces.dart';
+import 'account_pieces.dart' show saidBoth;
 import 'legal/act_sheet.dart';
-import 'legal/compliance_pieces.dart' show FactRow, Folded, RowsCard, RowTile, StateChip;
 import 'legal/paper_pieces.dart' show shareDownload;
 
 typedef _Company = ({int id, String name});
@@ -116,6 +117,13 @@ class _ComparisonScreenState extends State<ComparisonScreen> with Acts {
     _again?.cancel();
     if (mounted) {
       _accounts = rowsOf(data['accounts']);
+      setState(
+        () => _told = (
+          account: mapOf(data['account']),
+          run: mapOrNull(data['run']),
+          hasRows: rowsOf(data['rows']).isNotEmpty,
+        ),
+      );
       if (mapOf(data['run'])['state'] == 'running') {
         _again = Timer(const Duration(seconds: 5), () => _page.currentState?.refresh());
       }
@@ -135,6 +143,7 @@ class _ComparisonScreenState extends State<ComparisonScreen> with Acts {
       context,
       FormSheet(
         title: _w('run'),
+        about: named(account['name']),
         body: _w('runConfirm', {'name': named(account['name'])}),
         action: _w('run'),
         // Another one is running, the account is being read, or its setup is not done: said there.
@@ -156,198 +165,302 @@ class _ComparisonScreenState extends State<ComparisonScreen> with Acts {
     ),
   );
 
+  /// What the last answer said, for the acts at the foot and the picks at the head, which stand outside of it.
+  ({Json account, Json? run, bool hasRows})? _told;
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: HeadBar(title: ScreenTitle(_w('title'))),
-    body: SectionedPage(
-      key: _page,
-      child: AsyncSection<Json>(
-        key: ValueKey((_account, _company)),
-        load: _load,
-        rows: 6,
-        builder: _answer,
+  Widget build(BuildContext context) {
+    final told = _told;
+    final mayRun = widget.auth.user?.can('admin.run_sync') ?? false;
+    final doings = [
+      // Before the first comparison that act stands on the page itself.
+      if (told != null && told.run != null && mayRun)
+        Doing(_w('run'), Signs.sync, () => _start(told.account)),
+      if (told != null && told.hasRows)
+        Doing(
+          _w('export'),
+          Signs.download,
+          busy ? null : () => _export(idOf(told.account['id']), told.run?['id']),
+        ),
+    ];
+
+    return Scaffold(
+      extendBody: true,
+      appBar: HeadBar(title: ScreenTitle(_w('title'))),
+      bottomNavigationBar: doings.isEmpty ? null : ThumbBar(doings, isMain: mayRun),
+      body: Builder(
+        builder: (context) => SectionedPage(
+          key: _page,
+          padding: pageRoom(context, below: Space.two, hasSides: true),
+          child: AsyncSection<Json>(
+            key: ValueKey((_account, _company)),
+            load: _load,
+            rows: 6,
+            panel: true,
+            builder: _answer,
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _answer(BuildContext context, Json answer) {
-    final strings = Strings.of(context);
     final data = mapOf(answer['data']);
     final account = mapOf(data['account']);
     final id = idOf(account['id']);
     final run = mapOrNull(data['run']);
     final rows = rowsOf(data['rows']);
     final (own, shown) = (_companiesOf(id), _shown(id));
-    final differing = rows.where((row) => row['status'] == 'differs').length;
     final mayRun = widget.auth.user?.can('admin.run_sync') ?? false;
+
+    Widget lead(Cuts? grip) => run == null
+        ? _never(account, mapOf(answer['meta']), grip)
+        : _head(account, run, rows, mapOf(data['summary']), own: own, shown: shown, grip: grip);
+    Widget? below(Cuts? grip) => run == null
+        ? _first(account, grip, mayRun: mayRun)
+        : rows.isEmpty
+        ? null
+        : _lines(rows, rowsOf(data['measures']), grip);
+    final last = run == null ? null : _run(run, mayRun: mayRun);
+    final picks = [
+      if (_accounts.length > 1)
+        ScopePick(
+          label: Strings.of(context)('odoo.which'),
+          value: _calledAccount(account),
+          onTap: () => _pickAccount(id),
+        ),
+      if (shown.length < own.length)
+        ScopePick(
+          label: _w('column.company'),
+          value: named(shown.first.name),
+          onTap: () => _pickCompany(id, own, shown.first.id),
+        ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        ProseText(_w('subtitle'), style: Theme.of(context).textTheme.bodySmall),
-        if (_accounts.length > 1)
-          AccountChoice(
-            accounts: _accounts,
-            chosen: id,
-            onChosen: (account) => _choose(account: account),
-          ),
-        if (shown.length < own.length)
-          ChoiceMenu<int>(
-            label: _w('column.company'),
-            value: shown.first.id,
-            choices: [for (final company in own) (company.id, named(company.name))],
-            onChanged: (company) => _choose(account: id, company: company),
-          ),
-        if (run == null)
-          _never(account, mapOf(answer['meta']), mayRun: mayRun)
-        else
-          _head(account, run, rows, mapOf(data['summary']), shown),
-        if (differing > 0)
-          NoteBox(
-            tone: Urgency.warning,
-            title: _w('differTitle', {'n': _n(differing)}),
-            lines: [_w('differBody')],
-          ),
-        if (mayRun || rows.isNotEmpty)
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              if (mayRun) OutlinedButton(onPressed: () => _start(account), child: Text(_w('run'))),
-              if (rows.isNotEmpty)
-                OutlinedButton(
-                  onPressed: busy ? null : () => _export(id, run?['id']),
-                  child: Text(_w('export')),
-                ),
-            ],
-          ),
+        if (picks.isNotEmpty) ScopeLine(picks),
         if (refusals.isNotEmpty) RefusalNote(refusals),
-        if (run != null && rows.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 20),
-            child: StateBlock(
-              state: LoadState.empty,
-              title: _w('emptyTitle'),
-              body: own.isEmpty
-                  ? _w('emptyNoCompany')
-                  : run['state'] == 'running'
-                  ? _w('emptySoFar')
-                  : _w('emptyBody', {
-                      'companies': formatsOf(context)
-                          .list([for (final company in shown) named(company.name)]),
-                    }),
-            ),
-          ),
-        if (rows.isNotEmpty) _lines(rows, rowsOf(data['measures']), strings),
+        if (MediaQuery.sizeOf(context).width >= Sides.window)
+          Sides([lead(null), if (below(null) case final beside?) Aside(beside), ?last])
+        else ...[
+          if (below(null) == null)
+            lead(null)
+          else if (Gripping.isFor(context))
+            Gripping(above: lead, below: (grip) => below(grip)!)
+          else ...[
+            lead(null),
+            below(null)!,
+          ],
+          ?last,
+        ],
       ],
     );
   }
 
-  Widget _never(Json account, Json meta, {required bool mayRun}) => SectionCard(
-    title: isolated('${account['name']}'),
-    child: Column(
+  String _calledAccount(Json account) => account['is_active'] == false
+      ? Strings.of(context)('odoo.switchedOff', {'name': named(account['name'])})
+      : named(account['name']);
+
+  Future<void> _pickAccount(int chosen) async {
+    final id = await showChoiceSheet<int>(
+      context,
+      title: Strings.of(context)('odoo.which'),
+      value: chosen,
+      choices: [for (final one in _accounts) (idOf(one['id']), _calledAccount(one), null)],
+    );
+    if (id != null && id != chosen && mounted) _choose(account: id);
+  }
+
+  Future<void> _pickCompany(int account, List<_Company> own, int chosen) async {
+    final id = await showChoiceSheet<int>(
+      context,
+      title: _w('column.company'),
+      value: chosen,
+      choices: [for (final one in own) (one.id, named(one.name), null)],
+    );
+    if (id != null && id != chosen && mounted) _choose(account: account, company: id);
+  }
+
+  // ─── Before anybody has compared ───
+
+  Widget _never(Json account, Json meta, Cuts? grip) => LeadOfBooks(
+    // Whose books these are stands in the choice over this where there are several.
+    title: _accounts.length < 2 ? isolated('${account['name']}') : null,
+    grip: grip,
+    how: BooksAre.never,
+    child: (context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
+      spacing: Space.two,
       children: [
-        Text(_w('neverTitle'), style: Theme.of(context).textTheme.titleMedium),
+        ProseText(_w('neverTitle'), style: context.type.headlineMedium),
         ProseText(
           inLanguage(Strings.of(context), meta['note'], meta['note_ar']) ?? '',
-          style: Theme.of(context).textTheme.bodyMedium,
+          style: context.type.bodySmall,
         ),
-        if (!mayRun) ProseText(_w('needsPermission'), style: Theme.of(context).textTheme.bodySmall),
       ],
+    ),
+  );
+
+  Widget _first(Json account, Cuts? grip, {required bool mayRun}) => Tile(
+    rank: mayRun ? Rank.signal : Rank.usual,
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          BesideGrip(grip, child: Headline(_w('first'))),
+          ProseText(_w('subtitle'), style: context.type.bodyMedium),
+          ProseText(_w(mayRun ? 'runSays' : 'needsPermission'), style: context.type.bodySmall),
+          if (mayRun)
+            Act(
+              _w('run'),
+              kind: ActKind.main,
+              sign: Signs.sync,
+              isWide: true,
+              onPressed: () => _start(account),
+            ),
+        ],
+      ),
     ),
   );
 
   // ─── The comparison as a whole ───
 
-  static const _tones = {
-    'differs': Signal.danger,
-    'agrees': Signal.positive,
-    'source_unavailable': Signal.warning,
-    'access_restricted': Signal.danger,
-    'unverifiable': Signal.none,
-    'not_attempted': Signal.none,
-  };
-
-  Widget _head(Json account, Json run, List<Json> rows, Json summary, List<_Company> shown) {
+  Widget _head(
+    Json account,
+    Json run,
+    List<Json> rows,
+    Json summary, {
+    required List<_Company> own,
+    required List<_Company> shown,
+    required Cuts? grip,
+  }) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final text = Theme.of(context).textTheme;
     final formats = formatsOf(context);
+    final differs = summary['differs'] as num? ?? 0;
     final (done, total) = (run['units_done'] as num? ?? 0, run['units_total'] as num? ?? 0);
+    final companies = formats.list([for (final company in shown) named(company.name)]);
+    // What neither agrees nor differs is news, by its word.
+    final rest = [
+      for (final status in const [
+        'source_unavailable',
+        'access_restricted',
+        'unverifiable',
+        'not_attempted',
+      ])
+        if (summary[status] case final num count when count > 0)
+          '${_w('status.$status')}: ${_n(count)}',
+    ];
 
-    return SectionCard(
+    return LeadOfBooks(
+      title: _w(rows.isEmpty ? 'emptyTitle' : 'headline'),
       // Whose books: a second account looks exactly like the first without this line.
-      title: isolated('${account['name']}'),
-      subtitle: shown.isEmpty
-          ? null
-          : formats.list([for (final company in shown) named(company.name)]),
-      child: Column(
+      about: [
+        // It stands in the choice over this already where there are several.
+        if (_accounts.length < 2) isolated('${account['name']}'),
+        if (companies.isNotEmpty) companies,
+      ].join(strings.isArabic ? '، ' : ', '),
+      grip: grip,
+      how: rows.isEmpty
+          ? BooksAre.never
+          : differs > 0
+          ? BooksAre.apart
+          : (summary['agrees'] as num? ?? 0) > 0
+          ? BooksAre.one
+          : BooksAre.never,
+      child: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
         children: [
           Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: Space.three,
             children: [
-              if (account['is_demo'] == true)
-                StatusChip(strings('odoo.demo'), tone: colors.warning),
-              if (account['is_active'] == false) StatusChip(strings('odoo.disabled')),
-              StateChip(
-                strings.or('reconciliation.state.${run['state']}', '${run['state']}'),
-                switch (run['state']) {
-                  'running' => Signal.info,
-                  'complete' => Signal.positive,
-                  'failed' => Signal.danger,
-                  'stopped' => Signal.warning,
-                  _ => Signal.none,
-                },
-              ),
-              if (formats.range(run['from'] as String?, run['to'] as String?) case final window?)
-                Text(window, style: text.bodySmall),
+              if (account['is_demo'] == true) NewsMark(strings('odoo.demo'), news: News.watch),
+              if (account['is_active'] == false) NewsMark(strings('odoo.disabled')),
+              // That it came to its end is the usual.
+              if (run['state'] != 'complete')
+                NewsMark(
+                  strings.or('reconciliation.state.${run['state']}', '${run['state']}'),
+                  news: switch (run['state']) {
+                    'failed' => News.critical,
+                    'stopped' => News.watch,
+                    _ => News.calm,
+                  },
+                ),
             ],
           ),
-          // Why it ended before it was through.
-          if (inLanguage(strings, run['note'], run['note_ar']) case final why?) ...[
-            const SizedBox(height: 8),
-            ProseText(why, style: text.bodyMedium),
-          ],
-          const SizedBox(height: 12),
-          Text(_w('headline'), style: text.bodySmall),
-          Text(
-            formats.count(summary['differs'] as num? ?? 0),
-            style: text.headlineMedium?.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
+          if (rows.isEmpty)
+            ProseText(
+              own.isEmpty
+                  ? _w('emptyNoCompany')
+                  : run['state'] == 'running'
+                  ? _w('emptySoFar')
+                  : _w('emptyBody', {'companies': companies}),
+              style: context.type.bodyMedium,
+            )
+          else
+            Wrap(
+              spacing: Space.three,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              children: [
+                Digits(Decimal.tryParse(differs), style: FigureSize.lead.style(context)),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Space.two),
+                  child: Text(
+                    _w('ofComparisons', {'n': _n(rows.length)}),
+                    style: context.type.titleSmall,
+                  ),
+                ),
+              ],
             ),
-          ),
-          ProseText(_w('ofComparisons', {'n': _n(rows.length)}), style: text.bodySmall),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              for (final MapEntry(key: status, value: tone) in _tones.entries)
-                if (summary[status] case final num count when count > 0)
-                  StateChip('${_w('status.$status')}: ${_n(count)}', tone),
-            ],
-          ),
+          if (rest.isNotEmpty)
+            ProseText(rest.join(strings.isArabic ? '، ' : ', '), style: context.type.bodySmall),
+          // Why it ended before it was through.
+          if (inLanguage(strings, run['note'], run['note_ar']) case final why?)
+            ProseText(why, style: context.type.bodyMedium),
           if (run['state'] == 'running') ...[
-            const SizedBox(height: 12),
-            ProgressBar(percent: total == 0 ? 0 : done * 100 / total, height: 6),
-            const SizedBox(height: 4),
+            Bullet(value: done.toDouble(), of: math.max(1, total.toDouble())),
             ProseText(
               _w('progress', {'done': _n(done), 'total': _n(total)}),
-              style: text.bodySmall,
+              style: context.type.bodySmall,
             ),
           ],
-          const SizedBox(height: 8),
-          FactRow(_w('sourceReads'), value: _n(run['source_reads'])),
-          if (run['finished_at'] case final then?)
-            FactRow(_w('finished'), value: isolated(formats.dateTime('$then'))),
         ],
       ),
+    );
+  }
+
+  /// When it ran and over which days: asked for once in a while, so it is one line that opens.
+  Widget _run(Json run, {required bool mayRun}) {
+    final formats = formatsOf(context);
+    final window = formats.range(run['from'] as String?, run['to'] as String?);
+    final ended = run['finished_at'];
+
+    return RowPanel(
+      children: [
+        FoldRow(
+          name: _w('thisRun'),
+          about: ended == null ? window : isolated(formats.dateTime('$ended')),
+          isAboutKept: false,
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              Pairs([
+                if (window != null) (_w('window'), window),
+                if (ended != null) (_w('finished'), isolated(formats.dateTime('$ended'))),
+                (_w('sourceReads'), _n(run['source_reads'])),
+              ]),
+              ProseText(_w('subtitle'), style: context.type.bodySmall),
+              if (!mayRun) ProseText(_w('needsPermission'), style: context.type.bodySmall),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -355,7 +468,7 @@ class _ComparisonScreenState extends State<ComparisonScreen> with Acts {
 
   /// One line for each figure of each company, and its months behind it. Two companies are two lines,
   /// because the larger of two differences in two currencies is no figure at all.
-  Widget _lines(List<Json> rows, List<Json> measures, Strings strings) {
+  Widget _lines(List<Json> rows, List<Json> measures, Cuts? grip) {
     final lines = <String, _Line>{};
     for (final row in rows) {
       (lines['${row['measure']}:${row['company_id']}'] ??= _Line(row)).add(row);
@@ -366,114 +479,406 @@ class _ComparisonScreenState extends State<ComparisonScreen> with Acts {
       ...lines.values.where((line) => line.differs == 0),
     ];
 
-    return RowsCard(
-      title: _w('compared'),
-      rows: [
-        for (final (index, line) in sorted.indexed)
-          _measure(
-            line,
-            measures.where((one) => one['key'] == line.first['measure']).firstOrNull ?? const {},
-            several: several,
-            // The one a reader came for.
-            open: index == 0 && line.differs > 0,
-          ),
-      ],
+    return Tile(
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(grip, child: Headline(_w('compared'))),
+            for (final (index, line) in sorted.indexed)
+              _measure(
+                line,
+                measures.where((one) => one['key'] == line.first['measure']).firstOrNull ??
+                    const {},
+                several: several,
+                // The one a reader came for.
+                open: index == 0 && line.differs > 0,
+              ),
+            if (sorted.first.differs > 0) ...[
+              const SizedBox(height: Space.three),
+              ProseText(_w('differBody'), style: context.type.bodySmall),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
   Widget _measure(_Line line, Json measure, {required bool several, required bool open}) {
     final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
     final money = measure['unit'] != 'quantity';
     final withheld = mapOrNull(line.first['withheld_because']);
     final others = line.rows.length - line.agrees - line.differs;
+    final worst = withheld == null ? line.worst : null;
+    final says = [
+      if (line.differs > 0) strings.plural('reconciliation.differIn', line.differs),
+      if (line.agrees > 0) strings.plural('reconciliation.agreeIn', line.agrees),
+      if (others > 0) strings.plural('reconciliation.notCompared', others),
+    ];
+    final comma = strings.isArabic ? '، ' : ', ';
+    // What is said of every one of its periods is said once.
+    final notes = {for (final row in line.rows) _noteOf(row)};
+    final shared = notes.length == 1 && line.rows.length > 1 ? notes.single : null;
 
-    return Folded(
+    return FoldRow(
       key: ValueKey('${line.first['measure']}:${line.first['company_id']}'),
-      flush: true,
-      open: open,
-      title:
+      isOpen: open,
+      name:
           inLanguage(strings, measure['label'], measure['label_ar']) ?? '${line.first['measure']}',
-      subtitle: Column(
+      about: [if (several) named(line.first['company_name']), says.join(comma)].join(comma),
+      figure: worst == null ? null : _figure(worst, 'difference', money: money, signed: true),
+      under: worst == null ? null : _w('column.worst'),
+      beneath: _Months(line.rows),
+      within: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
         children: [
-          if (several) Text(named(line.first['company_name']), style: text.bodySmall),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (line.differs > 0)
-                StateChip('${_w('status.differs')}: ${_n(line.differs)}', Signal.danger),
-              if (line.agrees > 0)
-                StateChip('${_w('status.agrees')}: ${_n(line.agrees)}', Signal.positive),
-              if (others > 0)
-                StateChip(strings.plural('reconciliation.notCompared', others), Signal.none),
-            ],
-          ),
-          if (line.worst case final worst? when withheld == null)
-            FigureRow(
-              start: Text(_w('column.worst'), style: text.bodySmall),
-              end: _figure(worst, 'difference', money: money, signed: true),
+          if (withheld != null)
+            ProseText(
+              _w('withheld', {'why': saidBoth(strings, withheld)}),
+              style: context.type.bodySmall,
             ),
+          if (shared != null && shared.isNotEmpty) ProseText(shared, style: context.type.bodySmall),
+          ShortList([
+            for (final row in [
+              ...line.rows.where((row) => row['status'] == 'differs'),
+              ...line.rows.where((row) => row['status'] != 'differs'),
+            ])
+              _period(
+                context,
+                row,
+                money: money,
+                isTold: withheld == null,
+                note: shared == null ? _noteOf(row) : '',
+              ),
+          ], first: 4),
         ],
       ),
-      children: [
-        if (withheld != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-            child: ProseText(
-              _w('withheld', {'why': saidBoth(strings, withheld)}),
-              style: text.bodySmall,
-            ),
-          ),
-        for (final (at, row) in line.rows.indexed) ...[
-          if (at == 0) const Divider(),
-          RowTile(
-            title: isolated(formatsOf(context).date(row['period_start'] as String?)),
-            figure: StateChip(
-              strings.or('reconciliation.status.${row['status']}', '${row['status']}'),
-              _tones[row['status']] ?? Signal.none,
-            ),
-            // An older row was written before the reasons were kept in both languages.
-            lines: [
-              switch (saidBoth(strings, row['note_said'])) {
-                '' => row['note'] as String?,
-                final words => words,
+    );
+  }
+
+  /// An older row was written before the reasons were kept in both languages.
+  String _noteOf(Json row) => switch (saidBoth(Strings.of(context), row['note_said'])) {
+    '' => '${row['note'] ?? ''}',
+    final words => words,
+  };
+
+  /// One period. That both sides agree has no word, and where they say the very same it is one figure.
+  Widget _period(
+    BuildContext context,
+    Json row, {
+    required bool money,
+    required bool isTold,
+    required String note,
+  }) {
+    final differs = row['status'] == 'differs';
+    final agrees = row['status'] == 'agrees';
+    final (odoo, mirror) = (row['odoo_value'], row['mirror_value']);
+    final isOne = agrees && odoo != null && odoo == mirror;
+
+    return EntryRow(
+      name: isolated(formatsOf(context).date(row['period_start'] as String?)),
+      about: note.isEmpty ? null : note,
+      state: agrees
+          ? null
+          : NewsMark(
+              Strings.of(context).or('reconciliation.status.${row['status']}', '${row['status']}'),
+              news: switch (row['status']) {
+                'differs' || 'access_restricted' => News.critical,
+                'source_unavailable' => News.watch,
+                _ => News.calm,
               },
-            ],
-            children: [
-              if (withheld == null) ...[
-                if (row['odoo_value'] != null)
-                  FactRow(_w('column.odoo'), child: _figure(row, 'odoo_value', money: money)),
-                if (row['mirror_value'] != null)
-                  FactRow(_w('column.mirror'), child: _figure(row, 'mirror_value', money: money)),
-                if (row['status'] == 'differs')
-                  FactRow(
-                    _w('column.difference'),
-                    child: _figure(row, 'difference', money: money, signed: true),
-                  ),
+            ),
+      figure: !isTold
+          ? null
+          : differs
+          ? _figure(row, 'difference', money: money, signed: true)
+          : isOne
+          ? _figure(row, 'mirror_value', money: money)
+          : null,
+      under: isTold && differs ? _w('column.difference') : null,
+      beneath: !isTold || isOne || (odoo == null && mirror == null)
+          ? null
+          : Column(
+              children: [
+                for (final (field, value) in [('odoo', odoo), ('mirror', mirror)])
+                  if (value != null)
+                    NameAndFigure(
+                      least: 0,
+                      way: Directionality.of(context),
+                      children: [
+                        Text(_w('column.$field'), style: context.type.bodySmall),
+                        _figure(row, '${field}_value', money: money),
+                      ],
+                    ),
               ],
-            ],
-          ),
-        ],
-      ],
+            ),
     );
   }
 
   /// One side as it was reported. A quantity is no money: it takes no currency, and only the decimals
   /// it has.
-  Widget _figure(Json row, String field, {required bool money, bool signed = false}) => MoneyText(
-    row[field],
+  Widget _figure(Json row, String field, {required bool money, bool signed = false}) => Digits(
+    Decimal.tryParse(row[field]),
     currency: money ? row['currency'] as String? : null,
     decimals: money ? moneyDecimals([row['currency_decimals']]) : _placesOf(row[field]),
     signed: signed,
-    style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
   );
 
   static int _placesOf(Object? quantity) =>
       RegExp(r'\.\d*[1-9]').hasMatch('${quantity ?? ''}') ? 3 : 0;
+}
+
+/// How the two sides stand to each other.
+enum BooksAre { never, one, apart }
+
+/// The black piece: what is known, over the two sides as they run into one ring.
+class LeadOfBooks extends StatelessWidget {
+  const LeadOfBooks({
+    super.key,
+    this.title,
+    this.about,
+    required this.how,
+    required this.grip,
+    required this.child,
+  });
+
+  final String? title;
+  final String? about;
+  final BooksAre how;
+  final Cuts? grip;
+  final WidgetBuilder child;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      rank: Rank.lead,
+      title: title,
+      about: about,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            child(context),
+            const SizedBox(height: Space.three),
+            SizedBox(
+              height: 128,
+              child: Row(
+                spacing: Space.three,
+                children: [
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final side in const ['odoo', 'mirror'])
+                        Text(
+                          strings('reconciliation.column.$side'),
+                          style: context.type.titleSmall,
+                        ),
+                    ],
+                  ),
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: CustomPaint(
+                        size: Size.infinite,
+                        painter: _Books(
+                          how,
+                          one: context.hues.sky.hue,
+                          other: context.hues.teal.hue,
+                          wrong: context.hues.coral.hue,
+                          quiet: context.shades.text3,
+                          ink: context.shades.text,
+                          isRight: Directionality.of(context) == TextDirection.rtl,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            AboveGrip(grip),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Books extends CustomPainter {
+  const _Books(
+    this.how, {
+    required this.one,
+    required this.other,
+    required this.wrong,
+    required this.quiet,
+    required this.ink,
+    required this.isRight,
+  });
+
+  final BooksAre how;
+  final Color one;
+  final Color other;
+  final Color wrong;
+  final Color quiet;
+  final Color ink;
+  final bool isRight;
+
+  static const double _round = 36;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final middle = size.height / 2;
+    double at(double x) => isRight ? size.width - x : x;
+    final end = size.width - _round * 2 - 12;
+    final ring = Offset(at(size.width - _round - 6), middle);
+
+    for (final (colour, from, to) in [
+      (one, size.height / 4, middle - 13),
+      (other, size.height * 3 / 4, middle + 13),
+    ]) {
+      final line = Paint()
+        ..color = colour
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 2.5;
+      for (var thread = -2; thread <= 2; thread++) {
+        final way = Path()
+          ..moveTo(at(2), from + thread * 6)
+          ..cubicTo(
+            at(end * 0.5),
+            from + thread * 6,
+            at(end * 0.5),
+            to + thread * 4,
+            at(end),
+            to + thread * 4,
+          );
+        if (how != BooksAre.never) {
+          canvas.drawPath(way, line);
+          continue;
+        }
+        // In dots for as long as nobody has asked.
+        final beads = Paint()..color = colour;
+        for (final piece in way.computeMetrics()) {
+          for (var far = 0.0; far < piece.length; far += 9) {
+            canvas.drawCircle(piece.getTangentForOffset(far)!.position, 1.4, beads);
+          }
+        }
+      }
+    }
+
+    final round = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..color = how == BooksAre.apart ? wrong : other
+      ..strokeWidth = 8;
+    if (how == BooksAre.never) {
+      hatch(
+        canvas,
+        RRect.fromRectAndRadius(
+          Rect.fromCircle(center: ring, radius: _round),
+          const Radius.circular(_round),
+        ),
+        color: quiet,
+      );
+
+      return;
+    }
+    canvas.drawCircle(ring, _round, round);
+
+    final sign = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = ink
+      ..strokeWidth = 5;
+    final path = Path();
+    if (how == BooksAre.one) {
+      path
+        ..moveTo(ring.dx - 14, ring.dy)
+        ..lineTo(ring.dx - 4, ring.dy + 10)
+        ..lineTo(ring.dx + 15, ring.dy - 11);
+    } else {
+      path
+        ..moveTo(ring.dx - 13, ring.dy - 7)
+        ..lineTo(ring.dx + 13, ring.dy - 7)
+        ..moveTo(ring.dx - 13, ring.dy + 7)
+        ..lineTo(ring.dx + 13, ring.dy + 7)
+        ..moveTo(ring.dx + 8, ring.dy - 17)
+        ..lineTo(ring.dx - 8, ring.dy + 17);
+    }
+    canvas.drawPath(path, sign);
+  }
+
+  @override
+  bool shouldRepaint(_Books old) =>
+      how != old.how || isRight != old.isRight || quiet != old.quiet || ink != old.ink;
+}
+
+/// The periods of one figure as marks, the earliest at the left in both languages: teal where both sides agree, coral and
+/// higher where they differ, hatched where nobody could compare. The row over it says the same in words.
+class _Months extends StatelessWidget {
+  const _Months(this.rows);
+
+  final List<Json> rows;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      size: const Size.fromHeight(18),
+      painter: _MonthMarks(
+        [
+          for (final row in [
+            ...rows,
+          ]..sort((a, b) => '${a['period_start']}'.compareTo('${b['period_start']}')))
+            '${row['status']}',
+        ],
+        agrees: context.hues.teal.hue,
+        differs: context.hues.coral.hue,
+        unknown: context.shades.text3,
+      ),
+    ),
+  );
+}
+
+class _MonthMarks extends CustomPainter {
+  const _MonthMarks(
+    this.states, {
+    required this.agrees,
+    required this.differs,
+    required this.unknown,
+  });
+
+  final List<String> states;
+  final Color agrees;
+  final Color differs;
+  final Color unknown;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final step = size.width / states.length;
+    for (final (at, state) in states.indexed) {
+      final high = state == 'differs' ? size.height : size.height * 0.55;
+      final mark = RRect.fromRectAndRadius(
+        Rect.fromLTWH(at * step, size.height - high, math.max(1.5, step - 3), high),
+        const Radius.circular(Corner.pill),
+      );
+      switch (state) {
+        case 'agrees':
+          canvas.drawRRect(mark, Paint()..color = agrees);
+        case 'differs':
+          canvas.drawRRect(mark, Paint()..color = differs);
+        default:
+          hatch(canvas, mark, color: unknown, step: 5);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MonthMarks old) =>
+      '$states' != '${old.states}' || agrees != old.agrees || unknown != old.unknown;
 }
 
 /// One figure of one company, over all the months it was compared for.
