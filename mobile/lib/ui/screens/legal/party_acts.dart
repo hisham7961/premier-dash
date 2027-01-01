@@ -130,11 +130,15 @@ class PartyActs {
     ),
   );
 
-  RecordAct confirm(Json party, {bool proposed = false}) =>
-      RecordActs(strings)
-          .confirm((body) => _read(api.confirmParty(idOf(party['id']), body)), proposed: proposed);
-  RecordAct end(Json party) =>
-      RecordActs(strings).end((body) => _read(api.endParty(idOf(party['id']), body)));
+  RecordAct confirm(Json party, {bool proposed = false}) => RecordActs(strings).confirm(
+    (body) => _read(api.confirmParty(idOf(party['id']), body)),
+    proposed: proposed,
+    about: partyName(strings, party),
+  );
+  RecordAct end(Json party) => RecordActs(strings).end(
+    (body) => _read(api.endParty(idOf(party['id']), body)),
+    about: partyName(strings, party),
+  );
   RecordAct refuse(Json party) =>
       RecordActs(strings).refuse(party, (body) => _read(api.endParty(idOf(party['id']), body)));
 
