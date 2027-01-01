@@ -217,7 +217,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:ClosingCleanChecksScreen` | screen | screens/legal/closing_finding_screen.dart |  |
 | r···· | `phone:ClosingPeopleScreen` | screen | screens/legal/closing_people_screen.dart | empty |
 | | `phonepart:Signers`* | part | in it | |
-| ····· | `phone:ClosingPeriodScreen` | screen | screens/legal/closing_period_screen.dart | empty, refused, waiting |
+| r···· | `phone:ClosingPeriodScreen` | screen | screens/legal/closing_period_screen.dart | empty, refused, waiting |
 | | `phonepart:ClosingAdvice`, `phonepart:ClosingExceptions`, `phonepart:ClosingFigures`*, `phonepart:ClosingPast`*, `phonepart:ClosingPapers`*, `phonepart:ClosingSignatures`*, `phonepart:ClosingWork` | part | in it | |
 | r···· | `phone:ClosingScreen` | screen | screens/legal/closing_screen.dart | empty, refused, waiting |
 | | `phonepart:MonthsClosed`* | part | in it | |
@@ -226,7 +226,7 @@ Counts of everything are in `web.md`.
 | rs··· | `phonetabs:CorrectionSheet.ActSheet` | filter | screens/legal/audit_finding_screen.dart, on 3 pages |  |
 | rs··· | `phoneform:audit_finding_screen` | form | screens/legal/audit_finding_screen.dart, on 3 pages |  |
 
-## Legal and compliance (201 lines, 258 surfaces within them)
+## Legal and compliance (201 lines, 259 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -418,7 +418,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:OutsideScreen` | screen | screens/legal/outside_screen.dart | empty, waiting |
 | | `phonesheet:Outside._ask` | sheet | in it | |
 | | `phonepart:StagesOnWay`* | part | in it | |
-| ·s··· | `phone:_DaysSheet` | sheet | screens/legal/own_books.dart, not reached: its screen was not opened | empty, sending, refused |
+| rs··· | `phone:_DaysSheet` | sheet | screens/legal/own_books.dart, not reached: its screen was not opened | empty, sending, refused |
 | | `phonesheet:OverDays.ScopeLine` | sheet | in it | |
 | r···j | `phone:PackScreen` | screen | screens/legal/pack_screen.dart | empty |
 | | `phonepart:RulePairs`, `phonepart:VersionEffect`*, `phonepart:VersionInFull`* | part | in it | |
@@ -465,8 +465,8 @@ Counts of everything are in `web.md`.
 | | `phonepart:BringPack`* | part | in it | |
 | r···j | `phone:ScenarioCompareScreen` | screen | screens/legal/scenario_compare_screen.dart, not reached: no address and no press led to it | empty |
 | ····· | `phone:KindSheet` | sheet | screens/legal/scenario_forms.dart, not reached: its screen was not opened | empty |
-| r···j | `phone:ScenarioScreen` | screen | screens/legal/scenario_screen.dart | empty, waiting |
-| | `phonepart:RecordHead`*, `phonepart:NotKnownYet`, `phonepart:SaidOfAll`, `phonepart:ScenarioLead`*, `phonepart:WhatWasSupposed`*, `phonepart:DutiesAsked`, `phonepart:NoRuleSays`*, `phonepart:CostsAndDates`, `phonepart:WhatCouldGoWrong`, `phonepart:IfDifferent`, `phonepart:Reliefs`, `phonepart:Findings`* | part | in it | |
+| ····j | `phone:ScenarioScreen` | screen | screens/legal/scenario_screen.dart | empty, waiting |
+| | `phonepart:RecordHead`*, `phonepart:NotKnownYet`, `phonepart:SaidOfAll`, `phonepart:ScenarioLead`*, `phonepart:WhatWasSupposed`*, `phonepart:DutiesAsked`, `phonepart:NoRuleSays`*, `phonepart:CostsAndDates`, `phonepart:WhatCouldGoWrong`, `phonepart:IfDifferent`, `phonepart:Reliefs`, `phonepart:Findings`*, `phonepart:FigureStrip` | part | in it | |
 | r···j | `phone:SimulatorScreen` | screen | screens/legal/simulator_screen.dart | empty, refused, waiting |
 | | `phonesheet:finance.view`, `phonesheet:legal.scenario.side.title` | sheet | in it | |
 | | `phonepart:Roads`* | part | in it | |
@@ -586,9 +586,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:ReadPageScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
 | r···j | `phone:strategy/fetch/SourcesScreen` | screen | screens/strategy/fetch/sources_screens.dart | empty |
 | | `phonesheet:sources_screens.askOfSite` | sheet | in it | |
-| ····· | `phone:CapitalScreen` | screen | screens/strategy/group/capital_screens.dart | empty, refused |
-| ····· | `phone:CapitalOptionsScreen` | screen | screens/strategy/group/capital_screens.dart | empty |
-| ····· | `phone:CapitalOptionScreen` | screen | screens/strategy/group/capital_screens.dart | empty |
+| r···· | `phone:CapitalScreen` | screen | screens/strategy/group/capital_screens.dart | empty, refused |
+| r···· | `phone:CapitalOptionsScreen` | screen | screens/strategy/group/capital_screens.dart |  |
+| r···· | `phone:CapitalOptionScreen` | screen | screens/strategy/group/capital_screens.dart | empty |
 | r···j | `phone:strategy/group/CompareScreen` | screen | screens/strategy/group/compare_screen.dart | refused |
 | | `phonesheet:CompareScreen.pickOf` | sheet | in it | |
 | | `phonepart:WhatTheyExpect`*, `phonepart:DaysRefused`*, `phonepart:HowTheyDid`*, `phonepart:WhereTheySell`*, `phonepart:AddedUp`*, `phonepart:Vessel`*, `phonepart:MonthsRun`* | part | in it | |
@@ -702,7 +702,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phonesheet:watch_forms.ofList` | sheet | screens/strategy/look/watch_forms.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonesheet:choose` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
 | rs··j | `phonesheet:Comparison.why` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
-| rs··· | `phonesheet:form.paper` | sheet | screens/strategy/markets/market_desk.dart, on 2 pages |  |
+| rs··j | `phonesheet:form.paper` | sheet | screens/strategy/markets/market_desk.dart, on 2 pages |  |
 | rs··j | `phonesheet:BriefActs.RoundAct` | sheet | screens/strategy/office/brief_head.dart, on 3 pages |  |
 | rs··j | `phonesheet:write.title` | sheet | screens/strategy/office/write_brief.dart, on 4 pages |  |
 | rs··j | `phonesheet:write.on` | picker | screens/strategy/office/write_brief.dart, on 4 pages |  |
@@ -711,7 +711,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phonesheet:strategy.parts.decision.reason@decide` | sheet | screens/strategy/parts/decide.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonesheet:filters.title@listing` | sheet | screens/strategy/parts/listing.dart, on 89 pages |  |
 | rs··j | `phonesheet:CenterList._choose` | sheet | screens/strategy/parts/listing.dart, on 89 pages |  |
-| rs··· | `phonesheet:filters.title@narrowed` | sheet | screens/strategy/parts/narrowed.dart, on 2 pages |  |
+| rs··j | `phonesheet:filters.title@narrowed` | sheet | screens/strategy/parts/narrowed.dart, on 2 pages |  |
 | rs··j | `phonesheet:strategy.parts.evidence.openOf` | sheet | screens/strategy/parts/statement.dart, on 51 pages |  |
 | rs··j | `phonesheet:phone.case` | sheet | screens/strategy/rivals/ahead_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:several_companies.chooseSeveral` | sheet | screens/strategy/several_companies.dart, not reached: it is on no screen that is known |  |

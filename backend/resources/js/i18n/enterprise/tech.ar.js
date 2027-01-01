@@ -101,7 +101,7 @@ export default {
     noPlanHere: 'لا توجد خطة من هذا النوع.',
     built: 'ما قام من الخطة',
     nextUnseen: 'لم يقل أحد إنه شاهده يعمل',
-    nothingNamed: 'لم يُذكر ما يُثبته',
+    nothingNamed: 'ما لم يُسمَّ إثباته بعد',
     nothingNamedMeans: 'يمكن لإصدار تالٍ من الخطة أن يسمّي التعديل أو الاختبار أو الإصدار أو الميزة.',
     weightOf: 'الوزن {n}',
     doneAt: 'يُنجز عند: {step}',

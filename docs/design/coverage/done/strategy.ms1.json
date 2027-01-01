@@ -951,22 +951,6 @@
       "words": "A ball for each find on one line from does not fit to fits altogether, piled where several have the same score. The line turns in Arabic and its ends are in words."
     }
   },
-  "phonepart:strategy/look/ForAndAgainst": {
-    "rethought": {
-      "by": "ms1",
-      "on": "2026-12-31",
-      "why": "The reasons were a paragraph under the score and are lines with a plus or a minus, so that both sides are seen without reading"
-    },
-    "seen": {
-      "by": "ms1",
-      "on": "2026-12-31"
-    },
-    "judged": {
-      "by": "judge-ms1",
-      "on": "2026-12-31",
-      "words": "A plus or a minus before each reason, teal and coral with their headings, and the sentence of what it was worked out from beneath. Five grey sentences became something to weigh at a glance."
-    }
-  },
   "phonepart:FoundByFit": {
     "rethought": {
       "by": "ms1",
@@ -1095,6 +1079,22 @@
       "words": "The black piece of the research page: a pile a search with its count, the first and last day, and the run that is chosen as a line to press. It is drawn of the same answer as the list below."
     }
   },
+  "phonepart:Lengths": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2027-01-01",
+      "why": "Bars that share one scale, each from where the reader begins: two companies by one count, what a company has in hand over what it owes, and its sales by country as one whole. In the release before these stood as figures in cards side by side, one card at a time, and had to be held in the head to be compared. The figure stands beside each bar, so the bar only says how far apart they are."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2027-01-01",
+      "words": "Seen on Several companies and Figures side by side, Arabic light and English dark, beside the release before: 75 against 23 incidents, cash and receivables over payables, the sales by country. The bars begin at the right in Arabic and at the left in English, a nought leaves the quiet track, and a company without a figure has no bar but the word Not known. Small countries stay a hair wide and are read in the rows under it. The sheet of the file draws none."
+    }
+  },
   "phonepart:ListBoard": {
     "rethought": {
       "by": "ms1",
@@ -1141,6 +1141,22 @@
       "by": "judge-ms1",
       "on": "2026-12-31",
       "words": "Stands only where the place cannot be opened; says before the press that no password is ever needed, and has the one lime act of the record."
+    }
+  },
+  "phonepart:MatchTile": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2027-01-01",
+      "why": "An offer of ours and an item of theirs as one question: the pair, how it was reckoned and whether somebody has looked, what speaks for and against it, and the likely answer pressed first. The first that waits lies on the lime as The same as ours?; those that are settled are quiet rows with who decided, when and why. The rows that lie in a panel begin at its edge now and no longer one step further in."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2027-01-01",
+      "words": "Seen on Comparisons under What belongs together and on two items of competitors, one that waits and one that is settled, Arabic light and English dark, beside the release before: every word, the confidence and both presses are there. The rows in the panel stood twice as far in as everything else on the page; that edge was put right today and looked at again in both languages."
     }
   },
   "phonepart:Moves": {
@@ -1829,6 +1845,22 @@
       "by": "judge-ms1",
       "on": "2026-12-31",
       "words": "Twenty words behind one line, opened under the headings they come from: accounts, brands, products, other names, markets. An Arabic brand among Latin ones keeps its own direction."
+    }
+  },
+  "phonepart:strategy/look/ForAndAgainst": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The reasons were a paragraph under the score and are lines with a plus or a minus, so that both sides are seen without reading"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "A plus or a minus before each reason, teal and coral with their headings, and the sentence of what it was worked out from beneath. Five grey sentences became something to weigh at a glance."
     }
   },
   "phonepart:strategy/rivals/MatchTile": {

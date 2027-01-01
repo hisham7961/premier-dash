@@ -51,6 +51,9 @@ final class PaperTable
     /** A figure as it comes, with its currency behind it where each column of a table is in another one. */
     private const A_FIGURE = '/^([-+]?)(\d+)(\.\d+)?(%?)( [A-Z]{3})?$/';
 
+    /** A figure with three places and more, estimated or not, and the sign or the words of its unit. A currency is none. */
+    private const A_LONG_ONE = '/^((?:about |نحو )?)([-+]?\d+\.\d{3,})(%| (?![A-Z]{3}$)\pL[\pL ]{2,20}|)$/u';
+
     /** What is said of a leading figure in so many letters stands beside its name. */
     private const BESIDE = 32;
 
@@ -65,6 +68,9 @@ final class PaperTable
 
     /** From so many rows on, a column with nothing in any of them is named under the table. */
     private const ROWS = 3;
+
+    /** So many of the first rows with one reason for a missing figure, and it is said once for all of them. */
+    private const USUAL = 4;
 
     /** The room that is kept over a table for what all its rows say, which is known with the last of them. In bytes. */
     private const KEPT = 1500;
@@ -88,6 +94,11 @@ final class PaperTable
 
     /** @var array<int, string|false> what every row of the table being written says in a column of words, false once one says something else */
     private array $alike = [];
+
+    /** @var array{0: string, 1: string}|null the word that stands for most missing figures of the table, and why they are missing */
+    private ?array $usual = null;
+
+    private bool $isOfAStatement = false;
 
     /** @var (\Closure(list<string>, int): ?bool)|null whether a number among values of every kind is a sum of money */
     private ?\Closure $isASum = null;
@@ -146,7 +157,7 @@ final class PaperTable
         // Estimates, shares and sums that came as text, because a word, a sign or a currency stands with them, are figures all the same.
         foreach ($classes as $at => $class) {
             $of = array_column(array_map(array_values(...), $first), $at);
-            $classes[$at] = $class === '' && $at > 0 && (self::areWorkedOut($of) || (($types[$at] ?? '') === 'number' && self::isMostlyFigures($of))) ? 'num' : $class;
+            $classes[$at] = $class === '' && $at > 0 && (self::areWorkedOut($of) || (($types[$at] ?? '') === 'number' && (self::isMostlyFigures($of) || self::isFiguresAndReasons($of)))) ? 'num' : $class;
         }
 
         if ($this->isDrawn && ($this->keys()[0] ?? '') === 'scenario' && $first !== [] && count($first) < self::ROWS * 2) {
@@ -164,6 +175,9 @@ final class PaperTable
             $this->width->besides(self::DRAWN);
         }
 
+        $hasRoom = ! $isStatement && ! $isOfFigures && ! $this->leads && (! $this->isPaper() || $isInParts);
+        $this->usual = $hasRoom ? self::usual($first, $classes) : null;
+        $this->isOfAStatement = $isStatement;
         $count = 0;
         $whose = null;
         $part = null;
@@ -181,7 +195,7 @@ final class PaperTable
             $cells = array_map(static fn ($value): string => (string) preg_replace('/^(\d{4}-\d\d-\d\d) 00:00:00$/', '$1', Figures::plain((string) $value)), array_values($row));
             $cells = $this->shortened($this->inWords($cells));
 
-            if ($count === 1 && ! $isStatement && ! $isOfFigures && ! $this->leads && (! $this->isPaper() || $isInParts)) {
+            if ($count === 1 && $hasRoom) {
                 $place = (int) ftell($handle);
                 fwrite($handle, str_repeat(' ', self::KEPT));
             }
@@ -266,7 +280,7 @@ final class PaperTable
             return 0;
         }
 
-        $alike = $this->alike($place === null ? 0 : $count);
+        $alike = $this->alike($place === null && ! $isStatement ? 0 : $count).$this->usually();
         fwrite($handle, '</tbody></table>'.$this->shares($isGrouped, $drawn !== null, $count));
 
         if ($place !== null && $alike !== '') {
@@ -483,6 +497,11 @@ final class PaperTable
         foreach ($cells as $index => $value) {
             $class = $classes[$index] ?? '';
 
+            // The reason most of the missing figures have stands over the table, and its first words where the figure would.
+            if ($class === 'num' && $this->usual !== null && $value === $this->usual[0].': '.$this->usual[1]) {
+                $value = $this->usual[0];
+            }
+
             if ($index > 0 && $value !== '' && ((($this->isUnder[$index] ?? false) && ! self::isAFigure($value)) || mb_strlen($value) > match (true) {
                 $class === 'num' => self::NAME, preg_match(self::REMARK, $this->keys()[$index] ?? '') === 1 => self::BRIEF, default => self::SENTENCE,
             } || preg_match(self::A_MARK, $value) === 1)) {
@@ -499,7 +518,8 @@ final class PaperTable
                 $this->isSaid[$index] = true;
             }
 
-            if ($index > 0 || ! $isGrouped) {
+            // The headings of a statement name no currency, and that is no other one.
+            if (($index > 0 || ! $isGrouped) && ! ($isStatement && $value === '')) {
                 $this->alike[$index] = $class !== 'num' && mb_strlen($value) <= self::NAME && ($this->alike[$index] ?? $value) === $value ? $value : false;
             }
 
@@ -521,7 +541,8 @@ final class PaperTable
                 };
                 // What stands on one line is given nowhere to break.
                 $out .= '<td'.self::classed($mark).'>'.(str_ends_with($mark, 'whole') ? '<bdi>'.e($value).'</bdi>' : self::isolated($value, match ($this->isASum?->__invoke($cells, $index)) {
-                    true => 'num', false => '', null => $class,
+                    // An estimate, a share and a sum are written alike in a column of every kind.
+                    true => 'num', false => '', null => $class === '' && preg_match('/^(about|نحو) |%$|\d [A-Z]{3}$/u', $value) === 1 && self::isAFigure($value) ? 'num' : $class,
                 })).'</td>';
             }
         }
@@ -657,6 +678,14 @@ final class PaperTable
      */
     private function alike(int $rows): string
     {
+        // Of a statement nothing is taken but the currency the head of the file names.
+        if ($this->isOfAStatement) {
+            $named = $this->meta['currency'] ?? null;
+            $this->alike = $named === null ? [] : array_filter($this->alike, fn (string|false $one, int $at): bool => $one === $named && ($this->keys()[$at] ?? '') === 'currency', ARRAY_FILTER_USE_BOTH);
+
+            return '';
+        }
+
         $this->alike = $rows < self::ROWS ? [] : array_filter($this->alike, fn (string|false $one, int $at): bool => $one !== false && $one !== '' && ($this->headers[$at] ?? '') !== '', ARRAY_FILTER_USE_BOTH);
 
         // The first column is what a row is found by. Where it says the same of all of them another one tells them apart, or it stays.
@@ -678,13 +707,50 @@ final class PaperTable
         $said = array_map(fn (int $at, string $one): string => '<bdi>'.e($this->headers[$at]).'</bdi>: <b><bdi>'.e($one).'</bdi></b>', array_keys($told), $told);
         $line = '<p class="note">'.($this->isArabic() ? 'في كل صف: ' : 'On every row: ').implode($this->isArabic() ? '، ' : ', ', $said).'.</p>';
 
-        if (strlen($line) > self::KEPT) {
+        if (strlen($line) + strlen($this->usually()) > self::KEPT) {
             $this->alike = [];
 
             return '';
         }
 
         return $line;
+    }
+
+    /** Why a figure is missing where the table says so and no more. */
+    private function usually(): string
+    {
+        if ($this->usual === null) {
+            return '';
+        }
+
+        [$word, $why] = $this->usual;
+
+        return '<p class="note">'.($this->isArabic() ? 'حيث لا يُذكر إلا «'.e($word).'»: '.ReportWriter::fenced(Figures::inSentence($why)) : 'Where it says no more than “'.e($word).'”: '.PageWidth::breakable($why)).'</p>';
+    }
+
+    /**
+     * What most of the missing figures of a table are missing for, where it is a word, two points and a sentence.
+     *
+     * @param  list<list<string|int|null>>  $rows
+     * @param  list<string>  $classes
+     * @return array{0: string, 1: string}|null
+     */
+    private static function usual(array $rows, array $classes): ?array
+    {
+        $said = [];
+
+        foreach ($rows as $row) {
+            $reasons = array_filter(array_values($row), static fn (mixed $one, int $at): bool => $at > 0 && ($classes[$at] ?? '') === 'num' && preg_match('/^\pL[\pL ]{2,19}: .{20,240}$/u', (string) $one) === 1, ARRAY_FILTER_USE_BOTH);
+
+            foreach (array_unique($reasons) as $one) {
+                $said[$one] = ($said[$one] ?? 0) + 1;
+            }
+        }
+
+        arsort($said);
+        $most = array_key_first($said);
+
+        return $most === null || $said[$most] < self::USUAL ? null : explode(': ', (string) $most, 2);
     }
 
     /** How the columns of this table share the sheet. A company's name stands over them and has none. */
@@ -730,7 +796,8 @@ final class PaperTable
 
     /**
      * A share worked out to twelve places is read to two; the workbook of the same report has all of them. One that
-     * would then be nothing keeps its own.
+     * would then be nothing keeps its own. The same holds of a figure in times, hours or days, and of one worked out where
+     * things stand beside each other. An amount and a rate have a currency or nothing behind them and keep all they came with.
      *
      * @param  list<string>  $cells
      * @return list<string>
@@ -740,9 +807,9 @@ final class PaperTable
         $types = array_values((array) ($this->meta['column_types'] ?? []));
 
         foreach ($cells as $at => $value) {
-            if (preg_match('/^([-+]?\d+\.\d{3,})(%?)$/', $value, $of) === 1 && ($of[2] === '%' || ($types[$at] ?? '') === ValueType::PERCENT)) {
-                $short = BigDecimal::of($of[1])->toScale(2, RoundingMode::HalfUp);
-                $cells[$at] = $short->isZero() ? $value : $short.$of[2];
+            if (preg_match(self::A_LONG_ONE, $value, $of) === 1 && ($of[3] !== '' || ($types[$at] ?? '') === ValueType::PERCENT || (strlen($of[2]) - (int) strpos($of[2], '.') > 5 && str_starts_with($this->keys()[$at] ?? '', 'of_')))) {
+                $short = BigDecimal::of($of[2])->toScale(2, RoundingMode::HalfUp);
+                $cells[$at] = $short->isZero() ? $value : $of[1].$short.$of[3];
             }
         }
 
@@ -876,6 +943,19 @@ final class PaperTable
         $said = array_filter($values, static fn (string|int|null $one): bool => (string) $one !== '');
 
         return $said !== [] && count(array_filter($said, is_numeric(...))) * 4 >= count($said) * 3;
+    }
+
+    /**
+     * Figures, and where there is none a sentence that says why. The sentence stands under its row.
+     *
+     * @param  list<string|int|null>  $values
+     */
+    private static function isFiguresAndReasons(array $values): bool
+    {
+        $said = array_filter(array_map(strval(...), $values), static fn (string $one): bool => $one !== '');
+        $figures = array_filter($said, is_numeric(...));
+
+        return $figures !== [] && array_filter($said, static fn (string $one): bool => ! is_numeric($one) && mb_strlen($one) <= self::NAME) === [];
     }
 
     /** @param  list<string|int|null>  $values */

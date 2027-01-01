@@ -287,6 +287,13 @@ class ChannelLead extends StatelessWidget {
   final Json channel;
   final Cuts? grip;
 
+  /// A channel nobody could open may still have posts out of a table that was brought, and they stand under this on the same
+  /// page: then it is how often it posts that is not known, and not the posts.
+  String _withoutRhythm(BuildContext context) =>
+      rowsOf(channel['reactions']).any((one) => _count(one['of']) > 0)
+      ? '${_t(context, 'inTheMiddle')}: ${amidLine(Strings.of(context)('strategy.parts.notKnown'))}'
+      : _t(context, 'noPosts');
+
   @override
   Widget build(BuildContext context) => Tile(
     rank: Rank.lead,
@@ -305,7 +312,7 @@ class ChannelLead extends StatelessWidget {
           ]),
           if (rhythm == null) ...[
             WeekRun(null, high: 72, isBroken: cannotBeOpened(channel)),
-            AboveGrip(grip, child: Text(_t(context, 'noPosts'), style: context.type.titleLarge)),
+            AboveGrip(grip, child: Text(_withoutRhythm(context), style: context.type.titleLarge)),
           ] else ...[
             PartsBelow(spacing: 0, [
               Text(

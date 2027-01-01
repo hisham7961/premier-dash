@@ -262,6 +262,24 @@
     },
     {
       "page": "^AreaScreen$",
+      "what": "\"(?:السعر|آخر سعر|التغير|من عدد)\"$|^Crescent Zinc Complex # Caps$",
+      "after": "^(?:برج المراقبة المؤسسي|مركز التكاملات|ذكاء البيانات والثقة بها|ذكاء التجارة|ذكاء التسويق|ذكاء المدفوعات والخزينة|ذكاء سلاسل الإمداد والخدمات اللوجستية|ذكاء البرمجيات والتقنية|التميّز التشغيلي)(?: |$)",
+      "why": "Rows of further pages of the articles and of the prices by quantity in the view Buying: last price, change, price and from what number. The register stands there with the same columns and its nine pages, looked at on 1 January 2027; the walk of before turned them from another area."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "\"(?:بتوزيع متساوٍ KWD|ما أُنفق حتى الآن KWD(?: تقدير)?)\"$",
+      "after": "^(?:برج المراقبة المؤسسي|مركز التكاملات|ذكاء البيانات والثقة بها|ذكاء التجارة|ذكاء التسويق|ذكاء المدفوعات والخزينة|ذكاء سلاسل الإمداد والخدمات اللوجستية|ذكاء البرمجيات والتقنية|التميّز التشغيلي)(?: |$)",
+      "why": "The spending of the month day by day, in the view Budget and pace: the drawing tells a day where it is touched, and the line All these figures under it opens every day as a row."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "\"(?:التأمين|المناولة|الشحن|التخليص|الرسوم الجمركية|تكلفة الطريق)\"(?: is [\\d.,]+ now)?$",
+      "after": "^(?:برج المراقبة المؤسسي|مركز التكاملات|ذكاء البيانات والثقة بها|ذكاء التجارة|ذكاء التسويق|ذكاء المدفوعات والخزينة|ذكاء سلاسل الإمداد والخدمات اللوجستية|ذكاء البرمجيات والتقنية|التميّز التشغيلي)(?: |$)",
+      "why": "The parts of what the road costs stand in the view Landed cost, From the price to the cost here, which the figure Cost of the road of the consignments opens; the walk of before had it for a single consignment."
+    },
+    {
+      "page": "^AreaScreen$",
       "what": ".",
       "after": "^(?:برج المراقبة المؤسسي|مركز التكاملات|ذكاء البيانات والثقة بها|ذكاء التجارة|ذكاء التسويق|ذكاء المدفوعات والخزينة|ذكاء سلاسل الإمداد والخدمات اللوجستية|ذكاء البرمجيات والتقنية|التميّز التشغيلي)(?: |$)",
       "why": "This is another area, walked into from this one: the release before had a link to each of the nine on every area, and the walk went through them all, nine times over. One press now opens the list of the areas, and each area is walked under its own address, with its own views, filters and registers; what it says is held there."
@@ -279,7 +297,7 @@
     {
       "page": "^AreaScreen$",
       "what": "^POST /enterprise/views/[a-z]+\\.[a-z_]+/file with ",
-      "why": "The same file is asked for by the same sheet, which the walk opens on other views of the area now; enterprise_views_test holds what is sent."
+      "why": "The same file is asked for by the same sheet, which the walk opens on other views of the area now. The one of commerce.leaks was sent by hand in both releases on 1 January 2027: the words sent are the same. The app names the companies in the address as well, without which the server had refused it."
     },
     {
       "page": "^AreaScreen$",
@@ -288,8 +306,34 @@
     },
     {
       "page": "^AreaScreen$",
-      "what": "^\"[^\"]*\" \\(button\\)$|^\"[^\"]*\" is \"[^\"]*\" now",
-      "why": "The press is there. Its words are those of what it opens: a row that opens has the cells of its row in its name, a link says what lies behind it, and a word that stood before every row of a list, like Healthy, is said once over the list."
+      "what": "^\"[^\"]*\" is \"[^\"]*\" now",
+      "why": "The press is there and its new name stands beside the old: a row that opens has the cells of its row in its name, a link says what lies behind it, and a word that stood before every row of a list, like Healthy, is said once over the list."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^\"نوع الملف (?:PDF|Excel|CSV)\" \\(button\\)$",
+      "why": "The three kinds of a file are in sight in the sheet and take one press each, where a list had to be opened."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^\"(?:الحالة(?: القراءة متوقفة| سليم)?|متعثر|القراءة متوقفة|سليم|لا يُقرأ لهذه الشركة|يأتي بالملفات|مفصول|مسح)\" \\(button\\)$",
+      "after": "^التصفية",
+      "why": "The sheet of the filters of the connected systems has the field State with its eight states, each looked at on 1 January 2027, and the cross in the field empties it. The walk opened that sheet on other views."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^\"(?:نظرة سريعة|لوحظ ولا أحد يتابعه|الإنفاق والمبيعات عبر الزمن|ما يستحق النظر أولاً|تابع من هنا|جرّب شيئاً|ضمن هذا المجال أيضاً) ?[^\"]*\" \\(button\\)$",
+      "why": "A whole part of the page, read out as one press because one row of it led on. Its heading, its figures and its row stand by themselves, and the row is the press."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^\"(?:الدفعة والتحويل|التحويل والبنك) لا أحد يتابعه\" \\(button\\)$|^\"Nakhla Marketplace example يستحق المتابعة\" \\(button\\)$|^\"لم يُنفَّذ، وهو مؤكد: إقرار ضريبة المبيعات \\(مثال\\) يحتاج إلى تدخل حرجة\" \\(button\\)$",
+      "why": "The row that wants a hand first is told on lime over the list, with why and with its press Open; the steps nobody looks after stand together with that said once."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^\"العملة KWD\" \\(button\\)$",
+      "why": "The currency lies in the fold Currency and tax of the same sheet, which says what it is set to."
     },
     {
       "page": "^AreaScreen$",

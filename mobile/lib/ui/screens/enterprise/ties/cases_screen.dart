@@ -11,6 +11,7 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
+import '../../center/told_of_one.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/asked_acts.dart';
@@ -33,7 +34,7 @@ class CasesScreen extends StatefulWidget {
   State<CasesScreen> createState() => _CasesScreenState();
 }
 
-class _CasesScreenState extends State<CasesScreen> {
+class _CasesScreenState extends State<CasesScreen> with ToldOfOne {
   Json _meta = const {};
 
   /// The first page of every case, for the piece that leads: what the list is narrowed to changes only the list.
@@ -42,12 +43,21 @@ class _CasesScreenState extends State<CasesScreen> {
   String? _state;
 
   @override
+  void letGo() {
+    _meta = const {};
+    _rows = const [];
+    _isNarrowed = false;
+    _state = null;
+  }
+
+  @override
   Widget build(BuildContext context) => EnterprisePage(
     page: 'enterprise.cases',
     auth: widget.auth,
     filters: widget.filters,
     hasSides: true,
     regions: (context, subject) {
+      nowOf(subject.desk);
       final strings = Strings.of(context);
       final money = MoneyRepository(subject.desk);
       final entity = subject.companies.single['id'];
@@ -128,7 +138,7 @@ class _CasesScreenState extends State<CasesScreen> {
               ],
               ask: (narrowed, page) async {
                 final answer = await money.cases(narrowed, page);
-                if (mounted) {
+                if (isStillOf(subject.desk)) {
                   setState(() {
                     _meta = mapOf(answer['meta']);
                     _isNarrowed = narrowed.keys.any((key) => key != 'sort');
