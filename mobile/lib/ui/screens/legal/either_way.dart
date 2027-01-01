@@ -14,7 +14,7 @@ import '../../widgets/primitives.dart';
 /// [without] stands in the place of an amount that is not there.
 typedef Moved = ({String name, Object? amount, String? currency, bool isOpen, String without});
 
-typedef OneWay = ({String title, String about, List<Moved> moved, Widget? act});
+typedef OneWay = ({String title, String about, String none, List<Moved> moved, Widget? act});
 
 class EitherWay extends StatelessWidget {
   const EitherWay({super.key, required this.back, required this.out});
@@ -112,6 +112,10 @@ class _Side extends StatelessWidget {
         ),
         const SizedBox(height: Space.one),
         Text(way.about, style: small, textAlign: edge),
+        if (way.moved.isEmpty) ...[
+          const SizedBox(height: Space.two),
+          Text(way.none, style: small, textAlign: edge),
+        ],
         for (final one in way.moved.take(EitherWay._drawn)) ...[
           const SizedBox(height: Space.three),
           MergeSemantics(

@@ -81,7 +81,7 @@ class BackInTime extends StatelessWidget {
                     ),
                     if (one.bears case final bears?)
                       Text(
-                        keepSay(strings, 'bearsOnly', {'span': span(strings, bears)}),
+                        _opening(keepSay(strings, 'bearsOnly', {'span': span(strings, bears)})),
                         style: context.type.bodySmall,
                       ),
                   ],
@@ -174,3 +174,7 @@ class TimeRings extends Painted {
     }
   }
 }
+
+/// A line of its own begins with a capital; the same words stand inside a sentence elsewhere.
+String _opening(String said) =>
+    said.isEmpty ? said : '${said[0].toUpperCase()}${said.substring(1)}';

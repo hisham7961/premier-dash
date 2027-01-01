@@ -25,6 +25,7 @@ const again = computed(() => {
         open > 0 ? tn('workforce.cost.savings.notKnown', open) : null,
     ].filter(Boolean);
 });
+const isNothing = computed(() => [props.savings.orders_done, props.savings.orders_without_a_model, props.savings.results_used_again].every((one) => one === 0));
 const columns = computed(() => [{ key: 'work', label: say('work') }, { key: 'now', label: say('now') }, { key: 'proposed', label: say('proposed') }, { key: 'answers', label: say('answers'), numeric: true, align: 'end' }]);
 const rows = computed(() => props.savings.cheaper_models.map((one, id) => ({ ...one, id })));
 /** Both prices are told in the same digits, so that they can be compared. */
@@ -38,9 +39,13 @@ const says = (model, digits) => [
 
 <template>
   <Tile :title="say('title')" :hue="savings.orders_without_a_model > 0 ? 'teal' : null">
-    <p class="free"><b class="big">{{ count(savings.orders_without_a_model) }}</b> <span>{{ say('without') }}</span></p>
-    <DotCount v-if="savings.orders_done > 0" :count="savings.orders_without_a_model" :of="savings.orders_done" :large="3" />
-    <dl class="counts"><div><dt>{{ say('done') }}</dt><dd>{{ count(savings.orders_done) }}</dd></div><div><dt>{{ say('again') }}</dt><dd>{{ count(savings.results_used_again) }}</dd></div></dl>
+    <!-- A month in which nothing was finished says it once, and not as three noughts. -->
+    <p v-if="isNothing" class="nothing">{{ say('nothing') }}</p>
+    <template v-else>
+      <p class="free"><b class="big">{{ count(savings.orders_without_a_model) }}</b> <span>{{ say('without') }}</span></p>
+      <DotCount v-if="savings.orders_done > 0" :count="savings.orders_without_a_model" :of="savings.orders_done" :large="3" />
+      <dl class="counts"><div><dt>{{ say('done') }}</dt><dd>{{ count(savings.orders_done) }}</dd></div><div><dt>{{ say('again') }}</dt><dd>{{ count(savings.results_used_again) }}</dd></div></dl>
+    </template>
     <p v-for="line in again" :key="line" class="note">{{ line }}</p>
     <p v-if="rows.length === 0" class="note">{{ say('none') }}</p>
     <template v-else>
@@ -58,6 +63,7 @@ const says = (model, digits) => [
 </template>
 
 <style scoped>
+.nothing { margin: 0 0 var(--space-3); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); text-wrap: balance; }
 .free { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0 0 var(--space-3); font-size: var(--type-2); }
 .free b { font-size: var(--type-6); font-weight: var(--weight-figure); }
 .counts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-4) 0 0; font-size: var(--type-1); }

@@ -74,8 +74,22 @@ Done in the night to 1 January (UTC), after the list of the closing:
 - Every run up to 53048914356 is read: `still.mjs workforce '^workforce'` names nothing.
 - A nought of the cost is said in words (Nothing was paid for it); the walk saves a window once for all records, so a save that is missing on one record is looked for on the next before anything is mended.
 
+The four that were left, looked at once more (1 January, UTC):
+- `projects.item`: ask_for_yes, change and older stand in four corners each, with `may` and `plans` of `GET projects/5` altered in the browser and every save held back. Nothing to mend. A press of Change waits some two seconds for whom it may ask.
+- `tower`: also as `workforce_colleague`, for whom What is wrong takes the place of the lime. Nothing to mend.
+- `approvals`: `isBare`, one piece where nothing waits and nothing was asked (`workforce_colleague` sees it). A choice that finds nothing keeps its boxes.
+- App, `cost/BudgetsScreen` at 360 with large letters and on a tablet: what is folded in its two windows is called Its other terms (`workforce.phone.cost.otherTerms`, `cost_phone.dart`).
+- App, shared: `FigureSize.words` sets no Arabic closer, at the size of `head` as well (it was measured narrower than drawn, so it broke with room beside it); `FieldsBeside` (`legal/act_sheet.dart`) puts all names of a line over their fields where one has no room for its own.
+
 What is left:
+- RUN 53055893862 (approvals.one, quality.item, academyEmployee, mine, exercises, lesson) and those named here are not read: none had ended at 23:33 UTC.
 - RUN 53052833508: tower, approvals, approvals.one, academyEmployee, quality.item, results.item, office, and in the app cost/BudgetsScreen. RUN 53053372339: exercises. Their words are not read.
-- App, `cost/BudgetsScreen`: not seen at 360 with large letters nor on a tablet; `budgets_screen.dart` line 362 in the first days of a month.
 - `part:workforce/gov/VersionChanges` with a changed level, permission and budget: only with an altered answer; the invented world has no such request.
 - What the frame takes at 390 belongs to rh0.
+
+The last judge (1 January 2027, UTC), 23 lines:
+- Mended: who asked stands with the four requests after the first (`approvals`); the lime piece of the tower has its one press in black; `SavingsPart` says a month in which nothing was finished in one sentence.
+- Goes back: `performance.item` with measures (`/workforce/performance/3`, desk): the blue piece The work is more than half empty beside a tall lead. How each is counted, or a drawing of its results, belongs under it.
+- Looked at with altered answers (`GET approvals/391`, `GET costs`); `rule.by` of a division is a name and no record.
+- Not looked at again, their older judgement stands: work.item, results.item, results, the first day, StepsOf, AdviceReasons, turnOnTitle, asideTitle, ask_for_yes, older, and in the app cost/BudgetsScreen.
+- RUN 53052833508 and 53053372339 are read: on approvals.one the heading over Open the lesson has its reason. Left without one: a saved view of approvals that differs in what the tour wrote, three lines of `exercises` and the office switch, and 19 of the app's BudgetsScreen, which was changed after that run and is asked for again.

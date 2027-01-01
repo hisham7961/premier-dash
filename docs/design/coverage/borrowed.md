@@ -4,19 +4,19 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 174 | 974 | 770 |
-| A flow in bands (`flow`) | 63 | 2348 | 1729 |
-| A heading that states the finding (`finding`) | 90 | 160 | 123 |
-| Any of the three | 327 | 2428 of 3905 | 1764 |
+| Ruled paper (`paper`) | 173 | 986 | 783 |
+| A flow in bands (`flow`) | 63 | 2357 | 1749 |
+| A heading that states the finding (`finding`) | 89 | 159 | 122 |
+| Any of the three | 325 | 2437 of 3921 | 1784 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1276 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1276 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1285 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1285 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:178`: a line between one row and the next (411 lines)
+- paper, `kit/rows.dart:178`: a line between one row and the next (424 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -94,8 +94,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/border.dart:166`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1276 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1276 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1285 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1285 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -170,7 +170,6 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/enterprise/ties/cases_screen.dart:189`: "{n} open cases" (1 lines)
 - flow, `screens/enterprise/ties/money_way.dart:189`: a shape with edges that curve (1 lines)
 - finding, `screens/enterprise/tower/weights_screen.dart:76`: "There is no score with weights here." (1 lines)
-- finding, `screens/enterprise/treasury/accounts_screen.dart:215`: "{n} that ended" (1 lines)
 - finding, `screens/exports_screen.dart:302`: "You have not exported anything yet." (1 lines)
 - finding, `screens/insights_screen.dart:197`: "Nothing found in what could be checked" (1 lines)
 - finding, `screens/legal/approvals_screen.dart:158`: "There are none of these" (1 lines)
@@ -230,7 +229,7 @@ Built of the new parts, and not finished:
 
 And 2 that wait for their redesign.
 
-## Dashboard and analysis (139 of 206 lines)
+## Dashboard and analysis (138 of 207 lines)
 
 Built of the new parts, and not finished:
 
@@ -333,7 +332,6 @@ Built of the new parts, and not finished:
 - `phonepart:LeadWords`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:LeadShape`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:PageShape`: flow ×2; first kit/draw/drawing.dart:528
-- `phonepart:SubjectHead`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:RegisterLine`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:FindPick`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:MoreRows`: flow ×2; first kit/draw/drawing.dart:528
@@ -550,7 +548,7 @@ Built of the new parts, and not finished:
 
 And 47 that wait for their redesign.
 
-## Legal and compliance (533 of 848 lines)
+## Legal and compliance (533 of 849 lines)
 
 Built of the new parts, and not finished:
 
@@ -989,7 +987,7 @@ Built of the new parts, and not finished:
 
 And 101 that wait for their redesign.
 
-## Strategy (400 of 444 lines)
+## Strategy (409 of 455 lines)
 
 Built of the new parts, and not finished:
 
@@ -1116,6 +1114,8 @@ Built of the new parts, and not finished:
 - `phone:OneAdviceScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:FindingScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:MentionScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:strategy/presence/PresenceScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:strategy/presence/SiteScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:RivalChangesScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:EffectScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:RivalAnswerScreen`: flow ×2; first kit/draw/drawing.dart:528
@@ -1324,8 +1324,18 @@ Built of the new parts, and not finished:
 - `phonepart:WorkRows`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:AdviceField`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:strategy/presence/BeginWith`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:FindingList`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phonepart:SitesFound`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:MendFirst`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:SeenMark`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:SeenMonths`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:RestsOn`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phonepart:SiteLead`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:SiteKnown`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phonepart:SiteSpeed`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phonepart:SitePages`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phonepart:PageOfSite`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:SiteBeside`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:ChangeList`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:OutlookList`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:EffectFigures`: flow ×2; first kit/draw/drawing.dart:528
@@ -1337,7 +1347,7 @@ Built of the new parts, and not finished:
 - `phonepart:PricesBesideOurs`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:ChangesInTime`: flow ×2; first kit/draw/drawing.dart:528
 
-And 57 that wait for their redesign.
+And 54 that wait for their redesign.
 
 ## AI workforce and virtual office (263 of 310 lines)
 
@@ -1574,7 +1584,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Enterprise center (V7) (197 of 280 lines)
+## Enterprise center (V7) (198 of 283 lines)
 
 Built of the new parts, and not finished:
 
@@ -1653,6 +1663,8 @@ Built of the new parts, and not finished:
 - `phone:SeenPage`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:enterprise/connect/SourceScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:StopsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:FileScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:FilesScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:EventScreen`: flow ×3, paper ×1; first screens/enterprise/hub/event_way.dart:135
 - `phone:EventsScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:FollowsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
@@ -1682,10 +1694,12 @@ Built of the new parts, and not finished:
 - `phone:enterprise/ties/CasesScreen`: finding ×1, paper ×1, flow ×2; first screens/enterprise/ties/cases_screen.dart:189
 - `phone:MoneyScreen`: flow ×3; first screens/enterprise/ties/money_way.dart:189
 - `phone:TolerancesScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:WayScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:AlertScreen`: paper ×1, flow ×4; first kit/rows.dart:178
 - `phone:enterprise/tower/RequestScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:WeightsScreen`: finding ×1, paper ×1, flow ×2; first screens/enterprise/tower/weights_screen.dart:76
-- `phone:AccountsScreen`: finding ×1, flow ×2; first screens/enterprise/treasury/accounts_screen.dart:215
+- `phone:AccountsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:AuthorityScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:ConflictScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:enterprise/trust/QuestionsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:ViewPage`: paper ×2, flow ×2; first screens/enterprise/views/sources.dart:160
@@ -1718,6 +1732,7 @@ Built of the new parts, and not finished:
 - `phonepart:HouseFront`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:FloorKey`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:Threads`: flow ×3; first screens/enterprise/threads.dart:217
+- `phonepart:AskedTie`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:SideTile`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:CaseTile`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:TieTile`: flow ×2; first kit/draw/drawing.dart:528
@@ -1733,7 +1748,7 @@ Built of the new parts, and not finished:
 - `phonepart:ToldBlocks`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:AgainstIt`: flow ×2; first kit/draw/drawing.dart:528
 
-And 43 that wait for their redesign.
+And 39 that wait for their redesign.
 
 ## Settings and administration (42 of 53 lines)
 
@@ -1759,9 +1774,13 @@ Built of the new parts, and not finished:
 - `web:admin.errors`: paper ×1, finding ×1, flow ×1; first pages/admin/ErrorsPage.vue:425
 - `web:admin.integrations`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:settings`: flow ×1; first components/ui/FirstShape.vue:43
-- `phone:SettingsScreen`: flow ×2; first kit/draw/drawing.dart:528
+- `phone:SettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:UserFormScreen`: flow ×2; first kit/draw/drawing.dart:528
+- `phone:SetPasswordScreen`: flow ×2; first kit/draw/drawing.dart:528
+- `phone:UsersScreen`: flow ×2; first kit/draw/drawing.dart:528
+- `phoneform:user_form_screen`: flow ×2; first kit/draw/drawing.dart:528
 
-And 21 that wait for their redesign.
+And 17 that wait for their redesign.
 
 ## Between the centers (657 of 1470 lines)
 

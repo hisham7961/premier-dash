@@ -63,3 +63,4 @@ No calculation, definition, right, company boundary, address or answer of the se
 
 | When (UTC) | Machine | What |
 |---|---|---|
+| 31 December, 23:55 | second | **`ml0`, the front rooms of the law, is closed.** Built, judged, mended and judged again; the proof over all windows and readers (53044874864) went through without a fault, 24 pages stand whole beside the release before and each line that moved has its reason in `known/legal.ml0.json`. One save, the next stage of a case, is not reached by the walk any more and is held by `legal_cases_test`. Left: thin lines between rows on nine of its pages, which `clothes.md` names. |

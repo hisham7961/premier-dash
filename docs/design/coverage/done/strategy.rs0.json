@@ -56,6 +56,11 @@
     "seen": {
       "by": "rs0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Three black dots and a 3 under the first request say how many more wait, and it keeps silent when the list goes on over more pages."
     }
   },
   "part:strategy/chances/ChanceWhy": {
@@ -67,6 +72,11 @@
     "seen": {
       "by": "rs0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Why it could be ours and the sides nobody judged stand under the next step as names to press, so that the lime ends where its words end."
     }
   },
   "part:strategy/fetch/SiteRules": {
@@ -78,6 +88,11 @@
     "seen": {
       "by": "rs0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Two rules of this site's own are told, and the seven that are as for every site are one folded line with their number."
     }
   }
 }
