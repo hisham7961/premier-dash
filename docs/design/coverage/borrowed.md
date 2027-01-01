@@ -5,16 +5,16 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 162 | 979 | 805 |
-| A flow in bands (`flow`) | 66 | 2403 | 1873 |
+| A flow in bands (`flow`) | 66 | 2402 | 1872 |
 | A heading that states the finding (`finding`) | 93 | 156 | 123 |
-| Any of the three | 321 | 2473 of 3957 | 1902 |
+| Any of the three | 321 | 2472 of 3956 | 1901 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1330 lines)
-- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1330 lines)
+- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1329 lines)
+- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1329 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - paper, `kit/rows.dart:184`: a line between one row and the next (474 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
@@ -93,8 +93,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/border.dart:166`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1330 lines)
-- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1330 lines)
+- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1329 lines)
+- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1329 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -1914,7 +1914,7 @@ Built of the new parts, and not finished:
 
 And 1 that wait for their redesign.
 
-## Between the centers (650 of 1471 lines)
+## Between the centers (649 of 1470 lines)
 
 Built of the new parts, and not finished:
 
@@ -2196,7 +2196,6 @@ Built of the new parts, and not finished:
 - `phonepart:CustomerProductsPanel`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RowNotes`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LeadFigure`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:FigureStrip`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ExplainNotes`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ForecastChart`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ItemPlaces`: flow ×2; first kit/draw/drawing.dart:530
