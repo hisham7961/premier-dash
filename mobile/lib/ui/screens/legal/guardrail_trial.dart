@@ -84,6 +84,7 @@ class _TryPolicyState extends State<TryPolicy> {
           spacing: Space.three,
           children: [
             Segments<int>(
+              isWide: true,
               choices: [
                 for (final days in _lengths) (days, strings.plural('legal.guardrail.days', days)),
               ],

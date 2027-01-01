@@ -32,7 +32,7 @@
     },
     {
       "page": "^RulesScreen$",
-      "what": "^(ما تنتظره كل منها|What each waits for|ساري|عرض أقل)$|\\(مثال\\)|\\(example\\)|(ساري|In force) .*(20\\d\\d)|^(عرض الكل|Show all)|\"(عرض الكل|Show all)\"",
+      "what": "^(ما تنتظره كل منها|What each waits for|ساري|عرض أقل)$|^\"[^\"]* (ساري|In force) [^\"]*\" is \"|^(الترخيص|الغرامات) في الكويت \\(مثال\\)$|^\\d+ \"(عرض الكل|Show all)\" stands under another name|^(عرض الكل|Show all)( \\(\\d+\\))?$|^\"(عرض الكل|Show all)[^\"]*\"",
       "why": "The list of one row for each pack became the sheet of places and subjects: each subject opens on the places that have it, and each of those on its pack, so a title that is the subject and the place put together is not written a second time."
     },
     {
@@ -1451,6 +1451,16 @@
       "what": "^\"(متحكّم مشترك|معالج فرعي|لم يُحدَّد بعد|دور المنشأة لم يُحدَّد بعد)\" \\(button\\)$|^\"(متحكّم في البيانات|معالج)\" is \"دور المنشأة ",
       "after": "تسجيل نسخة جديدة",
       "why": "The role of the entity opens its own sheet from the form of a new version: controller, joint controller, processor with its mark, sub-processor and not settled yet. Opened by hand on entry 17 of privacy."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "^(0%|0 KWD) \"(هامش الربح حسب الدفاتر|المصروفات التشغيلية|مصروفات غير معروفة الصنف)\"",
+      "why": "A line the scenario leaves as it is says Does not move where its change of nought stood, and its figure of today stands under it once in place of twice."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "^\"كيف تُحسب هذه الأرقام\"$",
+      "why": "How these figures are worked out is one fold at the foot of the page; the lines that do not move have no press beside them, so the walk came to it fewer times."
     }
   ],
   "renamed": [

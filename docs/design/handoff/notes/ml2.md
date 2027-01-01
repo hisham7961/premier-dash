@@ -298,3 +298,11 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - The seen-by rows of an incident are drawn with `SHOT_GIVE` and an answer whose sentences are `{text, text_ar}`.
 - The save of a document to an entry is held by a test (`POST compliance-records/5/evidence`).
 - Not looked at again: whether each test changed since 29 December asks as much as before.
+
+**Judged again, 1 January 2027 (00:27 to 01:10)**: the 22 pages that had gone back once stand, with legal/DecisionScreen, FilingsScreen, SupplyKindsScreen and RelatedPartiesScreen, which had no judge.
+- ScenarioScreen: a line that would not move says so and shows its figure once; two rules that ask in the same words are one question (each keeps its field in the form); `WhatDiffers` holds only what tells two sides apart, the rest is two folds; `SaidOfAll` closes the last table. Look: `/legal/simulator/5`, `/8`, `/3`, `HEIGHT=4200`. both.sh of 00:50 named four lines before the folds of `WhatDiffers`; they have their reason, the folds are to be read in the proof.
+- GuardrailPolicyScreen: versions without a full stop behind their number (`legal.contractText.version`), the days of a trial fill their row.
+- The reason of RulesScreen that took every line with "(example)" names the rows of packs alone now.
+- PageHead stands on no page of the app any more; its line in `done/legal.ml2.json` speaks of nothing.
+- The list of versions of KnowledgeScreen (`CenterList` of the strategy) has its name and count on the bare ground; 69 places use it.
+- Not looked at again: the tablet, the first day, and whether each test changed since 29 December asks as much as before.
