@@ -206,13 +206,10 @@ void main() {
     expect(screen.says('Divided by: Shares written down'), isTrue);
     expect(screen.says('Lantern: 2'), isTrue);
     await screen.tap('Say whose a cost is');
-    expect(screen.says('Instead of a label. For shared costs, empty means every service.'), isTrue);
+    expect(screen.says('Instead of a label.'), isTrue);
     await screen.tap('Label');
     await screen.tap('team = light');
-    expect(
-      screen.says('Instead of a label. For shared costs, empty means every service.'),
-      isFalse,
-    );
+    expect(screen.says('Instead of a label.'), isFalse);
   });
 
   testWidgets('one that holds is ended by one person', (tester) async {
