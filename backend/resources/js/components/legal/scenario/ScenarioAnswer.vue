@@ -16,7 +16,7 @@ import Tile from '../../layout/Tile.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatNumber } from '../../../lib/format.js';
 import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
-import { isAvailable, isRange } from '../../../lib/metric.js';
+import { isAvailable, isRange, unavailableText } from '../../../lib/metric.js';
 import { barsOf, dutiesDrawn } from '../../../lib/scenarioDrawing.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -39,8 +39,9 @@ const HUES = ['sky', 'azure', 'violet', 'teal'];
 const duties = computed(() => (bars.value.length > 0 ? [] : dutiesDrawn(props.answer, props.catalogue, props.reader)));
 const looks = computed(() => ['yes', 'unknown', 'no'].filter((look) => duties.value.some(({ beads }) => beads.some((one) => one.look === look))));
 const near = ref(null);
+const whyNot = (figure) => unavailableText(figure, t, locale.value);
 /** What is missing for the reason the headline gives is not said again beside it. */
-const beside = computed(() => (bars.value.length > 0 ? [] : lead.value.beside.filter(({ figure }) => figure?.state !== 'unavailable' || figure.reason !== lead.value.figure?.reason)));
+const beside = computed(() => (bars.value.length > 0 ? [] : lead.value.beside.filter(({ figure }) => figure?.state !== 'unavailable' || whyNot(figure) !== whyNot(lead.value.figure))));
 </script>
 
 <template>
@@ -52,7 +53,7 @@ const beside = computed(() => (bars.value.length > 0 ? [] : lead.value.beside.fi
       </p>
       <p v-for="line in also" :key="line" class="answer__also">{{ isolateFigures(line) }}</p>
       <dl v-if="beside.length > 0" class="answer__beside">
-        <div v-for="(one, at) in beside" :key="at"><dt>{{ words(one, 'label') }}</dt><dd class="big"><FigureText :metric="one.figure" /></dd></div>
+        <div v-for="(one, at) in beside" :key="at"><dt>{{ words(one, 'label') }}</dt><dd class="big"><FigureText :metric="one.figure" reason /></dd></div>
       </dl>
     </div>
 
@@ -93,6 +94,8 @@ const beside = computed(() => (bars.value.length > 0 ? [] : lead.value.beside.fi
 .answer__also { max-width: 52ch; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .answer__beside { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: var(--space-4) 0 0; }
 .answer__beside dt { font-size: var(--type-1); color: var(--text-2); }
+/* Why it is not known is a sentence, and read as one. */
+.answer__beside :deep(.fig__none) { max-width: 36ch; font-size: var(--type-1); }
 .answer__beside dd { margin: var(--space-1) 0 0; font-size: var(--type-4); font-weight: var(--weight-figure); }
 .answer__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
 

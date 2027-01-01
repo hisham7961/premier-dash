@@ -226,6 +226,22 @@ test('the amounts say when a year of books was last read for them', async () => 
     assert.match(await read('/legal', { '/legal/control-tower': tower }), /Taxes and readiness for an audit were worked out on Dec 22, 2026.* 11:00/);
 });
 
+test('a count of the duties that is not known is named with its reason, beside what else could not be measured', async () => {
+    const tower = {
+        data: {
+            as_of: '2026-12-22T08:00:00+00:00', scope: { jurisdictions_without_a_pack: [] },
+            figures: {
+                compliance_score: { state: 'ok', value: '98.00', meta: { numerator: 49, denominator: 50 } },
+                obligations_overdue: { state: 'ok', value: '2' },
+                obligations_due_soon: { state: 'unavailable', value: null, reason: 'data_not_available', detail: 'Nobody kept the dates.', detail_ar: 'لم تُحفظ المواعيد.' },
+            },
+        },
+        meta: { due_soon_days: 30 },
+    };
+
+    assert.match((await read('/legal', { '/legal/control-tower': tower })).replace(/[\u2066-\u2069]/g, ''), /30 days[^]*Nobody kept the dates\./);
+});
+
 /* ── One duty ──────────────────────────────────────────────────────────────────────────── */
 
 test('a duty opens on its status, why, and how far off its date is', async () => {
