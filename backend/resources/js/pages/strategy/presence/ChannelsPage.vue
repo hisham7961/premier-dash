@@ -31,7 +31,7 @@ const rows = computed(() => all.value.map((one) => ({
     key: one.id, name: nameOf(one), to: opened.at(one.id), about: inOneLine([labelOf(one.kind, locale.value), stateOf(one)], locale.value),
     weeks: one.rhythm ? Math.min(16, one.rhythm.weeks) : null, lit: one.rhythm ? Math.round((one.rhythm.weeks_with_a_post / Math.max(1, one.rhythm.weeks)) * Math.min(16, one.rhythm.weeks)) : 0,
     figure: one.rhythm ? word('aWeek', { n: one.rhythm.a_week }) : word('unread'),
-    says: one.rhythm ? [`${word('weeks')}: ${word('weeksOf', { some: one.rhythm.weeks_with_a_post, of: one.rhythm.weeks })}`, word('lastOn', { day: dayOf(one.rhythm.last_on, locale.value) })] : [sentenceOf(one.why_not_read, locale.value)].filter(Boolean),
+    says: one.rhythm ? [`${word('weeks')}: ${word('weeksOf', { some: one.rhythm.weeks_with_a_post, of: one.rhythm.weeks })}`, word('lastOn', { day: dayOf(one.rhythm.last_on, locale.value) }), sentenceOf(one.why_not_read, locale.value)].filter(Boolean) : [sentenceOf(one.why_not_read, locale.value)].filter(Boolean),
 })));
 const withoutScheme = (address) => address?.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') ?? null;
 /** A channel of the profile that is not there or did not answer wants somebody; one whose network shows nothing to strangers does not. */

@@ -31,7 +31,7 @@ const measures = computed(() => [
     ...props.channel.reactions.map((ours) => {
         const theirs = peers.value.map((one) => [one, one.reactions.find(({ format, metric }) => format === ours.format && metric === ours.metric)]);
         if (!theirs.some(([, row]) => row?.compares)) return null;
-        const seen = (row) => (row.middle === null ? { why: sentenceOf(row.said, locale.value) } : { at: row.middle, words: count(row.middle) });
+        const seen = (row) => (row.middle === null ? { why: sentenceOf(row.said, locale.value) } : { at: row.middle, words: `${count(row.middle)} (${t('strategy.presence.site.measure', { some: count(row.shown_on), of: count(row.of) })})` });
 
         return {
             key: ours.format + ours.metric, label: t(`strategy.presence.metrics.${ours.metric}`), note: `${t(`strategy.presence.formats.${ours.format}`)}. ${word('middle')}`,
