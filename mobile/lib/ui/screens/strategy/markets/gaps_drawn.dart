@@ -189,31 +189,35 @@ class GapRow extends StatelessWidget {
 
   /// What speaks against it stands in the list as well, as large as what speaks for it.
   static List<String> linesOf(MarketDesk desk, Json one) => [
+    _standing(desk, one),
     sideOf(desk, one, 'asked'),
     sideOf(desk, one, 'against'),
     _seen(desk, one),
   ];
+
+  static String _standing(MarketDesk desk, Json one) => desk.label(one['state']) ?? '';
 
   static String _seen(MarketDesk desk, Json one) =>
       desk.says(desk.t('gaps.lastSeen'), desk.day(one['last_seen_on']));
 
   @override
   Widget build(BuildContext context) {
-    final seen = _seen(desk, one);
+    final standing = _standing(desk, one), seen = _seen(desk, one);
     final own = [
       for (final line in linesOf(desk, one))
-        if (!said.contains(line) && line != seen) line,
+        if (!said.contains(line) && line != seen && line != standing) line,
     ];
+    final differs = beside(desk.strings, [
+      if (!said.contains(standing)) standing,
+      if (one['market'] != null) desk.name(one['market']),
+      if (!said.contains(seen)) amidLine(seen),
+    ]);
     final (hue, bead) = markOfGap(context, wordOf(one['state']));
 
     return kit.EntryRow(
       name: isolated(gapName(desk, one)),
       lead: Beads(size: 12, [(hue, bead)]),
-      about: beside(desk.strings, [
-        desk.label(one['state']) ?? '',
-        if (one['market'] != null) desk.name(one['market']),
-        if (!said.contains(seen)) amidLine(seen),
-      ]),
+      about: differs.isEmpty ? null : differs,
       beneath: own.isEmpty ? null : quietly(context, own),
       onTap: desk.tap(context, '/strategy/gaps?gap=${one['id']}'),
       goesOn: true,
