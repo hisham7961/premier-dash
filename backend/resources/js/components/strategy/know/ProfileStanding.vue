@@ -10,7 +10,7 @@ import PageSection from '../../PageSection.vue';
 import RowList from '../../legal/RowList.vue';
 import Tile from '../../layout/Tile.vue';
 import { asWritten } from '../../../lib/bilingual.js';
-import { formatDate, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentencesOf, shareOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -57,8 +57,10 @@ const BLOCKS = { verified_internal: 'proven', owner_stated: 'said', observed_pub
 const parts = computed(() => know.optionsOf('sections').filter(({ value }) => !props.profile.withheld.includes(value)).map(({ value, label }) => {
     const said = props.profile.sections[value] ?? [];
 
-    return { key: value, name: label, held: n(said.length), says: said.length === 0 ? t('strategy.know.sections.missing') : (how.value.sections.find(({ section }) => section === value)?.open ?? []).map((kind) => t(`strategy.know.sections.open.${kind}`)).join(' '), blocks: said.map(({ standing }) => BLOCKS[standing]).sort() };
+    return { key: value, name: label, held: n(said.length), says: said.length === 0 ? t(`strategy.know.sections.${how.value.sections.find(({ section }) => section === value)?.may_be_none ? 'mayBeNone' : 'missing'}`) : (how.value.sections.find(({ section }) => section === value)?.open ?? []).map((kind) => t(`strategy.know.sections.open.${kind}`)).join(' '), blocks: said.map(({ standing }) => BLOCKS[standing]).sort() };
 }).sort((one, other) => (other.blocks.length > 0) - (one.blocks.length > 0)));
+/** The parts this reader may not open are no parts that stand empty: they are named, and that they are closed. */
+const closed = computed(() => { const names = know.optionsOf('sections').filter(({ value }) => props.profile.withheld.includes(value)).map(({ label }) => label); return names.length === 0 ? null : `${formatList(names, locale.value)}: ${t('strategy.know.sections.withheld')}`; });
 const legend = computed(() => ['proven', 'said', 'found', 'guess', 'open'].filter((key) => parts.value.some(({ blocks }) => blocks.includes(key))).map((key) => ({ key, name: word(`blocks.${key}`) })));
 
 const ready = computed(() => how.value.ready_for.map((one) => ({
@@ -75,7 +77,7 @@ const doubles = computed(() => props.profile.doubles.map(({ by, number, ids }) =
       <Tile rank="lead" :title="word('title')" :wide="12" :grips="grips">
         <p class="share"><b class="num">{{ shareOf(how.percent, locale) }}</b><span>{{ isolateFigures(word('parts', { there: n(how.sections_there), of: n(how.sections_asked) })) }}</span></p>
         <KnownParts v-model="part" :parts="parts" :legend="legend" :label="word('title')" />
-        <template #foot><p class="lines">{{ isolateFigures(lines.join(' ')) }}</p></template>
+        <template #foot><p class="lines">{{ isolateFigures(lines.join(' ')) }}</p><p v-if="closed" class="lines">{{ closed }}</p></template>
       </Tile>
     </template>
     <template #beside="{ grips }"><NeedsYou :title="word('waiting')" :items="waiting" :nothing="word('nothingWaits')" :grips="grips"><template #first="{ item }"><OpenableLink class="first" :to="item.to">{{ item.said }}</OpenableLink><small class="first__why">{{ item.line }}</small><ul v-if="waiting.length > 1" class="then"><li v-for="one in waiting.slice(1)" :key="one.key"><OpenableLink :to="one.to">{{ one.said }}</OpenableLink><small>{{ one.line }}</small></li></ul></template></NeedsYou></template>
