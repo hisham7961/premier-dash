@@ -8,6 +8,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/money.dart';
 import '../../l10n/strings.dart';
 import '../../models/json.dart';
 import '../../models/metric.dart';
@@ -15,6 +16,7 @@ import '../../models/papers.dart';
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
 import '../widgets/company_chip.dart';
+import '../widgets/figure_text.dart' show figureRun;
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/act_sheet.dart';
@@ -243,6 +245,18 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
     return inLanguage(Strings.of(context), kind['en'], kind['ar']);
   }
 
+  /// What of an account is of a kind not known, where that is a part of it: the amount of its row is the whole.
+  static String? _unknownOf(BuildContext context, Json account) {
+    final unknown = _countOf(account['unknown']);
+    if (unknown == 0 || unknown >= _countOf(account['postings'])) return null;
+    final part = _amount(account['unknown_amount']);
+    final amount = part.decimal;
+    if (amount == null) return null;
+
+    return '${Strings.of(context)('accountKinds.ofWhichUnknown')} '
+        '${figureRun(const MoneyFormat().format(amount, decimals: part.displayDecimals), currency: part.currency)}';
+  }
+
   /// The account somebody is asked about: what it is, how much stands on it, what is said of it, and the answer.
   Widget _waitingAccount(BuildContext context, Json account, Json company, List<Json> kinds) =>
       Column(
@@ -269,7 +283,11 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
   }) => FoldRow(
     key: ValueKey('${account['company_id']}:${account['account_id']}:${account['currency']}'),
     name: _nameOf(account),
-    about: [?_kindOf(context, account), _aboutOf(context, account)].join('  ·  '),
+    about: [
+      ?_kindOf(context, account),
+      ?_unknownOf(context, account),
+      _aboutOf(context, account),
+    ].join('  ·  '),
     figure: account['amount'] == null
         ? null
         : Figure(_amount(account['amount']), marked: false, style: EntryRow.figureStyle(context)),

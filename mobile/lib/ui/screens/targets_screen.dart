@@ -550,7 +550,10 @@ class _TargetSheetState extends State<_TargetSheet> {
     return StepForm(
       title: strings(_editing ? 'targets.editTarget' : 'targets.setTarget'),
       sends: strings('app.save'),
-      isChanged: _amount.text != (editing?.amount ?? '') || _note.text != (editing?.note ?? ''),
+      isChanged:
+          _amount.text != (editing?.amount ?? '') ||
+          _note.text != (editing?.note ?? '') ||
+          editing != null && _currency != editing.currency,
       onSend: _save,
       // The metric, the period and the company are a target's identity. On an edit they are read back and are no
       // fields, because the server will not change them and a field that cannot change anything is a lie.
