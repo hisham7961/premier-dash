@@ -84,3 +84,25 @@ RUN 53056694017 holds the nine pages of the markets and the partners; the lead r
 **For the reasons of GapScreen**: "Decided by" and "Reason" gave way to the name with its day and the quoted reason under the state of the gap; "Found through" stands in the foot of the lead; the days have no year in the lead and are whole under "Seen".
 
 **The walks of `both.sh` on 31 December, 23:20** (the reasons are in `known/strategy.ms2.json`; `what` there is the line without "gone word:"): GapScreen lost nothing; GapsScreen and EntryScreen have their reasons. MarketScreen was walked on two different markets, so its list says nothing yet (Bahrain holds its number and its paper, seen on `/strategy/markets/1`). MarketsScreen has its list still to be worked through: the numbers of what is known and of gaps under new words, "Country", the headings of the regions, and the fields of the filters, all of which stand behind the sign before the pills.
+
+**Stands as well:** ChannelsScreen and ChannelScreen (`presence/channel_screens.dart`, drawn in `presence/channels_drawn.dart`).
+
+**Settled for the channels**
+- `WeekRun` is lit for as many weeks as had a post and does not say which. `ChannelShut` is a channel nothing could be read of, on both pages; `LastPost` holds Look now. Both are lime only with `mayManage`.
+- The parts of a channel are Posts (with reactions), Competitors, Our statistics (with comments and the tables). `?tab=rhythm` opens on the lead, `?tab=voices` on Our statistics. Posts are asked for when the page opens, as the web does.
+- `OursAmongTheirs` (`presence/site_drawn.dart`) is the line of a measure with competitors. `/strategy/channels?channel=3` speaks, `=4` is not there and has statistics and comments.
+
+**For the reasons of ChannelsScreen and ChannelScreen** (no walk was read): the sentence under the name is in the sheet of all pages; "Opened" as the usual state is not said; "Counted over" stands once where all agree; a post without words is named by its day; "(from your table)" stands in the fold and once at the foot; origin and problems of a table open under its row.
+
+**Stands as well:** BrandScoreScreen (`presence/score_screen.dart`, drawn in `presence/score_drawn.dart`).
+
+**Settled for the brand score**
+- `ScoreLead`: the score beside the rose of its parts, a petal is read with the finger. Where nothing is known of any part the last score leads over the days of its line, and the finger puts a day in its place (`ScoreNow.isLedByDays`); the choice of 30, 90 and 365 days stands where the days are drawn.
+- `HoldsItBack` is what stops visitors (lime only with `mayJudge`, leads to the presence), else the part that stands lowest (never lime, leads to where it was read). It decides nothing.
+- `ScoreParts`: a known part has the hue of its petal, its figure, its basis, its weight and its places; unknown ones stand together under the reason they share, a hatched lane as long as each weighs. The days are asked for again with `beside:`, so the page stays while they come.
+- A score with known parts: `SHOT_GIVE=/presence/score=FILE` with `tools/screens/fixtures/strategy/presence-score.json` at the start of `phone.sh`; the invented world itself has none now.
+- Not looked at: no score and no day at all, one brand alone, a reader who may only read, a failed answer, the petal held by a finger in a picture.
+
+**For the reasons of BrandScoreScreen** (no walk was read): "Value" and "Weight" as labels gave way to the figure of the part and "Weight 20%"; "Not known" of each part stands once over all of them; the sentence of the page is under "What it is made of"; "The last score worked out: …" became the figure with "The last score worked out, of 100, on …"; the days beyond four are behind "Show all".
+
+**Next: ReputationScreen** (`reputation_screens.dart`, source, answer, web and tests read, nothing changed). Lead: the months of `meta.months` (six, `{month, pages, to_ask}`) as stacked balls, sky a page, amber one with something to ask, the sum of `to_ask` as figure, `monthsNote` at the foot, and "Name a page" (`mayManage`). On lime grips the first row that is `open` and has an `issue` (as the web takes it), with its name, strength and host, leading to `?mention=`; where there is none, `noneWaits` is one line in the lead (word of the web, still to be put into `l10n/strategy/presence.dart`, as `noneRecurs`). What recurs is a piece of rows after it and has to read "About delivery: 2 pages on 2 sites". The list is a `CenterList(leads:)`; a row: name with the price or rating at the end, kind and host, the issue with its strength, state only where it is not open, the day without its year. The tests want "Weak signs", "State" narrowed to "To look at", and "Name a page" with its sheet. `/strategy/reputation` holds two pages in the invented world, one dealt with and one set aside; several that wait are in `tools/screens/fixtures/strategy/` (presence-mentions).

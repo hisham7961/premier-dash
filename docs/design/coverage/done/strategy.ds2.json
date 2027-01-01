@@ -1955,7 +1955,7 @@
       "on": "2026-12-30",
       "question": "How does each of my companies stand, and what waits for me in them?",
       "leads": "The strategic health of each company, on black, with the open decisions and the capital asked for on lime beside it",
-      "why": "An owner of several companies asks first which of them is not well, and next what he himself has to decide; the matters side by side and where the companies meet come after it."
+      "why": "An owner of several companies asks first which of them is not well, and next what he himself has to decide; the matters side by side and where the companies meet come after it. In a hand the file and the keeping of the choice stand behind one mark at the end of the parts, so that the first figure begins a row sooner."
     },
     "seen": {
       "by": "ds2",
@@ -1970,25 +1970,26 @@
     "judged": {
       "by": "judge-rs0",
       "on": "2027-01-01",
-      "words": "An empty choice shows the outline of company cards under two streams that go round a ring; in both languages one sentence and one press are all there is to read."
-    }
+      "words": "Two companies stand as two dials at a desk and as two lines with their figure in a hand, decisions on lime and incidents on coral beside them; on a phone Download and Keep this choice open from one mark beside the parts, and the first figure is a row nearer."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "In a hand the health of each company is a line with its figure at the end; the figure stands under the row of what is compared and the row of the parts, which three pages share"
+      }
+    ]
   },
   "web:strategy.portfolioCapital": {
     "rethought": {
-      "by": "ds2",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2027-01-01",
       "question": "Where should the next sum go?",
       "leads": "Every use of capital as long as what it takes, a scale for each currency; once laid, the order running through the sum somebody named",
-      "why": "The owner weighs wishes against each other and against what there is: each use begins where the one before it ended, so the place where the money runs out is seen and not worked out."
+      "why": "Once the order was laid the press that asked for it was gone, and on a phone the reader was left at the foot of a page that had just been drawn anew. The page stands at its head then, and the keyboard is on the order that came out."
     },
     "seen": {
-      "by": "ds2",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-rs0",
-      "on": "2027-01-01",
-      "words": "Without a choice it says so in one large sentence, two streams that run round an empty ring, and the shape of what would stand there; choosing is the only press."
+      "by": "rs0",
+      "on": "2027-01-01"
     }
   },
   "web:strategy.portfolioCompare": {

@@ -34,6 +34,7 @@ class FollowsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => EnterprisePage(
     page: 'enterprise.follows',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -107,40 +108,38 @@ class _Follows extends StatelessWidget {
     Widget lead(Cuts? grip) => _lead(context, kinds, grip);
     Widget whose(Cuts? grip) => _whose(context, kinds.length, chosen, grip);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (Gripping.isFor(context))
-          Gripping(above: lead, below: whose)
-        else ...[
-          lead(null),
-          whose(null),
-        ],
-        for (final one in alike)
-          RowPanel(
-            title: one.effects.isEmpty
-                ? hubSay(strings, 'rules.nothing')
-                : formatsOf(context).facts([
-                    for (final (nth, effect) in one.effects.indexed)
-                      nth == 0 ? _nameOf(strings, effect) : amidLine(_nameOf(strings, effect)),
-                  ]),
-            about: one.effects.isNotEmpty && _fromOf(one).length == 1
-                ? '${hubSay(strings, 'rules.from')}: ${_gravity(strings, _fromOf(one).first)}'
-                : null,
-            children: [
-              for (final kind in one.kinds)
-                _Kind(
-                  kind,
-                  change: _mayChoose ? _change(strings, kind) : null,
-                  from: one.effects.isNotEmpty && _fromOf(one).length > 1
-                      ? '${hubSay(strings, 'rules.from')}: ${_gravity(strings, kind['from'])}'
-                      : null,
-                ),
-            ],
-          ),
-      ],
-    );
+    return Sides.led([
+      if (Gripping.isFor(context))
+        Gripping(above: lead, below: whose)
+      else
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [lead(null), whose(null)],
+        ),
+      for (final one in alike)
+        RowPanel(
+          title: one.effects.isEmpty
+              ? hubSay(strings, 'rules.nothing')
+              : formatsOf(context).facts([
+                  for (final (nth, effect) in one.effects.indexed)
+                    nth == 0 ? _nameOf(strings, effect) : amidLine(_nameOf(strings, effect)),
+                ]),
+          about: one.effects.isNotEmpty && _fromOf(one).length == 1
+              ? '${hubSay(strings, 'rules.from')}: ${_gravity(strings, _fromOf(one).first)}'
+              : null,
+          children: [
+            for (final kind in one.kinds)
+              _Kind(
+                kind,
+                change: _mayChoose ? _change(strings, kind) : null,
+                from: one.effects.isNotEmpty && _fromOf(one).length > 1
+                    ? '${hubSay(strings, 'rules.from')}: ${_gravity(strings, kind['from'])}'
+                    : null,
+              ),
+          ],
+        ),
+    ]);
   }
 
   Widget _lead(BuildContext context, List<Json> kinds, Cuts? grip) {

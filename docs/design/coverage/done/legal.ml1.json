@@ -110,6 +110,11 @@
         "words": "A place opens under its name, the one whose rule asks for a figure from the start; the share recorded there is a bar and a missing one is hatched",
         "looked": "looked at with two real places without a rule and an invented one with a figure recorded and one missing"
       }
+    },
+    "judged": {
+      "by": "judge-ml1",
+      "on": "2027-01-01",
+      "words": "The profit has two sides of one white line, what is put back and what is left out, each bar as long as its amount and hatched while no rule covers it. The first open one is recorded on lime, now in the black of a main act; where only a rule helps the piece is amber without one. Without books it says Not available on black, no longer a small sign in an empty window."
     }
   },
   "phone:FilingReportsScreen": {
@@ -124,7 +129,12 @@
       "by": "ml1",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ml1",
+      "on": "2027-01-01",
+      "words": "The three drafts of returns lie on each other like papers in a folder, corner folded and edge hatched since nothing is filed by making them, and the statements grip in under them as rows. The sheet that puts a report together opens with the figures first. A planned company is told on the black piece that there is nothing to report from."
+    }
   },
   "phone:FilingScreen": {
     "rethought": {
@@ -137,6 +147,11 @@
     "seen": {
       "by": "ml1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml1",
+      "on": "2027-01-01",
+      "words": "One word says where the return stands and the steps under it how far it came; five filings opened, from the draft to the one rejected and replaced, and the lime piece carries a different next act in each and none where all is settled. What is missing is in sight, papers, signing and the authority open in their place instead of behind a choice of four parts."
     }
   },
   "phone:FilingsScreen": {
@@ -162,9 +177,9 @@
       }
     },
     "judged": {
-      "by": "judge-ml2",
+      "by": "judge-ml1",
       "on": "2027-01-01",
-      "words": "30 October 2026 with five rising steps, three whole, handing in hatched, the answer an outline, and on lime the same return 63 days late with one press to open it. Each of the five below has its own short steps and the refused one is the only red."
+      "words": "The day of the next return leads, with five rising steps filled up to where it stands, and the same five as small marks in every row, so a draft, one handed in and a rejected one are told apart without reading. The name all five share is said once. Opening a filing keeps its place under the thumb; a company with one undated filing says so."
     }
   },
   "phone:OtherTaxesScreen": {
@@ -178,6 +193,11 @@
     "seen": {
       "by": "ml1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml1",
+      "on": "2027-01-01",
+      "words": "The tax held back is drawn as the piece cut out of what it is charged on, seen for the last quarter of 2026 and for an empty one. The services nobody classified wait on lime, the rate stands on sky, and four blocks of taxes without a figure became rows that open their rates. Credits and two contested rules seen with an answer by hand."
     }
   },
   "phone:PricingFileScreen": {
@@ -222,9 +242,9 @@
       "phonesheet:Next._classify": "the sheet that says what a product is, under its name: the kind, what it rests on and the accepted text in sight, the day and what it was checked against folded; opened in Arabic, filled and saved in a test"
     },
     "judged": {
-      "by": "judge-ml2",
+      "by": "judge-ml1",
       "on": "2027-01-01",
-      "words": "One blue dot among 85 rings and the next product to classify on lime beside its type in the books; a company without products says so in large words and keeps its caution folded. Large letters put the two counts under each other."
+      "words": "Eighty-five dots with one filled say at a glance how little has a kind, and the first product without one is classified right there with the sheet its row opens. The one that is stated lies open among the rows with what it rests on. What the books call them stands in a row only once two kinds are in the list. The reader of the law sees no act and no lime, the holding company that it has no products."
     }
   },
   "phone:TaxAlternativesScreen": {
@@ -368,6 +388,11 @@
         "words": "Tax and place over the number, then since when, and what Odoo holds; whole once it was checked, hatched before",
         "looked": "ml1 drew the plate of the Emirates, not yet checked, in both languages"
       }
+    },
+    "judged": {
+      "by": "judge-ml1",
+      "on": "2027-01-01",
+      "words": "The registration itself leads, as a plate with its number and its day, and what disagrees with Odoo grips in on lime with the one setting that is open. The counts of places and differences are gone for it. Over every company six empty rows of noughts became one line. The bare day at its foot now says As of."
     }
   },
   "phone:TaxSettingsScreen": {
@@ -434,6 +459,11 @@
         "words": "The rules came out of a fold in every row into one piece about the answer that is read, with the act that asks again at its foot",
         "looked": "ml1, by pressing two fields one after the other"
       }
+    },
+    "judged": {
+      "by": "judge-ml1",
+      "on": "2027-01-01",
+      "words": "Four questions in three columns of prose became a board by country: hatched where a rule indicates something, outlined where nobody answered, and a press reads that field on the piece under it. Pressed Tax residence, asked about another country, opened a company with no question: each says its next step. Holds at 1.5 and in two columns."
     }
   },
   "phone:TaxWithholdingScreen": {
@@ -447,6 +477,11 @@
     "seen": {
       "by": "ml1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml1",
+      "on": "2027-01-01",
+      "words": "Who the tax is held back from is seen in two large circles and a small one, and the supplier whose treaty nobody asked about waits below with what is held back, the country and the document, so the question is decided with everything in sight. Documents are one register named by supplier. An empty quarter and a company without Odoo say so."
     }
   },
   "phone:TaxWorkingScreen": {
@@ -489,6 +524,11 @@
     },
     "with": {
       "phonepart:WayToLimit": "the drawing of the lead and of every other row: solid, over the limit and hatched as unknown, all three opened with answers by hand"
+    },
+    "judged": {
+      "by": "judge-ml1",
+      "on": "2027-01-01",
+      "words": "The way towards the limit is the drawing: violet up to the mark and coral past it at 112.1%, with the last day to register large on lime, seen with an answer by hand; hatched whole where nothing was compared. A planned company no longer says Not compared twice, and on a tablet the one caution lies under the pair."
     }
   },
   "phone:TreatiesScreen": {
@@ -508,6 +548,11 @@
         "words": "The ways from one country to the others, with the names nobody looked at as outlines under them; more than twelve of these fold",
         "looked": "ml1, in the running app in both languages, both grounds, at 360 with large letters and on the tablet; the press on a country by the test of this page"
       }
+    },
+    "judged": {
+      "by": "judge-ml1",
+      "on": "2027-01-01",
+      "words": "Seven rows saying nobody has looked became one drawing: Kuwait, its way to the Emirates, and the six unexamined countries as outlines beneath. Turned round to the Emirates with the pick at the head and it draws the way back. The draft of 2027 leads to its treaty, the one in force shows its rates in the list."
     }
   },
   "phone:TreatyScreen": {
@@ -527,6 +572,11 @@
         "words": "Versions as columns in the order of their days, a line for each payment under the same terms; what a version does not say stays open",
         "looked": "ml1, in the running app in both languages, both grounds, at 360 with large letters and on the tablet; an open place by the test of this page"
       }
+    },
+    "judged": {
+      "by": "judge-ml1",
+      "on": "2027-01-01",
+      "words": "Two versions that had to be read against each other line by line are bands on one line of days, 5% whole and then 4% hatched from 2027, left to right in Arabic too. Checking the draft is the black act on lime, withdrawing lies in the version it ends. The change of the draft names treaty and version; an unknown number says it is not recorded."
     }
   },
   "phonepart:AcrossBorder": {
@@ -550,6 +600,18 @@
     "seen": {
       "by": "ml1",
       "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:BookChoice": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2027-01-01",
+      "why": "Where a company answers for several sets of books, the one that is read is a pick in the row over the black piece and opens a sheet with the others, the one in use first; it was a wide field of a form pressed against the bar. With one set of books it is not there."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2027-01-01"
     },
     "with": {}
   },
@@ -585,6 +647,11 @@
     "seen": {
       "by": "ml1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml1",
+      "on": "2027-01-01",
+      "words": "One amber piece names the rules two approved versions cover at once and says that nothing is worked out from them until one goes; seen between the services that wait and the rates in force, in both languages. It has no act, since none is possible here."
     }
   },
   "phonepart:CreditsHeld": {
@@ -596,6 +663,11 @@
     "seen": {
       "by": "ml1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml1",
+      "on": "2027-01-01",
+      "words": "Applied, after and left over stand first, then each credit with its days and why it is not settled or set aside, then the limit of the country with what was claimed and counted, and the way to the register at the foot. Seen with three credits and one limit by hand, light and dark."
     }
   },
   "phonepart:DocumentHeldBack": {
@@ -618,6 +690,11 @@
     "seen": {
       "by": "ml1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml1",
+      "on": "2027-01-01",
+      "words": "Two earlier statements seen in the fold of the registrations: the number or that none was recorded, from when to when, who stated it and when it was replaced, and the fold says over them that a line may be a correction and no registration that ended."
     }
   },
   "phonepart:FiledPaper": {
@@ -629,6 +706,11 @@
     "seen": {
       "by": "ml1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml1",
+      "on": "2027-01-01",
+      "words": "A white sheet with a folded corner and a hatched edge, overlapping the next one; the corner turns to the left in Arabic, the name wraps at large letters without touching the fold, and the whole sheet is the press that opens the report."
     }
   },
   "phonepart:HowFound": {
@@ -642,6 +724,17 @@
       "on": "2026-12-31"
     },
     "with": {}
+  },
+  "phonepart:LeadWithoutBooks": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2027-01-01",
+      "why": "A company without books is told on the piece that leads what would stand here, that it is not available and why, where a small sign stood alone in an empty window or a sentence in a white box."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2027-01-01"
+    }
   },
   "phonepart:PriceInRange": {
     "rethought": {
@@ -663,6 +756,11 @@
     "seen": {
       "by": "ml1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml1",
+      "on": "2027-01-01",
+      "words": "The percentage stands first and large with the name of the rule, its days and its pack beside it, on sky or inside an opened row; at 1.5 the rate goes over the name. Seen with one rate on the tax position and with two under payroll tax."
     }
   },
   "phonepart:WayLane": {

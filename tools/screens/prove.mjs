@@ -210,11 +210,11 @@ const after = whole.filter(inCenter);
 /* ── Whole, working, and in the new clothes ──────────────────────────────────────────────── */
 
 const SHEETS = join(HOME, 'sheets', `${NAME}${IT.folder}`, center);
-const { renamed, reasons, faults: explained } = knownIn();
+const { renamed, reasons, faults: explained, tongues } = knownIn();
 // Where only some steps were gone through, what the others would have opened is no loss.
 const windowsOf = new Set(whole.map(({ reader, language, width }) => `${reader} ${language} ${width}`));
 const isWhole = steps.length === Object.keys(STEPS).length;
-const pages = comparedAll(isWhole ? before : before.filter(({ reader, language, width }) => windowsOf.has(`${reader} ${language} ${width}`)), whole, { renamed, reasons, fits: ({ name }) => names.has(name) });
+const pages = comparedAll(isWhole ? before : before.filter(({ reader, language, width }) => windowsOf.has(`${reader} ${language} ${width}`)), whole, { renamed, reasons, tongues, fits: ({ name }) => names.has(name) });
 const kindsOfFaults = new Set(['broken', 'answer', 'waits', 'closed']);
 const faultsOf = (records) => new Set(records.flatMap(({ opening }) => (opening?.faults ?? []).map(({ kind, what }) => `${kind}: ${what}`)));
 const held = (folder) => (existsSync(join(folder, 'held')) ? readdirSync(join(folder, 'held')).map((name) => JSON.parse(readFileSync(join(folder, 'held', name), 'utf8'))).filter(inCenter) : []);
