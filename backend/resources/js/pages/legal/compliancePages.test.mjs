@@ -337,8 +337,8 @@ test('whoever is on a list is counted where no decision is shown, and a comparis
     list.meta = { ...list.meta, listed: 1, decisions: [] };
 
     await look('/legal/controls/sanctions_screening', screeningAnswers(list), {}, async (page) => {
-        assert.match(page.text(), /1 party on a sanctions list/);
-        assert.match(page.text(), /Example Traders[\s\S]*Compared ?\n? ?The list bears no date\./);
+        assert.match(page.text(), /1 party is confirmed to be on a list\./);
+        assert.match(page.text(), /Example Traders[\s\S]*The list bears no date\./);
     });
 });
 

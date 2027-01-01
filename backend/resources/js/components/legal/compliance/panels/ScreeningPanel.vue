@@ -62,9 +62,10 @@ const decides = computed(() => auth.can('legal.approve_actions'));
 /** What still asks something of somebody: a confirmed party, and one that could not be told. The rest is settled. */
 const marked = computed(() => (meta.value.decisions ?? []).filter((one) => one.marked || one.adjudication === 'inconclusive'));
 const settled = computed(() => (meta.value.decisions ?? []).filter((one) => !marked.value.includes(one)));
-/** Comparisons that found a likeness, or that could not be made, are read one by one; those that found none are named together. */
-const spoke = computed(() => rows.value.filter((row) => row.potential_matches !== 0));
-const silent = computed(() => rows.value.filter((row) => row.potential_matches === 0));
+/** Comparisons that found a likeness, that could not be made or that have a reason, are read one by one; those that found none are named together. */
+const isSilent = (row) => row.potential_matches === 0 && !said(row, locale.value, 'because');
+const spoke = computed(() => rows.value.filter((row) => !isSilent(row)));
+const silent = computed(() => rows.value.filter(isSilent));
 /** The list and the moment all of them share. */
 const sameList = computed(() => {
     const lists = new Set(rows.value.map((row) => (row.list ? listNamed(row.list) : '')));
@@ -192,7 +193,7 @@ const addList = () => props.actions.ask({
           <ul class="runs">
             <li v-for="row in silent" :key="row.id">
               <span class="runs__who"><bdi>{{ row.subject_label }}</bdi> <small>{{ wordFor(meta.words.subject_kinds, row.subject_kind, locale) }}</small></span>
-              <span class="quiet">{{ wordFor(meta.words.outcomes, row.outcome, locale) }}<template v-if="row.list && sameList === null">{{ ' ' }}{{ listNamed(row.list) }}</template><template v-if="said(row, locale, 'because')">{{ ' ' }}{{ said(row, locale, 'because') }}</template></span>
+              <span class="quiet">{{ wordFor(meta.words.outcomes, row.outcome, locale) }}<template v-if="row.list && sameList === null">{{ ' ' }}{{ listNamed(row.list) }}</template></span>
               <span class="quiet runs__when">{{ formatDateTime(row.ran_at, locale) }}</span>
             </li>
           </ul>
