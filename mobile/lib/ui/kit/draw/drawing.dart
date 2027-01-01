@@ -36,10 +36,12 @@ class Measure {
 
   String write(Decimal? value, {bool signed = false}) => value == null
       ? '—'
-      : figureRun(
-          '${const MoneyFormat().format(value, decimals: decimals, signed: signed)}$unit',
-          currency: currency,
-        );
+      : readsFromTheRight(unit)
+      ? '\u2067${figureRun(_plain(value, signed), currency: currency)}$unit\u2069'
+      : figureRun('${_plain(value, signed)}$unit', currency: currency);
+
+  String _plain(Decimal value, bool signed) =>
+      const MoneyFormat().format(value, decimals: decimals, signed: signed);
 
   /// Rounded to what fits at a mark: 1.74M. Under a thousand no more places than [decimals], and none that it has not.
   String brief(Decimal value) {
