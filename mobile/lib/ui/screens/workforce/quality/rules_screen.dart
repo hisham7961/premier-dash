@@ -175,10 +175,11 @@ List<FormAsk> ruleAsks(BuildContext context, Json now) {
 
   return [
     for (final risk in risksOfWork) ...[
-      FormAsk.choice('look_$risk', t('lookAt', {'risk': riskName(risk)}), levels, required: true),
+      // The fold around them carries the name of the risk.
+      FormAsk.choice('look_$risk', t('look'), levels, required: true),
       FormAsk.words(
         'sample_$risk',
-        t('sampleOf', {'risk': riskName(risk)}),
+        t('sample'),
         hint: t('atLeast', {'n': countOf(context, least[risk])}),
         required: true,
         number: true,
