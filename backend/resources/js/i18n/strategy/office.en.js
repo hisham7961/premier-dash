@@ -33,6 +33,7 @@ export default {
         failed: 'This company could not be asked.',
         noCard: 'Nothing reported',
         alikeTitle: 'Stands the same in every company',
+        alikeAnswered: 'Stands the same in every company that answered here',
         partsFailed: { one: 'One part could not be asked', other: '{n} parts could not be asked' },
         madeAt: 'Worked out {at}',
         leftOut: 'Left out, because not all of it is open to you or the center is off for it: {names}.',

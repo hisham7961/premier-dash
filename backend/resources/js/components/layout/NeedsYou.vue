@@ -27,6 +27,8 @@ const props = defineProps({
     items: { type: Array, default: () => [] },
     /** Said where nothing waits. */
     nothing: { type: String, required: true },
+    /** Nothing is named, and that is not to say that nothing waits: such a sentence has no tick before it. */
+    unsure: { type: Boolean, default: false },
     /** { label, to }: all of them. */
     more: { type: Object, default: null },
     /** From `Gripping`: it reaches over the shoulder of what leads, and its head stands in the tongue. */
@@ -67,10 +69,10 @@ const named = computed(() => { const title = first.value?.title ?? ''; return /^
       </div>
     </Piece>
     <Piece v-else-if="isTongue" class="needs__first" :grips="grips">
-      <div class="needs__top"><h2 class="needs__name"><UiIcon name="done" :size="20" />{{ title }}</h2></div>
+      <div class="needs__top"><h2 class="needs__name"><UiIcon :name="unsure ? 'info' : 'done'" :size="20" />{{ title }}</h2></div>
       <div class="needs__under"><p class="needs__rests">{{ nothing }}</p></div>
     </Piece>
-    <p v-else class="needs__nothing"><UiIcon name="done" :size="20" />{{ nothing }}</p>
+    <p v-else class="needs__nothing"><UiIcon :name="unsure ? 'info' : 'done'" :size="20" />{{ nothing }}</p>
     <Piece v-if="!grips && (others.length > 0 || (more && openable(more.to)))" class="needs__rest">
       <ul v-if="others.length > 0" class="needs__others">
         <li v-for="item in others" :key="item.key">
