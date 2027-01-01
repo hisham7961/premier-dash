@@ -273,6 +273,18 @@
       "page": "^workforce\\.work\\.item$",
       "what": "^2026-12-30 \"(يستحق في|Due)\"$",
       "why": "The day the work is due was said twice, over it and in how it was given; it stands once there with the hour of Kuwait, and once with every work that hangs on it"
+    },
+    {
+      "page": "^workforce\\.costs$",
+      "what": "(بلا نموذج|Without a model|المهام المنجزة|Tasks finished|نتائج أُعيد استخدامها|Results used again)",
+      "under": "^(عمل بلا تكلفة|Work without cost)$",
+      "why": "Three noughts stood here in a month in which no task was finished. The piece says it in one sentence now: no task was finished in this month, and no result was used again. With one of them above nought all three stand with their names as before."
+    },
+    {
+      "page": "^workforce\\.approvals\\.one$",
+      "what": "^(word: )?(ما يستند إليه|What it rests on)$",
+      "under": "^(الطريقة الأفضل|The better way)$",
+      "why": "For a lesson this heading stood over one press alone, Open the lesson. That press stands at the foot of Request now, and the heading is gone; a version of an employee keeps it with its test (held beside each other on request 399)."
     }
   ],
   "faults": [

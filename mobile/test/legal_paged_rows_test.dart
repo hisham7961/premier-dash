@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show WordLink;
 import 'package:premier_dashboard/ui/screens/legal/law_pieces.dart';
 import 'package:premier_dashboard/ui/screens/legal/searched_list.dart';
 
@@ -72,6 +73,22 @@ void main() {
     await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -300));
     await tester.pumpAndSettle();
     expect(asked, [2]);
+  });
+
+  testWidgets('whoever does not scroll brings the next rows by the press at the foot', (
+    tester,
+  ) async {
+    final asked = <int>[];
+    await _show(tester, const Size(390, 300), _rows(asked, high: 200));
+
+    for (final page in [2, 3]) {
+      tester.widget<WordLink>(find.widgetWithText(WordLink, 'Load more')).onPressed!();
+      await tester.pumpAndSettle();
+      expect(asked.last, page);
+      expect(find.text('Row $page.4'), findsOneWidget);
+    }
+    expect(find.text('Load more'), findsNothing, reason: 'every row stands there');
+    expect(asked, [2, 3]);
   });
 
   testWidgets('each condition of a rule says what it came to, and why', (tester) async {

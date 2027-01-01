@@ -40,9 +40,7 @@ import '../../l10n/strings.dart';
 import '../../models/papers.dart' show named;
 import '../../models/user_admin.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/primitives.dart';
 
 class UserFormScreen extends StatefulWidget {
@@ -527,8 +525,7 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
           .setPassword(widget.user.id, password: _password.text, mustChangePassword: _mustChange);
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings('users.passwordSet', {'n': '$revoked'}))));
+      toast(context, strings('users.passwordSet', {'n': '$revoked'}));
       Navigator.of(context).pop(true);
     } on ApiException catch (refusal) {
       if (!mounted) return;
@@ -547,75 +544,120 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
     final policy = widget.policy;
+    final user = widget.user;
 
     return Scaffold(
       appBar: HeadBar(title: ScreenTitle(strings('users.setPassword'))),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
+      body: PageBody(
+        doings: [Doing(strings('users.setPasswordAction'), Signs.key, _submit, isUnderWay: _busy)],
+        pieces: [
+          Tile(
+            rank: Rank.lead,
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.four,
+                children: [
+                  Text(
+                    strings('users.setPasswordFor', {'name': named(user.name)}),
+                    style: context.type.headlineSmall,
+                  ),
+                  ListenableBuilder(
+                    listenable: _password,
+                    builder: (context, _) => _ToBeSaid(_password.text, least: policy.minLength),
+                  ),
+                  Text(strings('users.setPasswordWarning'), style: context.type.bodyMedium),
+                ],
+              ),
+            ),
+          ),
+          Tile(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.four,
+              children: [
+                // Shown as it is typed: whoever types it is about to say it.
+                NamedField(
+                  strings('users.passwordLabel'),
+                  help: Formats(strings.locale.languageCode).list([
+                    for (final key in policy.describe()) strings(key, {'n': '${policy.minLength}'}),
+                  ]),
+                  wrong: _fieldErrors['password']?.first ?? _failure,
+                  child: TextField(
+                    controller: _password,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    textDirection: TextDirection.ltr,
+                    onSubmitted: (_) => _submit(),
+                    onChanged: (_) {
+                      if (_failure != null || _fieldErrors.isNotEmpty) {
+                        setState(() {
+                          _failure = null;
+                          _fieldErrors = const {};
+                        });
+                      }
+                    },
+                  ),
+                ),
+                MergeSemantics(
+                  child: EntryRow(
+                    name: strings('users.mustChangeLabel'),
+                    about: strings('users.mustChangeHint'),
+                    figure: Switch.adaptive(
+                      value: _mustChange,
+                      onChanged: (next) => setState(() => _mustChange = next),
+                    ),
+                  ),
+                ),
+                if (user.id != widget.auth.user?.id)
+                  Text(strings('users.notSecondYet'), style: context.type.bodySmall),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The password as it will be said aloud, one sign to a field, and an empty one for each that is still missing until
+/// it is long enough.
+class _ToBeSaid extends StatelessWidget {
+  const _ToBeSaid(this.password, {required this.least});
+
+  final String password;
+  final int least;
+
+  @override
+  Widget build(BuildContext context) {
+    final signs = password.characters.toList();
+
+    return ExcludeSemantics(
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Wrap(
+          spacing: Space.two,
+          runSpacing: Space.two,
           children: [
-            Text(
-              strings('users.setPasswordFor', {'name': widget.user.name}),
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              strings('users.setPasswordWarning'),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.warning),
-            ),
-            if (_failure != null) ...[
-              const SizedBox(height: 14),
-              Text(
-                _failure!,
-                style: TextStyle(
-                  color: colors.negative,
-                  fontSize: TypeStep.one,
-                  fontWeight: FontWeight.w500,
+            for (var at = 0; at < signs.length || at < least; at++)
+              Container(
+                constraints: const BoxConstraints(minWidth: 40, minHeight: 50),
+                padding: const EdgeInsets.symmetric(horizontal: Space.one),
+                decoration: BoxDecoration(
+                  color: at < signs.length ? context.hues.orchid.hue : null,
+                  borderRadius: BorderRadius.circular(Corner.small),
+                  border: at < signs.length ? null : Border.all(color: context.shades.text3),
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Text(
+                    at < signs.length ? signs[at] : '',
+                    style: context.type.titleLarge?.copyWith(color: context.hues.orchid.on),
+                  ),
                 ),
               ),
-            ],
-            const SizedBox(height: 16),
-            TextField(
-              controller: _password,
-              obscureText: false,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: InputDecoration(
-                labelText: strings('users.passwordLabel'),
-                helperText: Formats(strings.locale.languageCode).list([
-                  for (final key in policy.describe()) strings(key, {'n': '${policy.minLength}'}),
-                ]),
-                helperMaxLines: 3,
-                errorText: _fieldErrors['password']?.first,
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: 4),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _mustChange,
-              title: Text(strings('users.mustChangeLabel')),
-              subtitle: Text(strings('users.mustChangeHint')),
-              onChanged: (next) => setState(() => _mustChange = next),
-            ),
-            if (widget.user.id != widget.auth.user?.id)
-              Text(
-                strings('users.notSecondYet'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-            const SizedBox(height: 18),
-            FilledButton(
-              onPressed: _busy ? null : _submit,
-              child: _busy
-                  ? const SizedBox(
-                      height: 18,
-                      width: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(strings('users.setPasswordAction')),
-            ),
           ],
         ),
       ),

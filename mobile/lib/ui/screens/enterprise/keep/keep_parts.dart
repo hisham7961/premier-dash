@@ -2,11 +2,14 @@
 /// other versions, and what is asked when somebody else is to say yes.
 library;
 
+import 'package:material_ui/material_ui.dart';
+
 import '../../../../data/enterprise/keep_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/choosing.dart';
 import '../../legal/compliance_pieces.dart';
@@ -18,18 +21,40 @@ String keepSay(Strings strings, String key, [Map<String, Object?>? args]) =>
 String listed(Strings strings, Iterable<String> several) =>
     several.join(strings.isArabic ? '، ' : ', ');
 
-/// In the largest unit it is a whole number of.
+/// In the largest unit it is a whole number of. What is no whole number of any and longer than two hours is said as
+/// people say it, "11 hours 40 minutes", for nobody counts 700 minutes on the day something is gone.
 String span(Strings strings, Object? minutes) {
   if (minutes == null) return keepSay(strings, 'notAgreed');
   final all = idOf(minutes);
   if (all == 0) return keepSay(strings, 'nothingAtAll');
-  final (unit, size) = const [
-    ('days', 1440),
-    ('hours', 60),
-    ('minutes', 1),
-  ].firstWhere((one) => all % one.$2 == 0);
+  const units = [('days', 1440), ('hours', 60), ('minutes', 1)];
+  String said(String unit, int many) => strings.plural('enterprise.keep.lasts.$unit', many);
+  final (unit, size) = units.firstWhere((one) => all % one.$2 == 0);
+  if (size > 1 || all <= 120) return said(unit, all ~/ size);
 
-  return strings.plural('enterprise.keep.lasts.$unit', all ~/ size);
+  return [
+    for (final (at, (unit, size)) in units.indexed)
+      if ((at == 0 ? all : all % units[at - 1].$2) ~/ size case final many when many > 0)
+        said(unit, many),
+  ].join(strings.isArabic ? ' و' : ' ');
+}
+
+/// A length of time as the answer of a page: on one line, smaller where the letters are large.
+class SpanLead extends StatelessWidget {
+  const SpanLead(this.minutes, {super.key});
+
+  final Object? minutes;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(
+      span(Strings.of(context), minutes),
+      style: FigureSize.lead.words(context).copyWith(letterSpacing: 0),
+      maxLines: 1,
+    ),
+  );
 }
 
 Json? versionThat(Json one, String standing) =>

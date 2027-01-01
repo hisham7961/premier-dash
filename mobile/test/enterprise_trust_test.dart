@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/trust/authority_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/trust/believed.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/trust/conflict_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/trust/questions_screen.dart';
 
@@ -291,6 +292,7 @@ void main() {
           ],
           'meta': {'datasets': <Object>[], 'may_propose': true},
         },
+        'POST $_at/authorities': {'data': <String, Object?>{}},
         'POST $_at/authorities/preview': {
           'data': {
             'month': '2026-05',
@@ -320,5 +322,94 @@ void main() {
     }
     await screen.tap('Change who is believed');
     expect(screen.says('Show what it changes'), isTrue);
+    await screen.tap('From day');
+    await screen.tap('Take this day');
+    await screen.send('Show what it changes');
+    final looked = screen.asked.lastWhere((one) => one.path.endsWith('/preview')).body as Map;
+    expect(looked['origins'], ['source:1'], reason: 'what counts now is held, by its value');
+    expect(looked['fact'], 'order_amount');
+    for (final words in [
+      'Figures of 2026-05',
+      'Sales of the stores',
+      '19.000',
+      '7.000',
+      'Leave it',
+    ]) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+    await screen.tap('Ask for approval');
+    await screen.enter('Why should it be so?', 'One of them tells it twice');
+    await screen.send('Ask for approval');
+    expect(
+      screen.asked
+          .lastWhere((one) => one.method == 'POST' && one.path.endsWith('/authorities'))
+          .body,
+      {...looked, 'because': 'One of them tells it twice'},
+    );
+    expect(screen.says('Leave it'), isFalse);
+  });
+
+  testWidgets('a kind that is chosen among the strings stands in the piece beneath them', (
+    tester,
+  ) async {
+    Map<String, Object?> fact(String key, String title, {bool waits = false}) => {
+      'fact': key,
+      'title': _said(title),
+      'is_told': true,
+      'now': {
+        'from': null,
+        'to': null,
+        'is_approved': false,
+        'origins': [
+          {'value': 'source:1', 'title': 'Store of invention'},
+        ],
+        'standing': _said('Usual, not approved'),
+      },
+      'choices': [
+        {'value': 'source:1', 'title': 'Store of invention'},
+        {'value': 'source:2', 'title': 'Market of invention'},
+      ],
+      'history': [
+        if (waits)
+          {
+            'id': 3,
+            'state': 'proposed',
+            'state_title': _said('Waits for approval'),
+            'from': '2026-05-01',
+            'to': null,
+            'is_usual': false,
+            'origins': [
+              {'value': 'source:2', 'title': 'Market of invention'},
+            ],
+            'compared': {'rows': <Object>[]},
+          },
+      ],
+      'may_propose': false,
+    };
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => AuthorityScreen(auth: auth, filters: filters),
+      permissions: _may,
+      answers: {
+        '$_at/authorities': {
+          'data': [fact('payouts', 'Payouts'), fact('stock', 'Stock', waits: true)],
+        },
+        '$_at/targets': {
+          'data': <Object>[],
+          'meta': {'datasets': <Object>[], 'may_propose': false},
+        },
+      },
+    );
+    expect(screen.says('Stock: earlier and waiting'), isTrue, reason: 'what waits comes first');
+    expect(screen.says('A change waits in the approval center.'), isTrue);
+    expect(screen.says('Does not count'), isTrue);
+    expect(screen.says('Change who is believed'), isFalse, reason: 'this reader may not ask');
+
+    final strings = tester.getRect(find.byType(BeadStrings));
+    await tester.tapAt(strings.centerLeft + Offset(strings.width / 4, 0));
+    await screen.settle();
+    expect(screen.says('Stock: earlier and waiting'), isFalse);
+    expect(screen.says('A change waits in the approval center.'), isFalse);
+    expect(screen.says('Stock'), isTrue, reason: 'it stands among the others now');
   });
 }
