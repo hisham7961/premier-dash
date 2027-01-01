@@ -22,6 +22,7 @@ import '../../widgets/primitives.dart' show isolated;
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'area_pieces.dart';
+import 'compliance_pieces.dart' show LeadWord;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
@@ -176,7 +177,10 @@ class _Withholding extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            Figure(lead, size: FigureSize.lead),
+            if (lead.isAvailable)
+              Figure(lead, size: FigureSize.lead)
+            else
+              LeadWord(strings('metric.unavailable')),
             if (isWhole && held.length > 1 && held.length < 9)
               InHue(
                 (hues) => hues.coral,

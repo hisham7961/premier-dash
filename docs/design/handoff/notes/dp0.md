@@ -120,3 +120,26 @@ Fifty-four parts, dialogs and drawings were looked at by somebody who had not bu
 - Rows of which several can be chosen say so before the first press: `ChoiceRow(isOfSeveral: true)`.
 - `StepGraph` stands on the view `excellence.process` of `/enterprise/excellence`, not on `enterprise.processes`.
 - Left: the reason of an estimate in the budget file is twelve lines that name one source again and again, and that is the sentence of the server. The head of a contract being written names an open place twice, once in each language.
+
+**The judge of the feet** (1 January, night).
+
+- `ReachBar(hasSides: true)` where the page over it has two sides (`GroupPage`, the settings of a centre, a record with `hasSides`): its foot was 760 wide under a page of 1000 on a tablet.
+- `ChoiceRow(isOfSeveral: true)` says by its filled ring alone that it is chosen; the black ground is for the one of a sheet of choices.
+- To see a page of the app with a file in hand: a copy of `test/live_pages.dart` and `live_app.dart` of one's own, run by `phone.sh dp0 tests`, in which `FileSource.instance` hands over a file and a `POST …/look` goes to the server with curl (it keeps nothing). Answers by hand come from `SHOT_GIVE` there as well. Nothing of it is committed.
+- Whole with the reasons of this tree, nothing left: 52959847952, 52959906330, and of 52944939770 EntityFileScreen but for its page on a tablet and in large letters, which that walk did not open; it is asked for again.
+
+**The judge of the other papers** (1 January, early morning).
+
+- Opened page by page: both consolidated reports, the companies beside one another, the financial summary and the transfer pricing file in both languages; the open findings of the books (first sheets, both languages); in Arabic the filing, the requirements, dates and evidence of compliance, the adviser's pack and the package of a closing.
+- A statement in parts whose lines come to a total (`PaperTable::isInParts`, the consolidated reports) is one table under one head; its totals have a name over them, and it leads with what only the whole has, or else with its last total.
+- Rows after each other of which one sentence is all there is to say are named together over it. A remark longer than 48 letters stands under its row and makes no sheet lie. A figure keeps its place in a column of sentences. The currency the head names is not said again over the table.
+- `Figures::inSentence` keeps a mark of letters and digits whole (BNK1 was drawn 1BNK before an Arabic semicolon).
+- Not to be had in the invented world: a statement of own books (`legal/entities/1`, nothing to write for the days asked), so its paper was not seen again. The open findings are over a hundred sheets, as they were.
+- In the app: a form of the law with words typed in it, at 390 and at 360 with large letters, and the settings of the centre on a tablet. Not seen: the foot of those settings after something was changed in them, and `EntityFileScreen` once taken in.
+
+**The judge of the last papers** (1 January, 06:00).
+
+- Drawn in both languages and read: the controls and registers of compliance, a VAT working, the adviser's pack, the package of a closing, a feasibility paper, the workbook of a saved report, the diagnosis, the longest and shortest notices by mail; three drafts of contracts; four papers of the connected companies (the report for whoever leads, missing money, lots, the companies together).
+- **A feasibility paper** on paper is one table for each part (`FeasibilityTables`): the outcome leads, the three cases of a figure stand beside each other, five upright sheets instead of nine lying ones. csv and Excel are as they were.
+- `PaperTable`: a first column that says the same in every row goes over the table as well; the heading of a statement without accounts stands over its lines; a view that begins with nought leads with the first figure that is none. `PageWidth::shares`: a text of a word or two keeps its line, the long ones give way.
+- Left: the registers across companies are 1018 to 1076 points wide, the VAT working 942 to 971 (its codes): both say so at their head. In the head of a contract being written an open place without an Arabic name stands in both languages.

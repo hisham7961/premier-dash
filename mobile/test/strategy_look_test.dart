@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/ui/kit/signs.dart';
+import 'package:premier_dashboard/ui/screens/strategy/look/look_words.dart';
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
 import 'legal_screen.dart';
@@ -1013,6 +1014,13 @@ void main() {
   });
 
   group('one thing that is followed', () {
+    testWidgets('a moment read of a page is told by the day of the business', (tester) async {
+      await _open(tester, 'watched', at: const {'item': '4'});
+      final words = LookWords(tester.element(find.byType(Scaffold).last));
+      expect(words.value({'value': '2026-12-30T22:30:00Z'}), contains('31 Dec 2026'));
+      expect(words.value({'value': '2026-12-30'}), contains('30 Dec 2026'));
+    });
+
     final kept = centerAnswer('watched-one')['data'] as Map<String, dynamic>;
 
     testWidgets('what is not on the page any more says so, and is no nought', (tester) async {

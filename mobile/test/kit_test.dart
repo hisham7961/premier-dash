@@ -106,6 +106,24 @@ void main() {
       expect(written(tester).single, '9.00 AED');
     });
 
+    testWidgets('stands to the right of a unit in Arabic and to the left of any other', (
+      tester,
+    ) async {
+      Future<TextDirection?> read(String unit) async {
+        await tester.show(host(Digits(Decimal.tryParse('-84.6'), unit: unit, decimals: 1)));
+        final drawn = tester.widget<Text>(find.byType(Text).last);
+        final said = drawn.textSpan!.toPlainText().replaceAll(RegExp('[\u2066-\u2069]'), '');
+        expect(said, endsWith('84.6$unit'));
+
+        return drawn.textDirection;
+      }
+
+      expect(await read(' نقطة'), TextDirection.rtl);
+      expect(await read('%'), TextDirection.ltr);
+      expect(const Measure(unit: ' نقطة').write(Decimal.tryParse('84.6')), startsWith('\u2067'));
+      expect(const Measure(unit: '%').write(Decimal.tryParse('84.6')), startsWith('\u2066'));
+    });
+
     testWidgets('that is not known is said in words, and an estimate says so', (tester) async {
       await tester.show(host(const Figure(Metric.missing), locale: 'en'));
       expect(find.text('Not available'), findsOneWidget);
@@ -813,6 +831,42 @@ void main() {
       expect(find.text(left), findsOneWidget);
     }
   });
+
+  testWidgets(
+    'a field that asks the server tells what is written once the reader stops, sends it or empties it',
+    (tester) async {
+      final told = <String>[];
+      await tester.show(host(FindField(says: 'بحث', afterPause: true, onChanged: told.add)));
+
+      await tester.enterText(find.byType(TextField), 'Sa');
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.enterText(find.byType(TextField), 'Salam ');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(told, isEmpty, reason: 'the reader is still writing');
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).textDirection,
+        TextDirection.ltr,
+        reason: 'a Latin word goes its own way on an Arabic page',
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(told, ['Salam']);
+
+      await tester.enterText(find.byType(TextField), 'Salama');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump(const Duration(seconds: 1));
+      expect(told, [
+        'Salam',
+        'Salama',
+      ], reason: 'sent at once, and not a second time after the pause');
+
+      await tester.enterText(find.byType(TextField), 'x');
+      await tester.pump();
+      await tester.tap(find.byTooltip('امسح'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(told, ['Salam', 'Salama', '']);
+      expect(tester.widget<TextField>(find.byType(TextField)).textDirection, isNull);
+    },
+  );
 
   testWidgets(
     'the name over a box is heard at the box, and what is wrong with it as soon as it is known',

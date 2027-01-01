@@ -16,6 +16,7 @@ import FilterBar from '../../../components/legal/FilterBar.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import PageComing from '../../../components/layout/PageComing.vue';
 import Register from '../../../components/layout/Register.vue';
 import ResourceState from '../../../components/ResourceState.vue';
@@ -104,7 +105,7 @@ function say(text) {
   <EnterprisePage :title="t('enterprise.marketing.pages.themes')" :purpose="word('subtitle')">
     <ResourceState :resource="list.resource" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[260]" @retry="again" /></template>
-      <NothingYet v-if="rows.length === 0 && !list.isNarrowed.value" :text="word('nothing')">{{ word('subtitle') }}</NothingYet>
+      <NothingYet v-if="rows.length === 0 && !list.isNarrowed.value" :text="word('nothing')" :means="word('subtitle')"><OpenableLink to="/enterprise/integrations/catalogue">{{ t('enterprise.center.pages.catalogue') }}</OpenableLink></NothingYet>
       <template v-else>
         <PageComing v-if="isComing" state="loading" form="step" :wide="8" :rows="[260]" />
         <component :is="next ? Gripping : 'div'" v-else-if="total !== null && without !== null" v-bind="next ? { form: 'step', wide: 8, rows: [260] } : {}">

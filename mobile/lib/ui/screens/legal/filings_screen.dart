@@ -97,7 +97,7 @@ class _FilingsScreenState extends State<FilingsScreen> {
                 _Register(key: _register, desk: desk, view: subject.view, first: answer),
           ),
           if (ways.isNotEmpty || atDesk != null)
-            RowPanel(foot: atDesk == null ? null : SmallWords([atDesk]), children: ways),
+            RowPanel(foot: atDesk == null ? null : SmallWords.foot([atDesk]), children: ways),
         ];
       },
     );

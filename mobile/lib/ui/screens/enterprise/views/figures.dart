@@ -12,6 +12,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/enterprise_view.dart';
 import '../../../../models/metric.dart';
+import '../../../../models/papers.dart' show amidLines;
 import '../../../../theme/app_theme.dart';
 import '../../../kit/kit.dart'
     show Bullet, Caution, EstimateMark, Figure, News, Signs, Space, StateLine;
@@ -19,6 +20,7 @@ import '../../../widgets/figure_text.dart' show figureRun, isolateFigure;
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/metrics.dart' show MetricKind;
 import '../../../widgets/primitives.dart';
+import 'once_said.dart';
 
 String groundSay(Strings strings, String key, [Map<String, Object?>? args]) =>
     strings('enterprise.ground.$key', args);
@@ -318,7 +320,7 @@ List<Widget> whyMissing(BuildContext context, List<(String, Metric?)> figures) {
                 fontWeight: FontWeight.w500,
               ),
             ),
-          ProseText(note.text, style: small),
+          ProseText(onceSaid(note.text, isArabic: strings.isArabic), style: small),
         ],
       ),
   ];
@@ -337,22 +339,25 @@ List<Widget> whyLine(BuildContext context, List<(String, Metric?)> figures) {
   );
 
   if (notes.isEmpty) return const [];
-  final (isMissing, isEstimate) = (
-    figures.any((one) => one.$2 != null && !one.$2!.isAvailable && !one.$2!.isRange),
-    figures.any((one) => one.$2?.isEstimate ?? false),
-  );
+  final known = [for (final (_, metric) in figures) ?metric];
+  final states = [
+    if (known.any((one) => !one.isAvailable && !one.isRange)) strings('metric.unavailable'),
+    if (known.any((one) => one.isEstimate)) strings('metric.estimate'),
+    if (known.any((one) => one.isRange)) strings('metric.range'),
+  ];
 
   return [
     StateLine([
       Caution(
-        title: [
-          if (isMissing || !isEstimate) strings('metric.unavailable'),
-          if (isEstimate) strings('metric.estimate'),
-        ].join(groundSay(strings, 'apart')),
-        body: [
+        title: amidLines(states).join(groundSay(strings, 'apart')),
+        body: '',
+        points: [
           for (final note in notes)
-            note.all ? note.text : '${_aboutSome(strings, note.labels)}: ${note.text}',
-        ].join('\n'),
+            [
+              if (!note.all) '${_aboutSome(strings, note.labels)}:',
+              onceSaid(note.text, isArabic: strings.isArabic),
+            ].join(' '),
+        ],
         news: News.calm,
         sign: Signs.help,
       ),

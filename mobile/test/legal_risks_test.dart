@@ -327,6 +327,17 @@ void main() {
     expect(page.times('Ask for the notice'), 1);
   });
 
+  testWidgets('a risk nobody was given anything to do about says so, once', (tester) async {
+    const nobody = 'Nobody has been given anything to do about it yet.';
+    for (final over in <Map<String, Object?>>[
+      {'is_closed': true, 'may_move_to': <String>[], 'may_promote_to': <String>[]},
+      {'remediation_plan': 'File it again.', 'may_promote_to': <String>[]},
+    ]) {
+      final page = await _risk(tester, oneRisk(over));
+      expect(page.times(nobody), 1, reason: '$over');
+    }
+  });
+
   testWidgets('a proposal nobody confirmed cannot be confirmed from here, and says what it is', (
     tester,
   ) async {
@@ -498,6 +509,45 @@ void main() {
 
     expect(sent, {'title': 'Tax was paid late', 'reason': 'The ledger was read again.'});
   });
+
+  testWidgets(
+    'what it costs besides and what is meant to be done are corrected out of their folds',
+    (tester) async {
+      Object? sent;
+      final page = await _register(
+        tester,
+        more: {
+          'POST $risksPath/1/corrections': (Asked asked) {
+            sent = asked.body;
+
+            return (200, oneRisk());
+          },
+          '$risksPath/1': oneRisk(),
+          ...aroundRisk(1),
+        },
+      );
+      await page.tap('Tax was paid short');
+      await page.tap('Correct or complete');
+      await page.tap('What it may cost');
+      await page.enter('Other cost', '75.5');
+      await page.enter('Currency', 'kwd');
+      await page.tap('The plan, and what closes it');
+      await page.enter('What we intend to do', 'File it again.');
+      await page.enter('Why it is being changed', 'The ledger was read again.');
+      await page.tap('Save');
+
+      expect(
+        sent,
+        allOf(
+          containsPair('financial_impact', '75.5'),
+          containsPair('financial_impact_currency', 'KWD'),
+          containsPair('remediation_plan', 'File it again.'),
+          containsPair('reason', 'The ledger was read again.'),
+          hasLength(4),
+        ),
+      );
+    },
+  );
 
   testWidgets('in Arabic nothing is left in English and no figure drifts', (tester) async {
     final page = await _register(tester, locale: 'ar');

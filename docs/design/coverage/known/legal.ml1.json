@@ -311,8 +311,8 @@
     },
     {
       "page": "^TaxStandingScreen$",
-      "what": "^بتاريخ$|^2027-01-01 \"بتاريخ\"",
-      "why": "The day stands at the foot of the board as Asked for with its date, once something was asked."
+      "what": "^بتاريخ$",
+      "why": "The day stands at the foot of the black piece behind the same words: As of with its date where nothing was asked, Asked for with its date as soon as something was."
     },
     {
       "page": "^(TaxStandingScreen|ThresholdsScreen)$",
@@ -424,11 +424,6 @@
       "why": "The field Tax of the sheets Record a provision and Record a credit opens the eight taxes the server names, seen open in both; the walk had pressed the same list on another page before and did not press it here again."
     },
     {
-      "page": "^TaxStandingScreen$",
-      "what": "^2026-12-29 \"بتاريخ\" stands",
-      "why": "Where nothing was asked about the company there is no conclusion that a day could belong to; as soon as one question is asked the foot of the board says for which day."
-    },
-    {
       "page": "^TaxWorkingsScreen$",
       "what": "^POST /analytics/query, by a press$",
       "why": "The home under the workings reads its figures again when other companies are applied in the sheet of the bar; the workings read their own answer again then, and never sent this one."
@@ -437,6 +432,11 @@
       "page": "^ThresholdsScreen$",
       "what": "^غير متاح$",
       "why": "The taxable sales of a company that is not on Odoo cannot be told, and the large word in their place is Not compared, with the reason under the drawing of the limit."
+    },
+    {
+      "page": "^TaxWithholdingScreen$",
+      "what": "^\"الموقف الضريبي\" is \"الموقف الضريبي ما سجّلته الدفاتر",
+      "why": "The row Tax position in the sheet of pages over the tax held back opens the same page; whoever hears it is told after its name what that page is for, and its name is still the first thing said."
     }
   ]
 }

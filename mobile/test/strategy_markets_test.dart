@@ -380,6 +380,28 @@ void main() {
       expect(screen.asked.last.path, '$_at/markets/3/facts/$id/evidence');
     });
 
+    testWidgets('shows a number chosen far down where it is read, in the window', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.market',
+        at: const {'market': '3'},
+        size: const Size(390, 700),
+      );
+      expect(screen.says('of each kind'), isTrue, reason: 'which of its numbers stand here');
+      final cost = find.text('Cost of going in');
+      await tester.scrollUntilVisible(cost, 200, scrollable: find.byType(Scrollable).first);
+      await screen.settle();
+      await tester.tap(cost);
+      await screen.settle();
+      final at = tester.getRect(find.text('Cost of going in'));
+      expect(at.top, inInclusiveRange(0, 699));
+      expect(
+        at.top,
+        lessThan(tester.getRect(find.text('Population')).top),
+        reason: 'it stands over the numbers it was chosen from',
+      );
+    });
+
     testWidgets('takes down what somebody said, with who it was', (tester) async {
       final screen = await _open(
         tester,
@@ -617,6 +639,48 @@ void main() {
       expect(lines, contains('Not settled yet: Customs.'));
       // A figure that is not known says why, and is no nought.
       expect(lines, contains('The money does not come back within the months of this plan.'));
+    });
+
+    testWidgets('says that its money is lowest at the start, where no month is named', (
+      tester,
+    ) async {
+      final answer = centerAnswer('market-entries-one');
+      final base = answer['data']['newest']['figures']['cases']['base'] as Map;
+      final start = (base['months'] as List).first as Map;
+      expect(start['month'], isNull);
+      (base['figures'] as Map)['lowest_cash'] = {
+        'value': start['cash_so_far'],
+        'state': 'estimated',
+        'currency': 'KWD',
+        'meta': {'month': null, 'number': 0},
+      };
+      final screen = await _open(
+        tester,
+        'strategy.entry',
+        at: at,
+        answers: {'$_at/market-entries/1': answer},
+      );
+      expect(screen.lines, contains('Lowest cash, at the start'));
+    });
+
+    testWidgets('that was set aside still says all that stood in its way', (tester) async {
+      final answer = centerAnswer('market-entries-one');
+      final data = answer['data'] as Map<String, dynamic>;
+      data['state'] = {
+        'value': 'set_aside',
+        'label': {'key': 'x', 'text': 'Set aside', 'text_ar': 'مستبعدة'},
+      };
+      final screen = await _open(
+        tester,
+        'strategy.entry',
+        at: at,
+        answers: {'$_at/market-entries/1': answer},
+      );
+      expect(screen.lines, contains('What holds it back'));
+      if (find.textContaining('Show all').evaluate().isNotEmpty) await screen.tap('Show all');
+      for (final one in (data['holds_back'] as List).cast<Map<String, dynamic>>()) {
+        expect(screen.says('${(one['said'] as Map)['text']}'), isTrue);
+      }
     });
 
     for (final cash in ['-1500000', '-15000', '0', '3', '1500000']) {
@@ -950,6 +1014,37 @@ void main() {
       expect(screen.says('Extract of the trade register'), isTrue);
       await screen.tap('Save the answer');
       expect(_sent(screen).single.body, containsPair('evidence_id', 42));
+    });
+
+    testWidgets('a day the sentence of a paper names is not said under it again', (tester) async {
+      final papers = centerAnswer('market-papers');
+      final first = (papers['data'] as List).first as Map<String, dynamic>;
+      const said = 'Read on 20 December 2026 at the register.';
+      (first['said'] as Map<String, dynamic>).addAll({'text': said, 'text_ar': said});
+      final screen = await _open(
+        tester,
+        'strategy.partner',
+        at: const {'party': '2'},
+        answers: {
+          '$_at/market-papers': {
+            ...papers,
+            'data': [first],
+          },
+        },
+      );
+      await tester.tap(find.text('Answer').at(2));
+      await screen.settle();
+      await tester.tap(find.text('Not known').last);
+      await screen.settle();
+      await tester.tap(find.text('Yes').last);
+      await screen.settle();
+      await tester.tap(find.text('Paper it rests on').last);
+      await screen.settle();
+      expect(screen.says(said), isTrue);
+      expect(
+        screen.lines.skip(screen.lines.indexOf('A paper of the company')),
+        isNot(contains('20 Dec 2026')),
+      );
     });
   });
 }

@@ -29,7 +29,6 @@ import 'closing_found.dart' show CountInWords;
 import 'company_pieces.dart';
 import 'company_words.dart' show todayHere;
 import 'law_pieces.dart' show IfAny;
-import 'market_pieces.dart' show NothingYet;
 import 'paper_pieces.dart';
 
 typedef _Days = ({String? from, String? to});
@@ -238,32 +237,45 @@ class _StatementsPanelState extends State<StatementsPanel> {
       about: _which,
       ask: _ask,
       atTheEnd: _which == 'balance_sheet',
-      frame: (boxes) => Panel(
+      isPicked: true,
+      frame: (boxes) => Tile(
         title: said('title'),
-        note: said('body'),
-        rows: [
-          if (_kinds.isNotEmpty)
-            PanelRow(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12,
-                  children: [
-                    ChoiceMenu<String>(
+        about: said('body'),
+        child: _kinds.isEmpty
+            ? const SizedBox.shrink()
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  ScopeLine([
+                    ScopePick(
                       label: said('which'),
-                      value: _which,
-                      choices: [
+                      value: [
                         for (final kind in _kinds)
-                          ('${kind['key']}', inLanguage(strings, kind['en'], kind['ar']) ?? ''),
-                      ],
-                      onChanged: (which) => setState(() => _which = which ?? _which),
+                          if (kind['key'] == _which)
+                            inLanguage(strings, kind['en'], kind['ar']) ?? '',
+                      ].join(),
+                      onTap: () async {
+                        final which = await showChoiceSheet<String>(
+                          context,
+                          title: said('which'),
+                          value: _which,
+                          choices: [
+                            for (final kind in _kinds)
+                              (
+                                '${kind['key']}',
+                                inLanguage(strings, kind['en'], kind['ar']) ?? '',
+                                null,
+                              ),
+                          ],
+                        );
+                        if (which != null && mounted) setState(() => _which = which);
+                      },
                     ),
-                    ...boxes,
-                  ],
-                ),
-              ],
-            ),
-        ],
+                  ]),
+                  ...boxes,
+                ],
+              ),
       ),
       builder: _drawn,
     );
@@ -289,9 +301,10 @@ class _StatementsPanelState extends State<StatementsPanel> {
     final why = mapOrNull(it['why_not']);
 
     if (why != null || rows.isEmpty) {
-      return Card(
-        child: NothingYet(
-          why == null ? strings('legal.books.statements.none') : _why(strings, why),
+      return Tile(
+        child: Blank(
+          room: Room.row,
+          title: why == null ? strings('legal.books.statements.none') : _why(strings, why),
         ),
       );
     }
@@ -304,19 +317,13 @@ class _StatementsPanelState extends State<StatementsPanel> {
       children: [
         // Figures out of months nobody approved as complete are never drawn as if they were final.
         if (standing.isNotEmpty && standing['state'] != 'approved')
-          SectionCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 6,
-              children: [
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: StandingChip(bookStanding(strings, standing)),
-                ),
-                ProseText(inLanguage(strings, standing['en'], standing['ar']) ?? ''),
-              ],
+          StateLine([
+            Caution(
+              title: bookStanding(strings, standing).label,
+              body: inLanguage(strings, standing['en'], standing['ar']) ?? '',
+              isGrave: true,
             ),
-          ),
+          ]),
         StatementView(
           columns: [for (final column in rowsOf(it['columns'])) ReportColumn.from(column)],
           // It names the company in one language, and the page is read in the other as well.

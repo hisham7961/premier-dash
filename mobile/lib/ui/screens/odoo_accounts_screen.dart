@@ -316,8 +316,13 @@ News _keyNews(OdooKeyState key) => switch (keyUrgency(key)) {
   _ => key.installed ? News.calm : News.watch,
 };
 
+/// The server sends nothing to a host nobody has approved, whatever else is known of the account. Invented data comes
+/// from no host.
+bool _isShutOut(OdooAccount account) =>
+    account.isActive && !account.isDemo && !account.host.approved;
+
 /// How far the stream to an account comes.
-AccountStream _streamOf(OdooAccount account) => !account.isActive
+AccountStream _streamOf(OdooAccount account) => !account.isActive || _isShutOut(account)
     ? AccountStream.held
     : switch (account.health.state) {
         'healthy' => AccountStream.whole,
@@ -388,6 +393,7 @@ class _Connected extends StatelessWidget {
           children: [
             if (!account.isActive) NewsMark(strings('odoo.disabled')),
             if (account.isDemo) NewsMark(strings('odoo.demo'), news: News.watch),
+            if (_isShutOut(account)) NewsMark(strings('odoo.host.shut'), news: News.watch),
             if (key != News.calm) NewsMark(_keyWhen(strings, account.key), news: key),
             Text(
               strings.plural('odoo.nCompanies', account.companies.length),

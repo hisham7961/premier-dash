@@ -77,6 +77,8 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
 .rows__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--table-inset, var(--space-5)); }
 .rows__row[id] { scroll-margin-block: 80px; }
 .rows__row--marked { background: var(--up); }
+/* Without a frame around it the ground of the marked row reaches past the words, so that they keep their line with the others. */
+.rows--bare > .rows__row--marked { margin-inline: calc(-1 * var(--space-3)); padding-inline: var(--space-3); border-radius: var(--corner-small); }
 .rows__mark {
     flex: none;
     display: grid;

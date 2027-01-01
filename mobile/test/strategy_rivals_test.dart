@@ -202,6 +202,24 @@ void main() {
       expect(screen.says('Nothing is written yet under'), isTrue);
     });
 
+    testWidgets('a row says how much of its closeness is known, and that no page is followed', (
+      tester,
+    ) async {
+      final answer = centerAnswer('rivals');
+      final row = (answer['data'] as List).first as Map<String, dynamic>
+        ..['last_read_at'] = null
+        ..['pages'] = 0;
+      (row['fit'] as Map<String, dynamic>)
+        ..['value'] = '71.5'
+        ..['coverage'] = '45.00';
+      answer['data'] = [row];
+      final screen = await _open(tester, 'strategy.rivals', answers: {'$_at/rivals': answer});
+
+      expect(screen.says('45% of what counts is known'), isTrue);
+      expect(screen.says('Last read: No page is followed'), isTrue);
+      expect(screen.says('Last read: Not read yet'), isFalse);
+    });
+
     testWidgets('a closeness that is not worked out gives its reason and no nought', (
       tester,
     ) async {
@@ -325,6 +343,33 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('an item asked about is not said to stand beside none of ours', (tester) async {
+      final answer = _changed('rivals-one-items-one', (data) {
+        final match = (data['matches'] as List).first as Map<String, dynamic>;
+        (match['state'] as Map<String, dynamic>)['value'] = 'suggested';
+        data['matches'] = [match];
+      });
+      const at = {'party': '1', 'tab': 'items', 'item': '1'};
+      final asked = await _open(
+        tester,
+        'strategy.rival',
+        at: at,
+        answers: {'$_at/rivals/1/items/1': answer},
+      );
+      expect(asked.lines, contains('The same as ours?'));
+      expect(asked.lines, contains('Lay beside an offer of ours'));
+      expect(asked.says('It stands beside none of our offers'), isFalse);
+
+      final none = _changed('rivals-one-items-one', (data) => data['matches'] = <dynamic>[]);
+      final alone = await _open(
+        tester,
+        'strategy.rival',
+        at: at,
+        answers: {'$_at/rivals/1/items/1': none},
+      );
+      expect(alone.says('It stands beside none of our offers'), isTrue);
+    });
+
     testWidgets('their list price and an offer of theirs stay two prices', (tester) async {
       final screen = await _open(
         tester,
@@ -347,6 +392,16 @@ void main() {
       expect(asked.path, '$_at/rivals/1/evidence');
       expect(asked.query, containsPair('of', 'sighting'));
       expect(asked.query, containsPair('id', isNotEmpty));
+    });
+
+    testWidgets('says once how what was seen is told', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.rival',
+        at: const {'party': '1', 'tab': 'evidence'},
+      );
+      const note = 'With the day it was seen and what it rests on.';
+      expect(screen.lines.where((line) => line.contains(note)), hasLength(1));
     });
   });
 

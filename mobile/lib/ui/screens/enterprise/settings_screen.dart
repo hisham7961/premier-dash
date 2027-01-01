@@ -48,6 +48,35 @@ class _EnterpriseSettingsScreenState extends State<EnterpriseSettingsScreen> {
   final _switches = GlobalKey<AsyncSectionState<Map<String, dynamic>>>();
   late final _repository = EnterpriseCenterRepository(widget.auth.api);
 
+  /// What the switch said last: the companies stand beside it, in a piece of their own.
+  Map<String, dynamic>? _center;
+
+  Future<Map<String, dynamic>> _read() async {
+    final center = await _repository.center();
+    final now = {
+      ...center,
+      // What is closed to this reader is not theirs to turn, and is said on the pages themselves. Those it works for are read first.
+      'companies': [
+        for (final isOn in const [true, false])
+          for (final row in center['companies'] as List<Map<String, dynamic>>)
+            if (row['closed'] == null && (row['is_on'] == true) == isOn) row,
+      ],
+    };
+    if (mounted) setState(() => _center = now);
+
+    return now;
+  }
+
+  Widget _switch(Map<String, dynamic> center, SwitchPart only) => CenterSwitch(
+    now: center,
+    own: _own,
+    only: only,
+    turn: (company, {required on, reason}) => company == null
+        ? _repository.turnCenter(on: on, reason: reason)
+        : _repository.turnCompany(company, on: on, reason: reason),
+    done: _reread,
+  );
+
   /// The pages somebody may open follow from the switch, so who they are is asked again.
   Future<void> _reread() async {
     widget.filters.enterprise.askAgain();
@@ -86,38 +115,26 @@ class _EnterpriseSettingsScreenState extends State<EnterpriseSettingsScreen> {
       filters: widget.filters,
       hasSides: true,
       regions: (context, subject) => [
-        AsyncSection<Map<String, dynamic>>(
-          key: _switches,
-          load: _repository.center,
-          rows: 5,
-          panel: true,
-          builder: (context, center) => CenterSwitch(
-            // What is closed to this reader is not theirs to turn, and is said on the pages themselves.
-            now: {
-              ...center,
-              // Those it works for are read first.
-              'companies': [
-                for (final isOn in const [true, false])
-                  for (final row in center['companies'] as List<Map<String, dynamic>>)
-                    if (row['closed'] == null && (row['is_on'] == true) == isOn) row,
+        // On a tablet what is set elsewhere stands under the switch, beside the companies.
+        Sides([
+          AsyncSection<Map<String, dynamic>>(
+            key: _switches,
+            load: _read,
+            rows: 5,
+            panel: true,
+            builder: (context, center) => _switch(center, SwitchPart.center),
+          ),
+          if (_center case final center?) Aside(_switch(center, SwitchPart.companies)),
+          if (within.isNotEmpty || ways.isNotEmpty)
+            RowPanel(
+              title: strings('enterprise.base.settings.elsewhere'),
+              children: [
+                ...within,
+                for (final (name, open) in ways)
+                  EntryRow(name: strings(name), goesOn: true, onTap: open),
               ],
-            },
-            own: _own,
-            turn: (company, {required on, reason}) => company == null
-                ? _repository.turnCenter(on: on, reason: reason)
-                : _repository.turnCompany(company, on: on, reason: reason),
-            done: _reread,
-          ),
-        ),
-        if (within.isNotEmpty || ways.isNotEmpty)
-          RowPanel(
-            title: strings('enterprise.base.settings.elsewhere'),
-            children: [
-              ...within,
-              for (final (name, open) in ways)
-                EntryRow(name: strings(name), goesOn: true, onTap: open),
-            ],
-          ),
+            ),
+        ]),
       ],
     );
   }

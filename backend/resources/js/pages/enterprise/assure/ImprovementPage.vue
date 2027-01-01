@@ -24,7 +24,7 @@ import UiButton from '../../../components/UiButton.vue';
 import UiIcon from '../../../components/UiIcon.vue';
 import WorthSaid from '../../../components/enterprise/assure/WorthSaid.vue';
 import WorthTable from '../../../components/enterprise/assure/WorthTable.vue';
-import { OUTCOME_TONES, besideNext, nextOf, roadOf } from '../../../lib/enterprise/improvements.js';
+import { OUTCOME_TONES, besideNext, broughtBy, nextOf, roadOf } from '../../../lib/enterprise/improvements.js';
 import { amidLine, asWritten, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -81,7 +81,7 @@ const hasFound = computed(() => Boolean(one.value.found || one.value.done_note |
 </script>
 
 <template>
-  <EnterprisePage :title="title" :whose="one ? title : null" :subtitle="one ? line([...new Set([word(`kinds.${one.kind}`), amidLine(word(`causes.${one.cause}`))])]) : null">
+  <EnterprisePage :title="title" :whose="one ? title : null" :subtitle="one ? line(broughtBy(one, word)) : null">
     <template v-if="one && more.length > 0" #actions>
       <DropMenu :label="calledBy(word('moreActs'), title)">
         <template #opener>{{ word('moreActs') }}<UiIcon name="down" :size="14" /></template>

@@ -79,3 +79,33 @@ Judged last: the dialogs `enterprise.terms.changeTitle`, `useBudgetForms.amounts
 - Settled: an empty page whose reader may not write says what is so for that reader, and offers nothing to do (`noneForYou` of `agreements`).
 - Seen as well: the real databases of the first day (off, and on and empty) for agreements, budgets, things, plans, project plans, procedure.new, costs, prices, experiments and supply; readers without the right; an answer that fails, is refused or is slow on `agreement`. To look at a draft of a term: `look.mjs` with `trm.mjs?draft|read|broken|refused|slow` on `/enterprise/agreements/6?entity=1`.
 - RUN 53075056707: agreements, agreement, budgets, budget, cost_rules, supply_rules, improvement.new, procedure.new, procedure.writing after the last mends. Not read yet; the boxes of a step that leave once one is filled may want a reason.
+
+Judged a second time: `leak`, `experiment`, `experiments`, `processes`, `project_plan`, `project_plans`, `creative_themes`, `price_rules`. All eight pass.
+
+- Settled: an agreement of one or two lines stands beside the way, under what waits; a longer one faces its proposal below (`aside` of `ProcessesPage`). `AgreedVersion` is a piece of its own. The way runs down only where a step has less than 74.
+- Settled: a marked row of a list without a frame (`RowList` `bare`) lies on a ground that reaches past the words, so that they keep their line.
+- To look at it: `rec.mjs?ps-long` is an agreement of four lines with its proposal.
+- Seen as well: 768 and 1280 of `processes` and `project_plans`, the first day of a house (`pd_second`) for all but `leak`, a reader without the right on `project_plans`, `project_plan`, `creative_themes` and `processes`.
+- Seen and left: a reader without the right is told which one is wanting on `processes`, but on `project_plans`, `project_plan` and `creative_themes` only that one is: the server's list of pages (`EnterprisePages.php`) does not hold them, and did not in the release before.
+
+Mended after the judge (1 January, 03:00): `budgets`, `budget`, `agreement`, `agreements`, `plans`, `plan`, `things_we_need`, and four shared parts.
+
+- Settled: a name of the other script before a comma and a figure (« كتبها Example Owner، 10 ديسمبر ») is held apart by `t()` itself and by `inOneLine` (`drawsIn` of `lib/bilingual.js`). `asWritten(name)` is still right everywhere else.
+- Settled: `FactsOf` and `FactList` run a line that is mostly the reader's with the reader, also where a minus or a name stands first in it.
+- Settled: `:rows="[430]"` and `[430, 0]` say that a first window has one row: `PageComing` draws nothing under the piece beside and is as high as that row; `Gripping` had dropped both heights where only one was given.
+- Settled: a length of time says every unit it has (3 hours, 10 minutes). The app still says the largest whole unit alone (`keep_parts.dart`).
+- Settled: a box of a term is told to be needed only while it is empty; that the others may stay empty stands once at the foot. What a budget is for is asked as "What it covers".
+- `plans` waits for the things as well: what each plan is measured against had turned the order of the columns and moved the page by 0.12; now 0.003.
+- Of the judge's list these stood already when this began: the three dialogs without a judge, a record without a name (`nameNotKnown`), the sentences in the slot of `NothingYet`, `FilingsPage`; `marks.mjs` names no shadow under `FormAndEffect` any more.
+
+Mended after the judge (1 January, second half): `project_plans`, `cost_rules`, `price_rules`, `improvement`, `improvement.new`, `procedure`, `procedure.new`, `procedure.writing`, `agreements`, and the head of `Register` on a phone. `creative_themes`, `processes` and `experiments` were looked at anew and stand as they were.
+
+- Settled: several projects or stores of one name say which of them each is, in the order the server offers them: « shop-site (2 of 3) » (`lib/enterprise/ofOneName.js`; `named` and `ofProjects` of `useTechnologyWords` do it). Where the answer holds no list to count in (`project_plan`) the name stays as it was sent. `supply_rules` does not do it yet.
+- Settled: a step a case went around is told in the words of the version the case was worked by, and only then by the code of its source (`stepSaid`).
+- Settled: where money is missing and that is the cause as well, it is said once (`broughtBy`).
+- Settled: on a phone no act takes a row of its own between the way back and the first figure. On `price_rules` and `agreements` it stands at the head of the rules and of what holds, on `procedure` in the menu beside the way back.
+- Settled: a page that writes a record is `passing: true` in `lib/enterprise/pages/*`, so the way back of what was written never leads to the empty form.
+- To look at it: `look.mjs` with `no.mjs?broken|refused` for every page, `node …/save.mjs ar 1440 refused|real` writes a procedure by hand and saves it (take the record out of `pd_dn3` again).
+- Seen: an answer that fails or is refused on all ten pages, 768, 1180 and 1280, the procedure at 1280 (first, then, withheld), a real draft saved, a refusal at its fields, two readers signed in (`analyst`, `enterprise_chief`).
+- Before the next proof is read: « shop-site » on `project_plans` and `cost_rules` is called by its place now; that wants a `renamed`.
+- Left: `shift.mjs` says 0.12 to 0.13 for `budgets` and `project_plans` at 390 in Arabic: the company's pill beside the act is measured again when the letters come. It is the shared bar, seen on the source server alone.

@@ -26,7 +26,7 @@ const { word, signedAs, day } = useProcessWords();
 const way = useApprovalsWay();
 const waits = computed(() => ['version', 'target'].includes(props.next.kind));
 const look = computed(() => onSignal(waits.value ? way.value !== null : props.may));
-const TITLES = { version: 'proposed', target: 'targetWaits', agree: 'begins', thought: 'untried' };
+const TITLES = { version: 'changeWaits', target: 'targetWaits', agree: 'begins', thought: 'untried' };
 </script>
 
 <template>
