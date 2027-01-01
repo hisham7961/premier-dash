@@ -1,4 +1,5 @@
 /* The pages of quality, performance and models: what waits, one review in its states, the verdict, the rules and the measures, in both languages. */
+import { ruleFields } from '../../../lib/workforce/quality.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
@@ -164,6 +165,9 @@ test('the rules say what holds in the end, and a change sends them whole with it
     assert.deepEqual([method, path, body.why, body.seen], ['PUT', '/quality/rules', 'عينة أكبر', 2]);
     assert.deepEqual(body.rules, { ...held, least_sample: 40 });
     page.close();
+
+    const keys = ruleFields(rules().data, (key) => key, 'en').map(({ key }) => key);
+    assert.deepEqual(keys.slice(0, 6), ['look_routine', 'sample_routine', 'look_moderate', 'sample_moderate', 'look_sensitive', 'sample_sensitive'], 'what is asked of one risk stands together, in a small window as well');
 
     const reader = await open('/workforce/quality/rules', { [`${HERE}/quality/rules`]: rules({ may: [], versions: [] }) });
     assert.equal(told(reader).includes('Change the rules'), false);
