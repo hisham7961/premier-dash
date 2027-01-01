@@ -62,7 +62,7 @@ class _HowSoonState extends State<HowSoon> {
             if (timed.isEmpty)
               ProseText(keepSay(strings, 'noBackYet'), style: FigureSize.head.words(context))
             else ...[
-              Text(span(strings, timed.first.back), style: FigureSize.lead.words(context)),
+              SpanLead(timed.first.back),
               BackInTime(shown),
             ],
             AboveGrip(

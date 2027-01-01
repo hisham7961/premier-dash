@@ -43,7 +43,7 @@ const leave = computed(() => [{ key: 'leave', label: word('leave'), title: word(
 
 <template>
   <CenterRegion :title="word('title')" :subtitle="word('note')">
-    <template v-if="mayManage" #actions><UiButton size="sm" @click="add">{{ word('add') }}</UiButton></template>
+    <template v-if="mayManage && rows.length > 0" #actions><UiButton size="sm" @click="add">{{ word('add') }}</UiButton></template>
     <FirstFew v-if="rows.length > 0" v-slot="{ rows: some }" :rows="rows" :most="8">
       <RowList :rows="some">
         <template v-if="mayManage" #acts="{ row }"><DecisionBar :acts="leave" :about="row.name" :act="() => center.delete(`/rivals/${rival.id}/pages/${row.page.id}`)" @done="emit('changed')" /></template>
