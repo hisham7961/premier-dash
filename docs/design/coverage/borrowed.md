@@ -192,7 +192,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/jurisdictions_screen.dart:99`: "No country is on record yet" (1 lines)
 - finding, `screens/legal/own_books.dart:304`: "No entry is booked in these days." (2 lines)
 - finding, `screens/legal/portal_pieces.dart:248`: "These pages are closed to you now" (6 lines)
-- finding, `screens/legal/pricing_files_screen.dart:191`: "Files nobody has approved" (1 lines)
+- finding, `screens/legal/pricing_files_screen.dart:203`: "Files nobody has approved" (1 lines)
 - finding, `screens/legal/rule_version_screen.dart:624`: "Cases it has to pass" (1 lines)
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
 - finding, `screens/legal/scenario_screen.dart:445`: "This scenario cannot be worked out as it stands" (1 lines)
@@ -850,7 +850,7 @@ Built of the new parts, and not finished:
 - `phone:PortalPartScreen`: paper ×1, flow ×2; first kit/rows.dart:184
 - `phone:legal/PresenceScreen`: paper ×1, flow ×2; first kit/rows.dart:184
 - `phone:PricingFileScreen`: paper ×1, flow ×2; first kit/rows.dart:184
-- `phone:PricingFilesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/pricing_files_screen.dart:191
+- `phone:PricingFilesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/pricing_files_screen.dart:203
 - `phone:ProductRecallsScreen`: paper ×1, flow ×2; first kit/rows.dart:184
 - `phone:ProductReportsScreen`: paper ×1, flow ×2; first kit/rows.dart:184
 - `phone:ProductFileScreen`: paper ×1, flow ×2; first kit/rows.dart:184
