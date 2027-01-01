@@ -6,8 +6,10 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
+import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -96,35 +98,109 @@ class BankRequests extends StatelessWidget {
       builder: (context, answer) {
         final requests = rowsOf(mapOf(answer['data'])['bank_openings']);
 
-        return RecordPanel(
+        final open = requests.where(_isOpen).toList();
+        final over = [
+          for (final request in requests)
+            if (!_isOpen(request)) _row(strings, request),
+        ];
+        final ask = may ? RecordAct(strings('legal.bank.ask'), () => forms.askBank(context)) : null;
+        final others = RecordPanel(
           title: strings('legal.bank.title'),
           note: strings('legal.bank.body'),
-          rows: [
-            for (final request in requests)
-              if (_isOpen(request)) _row(strings, request),
-          ],
-          earlier: [
-            for (final request in requests)
-              if (!_isOpen(request)) _row(strings, request),
-          ],
+          rows: const [],
+          earlier: over,
           empty: strings('legal.bank.none'),
           onWritten: onWritten,
-          acts: (row) => [
-            if (may) ...[
-              RecordAct(
-                strings('legal.bank.answer'),
-                () => forms.enterBankAnswer(context, row.record),
-                primary: true,
-              ),
-              RecordAct(
-                strings('legal.bank.updateList'),
-                () => forms.changeBankPapers(context, row.record),
-              ),
-            ],
-          ],
-          foot: may ? RecordAct(strings('legal.bank.ask'), () => forms.askBank(context)) : null,
+          foot: ask,
         );
+
+        // None was ever made: one line with the way to the first.
+        return open.isEmpty
+            ? (over.isEmpty ? RowPanel(children: [others.line()]) : others)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  for (final (at, request) in open.indexed)
+                    _waiting(
+                      context,
+                      request,
+                      may: may,
+                      ask: at == open.length - 1 && over.isEmpty ? ask : null,
+                    ),
+                  if (over.isNotEmpty) others,
+                ],
+              );
       },
+    );
+  }
+
+  /// A request the bank has not answered: how many of the papers it asked for are with it, each of them by
+  /// name with its day, and what can be written down of it.
+  Widget _waiting(BuildContext context, Json request, {required bool may, RecordAct? ask}) {
+    final strings = Strings.of(context);
+    final papers = request['masked'] == true ? const <Json>[] : rowsOf(request['checklist']);
+    final row = _row(strings, request);
+    final toSend = countOf(request['still_to_send']);
+
+    return Tile(
+      title: strings('legal.bank.title'),
+      child: Builder(
+        builder: (context) {
+          final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.one,
+                children: [
+                  Text(row.name, style: FigureSize.head.words(context)),
+                  NewsMark(nameOf(strings, request['status_name']) ?? '', news: News.calm),
+                ],
+              ),
+              if (papers.isNotEmpty)
+                AskedMarks([
+                  for (final paper in papers) paper['sent_on'] == null ? Asked.short : Asked.held,
+                ], isLead: true),
+              if (toSend > 0)
+                Text(
+                  strings.plural('legal.bank.stillToSend', toSend),
+                  style: context.type.titleSmall,
+                ),
+              for (final paper in papers)
+                EntryRow(
+                  name: isolated('${paper['what']}'),
+                  about: paperName(strings, mapOrNull(paper['document'])),
+                  state: NewsMark(
+                    _handedOver(strings, paper),
+                    news: paper['sent_on'] == null ? News.watch : News.calm,
+                  ),
+                ),
+              Pairs([
+                for (final line in row.lines.take(row.lines.length - papers.length))
+                  if (line.value case final value? when value.isNotEmpty) (line.label, value),
+              ]),
+              if (may)
+                ActRow([
+                  RecordAct(
+                    strings('legal.bank.answer'),
+                    () => forms.enterBankAnswer(context, request),
+                    primary: true,
+                  ),
+                  RecordAct(
+                    strings('legal.bank.updateList'),
+                    () => forms.changeBankPapers(context, request),
+                  ),
+                  ?ask,
+                ], done: (_) => onWritten()),
+              Text(strings('legal.bank.body'), style: quiet),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -171,6 +247,7 @@ extension BankForms on RecordForms {
       context,
       BoxSheet(
         title: strings('legal.bank.papers'),
+        about: bankName(strings, request),
         action: strings('app.save'),
         boxes: [_papers(context, strings)],
         held: {
@@ -204,6 +281,7 @@ extension BankForms on RecordForms {
       context,
       BoxSheet(
         title: strings('legal.bank.answer'),
+        about: bankName(strings, request),
         action: strings('app.save'),
         boxes: [
           Box.choice(

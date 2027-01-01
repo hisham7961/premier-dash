@@ -11,14 +11,12 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/metrics.dart';
-import '../../widgets/primitives.dart';
+import '../../kit/kit.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'company_pieces.dart';
 import 'company_words.dart';
-import 'paper_pieces.dart';
+import 'law_pieces.dart' show IfAny;
 
 class BooksFootprint extends StatelessWidget {
   const BooksFootprint(this.desk, {super.key});
@@ -42,10 +40,9 @@ class BooksFootprint extends StatelessWidget {
           for (final (at, side) in rowsOf(seen['sides']).indexed)
             _side(context, side, note: at == 0 ? between : null),
           if (waiting > 0)
-            ProseText(
-              strings.plural('legal.twin.toConfirm', waiting),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            StateLine([
+              Caution(title: strings.plural('legal.twin.toConfirm', waiting), isGrave: true),
+            ]),
         ],
       );
     },
@@ -53,7 +50,6 @@ class BooksFootprint extends StatelessWidget {
 
   Widget _side(BuildContext context, Json side, {String? note}) {
     final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
     final observed = mapOf(side['observed']);
     final books = {
       for (final company in rowsOf(observed['companies'])) company['id']: company['name'],
@@ -63,50 +59,66 @@ class BooksFootprint extends StatelessWidget {
     final notStated = listOf(side['seen_and_not_stated']);
     final notSeen = listOf(side['stated_and_not_seen']);
     final rows = rowsOf(observed['rows']);
+    bool isStated(Json row) => row['country'] != null && !notStated.contains(row['country']);
+    String word(bool stated) =>
+        strings(stated ? 'legal.activity.stated' : 'legal.activity.isNotStated');
+    // What is true of every country stands once, beside the name of the piece.
+    final isOne = rows.isNotEmpty && notSeen.isEmpty && rows.map(isStated).toSet().length == 1;
+    NewsMark mark(bool stated) => NewsMark(word(stated), news: stated ? News.calm : News.watch);
+    String called(Object? code, {Object? whose}) => together(strings, [
+      code == null ? strings('legal.activity.noCountry') : countryIn(strings, '$code'),
+      if (whose != null) named(whose),
+    ]);
+    String counted(String metric, Json row) {
+      final figure = Metric.from(mapOf(row['figures'])[metric]);
 
-    Widget country(Object? code, {Object? whose, required bool stated}) => FigureRow(
-      start: Text(
-        together(strings, [
-          code == null ? strings('legal.activity.noCountry') : countryIn(strings, '$code'),
-          if (whose != null) named(whose),
-        ]),
-        style: text.labelLarge,
-      ),
-      end: Text(
-        strings(stated ? 'legal.activity.stated' : 'legal.activity.isNotStated'),
-        style: text.bodySmall,
-      ),
-    );
+      return '${strings('legal.activity.metric.$metric')}: '
+          '${figure.isAvailable ? formatsOf(context).count(int.tryParse('${figure.raw}') ?? 0) : figure.refusalText(strings.isArabic, strings.or, strings('metric.unavailable'))}';
+    }
 
-    return Panel(
+    return RowPanel(
       title: strings('legal.activity.inBooks', {'what': nameOf(strings, side) ?? ''}),
-      note: note,
-      rows: [
+      about: [
+        ?note,
+        if (rows.isNotEmpty && metrics.isNotEmpty)
+          strings('legal.activity.metric.${metrics.first}'),
+      ].join('\n').ifAny,
+      children: [
+        if (isOne)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.two),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: mark(isStated(rows.first)),
+            ),
+          ),
         if (rows.isEmpty && notSeen.isEmpty)
-          PanelRow(children: [ProseText(strings('legal.activity.seen.${observed['state']}'))]),
-        for (final row in rows)
-          PanelRow(
-            children: [
-              country(
-                row['country'],
-                whose: books.length > 1 ? books[row['company_id']] : null,
-                stated: row['country'] != null && !notStated.contains(row['country']),
-              ),
-              for (final metric in metrics)
-                if (mapOf(row['figures'])[metric] case final figure?)
-                  FigureRow(
-                    start: Text(strings('legal.activity.metric.$metric'), style: text.bodyMedium),
-                    end: MetricText(Metric.from(figure), kind: MetricKind.count),
+          SaidInstead(strings('legal.activity.seen.${observed['state']}')),
+        if (rows.isNotEmpty && metrics.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.two),
+            child: InHue(
+              (hues) => hues.sky,
+              child: Bars([
+                for (final row in rows)
+                  Bar(
+                    called(
+                      row['country'],
+                      whose: books.length > 1 ? books[row['company_id']] : null,
+                    ),
+                    Metric.from(mapOf(row['figures'])[metrics.first]).decimal,
+                    news: isOne || isStated(row) ? null : context.hues.amber.hue,
+                    about: together(strings, [
+                      if (!isOne) word(isStated(row)),
+                      for (final metric in metrics.skip(1))
+                        if (mapOf(row['figures'])[metric] != null) counted(metric, row),
+                    ]),
                   ),
-            ],
+              ]),
+            ),
           ),
         for (final code in notSeen)
-          PanelRow(
-            children: [
-              country(code, stated: true),
-              Text(strings('legal.activity.notSeen'), style: text.bodySmall),
-            ],
-          ),
+          EntryRow(name: called(code), about: strings('legal.activity.notSeen'), state: mark(true)),
       ],
     );
   }

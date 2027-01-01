@@ -140,7 +140,7 @@ class CompanyPartScreen extends StatelessWidget {
           'money' => [
             ...records.panels(),
             BankRequests(records.forms, onWritten: written),
-            ...booksOf(desk, onWritten: written),
+            ...booksOf(desk, onWritten: written, isLimeFree: !desk.mayWrite || lacks.isEmpty),
           ],
           'licences' || 'registrations' => [
             ...records.panels(),
