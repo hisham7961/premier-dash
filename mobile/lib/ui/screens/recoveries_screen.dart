@@ -227,6 +227,7 @@ class _RecoveriesScreenState extends State<RecoveriesScreen> {
           spacing: Space.two,
           children: [
             Text(strings('recovery.noneOpen'), style: FigureSize.head.words(context)),
+            const NoHours(),
             AboveGrip(
               grip,
               child: rest.isEmpty
@@ -321,7 +322,7 @@ class _RecoveriesScreenState extends State<RecoveriesScreen> {
       ])
         EntryRow(
           name: strings('recovery.terms.$name'),
-          figureText: lengthOf(strings, terms[minutes]),
+          figureText: lengthOf(strings, terms[minutes], isAlone: true),
         ),
     ],
   );

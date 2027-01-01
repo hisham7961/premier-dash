@@ -5111,6 +5111,7 @@
 {"id":"phonepart:SpoiltFigures","kind":"part","name":"SpoiltFigures","file":"screens/quality_pieces.dart","center":"settings","within":"phone:DataQualityScreen","why":"no press led to it","met":false,"on":["DataQualityScreen"]},
 {"id":"phonepart:FoundHeaps","kind":"part","name":"FoundHeaps","file":"screens/quality_pieces.dart","center":"settings","within":"phone:DataQualityScreen","why":"no press led to it","met":false,"on":["DataQualityScreen"]},
 {"id":"phonepart:RecoveryHours","kind":"part","name":"RecoveryHours","file":"screens/recovery_pieces.dart","center":"settings","why":"no press led to it","met":false,"on":["RecoveriesScreen","RecoveryScreen"]},
+{"id":"phonepart:NoHours","kind":"part","name":"NoHours","file":"screens/recovery_pieces.dart","center":"settings","within":"phone:RecoveriesScreen","why":"no press led to it","met":false,"on":["RecoveriesScreen"]},
 {"id":"phonepart:SearchButton","kind":"part","name":"SearchButton","file":"screens/search_screen.dart","center":"dashboard","on":["SalesScreen","FinanceScreen","InventoryScreen","DashboardScreen"]},
 {"id":"phonepart:LockRings","kind":"part","name":"LockRings","file":"screens/settings_pieces.dart","center":"settings","within":"phone:SettingsScreen","why":"no press led to it","met":false,"on":["SettingsScreen"]},
 {"id":"phonepart:ThemePages","kind":"part","name":"ThemePages","file":"screens/settings_pieces.dart","center":"settings","within":"phone:SettingsScreen","why":"no press led to it","met":false,"on":["SettingsScreen"]},
