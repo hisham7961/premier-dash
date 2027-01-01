@@ -100,3 +100,18 @@ test('nobody is told that no budget is past its plan where one of them could not
     assert.match(await textFor({}), /No budget is past its plan/);
     assert.doesNotMatch(await textFor({ status: 'unknown', actual: unknown, variance: unknown }), /No budget is past its plan/);
 });
+
+test('the sign of something done stands only before a sentence that says nothing waits', async () => {
+    const signOf = async (over) => {
+        const plan = under('total_sales', 'earn', false);
+        plan.periods[0] = { ...plan.periods[0], ...over };
+        const page = await openPage('/budgets', { answers: { '/budgets': { data: [plan], meta: {} }, '/budgets/measures': { data: [], meta: {} } } });
+        const line = page.all('p').find((one) => /needs__nothing|needs__rests/.test(String(one.props.class)));
+        const drawn = JSON.stringify((/rests/.test(String(line.props.class)) ? page.all('h2').find((one) => /needs__name/.test(String(one.props.class))) : line).all('path').map(({ props }) => props.d));
+        page.close();
+
+        return drawn;
+    };
+
+    assert.notEqual(await signOf({ status: 'unknown', actual: unknown, variance: unknown }), await signOf({}));
+});
