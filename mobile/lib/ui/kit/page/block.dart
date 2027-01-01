@@ -27,6 +27,7 @@ class Block extends StatelessWidget {
     this.onOpen,
     this.openSays,
     this.isPreviousShown = false,
+    this.isMarked = false,
   });
 
   final String name;
@@ -38,6 +39,9 @@ class Block extends StatelessWidget {
 
   /// Says what it was before as well.
   final bool isPreviousShown;
+
+  /// Whether an estimate has its mark on this figure: where what it rests on is told in another piece.
+  final bool isMarked;
 
   /// Behind the name: the way to what it means.
   final Widget? hint;
@@ -77,7 +81,7 @@ class Block extends StatelessWidget {
               ),
             ),
             const SizedBox(height: Space.two),
-            Figure(series.current, kind: kind, size: FigureSize.high, marked: false),
+            Figure(series.current, kind: kind, size: FigureSize.high, marked: isMarked),
             if (why != null) Text(why, style: context.type.bodySmall),
             if (series.movement != null) Moved(series, isPreviousShown: isPreviousShown),
             if (drawing != null) ...[const SizedBox(height: Space.four), drawing!],

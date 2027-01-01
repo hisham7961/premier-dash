@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 161 | 999 | 827 |
 | A flow in bands (`flow`) | 66 | 2406 | 1885 |
-| A heading that states the finding (`finding`) | 93 | 165 | 123 |
-| Any of the three | 320 | 2479 of 3964 | 1917 |
+| A heading that states the finding (`finding`) | 92 | 164 | 122 |
+| Any of the three | 319 | 2479 of 3964 | 1917 |
 
 ## Where mending reaches furthest
 
@@ -201,13 +201,12 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/thresholds_screen.dart:234`: "Limits this business is not held against" (1 lines)
 - finding, `screens/odoo_accounts_screen.dart:240`: "No Odoo account is connected" (1 lines)
 - finding, `screens/purchase_orders_screen.dart:901`: "Your role does not include supplier pricing." (2 lines)
-- finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:751`: "This report cannot be answered yet" (1 lines)
 - finding, `screens/strategy/board/war_room_screens.dart:205`: "Questions the board has heard" (2 lines)
 - flow, `screens/strategy/parts/charts.dart:2118`: a shape with edges that curve (2 lines)
 - flow, `screens/strategy/parts/charts.dart:768`: a shape with edges that curve (16 lines)
 - flow, `screens/strategy/parts/charts.dart:770`: a shape with edges that curve (16 lines)
-- finding, `screens/subscriptions_screen.dart:781`: "No movement can be measured yet" (1 lines)
+- finding, `screens/subscriptions_screen.dart:797`: "No movement can be measured yet" (1 lines)
 - finding, `screens/targets_screen.dart:116`: "No target has been set for this period." (5 lines)
 - flow, `screens/workforce/people/org_tree.dart:396`: a shape with edges that curve (2 lines)
 - flow, `screens/workforce/shell/office_doors.dart:106`: a shape with edges that curve (1 lines)
@@ -262,12 +261,12 @@ Built of the new parts, and not finished:
 - `phone:FinancePage`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:InsightsScreen`: finding ×1, flow ×2; first screens/insights_screen.dart:197
 - `phone:ReauthSheet`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:RecordDetailScreen`: finding ×1, flow ×2; first screens/record_detail_screens.dart:458
+- `phone:RecordDetailScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:ReportsScreen`: finding ×1, paper ×1, flow ×2; first screens/reports_screen.dart:751
 - `phone:SearchScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:StatisticsScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:PanelScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:781
+- `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:797
 - `phone:TargetsScreen`: finding ×1, flow ×2, paper ×1; first screens/targets_screen.dart:116
 - `phone:_TargetSheet`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonesheet:sheet`: flow ×2; first kit/draw/drawing.dart:530

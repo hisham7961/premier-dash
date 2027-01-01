@@ -376,7 +376,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           rows: [
             (strings('orders.untaxed'), data['amount_untaxed']),
             (strings('orders.tax'), data['amount_tax']),
-            if (!_StillOpen.isPart(data) && data['is_credit_note'] == true)
+            if (!_StillOpen.isPart(data) && !_StillOpen.isToldByState(data))
               (strings('invoices.outstanding'), data['amount_outstanding']),
           ],
           total: (strings('invoices.total'), data['amount_total']),
@@ -455,22 +455,26 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     final decimals = moneyDecimals([(lines.first as Map)['company_currency_decimals']]);
 
     // An accountant opens it; whoever reads the invoice is told that it is there and what it is.
+    final isPartial = ledger['partial'] == true;
+
     return Tile(
       child: FoldRow(
         name: strings('ledger.items'),
-        about: strings('ledger.note'),
+        // That lines of it are missing is told before it is opened.
+        about: isPartial
+            ? strings('ledger.partial', {
+                'shown': ledger['lines_shown'],
+                'total': ledger['lines_in_entry'],
+              })
+            : strings('ledger.note'),
         within: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (ledger['partial'] == true) ...[
-              const SizedBox(height: 8),
-              _Unavailable(
-                title: strings('ledger.partial', {
-                  'shown': ledger['lines_shown'],
-                  'total': ledger['lines_in_entry'],
-                }),
-                body: saidOf(strings, ledger['incomplete']) ?? '',
-              ),
+            if (isPartial) ...[
+              const SizedBox(height: Space.two),
+              if (saidOf(strings, ledger['incomplete']) case final why?)
+                ProseText(why, style: context.type.bodySmall),
+              ProseText(strings('ledger.note'), style: context.type.bodySmall),
             ],
             const SizedBox(height: 4),
             for (final line in lines.whereType<Map>())
@@ -1127,6 +1131,18 @@ class _StillOpen extends StatelessWidget {
   const _StillOpen(this.data);
 
   final Map<String, dynamic> data;
+
+  /// Whether the state of its payment leaves nothing to ask: paid and nothing open, or not paid and all of it.
+  static bool isToldByState(Map<String, dynamic> data) {
+    final whole = double.tryParse('${data['amount_total']}');
+    final open = double.tryParse('${data['amount_outstanding']}');
+    final state = data['payment_state'] as String?;
+    if (data['is_credit_note'] == true || whole == null) return false;
+
+    return open == 0
+        ? state == 'paid' || state == 'in_payment'
+        : open == whole && state == 'not_paid';
+  }
 
   /// A part of it is open and a part is not.
   static bool isPart(Map<String, dynamic> data) {
