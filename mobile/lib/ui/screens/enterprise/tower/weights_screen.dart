@@ -58,7 +58,8 @@ class WeightsScreen extends StatelessWidget {
 String _named(Strings strings, Json one) =>
     '${strings.isArabic ? one['name_ar'] ?? one['name'] : one['name']}';
 
-int _weightOf(Json part) => (double.tryParse('${part['weight']}') ?? 0).round();
+/// As the server says it: a weight may have places after its point.
+String _weightOf(Json part) => '${part['weight']}';
 
 class _Weights extends StatelessWidget {
   const _Weights(this.scores, {required this.opens});
@@ -193,7 +194,7 @@ class _Weights extends StatelessWidget {
   }
 }
 
-String _weighed(Strings strings, List<(String, int)> parts) => [
+String _weighed(Strings strings, List<(String, String)> parts) => [
   for (final (part, weight) in parts)
     strings('enterprise.tower.partWeight', {'part': part, 'weight': weight}),
 ].join(strings.isArabic ? '، ' : ', ');
@@ -235,7 +236,7 @@ List<String> _changes(Strings strings, Json one) => [
     }),
 ];
 
-typedef _Part = ({HueStep Function(Spectrum hues) hue, int weight, String name});
+typedef _Part = ({HueStep Function(Spectrum hues) hue, String weight, String name});
 
 /// What counts how much as one band, each part as wide as its weight, with the weight written in it.
 class _Band extends StatelessWidget {
@@ -246,6 +247,9 @@ class _Band extends StatelessWidget {
   /// The part the finger holds: the others step back.
   final String? held;
   final ValueChanged<String>? onHold;
+
+  /// How wide a part stands, to the last of the four places a weight may have.
+  static int _wide(_Part part) => ((double.tryParse(part.weight) ?? 0) * 10000).round();
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -258,9 +262,9 @@ class _Band extends StatelessWidget {
         spacing: Space.one / 2,
         children: [
           for (final part in parts)
-            if (part.weight > 0)
+            if (_wide(part) > 0)
               Expanded(
-                flex: part.weight,
+                flex: _wide(part),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: onHold == null ? null : () => onHold!(part.name),
@@ -272,7 +276,7 @@ class _Band extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: Space.two),
                         child: Text(
-                          '${part.weight}',
+                          part.weight,
                           textAlign: TextAlign.center,
                           style: context.type.labelLarge?.copyWith(
                             color: part.hue(context.hues).on,
