@@ -176,7 +176,9 @@ class _Today extends StatelessWidget {
     if (rows.isEmpty && couldNot == 0) return const SizedBox.shrink();
 
     return RowPanel(
-      title: say(context, 'waiting.title'),
+      title: isFirstAbove
+          ? Strings.of(context)('strategy.phone.tower.after')
+          : say(context, 'waiting.title'),
       beside: isFirstAbove
           ? null
           : Text(
