@@ -12,6 +12,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal, daysUntil;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show StateChip;
@@ -139,37 +140,46 @@ class SignatureRow extends StatelessWidget {
     final status = '${row['status']}';
     // It was given, and no longer counts.
     final undone = mapOrNull(row['taken_back']);
+    final isGiven = status == 'approved' && undone == null;
+    // That it covers what stood here before is the news of a signature. Who signed it is said under it.
+    final isEarlier = isGiven && stands == false;
+    final note = '${row['note'] ?? ''}'.trim();
 
-    return RecordRow(
-      title: name,
-      end: StateChip(
-        said(undone == null ? 'status.$status' : 'status.taken_back'),
-        switch (status) {
-          _ when undone != null => Signal.none,
-          'pending' => Signal.warning,
-          'approved' => Signal.positive,
-          'rejected' => Signal.danger,
-          _ => Signal.none,
+    return EntryRow(
+      name: name,
+      state: NewsMark(
+        isEarlier ? said('earlier') : said(undone == null ? 'status.$status' : 'status.taken_back'),
+        news: switch (status) {
+          _ when undone != null || isEarlier => News.calm,
+          'pending' => News.watch,
+          'approved' => News.good,
+          'rejected' => News.critical,
+          _ => News.calm,
         },
       ),
-      lines: [
-        said('asked', by('requested_by', 'requested_at')),
+      about: [
+        if (isGiven && stands == true) said('now'),
         if (row['decided_at'] != null && row['decided_by'] != null)
           said('by.$status', by('decided_by', 'decided_at')),
         if (row['qualification'] case final standing?) said('as', {'standing': named(standing)}),
-        if (stands case final now? when status == 'approved' && undone == null)
-          said(now ? 'now' : 'earlier'),
         if (undone != null)
           said('takenBack', {
             'name': named(undone['by']),
             'date': isolated(formats.dateTime('${undone['at']}')),
             'reason': written('${undone['why'] ?? ''}'),
           }),
-      ],
-      children: [
-        if (row['note'] case final note? when '$note'.trim().isNotEmpty) QuoteText('$note'),
-        if (acts.nonNulls.isNotEmpty) ActRow(acts),
-      ],
+        said('asked', by('requested_by', 'requested_at')),
+      ].join('\n'),
+      beneath: note.isEmpty && acts.nonNulls.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                if (note.isNotEmpty) QuoteText(note),
+                if (acts.nonNulls.isNotEmpty) ActRow(acts),
+              ],
+            ),
     );
   }
 }

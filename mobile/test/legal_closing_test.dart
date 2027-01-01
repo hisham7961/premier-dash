@@ -373,6 +373,46 @@ void main() {
       expect(sent.containsKey('requested_from'), isFalse);
     });
 
+    testWidgets('what somebody was asked for is given to another colleague', (tester) async {
+      final page = await _period(
+        tester,
+        wholePeriod(
+          november,
+          readiness: {
+            'missing_data': [
+              {
+                ...askedOfTheReader,
+                'work': {
+                  'hand_on': {
+                    'id': 2,
+                    'kind': 'closing_missing_data',
+                    'holder': 'First colleague',
+                    'entity': null,
+                    'company': 1,
+                  },
+                },
+              },
+            ],
+          },
+        ),
+        more: {
+          '/legal/tasks/people': {
+            'data': [
+              {'id': 2, 'name': 'First colleague'},
+              {'id': 3, 'name': 'Second colleague'},
+            ],
+          },
+          'POST /legal/tasks/2/assignment': <String, dynamic>{},
+        },
+      );
+
+      await page.tap('Give to somebody else');
+      await page.tap('Who does it');
+      await page.tap('Second colleague');
+      await page.tap('Give it to them');
+      expect(page.last('/legal/tasks/2/assignment').body, {'assigned_to': 3});
+    });
+
     testWidgets('whoever was asked answers it, knowing what that gives up', (tester) async {
       Map<String, dynamic> seen(Map<String, dynamic> row) => wholePeriod(
         november,
@@ -1018,6 +1058,146 @@ void main() {
       expect(page.says('It is not a year.'), isFalse);
       expect(page.says('Make the audit package'), isFalse);
     });
+  });
+
+  const firstVersion = {
+    'number': 1,
+    'approved_by': [
+      {'name': 'Example owner'},
+    ],
+    'approved_at': '2026-12-15T06:00:00Z',
+    'reviewed_by': 'Example reviewer',
+    'prepared_by': ['Example accountant'],
+    'in_force': true,
+    'ended': null,
+  };
+
+  testWidgets('a version stands no longer once the lead says that its approval does not', (
+    tester,
+  ) async {
+    for (final (state, word) in [
+      ('approval_recorded', 'Stands'),
+      ('approval_invalidated', 'No longer stands'),
+    ]) {
+      final page = await _period(
+        tester,
+        wholePeriod(
+          november,
+          readiness: {'state': state},
+          approval: {
+            'standing': state == 'approval_recorded' ? approvedOff : null,
+            'chain': [
+              {...approvedOff, 'binds_current_state': state == 'approval_recorded'},
+            ],
+          },
+          versions: [firstVersion],
+        ),
+        part: 'History',
+        more: {
+          '$closingPath/11/history': {'data': <Object>[], 'meta': <String, Object>{}},
+          '$closingPath/11/versions/1': {
+            'data': {...firstVersion, 'signed_on': null},
+          },
+        },
+      );
+      final at = page.lines.indexOf('Version 1');
+      expect(at, isNot(-1), reason: '${page.lines}');
+      expect(page.lines.skip(at).contains(word), isTrue, reason: '$state: ${page.lines}');
+      expect(
+        page.lines.skip(at).where((line) => line == 'Stands' || line == 'No longer stands'),
+        hasLength(1),
+        reason: '$state: ${page.lines}',
+      );
+      expect(page.says('Nothing has been done with it yet.'), isTrue, reason: '${page.lines}');
+    }
+  });
+
+  testWidgets('what was done to a period is read day by day, and nothing of it is joined away', (
+    tester,
+  ) async {
+    Map<String, Object?> act(
+      int id,
+      String action,
+      String at, {
+      String? by = 'Example accountant',
+      String? about,
+      String? why,
+    }) => {
+      'id': id,
+      'action': action,
+      'by': by,
+      'at': at,
+      'version': 1,
+      'why': why,
+      'about': [
+        if (about != null) {'en': about, 'ar': about},
+      ],
+    };
+    const step = 'legal.closing_item_completed';
+    final page = await _period(
+      tester,
+      wholePeriod(november),
+      part: 'History',
+      more: {
+        '$closingPath/11/history': {
+          'data': [
+            act(9, 'legal.closing_reopened', '2026-12-16T06:00:00Z', by: null, why: 'A late bill.'),
+            act(8, step, '2026-12-14T07:30:00Z', about: 'The stock is counted'),
+            act(7, step, '2026-12-14T07:10:00Z', about: 'The bank is reconciled'),
+            act(6, 'legal.closing_finding_explained', '2026-12-14T06:00:00Z'),
+            act(5, 'legal.closing_finding_explained', '2026-12-14T06:00:00Z'),
+            act(4, step, '2026-12-13T06:00:00Z', about: 'Rates are recorded'),
+            act(3, step, '2026-12-13T06:00:00Z', about: 'Invoices are issued'),
+          ],
+          'meta': {'more': true},
+        },
+      },
+    );
+    final words = page.lines.join('\n');
+    for (final day in ['16 Dec 2026', '14 Dec 2026', '13 Dec 2026']) {
+      expect(page.times(day), 1, reason: '$day: ${page.lines}');
+    }
+    expect(page.says('A late bill.'), isTrue);
+    for (final said in [
+      'The stock is counted, 10:30',
+      'The bank is reconciled, 10:10',
+      'Rates are recorded\nInvoices are issued',
+    ]) {
+      expect(words.contains(said), isTrue, reason: '$said: ${page.lines}');
+    }
+    // Two that say nothing but that they were done stay two.
+    expect(page.times('Finding in a closing explained'), 2, reason: '${page.lines}');
+    expect(page.times('Item of a closing completed'), 2, reason: '${page.lines}');
+    expect(page.says('Only the latest are listed.'), isTrue);
+  });
+
+  testWidgets('a signature over what stood here before says that, and who gave it', (tester) async {
+    final page = await _period(
+      tester,
+      wholePeriod(
+        november,
+        approval: {
+          'standing': null,
+          'chain': [
+            {...signedOff, 'binds_current_state': false},
+          ],
+        },
+      ),
+      part: 'Signing',
+      more: {
+        '$closingPath/11/packages': {
+          'data': {'may_be_made': <Object>[], 'packages': <Object>[]},
+        },
+      },
+    );
+    expect(
+      page.reads(['Review', 'Covers an earlier state of the period']),
+      isTrue,
+      reason: '${page.lines}',
+    );
+    expect(page.says('Signed by Example reviewer, 14 Dec 2026'), isTrue, reason: '${page.lines}');
+    expect(page.says('Asked by Example accountant, 13 Dec 2026'), isTrue);
+    expect(page.says('Covers the period as it stands now'), isFalse);
   });
 
   // ─── What a period is closed without, and who may close it ───
