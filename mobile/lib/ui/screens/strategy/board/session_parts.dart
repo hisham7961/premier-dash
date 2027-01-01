@@ -95,7 +95,7 @@ class JudgedBy extends StatelessWidget {
   }
 }
 
-/// The options on one line of nought to a hundred. Those that stand at the same place stand over each other.
+/// The options on one line of nought to a hundred that rises with the reading. Those that stand at the same place stand over each other.
 class _Beside extends StatelessWidget {
   const _Beside(this.points);
 
@@ -125,8 +125,8 @@ class _Beside extends StatelessWidget {
               ),
               for (final MapEntry(key: value, value: hues) in places.entries)
                 for (final (at, hue) in hues.indexed)
-                  Positioned(
-                    left: value / 100 * (room.maxWidth - size),
+                  PositionedDirectional(
+                    start: value / 100 * (room.maxWidth - size),
                     bottom: size * at,
                     child: DecoratedBox(
                       decoration: BoxDecoration(shape: BoxShape.circle, color: context.shades.tile),
