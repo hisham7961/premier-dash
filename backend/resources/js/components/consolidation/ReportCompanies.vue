@@ -37,7 +37,7 @@ const rows = computed(() => props.report.companies.filter(({ company }) => compa
     key: one.company.id,
     name: one.company.name,
     mark: one.currency,
-    share: one.left_out ? null : one.ownership,
+    share: one.left_out ? undefined : one.ownership,
     out: !one.counts,
     says: [
         one.left_out ? null : asCell(one.method, locale.value),
@@ -54,6 +54,8 @@ const rows = computed(() => props.report.companies.filter(({ company }) => compa
     lists: LISTS.map((what) => ({ what, accounts: (one.accounts?.[what] ?? []).map((account, at) => ({ ...account, id: at })) })).filter(({ accounts }) => accounts.length > 0),
 })));
 
+/* What a company this reader does not hold lacks is counted in the lead, so it is named here, without the name of the company. */
+const notYours = computed(() => props.report.companies.filter(({ company }) => !company).flatMap((one) => [...(one.left_out ? [one.left_out] : []), ...one.reasons]));
 const accountColumns = computed(() => [
     { key: 'code', label: word('code'), mono: true },
     { key: 'name', label: word('account'), primary: true },
@@ -83,6 +85,7 @@ const accountColumns = computed(() => [
         </template>
       </HeldCompanies>
     </SheetPart>
+    <SheetPart v-if="notYours.length > 0" :title="t('consolidation.notYours')"><GroupReasons :reasons="notYours" /></SheetPart>
   </Sheet>
 </template>
 

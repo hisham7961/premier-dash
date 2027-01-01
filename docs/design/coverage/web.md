@@ -5,7 +5,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kind | Web | Phone | A line of its own | Done |
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
-| Rows of tabs | 92 | 29 | 65 | 0 |
+| Rows of tabs | 93 | 29 | 65 | 0 |
 | Dialogs and forms over a page | 717 | 0 | 343 | 1 |
 | Questions before an act | 155 | 3 | 80 | 0 |
 | Forms in a page | 56 | 20 | 36 | 4 |
@@ -23,7 +23,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Parts | 1744 | 1569 | 2165 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3527 | 2356 | 3966 | 53 |
+| All | 3528 | 2356 | 3966 | 53 |
 
 19 that the release before had and this one has not.
 
@@ -32,7 +32,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Entrance (`entrance`) | 37 | 16 | 17 | 27 |
 | Dashboard and analysis (`dashboard`) | 36 | 51 | 201 | 210 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 8 |
-| Finance (`finance`) | 56 | 21 | 51 | 74 |
+| Finance (`finance`) | 57 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
 | Sales (`sales`) | 7 | 2 | 6 | 6 |
 | Customers (`customers`) | 8 | 3 | 3 | 5 |
@@ -155,7 +155,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rswkj | `file:WhatIf.export` | file | `/api/v1/analytics/what-if/scenarios/export` |  |
 | rswkj | `file:Budget.export` | file | `/api/v1/budgets/export` |  |
 
-## Finance (38 lines, 33 surfaces within them)
+## Finance (38 lines, 34 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -170,8 +170,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r·wkj | `web:consolidation.structure` | T13 Structure | `/finance/consolidation/:group/structures/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r·wkj | `web:consolidation.policy` | T9 Settings | `/finance/consolidation/:group/policies/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r·wkj | `web:consolidation.chart` | T13 Structure | `/finance/consolidation/:group/charts/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:consolidation.reports` | T6 Paper | `/finance/consolidation/:group/reports` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `tabs:GroupReportsPage.filters.kind@GroupReportsPage`, `tabs:GroupReportsPage.filters.kind@GroupReportsPage~2` | tabs | in it | |
+| ····j | `web:consolidation.reports` | T6 Paper | `/finance/consolidation/:group/reports` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| | `tabs:GroupReportsPage.filters.kind@GroupReportsPage`, `tabs:GroupReportsPage.filters.kind@GroupReportsPage~2`, `tabs:GroupReportsPage.filters.kind@GroupReportsPage~3` | tabs | in it | |
 | r···j | `web:consolidation.matches` | T3 Register | `/finance/consolidation/:group/matches` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:GroupMatchesPage.state` | tabs | in it | |
 | | `dialog:consolidation.contacts.settleTitle`, `dialog:consolidation.matches.verifyTitle`*, `dialog:consolidation.matches.refuseTitle`*, `dialog:consolidation.matches.findTitle` | dialog | in it | |

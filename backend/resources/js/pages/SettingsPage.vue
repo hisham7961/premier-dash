@@ -181,7 +181,7 @@ if (!auth.isFromOutside) onMounted(identities.load);
         <div class="rest">
             <!-- How many, and which: one matter, and the act that ends them all beside it. -->
             <Tile :title="t('settings.sessions')" :wide="7">
-                <template v-if="sessionRows.length" #acts><UiButton size="sm" variant="danger-quiet" @click="askToLeave">{{ t('settings.revokeAll') }}</UiButton></template>
+                <template #acts><UiButton size="sm" variant="danger-quiet" @click="askToLeave">{{ t('settings.revokeAll') }}</UiButton></template>
                 <StateBlock v-if="sessions.blocked.value" depth="line" :state="sessions.state.value" @retry="sessions.load" />
                 <StateBlock v-else-if="!sessions.data.value" state="loading" :rows="3" />
                 <div v-else class="signed">

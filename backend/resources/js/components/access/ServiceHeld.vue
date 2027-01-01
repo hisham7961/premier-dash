@@ -41,6 +41,7 @@ const facts = computed(() => {
         { key: 'checked', label: t('admin.integrations.lastChecked'), value: provider.last_checked_at ? formatDateTime(provider.last_checked_at, locale.value) : null },
     ];
 });
+const isBegun = computed(() => Boolean(props.provider.secret_last_four) || Object.values(props.provider.public_config ?? {}).some(Boolean));
 /** What the form will ask for, what it cannot do without first. */
 const asks = computed(() => [...Object.values(props.provider.public_fields ?? {}), ...(props.provider.secret_field ? [props.provider.secret_field] : [])].sort((a, b) => Number(b.required) - Number(a.required)));
 const groups = computed(() => [true, false].map((wide) => (props.provider.privacy_fields ?? []).filter((field) => props.widens.includes(field) === wide)));
@@ -49,6 +50,8 @@ const groups = computed(() => [true, false].map((wide) => (props.provider.privac
 <template>
   <div class="held">
     <template v-if="!service.isSetUp">
+      <!-- Half set up: what is stored already, the last four of the key with it. -->
+      <FactList v-if="isBegun" :facts="facts" />
       <ul class="held__asks">
         <li v-for="one in asks" :key="one.label" :class="{ 'is-needed': one.required }"><i aria-hidden="true" /><span>{{ label(one) }} <small v-if="one.required">{{ t('admin.integrations.required') }}</small></span></li>
       </ul>

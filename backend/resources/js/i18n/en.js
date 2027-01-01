@@ -15403,6 +15403,7 @@ export default {
             changeBody: 'Only how it looks in Premier changes. Nothing is sent to Odoo.',
             nameHint: 'Leave it empty to use its name in Odoo: {name}.',
             readOn: 'Read on {on}',
+            neverRead: 'Not read yet',
             outOf: { one: '1 company is taken out of Premier.', other: '{n} companies are taken out of Premier.' },
             accountUnknown: 'No Odoo account',
             inAccount: {
@@ -19291,6 +19292,8 @@ export default {
             versionWord: 'Version',
             twiceIs: 'One business or two',
             nothingWaits: 'Nothing waits for anybody',
+            waitsForWhole: 'What waits is shown to whoever holds every company.',
+            waitsWithAmounts: 'No version of a paper waits. Dealings and group entries that wait are shown with the amounts alone.',
             openReport: 'Open the report',
         },
         ask: {

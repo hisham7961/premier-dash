@@ -59,3 +59,21 @@ test('the way back to everything worth ordering is there while one kind of it do
     assert.match(text, /Show every suggestion/);
     assert.match(text, /Try again|Retry/i);
 });
+
+test('every browser can be signed out while the list of them does not answer', async () => {
+    const page = await openPage('/settings', { answers: { '/auth/sessions': wrong }, otherwise: { data: [], meta: {} } });
+    const text = page.text();
+    page.close();
+
+    assert.match(text, /Sign out everywhere|Sign out of every/i);
+});
+
+test('a brand can be written while the list of brands does not answer', async () => {
+    const page = await openPage('/admin/brands', { answers: { '/admin/brands': wrong }, otherwise: { data: [], meta: {} } });
+    try {
+        await page.click('Add a brand');
+        assert.match(page.text(), /After saving, add a rule/);
+    } finally {
+        page.close();
+    }
+});
