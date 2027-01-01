@@ -524,6 +524,7 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
     return ChoiceRow(
       name,
       about: about,
+      isOfSeveral: true,
       isChosen: chosen.contains(id),
       onTap: match['digest'] == null
           ? null

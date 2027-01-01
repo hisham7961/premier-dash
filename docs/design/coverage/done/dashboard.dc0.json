@@ -20,6 +20,11 @@
       "by": "dc0",
       "on": "2026-12-30",
       "words": "dc0, 2026-12-30: made in the Explorer from revenue and orders by customer, downloaded as CSV, XLSX and PDF in Arabic and English, and each opened"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2027-01-01",
+      "words": "The ranking of customers on paper: 856,521.966 KWD leads over twenty of fifty-five customers, and every row has its bar beside the amount, so the three that matter are seen before a figure is read. One upright A4 in each language, the days and the companies in its head."
     }
   },
   "file:Export.download": {
@@ -43,6 +48,11 @@
       "by": "dc0",
       "on": "2026-12-30",
       "words": "dc0, 2026-12-30: sales by customer made as CSV, XLSX and PDF in Arabic and English, downloaded by the button of the page and each opened"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2027-01-01",
+      "words": "The sheets as they come down: 264 invoices over twelve A4 across with the head again on every page, 284 receivables over eight, profit and loss with 7,017,241.698 KWD net leading and the year it is compared with as a small remark, the summary with its four figures. Nothing is cut at an edge in either language. In the Arabic summary the word for not available still breaks over two lines in its narrow column."
     }
   },
   "file:Export.index": {
@@ -66,6 +76,11 @@
       "by": "dc0",
       "on": "2026-12-30",
       "words": "dc0, 2026-12-30: the list was read with files that are ready and with one that is held"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2027-01-01",
+      "words": "The page of exports at 1440 in Arabic dark and English light and at 390: the form for a new one first, the one being made with how far it is, and under it those that are ready, waiting or failed, each with its format, its day and what can be done with it. A failed one says why in its own row."
     }
   },
   "file:Export.store": {
@@ -89,6 +104,11 @@
       "by": "dc0",
       "on": "2026-12-30",
       "words": "dc0, 2026-12-30: given for each of the three forms in both languages, and the file came to the head of the list"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2027-01-01",
+      "words": "Asked for as invoices, receivables by age, profit and loss, sales by customer and by brand, and the financial summary. What is written is the report that was chosen for the days and companies that were chosen, and a report without rows is made too, with the reason large where the table would be."
     }
   },
   "part:AnalysisView": {

@@ -21,6 +21,11 @@
       "by": "dg0",
       "on": "2026-12-30",
       "words": "All three kinds were made and downloaded in both languages and opened: one sheet A1 to T12, one page of PDF, the same figures in each. The first company's file is held by the policy of its ledger and says who may release it."
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2027-01-01",
+      "words": "The last quarter of 2026 with seven lines on a wide sheet: budget, actual and the difference, and how each stands in words, over the budget, on the way or reached, where the code stood. The hour the books were read is one a person can read. The reason of an estimate is still a wall of twelve lines, as the server says it."
     }
   },
   "file:Reorder.export": {
@@ -45,6 +50,11 @@
       "by": "dg0",
       "on": "2026-12-30",
       "words": "Asked through its own address as the owner in CSV, XLSX and PDF, each in both languages, downloaded and opened: 6 rows, one sheet, one page of PDF from the right in Arabic. For the first company the policy on files with an incomplete ledger held it, as it should."
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2027-01-01",
+      "words": "Fifteen products to reorder on two upright A4, what each needs beside its stock, and one that could not be judged says so in words instead of a code. Without rows it is now one A4 that names what each row would hold, where it was a sheet as wide as its empty columns."
     }
   },
   "file:WhatIf.export": {
@@ -69,6 +79,11 @@
       "by": "dg0",
       "on": "2026-12-30",
       "words": "Two scenarios were kept for the second company, a price up by a tenth and expenses down by a twentieth, and compared: CSV, XLSX and PDF in both languages, 27 columns, two rows, the change of the first being exactly a tenth of the revenue. Both were deleted afterwards."
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2027-01-01",
+      "words": "Three suppositions side by side on one upright A4: a row for each figure and a column for each supposition, measured and simulated told apart under the title. It was a strip two metres wide with a supposition to a row, which no printer takes. The values of the other files are as they were."
     }
   },
   "web:budgets": {
