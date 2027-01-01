@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Columns, Course, EntryRow, FoldRow;
+import 'package:premier_dashboard/ui/screens/strategy/guard/forecasts_drawn.dart' show SaidMonths;
 import 'package:premier_dashboard/ui/screens/strategy/guard/guardians_screens.dart'
     show SeverityCount;
 import 'package:premier_dashboard/ui/screens/strategy/guard/incident_screen.dart' show stepOf;
@@ -937,12 +938,28 @@ void main() {
     testWidgets('say what is expected, what came in and how far off', (tester) async {
       final screen = await _open(tester, 'strategy.forecasts');
 
+      // The one in the lead: the month that is next, and why no bounds are drawn.
       expect(screen.lines, contains('No range: too few months to tell one'));
       expect(screen.says('Moving average, version 1'), isTrue);
-      expect(screen.lines, contains('Within the range'));
-      expect(screen.says('Off on average: Too few to say'), isTrue);
+      expect(screen.says('No forecast of it is over yet'), isTrue);
+      expect(screen.says('4 of 5 within the range'), isTrue);
       expect(screen.says('Off on average: 8.4%'), isTrue);
-      expect(screen.lines, contains('−1.9%'));
+
+      // Another is chosen where it says how well it was foretold, and takes the lead with its months.
+      await screen.tap('Revenue (orders)');
+      expect(screen.says('45,200.000 to 54,100.000 KWD'), isTrue);
+      expect(screen.says('Expected 51,600.000 KWD, off by −1.9%'), isTrue);
+      expect(screen.lines, isNot(contains('No range: too few months to tell one')));
+    });
+
+    testWidgets('read under the finger how a month that is over came in', (tester) async {
+      final screen = await _open(tester, 'strategy.forecasts');
+      await screen.tap('Revenue (orders)');
+      final drawn = find.byType(SaidMonths);
+      await tester.tapAt(tester.getTopLeft(drawn) + const Offset(20, 60));
+      await tester.pumpAndSettle();
+
+      expect(screen.says('Within the range, off by −1.9%'), isTrue);
     });
 
     testWidgets('say that there is none yet', (tester) async {

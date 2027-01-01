@@ -52,6 +52,13 @@ test('a plan nobody tried says so, tells what is not agreed, and starts nothing'
     page.close();
 });
 
+test('a time that is no whole number of hours says both', async () => {
+    const page = await open('plans/5', { [`${at}/continuity/plans/5`]: { data: plan({ back_within_minutes: 190, versions: [version(1, 'in_force', { back_within_minutes: 190, loses_at_most_minutes: 1500 })] }) } });
+    for (const words of ['3 hours, 10 minutes', '1 day, 1 hour']) assert.ok(read(page).includes(words), words);
+    assert.ok(!read(page).includes('190 minutes'));
+    page.close();
+});
+
 test('a trial is written down with what was found, and one at a table is not asked how long it took', async () => {
     const sent = [];
     const page = await open('plans/5', { [`${at}/continuity/plans/5`]: { data: plan() }, [`${at}/continuity/choices`]: { data: { people: [{ id: 1, name: 'First Person' }], papers: [] } }, [`POST ${at}/continuity/plans/5/exercises`]: ({ body }) => { sent.push(body); return { data: plan() }; } });

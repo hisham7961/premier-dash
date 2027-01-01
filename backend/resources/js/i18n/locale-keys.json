@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37822,
+    "count": 37823,
     "web_count": 34295,
-    "handset_count": 24305,
+    "handset_count": 24310,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -8102,6 +8102,7 @@
         "enterprise.terms.missingToStep",
         "enterprise.terms.moreActs",
         "enterprise.terms.nameNotKnown",
+        "enterprise.terms.neededToWorkOut",
         "enterprise.terms.newer",
         "enterprise.terms.noContract",
         "enterprise.terms.noCredits",
