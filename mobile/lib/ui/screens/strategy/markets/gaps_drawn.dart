@@ -207,11 +207,14 @@ class GapRow extends StatelessWidget {
       for (final line in linesOf(desk, one))
         if (!said.contains(line) && line != seen && line != standing) line,
     ];
-    final differs = beside(desk.strings, [
-      if (!said.contains(standing)) standing,
-      if (one['market'] != null) desk.name(one['market']),
-      if (!said.contains(seen)) amidLine(seen),
-    ]);
+    final differs = beside(
+      desk.strings,
+      amidLines([
+        if (!said.contains(standing)) standing,
+        if (one['market'] != null) isolated(desk.name(one['market'])),
+        if (!said.contains(seen)) seen,
+      ]),
+    );
     final (hue, bead) = markOfGap(context, wordOf(one['state']));
 
     return kit.EntryRow(
