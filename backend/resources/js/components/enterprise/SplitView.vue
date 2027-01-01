@@ -95,7 +95,7 @@ const more = computed(() => props.waits.columns.slice(1).map((column) => {
       <DotCount :count="allOf(waits)" class="split__dots" />
     </Tile>
     <Tile v-if="said" :title="words(said.title)" :wide="12" :hue="said.sentences.some(({ tone }) => ['act', 'watch'].includes(tone)) ? 'amber' : 'teal'" :to="said.sentences.find(({ link }) => link)?.link">
-      <p v-for="one in said.sentences" :key="one.said.text" class="split__waits" :class="{ 'split__alone': said.sentences.length === 1 }"><ToneMark v-if="one.tone" :tone="one.tone" class="split__tone" />{{ words(one.said) }}</p>
+      <p v-for="one in said.sentences" :key="one.said.text" class="split__waits" :class="{ 'split__alone': said.sentences.length === 1, 'split__alone--tall': said.sentences.length === 1 && first }"><ToneMark v-if="one.tone" :tone="one.tone" class="split__tone" />{{ words(one.said) }}</p>
     </Tile>
     <SplitList v-if="tight && !isAlone" v-model="chosen" :now="now" :name="NAME" :state="STATE" :since="SINCE" />
   </Gripping>
@@ -122,6 +122,8 @@ const more = computed(() => props.waits.columns.slice(1).map((column) => {
 .split__waits { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); overflow-wrap: anywhere; }
 /* One sentence on a piece of its own is read from afar. */
 .split__alone { margin-block-start: auto; font-size: var(--type-4); line-height: var(--leading-head); text-wrap: balance; }
+/* Beside what waits it has a tall piece to itself, and fills it. */
+@media (min-width: 1200px) { .split__alone--tall { font-size: var(--type-5); } }
 .split__foot { margin-block-start: auto; padding-block-start: var(--space-3); }
 .split__dots { max-inline-size: 220px; margin-block-start: var(--space-2); }
 </style>
