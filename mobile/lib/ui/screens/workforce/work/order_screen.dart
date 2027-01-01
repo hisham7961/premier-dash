@@ -182,6 +182,7 @@ class _OrderScreenState extends State<OrderScreen> {
         ? ([grip]) => _Asks(
             told,
             order,
+            asked: open,
             grip: grip,
             send: listOfActs(order).contains('answer')
                 ? (said, {required byField}) => work.act(
@@ -449,8 +450,10 @@ class _Stands extends StatelessWidget {
 // ─── What it asks ───
 
 class _Asks extends StatelessWidget {
-  const _Asks(this.told, this.order, {required this.send, this.grip});
+  const _Asks(this.told, this.order, {required this.send, this.asked, this.grip});
 
+  /// The question among what was said, so that who asked and when stand with it; null where it is not told.
+  final Json? asked;
   final Json told;
   final Json order;
   final Future<void> Function(Json said, {required bool byField})? send;
@@ -474,6 +477,14 @@ class _Asks extends StatelessWidget {
           spacing: Space.three,
           children: [
             if (grip case final cut?) BesideGrip(cut, child: name) else name,
+            if (asked case final one?)
+              Text(
+                together(strings, [
+                  if (Somebody.from(one['by']) case final who?) isolated(who.name(strings)),
+                  momentOf(context, one['at']),
+                ]),
+                style: context.type.bodySmall,
+              ),
             AnswerHere(
               key: ValueKey('${waits['asked']}'),
               question: waits['asked'] as String?,
