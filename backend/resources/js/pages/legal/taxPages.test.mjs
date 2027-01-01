@@ -254,6 +254,18 @@ test('a tax the law works out in another currency says so, and is shown in the r
     assert.doesNotMatch(await taxPosition(position({ currency: 'KWD', books_currency: 'KWD' })), /the currency the rule names|For reading only/);
 });
 
+test('a figure nobody has in the currency of the reader, and a base of sales nobody has, say why', async () => {
+    const riyals = (value) => ({ ...estimate(value), currency: 'SAR', decimals: 2 });
+    const text = await taxPosition(position({
+        currency: 'SAR', books_currency: 'KWD',
+        figures: { tax_estimated: riyals('6000.00'), sales_base: unavailable('data_not_available', 'Two documents carry no amount.', 'مستندان بلا مبلغ.') },
+        in_your_currency: { currency: 'KWD', on: '2026-12-31', figures: { tax_estimated: unavailable('no_rate', 'No exchange rate is known for that day.', 'لا سعر صرف لذلك اليوم.') } },
+    }));
+
+    assert.match(text, /Two documents carry no amount\./);
+    assert.match(text, /For reading only\.[\s\S]*Estimated tax: No exchange rate is known for that day\./);
+});
+
 test('of reasons that begin alike each sentence is said once', () => {
     assert.deepEqual(eachSentenceOnce([
         'Odoo posted no tax. Nothing can be shown.', null, 'Odoo posted no tax. Nothing can be shown.', 'Odoo posted no tax. No bill carries one.',
