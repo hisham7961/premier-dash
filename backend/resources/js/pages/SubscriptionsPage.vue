@@ -70,6 +70,7 @@ const filters = useFilterStore();
 const filterOpen = ref(false);
 const view = ref('movement');
 const renewalDays = ref(30);
+const HORIZONS = [7, 14, 30, 60, 90];
 
 const views = computed(() => [
     { value: 'movement', label: t('subscriptions.view.movement') },
@@ -370,6 +371,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
             <SegmentedTabs v-model="view" :options="views" :aria-label="t('subscriptions.title')" />
             <p v-if="forRange && !(view === 'movement' && movement.isReady.value && !bridge?.available)" class="cover">
                 <StatusChip v-if="!coverIsUsual" :tone="COVER_TONE[forRange.state] ?? 'neutral'" :label="t(`subscriptions.coverage.${forRange.state}`, {}, forRange.state)" />
+                <span v-if="forRange.days_observed">{{ tn('subscriptions.daysObserved', forRange.days_observed, { n: forRange.days_observed }) }}</span>
                 <b v-if="forRange.gap_days">{{ tn('subscriptions.gapDays', forRange.gap_days, { n: forRange.gap_days }) }}</b>
                 <span>{{ said(forRange) }}</span>
             </p>
@@ -386,6 +388,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
             <Tile v-else-if="!bridge?.available" rank="lead" :wide="12" :title="t('subscriptions.noMovementTitle')">
                 <div class="unseen">
                     <p v-if="forRange" class="unseen__many big">{{ forRange.days_observed ?? 0 }}<small>{{ t('subscriptions.daysObservedLabel') }}</small></p>
+                    <p v-if="forRange?.gap_days" class="unseen__why">{{ tn('subscriptions.gapDays', forRange.gap_days, { n: forRange.gap_days }) }}</p>
                     <span class="unseen__days hatched" dir="ltr" aria-hidden="true"><i /></span>
                     <p class="unseen__why">{{ said(forRange) ?? movementRefusal }}</p>
                     <p v-if="movementRefusal !== said(forRange)" class="unseen__why">{{ movementRefusal }}</p>
@@ -444,6 +447,11 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 
         <!-- ── Renewals ───────────────────────────────────────────────────────────── -->
         <template v-else-if="view === 'renewals'">
+            <!-- Over how many days it is asked can be changed where the answer to one of them does not come. -->
+            <div v-if="renewals.blocked.value" class="within" role="group" :aria-label="t('subscriptions.withinDays')">
+                <span>{{ t('subscriptions.withinDays') }}</span>
+                <button v-for="days in HORIZONS" :key="days" type="button" class="within__one" :aria-pressed="renewalDays === days ? 'true' : 'false'" @click="renewalDays = days">{{ tn('subscriptions.lifetimeDays', days, { n: days }) }}</button>
+            </div>
             <PageComing v-if="renewals.state.value !== 'ready'" :state="renewals.state.value" :rows="[96, 200]" @retry="renewals.load()" />
             <template v-else>
                 <Gripping form="step" :rows="[110, 190]">
@@ -451,7 +459,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                         <Tile rank="lead" :grips="next || renewalTotals.overdue_count ? grips : {}" :title="t('subscriptions.renewalsDue')">
                             <div class="within" role="group" :aria-label="t('subscriptions.withinDays')">
                                 <span>{{ t('subscriptions.withinDays') }}</span>
-                                <button v-for="days in [7, 14, 30, 60, 90]" :key="days" type="button" class="within__one" :aria-pressed="renewalDays === days ? 'true' : 'false'" @click="renewalDays = days">{{ tn('subscriptions.lifetimeDays', days, { n: days }) }}</button>
+                                <button v-for="days in HORIZONS" :key="days" type="button" class="within__one" :aria-pressed="renewalDays === days ? 'true' : 'false'" @click="renewalDays = days">{{ tn('subscriptions.lifetimeDays', days, { n: days }) }}</button>
                             </div>
                             <p class="worth big"><MoneyText :value="renewalTotals.total" :currency="renewalTotals.currency" /></p>
                             <p class="quiet counts"><span>{{ t('subscriptions.renewalsCount') }} <b>{{ renewalTotals.count }}</b></span><span>{{ t('subscriptions.renewalsCustomers') }} <b>{{ renewalTotals.customers }}</b></span></p>

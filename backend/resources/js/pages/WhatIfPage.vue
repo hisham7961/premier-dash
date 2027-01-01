@@ -43,6 +43,7 @@ import { useResource } from '../composables/useResource.js';
 import { figure, isolate } from '../components/figureText.js';
 import { formatDecimal, formatPercent } from '../lib/money.js';
 import { isAvailable } from '../lib/metric.js';
+import { whyMissing } from '../lib/figureNotes.js';
 import { refusalsOf } from '../lib/refusals.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useOpenable } from '../composables/useOpenable.js';
@@ -210,6 +211,13 @@ const follows = computed(() => (simulated.value === null ? [] : [
         { key: 'distance', label: t('whatIf.breakEvenDistance'), metric: simulated.value.break_even.distance },
     ] : []),
 ]));
+/** Why one of the three is not known stands under them, as it stood in the place of the figure. */
+const followsSaid = computed(() => whyMissing(follows.value, { t, locale: locale.value }));
+/** The same for the lines of the table: a line that was never measured says why, and not only that the figure is not there. */
+const linesSaid = computed(() => [...new Set([
+    ...refused.value.map((row) => `${row.label} \u2014 ${said(row.scenario)}`),
+    ...whyMissing(rows.value.filter((row) => !row.percent && !said(row.scenario)).flatMap((row) => [row.baseline, row.scenario].filter(Boolean).map((metric) => ({ label: row.label, metric }))), { t, locale: locale.value }),
+])]);
 /** Whether the cash comes on a day anybody can name is part of the figure, so it stands with the sentence about it. */
 const cashSaid = computed(() => {
     const cash = simulated.value?.cash_flow_impact;
@@ -331,13 +339,14 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
                         />
                     </Tile>
                     <Tile v-if="follows.length" :title="t('whatIf.cashAndEven')" :wide="12">
-                        <dl class="follows"><div v-for="fact in follows" :key="fact.key"><dt>{{ fact.label }}</dt><dd class="figure-column"><FigureText :metric="fact.metric" /></dd></div></dl>
+                        <dl class="follows"><div v-for="fact in follows" :key="fact.key"><dt>{{ fact.label }}</dt><dd class="figure-column"><FigureText :metric="fact.metric" :signed="fact.key !== 'even'" /></dd></div></dl>
+                        <NoteLine v-if="followsSaid.length" :notes="followsSaid" />
                         <NoteLine :notes="[cashSaid, saidOf(simulated.break_even, 'assumes')]" />
                     </Tile>
                 </template>
             </LeadArea>
 
-            <Sheet v-if="simulated" :title="t('whatIf.everyLine')" :notes="refused.map((row) => `${row.label} \u2014 ${said(row.scenario)}`)">
+            <Sheet v-if="simulated" :title="t('whatIf.everyLine')" :notes="linesSaid">
                 <SheetPart flush>
                     <DataTable :columns="resultColumns" :rows="rows" row-key="key">
                         <template #cell-baseline="{ row }">

@@ -153,6 +153,8 @@ const keep = () => dialog.ask({
 </script>
 
 <template>
+  <!-- Whose question it is can be changed where that of one company does not come. -->
+  <div v-if="question.blocked.value && $slots.whose" class="ask__choices"><slot name="whose" /></div>
   <ResourceState :resource="question" :rows="8">
     <div v-if="told && form" ref="top" class="ask" :class="{ 'ask--told': isAnswered }">
       <!-- That an answer came is said to whoever does not see it take the lead. -->
