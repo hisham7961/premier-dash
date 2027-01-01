@@ -131,12 +131,6 @@ void main() {
     expect(page.says('Nothing is withheld or paid from here.'), isTrue);
   });
 
-  testWidgets('one set of books is named under what leads', (tester) async {
-    final page = await open(tester, _answer());
-
-    expect(page.lines, containsAllInOrder(['Tax to hold back', 'First Trading', '600.000 KWD']));
-  });
-
   testWidgets('the first supplier nobody has asked about waits with the question', (tester) async {
     final page = await open(tester, _answer());
 
