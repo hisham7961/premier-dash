@@ -63,3 +63,10 @@ test('nothing stands there where the provider names no storage, and Arabic says 
     assert.doesNotMatch(arabic.read(), /enterprise\.reports|Waits for a yes/);
     await arabic.page.close();
 });
+
+test('the storage a reading waits for says beside what leads when it was met', async () => {
+    const { default: Part } = await import('./StorageOfAnAccount.vue');
+    const { show } = await import('../../../testing/drawings.mjs');
+    const page = await show(Part, { account: 12, life: life([storage()]), only: 'waiting' });
+    assert.match(plain(page.text()), /Dec 22, 2026/);
+});

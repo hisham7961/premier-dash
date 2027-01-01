@@ -10,6 +10,7 @@ import DayLine from '../../DayLine.vue';
 import DotCount from '../../layout/DotCount.vue';
 import FunnelBlock from '../blocks/FunnelBlock.vue';
 import LongBars from './LongBars.vue';
+import WhyMissing from '../WhyMissing.vue';
 import OpenableName from '../../OpenableName.vue';
 import PartBands from './PartBands.vue';
 import Posts from '../../marks/Posts.vue';
@@ -162,6 +163,19 @@ const isMany = computed(() => beside.value.length > 6 && props.drawing.kind !== 
 const besideUnit = computed(() => (block.value?.whole ?? ofBars.value?.bars.find(({ value }) => placeOf(value) !== null)?.value ?? (props.drawing.title ? props.drawing.tiles[0].value : props.lead.value)));
 
 /** To the last digit, for whoever reads a figure out of the picture. */
+/** What is drawn here whole has no part of its own under it: why a figure of it is missing, and what an estimate of it rests on, is said under the drawing. Long bars say it themselves. */
+const resting = computed(() => {
+    const own = props.drawing.isWhole && !liesDown.value && !lies.value ? block.value : null;
+    const of = (title, metric) => ({ label: words(title) ?? t('enterprise.ground.unnamed'), metric });
+    if (own === null) return [];
+    const all = own.kind === 'steps' ? [own.from, ...own.steps, own.to].map(({ title, value }) => of(title, value))
+        : own.kind === 'funnel' ? own.stages.map(({ title, value }) => of(title, value))
+        : own.kind === 'bars' ? own.bars.map(({ title, value }) => of(title, value))
+        : own.kind === 'course' ? own.lines.flatMap(({ title, values }) => values.map((value) => of(title, value)))
+        : own.kind === 'table' ? own.rows.flatMap(({ cells }) => own.columns.filter(({ type }) => type === 'figure').map(({ key }) => of(cells[own.columns[0].key], cells[key]))) : [];
+
+    return all.filter(({ metric }) => metric);
+});
 const table = computed(() => {
     if (props.drawing.kind === 'course') return {
         columns: [{ key: 'step', label: t(`enterprise.ground.every.${block.value.every}`) }, ...lines.value.map(({ key, name }) => ({ key, label: name }))],
@@ -256,6 +270,7 @@ const table = computed(() => {
     <span v-else-if="drawing.kind === 'percent'" class="drawn__reach" :class="`hue-${hue}`" aria-hidden="true"><i :style="{ inlineSize: `${Math.max(0.5, placeOf(lead.value))}%` }" /></span>
     <DotCount v-else-if="drawing.kind === 'dots'" :count="placeOf(lead.value)" :lines="8" />
     <p v-if="block?.says && drawing.isWhole" class="drawn__says">{{ isolateFigures(words(block.says)) }}</p>
+    <WhyMissing v-if="resting.length > 0" :figures="resting" />
     <AsTable v-if="table" v-bind="table" />
   </div>
 </template>

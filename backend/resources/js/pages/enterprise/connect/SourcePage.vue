@@ -41,6 +41,8 @@ const facts = computed(() => [
 
 /** What the list of its kinds was told, for the lead over it. */
 const streams = ref(null);
+/** Its readings did not come: what is known of the source itself is said all the same. */
+const isFailed = ref(false);
 const read = computed(() => (streams.value?.data ?? []).filter(({ coverage }) => coverage.state.code !== 'not_read'));
 /** Complete is what every kind that is read has come to: the one that is furthest behind says it. */
 const wholeTo = computed(() => { const all = read.value.map(({ coverage }) => coverage.to); return all.length === 0 || all.includes(null) ? null : [...all].sort()[0]; });
@@ -70,7 +72,7 @@ const partAt = (to) => ({ path: route.path, query: Object.fromEntries(Object.ent
         <template #lead="{ grips }">
           <Tile rank="lead" :title="wholeTo === null ? word('account.parts.reading') : word('source.wholeUpTo')" :wide="12" :grips="grips">
             <p class="until" :class="{ 'until--words': wholeTo === null }">{{ isolateFigures(lead ?? '') }}</p>
-            <StreamList :source="source" :refused-at="partAt('refused')" is-told @read="streams = $event" />
+            <StreamList :source="source" :refused-at="partAt('refused')" is-told @read="streams = $event" @failed="isFailed = $event" />
           </Tile>
         </template>
         <template #beside="{ grips }">
@@ -79,9 +81,9 @@ const partAt = (to) => ({ path: route.path, query: Object.fromEntries(Object.ent
             <p v-if="held" class="says">{{ word('account.heldBack') }}: {{ held }}</p>
             <p v-if="source.account === null" class="theirs">{{ word('source.subtitle') }}</p>
           </Tile>
-          <Tile v-else :hue="isHindered ? 'amber' : 'teal'" :title="word(isHindered ? 'source.notNow' : 'source.next')" :wide="12" :grips="grips" :loading="streams === null">
+          <Tile v-else :hue="isHindered ? 'amber' : 'teal'" :title="word(isHindered ? 'source.notNow' : 'source.next')" :wide="12" :grips="grips" :loading="streams === null && !isFailed">
             <template v-if="isHindered"><p v-if="whyNot" class="says">{{ whyNot }}</p><p v-if="held" class="says">{{ word('account.heldBack') }}: {{ held }}</p></template>
-            <p v-else class="next">{{ next === null ? word('source.noNext') : isolateFigures(formatDateTime(next, locale)) }}</p>
+            <p v-else class="next">{{ streams === null ? word('unknown') : next === null ? word('source.noNext') : isolateFigures(formatDateTime(next, locale)) }}</p>
             <p v-if="source.account === null" class="theirs">{{ word('source.subtitle') }}</p>
           </Tile>
         </template>

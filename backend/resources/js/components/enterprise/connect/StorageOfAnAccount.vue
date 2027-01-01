@@ -36,6 +36,8 @@ const rows = computed(() => (props.life.storages ?? []).map((one) => ({
     about: [one.seen_at ? word('met', { at: at(one.seen_at) }) : null, one.decided_by ? word('decided', { name: asWritten(one.decided_by), at: at(one.decided_at) }) : null],
 })));
 const waiting = computed(() => rows.value.find(({ one }) => one.state === 'asked')?.one ?? null);
+/** When a reading met the one that waits, and who decided of it before. */
+const met = computed(() => rows.value.find(({ one }) => one === waiting.value)?.about.filter(Boolean) ?? []);
 const listed = computed(() => (props.only === 'others' ? rows.value.filter(({ one }) => one !== waiting.value) : rows.value));
 
 // The name goes along: nobody says yes to another one than they saw.
@@ -49,6 +51,7 @@ const decide = (one, how) => dialog.ask({
   <Tile v-if="only === 'waiting' && waiting" v-bind="onSignal(mayDecide)" :title="word('waits')" :wide="12" :grips="grips">
     <p class="host"><bdi>{{ waiting.host }}</bdi></p>
     <p class="says">{{ isolateFigures(word('waitsSays', { host: waiting.host })) }}</p>
+    <p v-for="one in met" :key="one" class="says">{{ isolateFigures(one) }}</p>
     <div v-if="mayDecide" class="do">
       <UiButton variant="primary" @click="decide(waiting, 'approve')">{{ word('approve') }}</UiButton>
       <UiButton variant="ghost" @click="decide(waiting, 'refuse')">{{ word('refuse') }}</UiButton>
