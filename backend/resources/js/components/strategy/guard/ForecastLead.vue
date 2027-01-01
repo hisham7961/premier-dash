@@ -13,6 +13,7 @@ import { formatDate } from '../../../lib/format.js';
 import { inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { percentOf, spanOf } from '../../../lib/strategy/guard.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -45,6 +46,7 @@ const rows = computed(() => alike.value.map((one) => ({
         <p class="next__reach"><small>{{ word('madeOn') }}</small><span>{{ isolateFigures(formatDate(next.made_on, locale)) }}</span></p>
       </div>
       <Range :rows="rows" :currency="next.expected?.currency" :decimals="decimalsOf(next.expected?.value)" :height="rows.length * 72" :label="word('drawn', { name: figure.name })" />
+      <p v-if="next.state !== 'waiting'">{{ word('aheadNone') }} {{ sentenceOf(next.state_said, locale) }}</p>
       <p class="next__how">{{ word('drawnHow') }}</p>
     </div>
   </Tile>

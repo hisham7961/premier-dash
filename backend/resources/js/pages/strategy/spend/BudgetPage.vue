@@ -22,7 +22,7 @@ import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UseScales from '../../../components/strategy/look/UseScales.vue';
 import { amountIn } from '../../../lib/strategy/spend.js';
-import { basisText } from '../../../lib/metric.js';
+import { figureNotes } from '../../../lib/figureNotes.js';
 import { formatDecimal } from '../../../lib/money.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -60,7 +60,8 @@ const lead = computed(() => {
 const wasSpent = computed(() => Number(money.value.spent?.value) > 0);
 /** What went, of what it is made up, and what is still to come. */
 const figures = computed(() => (money.value.is_allowed || wasSpent.value ? ['spent', 'reported', 'estimated', 'held', 'expected'].map((key) => ({ key, label: t(`strategy.spend.figures.${key}`), metric: money.value[key] })).filter(({ key, metric }) => metric && (key !== 'held' || Number(metric.value) > 0)) : []));
-const basis = computed(() => ['spent', 'expected'].map((key) => figures.value.find((one) => one.key === key)?.metric).map((metric) => (metric ? basisText(metric, t, locale.value) : null)).filter(Boolean).join(' '));
+/** What the estimates among them rest on, and why one of them is not known. */
+const basis = computed(() => figureNotes(figures.value, { t, locale: locale.value, basis: true }).map(({ text }) => text).join(' '));
 
 /** The first that waits stands on the signal, unless research stands still: that is said before it. */
 const isStill = computed(() => Boolean(now.value.pauses.everywhere || now.value.pauses.company || now.value.pauses.used_up.length > 0));

@@ -40,7 +40,8 @@ const companies = computed(() => props.record.companies_then.map((one) => {
     return {
         ...one, name: called.value(one.company_id), day: cash ? formatDate(cash.days.end, locale.value) : null,
         why: cash && books.some(({ metric }) => isAvailable(metric)) ? null : cash ? emptyText(cash.metric, t('strategy.parts.notKnown'), t, locale.value) : sentenceOf(one.cash_now.said, locale.value) ?? t('strategy.parts.notKnown'),
-        books: books.filter(({ metric }) => isAvailable(metric)),
+        // One of its books may be without a sum while another has one: it stands there with the reason.
+        books: books.some(({ metric }) => isAvailable(metric)) ? books.map((book) => ({ ...book, none: isAvailable(book.metric) ? null : emptyText(book.metric, t('strategy.parts.notKnown'), t, locale.value) })) : [],
         // Two lengths share a scale only where they are of one currency.
         needs: one.together.map((all) => {
             const own = books.find(({ metric }) => isAvailable(metric) && metric.currency === all.currency)?.metric ?? null;
@@ -73,7 +74,7 @@ const monthColumns = (currency) => [{ key: 'month', label: word('month'), primar
             <h3><bdi>{{ one.name }}</bdi></h3>
             <dl>
               <div v-if="one.why"><dt>{{ word('cash') }}</dt><dd class="then__why">{{ isolateFigures(one.why) }}</dd></div>
-              <div v-for="book in one.books" :key="book.name ?? 'all'"><dt>{{ isolateFigures(word('cashOn', { day: one.day })) }} <bdi v-if="book.name">{{ book.name }}</bdi></dt><dd class="then__figure"><FigureValue :metric="book.metric" /></dd></div>
+              <div v-for="book in one.books" :key="book.name ?? 'all'"><dt>{{ isolateFigures(word('cashOn', { day: one.day })) }} <bdi v-if="book.name">{{ book.name }}</bdi></dt><dd v-if="book.none" class="then__why">{{ isolateFigures(book.none) }}</dd><dd v-else class="then__figure"><FigureValue :metric="book.metric" /></dd></div>
               <div v-for="all in one.needs" :key="all.currency"><dt>{{ word('most') }}</dt><dd class="then__figure"><FigureValue :metric="all.need" /></dd></div>
             </dl>
             <template v-for="all in one.needs" :key="all.currency"><span v-if="all.needWide !== null" class="then__bars" aria-hidden="true"><Stretch v-if="all.cashWide !== null" look="full" hue="azure" :round="8" :style="{ inlineSize: `${all.cashWide}%` }" /><Stretch look="open" hue="coral" :round="8" :style="{ inlineSize: `${all.needWide}%` }" /></span></template>

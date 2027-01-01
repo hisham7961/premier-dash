@@ -27,7 +27,7 @@ const { resource, meta, filters, set } = list;
 const auth = useAuthStore();
 const found = computed(() => withDaysGone(list.rows.value, today()));
 const waiting = computed(() => remediesThatWait(found.value));
-const count = computed(() => tn(`strategy.guard.remedies.${filters.value.state ? 'counted' : 'goingOn'}`, meta.value?.total ?? found.value.length));
+const count = computed(() => tn(`strategy.guard.remedies.${filters.value.state || filters.value.whose ? 'counted' : 'goingOn'}`, meta.value?.total ?? found.value.length));
 
 const states = computed(() => [{ value: '', label: word('going') }, ...choicesOf(REMEDY_STATES, (one) => word(`states.${one}`)), { value: 'all', label: t('strategy.parts.region.everything') }]);
 const whose = computed(() => [{ value: '', label: word('everybody') }, { value: 'mine', label: word('mine') }]);

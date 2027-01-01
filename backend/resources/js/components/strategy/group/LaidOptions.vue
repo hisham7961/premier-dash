@@ -75,7 +75,7 @@ const how = computed(() => props.worked.criteria.map((one) => ({ key: one.key, l
       <template #lead="{ grips }"><Tile rank="lead" :title="title" :period="rates" :wide="12" :grips="grips"><LaidOrder :rows="rows" :available="available" :taken="taken" :taken-none="emptyText(worked.taken, t('strategy.parts.notKnown'), t, locale)" /></Tile></template>
       <template v-if="$slots.beside" #beside="{ grips }"><slot name="beside" :grips="grips" /></template>
     </Gripping>
-    <Tile v-else :title="title" :period="note" :wide="12"><LaidOrder :rows="rows" :available="available" :taken="taken" :taken-none="emptyText(worked.taken, t('strategy.parts.notKnown'), t, locale)" /></Tile>
+    <Tile v-else :title="title" :period="[note, rates].filter(Boolean).join(' ')" :wide="12"><LaidOrder :rows="rows" :available="available" :taken="taken" :taken-none="emptyText(worked.taken, t('strategy.parts.notKnown'), t, locale)" /></Tile>
     <ListNotes :notes="notes" />
     <div class="laid__pair">
       <OptionTies :worked="worked" :called="called" :titles="titles" :forms="forms" />

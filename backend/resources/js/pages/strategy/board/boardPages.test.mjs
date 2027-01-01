@@ -322,3 +322,57 @@ test('nothing on record, one that is gone, a server that fails and one that has 
     assert.ok(waiting.all('[aria-busy="true"]').length > 0 || waiting.text().length > 0);
     waiting.close();
 });
+
+test('a meeting whose answer is not open to the reader can still be called again, and one that came to nothing can still be marked', async () => {
+    const without = (more) => changed('board-sessions-one', (one) => { Object.assign(one, { result: null, asks_the_same_still: false, state: 'heard', ...more }); one.decision.state = 'under_review'; });
+    const withheld = await open('war-room/1', { answers: { '/board-sessions/1': without({ result_withheld: true }) } });
+    assert.ok(buttons(withheld).includes('Call the board again'), buttons(withheld).join(', '));
+    assert.doesNotMatch(withheld.text(), /Was it useful\?/);
+    withheld.close();
+    const bare = await open('war-room/1', { answers: { '/board-sessions/1': without({ result_withheld: false }) } });
+    assert.match(bare.text(), /Was it useful\?/);
+    bare.close();
+});
+
+test('where the voices stand together beside the answer, it is said that this proves nothing', async () => {
+    const page = await open('war-room/1');
+    assert.match(page.text(), /That they agree proves nothing/);
+    page.close();
+});
+
+test('a question that was put off says until when beside the list, also where no day was set for it', async () => {
+    const page = await open('decisions?view=decisions', { answers: { '/decisions': changed('decisions', (rows, it) => { it.data = [{ ...rows[0], state: 'deferred', deferred_until: '2027-03-09', decide_by: null }]; Object.assign(it.meta, { total: 1, last_page: 1, current_page: 1 }); }) } });
+    assert.match(page.text(), /Put off until [^\n]*9[^\n]*\n+Open the question/);
+    page.close();
+});
+
+test('the first of a later page is not called the gravest of all, and a window names the matter it is about', async () => {
+    const later = (at) => changed('inbox', (rows, it) => { it.data = rows.map((one) => ({ ...one, is_overdue: false })); Object.assign(it.meta, { total: 40, last_page: 4, current_page: at }); });
+    const first = await open('decisions', { answers: { '/inbox': later(1) } });
+    assert.match(first.text(), /The gravest/);
+    first.close();
+    const second = await open('decisions?page=2', { answers: { '/inbox': later(2) } });
+    assert.doesNotMatch(second.text(), /The gravest/);
+    second.close();
+    const page = await open('decisions');
+    await page.fire(page.all('button').find((one) => 'data-row' in one.props && /Sales are 34% under/.test(one.text())), 'click');
+    const times = () => page.text().split('Sales are 34% under the usual of these weeks').length;
+    const before = times();
+    await page.click('Put off: Nobody has taken this yet: Sales are 34% under the usual of these weeks');
+    assert.equal(times(), before + 1);
+    page.close();
+});
+
+test('of decisions that are not open to the reader it is neither said that none was approved nor that nothing waits', async () => {
+    const page = (isWithheld) => open('accountability', { answers: { '/accountability': changed('accountability', (one) => {
+        Object.assign(one, { lessons: [], calibrations: [] });
+        Object.assign(one.decisions, { some_are_withheld: isWithheld, carried_out: one.decisions.carried_out.map((its) => ({ ...its, count: 0 })) });
+    }) } });
+    const open_ = await page(false);
+    assert.match(open_.text(), /No decision was approved yet/);
+    assert.match(open_.text(), /No lesson and no advice waits for a word/);
+    open_.close();
+    const shut = await page(true);
+    assert.doesNotMatch(shut.text(), /No decision was approved yet|No lesson and no advice waits for a word/);
+    shut.close();
+});
