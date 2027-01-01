@@ -59,6 +59,15 @@ test('with nothing due the page leads with how many periods are left, and with n
     assert.ok(!done.includes('Not finished'));
 });
 
+test('a period says its stage, what is still to be done while it waits for an answer, and which filing is drawn from it or that none is', async () => {
+    const waiting = period(11, 'November 2026', 'نوفمبر 2026', { next_filing: { due_on: '2099-02-28', obligation_id: 8, title: 'Second example return', title_ar: 'إقرار ثانٍ' }, status: 'in_review', status_label: 'In review', waiting: { stage: 'review' }, open_work: { steps: 2, missing: 0 } });
+    const text = await visit('/legal/closing', { '/legal/closing/periods': list([october, waiting, period(12, 'December 2026', 'ديسمبر 2026')]) });
+
+    inOrder(text, 'Not finished', 'October 2026', 'In progress', 'Every step is done');
+    inOrder(text, 'November 2026', 'Waiting for its review, 2 steps', 'In review, filing due Feb 28, 2099, Second example return');
+    inOrder(text, 'December 2026', 'In progress, Next filing: None on record');
+});
+
 test('a period is opened from the list by somebody who may, for the books they are looking at', async () => {
     const opening = {
         '/legal/closing/periods': list([]),

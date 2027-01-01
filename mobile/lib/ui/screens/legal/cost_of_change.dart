@@ -167,7 +167,7 @@ class CostParts extends StatelessWidget {
                   ),
                   SmallWords(
                     _notes(strings, [
-                      (_nameOf(strings, rule), difference),
+                      (strings('legal.change.difference'), difference),
                       (strings(onSales ? 'legal.change.base' : 'legal.change.costBase'), base),
                     ]),
                   ),
@@ -303,10 +303,10 @@ class _NowThen extends StatelessWidget {
                 end: Figure(one.metric, size: FigureSize.dense),
               ),
           SmallWords(
-            {
-              for (final key in const ['now', 'then', 'difference'])
-                ...CostParts._notes(strings, [('', Metric.from(tax[key]))]),
-            }.toList(),
+            CostParts._notes(strings, [
+              for (final one in amounts) (one.name, one.metric),
+              (strings('legal.change.difference'), Metric.from(tax['difference'])),
+            ]),
           ),
         ],
       ),

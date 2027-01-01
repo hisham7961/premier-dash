@@ -10,6 +10,7 @@ import NothingYet from '../../components/legal/NothingYet.vue';
 import PaperSheets from '../../components/legal/portal/PaperSheets.vue';
 import PortalFrame from '../../components/legal/portal/PortalFrame.vue';
 import ReportsPanel from '../../components/legal/compliance/panels/ReportsPanel.vue';
+import StateBlock from '../../components/StateBlock.vue';
 import Tile from '../../components/layout/Tile.vue';
 import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -50,8 +51,10 @@ const stands = (one) => (one.state === 'open' && one.needed_on ? t('legal.advise
 </script>
 
 <template>
-  <PortalFrame :title="t('legal.portal.tabs.reports')" :mine="mine" :resource="start" form="step">
+  <PortalFrame :title="t('legal.portal.tabs.reports')" :mine="mine" :resource="drawsUp ? null : start" form="step">
     <ReportsPanel v-if="drawsUp" :key="`${mine.entityId.value} ${begins}`" :entity="mine.entityId.value" :actions="actions" :begins="begins" />
+    <!-- What was handed over is asked for apart, and the reports drawn up here do not wait for it. -->
+    <StateBlock v-if="drawsUp && start.blocked.value" :state="start.state.value" @retry="start.load()" />
     <TileGrid v-if="files.length > 0">
       <Tile :rank="drawsUp ? null : 'lead'" :title="t('legal.portal.reportFiles')" :wide="drawsUp ? 12 : 8">
         <PaperSheets class="files" :rows="files" hue="teal" fills>

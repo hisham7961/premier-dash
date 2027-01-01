@@ -771,6 +771,70 @@ void main() {
       expect(find.text('Invoices is read every 10 minutes.'), findsOneWidget);
     });
 
+    testWidgets('each of several under one row keeps the figures it alone spoils', (tester) async {
+      final report = _withEvidence(const {});
+      final data = report['data'] as Map<String, dynamic>;
+      final first = (data['confirmed'] as List).first as Map<String, dynamic>;
+      Map<String, dynamic> without(String name) => {
+        ...first,
+        'check': 'missing_models',
+        'title': {'en': '$name: not installed', 'ar': '$name: غير مثبت'},
+        'affected_figures': [
+          {'key': name, 'name': 'Figure of $name', 'name_ar': name},
+        ],
+      };
+      data['confirmed'] = [
+        {...first, 'affected_figures': <Object>[]},
+        for (final name in ['Orders', 'Invoices', 'Payments']) without(name),
+      ];
+      await open(tester, report: report);
+
+      for (final name in ['Orders', 'Invoices', 'Payments']) {
+        expect(find.text('Figure of $name'), findsOneWidget, reason: 'the page opens on it');
+      }
+      final row = find.textContaining(': not installed');
+      await tester.ensureVisible(row);
+      await tester.pump();
+      await tester.tap(row);
+      await settle(tester);
+      await tester.ensureVisible(find.text('Invoices'));
+      await tester.pump();
+      await tester.tap(find.text('Invoices'));
+      await settle(tester);
+      expect(find.text('Affects'), findsOneWidget);
+      expect(find.text('Figure of Invoices'), findsNWidgets(2));
+    });
+
+    testWidgets('where several accounts were gone through each finding says whose it is', (
+      tester,
+    ) async {
+      final report = _withEvidence(const {});
+      final data = report['data'] as Map<String, dynamic>;
+      final first = (data['confirmed'] as List).first as Map<String, dynamic>;
+      data['scope'] = {
+        'companies': [
+          {'id': 1, 'name': 'North'},
+          {'id': 2, 'name': 'South'},
+        ],
+        'connections': [
+          {'id': 1, 'name': 'Primary'},
+        ],
+      };
+      data['confirmed'] = [
+        {...first, 'company': 'North'},
+        {
+          ...first,
+          'company': 'South',
+          'title': {'en': 'Another thing', 'ar': 'شيء آخر'},
+        },
+      ];
+      await open(tester, report: report);
+
+      for (final name in ['North', 'South']) {
+        expect(find.textContaining(', $name, Primary'), findsOneWidget, reason: name);
+      }
+    });
+
     testWidgets('as many as one row joins are reached under it, each by its own press', (
       tester,
     ) async {

@@ -28,6 +28,25 @@ export const LINES = [
 
 export const hasFigure = (metric) => isAvailable(metric) || isRange(metric);
 
+/**
+ * The entities that have no figure on any of these lines, together where one reason holds for all of it. One whose figures are
+ * missing for different reasons is not among them: each of its lines has its own to say.
+ *
+ * @returns {Array<object[]>}
+ */
+export function silentTogether(lines, entities) {
+    const by = new Map();
+
+    for (const entity of entities) {
+        const metrics = lines.map((line) => line.of(entity));
+        const reasons = new Set(metrics.map((metric) => JSON.stringify([metric?.state, metric?.reason, metric?.detail])));
+        if (metrics.some(hasFigure) || reasons.size !== 1) continue;
+        by.set([...reasons][0], [...(by.get([...reasons][0]) ?? []), entity]);
+    }
+
+    return [...by.values()];
+}
+
 /** The lines at least one entity has a figure for. One that no entity has is said beneath, with why. */
 export const linesWithFigures = (entities) => LINES.filter((line) => entities.some((entity) => hasFigure(line.of(entity))));
 

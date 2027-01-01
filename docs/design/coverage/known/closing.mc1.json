@@ -216,6 +216,11 @@
       "page": "^ClosingPeriodScreen$",
       "what": "^0 KWD \"(الوارد|كشف البنك إلى جانب الدفاتر)\"$",
       "why": "What came in and went out of an account opens under its balance; a nought that stood beside each account is read there"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^\"مطابقة الأرصدة مع الشركات الشقيقة أتمّها [^\"]*\" is \"",
+      "why": "Steps that one person did on one day say who and when once, in the line over all of them; where they differ each says its own."
     }
   ]
 }

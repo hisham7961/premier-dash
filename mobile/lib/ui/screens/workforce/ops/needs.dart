@@ -17,7 +17,17 @@ import 'ops_words.dart';
 
 typedef Need = ({String title, String? why, Somebody? who, String whose, String act, String? to});
 
-typedef _Told = ({String title, String? why, Somebody? who, Object? since, String act, String? to});
+typedef _Told = ({
+  String title,
+  String? why,
+
+  /// How it stands, where [why] is a sentence that does not say it.
+  String? state,
+  Somebody? who,
+  Object? since,
+  String act,
+  String? to,
+});
 
 Need _need(BuildContext context, Object? asOf, _Told told) {
   final strings = Strings.of(context);
@@ -29,7 +39,8 @@ Need _need(BuildContext context, Object? asOf, _Told told) {
     who: who,
     whose: together(strings, [
       if (who != null) isolated(who.name(strings)),
-      ?sinceSaid(context, told.since, asOf, isAfter: who != null),
+      if (told.state case final state?) who == null ? state : amidLine(state),
+      ?sinceSaid(context, told.since, asOf, isAfter: who != null || told.state != null),
     ]),
     act: told.act,
     to: told.to,
@@ -48,6 +59,7 @@ Need needOf(BuildContext context, Strings strings, String key, Json row, Object?
       return _need(context, asOf, (
         title: isolated(requestCalled(strings, row)),
         why: why('forYou'),
+        state: null,
         who: Somebody.from(row['asked_by']),
         since: row['asked_at'],
         act: 'approvals',
@@ -56,12 +68,12 @@ Need needOf(BuildContext context, Strings strings, String key, Json row, Object?
     case 'schedules':
       final isProposed = row['state'] == 'proposed';
       final last = mapOrNull(row['last']);
+      final own = heldBy(strings, row) ?? saidIn(strings, last?['why']);
+      final state = standsAs(row);
       return _need(context, asOf, (
         title: scheduleCalled(strings, row),
-        why:
-            heldBy(strings, row) ??
-            saidIn(strings, last?['why']) ??
-            (isProposed ? why('proposed') : stands(StateOf.schedule, standsAs(row))),
+        why: own ?? (isProposed ? why('proposed') : stands(StateOf.schedule, state)),
+        state: own == null ? null : stateWord(strings, StateOf.schedule, state),
         who: Somebody.from(row['who']),
         since: isProposed ? null : last?['at'],
         act: !listOfActs(row).contains('turn_on')
@@ -87,6 +99,7 @@ Need needOf(BuildContext context, Strings strings, String key, Json row, Object?
                   _ => 'decide',
                 }),
               ),
+        state: null,
         who: null,
         since: row['at'],
         act: isLook
@@ -98,16 +111,18 @@ Need needOf(BuildContext context, Strings strings, String key, Json row, Object?
       ));
     default:
       final title = row['title'] as String?;
+      final own = inLanguage(strings, mapOf(row['why'])['text'], mapOf(row['why'])['text_ar']);
       return _need(context, asOf, (
         title: title == null ? opsSay(strings, 'list.closed') : isolated(title),
         why:
-            inLanguage(strings, mapOf(row['why'])['text'], mapOf(row['why'])['text_ar']) ??
+            own ??
             stands(StateOf.order, row['stage'], switch (key) {
               'work.late' => why('late'),
               'work.failed_today' => why('failed'),
               'work.at_risk' => why('soon'),
               _ => null,
             }),
+        state: own == null ? null : stateWord(strings, StateOf.order, row['stage']),
         who: Somebody.from(row['who']),
         since: row['since'],
         act: switch (row['stage']) {
