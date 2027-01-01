@@ -63,20 +63,7 @@ class _Paper extends PaperPart {
     final asksToFollow = waiting.isEmpty && isUnrecorded && desk.mayOblige;
     final lead = PaperLead(this);
 
-    return [
-      Following(
-        going: file?['state'] == 'waiting',
-        pause: Following.whileAFileWaits,
-        again: (context) => RecordPage.of(context).again(),
-        child: HeldTogether(
-          above: lead.build,
-          below: (grip) => waiting.isNotEmpty
-              ? readings.first(waiting.first, grip)
-              : asksToFollow
-              ? _follow(grip)
-              : _details(grip),
-        ),
-      ),
+    final next = <Widget>[
       if (values.isNotEmpty) ?readings.values(values, but: waiting.firstOrNull),
       // One that is privileged is given to no assistant, and a draft is no contract yet.
       if (clauses.isNotEmpty) readings.clauses(clauses, but: waiting.firstOrNull),
@@ -94,6 +81,24 @@ class _Paper extends PaperPart {
         onFile.about(),
         if (listOf(paper['access_history']).isNotEmpty) onFile.history(),
       ]),
+    ];
+
+    return [
+      Following(
+        going: file?['state'] == 'waiting',
+        pause: Following.whileAFileWaits,
+        again: (context) => RecordPage.of(context).again(),
+        child: HeldTogether(
+          above: lead.build,
+          below: (grip) => waiting.isNotEmpty
+              ? readings.first(waiting.first, grip)
+              : asksToFollow
+              ? _follow(grip)
+              : _details(grip),
+          beneath: [...next.take(1)],
+        ),
+      ),
+      ...next.skip(1),
     ];
   }
 

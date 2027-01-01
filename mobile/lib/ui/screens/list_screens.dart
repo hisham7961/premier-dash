@@ -1218,6 +1218,9 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
           name: invoice.partner ?? invoice.name,
           about: formats.facts([
             if (invoice.partner != null) invoice.name,
+            // A credit note is called by its kind; whether it was settled is told beside it.
+            if (invoice.isCreditNote && !_saysItselfSettled(invoice))
+              ?_paymentWord(strings, invoice),
             if (!invoice.isCreditNote && (invoice.daysOverdue ?? 0) <= 0)
               strings('invoices.due', {'date': formats.dayInList(invoice.dueDate)}),
             ?companyRowWord(widget.filters, invoice.companyId),
@@ -1237,7 +1240,9 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
               // An invoice of which nothing is paid yet says its amount once, and one that is settled says so.
               if (_openPart(invoice) case final open? when open.isZero)
                 Text(
-                  strings('invoices.settled'),
+                  _isOnItsWay(invoice)
+                      ? _paymentWord(strings, invoice)!
+                      : strings('invoices.settled'),
                   style: context.type.bodySmall?.copyWith(
                     fontSize: TypeStep.zero,
                     color: context.shades.text3,
@@ -1286,6 +1291,22 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   /// What is still open of it.
   static Decimal? _openPart(InvoiceRow invoice) => Decimal.tryParse(invoice.amountResidual);
 
+  /// What the books call the state of its payment.
+  static String? _paymentWord(Strings strings, InvoiceRow invoice) =>
+      switch (invoice.paymentState) {
+        final state? => strings.or('invoices.paymentStates.$state', state),
+        null when invoice.state == 'posted' => null,
+        null => strings.or('invoices.states.${invoice.state}', invoice.state),
+      };
+
+  /// Paid by the customer and not yet seen at the bank.
+  static bool _isOnItsWay(InvoiceRow invoice) => invoice.paymentState == 'in_payment';
+
+  /// Whether what stands under the amount tells that nothing is open.
+  static bool _saysItselfSettled(InvoiceRow invoice) =>
+      invoicePaymentNews(invoice.paymentState) == News.calm &&
+      (_openPart(invoice)?.isZero ?? false);
+
   /// The one thing worth saying about an invoice's state, most urgent first.
   ///
   /// A credit note is never overdue, whatever its residual says. Odoo reports a customer credit note's
@@ -1310,7 +1331,12 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
     }
 
     final settled = invoicePaymentNews(invoice.paymentState);
-    if (settled == News.calm) return null;
+    if (settled == News.calm) {
+      // Nothing open is said under the amount. Where that is not known, the state says it.
+      return _saysItselfSettled(invoice)
+          ? null
+          : NewsMark(_paymentWord(strings, invoice)!, news: News.calm);
+    }
 
     return NewsMark(
       invoice.paymentState != null
