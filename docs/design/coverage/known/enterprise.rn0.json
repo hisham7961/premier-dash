@@ -57,6 +57,16 @@
       "page": "^enterprise\\.treasury$",
       "what": "^GET /enterprise/views\\?area=commerce&companies=1",
       "why": "The number of the order in One payment leads to that order and asks for the pages of commerce and for the order itself, as before; pressed by hand on 1 January."
+    },
+    {
+      "page": "^enterprise\\.excellence$",
+      "what": "^(What they cost|تكلفتها)$",
+      "why": "What they cost is the sentence of the columns Cost and After its cost now: both stand under the amount on the drawing of the five names and in its table behind Show the figures as a table, looked at on 1 January beside the release before."
+    },
+    {
+      "page": "^enterprise\\.messages$",
+      "what": "^\"(State|الحالة)\"",
+      "why": "Where no source of a company tells by itself no message can have come, and a choice of states over an empty list is not offered; with one address open the same choice stands over What came with every state, seen with answers by hand on 1 January."
     }
   ]
 }
