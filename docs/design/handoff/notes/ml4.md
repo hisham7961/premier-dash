@@ -193,3 +193,8 @@ The proof 53004202477 had not answered.
 - Mended: CrossBorderScreen and legal/ProductsScreen have the width of their neighbours on a tablet (`hasSides`), the documents beside what leads; on a recall and a report the duties and the letters stand beside the work; "nothing" begins a line of what a version changes as a word (`atStart`); a place that says nothing lies on the line of its name in the study.
 - `both.sh` compared PortalRoomScreen, ProductRecallScreen and ProductReportScreen for the first time: 11 reasons. Its one save not sent, a task on a report, is held by a test and its form was opened by hand. `POST /analytics/query` of CrossBorderScreen is asked by the home page behind the walk and not by this page.
 - Next: read the run with `WINDOWS=all`.
+
+**Closed (1 January 2027).** Nothing of the newest proofs (53047144958, 53051188512) is open: 145 pages compared, 145 whole, in every window, both languages and for the reader and the adviser.
+- No page changed. The English twins stand in the reasons of their Arabic lines; what was new in large letters and on the tablet was a day without its year.
+- Forms the walk no longer came to were opened by hand: Assign records (EngagementScreen), Record what was found (ExpansionStudyScreen, with the official texts and the assumptions), Move it on and Open a recall (ProductReportScreen).
+- `PUT research/formation_cost` is sent from the study: two tests of `legal_expansion_test.dart` press the form to Save and hold every field. `PATCH product-adverse-events` with Assessed and its conclusion has a test of its own now.

@@ -941,6 +941,60 @@
       "page": "^ProductReportScreen$",
       "what": "^PATCH /legal/product-adverse-events/1\\?",
       "why": "The walk sent the same form from the other report, to the same address with its own number and next step. From this one it was opened by hand with Assessed and its summary, and a test sends both."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^(6|9) \"الموظفون المتوقعون\"$|^(100|60)% \"النسبة التي يريدون امتلاكها\"$|^\"(النشاط المُمارَس|الموظفون)\"$",
+      "why": "The facts of the company an advice rests on stand in the fold under that advice, and once where the company's own file is spoken of. The first advice leads the page now and is not said again in the list of its place, so its facts are not either."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^(17|13) \"قُرئ بتاريخ في Example fee schedule page\"$|^(43|70) \"قُرئ بتاريخ في Example compliance guide page\"$|^2026-08-30 \"قُرئ بتاريخ في Example compliance guide page\"$|^(2020-01-01|2026-10-01|2026-01-01) \"النسخة 2026 01 (116|114|26) سارية منذ\"$|^2026\\.01 \"Fixture authority publication Article\"$|^\"Fixture authority publication، 2026\\.01، Article 1\"$|^\"(إعفاء المستوردين من بيان المخزون|إعفاء الشركة الصغيرة|المبيعات إلى الخارج بنسبة الصفر|إعفاء مستلزمات التغذية|ترحيل الخسائر|التأخر في تقديم الإقرار) \\(مثال\\)\"$",
+      "why": "What an advice on Kuwait rests on, the page that was read and the rule with its version, opens from the fold under that advice, as before. The tour opened those folds on the whole study and not a second time with the study narrowed to Kuwait."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^[12] \"النسخة\"$|^\"النسخة 1\"$",
+      "why": "The versions of the question stand in the fold How the question changed, each with its day and its author, and open from it. The tour opened the fold on the whole study and not a second time with the study narrowed to one place."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^\"عرض أقل\"$",
+      "why": "The long lists of a place close again as before. The tour opened them on the whole study and not a second time with the study narrowed to one place."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^\"(الأماكن المراد مقارنتها|الأسواق التي ستبيع فيها) (أبوظبي|أفغانستان).*\" is \".*\" now, without \"(أبوظبي|الكويت)\"$",
+      "after": "^تعديل السؤال",
+      "why": "Several can be ticked and those ticked before stay so: Afghanistan added by hand to Kuwait, Iraq and the Emirates stands beside them after Apply. The walk ticked others this time and took Kuwait away again."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^(\\*-12-12 \"Example\"|2025 \"Example law of\"|7 \"Example law of\" stands)|^\"(هيئة المنطقة الحرة التجريبية: لائحة المنطقة|الغرفة التجريبية: دليل التراخيص|وزارة التجارة التجريبية: قرار التراخيص|مكتب الإيرادات التجريبي: قانون ضريبة المبيعات) Example .*\" \\(button\\)$|^\"(Fixture authority publication 2026\\.01|النص الرسمي الذي قُرئ فيه Fixture authority publication)\" is",
+      "after": "^تسجيل ما وُجد",
+      "why": "The official text is picked from the same list, opened by hand: it lies with what can be added later, the texts of the authorities among the others, each with its number under it. A test picks one and sends it."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^2026\\.01 \"Fixture authority publication\"$|^GET /legal/choices/accepted-texts\\?",
+      "why": "The list of the official texts opens from the form with the same question and the same search, from what can be added later. The walk had pressed enough before it came to that fold; the list was opened by hand and a test picks from it."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^(يفترض أن بالعربية|يفترض أن بالإنجليزية|هذا مطلوب أولاً\\.)$|^\"(يفترض أن بالعربية|يفترض أن بالإنجليزية)\" \\(text\\)$|^\"إزالة Written by the tour to be compared\" \\(button\\)$|^\"إضافة\" is \"إضافة افتراض\"",
+      "after": "^تسجيل ما وُجد",
+      "why": "An assumption is added from what can be added later in the same form, in a sheet of its own with both languages. A test adds one from this page and sends it with the answer."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^\"(قُرئ في المصدر نفسه|أُخبرنا به|كيف تُعرف التكلفة)\" \\(button\\)$|^\"(كيف عُرف (أُخبرنا به|قُرئ في المصدر نفسه)|الموضوع تكلفة التأسيس|أين يصحّ داخل الدولة في منطقة حرة)\" is",
+      "after": "^تسجيل ما وُجد",
+      "why": "The form asks the same: where in the country it holds, how it is known, and with the formation cost chosen how the cost is known, as seen by hand. A test chooses each of them from this page and sends them; the walk had pressed enough before it came to the end of the form."
+    },
+    {
+      "page": "^ExpansionStudyScreen$",
+      "what": "^PUT /legal/jurisdictions/1/research/formation_cost\\?",
+      "why": "Record what was found, with the formation cost chosen, sends to the same address: two tests press the form from this page to Save, one for the formation cost with its amounts and its place, one with an assumption and an official text, and hold every field that is sent."
     }
   ]
 }
