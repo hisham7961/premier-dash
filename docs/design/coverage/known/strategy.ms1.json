@@ -12,8 +12,8 @@
     },
     {
       "page": "^strategy/group/CompareScreen$",
-      "what": "(نحو|About) .*(الأرجح|most likely)|(المعروف حتى|Known up to)|-(06|12)-2[56]|How to read it|كيف يُقرأ|صافي الربح|net_profit|(متوسط|التنعيم الأسّي|The mean of the last measured)|(510263|433152|3120791|053441)",
-      "why": "What a company expects is a run of its months, those measured solid and those to come hatched, with the sum and the span it most likely lies in as figures of their own names. The day it is known up to, the measured and expected periods and the way it was worked out are said once under it. Six months and the net profit are the next choices of the two picks, one press deeper than the tour goes."
+      "what": "^(نحو|About) .*(الأرجح|most likely)|^\"?(شركة خط الأرز لتجارة المستلزمات الطبية|خط الأرز للتجارة|Cedarline Medical Supplies Trading Company|Cedarline Trading FZ-LLC).*(المعروف حتى|Known up to)|^\\*-(06|12)-2[56] \"(كيف يُقرأ|How to read it|نحو|About)|^[\\d.-]+( \\w+)? \"(نحو|About) |\"(المعروف حتى|Known up to)\"|^(المعروف حتى|Known up to)|^\\S+ (KWD|AED|LLC) \"(شركة خط الأرز لتجارة المستلزمات الطبية|خط الأرز للتجارة|Cedarline Medical Supplies Trading Company|Cedarline Trading FZ.LLC)[^\"]*(صافي الربح|الإيراد في الدفاتر|Profit|Revenue in the books)|^1 \"متوسط آخر فترات مقاسة|^GET /strategy/group/ahead\\?companies\\[\\]=\\d+&entities=1,2&figure=net_profit&months=3, by a press$",
+      "why": "What a company expects is a run of its months, those measured solid and those to come hatched, with the sum and the span it most likely lies in under the name of the figure. The company that is open says all of it; the line of the other says its month, its sum and that it is an estimate, and opens to the span, the measured and expected periods and how it was worked out. The profit, chosen in the pick of the figure, is asked and told the same way."
     },
     {
       "page": "^strategy/group/CompareScreen$",
@@ -22,8 +22,8 @@
     },
     {
       "page": "^strategy/group/CompareScreen$",
-      "what": "(الشركات المعروضة|In this view|اختر شركتين أو أكثر|Choose two companies)|^GET /strategy/companies/\\d+/profile|^GET /strategy/group/ahead",
-      "why": "Which companies are in view stands once in the head of the page and once in one line under the piece that leads; their choice opens from the head with the same words. The addresses belong to that choice and to the pages behind a company, and are asked when they are opened."
+      "what": "^(الشركات المعروضة|In this view)$",
+      "why": "Which companies are in view stands in the head of the page, under its name, and the same words open their choice."
     },
     {
       "page": "^strategy/group/CompareScreen$",
@@ -32,8 +32,8 @@
     },
     {
       "page": "^strategy/group/CompareScreen$",
-      "what": "(Cedarline Medical Supplies|Cedarline Trading FZ|شركة خط الأرز|خط الأرز للتجارة|الربح من كل من الإيرادات|Profit of each in revenue|\"(الكويت|الإمارات العربية المتحدة|عُمان|بلا بلد|المملكة العربية السعودية)\")",
-      "why": "The company that is pressed stands open in every part under the piece that leads and the others open at one press, so its figures and its countries are told once and not again on each card."
+      "what": "^\"(شركة خط الأرز لتجارة المستلزمات الطبية|خط الأرز للتجارة|Cedarline Medical Supplies Trading Company|Cedarline Trading FZ-LLC)[^\"]*(الإيرادات|Revenue)[^\"]*\" is |^100 \"(الربح من كل من الإيرادات|Profit of each in revenue)\"$|^[\\d.]+ (KWD|AED) \"(الكويت|الإمارات العربية المتحدة|عُمان|بلا بلد|المملكة العربية السعودية)\"$",
+      "why": "Each company is a vessel with its profit of each 100, and the one that is pressed says its profit and revenue with what they were under it. What is in hand and owed, and where each sells, open at one press on the line of the other company, so its figures and its countries are not on the page before that."
     },
     {
       "page": "^RivalScreen$",
@@ -59,11 +59,6 @@
       "page": "^RivalChangesScreen$",
       "what": "^(\"(عوامل التصفية|Filters)\" \\(button\\)|عوامل التصفية|Filters)$",
       "why": "All four things the changes are narrowed by, weight, side, from and to, stand on the line over them by their names, each a pick with its own sheet; a button for all of them together has nothing left to show."
-    },
-    {
-      "page": "^RivalChangesScreen$",
-      "what": "^(اختيار التاريخ|إدخال التاريخ|Select date|Enter date)$|^\"(الإلغاء|حسنًا|Cancel|OK|إلغاء)\" \\(button\\)$|\"(الثلاثاء|الإلغاء|حسنًا)\" (is \\d+ now|stands under another name)|^\"[^\"]*\" cannot be pressed now",
-      "why": "The first and the last day of the changes are picked in the calendar of the app, with its own words, in place of the window of the system; the years are its list. The days told as not to be pressed are those of another calendar, of the task made out of a change, which begins with today."
     },
     {
       "page": "^(RivalsScreen|strategy/know/BrandsScreen)$",
@@ -112,24 +107,8 @@
     },
     {
       "page": "^KnowledgeScreen$",
-      "what": "^(تقديري|التكاليف|المواقع|المخزون|الموردون|Estimated|Costs|Sites|Stock|Suppliers)$",
-      "after": "^(للتأكيد|To confirm)$",
-      "why": "What kind of statement it is and how sure it is stand in one line under what it says, with whose word it is and the day it was found ('التكاليف، تقديري، من التكاليف في الدفاتر، وُجد في 28 ديسمبر'), and no longer as words of their own."
-    },
-    {
-      "page": "^KnowledgeScreen$",
       "what": "^(عوامل التصفية|Filters)$|^\"(عوامل التصفية|Filters|تطبيق|Apply|مسح|Clear)\" \\(button\\)$|^\"(قسم الملف الأسواق|المصدر (مستنتج من الدفاتر|شخص|ملف|صفحة عامة))\" is \"|^\"?الحالة: ينتظر التأكيد\"?$",
       "why": "The state, the part of the profile and the source stand over the statements as three picks of their own names, each with its sheet of the same choices (all of them pressed in this walk too); a choice takes hold at once, so there is nothing to apply, and the cross on a pick or 'Show all' takes it away again."
-    },
-    {
-      "page": "^KnowledgeScreen$",
-      "what": "^(عرض المزيد|Load more)$|^\"(عرض المزيد|Load more)\" \\(button\\)$",
-      "why": "The next 25 statements come by themselves as the reader nears the end of those that are here; where they cannot be had the button stands at the foot again."
-    },
-    {
-      "page": "^KnowledgeScreen$",
-      "what": "^(الموضوع|الاسم بالإنجليزية|الاسم بالعربية|Subject|Name in English|Name in Arabic)$|^\"(الموضوع|الموضوع الاسم القانوني)\" \\(button\\)$|^\"(الاسم بالإنجليزية|الاسم بالعربية)\" \\(text\\)$|^\"(الاسم القانوني|الاسم التجاري|الشكل القانوني|عملة الدفاتر|مصدر الدخل)\" is \"|^POST /strategy/companies/\\d+/facts\\?companies\\[\\]=\\d+ sends .*\"section\":\"markets\".* and sent .*\"section\":\"identity\"",
-      "why": "'Add' inside Identity opens the same form of the same source: the subject with its five choices, and for a name the box in English and the one in Arabic (opened by hand on 31 December). The walk pressed the 'Add' of Markets this time, which asks for a country, and sent that."
     },
     {
       "page": "^KnowledgeScreen$",
@@ -138,36 +117,15 @@
     },
     {
       "page": "^KnowledgeScreen$",
-      "what": "^(أحد العاملين في الشركة|Somebody of the company)$|^GET /strategy/companies/\\d+/profile/evidence\\?companies\\[\\]=\\d+&key=model&section=identity",
-      "why": "'What it rests on' of a statement in the profile is pressed under the statement once it is opened, and asks and shows the same: Owner, stated by the company, somebody of the company, its words and its day (opened for 'مصدر الدخل' under Identity on 31 December)."
-    },
-    {
-      "page": "^KnowledgeScreen$",
       "what": "^\"[^\"]+ (أفادت به الشركة|من سجلات الشركة|مستنتج من حقائق أخرى) [^\"]*\"( \\(button\\)$| is \")",
       "after": "^(للتأكيد|المصدر|مسألتان تختلف فيهما|مسح|\\S*35\\S* بياناً)",
       "why": "The row of a statement in the list. The statements lie by the part of the profile, whose name and whose usual source and day are said once at its head; the row has what the statement says, its state, and only what differs from the head. All 35 rows the walk names were looked for and are there."
-    },
-    {
-      "page": "^KnowledgeScreen$",
-      "what": "^GET /strategy/companies/\\d+/facts/(2|38)\\?companies\\[\\]=\\d+, by a press$",
-      "why": "A row of the list opens its statement by its number, as before; the walk opened 18, 33, 4 and 43 this time, for the rows lie by their part of the profile."
-    },
-    {
-      "page": "^(KnowledgeScreen|FactScreen|strategy/know/VersionScreen)$",
-      "what": "^GET /strategy/companies/\\d+/assets\\?companies\\[\\]=\\d+&page=1&state=alive, by a press$",
-      "why": "Asked by the page of our digital assets, which was opened from here by the row of pages; that page is one press away in the sheet behind the name of the group, by the same name."
     },
     {
       "page": "^FactScreen$",
       "what": "^\"[^\"]+\"( \\(button\\)$| is \")",
       "after": "(الدولة عُمان|Country Oman)",
       "why": "The countries to choose from when a market is corrected. The sheet is the one that 'Add' under Markets opens, where the walk read all 250 of them this time, now with a search over them; it does not read the same sheet twice."
-    },
-    {
-      "page": "^FactScreen$",
-      "what": "^\"(تبيع فيها|تخطط للبيع فيها)\" is \"",
-      "after": "(هل الشركة موجودة)",
-      "why": "The two answers to whether the company is there stand in the choice of 'Correct' as before; the walk had read them under 'Add' in Markets."
     },
     {
       "page": "^FactScreen$",
@@ -184,11 +142,6 @@
       "page": "^strategy/know/VersionScreen$",
       "what": "^60000 KWD \"(ما تغيّر منذ الإصدار|What changed since version)\" stands under another name: \"(ميزانية النمو|Growth budget)\"$",
       "why": "The amount stands under Limits by its own name, the growth budget, and no longer under the heading of what changed."
-    },
-    {
-      "page": "^strategy/know/VersionScreen$",
-      "what": "^2026-10-17 \"(حتى|As of)\"$",
-      "why": "The day most statements of a part are of is said once at the head of the part, and in a row only where it is another."
     },
     {
       "page": "^KnowledgeScreen$",
@@ -253,16 +206,6 @@
       "why": "The size is part of the name of a product and stands in it; the line under the name begins with the brand or the group, for a product is the usual kind and has no word. How many were chosen is said over the rows as before."
     },
     {
-      "page": "^strategy/know/BrandsScreen$",
-      "what": "^\\\"(عرض المزيد|Load more)\\\" \\(button\\)$",
-      "why": "The next products come by themselves as the reader nears the end of those that are here; where they cannot be had the button stands at the foot again."
-    },
-    {
-      "page": "^strategy/know/BrandsScreen$",
-      "what": "^POST /strategy/companies/\\d+/offers/decisions\\?companies\\[\\]=\\d+ sends \\{\\\"ids\\\":\\[36\\],\\\"what\\\":\\\"confirm\\\"\\} and sent \\{\\\"ids\\\":\\[36,57,",
-      "why": "The first yes on the page is that of the one product on lime and sends its number. Choose all on this page and Confirm send all fifty as before, seen in the same walk."
-    },
-    {
       "page": "^(strategy/know/BrandsScreen|AssetsScreen|strategy/fetch/SourcesScreen)$",
       "what": "^GET /strategy/(companies/\\d+/(brands|assets)|center/sources/sites)\\?companies\\[\\]=\\d+&page=1&(q|search)=[^&]+(&state=(alive|all))?, by a press$",
       "why": "What is looked for is asked when the word is sent from the sheet of Search, with the same words to the same address, as seen in the walk under 'typed and sent'."
@@ -296,7 +239,7 @@
     {
       "page": "^strategy/fetch/SourcesScreen$",
       "what": "^PUT /strategy/center/sources/adapters/model\\?.* with \\{\\\"is_on\\\":true\\}$",
-      "why": "Turn on lies in the opened line of each way and sends the key of that way; the walk pressed it on the official statistics, and the line of the model has the same press."
+      "why": "Turn on lies in the opened line of each way and sends the key of that way; the walk pressed it on the official statistics. A test presses it on the line of the model and holds what is sent."
     },
     {
       "page": "^RivalScreen$",
@@ -326,7 +269,7 @@
     {
       "page": "^RivalScreen$",
       "what": "^(لا توجد نتيجة بعد\\.|لم يُرَ منتج ولا خدمة\\.|لم يُرَ سعر\\.|لم يُرَ مكان ولا منفذ بيع\\.|لم تُرَ أرقام نشروها\\.|ما يُعرف عن عروض الطرفين قليل\\.|لم يُشاهد شيء بعد غير العروض والأسعار\\.)$|^لم يُشاهد أي تغيير بعد\\. يحتاج",
-      "why": "The walk opens the first of the list, which is the competitor nearest to us now and no longer Belquora, who is only named. Of that one a score, products, prices and a change were seen. Of Belquora one sentence at its head says that nothing was seen yet and what would fill the page, where each part said it for itself."
+      "why": "The walk opens the first of the list, which is the competitor nearest to us now and no longer Belquora, who is only named. Of Belquora, opened by hand, What was seen opens to How much is known of each side with the same sentence for each of its seven parts, and How close they are to us to There is no score yet with the 25% that is known."
     },
     {
       "page": "^RivalScreen$",
@@ -366,8 +309,8 @@
     },
     {
       "page": "^RivalsScreen$",
-      "what": "^[\\d.]+%? \\\"(مدى القرب من والمعروف|How close of and known)\\\"( stands under another name|$)|^30 \\\"(تغييرات مهمة يوماً لا يوجد|Weighty changes days none)\\\" stands under another name",
-      "why": "How close a competitor is stands as the figure of its row, and how much of it is known in the lead for the one that is pressed on the drawing and on the page of each. A row without a weighty change in 30 days says nothing of it."
+      "what": "^[\\d.]+%? \\\"(مدى القرب من والمعروف|How close of and known)\\\" stands under another name|^30 \\\"(تغييرات مهمة يوماً لا يوجد|Weighty changes days none)\\\" stands under another name|^100 \"(مدى القرب من والمعروف|How close of known)\"$",
+      "why": "How close a competitor is stands as the figure of its row and how much of what counts is known in the line of what was seen, each by a name of its own; that it is out of 100 is said in the lead. A row without a weighty change in 30 days says nothing of it."
     },
     {
       "page": "^RivalsScreen$",
@@ -397,21 +340,6 @@
       "why": "How many prices of each product can be compared stands in the row of the product; how many are needed is said in the opened row once and not for each product before it is opened."
     },
     {
-      "page": "^ResearchScreen$",
-      "what": "^\\\"بحث عن مصنّع، 4 ديسمبر 2026 [^\\\"]*\\\" \\(button\\)$",
-      "why": "The search for a manufacturer is a row under the day it went out on, with what it was for as its name and its four finds as its figure; it opens the same page, seen opened by hand."
-    },
-    {
-      "page": "^ResearchScreen$",
-      "what": "^POST /strategy/companies/\\d+/views\\?companies\\[\\]=\\d+ sends \\{\\\"name\\\":\\\"\\\",\\\"page\\\":\\\"strategy\\.knowledge\\\",\\\"view\\\":\\{\\}\\} and sent \\{\\\"name\\\":\\\"\\\",\\\"page\\\":\\\"strategy\\.research\\\",\\\"view\\\":\\{\\}\\}$",
-      "why": "Keep this view stands in the frame of every page of the centre and sends the page it is pressed on; the walk pressed it once, on the statements."
-    },
-    {
-      "page": "^ResearchRunScreen$",
-      "what": "^12 \\\"(الخطوات المنجزة من|عرض الكل|Steps done of|Show all)\\\" stands under another name",
-      "why": "That all twelve steps are done is what Finished says; how many are done is said while some are left. The steps themselves are in sight, six searches and the pages that were read, each piece with its count."
-    },
-    {
       "page": "^FindsScreen$",
       "what": "^\\\"(الترتيب|Order)( الأكثر ملاءمة أولاً| Best first| Best match first)?\\\" \\(button\\)$",
       "after": "^(عوامل التصفية|Filters)",
@@ -439,24 +367,8 @@
     },
     {
       "page": "^WatchlistScreen$",
-      "what": "^(اسمه كما تكتبه الصفحة|Its name as the page writes it)\\.$|^\\\"(هذا المنتج وحده من الصفحة|Only this product of the page)\\\" \\(text\\)$",
-      "after": "^(متابعة شيء جديد|Follow something new)",
-      "why": "To follow one product of a page alone is an answer that can wait: it is the first name on the line What can be added later in the same form, and the field with its note opens there."
-    },
-    {
-      "page": "^WatchlistScreen$",
       "what": "^PUT /strategy/companies/\\d+/watchlists/2\\?companies\\[\\]=\\d+ sends \\{\\\"about\\\":\\\"company\\\",\\\"countries\\\":\\[\\\"KW\\\"\\],\\\"follows_suggestions\\\":false,",
       "why": "The form of the list opens with what is kept, and this list takes no suggestions (false in the records). The walk turned the switch on before it saved in the release before and left it as it was here; the switch stands in the form as before."
-    },
-    {
-      "page": "^FindScreen$",
-      "what": "^(مصنّع|اسم الموقع|قاله مصدر واحد|ovantra\\.example\\. شوهد في #)$|^\"Ovantra Health مصنّع مُستبعد بانتظار الرد( تعذّر تنفيذ هذا\\. حاول مرة أخرى بعد قليل\\.)?\" \\((held down|text)\\)|^GET /strategy/companies/\\d+/finds/25\\?",
-      "why": "The list leads with the best find that waits, so the walk opens that one and not find 25. Find 25 opened by hand beside the release before says all of it: its kind and that it is left out over its name, the name of the site under what the pages say with the source and its day, and its address is held down to be copied; the word of a press that failed stands under Confirm."
-    },
-    {
-      "page": "^FindScreen$",
-      "what": "^2026-12-04 \"(حتى|عُثر عليه في|آخر مشاهدة)\" is 2026-12-01 now$|^2026-10-17 \"ovantra example شوهد في\" stands under another name: \"حتى\"$",
-      "why": "The days of the find that is opened: find 25 says until 4 December under its score and 17 October beside its source, as before; the walk opens another find, whose days are its own."
     },
     {
       "page": "^RivalItemScreen$",
@@ -500,25 +412,10 @@
       "why": "The company that is pressed is read under the vessels, and the walk does not press the second one again after it chose other days. Pressed by hand after the last three months, Cedarline Trading says of its profit, its revenue, its cash and what it is owed and owes what each was before, in its own currency."
     },
     {
-      "page": "^strategy/group/CompareScreen$",
-      "what": "^2026-12-30 \"قُرئت دفاتر هذه الشركة حتى وهذه الأيام تمتد بعده\"$",
-      "why": "Up to when the books were read is said once for the company that is read and once under where they sell for all it is true of, in place of once on every card."
-    },
-    {
-      "page": "^strategy/group/CompareScreen$",
-      "what": "^GET /strategy/group/(performance|regions)\\?companies\\[\\]=\\d+&entities=1,2&from=2026-1[02]-01&to=2026-12-31, by a press$",
-      "why": "The last three months and the last month are choices in the sheet of the pick that says how many months are looked at; the walk presses both there and the same two addresses are asked with the same days."
-    },
-    {
       "page": "^strategy/fetch/SiteScreen$",
       "what": "^\"عرض أقل\" \\(button\\)$",
       "after": "^folded",
       "why": "The visits lay open on the page with a press for more and one for fewer; all of them lie now in the row Each visit by itself, which says how many there are and closes at the same press that opened it."
-    },
-    {
-      "page": "^strategy/fetch/SiteScreen$",
-      "what": "^2026-12-31 \"آخر نجاح\" stands under another name",
-      "why": "When the site was last read stands in the first piece as a sentence, Last read on, with its hour, under the days of the visits."
     },
     {
       "page": "^RivalChangesScreen$",
@@ -688,7 +585,7 @@
     {
       "page": "^WatchlistsScreen$",
       "what": "^\"(Shops beside us|ما يُقال عن|The maker of the bottles|الاقتراحات|Suggestions) .*\" is ",
-      "why": "A list says how its things stand, who looks after it, its last change and how many it holds; that it is of the whole company is said once for all, and how many pages it read this month and may read stands under What it reads, a line for each list."
+      "why": "A list says how its things stand, who looks after it, its last change and how many it holds; that it is of the whole company is the usual case and has no word, and a list about anything else says what it is about. How many pages it read this month and may read stands under What it reads, a line for each list."
     },
     {
       "page": "^WatchlistsScreen$",
