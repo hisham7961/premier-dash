@@ -608,13 +608,39 @@ void main() {
       find.descendant(of: find.text(said), matching: find.byType(RichText)),
     );
     expect(line.didExceedMaxLines, isFalse);
-    expect(line.size.width, lessThan(360 * 0.66));
+    expect(line.size.width, lessThan(360));
     expect(
       line.size.height,
       greaterThan(line.getMinIntrinsicHeight(double.infinity) * 1.9),
       reason: 'it goes on beneath',
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a choice stands on one line with the others for as long as the window has it', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const longest = 'Could not be assessed this week 14';
+    await tester.show(
+      host(
+        ScopeLine([
+          Choice('All', isOn: true, onChange: (_) {}),
+          Choice('Critical 0', hue: (hues) => hues.coral, isOn: false, onChange: (_) {}),
+          Choice(longest, hue: (hues) => hues.sky, isOn: false, onChange: (_) {}),
+        ]),
+      ),
+    );
+
+    final all = tester.getRect(find.widgetWithText(Choice, 'All'));
+    for (final words in ['Critical 0', longest]) {
+      final one = tester.getRect(find.widgetWithText(Choice, words));
+      expect((one.top, one.height), (all.top, all.height), reason: words);
+    }
+    expect(tester.getSize(find.widgetWithText(Choice, longest)).width, greaterThan(390 * 0.66));
   });
 
   testWidgets('a segment moves with a touch that is felt, and the chosen one is said', (
