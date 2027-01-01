@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 161 | 999 | 827 |
 | A flow in bands (`flow`) | 66 | 2431 | 1909 |
-| A heading that states the finding (`finding`) | 91 | 158 | 116 |
-| Any of the three | 318 | 2504 of 3966 | 1941 |
+| A heading that states the finding (`finding`) | 92 | 159 | 117 |
+| Any of the three | 319 | 2504 of 3966 | 1941 |
 
 ## Where mending reaches furthest
 
@@ -64,6 +64,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/access/WhoAnswers.vue:41`: a shape with edges that curve (1 lines)
 - flow, `components/charts/Network.vue:112`: a shape with edges that curve (17 lines)
 - flow, `components/charts/Network.vue:122`: a shape with edges that curve (17 lines)
+- finding, `components/consolidation/ReportCompanies.vue:88`: "A company you do not hold" (1 lines)
 - flow, `components/current/river.js:47`: a shape with edges that curve (1 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (50 lines)
 - flow, `components/current/Shoal.vue:93`: a shape with edges that curve (1 lines)
@@ -115,15 +116,15 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/streams.dart:94`: a shape with edges that curve (10 lines)
 - flow, `lib/pieces.js:70`: a shape with edges that curve (39 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (53 lines)
-- finding, `pages/AccountKindsPage.vue:184`: "What was said before ({n})" (1 lines)
+- finding, `pages/AccountKindsPage.vue:188`: "What was said before ({n})" (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:295`: "No corpus is installed" (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:296`: "No model is enabled" (1 lines)
 - finding, `pages/admin/ErrorsPage.vue:354`: "The last {count} times" (1 lines)
 - finding, `pages/admin/PermissionCenterPage.vue:337`: "Companies this person may read" (1 lines)
 - finding, `pages/admin/ReconciliationPage.vue:371`: "The comparison did not begin" (1 lines)
-- finding, `pages/admin/SyncPage.vue:457`: "This account is not synchronised for now" (1 lines)
-- finding, `pages/admin/SyncPage.vue:463`: "Data sets are failing for one reason" (1 lines)
-- finding, `pages/admin/ThresholdsPage.vue:220`: "The order they are asked in" (1 lines)
+- finding, `pages/admin/SyncPage.vue:458`: "This account is not synchronised for now" (1 lines)
+- finding, `pages/admin/SyncPage.vue:464`: "Data sets are failing for one reason" (1 lines)
+- finding, `pages/admin/ThresholdsPage.vue:224`: "The order they are asked in" (1 lines)
 - finding, `pages/enterprise/builder/VersionPage.vue:168`: "{n} things" (1 lines)
 - finding, `pages/enterprise/keep/ProcedurePage.vue:142`: "No version was in force on {day}" (1 lines)
 - finding, `pages/enterprise/ties/CasePage.vue:85`: "It could be one of these" (1 lines)
@@ -146,9 +147,9 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/strategy/know/OnboardingPage.vue:118`: "Found, and waits for a word" (18 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:55`: "A channel nobody can open" (17 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
-- finding, `pages/SubscriptionsPage.vue:386`: "No movement can be measured yet" (1 lines)
-- finding, `pages/SubscriptionsPage.vue:438`: "Amounts no rate could convert" (1 lines)
-- finding, `pages/SubscriptionsPage.vue:481`: "Amounts no rate could convert" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:388`: "No movement can be measured yet" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:441`: "Amounts no rate could convert" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:489`: "Amounts no rate could convert" (1 lines)
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:96`: "The test has begun" (20 lines)
 - finding, `pages/workforce/academy/TrialPage.vue:72`: "It is at work on them" (20 lines)
 - finding, `pages/workforce/quality/PerformancePage.vue:79`: "Nothing was counted yet" (21 lines)
@@ -244,7 +245,7 @@ Built of the new parts, and not finished:
 - `web:explorer`: paper ×2, flow ×2; first components/AnalysisView.vue:390
 - `web:insights`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:abc`: flow ×2, paper ×1; first components/abc/FewAndMuch.vue:47
-- `web:subscriptions`: finding ×3, paper ×1, flow ×1; first pages/SubscriptionsPage.vue:386
+- `web:subscriptions`: finding ×3, paper ×1, flow ×1; first pages/SubscriptionsPage.vue:388
 - `web:reports`: paper ×4, flow ×2; first pages/ReportsPage.vue:1148
 - `web:targets`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:exports`: flow ×1; first components/ui/FirstShape.vue:43
@@ -401,7 +402,7 @@ Built of the new parts, and not finished:
 
 - `web:consolidation.line`: paper ×2, flow ×1; first components/layout/LeadArea.vue:160
 - `web:consolidation.part`: paper ×1, flow ×1; first components/layout/LeadArea.vue:160
-- `web:consolidation.report`: paper ×2, flow ×2; first components/layout/LeadArea.vue:160
+- `web:consolidation.report`: finding ×1, paper ×2, flow ×2; first components/consolidation/ReportCompanies.vue:88
 - `web:consolidation.entry`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:consolidation.structure`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:consolidation.policy`: flow ×1; first components/ui/FirstShape.vue:43
@@ -413,7 +414,7 @@ Built of the new parts, and not finished:
 - `web:consolidation.policies`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:consolidation.charts`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:consolidation.group`: paper ×1, flow ×1; first components/layout/LeadArea.vue:160
-- `web:account-kinds`: finding ×1, flow ×1; first pages/AccountKindsPage.vue:184
+- `web:account-kinds`: finding ×1, flow ×1; first pages/AccountKindsPage.vue:188
 - `web:consolidation`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:invoice`: paper ×1, flow ×1; first components/records/Sums.vue:56
 - `web:finance`: paper ×3, flow ×3; first components/layout/LeadArea.vue:160
@@ -1911,15 +1912,15 @@ Built of the new parts, and not finished:
 - `web:admin.roles`: finding ×1, flow ×1; first components/access/RoleRecord.vue:70
 - `web:admin.companies`: flow ×2; first components/access/Outlets.vue:68
 - `web:admin.odoo`: flow ×2; first components/access/Outlets.vue:68
-- `web:admin.sync`: finding ×2, flow ×2; first pages/admin/SyncPage.vue:457
-- `web:admin.brands`: paper ×1, flow ×1; first pages/admin/BrandsPage.vue:292
-- `web:admin.thresholds`: finding ×1, flow ×1; first pages/admin/ThresholdsPage.vue:220
+- `web:admin.sync`: finding ×2, flow ×2; first pages/admin/SyncPage.vue:458
+- `web:admin.brands`: paper ×1, flow ×1; first pages/admin/BrandsPage.vue:293
+- `web:admin.thresholds`: finding ×1, flow ×1; first pages/admin/ThresholdsPage.vue:224
 - `web:admin.ai`: paper ×1, flow ×3; first components/access/WhoAnswers.vue:96
 - `web:admin.benchmarks`: finding ×2, flow ×1; first pages/admin/BenchmarksPage.vue:295
 - `web:admin.dataQuality`: paper ×1, flow ×1; first components/access/FiguresTouched.vue:43
 - `web:admin.reconciliation`: finding ×1, flow ×1; first pages/admin/ReconciliationPage.vue:371
 - `web:admin.accounts`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:admin.audit`: paper ×1, flow ×1; first pages/admin/AuditLogPage.vue:217
+- `web:admin.audit`: paper ×1, flow ×1; first pages/admin/AuditLogPage.vue:219
 - `web:admin.errors`: paper ×1, finding ×1, flow ×1; first pages/admin/ErrorsPage.vue:425
 - `web:admin.integrations`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:settings`: flow ×1; first components/ui/FirstShape.vue:43

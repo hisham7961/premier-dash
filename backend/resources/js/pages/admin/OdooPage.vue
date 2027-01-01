@@ -173,7 +173,7 @@ const expiring = computed(() => keysNeedingAttention(accounts.value));
 /** Which accounts are read, and how each stands: one that is switched off is held back, and one nobody has asked yet is unknown. */
 /** Whether an account is read is a choice, and says nothing of whether it answers: this counts the answers alone. */
 const answering = computed(() => accounts.value.filter((account) => account.is_active && account.health?.state === 'healthy'));
-const unasked = computed(() => accounts.value.filter((account) => account.is_active && !STANDS[account.health?.state]).length);
+const unasked = computed(() => accounts.value.filter((account) => !STANDS[account.health?.state]).length);
 const answeringSays = computed(() => (unasked.value === accounts.value.length
     ? t('admin.odoo.noneAsked')
     : unasked.value > 0 ? tn('admin.odoo.someNotAsked', unasked.value) : t('admin.odoo.allAsked')));

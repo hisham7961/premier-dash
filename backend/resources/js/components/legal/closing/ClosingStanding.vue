@@ -93,7 +93,8 @@ const notes = computed(() => [
     ended.value?.[locale.value],
     readiness.value.accepted_as_missing.length > 0 && tn('legal.closing.why.accepted', readiness.value.accepted_as_missing.length),
     asksToGoWithout.value > 0 && tn('legal.closing.why.exceptionWaits', asksToGoWithout.value),
-    waiting.value && readiness.value.state === 'blocked' && tn('legal.closing.why.holding', readiness.value.holding_the_close.length),
+    // Where nobody here has to answer first, the block beside the lead says how many.
+    waiting.value && !isHeld.value && readiness.value.state === 'blocked' && tn('legal.closing.why.holding', readiness.value.holding_the_close.length),
     sentBack.value && t('legal.closing.why.sentBack', { ...signedBy(sentBack.value), reason: asWritten(sentBack.value.note) }),
     props.one.status !== 'approved' && props.one.reopened_at && t('legal.closing.why.reopened', { date: day(props.one.reopened_at), reason: asWritten(props.one.reopen_reason) }),
 ].filter(Boolean));
@@ -141,6 +142,8 @@ const readyToAsk = computed(() => mayAsk.value !== null && readiness.value.holdi
 
 /** What holds it stands on a block of its own beside it, wherever this reader has nothing to answer first. */
 const isHeld = computed(() => !mayAnswer.value && !readyToAsk.value && readiness.value.holding_the_close.length > 0);
+/** That it is held is said on that block. What was asked, by whom, or what a later change undid is said nowhere else. */
+const saysOnlyHeld = computed(() => isHeld.value && !waiting.value && standingName(readiness.value) === 'blocked');
 /** Nothing waits and nothing holds it: the next filing has the piece beside the lead, and is not said again among the facts. */
 const filingLeads = computed(() => !mayAnswer.value && !readyToAsk.value && !isHeld.value);
 /** The steps that are still open, by name, those the books themselves hold first: what stands between today and the review. */
@@ -179,7 +182,7 @@ const reopen = () => ({
     <template #lead="{ grips }">
       <Tile rank="lead" :grips="grips" :title="t('legal.closing.state.label')">
         <p class="stands big">{{ t(`legal.closing.state.${standingName(readiness)}`) }}</p>
-        <p v-if="why && !isHeld" class="why"><bdi>{{ isolateFigures(why) }}</bdi></p>
+        <p v-if="why && !saysOnlyHeld" class="why"><bdi>{{ isolateFigures(why) }}</bdi></p>
         <p v-for="note in notes" :key="note" class="also">{{ isolateFigures(note) }}</p>
         <ul v-if="openSteps.length" class="open">
           <li v-for="step in openSteps.slice(0, MOST)" :key="step.key" :class="{ 'is-held': step.held_by }"><bdi>{{ isolateFigures(inLocale(step, 'label', locale)) }}</bdi></li>

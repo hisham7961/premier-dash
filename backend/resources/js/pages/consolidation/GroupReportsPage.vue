@@ -49,7 +49,7 @@ const asks = computed(() => !group.value.archived_at && may.value.see_figures &&
 
     <ClosedPart part="figures" />
     <ResourceState :resource="listed">
-      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="whole" @retry="again" /></template>
+      <template #coming="{ state, closed, again }"><SegmentedTabs v-if="state !== 'loading' && filters.kind" class="kinds" :model-value="filters.kind" :options="kinds" :aria-label="t('consolidation.reports.kind')" @update:model-value="set({ kind: $event, page: null })" /><PageComing :state="state" :told="closed" form="whole" @retry="again" /></template>
       <Tile rank="lead" :wide="12" :title="t('consolidation.reports.until')">
         <template v-if="!narrow" #acts><SegmentedTabs :model-value="filters.kind" :options="kinds" :aria-label="t('consolidation.reports.kind')" @update:model-value="set({ kind: $event, page: null })" /></template>
         <p v-if="until" class="until big">{{ formatDate(until, locale) }}</p>

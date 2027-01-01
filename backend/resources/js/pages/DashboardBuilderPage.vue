@@ -543,14 +543,19 @@ async function destroy() {
         </PageHeader>
 
         <!-- The dashboards themselves, one press from each other, and a new one at their end. -->
-        <nav v-if="all.length && !editing" class="boards" :aria-label="t('builder.dashboard')">
+        <nav v-if="(all.length || ['error', 'offline'].includes(list.state.value)) && !editing" class="boards" :aria-label="t('builder.dashboard')">
             <button v-for="row in all" :key="row.id" type="button" class="board" :aria-current="row.id === selectedId ? 'true' : null" @click="choose(row.id)">
                 <bdi>{{ nameOf(row) }}</bdi><small v-if="row.is_default">{{ t('builder.isDefault') }}</small><small v-else-if="!row.mine">{{ t('builder.sharedBy', { name: row.owner ?? '' }) }}</small>
             </button>
             <button type="button" class="board board--new" @click="openCreate"><UiIcon name="plus" :size="16" />{{ t('builder.create') }}</button>
         </nav>
 
-        <PageComing v-if="list.blocked.value || (list.state.value !== 'ready' && !all.length)" :state="list.blocked.value ? list.state.value : 'loading'" :rows="[120, 260]" @retry="list.load" />
+        <PageComing v-if="(list.blocked.value && !(editing && all.length)) || (list.state.value !== 'ready' && !all.length)" :state="list.blocked.value ? list.state.value : 'loading'" :rows="[120, 260]" @retry="list.load" />
+
+        <!-- The templates did not come: one can still be begun from nothing. -->
+        <StateBlock v-else-if="!all.length && !templates.length" state="empty" :title="t('builder.noneTitle')" :body="t('builder.noneBody')" :retryable="false">
+            <UiButton variant="signal" @click="openCreate">{{ t('builder.create') }}</UiButton>
+        </StateBlock>
 
         <!-- Nothing built yet: what each template brings, as so many parts, and one press makes it. -->
         <TileGrid v-else-if="!all.length" class="starts">
@@ -569,7 +574,8 @@ async function destroy() {
             <!-- Said, not hidden: how much of this dashboard is closed to whoever is reading it. -->
             <AlertBanner v-if="!editing && refusedCount > 0" tone="info" :title="tn('builder.refusedTitle', refusedCount, { n: refusedCount })" :body="t('builder.refusedBody')" />
 
-            <PageComing v-if="rendered.blocked.value || !answer" :state="rendered.blocked.value ? rendered.state.value : 'loading'" :rows="[120, 260]" @retry="rendered.load(selectedId)" />
+            <!-- What is being arranged stays there, with its acts, when its figures do not come: each part asks for its own. -->
+            <PageComing v-if="rendered.blocked.value ? !editing : !answer" :state="rendered.blocked.value ? rendered.state.value : 'loading'" :rows="[120, 260]" @retry="rendered.load(selectedId)" />
 
             <!-- Arranging: what can be added at one side, the dashboard as it will be in the middle, and the settings of the chosen part at the other. -->
             <component :is="editing ? Workbench : 'div'" v-else class="canvas" v-bind="editing ? { label: t('builder.editingTitle'), toolsLabel: t('builder.addWidget'), handLabel: kindLabel(configuredSpec) || t('builder.configure'), hand: configured !== null } : {}" @update:hand="configIndex = null">
@@ -585,7 +591,7 @@ async function destroy() {
                         <h3>{{ t(`builder.shape.${shape}`) }}</h3>
                         <button v-for="spec in kinds.filter((kind) => kind.shape === shape)" :key="spec.key" type="button" class="kind" :disabled="!spec.permitted || full" @click="addWidget(spec)">
                             <KindSketch :kind="spec.key" />
-                            <span><b>{{ kindLabel(spec) }}</b><small>{{ spec.permitted ? kindDescription(spec) : t('builder.closed') }}</small></span>
+                            <span><b>{{ kindLabel(spec) }}</b><small v-if="!spec.permitted">{{ t('builder.closed') }}</small><small>{{ kindDescription(spec) }}</small></span>
                         </button>
                     </section>
                 </template>

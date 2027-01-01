@@ -199,6 +199,11 @@ watch([on, only, () => filters.currency], () => {
             <UiButton size="sm" variant="ghost" @click="showAll">{{ t('reorder.showAll') }}</UiButton>
         </p>
 
+        <!-- The kinds are chosen on the drawing of the answer: where that does not come, the way back to all of them stands here. -->
+        <p v-if="on !== 'all' && list.blocked.value" class="only">
+            <UiButton size="sm" variant="ghost" @click="on = 'all'">{{ t('reorder.showAll') }}</UiButton>
+        </p>
+
         <ResourceState :resource="list">
             <!-- Nothing is asked for: that is the whole answer, and it is one piece. How many were looked at and how far ahead stands under it. -->
             <Piece v-if="on === 'all' && rows.length === 0" class="none">

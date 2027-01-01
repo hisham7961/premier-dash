@@ -263,7 +263,7 @@ const problemSaid = computed(() => (problem.value === null ? null : t(`admin.err
                     <Tile rank="lead" :title="t('admin.errors.openTotal')" :wide="12" :grips="grips">
                         <p class="many"><bdi>{{ count(meta.open_total) }}</bdi></p>
                         <FaultLives v-if="lives.length" :model-value="chosen" :faults="lives" @update:model-value="readBelow" />
-                        <p v-else class="many__says">{{ t('admin.errors.noneOpen') }}</p>
+                        <p v-else-if="!meta.open_total" class="many__says">{{ t('admin.errors.noneOpen') }}</p>
                         <p v-if="lives.length && undrawn > 0" class="quiet">{{ tn('admin.errors.undrawn', undrawn, { count: count(undrawn) }) }}</p>
                     </Tile>
                 </template>

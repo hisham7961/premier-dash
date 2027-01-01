@@ -340,9 +340,9 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
       <template v-else>
         <NoteLine v-if="ledger.partial" :notes="[t('ledger.partial', { shown: ledger.lines_shown, total: ledger.lines_in_entry }), saidIn(ledger.incomplete, locale)]" />
         <JournalSides v-if="ledger.lines.length" :lines="ledger.lines" :decimals="places" :level="inList ? 4 : 3" />
-        <dl v-if="ledger.lines.length && ledger.balance_shown !== null" class="inv__ledgerFoot">
+        <dl v-if="ledger.lines.length" class="inv__ledgerFoot">
           <div><dt>{{ t('ledger.inCompanyCurrency') }}</dt><dd>{{ ledger.currency }}</dd></div>
-          <div>
+          <div v-if="ledger.balance_shown !== null">
             <dt>{{ t('ledger.balanceShown') }}</dt>
             <dd class="figure-column"><FigureText :value="ledger.balance_shown" :currency="ledger.currency" :decimals="companyPlaces" /></dd>
           </div>
