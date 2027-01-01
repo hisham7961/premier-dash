@@ -79,8 +79,8 @@
     },
     {
       "page": "^EventScreen$",
-      "what": "^2026-12-28 \"(متى|عُلم به في)\"$|^(متى|عُلم به في # ، #)$|^23:45 \"متى\" stands under another name: \"حدث\"",
-      "why": "When it happened and when it was told are two stops on the way of the event, drawn in the order of time, each with its day and hour under it."
+      "what": "^2026-12-28 \"(متى|عُلم به في)\"( stands under another name: \"(حدث|أُبلغ به كحدث)\")?$|^(متى|عُلم به في # ، #)$|^23:45 \"متى\" stands under another name: \"حدث\"",
+      "why": "When it happened and when it was told are two stops on the way of the event, drawn in the order of time, each with its whole day and hour under it."
     },
     {
       "page": "^EventScreen$",
@@ -125,12 +125,12 @@
     {
       "page": "^ProviderScreen$",
       "what": "^تكلفة السؤال$",
-      "why": "It stands in front of what asking costs, in one line: the name, a colon and the price."
+      "why": "Where asking costs something the name stands before the price, in one line. Where it costs nothing the sentence that says so needs no name over it."
     },
     {
       "page": "^ProviderScreen$",
       "what": "^لأي شركة: .+ تحتفظ هذه الشركة بالحساب",
-      "why": "For which company is said over the button that begins, and what follows from the press under it."
+      "why": "For which company is said over the button that begins. The form that button opens says it again with what follows: this company keeps the account, and what is in it can be given to another later."
     },
     {
       "page": "^FileScreen$",
@@ -155,8 +155,8 @@
     },
     {
       "page": "^ConnectorsScreen$",
-      "what": "^2026-(11-22|11-06|12-08) \"Example head of connections\"|^1 \"دوام الخدمة نفسها النسخة\" stands under",
-      "why": "Who wrote a version and when stands under its name, the day without the running year and the number of the version in a line of its own."
+      "what": "^1 \"دوام الخدمة نفسها النسخة\" stands under",
+      "why": "The number of a version stands in a line of its own under the name of the connector."
     },
     {
       "page": "^ConnectorsScreen$",
@@ -167,11 +167,6 @@
       "page": "^enterprise/hub/MessagesScreen$",
       "what": "^(العناوين|ما وصل|لم تصل أي رسالة بعد\\.|عوامل التصفية|الحالة)$|^\"(عوامل التصفية|رفض|الحالة|تطبيق|إلغاء|مسح|تنتظر دورها|قيد العمل|تمّت|لا تستدعي شيئاً|مؤجَّلة|وُضعت جانباً|أُسقطت|الحالة (أُسقطت|تنتظر دورها|قيد العمل))\" \\(button\\)$",
       "why": "No source of this company can tell of a change and nothing ever came, and the page says that once with the way to the catalogue. Its list with the pick of a state is there as soon as an address or a message is; a test opens it so."
-    },
-    {
-      "page": "^enterprise/hub/MessagesScreen$",
-      "what": "^GET /enterprise/companies/[15]/messages\\?",
-      "why": "The list is read when the page opens, for whichever company is chosen; the walk pressed another company before and now stays with one."
     },
     {
       "page": "^enterprise/builder/VersionScreen$",

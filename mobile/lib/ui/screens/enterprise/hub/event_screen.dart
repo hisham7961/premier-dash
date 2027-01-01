@@ -192,7 +192,7 @@ class _Event extends StatelessWidget {
   List<Widget> _came(BuildContext context, Cuts? grip) {
     final strings = Strings.of(context);
     String t(String key) => hubSay(strings, key);
-    String at(Object? moment) => isolated(formatsOf(context).momentInList('$moment'));
+    String at(Object? moment) => isolated(formatsOf(context).dateTime('$moment'));
     final message = mapOrNull(event['message']);
 
     return [
