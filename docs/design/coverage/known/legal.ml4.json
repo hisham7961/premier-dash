@@ -916,6 +916,12 @@
       "page": "^ProductRecallsScreen$",
       "what": "^the link to /ProductRecallScreen was called \"حالات استرداد المنتجات أو تصحيحها",
       "why": "The sentence of the register lay in one piece with its first row and was heard with it. The row is heard alone now, by what is wrong, its state, number, kind, day, product and market, and opens the same recall; the batches, the market and how far it is, which the sentence announced, lead the page."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^\"?شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م\"? to /EntitiesScreen$",
+      "after": "جميع الشركات المصرَّح لي ب",
+      "why": "The same link in the same place: in the sheet that decides an engagement the company under the name of the adviser opens its own page. Both walks pressed it there; only the row that opens the sheet is called by the adviser now and not by the note over the list."
     }
   ]
 }
