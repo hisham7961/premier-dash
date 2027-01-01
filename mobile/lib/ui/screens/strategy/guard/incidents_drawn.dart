@@ -77,7 +77,7 @@ class OpenLanes extends StatelessWidget {
             ),
         ]..sort((a, b) => a.from.compareTo(b.from)),
     };
-    final isDotted = strands.values.any((lane) => lane.any((one) => one.isOpen && one.to < 1));
+    final isGoneSince = strands.values.any((lane) => lane.any((one) => one.isOpen && one.to < 1));
     final grave = [
       for (final severity in severities)
         if (incidents.any((one) => one['severity'] == severity)) severity,
@@ -134,7 +134,7 @@ class OpenLanes extends StatelessWidget {
         AboveGrip(
           grip,
           child: Text(
-            say(context, 'incidents.${isDotted ? 'strandDotted' : 'strand'}'),
+            say(context, 'incidents.${isGoneSince ? 'strandSince' : 'strand'}'),
             style: quiet,
           ),
         ),
@@ -188,10 +188,7 @@ class OpenLanes extends StatelessWidget {
                     Text(since, style: context.type.bodySmall),
                   ],
                 ),
-                SizedBox(
-                  height: _Strands.heightOf(strands),
-                  child: CustomPaint(painter: _Strands(strands)),
-                ),
+                Column(spacing: _gap, children: [for (final one in strands) one]),
               ],
             ),
           ),
@@ -201,8 +198,10 @@ class OpenLanes extends StatelessWidget {
   }
 }
 
-/// One incident along its days: places from nought to one.
-class _Strand {
+const _gap = 3.0;
+
+/// One incident along its days, its places from nought to one: whole while it was found, a thin line since then.
+class _Strand extends StatelessWidget {
   const _Strand(this.from, this.to, this.hue, {required this.isGrave, required this.isOpen});
 
   final double from;
@@ -211,43 +210,38 @@ class _Strand {
   final bool isGrave;
   final bool isOpen;
 
-  double get thick => isGrave ? 7 : 3;
-}
-
-class _Strands extends CustomPainter {
-  const _Strands(this.strands);
-
-  final List<_Strand> strands;
-
-  static const _gap = 3.0;
-
-  static double heightOf(List<_Strand> strands) =>
-      strands.fold(0.0, (sum, one) => sum + one.thick) + _gap * (strands.length - 1);
+  static const _parts = 1000;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    var top = 0.0;
-    for (final one in strands) {
-      final half = one.thick / 2;
-      final middle = top + half;
-      final room = size.width - one.thick;
-      final paint = Paint()
-        ..color = one.hue
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = one.thick;
-      final end = half + math.max(one.to, one.from) * room;
-      canvas.drawLine(Offset(half + one.from * room, middle), Offset(end, middle), paint);
-      if (one.isOpen) {
-        for (var x = end + half + _gap; x < size.width; x += _gap * 2) {
-          canvas.drawCircle(Offset(x, middle), 1, paint);
-        }
-      }
-      top += one.thick + _gap;
-    }
+  Widget build(BuildContext context) {
+    // One day is a point, and a point has to be seen.
+    final long = math.max(((to - from) * _parts).round(), 14);
+    final before = math.min((from * _parts).round(), _parts - long);
+    final after = _parts - before - long;
+
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: SizedBox(
+        height: isGrave ? Space.two : _gap,
+        child: Row(
+          children: [
+            if (before > 0) Spacer(flex: before),
+            Expanded(
+              flex: long,
+              child: DecoratedBox(decoration: bead(context, hue), child: const SizedBox.expand()),
+            ),
+            if (after > 0)
+              Expanded(
+                flex: after,
+                child: isOpen
+                    ? Divider(height: 1, thickness: 1, color: hue.withValues(alpha: 0.55))
+                    : const SizedBox.shrink(),
+              ),
+          ],
+        ),
+      ),
+    );
   }
-
-  @override
-  bool shouldRepaint(_Strands old) => old.strands != strands;
 }
 
 /// The gravest that nobody has, with what was found and since when. It is taken here by whoever may take it: the sheet

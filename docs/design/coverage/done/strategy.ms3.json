@@ -448,7 +448,7 @@
     "rethought": {
       "by": "ms3",
       "on": "2027-01-01",
-      "why": "New. Each incident is a strand from the day it opened to the day it was last found, dotted since then, thicker where it is critical; a guardian is a lane with its count and its oldest day"
+      "why": "New. Each incident is a strand from the day it opened to the day it was last found, a thin line since then, thicker where it is critical; a guardian is a lane with its count and its oldest day"
     },
     "seen": {
       "by": "ms3",
