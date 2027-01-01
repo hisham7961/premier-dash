@@ -1473,15 +1473,15 @@
   },
   "web:legal.taxRegistrations": {
     "rethought": {
-      "by": "dl1",
-      "on": "2026-12-30",
+      "by": "dp0",
+      "on": "2027-01-01",
       "question": "Where is the company registered for tax, under which number, and does Odoo hold the same?",
       "leads": "Each registration as a plate with its number large; on the signal, what does not agree with Odoo",
       "why": "The rows of sentences became plates, the comparison with Odoo went from the foot of the page onto the signal, and in force has no word because it is the usual. The counts of places and of differences lead the block of the record"
     },
     "seen": {
-      "by": "dl1",
-      "on": "2026-12-30"
+      "by": "dp0",
+      "on": "2027-01-01"
     },
     "with": {
       "part:legal/tax/RegistrationPlates": {
@@ -1493,7 +1493,13 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "EXAMPLE-AE-4410 with its first day, that Odoo has no number and that nobody checked the certificate, all in one block. The disagreement with Odoo is named on the lime together with why it may be quite ordinary."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Where a company has no registration the words No registration in force lead the phone, for they are the answer; a registration leads with its number, high in the window."
+      }
+    ]
   },
   "web:legal.taxStanding": {
     "rethought": {

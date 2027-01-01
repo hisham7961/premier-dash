@@ -183,14 +183,22 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: Space.two,
                       children: [
-                        KeyedSubtree(key: _top, child: _leads(holds, asked)),
-                        if (_looked case final looked?) ..._rows(holds, looked, asked),
-                        if (_looked != null || _taken != null)
-                          Tile(title: _t('another'), child: _field(asked)),
-                        FileNeeds(
-                          holds: holds,
-                          needs: asked.needs,
-                          isOpen: _looked == null && _taken == null,
+                        KeyedSubtree(
+                          key: _top,
+                          child: _leads(
+                            holds,
+                            asked,
+                            beneath: [
+                              if (_looked case final looked?) ..._rows(holds, looked, asked),
+                              if (_looked != null || _taken != null)
+                                Tile(title: _t('another'), child: _field(asked)),
+                              FileNeeds(
+                                holds: holds,
+                                needs: asked.needs,
+                                isOpen: _looked == null && _taken == null,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -213,8 +221,9 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
   );
 
   /// Where the file is on its way of three steps, and what this one asks or answers. What a column holds that nobody here
-  /// can tell is asked beside it.
-  Widget _leads(String holds, _Asked asked) {
+  /// can tell is asked beside it. What is [beneath] stands under both on a phone, and beside the taller of the two where
+  /// there is room for two columns.
+  Widget _leads(String holds, _Asked asked, {required List<Widget> beneath}) {
     final (looked, taken) = (_looked, _taken);
     Widget lead([Cuts? grip]) => Semantics(
       key: _answer,
@@ -255,7 +264,13 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
     );
 
     final columns = rowsOf(looked?['columns']);
-    if (columns.isEmpty) return lead();
+    if (columns.isEmpty && _looked == null && _taken == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [lead(), ...beneath],
+      );
+    }
     Widget ask([Cuts? grip]) => FileColumns(
       columns: columns,
       needs: asked.needs,
@@ -265,11 +280,11 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
     );
 
     return Gripping.isFor(context)
-        ? Gripping(above: lead, below: ask)
+        ? Gripping(above: lead, below: columns.isEmpty ? null : ask, beneath: beneath)
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,
-            children: [lead(), ask()],
+            children: [lead(), if (columns.isNotEmpty) ask(), ...beneath],
           );
   }
 

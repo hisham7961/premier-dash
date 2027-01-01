@@ -150,6 +150,61 @@
       "page": "^enterprise\\.commerce$",
       "what": "^0 \"ما أُعيد من هذه الطلبات\"$",
       "why": "Seen for the channel in which nothing was sold: one sentence names the three figures that are nought there, sales after returns, orders and what was given back, in place of a tile each."
+    },
+    {
+      "page": "^enterprise\\.money\\.way$",
+      "what": "^(المفوتر|Invoiced)$",
+      "why": "What nobody knows of one sale stands in one line under its two known amounts, with the names of all of them: Invoiced, Paid by the customer, Given back, Claimed by ads: None is known. Read on order NK-20057 in both releases."
+    },
+    {
+      "page": "^enterprise\\.money\\.way$",
+      "what": "^(على المسار|On the way)$",
+      "why": "The records of one sale are its way and lead the page as a thread from the order to the bank, without a heading over it; where the page follows a payout, On the way still stands over the amount."
+    },
+    {
+      "page": "^enterprise\\.money\\.way$",
+      "what": "^the column \"(البيان|العمر|What|Age)\" of the table \"(أين لا يتطابق|Where it does not agree)\"",
+      "why": "Each difference leads with its amount, under it the record it is about and a line with the pair, the state and its days (Payment and payout, open, 25 days). Expected and Seen stand under that with their names, so no column has to be named."
+    },
+    {
+      "page": "^enterprise\\.money\\.way$",
+      "what": "^[0-9.-]+ \"(Nakhla Marketplace example|Rimal Bank dirham account example|po market \\d+|mov \\d+|NK \\d+|mrt \\d+)\"$",
+      "why": "Every record stands once on the thread with its own amount, its source and its day. What holds two of them together names both and the amount of the tie, and does not say the day, the source and the whole amount of each a second and a third time. Counted on order NK-20057 and payout po-market-3."
+    },
+    {
+      "page": "^enterprise\\.money\\.way$",
+      "what": "^\"(افصل بينهما|Take them apart)\"",
+      "why": "Each tie has its Take them apart beside it. The first five stand open, and the rest of a payout of many orders open under Show 16 more, each with the same act."
+    },
+    {
+      "page": "^enterprise\\.case$",
+      "what": "^99533\\.36 \"",
+      "why": "A settled case says what was expected and what was seen on its two sides at the head, and again under each of its steps with the names Expected and Seen; the same amount no longer stands a third time beside the words of the step. Read on a settled case of a payout in both releases."
+    },
+    {
+      "page": "^enterprise\\.case$",
+      "what": "^(موضوعها|What it is about)$",
+      "why": "The record a case is about stands under its two sides in the lead, with its kind, its source and its day, and leads to its way. It needs no heading of its own there."
+    },
+    {
+      "page": "^enterprise\\.case$",
+      "what": "^لا تملك صلاحية القيام بهذا\\.$",
+      "why": "A reader without the right to this page reads the sentence of every closed page: Not open to your role, that the page needs a right they do not have, and that the owner can give it. Seen as the colleague of marketing."
+    },
+    {
+      "page": "^enterprise\\.money\\.way$",
+      "what": "\"(الفرق|Difference)\" stands under another name: \"(أين لا يتطابق|Where it does not agree)\"",
+      "why": "Under the heading Where it does not agree each matter leads with its difference, signed and large, so the heading is its name and the word Difference is not written again."
+    },
+    {
+      "page": "^enterprise\\.money\\.way$",
+      "what": "^mkt-\\d+$",
+      "why": "The key that speaks for a tie stands in its own sentence: Names the other by its key mkt-20057. It was a line by itself under those words."
+    },
+    {
+      "page": "^enterprise\\.money\\.way$",
+      "what": "^(الدفعة والتحويل, |Payment and payout, )Nakhla Marketplace example$",
+      "why": "What does not agree names its pair, its state and its days (Payment and payout, open, 25 days); its source stands beside the same record on the thread in the same window, and on the matter itself, one press on."
     }
   ]
 }
