@@ -922,6 +922,22 @@
       "what": "^\"?شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م\"? to /EntitiesScreen$",
       "after": "جميع الشركات المصرَّح لي ب",
       "why": "The same link in the same place: in the sheet that decides an engagement the company under the name of the adviser opens its own page. Both walks pressed it there; only the row that opens the sheet is called by the adviser now and not by the note over the list."
+    },
+    {
+      "page": "^ProductReportScreen$",
+      "what": "^POST /legal/product-adverse-events/1/tasks\\?.*\"responsible_user_id\":36,.*\"title\":\"Written by the tour to be compared\"",
+      "why": "Add a task was filled in on the other of the two reports, number 2, and its Save sent the same title, detail, person and day to the tasks of that report (run 53081308059). On report 1 it was filled in and sent by a walk of both releases on 1 January, with the same body in both."
+    },
+    {
+      "page": "^ProductReportScreen$",
+      "what": "^\"(الخطورة غير خطير\" is \"غير خطير\"|تاريخ الحدوث\" is \"تاريخ الحدوث \\d+ ديسمبر 2026\") now$",
+      "after": "^تصحيح$",
+      "why": "The same form opened on the other report: report 2 is not serious and has no day it happened, report 1 is serious and has one. Each field holds what its own report says in both releases."
+    },
+    {
+      "page": "^ProductReportScreen$",
+      "what": "^2026-12-25 \"تاريخ البلاغ\"$",
+      "why": "The day report 2 was made stood once more in Correct, which the walk filled in on report 1 this time; on the page of report 2 it stands as before."
     }
   ]
 }
