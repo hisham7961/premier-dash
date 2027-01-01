@@ -316,7 +316,7 @@ class _Incident extends StatelessWidget {
 
     return EntryRow(
       name: sentence(context, way['name']) ?? '',
-      about: about.isEmpty ? null : together(Strings.of(context), about),
+      about: about.isEmpty ? null : _capital(together(Strings.of(context), about)),
       goesOn: desk.mayPrepare,
       onTap: desk.mayPrepare ? () => chooseAct(context, desk, id, way).form!(context) : null,
     );
@@ -809,6 +809,10 @@ String stepOf(Json incident) {
   };
 }
 
+/// A line of its own begins with a capital, whatever its first word is written like elsewhere.
+String _capital(String said) =>
+    said.isEmpty ? said : '${said.characters.first.toUpperCase()}${said.characters.skip(1)}';
+
 /// The figure behind an incident by month. One that is not known is a gap and never nought, and the last month is drawn as a
 /// part where it is not over.
 class _Course extends StatelessWidget {
@@ -831,11 +835,19 @@ class _Course extends StatelessWidget {
         ),
     ];
     final known = points.where((one) => one.metric.isAvailable).toList();
-    final isPart = points.isNotEmpty && !points.last.isWhole;
+    // A month that has brought nothing yet is no column, so none is said to be drawn dashed.
+    final isPart =
+        points.isNotEmpty &&
+        !points.last.isWhole &&
+        points.last.metric.isAvailable &&
+        !(Decimal.tryParse('${points.last.metric.raw}') ?? Decimal.zero).isZero;
     final currency = known.map((one) => one.metric.currency).nonNulls.firstOrNull;
     final kind = kindIn(course['kind'], known.firstOrNull?.metric ?? Metric.missing);
     final name = figureName(context, course);
     final small = context.type.bodySmall;
+    final notes = notesOf(strings, [
+      for (final one in points) (formats.bucket(one.from, 'month'), one.metric),
+    ]);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -881,12 +893,21 @@ class _Course extends StatelessWidget {
           ].join(' '),
           style: small,
         ),
-        SaidLines(
-          notesOf(strings, [
-            for (final one in points) (formats.bucket(one.from, 'month'), one.metric),
-          ]),
-          isQuiet: true,
-        ),
+        // Each month may rest on another part of the lines: many such sentences are one line that opens.
+        if (notes.length > 2)
+          FoldRow(
+            name: strings('strategy.phone.study.how'),
+            about: [
+              for (final (state, word) in const [
+                (MetricState.partial, 'metric.partial'),
+                (MetricState.estimated, 'metric.estimate'),
+              ])
+                if (known.any((one) => one.metric.state == state)) strings(word),
+            ].join(strings.isArabic ? '، ' : ', ').ifAny,
+            within: (context) => SaidLines(notes, isQuiet: true),
+          )
+        else
+          SaidLines(notes, isQuiet: true),
       ],
     );
   }

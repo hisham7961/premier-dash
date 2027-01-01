@@ -96,11 +96,14 @@ class _StateLineState extends State<StateLine> {
                     ? CrossAxisAlignment.center
                     : CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 1),
-                    child: Icon(first.sign ?? first.news.sign, size: 18, color: tone),
-                  ),
-                  const SizedBox(width: 10),
+                  // What has no sign begins at the edge, and leaves no gap for one.
+                  if (first.sign ?? first.news.sign case final sign?) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1),
+                      child: Icon(sign, size: 18, color: tone),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

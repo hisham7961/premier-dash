@@ -224,7 +224,9 @@ class _Standing extends StatelessWidget {
               isolated(sentence(context, first['title']) ?? ''),
               style: context.type.titleLarge,
             ),
-            if (sentence(context, first['because_said']) case final why?)
+            // That the others may follow from it is said with their number by the line that opens them.
+            if (sentence(context, first['because_said']) case final why?
+                when first['because'] != 'others_may_follow' || others.length <= 3)
               ProseText(why, style: context.type.bodyMedium),
             if (open != null)
               Align(

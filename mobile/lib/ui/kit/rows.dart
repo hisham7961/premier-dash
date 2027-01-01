@@ -252,7 +252,11 @@ class EntryRow extends StatelessWidget {
   final bool goesOn;
 
   /// Arabic words that nobody has set apart yet.
-  static final _startsBare = RegExp('^[^\u2066-\u2069]*[\u0600-\u06ff]');
+  static final _setApart = RegExp('[\u2066-\u2068][^\u2066-\u2069]*\u2069');
+  static final _arabic = RegExp('[\u0600-\u06ff]');
+
+  /// Words of Arabic stand outside what is set apart already: `9 أغسطس`, and `+1.3 نقطة` with its number apart.
+  static bool _isBare(String text) => _arabic.hasMatch(text.replaceAll(_setApart, ''));
 
   static TextStyle? figureStyle(BuildContext context) => context.type.titleSmall;
 
@@ -263,7 +267,7 @@ class EntryRow extends StatelessWidget {
       (final own?, _) => own,
       (_, final text?) => Text(
         // It is set from left to right, so the words of an Arabic day keep the order of their own language.
-        _startsBare.hasMatch(text) ? isolated(text) : text,
+        _isBare(text) ? isolated(text) : text,
         style: figureStyle(context),
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.right,
