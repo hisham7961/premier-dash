@@ -481,8 +481,9 @@ class _FindingState extends State<_Finding> {
   }
 
   /// Whether [text] says it already: the same words, the same digits, or the same day written out. What a sentence says
-  /// is not said again under it.
-  static bool _says(String text, String value) {
+  /// is not said again under it. A count is two digits that stand in a day or a share as well, so these do not count as
+  /// saying it, nor does one number that could be [alike] figures.
+  static bool _says(String text, String value, {int alike = 1}) {
     final day = RegExp(r'(?<!\d)0?(\d{1,2})\D+(\d{4})(?!\d)').firstMatch(value);
     if (day != null && RegExp(r'^\d{1,2}\s').hasMatch(value)) {
       return RegExp('(?<!\\d)0?${day.group(1)}\\D{1,16}${day.group(2)}').hasMatch(text);
@@ -492,7 +493,14 @@ class _FindingState extends State<_Finding> {
       return text.toLowerCase().contains(value.toLowerCase().replaceAll('_', ' '));
     }
 
-    return RegExp('(?<![\\d,.])${RegExp.escape(digits)}(?![\\d,]|\\.\\d)').hasMatch(text);
+    final same = RegExp('(?<![\\d,.])${RegExp.escape(digits)}(?![\\d,]|\\.\\d)');
+    if (!RegExp(r'^\d+$').hasMatch(value)) return same.hasMatch(text);
+    final counted = text.replaceAll(
+      RegExp(r'\d{4}-\d{2}-\d{2}|(?<!\d)\d{1,2}\s+[^\d\s]+\s+\d{4}(?!\d)|\d[\d,.]*\s*[%٪]'),
+      ' ',
+    );
+
+    return same.allMatches(counted).length >= alike;
   }
 
   Widget _told(BuildContext context) {
@@ -519,7 +527,13 @@ class _FindingState extends State<_Finding> {
         if (!_notForTheCard.contains(one.key) &&
             !_isACode.hasMatch(one.value) &&
             !(drawn != null && _drawn.contains(one.key)) &&
-            !_says(told, _written(strings, one.key, one.value)))
+            !_says(
+              told,
+              _written(strings, one.key, one.value),
+              alike: insight.figures
+                  .where((other) => other.value == one.value && !_notForTheCard.contains(other.key))
+                  .length,
+            ))
           one,
     ];
     // The one that leads says three of them; the others come with how it was decided.
