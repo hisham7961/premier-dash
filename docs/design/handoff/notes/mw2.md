@@ -151,4 +151,5 @@ What the web settled for the next ones: `costs.budgets` opens on the budget that
 **Judged a third time** (1 January, 02:10 UTC)
 - ProjectScreen: the Chief of Staff with role and link was told only where a plan had no parts, and a reason in `known/` said otherwise. It stands under what was asked on every project now; a test presses it. `ResultRow(isWithin: true)` begins where the words of its panel begin.
 - On a tablet: ReviewsScreen names up to three that wait for the reader, MemoryScreen the next two that wait, PerformanceOfScreen has How each is counted under the work where nothing else stands there. What was left on a tablet is closed by this.
-- 53067112528: two of its three parts are read and have their reasons (18 new ones), `faults.md` is empty. The third was under way: `told.sh 53067112528`, then `still.mjs`. 53069805393 (kept pages, first window) is read as well. Left without a reason on purpose: `gone page: /workforce/projects/3` in one window; the page is proven again.
+- 53067112528 and 53069805393 are read whole, `faults.md` is empty. `still.mjs` names one line, and it gets no reason: the hour of the longest wait on LoadScreen was missing when 53067112528 began and stands again; 53069805393 has it.
+- KEPT, to be asked with `proof.sh --kept mw2`: ReviewsScreen, MemoryScreen, PerformanceOfScreen, ProjectScreen, ProjectsScreen.

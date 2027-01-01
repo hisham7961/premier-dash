@@ -756,6 +756,81 @@
       "page": "^LoadScreen$",
       "what": "^POST /workforce/offices/\\d+/views\\?companies\\[\\]=\\d+ sends \\{\"name\":\"\",\"page\":\"workforce\\.materials\",\"view\":\\{\\}\\} and sent \\{\"name\":\"\",\"page\":\"workforce\\.costs\\.load\"",
       "why": "The sheet of kept views is the same on every page of the centre and was saved from once by the walk of the release before, on the page of the papers. Here it sends the name of the workload, as before."
+    },
+    {
+      "page": "^(MemoryItemScreen|MemoryScreen|ModelsScreen|PerformanceOfScreen|PerformanceScreen|PreferencesScreen|PublicKnowledgeScreen|workforce/quality/AdviceScreen)$",
+      "what": "^\"التكاليف\" is \"التكاليف الميزانيات: ما يجوز لهذا المكتب أن ينفقه، ولمن، ومن أذن به\\.\" now$|^\"Costs\" is \"Costs Budgets: What this office may spend, on whom, and who allowed it\\.\" now$",
+      "why": "Costs was a tab in the row over the page. It is a line of the sheet of all pages now, with Budgets and what they are for beside it."
+    },
+    {
+      "page": "^(MemoryScreen|PerformanceScreen|workforce/quality/AdviceScreen)$",
+      "what": "^(التكاليف|Costs)$",
+      "why": "Costs was a tab in the row over the page and is a line of the sheet of all pages, opened by the button at the head."
+    },
+    {
+      "page": "^AskScreen$",
+      "what": "^23 \"عرض الكل\" stands under another name: \"الأربعاء\"$",
+      "why": "All twenty-three ways to ask stand by their matter in six rows, none left out, so there is no press that says how many there are."
+    },
+    {
+      "page": "^CostScreen$",
+      "what": "^1 USD \"تقديري USD الطلبات\" stands under another name: \"الثلاثاء\"$",
+      "why": "Where the money went says its requests in words under its name, 'one request', and that the amount is an estimate beside the amount."
+    },
+    {
+      "page": "^LoadScreen$",
+      "what": "^20 \"عرض الكل\" stands under another name: \"الأحد\"$",
+      "why": "All twenty who work stand at once as faces under how much room they have, so there is no press that unrolls the rest."
+    },
+    {
+      "page": "^PerformanceOfScreen$",
+      "what": "^\"(طارق|هلا) موظف ذكاء اصطناعي، [^\"]*\" is \"موظف ذكاء اصطناعي\" now$",
+      "why": "The employee is the head of the black piece and is pressed by name, role and department as before; that it is an AI employee is the mark on the face, which is heard by itself."
+    },
+    {
+      "page": "^(PlanVersionScreen|ProjectScreen)$",
+      "what": "^[234] \"(مصاريف الشهر|توقع السيولة|ما على العملاء)\" stands under another name: \"(الأربعاء|الخميس|الجمعة)\"$",
+      "why": "The steps of a plan follow each other on one line from what begins at once to the end and carry no number."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^(2026-12-25 \"الملخص المالي\" stands under another name: \"منذ\"|18:00 \"في النهاية\" stands under another name: \"ما طُلب\")$",
+      "why": "The same day and hour on the same page: since when the project stands so is told in its lead, and an event in the fold What happened."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^([\\d.]+ KWD \"الداخل KWD\"|2026-12-(18|21) \"سجل حتى تاريخ\"|4 \"ما يجب طلبه وما يمكن تأجيله\"|(2026-12-(18|21)|09:00) \"أُنجز\"|(14|35) \"عرض الكل\"|(2026-12-(19|26)|2027-01-(02|09|16)) \"النقد حسب الفترة\"|09:00 \"الملخص المالي\")$",
+      "why": "Each of them stands on the page as often as in the other windows, in What it rests on and What happened. With large letters the walk of the release before had opened the result a second time and counted it twice."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^35 \"Show all\"$",
+      "why": "The long table of the result opens from What it rests on with its press to show all, as the Arabic page was read to have it."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^\"(ضغط السيولة في نهاية العام بانتظار قرار|المراجعة المالية للشهر الماضي قيد التنفيذ) منذ [^\"]*\" is \"موظف ذكاء اصطناعي\" now$",
+      "why": "Heard as one link this was the lead with the Chief of Staff in it, and led to them. They stand under what was asked with the mark of an AI employee and lead to the same page."
+    },
+    {
+      "page": "^SchedulesScreen$",
+      "what": "^2026-12-29 \"التالي\"$",
+      "why": "The day on which all schedules of a group come next is said once at the head of the group."
+    },
+    {
+      "page": "^SetScheduleScreen$",
+      "what": "^\"استخدام\" is \"شروطها الأخرى عند استخدام أربعة أخماسها: ",
+      "why": "Use is the last button of the form where it was opened from a rhythm that fits this office, as before. The walk of this release opened the form from Add a schedule, where the same button is called Continue and then saves."
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^POST /workforce/offices/\\d+/views\\?companies\\[\\]=\\d+ sends \\{\"name\":\"\",\"page\":\"workforce\\.health\",\"view\":\\{\\}\\} and sent \\{\"name\":\"\",\"page\":\"workforce\\.costs\\.budgets\"",
+      "why": "The sheet of kept views is the same on every page of the centre and was saved from once by the walk of the release before, on the page of the health. Here it sends the name of the budgets, as before."
+    },
+    {
+      "page": "^workforce/ops/HealthScreen$",
+      "what": "^2026-12-29 \"عُدّت في\" stands under another name: \"الثلاثاء تاريخ اليوم\"$",
+      "why": "When it was counted is said under the way of the work, with its day without the year and its hour."
     }
   ]
 }
