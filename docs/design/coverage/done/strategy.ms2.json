@@ -182,6 +182,33 @@
       "on": "2026-12-31"
     }
   },
+  "phone:ReputationScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "question": "Who speaks of us out there, and is there anything in it I have to look into?",
+      "leads": "the pages of others as balls on the month they were found, amber where there is something to ask, and the first that waits gripping into it on lime",
+      "why": "The months lay folded under the list and now lead it; the first open page with something to ask came out of the rows onto the signal, or one sentence says that none waits; the rows stand by what there is to ask of them, and what they share is said once at their head"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:SpokenOfUs": {
+        "words": "the lead: the count with something to ask, or that nothing waits, over six months of balls read by the finger, with Name a page at its foot",
+        "looked": "opened on /strategy/reputation in both languages and grounds, with four pages, with two that are answered, with none, and narrowed to nothing"
+      },
+      "phonepart:RecurringConcerns": {
+        "words": "a complaint that stands on more than one site, a ball for each page that says it",
+        "looked": "opened with the answer of the tests (delivery, two pages on two sites) at 390, at 360 with large letters and at 1024"
+      },
+      "phonepart:MentionsByStanding": {
+        "words": "the rows in up to four pieces: something to ask, nothing to ask, dealt with, set aside, each with what its rows share at the head",
+        "looked": "opened with the invented world (dealt with, set aside) and with the answer of the tests (two to ask, two not)"
+      }
+    }
+  },
   "phone:strategy/markets/ExpansionScreen": {
     "rethought": {
       "by": "ms2",
