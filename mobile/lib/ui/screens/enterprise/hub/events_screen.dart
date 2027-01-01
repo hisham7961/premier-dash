@@ -140,6 +140,8 @@ class _EventsScreenState extends State<EventsScreen> with ToldOfOne {
           counted: (_, total) => strings.plural('enterprise.hub.field.events', total),
           none: (_, {required isNarrowed}) => t(isNarrowed ? 'noneFits' : 'none'),
           firstStep: (_) => health(_meta),
+          // How it stands is no matter of the events that fit, nor of whether they came.
+          stays: ({required isMissing}) => health(_company == entity ? _meta : const {}),
           leads: (context, rows, about) {
             Widget beside(Cuts? grip) => health(
               about.meta,
@@ -147,7 +149,6 @@ class _EventsScreenState extends State<EventsScreen> with ToldOfOne {
               events: rows,
               onShow: (turn) => about.narrow({'turn': turn}),
             );
-            if (rows.isEmpty) return beside(null);
             Widget lead(Cuts? grip) => _WhereAndWhen(rows, about: about, grip: grip);
 
             return Sides.led([
