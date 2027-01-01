@@ -1,1 +1,7 @@
 **What is left of the app.** `_rest.md` says how, `_phone.md` how a screen is made. Your list: `LEFT.md`, "The app". The notes of who built the screens: `notes/m*.md`.
+
+Every page of the app is built and proven, so this piece changes the shared parts and not the pages, and every page is proven once more after it. In this order, each line of the list looked up in the code first, for some were done since they were written:
+1. **What a reader cannot reach or is not told**: what is heard as a button and not pressed; `Later(failed:)` silent where a part does not come; `PagedList` in a window so tall that nothing scrolls; a picker of days or hours in the words of the system; an amount parted from its currency at the end of a line; Arabic turned round by a bare `Text`.
+2. **What stands on every page**: the hole beside a short piece on a tablet (`Gripping`, `HeldTogether` with `beneath`), words at the foot of a `RowPanel`, the line of how many more on bare ground (`CenterList`), `Basis` folded, "Show all" in one word, the hue of `WayMarks`, empty boxes under black pieces, a `Divider` between rows, sheets as high as what they hold, the old sheet of `openBareSheet`.
+3. **The register**: words, a look and a judge for the shared parts that have none (`mine.mjs rp0`).
+A change of a shared part runs the whole suite of the app before it is joined (`only=mobile` at GitHub, or here in parts), and the pages that carry it are drawn at 390 and at 1024, Arabic and English, before and after, on one sheet.

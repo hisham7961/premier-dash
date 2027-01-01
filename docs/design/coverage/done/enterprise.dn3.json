@@ -474,15 +474,15 @@
   },
   "web:enterprise.agreement": {
     "rethought": {
-      "by": "dn3",
-      "on": "2026-12-31",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "What does this clause come to, until when can I count on it, and what is still owed on it?",
       "leads": "The promise as one large figure over the drawing its kind has: steps, days, a least, a share",
-      "why": "Two grey columns and a row of seven equal figures became one promise that is drawn, filled as far as was counted; the days are one line with the notice hatched; the figures are marked inside the words of the contract and those that are not there carry a sign; worked out and credited stand face to face; ending it waits behind More."
+      "why": "Two grey columns and a row of seven equal figures became one promise that is drawn, filled as far as was counted; the days are one line with the notice hatched. The papers that say money came back stood on a wide piece for one row: they stand beside the words of the contract they answer, or beside what was worked out where a period was reckoned."
     },
     "seen": {
-      "by": "dn3",
-      "on": "2026-12-31"
+      "by": "rn0",
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:AgreementPage.askTitle": {
@@ -529,11 +529,6 @@
         "words": "Each field by its name; a figure that is not in the passage carries a sign",
         "looked": "dn3, on terms 6 and 11"
       }
-    },
-    "judged": {
-      "by": "judge-dn3",
-      "on": "2027-01-01",
-      "words": "Thirty days to pay are thirty coral dots and the ten that earn two percent shine; beside them the last day on one bar with its notice and its time to ask. The passage of the contract stands next to what it says in numbers, and the numbers it does not hold are marked there. Reads the same at 390 in both languages."
     }
   },
   "web:enterprise.agreements": {
@@ -678,15 +673,15 @@
   },
   "web:enterprise.creative_themes": {
     "rethought": {
-      "by": "dn3",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "What do our ads talk about, and which of them has nobody said anything about?",
       "leads": "How many of the creatives have a theme, each word of the company with its creatives as dots and those without one as rings; on lime the text most of them without a word share",
-      "why": "Fourteen rows of two texts became two rows: a platform counts each form of a text apart, so the forms stand under the text by account and one window gives all of them their word. The black band with a count alone became the drawing of the words, and a word that is pressed narrows the list."
+      "why": "How many texts have a word and which words they are lead as dots, the text most used without one is on lime and is given its word from there, and the rows are the texts and no longer each picture of them. Where how many have a word cannot be had, nothing leads, and the list carries its count, its two lenses and its search on one low piece."
     },
     "seen": {
-      "by": "dn3",
-      "on": "2026-12-30"
+      "by": "rn0",
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:enterprise.marketing.themes.say": "Names the text, asks the word first with those in use suggested, and has every form ticked that has none yet",
@@ -694,11 +689,6 @@
         "words": "The words as dots in the hue each keeps in the rows, pressed to keep the list to them",
         "looked": "Seen on the page as it is and with six and eight words through changed answers, light and dark, 1440 and 390"
       }
-    },
-    "judged": {
-      "by": "judge-dn3",
-      "on": "2027-01-01",
-      "words": "With words given they are rows of dots in their own hues and the creatives without one are rings at the end; with none given fourteen rings say it alone. Two texts are two rows with the forms they ran in. The window for a word has every form ticked. Who may only read sees the same on graphite without a press. With no creatives at all it says what a word is good for and leads to where a system is connected."
     }
   },
   "web:enterprise.experiment": {
@@ -733,38 +723,33 @@
   },
   "web:enterprise.experiments": {
     "rethought": {
-      "by": "dn3",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "What did our tries in advertising show, and which of them wants me now?",
       "leads": "The experiments that were read, each as the span its difference lies in, on one scale around nought",
-      "why": "A list of titles with the verdict in a grey line became a drawing: more in teal, less in coral, hatched where chance did not decide. The one that is over and unread stands beside it on lime and is entered from here; the one that runs is drawn along its days. The register under both joins days, way of comparing and verdict in one line."
+      "why": "A list of titles with the verdict in a grey line became a drawing: more in teal, less in coral, hatched where chance did not decide. The one that is over and unread is entered from lime, the one that runs is drawn along its days. With drafts alone nothing leads, so their count and the five states stand on one low piece over them."
     },
     "seen": {
-      "by": "dn3",
-      "on": "2026-12-30"
+      "by": "rn0",
+      "on": "2027-01-01"
     },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "The page is led by a drawing of spans and not by one figure; before the first is read by a question along its days."
       }
-    ],
-    "judged": {
-      "by": "judge-dn3",
-      "on": "2027-01-01",
-      "words": "Five answers are five spans around one line, so which way each went is seen before a word is read, and the one observed without chance is hatched among the full ones. What ended unread is on lime and what runs lies on sky along its days. A row reads as one sentence now: days, how it was divided, what came of it. The first day has one sentence and the press that writes the first."
-    }
+    ]
   },
   "web:enterprise.improvement": {
     "rethought": {
-      "by": "dn3",
+      "by": "rn0",
       "on": "2027-01-01",
       "question": "What is it worth to mend this, how far did it come, and what does it wait for now?",
       "leads": "The last word said of its worth in the largest figure, over every word so far on one scale from nought: said ones hatched, the measured teal, the verified solid, a loss the other way",
-      "why": "Thirteen facts and a table of five rows with empty ones led. The five words are lanes of one drawing, the stage is a road with days and names, the one act stands with its reason on lime, options stand beside what was found, and joining, handing over and dropping wait behind More."
+      "why": "Thirteen facts and a table with empty rows led. The five words of its worth are lanes of one drawing, the stage is a road with days and names, the one act stands with its reason on lime, and joining, handing over and dropping wait behind More. Where no record hangs on it the heading says so itself in one line, with the act that ties one."
     },
     "seen": {
-      "by": "dn3",
+      "by": "rn0",
       "on": "2027-01-01"
     },
     "with": {
@@ -788,11 +773,6 @@
         "words": "Only a word that was said has a row, with who said it under it; the days they share are said once in the heading and the amounts are left to the drawing",
         "looked": "dn3 read it with one, two and five words and with what was said before"
       }
-    },
-    "judged": {
-      "by": "judge-dn3",
-      "on": "2027-01-01",
-      "words": "The range from 640 to 910 is hatched to its least and an outline to its most, so it never looks like money that came. Verified, five words of the same money stand on one scale and 812.5 leads; a loss lies coral on the other side of nought with its lesson below. The next step says what is missing and takes the lime."
     },
     "exceptions": [
       {
@@ -922,20 +902,24 @@
   },
   "web:enterprise.plans": {
     "rethought": {
-      "by": "dn3",
-      "on": "2026-12-31",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "Would work go on again before it hurts, and which plan is only a promise?",
       "leads": "Each plan as a column up to the time it promises, under the line of how long the company can bear it",
-      "why": "The time a plan promises was a word in a row; now it is drawn against what the company can bear, and three plans that come too late are seen at once. The plan that wants somebody is on lime, or the first thing nobody planned for; the plans and what has none stand beside each other, and one owner of all is said once."
+      "why": "The time a plan promises is drawn against what the company can bear, so plans that come too late are seen at once. On lime the plan that wants somebody shows how far it has come, written, approved, tried, and the three after it show the same band under their names in place of a sentence each; the plans and what has none stand beside each other."
     },
     "seen": {
-      "by": "dn3",
-      "on": "2026-12-31"
+      "by": "rn0",
+      "on": "2027-01-01"
     },
     "with": {
       "part:enterprise/keep/BackInTime": {
         "words": "Drawn because the finding lies between two times: what stands over the line is coral, what nobody tried is hatched; on a phone the columns lie down",
         "looked": "dn3, seen with five plans and with three that were tried"
+      },
+      "part:enterprise/keep/PlanSoFar": {
+        "words": "A band of three steps, whole where done and dashed where not, called by name once; the words of each state stay for whoever cannot see it",
+        "looked": "rn0, on the lime of the list with four plans in three states, Arabic dark and English light 1440 and Arabic 390"
       }
     },
     "exceptions": [
@@ -943,24 +927,19 @@
         "what": "old clothes",
         "why": "The first window is led by the drawing of the plans against their limit; its hours stand under the columns they belong to."
       }
-    ],
-    "judged": {
-      "by": "judge-dn3",
-      "on": "2027-01-01",
-      "words": "Five columns against a white line each: three go over what the company can bear and turn coral there, two are empty outlines because nobody agreed a time. What waits is named on lime with the three that follow. On a phone the columns lie down as bars. A reader without the right is told so by name."
-    }
+    ]
   },
   "web:enterprise.price_rules": {
     "rethought": {
-      "by": "dn3",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "What did we say about our prices, where does it hold, and does one of it wait for somebody?",
       "leads": "How many rules are in force, drawn store by store: a dot for each least price and along one line how far a price may differ there",
-      "why": "A band with a count over nine tall rows said nothing of where a rule holds. The stores are lanes that narrow the list, the rule that waits is a sentence on lime with the way to its answer, the one that ends next stands under it, and each row begins with its number."
+      "why": "The stores are lanes that narrow the list, the rule that waits is a sentence on lime with the way to its answer, the one that ends next stands under it, and each row begins with its number. Where no rule is in force any more and none waits there is nothing to draw: the list then carries its own count, what narrows it and, in a hand, what can be proposed on one low piece."
     },
     "seen": {
-      "by": "dn3",
-      "on": "2026-12-30"
+      "by": "rn0",
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:PriceRulesPage.propose": {
@@ -983,11 +962,6 @@
         "words": "Lanes of stores with dots and shares on one scale; what is only asked for is a ring at the end of a broken line, and a press narrows the list",
         "looked": "dn3 looked at three stores in both languages at 1440 and 390"
       }
-    },
-    "judged": {
-      "by": "judge-dn3",
-      "on": "2027-01-01",
-      "words": "Looked at with seven rules: stores are lanes, a teal dot for each least price and a violet line for how far a price may differ, dotted as far as is asked. The end of the scale now stands at the end of its line and away from the heading of the dots. 12.5% carries its sign on the same side in Arabic as on the line."
     }
   },
   "web:enterprise.procedure": {
