@@ -27,7 +27,6 @@ import TileGrid from '../../components/layout/TileGrid.vue';
 import Waits from '../../components/legal/tower/Waits.vue';
 import UiButton from '../../components/UiButton.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import UiIcon from '../../components/UiIcon.vue';
 import WorkRows from '../../components/legal/tower/WorkRows.vue';
 import { legal as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
@@ -36,7 +35,7 @@ import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useLegalView } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { inLocale } from '../../lib/bilingual.js';
-import { amountsShown, figuresMissing, sharesShown } from '../../lib/controlTower.js';
+import { amountsShown, figuresMissing, owesNothing, sharesShown } from '../../lib/controlTower.js';
 import { hasFigure } from '../../lib/entitiesCompared.js';
 import { formatDateTime, formatList } from '../../lib/format.js';
 import { said } from '../../lib/legalDuty.js';
@@ -93,6 +92,10 @@ const isWorked = computed(() => ['tasks_open', 'cases_open', 'licences_to_renew'
 
     return figures.value.tasks_open && (value > 0 || (of?.rows ?? of?.cases ?? of?.changes ?? []).length > 0);
 }));
+/** What the companies owe is asked of them all; a table of it stands only where one of them owes something. */
+const owes = computed(() => duties.value.length > 0 && companies.value.length > 0);
+const isOwing = computed(() => owes.value && !companies.value.every(owesNothing));
+const isNone = computed(() => Boolean((answer.value.today && !isAsked.value) || (figures.value.tasks_open && !isWorked.value) || answer.value.attention?.none || (owes.value && !isOwing.value)));
 const notes = computed(() => [
     meta.value.coverage_note,
     meta.value.score_note,
@@ -137,16 +140,23 @@ const records = computed(() => (auth.can('legal.manage_entities') ? opens('/lega
             <NeedsYou v-if="isAsked" :today="answer.today" />
             <Tile v-if="isWorked" :title="t('legal.tower.workInHand')" :wide="isAsked ? 5 : 12"><WorkRows :figures="figures" /></Tile>
           </TileGrid>
-          <!-- What there is none of is said in lines and takes no piece. -->
-          <p v-if="answer.today && !isAsked" class="note note--calm"><UiIcon name="done" :size="18" />{{ t('legal.tower.yoursNone') }}</p>
-          <div v-if="figures.tasks_open && !isWorked" class="note"><WorkRows :figures="figures" /></div>
-          <p v-if="answer.attention?.none" class="note">{{ said(answer.attention.none, locale) }}</p>
-
-          <PageSection v-if="duties.length > 0 && companies.length > 0" :title="t('legal.tower.whatIsOwed')" framed><CompaniesOwing :companies="companies" :figures="figures" /></PageSection>
+          <PageSection v-if="isOwing" :title="t('legal.tower.whatIsOwed')" framed><CompaniesOwing :companies="companies" :figures="figures" /></PageSection>
 
           <TileGrid>
             <Tile v-if="shares.length > 0" :title="t('legal.tower.readiness')" :wide="6"><ShareRow v-for="share in shares" :key="share.key" :share="share" :metric="figures[share.key]" :companies="companies" /></Tile>
             <Tile v-if="amountsShown(figures, companies).length > 0" :title="t('legal.tower.amounts')" :wide="6"><AmountRows :figures="figures" :companies="companies" :view="view" /><template v-if="workedOut" #foot><p class="note">{{ workedOut }}</p></template></Tile>
+            <!-- What there is none of is said once and in one place, under what there is. -->
+            <Tile v-if="isNone" :title="t('legal.tower.noneTitle')" :wide="12">
+              <dl class="absent">
+                <div v-if="answer.today && !isAsked"><dt>{{ t('legal.tower.yours') }}</dt><dd>{{ t('legal.tower.yoursNone') }}</dd></div>
+                <div v-if="(figures.tasks_open && !isWorked) || answer.attention?.none">
+                  <dt>{{ t('legal.tower.workInHand') }}</dt>
+                  <dd v-if="figures.tasks_open && !isWorked"><WorkRows :figures="figures" /></dd>
+                  <dd v-if="answer.attention?.none">{{ said(answer.attention.none, locale) }}</dd>
+                </div>
+                <div v-if="owes && !isOwing"><dt>{{ t('legal.tower.whatIsOwed') }}</dt><dd class="absent__owing"><CompaniesOwing :companies="companies" :figures="figures" /></dd></div>
+              </dl>
+            </Tile>
             <Tile v-if="missing.length > 0" :title="t('legal.tower.notMeasured')" :wide="12">
               <dl class="absent">
                 <div v-for="one in missing" :key="one.why">
@@ -171,8 +181,8 @@ const records = computed(() => (auth.can('legal.manage_entities') ? opens('/lega
 <style scoped>
 .tower { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .note { margin: 0; padding-inline: var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.note--calm { display: flex; align-items: center; gap: var(--space-2); padding-block: var(--space-1); }
 .absent { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--space-4) var(--space-6); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .absent dt { font-size: var(--type-2); color: var(--text); }
+.absent__owing { --table-inset: 0px; }
 .absent dd { margin: 0; max-width: 46rem; color: var(--text-3); }
 </style>

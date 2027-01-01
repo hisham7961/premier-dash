@@ -12,7 +12,7 @@ import { useI18n } from '../../../i18n/index.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
 import { inOneLine } from '../../../lib/legalDuty.js';
-import { isAvailable } from '../../../lib/metric.js';
+import { owesNothing } from '../../../lib/controlTower.js';
 
 const props = defineProps({
     companies: { type: Array, required: true },
@@ -52,7 +52,7 @@ const rows = computed(() => props.companies.map((company) => ({
     met: company.met,
 })));
 
-const hasNone = (row) => COUNTS.every(({ key }) => row[key] === 0) && !isAvailable(row.met);
+const hasNone = (row) => owesNothing({ duties: row, met: row.met });
 const owing = computed(() => rows.value.filter((row) => !hasNone(row)));
 const without = computed(() => rows.value.filter(hasNone).map((row) => ({ key: row.id, name: row.name, note: row.about, to: row.to })));
 

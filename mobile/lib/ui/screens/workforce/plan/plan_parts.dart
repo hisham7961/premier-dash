@@ -64,7 +64,9 @@ class PlanShown extends StatelessWidget {
     }.length;
 
     final hasUnderstood = understood['purpose'] != null || listOf(understood['outside']).isNotEmpty;
-    final isHeldTold = isReadAbove && heldParts(plan).isNotEmpty;
+    // A question comes before what keeps the plan from beginning, which is then told here.
+    final isHeldTold =
+        isReadAbove && mapOrNull(plan['question']) == null && heldParts(plan).isNotEmpty;
     final missing = [
       for (final one in rowsOf(plan['missing']))
         if (!isHeldTold || one['needed'] != true) one,

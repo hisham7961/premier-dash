@@ -199,6 +199,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             if (before.isNotEmpty)
               FoldRow(
                 name: strings.plural('workforce.quality.review.before', before.length),
+                about: usualReason(strings, before),
                 within: (_) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

@@ -10041,6 +10041,7 @@ export default {
             everyDuty: 'كل التزام وما يستند إليه',
             needsYou: 'يحتاج إليك',
             yours: 'بانتظارك',
+            noneTitle: 'لا شيء الآن',
             yoursNone: 'لا شيء بانتظارك.',
             yoursAll: 'كل أعمالك',
             across: 'على مستوى الشركات',
