@@ -242,6 +242,50 @@ void main() {
     });
   }
 
+  testWidgets('a figure under its name begins where the name begins', (tester) async {
+    tester.view
+      ..physicalSize = const Size(330, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const long = 'Revenue per customer, counted by the orders they placed in those months';
+    await tester.show(
+      host(
+        locale: 'en',
+        const RowPanel(
+          children: [
+            EntryRow(name: 'Orders', figureText: '1,448,855.450 KWD'),
+            EntryRow(name: long, figureText: '72.5', under: 'Before 38.2 (6 Nov 2026)'),
+          ],
+        ),
+      ),
+    );
+    final (name, figure) = (find.text(long), find.text('72.5'));
+    expect(tester.getTopLeft(figure).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
+    expect(tester.getTopLeft(figure).dx, tester.getTopLeft(name).dx);
+  });
+
+  testWidgets('of less than one the places after the point are as large as the figure', (
+    tester,
+  ) async {
+    for (final (amount, runs) in [('0.03', 1), ('12.03', 2), ('0.00', 2)]) {
+      await tester.show(
+        host(
+          Builder(
+            // Each anew, for one that changes runs to its new value.
+            key: ValueKey(amount),
+            builder: (context) => Digits(
+              Decimal.tryParse(amount),
+              decimals: 2,
+              style: FigureSize.high.style(context),
+            ),
+          ),
+        ),
+      );
+      final told = tester.widget<Text>(find.byType(Text)).textSpan! as TextSpan;
+      expect(told.children, hasLength(runs), reason: amount);
+    }
+  });
+
   testWidgets('the line under a head keeps clear of the button in the cut corner', (tester) async {
     await tester.show(
       host(
