@@ -115,6 +115,66 @@
       }
     }
   },
+  "phone:FileScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "question": "What is in this file, and may it go in?",
+      "leads": "The lines of the file as strokes under their count, and the decision on lime gripping into them",
+      "why": "Twelve label and value rows became one drawing of its lines by what becomes of them; confirmations, reason and both answers stand in one piece; who brought, took in and took back is a course in time"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:undoTitle": {
+        "words": "Taking back names the file, says what goes and what stays, and asks why",
+        "looked": "opened in the app on a file that went in, 390 Arabic light"
+      },
+      "phonesheet:given": {
+        "words": "What the table does not say itself, asked in a sheet from a piece of its own",
+        "looked": "read in the code; no invented file asks for it"
+      },
+      "phoneform:file_screen": {
+        "words": "Each thing to be confirmed is a row with a ring, then the reason, and only then the act can be pressed",
+        "looked": "drawn with an answer given by hand, and a test presses it through"
+      },
+      "phonesheet:letGoTitle": {
+        "words": "Leaving a file out is asked once more by its name, since the server deletes it then",
+        "looked": "opened in the app on a file that asks, 390 Arabic dark; a test sends it"
+      },
+      "phonepart:FileLines": {
+        "words": "The black piece of a file: its count, a stroke for its lines, and what becomes of each kind",
+        "looked": "seen waiting, taken in and taken back, 390, 360 in large letters and on the tablet"
+      }
+    }
+  },
+  "phone:FilesScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "question": "Which file waits for me, and up to which day is each source brought?",
+      "leads": "The file that waits, on lime, holding on to the lanes of all sources over the same days",
+      "why": "The list of files with a source list far under it became one lane a source, drawn to today; the next file to bring comes from the source furthest behind; that a file went in is said once at the foot"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:source.open": "Opened from the foot of the lanes: name, kind, currency and zone, as before",
+      "phonesheet:bring.title": "What it is about and the file come first; what it holds and its letters wait in a fold, for they are recognised by themselves",
+      "phonepart:ReachLanes": {
+        "words": "A lane for each source, in the order they want a hand; what it is and bringing its next file open under it",
+        "looked": "opened in the app on the lane of the bank, 390 Arabic"
+      },
+      "phonepart:NextFile": {
+        "words": "Lime for a file that waits, sky while one is worked on, else the source furthest behind",
+        "looked": "seen with the invented files and with an answer in which none waits"
+      }
+    }
+  },
   "phone:FollowsScreen": {
     "rethought": {
       "by": "mn2",
@@ -312,6 +372,28 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:WayThere": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "why": "The steps of connecting are one cable from socket to socket: done is plugged in, the one in hand is lit, somebody else's has a clock, the later ones are outlines"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:Ways": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "why": "Quiet acts stand in sight as words, or as rows where they are the choices of a piece, in place of a menu behind one mark; a refusal is said under them"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
     }
   },
   "phonepart:WhatItAsks": {

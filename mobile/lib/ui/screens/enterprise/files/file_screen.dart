@@ -9,16 +9,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../data/enterprise/enterprise_desk.dart';
 import '../../../../data/enterprise/files_repository.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show together;
 import '../../../../models/json.dart';
-import '../../../../models/papers.dart' show Urgency;
+import '../../../../models/papers.dart' show Json;
 import '../../../../state/app_state.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/primitives.dart' show isolated;
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
-import '../../legal/compliance_pieces.dart';
 import '../area_screen.dart' show countOf;
 import '../enterprise_page.dart';
+import 'file_lines.dart';
 import 'file_words.dart';
 
 class FileScreen extends StatelessWidget {
@@ -33,6 +33,7 @@ class FileScreen extends StatelessWidget {
     page: 'enterprise.file',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) => [
       if (id case final id?) _File(subject.desk, id, key: ValueKey('${subject.desk}')),
     ],
@@ -137,240 +138,335 @@ class _FileState extends State<_File> with Acts {
     if (done != null && mounted) setState(() => _answered = mapOf(done));
   }
 
+  /// The server deletes the file with it, so it is asked once more, by name.
+  Future<void> _letGo(Json file) async {
+    final done = await showSheet<Object>(
+      context,
+      FormSheet(
+        title: _t('letGoTitle', {'name': isolated('${file['name']}')}),
+        body: _t('letGoBody'),
+        action: _t('letGo'),
+        danger: true,
+        asks: (_) => const <FormAsk>[],
+        send: (_) => _files.letGo(widget.id),
+      ),
+    );
+    if (done != null && mounted) {
+      setState(() {
+        _confirmed.clear();
+        _answered = mapOf(done);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) => AsyncSection<Map<String, dynamic>>(
     key: _now,
     load: _load,
     rows: 8,
+    panel: true,
     builder: (context, read) {
       final file = _answered ?? read;
-      final strings = Strings.of(context);
       final findings = listOf(file['findings']).map(mapOf).toList();
       final may = listOf(file['may']).toSet();
-      final state = '${mapOf(file['state'])['key']}';
-      final looked = state == 'looked';
-      final asks = [
-        for (final one in findings)
-          if (one['level'] == 'asks') '${one['code']}',
-      ];
+      final looked = mapOf(file['state'])['key'] == 'looked';
       final needsShape = findings.any(
         (one) => const {'shape_needed', 'headings_changed'}.contains(one['code']),
       );
       final accounts = listOf(file['accounts']).map(mapOf).toList();
+      final isDecided =
+          !isUnderWay(file) &&
+          !may.contains('take') &&
+          !may.contains('let_go') &&
+          const {'taken', 'undone', 'let_go'}.contains(mapOf(file['state'])['key']);
+      Widget next(Cuts? grip) =>
+          isDecided ? _course(file, may, grip) : _decide(file, may, findings, needsShape, grip);
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          SectionCard(title: isolated('${file['name']}'), child: _facts(context, file)),
-          if (isUnderWay(file)) NoteBox(tone: Urgency.info, lines: [_t('working.$state')]),
-          if (saidOf(strings, file['why']) case final why? when !isUnderWay(file))
-            NoteBox(tone: state == 'stopped' ? Urgency.danger : Urgency.info, lines: [why]),
-          if (file['may_read'] == false) NoteBox(lines: [_t('notYours')]),
-          for (final (level, tone) in const [
-            ('stops', Urgency.danger),
-            ('asks', Urgency.warning),
-            ('says', Urgency.info),
-          ])
-            if (findings.where((one) => one['level'] == level).toList() case final said
-                when said.isNotEmpty && !(level == 'asks' && may.contains('take')))
-              NoteBox(
-                tone: tone,
-                title: _t(level),
-                lines: [for (final one in said) saidOf(strings, one) ?? ''],
+      return LayoutBuilder(
+        builder: (context, room) {
+          final isWide = room.maxWidth >= Sides.from;
+          final isHeld = !isWide && Gripping.isFor(context);
+          Widget lead(Cuts? grip) => FileLines(file, grip: grip);
+
+          return Sides([
+            if (isHeld) Gripping(above: lead, below: next) else ...[lead(null), Aside(next(null))],
+            if (accounts.length > 1 && looked) Aside(_accounts(accounts)),
+            if (looked && !needsShape && listOf(file['asked']).isNotEmpty)
+              Aside(
+                Tile(
+                  title: _t('given'),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Act(
+                      _t('lookAgain'),
+                      key: const ValueKey('file.given'),
+                      onPressed: () => _tell(file),
+                    ),
+                  ),
+                ),
               ),
-          if (needsShape && may.contains('shape'))
-            NoteBox(lines: [strings('enterprise.files.phone.explain')]),
-          if (accounts.length > 1 && looked)
-            RowsCard(
-              title: _t('accounts'),
-              rows: [
-                for (final one in accounts)
-                  RowTile(
-                    title: one['hint'] == null
-                        ? _t('unknownAccount')
-                        : _t('accountEnding', {'hint': isolated('${one['hint']}')}),
-                    lines: [one['currency'] as String?],
-                    onTap: one['account'] == null || busy
-                        ? null
-                        : () => _do(() => _files.lookAgain(widget.id, {'account': one['account']})),
-                  ),
-              ],
-            ),
-          if (looked && !needsShape && listOf(file['asked']).isNotEmpty)
-            OutlinedButton(onPressed: () => _tell(file), child: Text(_t('given'))),
-          if (listOf(file['statements']).isNotEmpty) _statements(context, file),
-          if (file['sample'] != null) _sample(context, file),
-          if (listOf(mapOf(file['seen'])['lines']).isNotEmpty)
-            RowsCard(
-              title: _t('refused'),
-              most: 5,
-              rows: [
-                for (final one in listOf(mapOf(file['seen'])['lines']).map(mapOf))
-                  RowTile(
-                    title: '${_t('line')} ${one['line']}',
-                    lines: [nameOf(strings, one['field']), saidOf(strings, one)],
-                  ),
-              ],
-            ),
-          RefusalNote(refusals),
-          ..._decide(context, file, may, asks, findings),
-        ],
+            if (listOf(file['statements']).isNotEmpty) _statements(context, file),
+            if (file['sample'] != null) _sample(context, file),
+            if (listOf(mapOf(file['seen'])['lines']).isNotEmpty) _leftOut(file),
+            if (!isDecided) Aside(_course(file, may, null)),
+          ]);
+        },
       );
     },
   );
 
-  List<Widget> _decide(
-    BuildContext context,
-    Map<String, dynamic> file,
-    Set<Object?> may,
-    List<String> asks,
-    List<Map<String, dynamic>> findings,
-  ) {
+  /// What has to be settled, confirmed or known before the file goes in, and the two ways it can go.
+  Widget _decide(Json file, Set<Object?> may, List<Json> findings, bool needsShape, Cuts? grip) {
     final strings = Strings.of(context);
-    final ready = asks.isEmpty || (asks.every(_confirmed.contains) && _why.text.trim().isNotEmpty);
-
-    return [
-      if (may.contains('take')) ...[
-        if (asks.isNotEmpty)
-          SectionCard(
-            title: _t('asks'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final one in findings)
-                  if (one['level'] == 'asks')
-                    CheckboxListTile(
-                      value: _confirmed.contains(one['code']),
-                      onChanged: busy
-                          ? null
-                          : (yes) => setState(() {
-                              yes == true
-                                  ? _confirmed.add('${one['code']}')
-                                  : _confirmed.remove(one['code']);
-                            }),
-                      title: Text(saidOf(strings, one) ?? ''),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _why,
-                  minLines: 2,
-                  maxLines: 4,
-                  decoration: InputDecoration(
-                    labelText: _t('because'),
-                    helperText: _t('becauseHint'),
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ],
-            ),
-          ),
-        FilledButton(
-          onPressed: busy || !ready
-              ? null
-              : () => _do(
-                  () => _files.take(
-                    widget.id,
-                    digest: '${file['digest']}',
-                    acknowledged: asks,
-                    because: asks.isEmpty ? null : _why.text.trim(),
-                  ),
-                ),
-          child: Text(_t(mapOf(file['state'])['key'] == 'stopped' ? 'continue' : 'take')),
-        ),
-      ],
-      if (may.contains('let_go')) ...[
-        OutlinedButton(
-          onPressed: busy ? null : () => _do(() => _files.letGo(widget.id)),
-          child: Text(_t('letGo')),
-        ),
-        if (file['kept_until'] case final String until)
-          ProseText(
-            _t('keptUntil', {'when': isolated(formatsOf(context).dateTime(until))}),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-      ],
-      if (may.contains('undo'))
-        OutlinedButton(onPressed: busy ? null : () => _undo(file), child: Text(_t('undo'))),
+    final state = '${mapOf(file['state'])['key']}';
+    final mayTake = may.contains('take');
+    List<Json> of(String level) => [
+      for (final one in findings)
+        if (one['level'] == level) one,
     ];
-  }
+    final asks = of('asks');
+    final codes = [for (final one in asks) '${one['code']}'];
+    final ready =
+        codes.isEmpty || (codes.every(_confirmed.contains) && _why.text.trim().isNotEmpty);
+    final isHindered = of('stops').isNotEmpty || state == 'stopped';
+    final why = saidOf(strings, file['why']);
 
-  Widget _facts(BuildContext context, Map<String, dynamic> file) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final rows = mapOf(file['rows']);
-    final seen = mapOf(file['seen']);
-    String who(Object? one) => _t('by', {
-      'name': isolated('${mapOf(one)['by'] ?? ''}'),
-      'when': isolated(formats.dateTime(mapOf(one)['at'] as String?)),
-    });
-    final counts = seen.isEmpty
-        ? {
-            for (final key in const [
-              'read',
-              'fresh',
-              'changed',
-              'same',
-              'older',
-              'refused',
-              'gone',
-            ])
-              key: rows[key],
-          }
-        : {'read': seen['read'], 'same': seen['there'], 'refused': seen['refused']};
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Align(alignment: AlignmentDirectional.centerStart, child: stateChip(strings, file)),
-        for (final (label, value) in [
-          ('about', mapOf(file['source'])['name'] as String?),
-          ('holds', nameOf(strings, file['kind'])),
-          ('format', nameOf(strings, file['format'])),
-          ('days', daysOf(context, file)),
-          ('account', file['account'] as String?),
-          ('brought', file['looked'] == null ? null : who(file['looked'])),
-          ('taken', file['taken'] == null ? null : who(file['taken'])),
-          ('undone', file['undone'] == null ? null : who(file['undone'])),
-          ('undoWhy', file['undone_because'] as String?),
-        ])
-          if (value != null && value.isNotEmpty) FactRow(_t(label), value: isolated(value)),
-        for (final MapEntry(:key, :value) in counts.entries)
-          if (countOf(value) > 0) FactRow(_t('rows.$key'), value: formats.count(countOf(value))),
-      ],
+    return Tile(
+      rank: mayTake ? Rank.signal : Rank.usual,
+      block: mayTake
+          ? null
+          : isUnderWay(file)
+          ? (hues) => hues.sky
+          : isHindered
+          ? (hues) => hues.coral
+          : null,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(grip, child: Headline(nameOf(strings, file['state']) ?? '')),
+            if (isUnderWay(file)) Text(_t('working.$state'), style: context.type.titleMedium),
+            if (why != null && !isUnderWay(file)) Text(why, style: context.type.titleMedium),
+            for (final level in ['stops', if (!mayTake) 'asks'])
+              ..._noted(context, findings, level),
+            if (needsShape && may.contains('shape'))
+              Text(strings('enterprise.files.phone.explain')),
+            if (mayTake && asks.isNotEmpty) ...[
+              Text(_t('asks'), style: context.type.titleSmall),
+              for (final one in asks)
+                ChoiceRow(
+                  saidOf(strings, one) ?? '',
+                  key: ValueKey('confirm.${one['code']}'),
+                  isOfSeveral: true,
+                  isChosen: _confirmed.contains(one['code']),
+                  onTap: () {
+                    if (busy) return;
+                    setState(() {
+                      if (!_confirmed.remove('${one['code']}')) _confirmed.add('${one['code']}');
+                    });
+                  },
+                ),
+              TextField(
+                controller: _why,
+                minLines: 2,
+                maxLines: 4,
+                decoration: InputDecoration(
+                  labelText: _t('because'),
+                  helperText: _t('becauseHint'),
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+            ],
+            ..._noted(context, findings, 'says'),
+            if (mayTake && state == 'looked' && findings.isEmpty) Text(_t('clean')),
+            RefusalNote(refusals),
+            if (mayTake)
+              Act(
+                _t(state == 'stopped' ? 'continue' : 'take'),
+                key: const ValueKey('file.take'),
+                kind: ActKind.main,
+                isWide: true,
+                isUnderWay: busy,
+                onPressed: !ready
+                    ? null
+                    : () => _do(
+                        () => _files.take(
+                          widget.id,
+                          digest: '${file['digest']}',
+                          acknowledged: codes,
+                          because: codes.isEmpty ? null : _why.text.trim(),
+                        ),
+                      ),
+              ),
+            if (may.contains('let_go')) ...[
+              Act(
+                _t('letGo'),
+                key: const ValueKey('file.letGo'),
+                isWide: true,
+                onPressed: busy ? null : () => _letGo(file),
+              ),
+              if (file['kept_until'] case final String until)
+                Text(
+                  _t('keptUntil', {'when': isolated(formatsOf(context).dateTime(until))}),
+                  style: context.type.bodySmall,
+                ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _statements(BuildContext context, Map<String, dynamic> file) {
+  List<Widget> _noted(BuildContext context, List<Json> findings, String level) => [
+    for (final (nth, one) in findings.where((one) => one['level'] == level).indexed) ...[
+      if (nth == 0) Text(_t(level), style: context.type.titleSmall),
+      Text(saidOf(Strings.of(context), one) ?? ''),
+    ],
+  ];
+
+  /// Who brought it, took it in and took it back, with the way back while there is one.
+  Widget _course(Json file, Set<Object?> may, Cuts? grip) {
     final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final why = saidOf(strings, file['why']);
+
+    return Tile(
+      grip: grip,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          BesideGrip(grip, child: Headline(_t('course'))),
+          TimeLine([
+            for (final (key, what) in const [
+              ('looked', 'brought'),
+              ('taken', 'taken'),
+              ('undone', 'undone'),
+            ])
+              if (mapOrNull(file[key]) case final one?)
+                Happening(
+                  isolated(formats.dateTime(one['at'] as String?)),
+                  _t(what),
+                  about: [
+                    isolated('${one['by'] ?? ''}'),
+                    if (key == 'undone' && file['undone_because'] != null)
+                      '${_t('undoWhy')}: ${isolated('${file['undone_because']}')}',
+                  ].join('\n'),
+                ),
+          ]),
+          // Where it waits, the piece of the decision says these.
+          if (const {'taken', 'undone', 'let_go'}.contains(mapOf(file['state'])['key'])) ...[
+            if (why != null) Text(why),
+            for (final level in const ['stops', 'asks', 'says'])
+              ..._noted(context, listOf(file['findings']).map(mapOf).toList(), level),
+          ],
+          if (nameOf(strings, file['format']) case final format?)
+            Text('${_t('format')}: ${isolated(format)}', style: context.type.bodySmall),
+          if (may.contains('undo')) ...[
+            RefusalNote(refusals),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Act(
+                _t('undo'),
+                key: const ValueKey('file.undo'),
+                onPressed: busy ? null : () => _undo(file),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _accounts(List<Json> accounts) => RowPanel(
+    title: _t('accounts'),
+    children: [
+      for (final one in accounts)
+        EntryRow(
+          name: one['hint'] == null
+              ? _t('unknownAccount')
+              : _t('accountEnding', {'hint': isolated('${one['hint']}')}),
+          about: one['currency'] as String?,
+          goesOn: one['account'] != null,
+          onTap: one['account'] == null || busy
+              ? null
+              : () => _do(() => _files.lookAgain(widget.id, {'account': one['account']})),
+        ),
+    ],
+  );
+
+  Widget _leftOut(Json file) {
+    final strings = Strings.of(context);
+    final lines = listOf(mapOf(file['seen'])['lines']).map(mapOf).toList();
+
+    return RowPanel(
+      title: _t('refused'),
+      children: _inSight(
+        lines,
+        5,
+        (one) => EntryRow(
+          name: '${_t('line')} ${one['line']}',
+          about: [?nameOf(strings, one['field']), ?saidOf(strings, one)].join('\n'),
+        ),
+      ),
+    );
+  }
+
+  /// The first rows; the rest open under them.
+  List<Widget> _inSight(List<Json> all, int most, Widget Function(Json one) row) => [
+    for (final one in all.take(most)) row(one),
+    if (all.length > most)
+      FoldRow(
+        name: Strings.of(context)('enterprise.hub.showAll'),
+        figureText: formatsOf(context).count(all.length),
+        within: (_) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [for (final one in all.skip(most)) row(one)],
+        ),
+      ),
+  ];
+
+  Widget _statements(BuildContext context, Json file) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
     String balance(Object? at, Object? currency) => isolated('${mapOf(at)['amount']} $currency');
 
-    return RowsCard(
+    return RowPanel(
       title: _t('statements'),
-      most: 4,
-      rows: [
-        for (final (at, one) in listOf(file['statements']).map(mapOf).indexed)
-          RowTile(
-            title: '${_t('statement')} ${isolated('${one['statement'] ?? at + 1}')}',
-            lines: [
-              daysOf(context, one),
-              for (final which in const ['opening', 'closing'])
-                if (one[which] != null) '${_t(which)}: ${balance(one[which], one['currency'])}',
-              together(strings, [
-                '${_t('moved')}: ${formatsOf(context).count(countOf(one['booked']))}',
-                if (countOf(one['pending']) case final still when still > 0)
-                  strings.plural('enterprise.files.file.pending', still),
-              ]),
-              _t(switch (one['fits']) {
-                true => 'fits',
-                false => 'fitsNot',
-                _ => 'fitsUnknown',
-              }),
-            ],
+      children: _inSight(
+        [
+          for (final (at, one) in listOf(file['statements']).map(mapOf).indexed)
+            {...one, 'statement': one['statement'] ?? at + 1},
+        ],
+        4,
+        (one) => EntryRow(
+          name: '${_t('statement')} ${isolated('${one['statement']}')}',
+          state: NewsMark(
+            _t(switch (one['fits']) {
+              true => 'fits',
+              false => 'fitsNot',
+              _ => 'fitsUnknown',
+            }),
+            news: switch (one['fits']) {
+              true => News.good,
+              false => News.critical,
+              _ => News.calm,
+            },
           ),
-      ],
+          about: [
+            ?daysHeld(context, one),
+            for (final which in const ['opening', 'closing'])
+              if (one[which] != null) '${_t(which)}: ${balance(one[which], one['currency'])}',
+            formats.facts([
+              '${_t('moved')}: ${formats.count(countOf(one['booked']))}',
+              if (countOf(one['pending']) case final still when still > 0)
+                strings.plural('enterprise.files.file.pending', still),
+            ]),
+          ].join('\n'),
+        ),
+      ),
     );
   }
 
@@ -393,25 +489,27 @@ class _FileState extends State<_File> with Acts {
               'day' => formatsOf(context).date('$value'),
               'moment' => formatsOf(context).dateTime('$value'),
               'flag' => strings(value == '1' ? 'app.yes' : 'app.no'),
+              // A sign stands before its amount in Arabic as well.
+              _ when double.tryParse('$value') != null => '\u2066$value\u2069',
               _ => '$value',
             };
     }
 
-    return RowsCard(
+    return RowPanel(
       title: _t('sample'),
-      note: _t('sampleHidden'),
-      most: 3,
-      rows: [
-        for (final row in listOf(sample['rows']).map(mapOf))
-          RowTile(
-            title: '${_t('line')} ${row['line']}',
-            lines: [
-              for (final column in columns)
-                if (told(column, mapOf(row['values'])[column['key']]) case final value?)
-                  '${nameOf(strings, column)}: ${isolated(value)}',
-            ],
-          ),
-      ],
+      foot: Text(_t('sampleHidden'), style: context.type.bodySmall),
+      children: _inSight(
+        listOf(sample['rows']).map(mapOf).toList(),
+        3,
+        (row) => EntryRow(
+          name: '${_t('line')} ${row['line']}',
+          about: [
+            for (final column in columns)
+              if (told(column, mapOf(row['values'])[column['key']]) case final value?)
+                '${nameOf(strings, column)}: ${isolated(value)}',
+          ].join('\n'),
+        ),
+      ),
     );
   }
 }

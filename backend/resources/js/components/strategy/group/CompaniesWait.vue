@@ -28,6 +28,7 @@ const rows = computed(() => (props.decisions?.of ?? []).map((of) => ({
     id: of.company_id, name: props.called(of.company_id), count: numberOf(of), to: of.fact?.link ? pageOf(of.fact.link, of.company_id) : null,
     why: isTold(of) ? null : sentenceOf(of.fact?.why_none ?? of.why_none, locale.value) ?? t('strategy.parts.notKnown'),
 })).sort((one, other) => (other.count ?? -1) - (one.count ?? -1)));
+const most = computed(() => Math.max(0, ...rows.value.map(({ count }) => count ?? 0)));
 const first = computed(() => (rows.value[0]?.count > 0 ? rows.value[0] : null));
 const sums = computed(() => (props.asked?.of ?? []).filter(isTold));
 </script>
@@ -38,7 +39,7 @@ const sums = computed(() => (props.asked?.of ?? []).filter(isTold));
       <li v-for="one in rows" :key="one.id">
         <OpenableName :to="one.to" class="waits__name"><bdi>{{ one.name }}</bdi></OpenableName>
         <b v-if="one.why === null">{{ formatNumber(one.count, { locale }) }}</b><small v-else>{{ isolateFigures(one.why) }}</small>
-        <DotCount v-if="one.count > 0" :count="one.count" :lines="2" aria-hidden="true" />
+        <DotCount v-if="one.count > 0" :count="one.count" :lines="2" :beside="most" aria-hidden="true" />
       </li>
     </ul>
     <section v-if="sums.length > 0" class="waits__asked">
