@@ -19,6 +19,7 @@ import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../know/brands_drawn.dart' show leading;
+import '../parts/lights.dart' show quietly;
 import '../parts/project.dart' show ProjectCash;
 import '../parts/record.dart';
 import '../parts/said.dart';
@@ -491,6 +492,8 @@ class _Record extends StatelessWidget {
                       Figure(Metric.from(figures[key]), kind: kind),
                     ),
               ]),
+              if (!Metric.from(it['need']).isAvailable)
+                quietly(context, [metricTold(context, it['need'])]),
               // A figure that is not there says only so: why stands under them, once for all it holds for.
               if (mapOrNull(it['figures']) case final figures?)
                 for (final note in figureNotes([
@@ -540,19 +543,22 @@ class _Record extends StatelessWidget {
           children: [
             Text(told(context, 'project.figures.net_cash'), style: context.type.bodySmall),
             Figure(net, size: FigureSize.high),
+            quietly(context, [
+              for (final note in figureNotes(
+                [
+                  (told(context, 'project.figures.net_cash'), net),
+                  // Why it is missing stands in its own line.
+                  if (need.isAvailable) (t('most'), need),
+                ],
+                Strings.of(context),
+                basis: true,
+              ))
+                note.said(Strings.of(context)),
+            ]),
           ],
         ),
         if (!need.isAvailable || months.isEmpty)
           Text('${t('most')}: ${metricTold(context, all['need'])}'),
-        for (final note in figureNotes(
-          [(t('most'), need), (told(context, 'project.figures.net_cash'), net)],
-          Strings.of(context),
-          basis: true,
-        ))
-          Text(
-            note.all ? note.text : '${formatsOf(context).list(note.labels)}: ${note.text}',
-            style: context.type.bodySmall,
-          ),
         if (months.isNotEmpty) ...[
           ProjectCash(
             {

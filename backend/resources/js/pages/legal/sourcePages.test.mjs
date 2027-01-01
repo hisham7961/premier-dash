@@ -539,3 +539,23 @@ test('in Arabic the three pages are Arabic, with Western digits that stay where 
     assert.match(await one(undefined, {}, inArabic, sound), /قراءته\nقُرئ في موعده/);
     assert.match(await opened(wholeChange(said()), {}, inArabic, sound), /الفرق بين النصين[^]*حُذف: 5\nأُضيف: 7/);
 });
+
+test('a source is added where the list does not answer, and for a place that has none yet', async () => {
+    const mayKeep = { permissions: ['legal.view', 'legal.manage_jurisdictions'] };
+    const adds = (page) => page.all('button').filter((piece) => piece.text() === 'Add a source').length;
+
+    await list({ '/legal/sources': () => refused(500) }, mayKeep, (page) => assert.equal(adds(page), 1));
+    await list({ '/legal/sources': () => refused(500) }, {}, (page) => assert.equal(adds(page), 0));
+    await list({ '/legal/sources': sourceList() }, mayKeep, async (page) => {
+        await page.narrow({ jurisdiction: 1 });
+        assert.match(page.text(), /No source matches/);
+        assert.equal(adds(page), 1);
+    });
+});
+
+test('that a change waits is said though the list of the changes of a source does not answer', async () => {
+    const text = await one(wholeSource({ undecided_changes: 2 }), { '/legal/changes': () => refused(500) });
+
+    assert.match(text, /2 changes [^\n]*\n[\s\S]*Try again/);
+    assert.equal(text.match(/Try again/g).length, 1, 'and the failure is said once');
+});

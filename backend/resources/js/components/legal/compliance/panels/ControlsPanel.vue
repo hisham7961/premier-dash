@@ -231,6 +231,7 @@ const close = (fault) => props.actions.ask({
       </div>
     </Sheet>
   </ResourceState>
+  <slot v-if="controls.blocked.value" />
 </template>
 
 <style scoped>

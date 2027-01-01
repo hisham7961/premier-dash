@@ -87,16 +87,19 @@ class _PortfolioRecordsScreenState extends State<PortfolioRecordsScreen> {
                     lead: () => setState(() => _withAside = true),
                   ),
             row: (one) => _row(context, desk, one),
-            leads: (context, rows, about) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                ChangedLast(desk, rows.first),
-                about.line(above: 1),
-                if (rows.length > 1)
-                  RowPanel(children: [for (final one in rows.skip(1)) _row(context, desk, one)]),
-              ],
-            ),
+            // Beside each other on a tablet: what changed last, and the others with what narrows them over them.
+            leads: (context, rows, about) => Sides.led([
+              ChangedLast(desk, rows.first),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  about.line(above: 1),
+                  if (rows.length > 1)
+                    RowPanel(children: [for (final one in rows.skip(1)) _row(context, desk, one)]),
+                ],
+              ),
+            ]),
             none: (_, {required isNarrowed}) => told(
               context,
               isNarrowed

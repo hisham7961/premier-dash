@@ -73,6 +73,13 @@ test('the file leads with the case to answer first, and a case with no deadline 
     assert.match(text, /Rent increase ?Dispute ?Brought against us ?Between the parties\nDraft\nNobody yet\nNo deadline recorded/);
 });
 
+test('a case can be opened where neither the days nor the list of them came', async () => {
+    const failed = () => new Response(JSON.stringify({ error: 'server_error', message: 'Not now.', message_ar: 'ليس الآن.' }), { status: 500 });
+    await read('/legal/cases', answers({ '/legal/entities/1/cases': failed }), {}, (page) => {
+        assert.ok(page.all('button').some((one) => one.text() === 'Open a case'), page.text());
+    });
+});
+
 test('what is chosen in the menus never changes what has to be answered first', async () => {
     const text = await read('/legal/cases?type=claim&show=closed', answers({
         '/legal/entities/1/cases': ({ query }) => (query.get('type') === 'claim' ? file([]) : file([row({ is_overdue: true, action_deadline: '2026-12-01' })], { overdue: 1 })),

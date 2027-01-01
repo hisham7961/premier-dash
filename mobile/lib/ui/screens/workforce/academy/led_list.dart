@@ -159,6 +159,11 @@ class _LedListState extends State<LedList> {
     // Narrowed to another state it keeps what is here until the answer has come.
     beside: _asked,
     load: _load,
+    // Opened on some of them it keeps the way to all of them where its rows do not come.
+    over: switch (widget.act) {
+      final act? => (_) => RegisterLine(shown: 0, total: 0, act: act),
+      _ => null,
+    },
     shape: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
@@ -193,7 +198,15 @@ class _LedListState extends State<LedList> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _line(choices, answer, 0),
-                  Blank(title: academySay(Strings.of(context), 'nothingFits'), sign: Signs.search),
+                  Blank(
+                    title: academySay(Strings.of(context), 'nothingFits'),
+                    sign: Signs.search,
+                    // Another one can be begun whatever the list is narrowed to.
+                    act: switch (widget.first?.call(meta)) {
+                      final act? => IntrinsicWidth(child: act),
+                      _ => null,
+                    },
+                  ),
                 ],
               ),
         together: (rows) => widget.draw(context, rows, (

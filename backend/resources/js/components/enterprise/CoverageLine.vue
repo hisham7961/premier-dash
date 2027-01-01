@@ -24,6 +24,8 @@ const props = defineProps({
 const { t, tn, locale } = useI18n();
 
 const STATES = { ready: 'positive', partial: 'warning', stale: 'warning', empty: 'neutral', withheld: 'neutral', unavailable: 'neutral' };
+/** What has no colour of its own still has a shape: on a phone the mark alone stands in the bar. */
+const SHAPES = { empty: 'info', unavailable: 'info', withheld: 'locked' };
 const n = (count) => ({ n: formatNumber(count, { locale: locale.value }) });
 /** One that never told anything is not something this rests on. */
 const there = computed(() => props.told.coverage.filter(({ state }) => state !== 'unavailable').length);
@@ -56,11 +58,11 @@ const rests = computed(() => [
 <template>
   <DropMenu class="rests" :class="`rests--${told.state}`" :label="called">
     <template #opener>
-      <StatusChip :tone="STATES[told.state] ?? 'neutral'" :label="t(`enterprise.ground.state.${told.state}`)" />
+      <StatusChip :tone="STATES[told.state] ?? 'neutral'" :icon="SHAPES[told.state] ?? null" :label="t(`enterprise.ground.state.${told.state}`)" />
       <span v-for="one in line" :key="one" class="figures rests__word">{{ isolateFigures(one) }}</span>
     </template>
     <div class="rests__all">
-      <p class="rests__state"><StatusChip :tone="STATES[told.state] ?? 'neutral'" :label="t(`enterprise.ground.state.${told.state}`)" /></p>
+      <p class="rests__state"><StatusChip :tone="STATES[told.state] ?? 'neutral'" :icon="SHAPES[told.state] ?? null" :label="t(`enterprise.ground.state.${told.state}`)" /></p>
       <p v-if="rests.length > 0" class="rests__asked rests__asked--first"><span v-for="one in rests" :key="one" class="figures">{{ isolateFigures(one) }}</span></p>
       <p class="rests__asked"><span v-for="one in asked" :key="one" class="figures">{{ isolateFigures(one) }}</span></p>
       <SourcesCovered v-if="told.coverage.length > 0" :sources="told.coverage" :companies="told.asked.companies" />

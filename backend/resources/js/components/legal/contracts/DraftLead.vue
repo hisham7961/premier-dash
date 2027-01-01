@@ -17,6 +17,7 @@ const { list } = props.of;
 <template>
   <Tile rank="lead" :title="t('legal.contractText.list.draft')" :wide="12" :grips="grips">
     <template #acts><router-link :to="list.address({ over: of.over.value ? undefined : '1' })" class="over">{{ t(`legal.contractText.list.${of.over.value ? 'hideOver' : 'showOver'}`) }}</router-link></template>
+    <p class="about">{{ t('legal.contractText.list.draftAbout') }}</p>
     <DraftWays class="drafts" :rows="list.rows.value" />
     <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />
   </Tile>
@@ -24,5 +25,6 @@ const { list } = props.of;
 
 <style scoped>
 .drafts { padding-block-start: var(--space-2); }
+.about { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
 .over { font-size: var(--type-1); font-weight: var(--weight-word); color: inherit; text-decoration-line: underline; }
 </style>

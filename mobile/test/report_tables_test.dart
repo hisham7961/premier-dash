@@ -877,6 +877,15 @@ void main() {
       }),
     ];
 
+    testWidgets('where no file was made yet, it still says how long one will be kept', (
+      tester,
+    ) async {
+      final page = await open(tester, files());
+
+      expect(page.says('No report has been run from this account yet.'), isTrue);
+      expect(page.says('can be downloaded for 48 hours'), isTrue);
+    });
+
     testWidgets('a file is listed by its name and what it is, with why it is kept or withheld', (
       tester,
     ) async {

@@ -5,6 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import en from '../../i18n/en.js';
 import { openPage } from '../../testing/openPage.mjs';
 import { fromOutside, legalEntities } from '../../testing/legal.mjs';
 import { aroundPapers } from '../../testing/legalPapers.mjs';
@@ -86,6 +87,39 @@ test('a question whose engagement is over says why, and has nothing to answer it
 
     assert.match(text, /You can no longer answer this\nThe engagement this was asked under has ended\./);
     assert.doesNotMatch(text, /Waits for you/);
+});
+
+test('a question taken back says so with its reason, also where more stands in the way of an answer', async () => {
+    const text = await theirs(withdrawn({ taken_back_because: NOT_OPENED, cannot_answer: [NOT_YET] }));
+
+    for (const said of ['No longer asked', NOT_OPENED.text, 'You can no longer answer this', NOT_YET.text]) assert.ok(text.includes(said), `"${said}" is not said in:\n${text}`);
+});
+
+test('whoever signs an answer reads what a signature rests on and what a verdict is', async () => {
+    await theirs(question({ needs_a_signature: true }), async (page) => {
+        await page.fire(page.all('input').find(({ props }) => props.type === 'radio' && props.value === 'accepted'), 'change', { target: { value: 'accepted', checked: true } });
+        assert.ok(page.text().includes(en.legal.portal.review.signNote) && page.text().includes(VERDICTS.text), page.text());
+    });
+});
+
+test('the reports an adviser draws up do not wait for what was handed to them', async () => {
+    const who = fromOutside(['tax', 'reports'], 'page:report:requirements');
+    const page = await openPage('/legal/portal/reports', {
+        answers: {
+            '/auth/me': who, '/legal/entities': legalEntities(), [PORTAL]: () => new Response('{}', { status: 500 }),
+            '/legal/jurisdictions': { data: [] },
+            [`${DESK}/compliance-reports/requirements`]: { data: { dataset: 'requirements', columns: [], rows: [] }, meta: { legal_entity_id: 1, total: 0, page: 1, per_page: 50, pages: 1, withheld: 0, undated: 0 } },
+            [`${DESK}/compliance-reports`]: {
+                data: { reports: [{ key: 'requirements', label: 'Requirements', label_ar: 'المتطلبات', about: 'What is required.', about_ar: 'ما هو مطلوب.', columns: [], statuses: [], period: null, period_ar: null, counts_documents: false }], saved: [] },
+                meta: { formats: ['csv'], entities: [], documents: [] },
+            },
+        },
+    });
+    try {
+        assert.match(page.text(), /What is required\.[\s\S]*Something went wrong/);
+    } finally {
+        page.close();
+    }
 });
 
 test('a question that was taken back with its engagement says so in the language it is read in', async () => {
@@ -411,6 +445,29 @@ test('the list of advisers and the page of an engagement say where a signature s
     });
     assert.match(text, new RegExp(`This adviser cannot sign yet\\n${NOBODY.text}`));
     assert.doesNotMatch(await ours(engagement()), /This adviser cannot sign yet/);
+});
+
+test('an adviser who is engaged and cannot sign in yet says so in the list, beside what they are', async () => {
+    const row = adviser().data;
+    const held = { id: 4, state: 'standing', state_label: { name: 'In force', name_ar: 'سارٍ' }, discipline_label: { name: 'Tax', name_ar: 'الضرائب' }, from: '2026-10-01', until: '2027-03-31', entity: { id: 1, name: 'First Trading Company W.L.L.' }, waiting: { reviews: 0, requests: 0 } };
+    const open = { ...row.invitation, state: 'expired', state_label: { name: 'The link ran out', name_ar: 'انتهت صلاحية الرابط' }, accepted_at: null };
+    const list = await openPage('/legal/advisors', {
+        answers: { '/legal/entities': legalEntities(), '/legal/advisors': { data: [{ ...row, vouched: true, engagements: [held] }, { ...row, id: 42, name: 'Mona Example', engagements: [{ ...held, id: 5 }], invitation: open }], meta: { choices, invitation_days: 7, today: '2026-12-22' } } },
+    });
+    try {
+        assert.match(list.text(), /Mona Example[^]*External lawyer, the link ran out/i);
+        assert.equal(list.text().match(/The link ran out/gi).length, 1);
+    } finally {
+        list.close();
+    }
+});
+
+test('an engagement that has not begun says in how many days it does, and a single question says where its answer goes', async () => {
+    const ahead = engagement({ state: 'not_begun', state_label: { name: 'Not begun', name_ar: 'لم يبدأ' }, from: '2027-01-01' });
+    assert.match(await ours(ahead), /From\nJan 1, 2027, in 10 days/i);
+
+    const asked = { id: 5, state: 'open', state_label: { name: 'Open', name_ar: 'مفتوح' }, title: 'The bank letters', detail: null, needed_on: null, asked_by: 'Salem Example', asked_at: '2026-12-20T08:00:00Z', answer: null, answered_at: null, answered_by: null, closed_at: null, document: null, file: null, is_for_a_closing: false };
+    assert.match(await ours(engagement({ requests: [asked] })), /Your answer appears on their pages/);
 });
 
 test('a signature says who confirmed the account, or that it is older than the question', async () => {

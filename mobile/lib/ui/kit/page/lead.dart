@@ -238,6 +238,11 @@ class _LeadTileState extends State<LeadTile> {
             isTable: isTable,
             runsUpToNow: widget.runsUpToNow,
           ),
+          // A figure that is an estimate itself has the hatching and its name beside it already.
+          if (!metric.isEstimate && plots.any((one) => one.isEstimate)) ...[
+            const SizedBox(height: Space.two),
+            DrawingKey([(strings('metric.estimate'), null)]),
+          ],
         ],
         if (plots.length <= 1 && widget.isComing)
           Padding(

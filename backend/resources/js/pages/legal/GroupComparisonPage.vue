@@ -30,7 +30,7 @@ import { useOpenable } from '../../composables/useOpenable.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { countryName } from '../../lib/countries.js';
-import { LINES, hasFigure, linesWithFigures, missingFigures } from '../../lib/entitiesCompared.js';
+import { LINES, hasFigure, linesWithFigures, missingFigures, silentTogether } from '../../lib/entitiesCompared.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { formatList } from '../../lib/format.js';
 import { inLocale } from '../../lib/bilingual.js';
@@ -69,8 +69,8 @@ const lines = computed(() => linesWithFigures(entities.value).map((line) => ({ .
 const openLines = computed(() => lines.value.filter(({ part }) => part === 'open'));
 const moneyLines = computed(() => lines.value.filter(({ part }) => part !== 'open'));
 /** A company no amount is known of has no column of its own. Those are named together under the others. */
-const withMoney = computed(() => entities.value.filter((entity) => moneyLines.value.some((line) => hasFigure(line.of(entity)))));
-const withoutMoney = computed(() => entities.value.filter((entity) => !withMoney.value.includes(entity)));
+const withoutMoney = computed(() => silentTogether(moneyLines.value, entities.value));
+const withMoney = computed(() => entities.value.filter((entity) => !withoutMoney.value.flat().includes(entity)));
 const statusLine = LINES.find(({ key }) => key === 'overdue');
 const late = (entity) => openLines.value.filter((line) => line.tone && hasFigure(line.of(entity)) && Number(line.of(entity).value) > 0);
 /** The company with the most that is breached or past its day. */
@@ -124,7 +124,7 @@ const notes = computed(() => [
 
         <Paper :title="t(openLines.length > 0 ? 'legal.folder.inMoney' : 'legal.crossBorder.compare.title')" :subtitle="openLines.length > 0 ? null : inLocale(meta, 'note', locale)" framed>
           <EntityColumns v-if="moneyLines.length > 0" :heading="filingPeriodLabel(period, t)" :lines="moneyLines" :entities="withMoney" :to-figure="toFigure" />
-          <p v-if="moneyLines.length > 0 && withoutMoney.length > 0" class="without"><FigureValue :metric="moneyLines[0].of(withoutMoney[0])" kind="money" /> <span v-for="entity in withoutMoney" :key="entity.id"><OpenableName :to="entity.to"><bdi>{{ entity.name }}</bdi></OpenableName></span></p>
+          <template v-if="moneyLines.length > 0"><p v-for="group in withoutMoney" :key="group[0].id" class="without"><FigureValue :metric="moneyLines[0].of(group[0])" kind="money" /> <span v-for="entity in group" :key="entity.id"><OpenableName :to="entity.to"><bdi>{{ entity.name }}</bdi></OpenableName></span></p></template>
           <p v-else class="none">{{ filingPeriodLabel(period, t) }}</p>
         </Paper>
         <TablePager v-if="meta.last_page > 1 || meta.per_page !== 5" :meta="meta" :per-page-options="[5, 10]" @page="page = $event" @per-page="size = $event" />
