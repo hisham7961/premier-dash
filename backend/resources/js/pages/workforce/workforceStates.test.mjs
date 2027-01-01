@@ -56,6 +56,15 @@ test('a notice worth a look is said on the line that closes the notices, whateve
     page.close();
 });
 
+test('whoever opens the notices of a result or of a project reads all of them, the note on its categories too', async () => {
+    const notices = [...Array.from({ length: 7 }, (_, n) => ({ key: 'note', part: 'a', severity: 'informational', words: said(`Notice ${n + 1} of the report.`) })), { key: 'method', part: 'a', severity: 'informational', words: said('Categories are a grouping of this platform.') }].map((one) => ({ ...one, words: { en: one.words.text, ar: one.words.text } }));
+    for (const [path, answers] of [['/workforce/results/9', { [`${O}/results/9`]: result('passed', { findings: notices }), [`${O}/orders/4/quality`]: () => new Response('{}', { status: 404 }) }], ['/workforce/projects/4', withResult({ findings: notices })]]) {
+        const { page, read } = await open(path, answers);
+        for (const line of [/Notice 1 of the report/, /Notice 7 of the report/, /Categories are a grouping of this platform/]) assert.match(read(), line, path);
+        page.close();
+    }
+});
+
 test('the result of a project says what is urgent, where answers differ and what is not known before anything is opened', async () => {
     const { page, read } = await open('/workforce/projects/4', withResult({ why: said('It was made again.'), is_of_a_former_aim: true }));
     const before = read().split('What stands behind the result')[0];
