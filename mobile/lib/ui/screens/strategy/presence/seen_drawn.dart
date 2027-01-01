@@ -112,12 +112,15 @@ class SeenMonths extends StatelessWidget {
                             ),
                           ),
                           if (isNamed && days > 9)
-                            Text(
-                              formats.monthName(month),
-                              style: quiet,
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.fade,
+                            // A month that is over the edge with large letters is written smaller and never cut.
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                formats.monthName(month),
+                                style: quiet,
+                                maxLines: 1,
+                                softWrap: false,
+                              ),
                             ),
                         ],
                       ),
