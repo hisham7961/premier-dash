@@ -108,6 +108,31 @@ const hook = (over = {}) => ({ id: 4, state: w('open', 'Open'), why_not: null, e
 const door = (over = {}) => ({ source: { id: 3, name: 'Store of invention' }, how: { en: 'Under Notifications of the shop.', ar: 'ضمن إشعارات المتجر.' }, secret_by: 'theirs', tells: [w('commerce.orders', 'Orders')], hook: null, may: ['make'], ...over });
 const NONE = { [`${at}/messages`]: { data: [], meta: { current_page: 1, last_page: 1, per_page: 50, total: 0, states: [] } } };
 
+const CAME = { id: 8, kind: 'orders/create', state: w('done', 'Worked off'), why: null, tries: 0, times: 1, dataset: w('commerce.orders', 'Orders'), key: 'INV-7', is_withheld: false, received_at: '2026-12-20T08:00:00Z', next_at: null, read: [], may: [], source: { id: 3, name: 'Store of invention' } };
+const ONE = { data: [CAME], meta: { current_page: 1, last_page: 1, per_page: 50, total: 41, states: [w('done', 'Worked off'), w('set_aside', 'Set aside')] } };
+
+test('the addresses and what came are two answers, and the one that fails leaves the other whole', async () => {
+    for (const [lost, stays, gone] of [['hooks', ['Orders INV-7'], ['ends with x9Qa']], ['messages', ['ends with x9Qa', 'Store of invention'], ['Orders INV-7', 'No message came yet']]]) {
+        const page = await open('/enterprise/messages?entity=7', { [`${at}/hooks`]: { data: [door({ hook: hook(), may: [] })], refused_days: 7 }, [`${at}/messages`]: ONE, [`${at}/${lost}`]: () => new Response('{}', { status: 500 }) });
+        const text = read(page);
+        for (const words of [...stays, 'Something went wrong', 'Try again', 'Addresses', 'What came']) assert.ok(text.includes(words), `${lost}: ${words}`);
+        for (const words of gone) assert.ok(!text.includes(words), `${lost}: ${words}`);
+        page.close();
+    }
+});
+
+test('where nothing is in the way each source says when its last message came, once, and how many came in all is never what a filter left', async () => {
+    const page = await open('/enterprise/messages?entity=7', { [`${at}/hooks`]: { data: [door({ hook: hook(), may: [] }), door({ source: { id: 4, name: 'Second store' }, hook: hook({ id: 5, last_at: null }), may: [] })], refused_days: 7 }, [`${at}/messages`]: ONE });
+    const text = read(page);
+    assert.match(text, /41\s*messages came/);
+    assert.equal(text.split('Last message').length - 1, 2, 'once over the days, once for the source that never sent one');
+    assert.match(text, /Last message: None yet/);
+    page.close();
+    const narrowed = await open('/enterprise/messages?entity=7&state=done', { [`${at}/hooks`]: { data: [door({ hook: hook(), may: [] })], refused_days: 7 }, [`${at}/messages`]: ONE });
+    assert.ok(!/messages came/.test(read(narrowed)));
+    narrowed.close();
+});
+
 test('an address is shown once, and closing it before it was copied is asked about', async () => {
     const page = await open('/enterprise/messages?entity=7', {
         ...NONE, [`${at}/hooks`]: { data: [door()], refused_days: 7 },

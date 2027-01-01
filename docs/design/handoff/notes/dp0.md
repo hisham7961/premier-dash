@@ -175,3 +175,21 @@ Fifty-four parts, dialogs and drawings were looked at by somebody who had not bu
 - Names of companies on Arabic paper are parted by the Arabic comma, in the paper alone (`ReportWriter::pdf`).
 - An open place of a contract stands once, in the language that is read (`placesRead`, web and app; `_openIn` while it is written). Where one language leaves more open than the other all are named. The printed draft did so already (`standingIn`), and the form of a policy says "What it does" once already.
 - **`t.sh` empties the database it is given.** Use `pd_dp0_t`, never `pd_dp0`. It was run on `pd_dp0` once this morning: the database was made anew from `pd_dcover`, as `machine.sh` makes it. What earlier hands had added to it alone is gone, at least the rate of exchange under which the advertising of November and December 2026 could be read.
+
+**The mender of the rest** (1 January, 10:30). RUN 53093530312 and 53090252576 are unread.
+
+- In the app on a tablet: what follows a pair goes into `Gripping(beneath:)`, which puts each piece under the column that ends higher. `EntityFileScreen` (read, and once taken in) and `OnboardingStepsScreen` do so now; no kit piece was changed. `RedactedCopyScreen` in large letters says what a copy is under its sheets, so that the paper stands in the first window.
+- `EntityFileScreen` once taken in was seen by a copy of its test that takes a picture (`layer.toImage` inside `tester.runAsync`, run by `phone.sh dp0 tests`), at 390 and 834 in both languages. Nothing is written for it.
+- Opened by hand beside the release before, nothing lost: `legal.filing.form` (four dialogs), `legal.controls.requirement`, `legal.technology.requirement` (the day of the next look is the last field of the change and of the assessment), `legal.letter` (its button is called as the press), `enterprise.case`, `enterprise.money.way`, `enterprise.project_plans`. Their reasons are in `legal.dp0.json` and `enterprise.dp0.json`. Five lines of `enterprise.money.way` after another company is chosen are left to the fresh proof.
+- `View.file` commerce.orders: the sentence is wrong in the release before as well. The rows run by day unless Least left first is asked; `orders.how` of `backend/lang/*/enterprise_commerce.php` speaks of the second order alone. PHP was not touched.
+- Not come to: forms laid out by rows on a phone, the English paper of the orders, `consolidation` on the web.
+
+**The last of the menders** (1 January, 11:40).
+
+- Forms laid out by rows: it was the web and not the app (there each risk is a fold of its own already). `at: [column, line]` on a field of `FormFields` lays it as in a table from 800 px on; below that the fields follow each other as the list is written, so a list is written one thing after the other. Used by the change of the quality rules, seen at 390, 780, 800, 834, 1024 and 1440.
+- `PagesRow look="tabs"`: in a small window the name of the page being read was cut at 360 where a filter with its count stood beside it (`/enterprise/excellence?view=excellence.improvements`, English). What stands beside it goes under it now.
+- `consolidation` on the web was looked at in both languages and grounds, at 1440 and 390, beside the release before, as somebody who may not open it, and on the first day: nothing was changed.
+- The English paper of the orders was drawn (30 days, 66 sheets, A4 lying): head, steps, a sheet in the middle and the last one stand. Its sentence about the order of the rows is still the server's (`orders.how`), and still not true of rows that run by day. A paper of a view is asked for with `range` and without `currency=own`.
+- `isolateFigures` of the web keeps BNK1 whole before an Arabic semicolon. "Certificates, since 1 Mar 2026" of `EntityFileScreen` has its small letter already.
+- Proofs: 53088691638 is whole for its three pages; 53090252576 leaves two names that changed (`ContractTextScreen`, `legal.contractText`) without a reason; 53093530312 was still queued at 05:20 UTC.
+- `dev.sh dp0 PORT stop` ends the servers of this key on every port: look at a second house last, or start the first again.
