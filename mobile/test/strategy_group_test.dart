@@ -453,6 +453,9 @@ void main() {
     await screen.tap('Harbour Dubai', first: true);
     expect(screen.says('230,880.000'), isFalse, reason: 'the other one is read now');
     expect(screen.times('Harbour Riyadh'), greaterThan(1));
+    // Why nothing is told over both of them is said once, under the last.
+    final apart = mapOf(rows[1]['net_margin'])['detail'];
+    expect(screen.times('Profit of each 100 in revenue: $apart'), 1);
 
     // Of one nobody knows anything about there is a reason, and no nought.
     await screen.tap('Quiet Studio', first: true);
