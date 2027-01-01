@@ -69,6 +69,8 @@ const linesOf = (row) => (row.of === null ? null : { path: '/workforce/costs/lin
     </DataTable>
     <UsedLine :used="used" class="used" />
   </WorkforceRegion>
+  <!-- What all of it took came with the month: it is told where the rows do not answer or are none. -->
+  <UsedLine v-if="rows.length === 0" :used="used" class="used" />
 </template>
 
 <style scoped>

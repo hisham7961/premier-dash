@@ -22,6 +22,8 @@ const props = defineProps({
     period: { type: Object, required: true },
     /** What a call was for. */
     named: { type: Function, required: true },
+    /** How many calls the month has under this narrowing, where the list tells them page by page. */
+    total: { type: Number, default: null },
     now: { type: Date, default: () => new Date() },
 });
 /** The calls that are pointed at, by their numbers. */
@@ -63,6 +65,7 @@ const point = (day) => { near.value = day.calls.map(({ id }) => id); };
       </li>
     </ol>
     <p class="calls__told">{{ told ? isolateFigures(says(told)) : t('workforce.cost.lines.hatched') }}</p>
+    <p v-if="total > rows.length" class="calls__told">{{ isolateFigures(t('workforce.cost.lines.ofThisPage', { shown: count(rows.length), all: count(total) })) }}</p>
   </div>
 </template>
 

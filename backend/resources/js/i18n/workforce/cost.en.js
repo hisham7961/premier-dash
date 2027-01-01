@@ -111,7 +111,7 @@ export default {
     },
     lines: {
         days: 'The days of the month', open: 'No bill yet', usualSource: 'Kind of research: {name}, where a row says no other.',
-        noun: 'Calls paid for', details: 'Details', proof: 'Proof', usual: 'Where nothing else is said, {name} was paid.', hatched: 'A hatched bar is an amount nobody has billed yet.',
+        noun: 'Calls paid for', details: 'Details', proof: 'Proof', usual: 'Where nothing else is said, {name} was paid.', hatched: 'A hatched bar is an amount nobody has billed yet.', ofThisPage: 'The days show the calls of this page alone, {shown} of {all}.',
         subtitle: 'Every call to a model or a paid source, once, the latest first.', none: 'Nothing was paid for in this month.', noneSuch: 'No call of this kind was paid for in this month.', show: 'Show {month}', willStand: 'Every call to a model or a paid source will stand here on its day.', state: 'Kind of amount', anyState: 'All of them',
         states: { charged: 'Charged', estimated: 'Estimated', held: 'Held' },
         only: 'Only {what}: {name}', all: 'Show all calls',
