@@ -23,7 +23,6 @@ import '../strategy/closed_center.dart';
 import '../strategy/view_bar.dart';
 import 'enterprise_modules.dart';
 import 'enterprise_nav.dart';
-import 'record_of.dart' show RecordOf;
 
 /// What a page is about: whom it asks from, and which company or companies that is.
 class EnterpriseSubject {
@@ -44,6 +43,16 @@ class EnterpriseSubject {
   final RecordOf record;
 
   bool get isOfSeveral => companies.length > 1;
+}
+
+/// Whose the record of a page is, as it was read last, for as long as the page is open.
+class RecordOf {
+  RecordOf(this._choose);
+
+  final void Function(int company) _choose;
+  Map<String, dynamic>? company;
+
+  void seeAgain() => _choose(idOf(company?['id']));
 }
 
 class EnterprisePage extends StatefulWidget {

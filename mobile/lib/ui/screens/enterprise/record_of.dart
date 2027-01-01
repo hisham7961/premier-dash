@@ -7,22 +7,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api_client.dart' show ApiException;
 import '../../../l10n/strings.dart';
-import '../../../models/json.dart';
 import '../../kit/kit.dart';
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart' show isolated;
 import '../../widgets/states.dart';
 import 'enterprise_page.dart';
-
-/// Whose the record of a page is, as it was read last, for as long as the page is open.
-class RecordOf {
-  RecordOf(this._choose);
-
-  final void Function(int company) _choose;
-  Map<String, dynamic>? company;
-
-  void seeAgain() => _choose(idOf(company?['id']));
-}
 
 class RecordSection<T> extends StatelessWidget {
   const RecordSection(
