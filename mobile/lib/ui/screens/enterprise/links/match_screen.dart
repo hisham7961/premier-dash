@@ -73,12 +73,15 @@ class _Question extends StatelessWidget {
     Widget lead(Cuts? grip) => Tile(
       rank: Rank.lead,
       title: t('pages.match'),
-      beside: Builder(
-        builder: (context) => Text(
-          saidBy(strings, mapOf(isOpen ? match['sureness'] : match['state'])['title']) ?? '',
-          style: context.type.titleSmall,
-        ),
-      ),
+      // An answer that was given is the name of the piece that grips in, and is said there.
+      beside: isOpen || grip == null
+          ? Builder(
+              builder: (context) => Text(
+                saidBy(strings, mapOf(isOpen ? match['sureness'] : match['state'])['title']) ?? '',
+                style: context.type.titleSmall,
+              ),
+            )
+          : null,
       grip: grip,
       child: Builder(
         builder: (context) => Column(
