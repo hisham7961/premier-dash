@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37885,
-    "web_count": 34312,
+    "count": 37886,
+    "web_count": 34313,
     "handset_count": 24391,
     "keys": [
         "abc.bandCount",
@@ -9466,6 +9466,7 @@
         "invoices.paymentStates.paid",
         "invoices.paymentStates.partial",
         "invoices.paymentStates.reversed",
+        "invoices.paymentUnknown",
         "invoices.pickRow",
         "invoices.raisedFrom",
         "invoices.residual",

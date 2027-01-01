@@ -77,6 +77,24 @@ test('amounts that are withheld say why where both sides agree as well', async (
     assert.match(await read('/admin/reconciliation', comparison({}, [row])), /Your role does not read balances\./);
 });
 
+test('a comparison can be asked for while the last one does not come, by whoever may run one and by nobody else', async () => {
+    const wrong = () => { throw new Error('the comparison does not answer'); };
+    const open = (permissions) => openPage('/admin/reconciliation', { answers: { '/admin/reconciliation': wrong, 'POST /admin/reconciliation/run': { data: {} } }, otherwise: { data: [], meta: {} }, permissions,
+        companies: [{ id: 1, name: 'First Trading', odoo_connection: { id: 4, name: 'Example account' } }] });
+
+    const page = await open(['admin.view', 'admin.view_sync_health', 'admin.run_sync']);
+    assert.match(page.text(), /Try again|Retry/i);
+    await page.click('Run a comparison');
+    assert.match(page.text(), /Example account/, 'the question names the account');
+    await page.click('Run a comparison');
+    assert.deepEqual(page.asked.filter(({ method }) => method === 'POST').map(({ path, body }) => [path, body]), [['/admin/reconciliation/run', { connection_id: 4, confirm: true }]]);
+    page.close();
+
+    const other = await open(['admin.view', 'admin.view_sync_health']);
+    assert.doesNotMatch(other.text(), /Run a comparison/);
+    other.close();
+});
+
 /* ── The quality of the data ── */
 
 const report = (data) => ({ '/admin/data-quality': { data: { confirmed: [], warnings: [], unknowns: [], healthy: [], severities: {}, scope: null, ...data }, meta: {} } });

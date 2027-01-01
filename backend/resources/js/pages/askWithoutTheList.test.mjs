@@ -77,3 +77,16 @@ test('a brand can be written while the list of brands does not answer', async ()
         page.close();
     }
 });
+
+test('the archived products can be had together with any of the narrowings, as both switches could be on', async () => {
+    const product = { id: 4, name: 'Gauze', brand: null, active: false, list_price: '2.000', currency: 'KWD', company_id: null };
+    const page = await openPage('/products?unbranded=1&include_archived=1', { answers: { '/products': { data: [product], meta: { total: 1 } } }, otherwise: { data: [], meta: {} } });
+    const sent = () => Object.fromEntries(page.asked.filter(({ path, query }) => path === '/products' && query.get('per_page') === '25').at(-1)?.query ?? []);
+    assert.equal(sent().include_archived, '1');
+    assert.equal(sent().unbranded, '1');
+    await page.click('Stocked');
+    assert.equal(sent().storable_only, '1');
+    assert.equal(sent().include_archived, '1', 'another narrowing leaves them in the list');
+    assert.equal(sent().unbranded, undefined);
+    page.close();
+});

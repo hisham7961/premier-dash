@@ -21,6 +21,7 @@ import PageHeader from '../components/PageHeader.vue';
 import FilterBar from '../components/legal/FilterBar.vue';
 import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
+import UiSwitch from '../components/UiSwitch.vue';
 import Register from '../components/layout/Register.vue';
 import HeadFigure from '../components/records/HeadFigure.vue';
 import Lanes from '../components/records/Lanes.vue';
@@ -134,6 +135,8 @@ function within(row) {
 const { showCompanyChips } = useCompanyChips();
 
 const asText = (value) => (value === null || value === undefined || value === '' ? null : String(value));
+/** Whether the archived ones are in the list as well. */
+const withArchived = computed(() => asText(query.include_archived) !== null);
 
 const allColumns = computed(() => {
     const list = [
@@ -152,7 +155,7 @@ const allColumns = computed(() => {
      * server sends active products alone, so the column would say the same word on every row — and a word repeated on
      * every row hides the one that differs.
      */
-    if (asText(query.include_archived) !== null) list.push({ key: 'active', label: t('products.active'), align: 'center' });
+    if (withArchived.value) list.push({ key: 'active', label: t('products.active'), align: 'center' });
     return list;
 });
 /*
@@ -170,15 +173,15 @@ const columns = computed(() => shared.value.columns);
 const choice = useShownColumns('products', columns, () => meta.value?.sort);
 
 /*
- * The narrowings worth a press, each one a filter the endpoint already takes. They were two switches before, labelled
- * with the name of the thing they filter rather than with what they do, so the one that let archived products in read
- * "Active" and the one that kept only products without a brand read "Brands".
+ * The narrowings worth a press, each one a filter the endpoint already takes: one of them stands at a time. Whether the archived ones are
+ * in the list goes with any of them, so it is a switch of its own beside the search. They were two switches before, labelled with the name
+ * of the thing they filter rather than with what they do, so the one that let archived products in read "Active" and the one that kept
+ * only products without a brand read "Brands".
  */
 const LENSES = [
-    { key: 'all', set: { storable_only: null, unbranded: null, include_archived: null } },
-    { key: 'storable', set: { storable_only: 1, unbranded: null, include_archived: null } },
-    { key: 'unbranded', set: { storable_only: null, unbranded: 1, include_archived: null } },
-    { key: 'archived', set: { storable_only: null, unbranded: null, include_archived: 1 } },
+    { key: 'all', set: { storable_only: null, unbranded: null } },
+    { key: 'storable', set: { storable_only: 1, unbranded: null } },
+    { key: 'unbranded', set: { storable_only: null, unbranded: 1 } },
 ];
 
 const on = computed(() => LENSES.find((lens) => Object.entries(lens.set)
@@ -218,7 +221,7 @@ watch(() => filters.query, ask, { deep: true });
             @lens="choose"
         >
             <template v-if="best.length" #drawing><Lanes class="best" :label="t('records.soldMost', { currency: soldIn })" :items="best" :say="short" hue="amber" /></template>
-            <template v-if="best.length && inStock" #second><HeadFigure :label="t('records.onTheShelf')" :metric="inStock" kind="count" /><DotCount v-if="isAvailable(inStock) && on === 'all' && counts.all >= Number(inStock.value)" class="shelf" :count="Number(inStock.value)" :of="counts.all" :lines="6" /></template>
+            <template v-if="best.length && inStock" #second><HeadFigure :label="t('records.onTheShelf')" :metric="inStock" kind="count" /><DotCount v-if="isAvailable(inStock) && on === 'all' && !withArchived && counts.all >= Number(inStock.value)" class="shelf" :count="Number(inStock.value)" :of="counts.all" :lines="6" /></template>
             <template #bar>
                 <FilterBar>
                     <UiField :label="t('app.search')">
@@ -229,6 +232,11 @@ watch(() => filters.query, ask, { deep: true });
                             @update:model-value="setFilter('search', $event)"
                         />
                     </UiField>
+                    <UiSwitch
+                        :model-value="withArchived"
+                        :label="t('products.lenses.archived')"
+                        @update:model-value="setFilter('include_archived', $event ? 1 : null)"
+                    />
                     <ColumnsMenu :choice="choice" />
                 </FilterBar>
             </template>
