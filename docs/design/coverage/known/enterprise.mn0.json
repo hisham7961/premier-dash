@@ -1,0 +1,24 @@
+{
+  "reasons": [
+    {
+      "page": "^EnterpriseSettingsScreen$",
+      "what": "^(متوقف|Off)$",
+      "why": "A company that is off has its switch standing at off in its own row and no word beside it: the usual state is not said."
+    },
+    {
+      "page": "^EnterpriseSettingsScreen$",
+      "what": "(^ضمن هذا المجال أيضاً$|^Also in this area$)",
+      "why": "The links of this area stand in one panel called Set elsewhere, under the companies."
+    },
+    {
+      "page": "^EnterpriseSettingsScreen$",
+      "what": "(^\"تشغيل\" \\(button\\)$|^\"إيقاف\"$|هل تريد تشغيل المركز لشركة خط الأرز للتجارة|^تُفتح صفحاته لهذه الشركة\\.)",
+      "why": "Each company is turned on and off with the switch at the end of its row, which opens the same sheet with the same words; enterprise_frame_test presses it and reads what is sent, on and the reason."
+    },
+    {
+      "page": "^EnterpriseSettingsScreen$",
+      "what": "PUT /enterprise/companies/\\d+/switch",
+      "why": "The switch in the row of the company sends it after the sheet that asks why; enterprise_frame_test holds the address and the body."
+    }
+  ]
+}
