@@ -1510,7 +1510,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:strategy/board/CalibrationRows` | part | components/strategy/board/CalibrationRows.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/board/CameOf` | part | components/strategy/board/CameOf.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/board/CarriedOut` | part | components/strategy/board/CarriedOut.vue, on 2 pages, not reached: no press led to it |  |
-| rs·k· | `part:strategy/board/CountUnder` | part | components/strategy/board/CountUnder.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
+| rs·kj | `part:strategy/board/CountUnder` | part | components/strategy/board/CountUnder.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:strategy/board/DecisionContent` | part | components/strategy/board/DecisionContent.vue, on 3 pages |  |
 | rs·kj | `part:strategy/board/DecisionHearings` | part | components/strategy/board/DecisionHearings.vue, on 2 pages, not reached: no press led to it |  |
 | rs·kj | `part:strategy/board/DecisionHistory` | part | components/strategy/board/DecisionHistory.vue, on 2 pages, not reached: no press led to it |  |
@@ -1544,7 +1544,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:strategy/chances/ChanceTasks` | part | components/strategy/chances/ChanceTasks.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:strategy/chances/ChanceWaits` | part | components/strategy/chances/ChanceWaits.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:strategy/chances/ChanceWay` | part | components/strategy/chances/ChanceWay.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/chances/ChanceWhy` | part | components/strategy/chances/ChanceWhy.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
+| rs··j | `part:strategy/chances/ChanceWhy` | part | components/strategy/chances/ChanceWhy.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:strategy/chances/ChanceWork` | part | components/strategy/chances/ChanceWork.vue, on 2 pages |  |
 | rs··j | `part:strategy/chances/ChanceWorth` | part | components/strategy/chances/ChanceWorth.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:strategy/chances/PaperList` | part | components/strategy/chances/PaperList.vue, on 3 pages |  |
@@ -1559,7 +1559,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:strategy/fetch/PublicLists` | part | components/strategy/fetch/PublicLists.vue, on 2 pages |  |
 | rs··j | `part:strategy/fetch/ReadSites` | part | components/strategy/fetch/ReadSites.vue, on 2 pages |  |
 | rs··j | `part:strategy/fetch/SaidOnPage` | part | components/strategy/fetch/SaidOnPage.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/fetch/SiteRules` | part | components/strategy/fetch/SiteRules.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/fetch/SiteRules` | part | components/strategy/fetch/SiteRules.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/fetch/SiteStanding` | part | components/strategy/fetch/SiteStanding.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/fetch/SiteVisits` | part | components/strategy/fetch/SiteVisits.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/fetch/WaysToTheWeb` | part | components/strategy/fetch/WaysToTheWeb.vue, on 2 pages |  |
@@ -1621,7 +1621,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:strategy/guard/RemedyWaits` | part | components/strategy/guard/RemedyWaits.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/guard/RemedyWork` | part | components/strategy/guard/RemedyWork.vue, on 2 pages |  |
 | rs·kj | `part:strategy/guard/SourceTable` | table | components/strategy/guard/SourceTable.vue, on 5 pages, not reached: its page has more to press than one visit presses |  |
-| rs··· | `part:strategy/guard/WatchLanes` | part | components/strategy/guard/WatchLanes.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/guard/WatchLanes` | part | components/strategy/guard/WatchLanes.vue, on 2 pages, not reached: no press led to it |  |
 | rs·kj | `part:strategy/know/AskTheBooks` | part | components/strategy/know/AskTheBooks.vue, on 2 pages |  |
 | rs··j | `part:strategy/know/AssetBoard` | part | components/strategy/know/AssetBoard.vue, on 2 pages |  |
 | rs··j | `part:strategy/know/AssetRecord` | part | components/strategy/know/AssetRecord.vue, on 2 pages |  |
@@ -1703,7 +1703,7 @@ A part that only one page uses stands in the line of that page.
 | rs·kj | `part:strategy/office/BriefingSettings` | part | components/strategy/office/BriefingSettings.vue, on 2 pages |  |
 | rs·kj | `part:strategy/office/CompanyTower` | part | components/strategy/office/CompanyTower.vue, on 2 pages |  |
 | rs·kj | `part:strategy/office/GraveEvents` | part | components/strategy/office/GraveEvents.vue, on 2 pages |  |
-| rs·k· | `part:strategy/office/GravityField` | part | components/strategy/office/GravityField.vue, on 3 pages |  |
+| rs·kj | `part:strategy/office/GravityField` | part | components/strategy/office/GravityField.vue, on 3 pages |  |
 | rs·kj | `part:strategy/office/GravityMark` | part | components/strategy/office/GravityMark.vue, on 6 pages |  |
 | rs·kj | `part:strategy/office/GroupTower` | part | components/strategy/office/GroupTower.vue, on 2 pages, not reached: no press led to it |  |
 | rs·kj | `part:strategy/office/MeetingAnswers` | part | components/strategy/office/MeetingAnswers.vue, on 2 pages |  |
