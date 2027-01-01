@@ -26,6 +26,7 @@ export 'matter.dart';
 export 'pattern.dart';
 export 'people.dart';
 export 'periods.dart';
+export 'reaches.dart';
 export 'river.dart';
 export 'roads.dart';
 export 'streams.dart';

@@ -6,7 +6,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/money.dart';
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' show Json, inLanguage;
@@ -110,8 +109,7 @@ class Foretold {
       '${isolated(dayOf(context, one['made_on']) ?? notKnown(context))}';
 }
 
-/// The forecasts of one length of one figure: a hatched reach for where it was expected, a line in it for what was
-/// expected, a ball where it came in. The finger chooses one. Days run from left to right in both languages.
+/// The forecasts of one length of one figure, one after another. The finger chooses one.
 class SaidMonths extends StatelessWidget {
   const SaidMonths(
     this.all, {
@@ -119,55 +117,40 @@ class SaidMonths extends StatelessWidget {
     required this.chosen,
     required this.onChoose,
     required this.says,
-    this.high = 132,
   });
 
   final List<Foretold> all;
   final int chosen;
   final ValueChanged<int> onChoose;
   final String says;
-  final double high;
 
   /// Nothing to compare with and no bounds: a line alone is no drawing.
   static bool isFor(List<Foretold> all) =>
       all.any((one) => one.expected?.decimal != null && (one.low?.decimal != null || one.hasCome));
 
   @override
-  Widget build(BuildContext context) => Drawing(
+  Widget build(BuildContext context) => Reaches(
+    [
+      for (final one in all)
+        SaidReach(
+          _name(context, one),
+          says: [
+            one.daysSaid(context),
+            if (one.hasCome)
+              '${say(context, 'forecasts.actual')} ${one.measure.write(one.told.decimal)}',
+            one.expectedSaid(context),
+            ?one.stateSaid(context),
+          ].join('. '),
+          low: one.low?.decimal,
+          likely: one.expected?.decimal,
+          high: one.high?.decimal,
+          came: one.hasCome ? one.actual?.decimal : null,
+          isWithin: one.wasWithin != false,
+        ),
+    ],
+    chosen: chosen,
+    onChoose: onChoose,
     says: says,
-    hasTable: false,
-    rows: [for (final one in all) (one.daysSaid(context), one.measure.write(one.told.decimal))],
-    child: Finger(
-      count: all.length,
-      chosen: chosen,
-      onChoose: onChoose,
-      child: Builder(
-        builder: (context) {
-          final painter = _SaidMonths(
-            context,
-            all: all,
-            chosen: chosen,
-            names: [for (final one in all) _name(context, one)],
-            heardAs: [
-              for (final one in all)
-                [
-                  one.daysSaid(context),
-                  if (one.hasCome)
-                    '${say(context, 'forecasts.actual')} ${one.measure.write(one.told.decimal)}',
-                  one.expectedSaid(context),
-                  ?one.stateSaid(context),
-                ].join('. '),
-            ],
-          );
-
-          return SizedBox(
-            height: high + painter.line + 10,
-            width: double.infinity,
-            child: CustomPaint(painter: painter),
-          );
-        },
-      ),
-    ),
   );
 
   static String _name(BuildContext context, Foretold one) {
@@ -176,102 +159,5 @@ class SaidMonths extends StatelessWidget {
     final [from, to] = [for (final day in one.days) formats.bucketShort(day, 'month')];
 
     return from == to ? from : '$from – $to';
-  }
-}
-
-class _SaidMonths extends Painted {
-  _SaidMonths(
-    super.context, {
-    required this.all,
-    required this.chosen,
-    required this.names,
-    required this.heardAs,
-  });
-
-  final List<Foretold> all;
-  final int chosen;
-  final List<String> names;
-  final List<String> heardAs;
-
-  @override
-  List<Object?> get drawn => [...all.map((one) => one.one), chosen, ...names];
-
-  @override
-  List<(Rect, String)> heard(Size size) {
-    final slot = size.width / all.length;
-
-    return [
-      for (final (index, says) in heardAs.indexed)
-        (Rect.fromLTWH(index * slot, 0, slot, size.height), says),
-    ];
-  }
-
-  static double? _at(Decimal? value) => value == null ? null : double.parse('$value');
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final high = size.height - line - 10;
-    final values = [
-      for (final one in all) ...[
-        ?_at(one.low?.decimal),
-        ?_at(one.high?.decimal),
-        ?_at(one.expected?.decimal),
-        if (one.hasCome) ?_at(one.actual?.decimal),
-      ],
-    ];
-    if (values.isEmpty) return;
-    final (least, most) = (values.reduce(math.min), values.reduce(math.max));
-    final span = most == least ? 1.0 : most - least;
-    double y(double value) => 9 + (most - value) / span * (high - 18);
-    final slot = size.width / all.length;
-    final wide = math.min(slot * 0.46, 56.0);
-
-    // Nought is drawn where the bounds reach over it, for to lie under it is news.
-    if (least < 0 && most > 0) {
-      dashes(canvas, Offset(0, y(0)), Offset(size.width, y(0)), shades.edge);
-      words(canvas, '0', Offset(0, y(0) - line - 1), align: TextAlign.left, color: shades.text3);
-    }
-    for (final (index, one) in all.indexed) {
-      final (middle, isChosen) = ((index + 0.5) * slot, index == chosen);
-      final (low, top) = (_at(one.low?.decimal), _at(one.high?.decimal));
-      if (low != null && top != null) {
-        final reach = RRect.fromLTRBR(
-          middle - wide / 2,
-          y(top) - 2,
-          middle + wide / 2,
-          y(low) + 2,
-          Radius.circular(math.min(wide / 2, 16)),
-        );
-        if (isChosen) canvas.drawRRect(reach, Paint()..color = own.hue.withValues(alpha: 0.24));
-        notYet(canvas, reach, color: isChosen ? own.hue : null);
-      }
-      if (_at(one.expected?.decimal) case final expected?) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(center: Offset(middle, y(expected)), width: wide + 10, height: 4),
-            const Radius.circular(2),
-          ),
-          Paint()..color = isChosen ? shades.bone : shades.text2,
-        );
-      }
-      if (one.hasCome) {
-        final at = Offset(middle, y(_at(one.actual!.decimal)!));
-        canvas
-          ..drawCircle(at, 10, Paint()..color = shades.tile)
-          ..drawCircle(
-            at,
-            7.5,
-            Paint()..color = one.wasWithin == false ? hues.coral.hue : hues.teal.hue,
-          );
-      }
-      words(
-        canvas,
-        names[index],
-        Offset(middle, size.height - line),
-        color: isChosen ? shades.text : shades.text2,
-        isStrong: isChosen,
-        widest: slot,
-      );
-    }
   }
 }

@@ -32,6 +32,7 @@
 **Stands as well (1 January, third hand):** ForecastsScreen (`guard/forecasts_screen.dart`, drawn in `guard/forecasts_drawn.dart`) and PortfolioRecordsScreen (`group/records_screens.dart`).
 
 **Settled**
+- `Reaches` and `SaidReach` in the kit (`kit/draw/reaches.dart`) draw the forecasts; a centre paints nothing of its own.
 - Forecasts: one figure at a time, chosen from "How good they were"; the one that last came in outside its range leads until another is chosen. Only forecasts of one length stand in one drawing (`SaidMonths`), the last six of them. Whole months are named as months. What leads is not said again under "Months ahead".
 - Records: `ChangedLast` leads with the first row of the answer, `TiedCompanies` draws whose it is. A row names companies only where they are not all of those in view.
 
