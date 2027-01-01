@@ -4,7 +4,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 
 Counts of everything are in `web.md`.
 
-## Entrance (13 lines, 12 surfaces within them)
+## Entrance (13 lines, 10 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ Counts of everything are in `web.md`.
 | | `phoneform:setup_screen` | form | in it | |
 | r···j | `phone:ShellScreen` | screen | screens/shell_screen.dart | empty, refused, waiting |
 | | `phonesheet:filters.companies`* | sheet | in it | |
-| | `phonepart:PlaceBar`*, `phonepart:AskDisc`*, `phonepart:PlaceKey`*, `phonepart:WhoseMark`*, `phonepart:WhoseKey`*, `phonepart:Dock`*, `phonepart:WaitingCount`*, `phonepart:CompanySwitch`* | part | in it | |
+| | `phonepart:PlaceBar`*, `phonepart:AskDisc`*, `phonepart:WhoseKey`*, `phonepart:Dock`*, `phonepart:WaitingCount`*, `phonepart:CompanySwitch`* | part | in it | |
 | r···j | `phone:UnreachedScreen` | screen | screens/unreached_screen.dart |  |
 | r···j | `phone:UpdateScreen` | screen | screens/update_screen.dart | refused |
 | r···j | `phone:WayBackScreen` | screen | screens/way_back_screens.dart, not reached: no address and no press led to it | empty, sending, refused |
@@ -69,9 +69,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:SubscriptionsScreen` | screen | screens/subscriptions_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | r···j | `phone:TargetsScreen` | screen | screens/targets_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | rs··j | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | empty, refused |
-| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 329 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 329 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 329 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 331 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 331 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 331 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:list.view@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:stock.sortBy@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
@@ -1002,7 +1002,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:view_file._asking` | sheet | screens/enterprise/views/view_file.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:view_filters.ChoiceCell` | sheet | screens/enterprise/views/view_filters.dart, not reached: it is on no screen that is known |  |
 
-## Settings and administration (24 lines, 23 surfaces within them)
+## Settings and administration (24 lines, 24 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1037,16 +1037,17 @@ Counts of everything are in `web.md`.
 | | `phonesheet:RecoveriesScreen._open`, `phonesheet:recovery.terms.change` | sheet | in it | |
 | | `phonetabs:RecoveriesScreen.Scaffold` | tabs | in it | |
 | ····· | `phone:RecoveryScreen` | screen | screens/recovery_screen.dart | empty, waiting |
-| ····· | `phone:SettingsScreen` | screen | screens/settings_screen.dart | empty |
-| | `phonesheet:settings.federated.remove`, `phonesheet:settings.signOutAll` | question | in it | |
+| r···· | `phone:SettingsScreen` | screen | screens/settings_screen.dart | empty, refused, waiting |
+| | `phonesheet:app.cancel@settings_pieces`* | sheet | in it | |
+| | `phonepart:LockRings`*, `phonepart:ThemePages`* | part | in it | |
 | ····· | `phone:UserFormScreen` | screen | screens/user_form_screen.dart | empty, refused |
 | ····· | `phone:SetPasswordScreen` | screen | screens/user_form_screen.dart, not reached: no address and no press led to it | empty, refused |
-| ····· | `phone:UsersScreen` | screen | screens/users_screen.dart | loading, error, forbidden, offline, old, empty, sending, refused, waiting |
+| r···· | `phone:UsersScreen` | screen | screens/users_screen.dart | loading, error, forbidden, offline, old, empty, refused, waiting |
 | | `phonesheet:UsersScreen._act` | sheet | in it | |
 | ····· | `phonesheet:BrandsScreen._create` | sheet | screens/brands_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:BrandsScreen._edit` | sheet | screens/brands_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:BrandsScreen._addRule` | sheet | screens/brands_screen.dart, on 3 pages |  |
-| ····· | `phonesheet:app.cancel` | question | screens/brands_screen.dart, on 3 pages |  |
+| ····· | `phonesheet:app.cancel@brands_screen` | question | screens/brands_screen.dart, on 3 pages |  |
 | ····· | `phoneform:brands_screen` | form | screens/brands_screen.dart, on 3 pages |  |
 | ····· | `phoneform:user_form_screen` | form | screens/user_form_screen.dart, on 2 pages |  |
 

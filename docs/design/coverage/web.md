@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Pages | 428 | 0 | 428 | 0 |
 | Rows of tabs | 92 | 30 | 65 | 0 |
 | Dialogs and forms over a page | 717 | 0 | 343 | 1 |
-| Questions before an act | 155 | 8 | 81 | 0 |
+| Questions before an act | 155 | 6 | 81 | 0 |
 | Forms in a page | 56 | 20 | 36 | 4 |
 | Filters and searches | 141 | 15 | 100 | 0 |
 | Side panels | 38 | 0 | 32 | 0 |
@@ -18,19 +18,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 253 | 131 | 0 |
+| Phone sheets | 0 | 254 | 131 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1734 | 1492 | 2101 | 5 |
+| Parts | 1734 | 1494 | 2103 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3516 | 2294 | 3911 | 43 |
+| All | 3516 | 2295 | 3913 | 43 |
 
 14 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
-| Entrance (`entrance`) | 37 | 16 | 19 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 51 | 193 | 204 |
+| Entrance (`entrance`) | 37 | 16 | 17 | 27 |
+| Dashboard and analysis (`dashboard`) | 36 | 51 | 195 | 206 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
@@ -44,7 +44,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Strategy (`strategy`) | 77 | 137 | 330 | 450 |
 | AI workforce and virtual office (`workforce`) | 72 | 108 | 312 | 312 |
 | Enterprise center (V7) (`enterprise`) | 229 | 74 | 285 | 282 |
-| Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
+| Settings and administration (`settings`) | 79 | 41 | 55 | 53 |
 | Between the centers (`shared`) | 461 | 4 | 1005 | 1471 |
 
 ## Entrance (34 lines, 4 surfaces within them)
