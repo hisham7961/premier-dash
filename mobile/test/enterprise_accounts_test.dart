@@ -101,6 +101,37 @@ Future<LegalScreen> _open(
 final _oneCompany = enterpriseCenterAnswer(companies: const [{}]);
 
 void main() {
+  testWidgets('every movement says what kind the bank calls it, the first nobody explained too', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      answers: {
+        '$_at/movements': _listed([
+          _moved({'words': 'A parcel service'}),
+          _moved({'id': 32, 'kind': _word('card', 'By card'), 'words': 'A shop for paper'}),
+          _moved({
+            'id': 33,
+            'kind': _word('provider', 'From a provider'),
+            'words': 'A day of sales',
+          }),
+        ]),
+      },
+    );
+    for (final (kind, words) in [
+      ('Transfer', 'A parcel service'),
+      ('By card', 'A shop for paper'),
+      ('From a provider', 'A day of sales'),
+    ]) {
+      expect(find.textContaining(words, skipOffstage: false), findsWidgets, reason: words);
+      expect(
+        find.textContaining(kind, findRichText: true, skipOffstage: false),
+        findsOneWidget,
+        reason: kind,
+      );
+    }
+  });
+
   testWidgets('an account says what is free, what is restricted and why', (tester) async {
     final screen = await _open(tester);
     for (final words in [
