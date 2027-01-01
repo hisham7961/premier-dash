@@ -6,7 +6,7 @@ Written anew on 1 January 2027, 09:00 UTC, at the stop before the week's allowan
 
 - `python3 set/howfar.py` counts it. All 428 pages of the web and all 455 screens of the app are thought anew; 427 of the pages and all of the screens were judged by somebody who did not build them. What is left is a second reading of what was built, the closing and the report.
 - **Nobody is at work.** Everything is joined and pushed, and no tree on any machine holds a change of its own. The week's allowance of the account is given anew on **4 January 2027 at 07:00 UTC**; nobody begins before it, and the owner wants no more than the present limit. The other machines begin when whoever leads writes to them.
-- **Read state by state since the morning of 1 January** (`LEFT.md`, "Read state by state on 1 January", says what each round put back and left): home, finance, trade and settings of the web whole, the strategy whole but for a few pages read in part, the office, the work, the money and the safety of the workforce. **In no round yet:** thirty-two pages of the workforce (employee, employee.look, people, person, mine, look, studio and its seven, skills, skillReviews, skill, performance and its two, memory, memoryItem, publicKnowledge, academy, academyEmployee, trial, materials, material, exercises, feedback, lessons, lesson, preferences) and the sixty-six of the connected companies.
+- **Read state by state on the morning of 1 January** (`LEFT.md`, "Read state by state on 1 January", says what each round put back and left): every centre of the web but the law once, by hands that had built none of it (of the law sixty pages of `rl0` still wait for their second hand); about 230 things in rarely seen states stand again. What was read only in part is named there by its files: the eight areas of the connected companies, the map of an office, the towers.
 - At GitHub, kept for five days: **53100906756, the proof of everything** over `fdde9a5e4` (web and app, all four windows, the release before of the app taken down anew): its first 86 pages are read, and nothing of the law was lost. **53100909208, the whole pipeline** over the same commit: every part passed, the server's tests among them. What was joined since changes pages of the web and some screens of the app, and of the server only how a table is laid on paper (`PageWidth`, `PaperTable`, the sheet of a report). The proofs each round asked for stand in `LEFT.md`; none of them is read.
 - Older ones in the same queue, each for the piece it names: 53097019859 (`rl0`), 53097324615 and 53099612627 (`rn0`), 53098282360 (`ml4`), 53098443356 (`rp0`), 53098680176 (`mn1`), 53108441077 (`ml3`).
 - On the first machine lies one entry of `git stash` that whoever led did not make: `WIP on wt/ml2` of 31 December, 13:50 UTC (`change_screen.dart`, `cost_of_change.dart`). It is held against the present files before anything is done with it.
@@ -20,10 +20,10 @@ Written anew on 1 January 2027, 09:00 UTC, at the stop before the week's allowan
 
 | Machine | Begins with | Then |
 |---|---|---|
-| first | the workforce of the web: the thirty-two pages in no round (`read-round.js`, below); `RelatedPartyScreen` of `ml3` | the rest of `rn0`, the proof of everything, the closing |
+| first | the proof of everything and the proofs of the rounds; `RelatedPartyScreen` of `ml3` | what the rounds read only in part (workforce, strategy), the rest of `rn0`, the closing |
 | second | the second hand for the sixty pages of `rl0`; a judge for `rl1` | the second group of `rp0` and its judge; of the strategy what its round left |
 | third | AreaScreen of `mn0` (160 lines), the row of `ml4`; `mn1`: ten screens to read, two parts to judge | `ms3`: its judge and its reading; `ms0`: its whole reading |
-| fourth | words, look and judge for `new.whose` and `BeginWith` | the connected companies of the web, all sixty-six |
+| fourth | words, look and judge for `new.whose` and `BeginWith` | the overview and the eight areas of the connected companies of the web |
 
 3. The closing (below), then the report in Arabic and the owner's review. Only then the owner's next task.
 
