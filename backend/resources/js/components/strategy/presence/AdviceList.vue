@@ -60,7 +60,7 @@ const taken = computed(() => list.rows.value.filter((one) => one.state.value ===
   <Gripping v-if="marks.length > 0" form="step" :rows="[220, 150]">
     <template #lead="{ grips }"><Tile rank="lead" :title="word('field')" :wide="12" :grips="grips"><AdviceField :items="marks" :label="word('field')" :efforts="efforts" :priority-of="priorityOf" /></Tile></template>
     <template #beside="{ grips }">
-      <NeedsYou :title="word('first')" :items="next" :nothing="none('noneWaits')" :grips="grips">
+      <NeedsYou :title="word('first')" :items="next" :nothing="none('noneWaits')" :unsure="!isAll" :grips="grips">
         <template #first="{ item }"><OpenableLink class="next" :to="item.to">{{ isolateFigures(item.said) }}</OpenableLink><p class="next__line">{{ isolateFigures([labelOf(item.one.effort, locale), sentenceOf(item.one.supposed_effect, locale)].join('. ')) }}</p></template>
       </NeedsYou>
     </template>

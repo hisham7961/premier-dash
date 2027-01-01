@@ -195,7 +195,7 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
                     <template #change><span class="far">{{ t('budgets.yearForecastVariance') }}</span> <VarianceText :metric="plans[0].far" :favourable="plans[0].isWelcome" /></template>
                     <PlanPeriods :entry="plans[0].entry" :label="plans[0].name" :more="[plans[0].alone, inOneLine(plans[0].whose, locale), plans[0].said]" :decimals="meta?.currency_decimals ?? 3" />
                     <template #beside="{ grips }">
-                        <NeedsYou :grips="behind.length > 1 ? null : grips" :title="t('budgets.behind')" :items="behind" :nothing="t(isUncertain ? 'budgets.status.unknown' : 'budgets.nothingBehind')" />
+                        <NeedsYou :grips="behind.length > 1 ? null : grips" :title="t('budgets.behind')" :items="behind" :nothing="t(isUncertain ? 'budgets.status.unknown' : 'budgets.nothingBehind')" :unsure="isUncertain" />
                     </template>
                 </LeadArea>
 
