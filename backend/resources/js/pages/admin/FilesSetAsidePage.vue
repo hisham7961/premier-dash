@@ -66,6 +66,8 @@ const about = computed(() => {
 
 const undecided = computed(() => rows.value.filter((row) => row.standing.key === 'undecided'));
 /** With none connected, the last thing it found is also the last that is known of any file. */
+/** Whether every file there is stands on this page. Of more than one page nothing is counted or said of all of them. */
+const isAll = computed(() => meta.value.total <= meta.value.per_page);
 const lastFind = computed(() => {
     const last = rows.value.map((row) => row.found_at).filter(Boolean).sort().at(-1);
     if (!last) return null;
@@ -128,7 +130,7 @@ const facts = computed(() => {
         </template>
         <template #beside="{ grips }">
           <!-- The one that has waited longest is decided here; the others stand in the list. -->
-          <Tile v-if="undecided.length > 0" rank="signal" :title="t('filesAside.undecided')" :period="formatNumber(undecided.length, { locale })" :wide="12" :grips="grips">
+          <Tile v-if="undecided.length > 0" rank="signal" :title="t('filesAside.undecided')" :period="isAll ? formatNumber(undecided.length, { locale }) : null" :wide="12" :grips="grips">
             <p class="first__finding"><bdi>{{ first.finding }}</bdi></p>
             <p><bdi v-if="first.name">{{ first.name }}</bdi><template v-else>{{ fileOf(first) }}</template></p>
             <p class="first__quiet"><bdi>{{ fileSize(first.bytes, locale) }}</bdi>. {{ t('filesAside.foundOn', { at: at(first.found_at) }) }}</p>
@@ -141,7 +143,7 @@ const facts = computed(() => {
               <p v-for="why in first.why_not_destroyed" :key="why.key" class="first__quiet">{{ said(why) }}</p>
             </template>
           </Tile>
-          <Tile v-else :hue="scanner.state.key === 'off' ? 'graphite' : 'teal'" :title="t('filesAside.found')" :wide="12" :grips="grips"><p class="first__finding">{{ t(rows.length > 0 ? 'filesAside.allDecided' : scanner.state.key === 'off' ? 'filesAside.noneOff' : 'filesAside.none') }}</p></Tile>
+          <Tile v-else :hue="scanner.state.key === 'off' ? 'graphite' : 'teal'" :title="t('filesAside.found')" :wide="12" :grips="grips"><p v-if="rows.length > 0 && !isAll" class="first__finding"><bdi>{{ formatNumber(meta.total, { locale }) }}</bdi></p><p v-else class="first__finding">{{ t(rows.length > 0 ? 'filesAside.allDecided' : scanner.state.key === 'off' ? 'filesAside.noneOff' : 'filesAside.none') }}</p></Tile>
         </template>
       </Gripping>
 

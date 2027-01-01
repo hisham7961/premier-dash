@@ -43,6 +43,7 @@ import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatNumber } from '../../lib/format.js';
 import { ApiError } from '../../api/client.js';
+import { inOneLine } from '../../lib/bilingual.js';
 
 const ui = useUiStore();
 const auth = useAuthStore();
@@ -179,7 +180,7 @@ async function submit() {
 }
 
 async function remove(row) {
-    const yes = await ask({ title: `${t('app.delete')}: ${targetLabel(row)}`, body: t('admin.thresholds.removeSays'), action: t('app.delete'), danger: true });
+    const yes = await ask({ title: `${t('app.delete')}: ${wholeLabel(row)}`, body: t('admin.thresholds.removeSays'), action: t('app.delete'), danger: true });
     if (!yes) return;
     try {
         await admin.removeThreshold(row.id);
@@ -188,6 +189,9 @@ async function remove(row) {
         ui.toast(cause.message, 'danger');
     }
 }
+
+/** What a window names: a product or a brand with its company, for two companies may each have a limit for the same one. */
+const wholeLabel = (row) => inOneLine([targetLabel(row), row.company && row.company !== targetLabel(row) ? row.company : null].filter(Boolean), locale.value);
 
 function targetLabel(row) {
     if (row.product) return `${row.product.name}${row.product.sku ? ` (${row.product.sku})` : ''}`;
@@ -209,7 +213,7 @@ onMounted(() => {
 <template>
     <PageBody>
         <PageHeader :title="t('admin.thresholds.title')" :purpose="[t('admin.thresholds.hint'), precedence]">
-            <template v-if="data && !waits" #actions><UiButton variant="primary" icon="plus" @click="startCreate">{{ t('admin.thresholds.create') }}</UiButton></template>
+            <template v-if="(data || ['error', 'offline'].includes(state)) && !waits" #actions><UiButton variant="primary" icon="plus" @click="startCreate">{{ t('admin.thresholds.create') }}</UiButton></template>
         </PageHeader>
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
@@ -258,7 +262,7 @@ onMounted(() => {
 
         <ActDialog
             :open="open"
-            :title="editing ? `${t('app.edit')}: ${targetLabel(editing)}` : t('admin.thresholds.create')"
+            :title="editing ? `${t('app.edit')}: ${wholeLabel(editing)}` : t('admin.thresholds.create')"
             :body="t(form.is_active ? 'admin.thresholds.saveSays' : 'admin.thresholds.saveSaysOff')"
             :action="t('app.save')"
             :busy="busy"

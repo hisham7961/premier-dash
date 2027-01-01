@@ -285,10 +285,10 @@ onMounted(() => {
                 <template #lead="{ grips }">
                     <Tile rank="lead" :title="drawn ? modelOf(drawn) : t('benchmarks.cases')" :period="drawn ? at(drawn.started_at) : null" :wide="12" :grips="grips">
                         <p v-if="drawn" class="lead"><bdi>{{ count(drawn.progress?.passed) }}</bdi><span>{{ t('benchmarks.ofAll', { total: count(drawn.progress?.total) }) }}</span></p>
-                        <p v-else class="lead"><bdi>{{ count(corpus?.cases) }}</bdi><span>{{ t('benchmarks.noRunsTitle') }}</span></p>
+                        <p v-else class="lead"><bdi>{{ count(corpus?.cases) }}</bdi><span>{{ history.isReady.value ? t('benchmarks.noRunsTitle') : t('benchmarks.column.cases') }}</span></p>
                         <QuestionField :kinds="kinds" :says="(right, held) => `${count(right)} ${t('benchmarks.ofAll', { total: count(held) })}`" />
                         <p v-if="running" class="quiet" role="status">{{ t('benchmarks.running', { n: count(running) }) }}</p>
-                        <p v-else-if="!runs.length" class="quiet">{{ t('benchmarks.noRunsBody') }}</p>
+                        <p v-else-if="history.isReady.value && !runs.length" class="quiet">{{ t('benchmarks.noRunsBody') }}</p>
                     </Tile>
                 </template>
                 <template #beside="{ grips }">
