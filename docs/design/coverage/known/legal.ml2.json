@@ -1451,6 +1451,16 @@
       "what": "^\"(متحكّم مشترك|معالج فرعي|لم يُحدَّد بعد|دور المنشأة لم يُحدَّد بعد)\" \\(button\\)$|^\"(متحكّم في البيانات|معالج)\" is \"دور المنشأة ",
       "after": "تسجيل نسخة جديدة",
       "why": "The role of the entity opens its own sheet from the form of a new version: controller, joint controller, processor with its mark, sub-processor and not settled yet. Opened by hand on entry 17 of privacy."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "^(0%|0 KWD) \"(هامش الربح حسب الدفاتر|المصروفات التشغيلية|مصروفات غير معروفة الصنف)\"",
+      "why": "A line the scenario leaves as it is says Does not move where its change of nought stood, and its figure of today stands under it once in place of twice."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "^\"كيف تُحسب هذه الأرقام\"$",
+      "why": "How these figures are worked out is one fold at the foot of the page; the lines that do not move have no press beside them, so the walk came to it fewer times."
     }
   ],
   "renamed": [

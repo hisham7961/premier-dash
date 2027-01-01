@@ -160,6 +160,11 @@
         "words": "the same five steps small, in every row of the list",
         "looked": "opened with the page itself, in the rows of the list"
       }
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "30 October 2026 with five rising steps, three whole, handing in hatched, the answer an outline, and on lime the same return 63 days late with one press to open it. Each of the five below has its own short steps and the refused one is the only red."
     }
   },
   "phone:OtherTaxesScreen": {
@@ -215,6 +220,11 @@
     },
     "with": {
       "phonesheet:Next._classify": "the sheet that says what a product is, under its name: the kind, what it rests on and the accepted text in sight, the day and what it was checked against folded; opened in Arabic, filled and saved in a test"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "One blue dot among 85 rings and the next product to classify on lime beside its type in the books; a company without products says so in large words and keeps its caution folded. Large letters put the two counts under each other."
     }
   },
   "phone:TaxAlternativesScreen": {
