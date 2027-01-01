@@ -586,9 +586,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:ReadPageScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
 | r···j | `phone:strategy/fetch/SourcesScreen` | screen | screens/strategy/fetch/sources_screens.dart | empty |
 | | `phonesheet:sources_screens.askOfSite` | sheet | in it | |
-| r···· | `phone:CapitalScreen` | screen | screens/strategy/group/capital_screens.dart | empty, refused |
-| r···· | `phone:CapitalOptionsScreen` | screen | screens/strategy/group/capital_screens.dart |  |
-| r···· | `phone:CapitalOptionScreen` | screen | screens/strategy/group/capital_screens.dart | empty |
+| r···j | `phone:CapitalScreen` | screen | screens/strategy/group/capital_screens.dart | empty, refused |
+| r···j | `phone:CapitalOptionsScreen` | screen | screens/strategy/group/capital_screens.dart |  |
+| r···j | `phone:CapitalOptionScreen` | screen | screens/strategy/group/capital_screens.dart | empty |
 | r···j | `phone:strategy/group/CompareScreen` | screen | screens/strategy/group/compare_screen.dart | refused |
 | | `phonesheet:CompareScreen.pickOf` | sheet | in it | |
 | | `phonepart:WhatTheyExpect`*, `phonepart:DaysRefused`*, `phonepart:HowTheyDid`*, `phonepart:WhereTheySell`*, `phonepart:AddedUp`*, `phonepart:Vessel`*, `phonepart:MonthsRun`* | part | in it | |
@@ -596,9 +596,9 @@ Counts of everything are in `web.md`.
 | | `phonesheet:group_forms._ask`*, `phonesheet:RecordSheet._chosen`*, `phonesheet:write.orderTitle`* | sheet | in it | |
 | r···j | `phone:PortfolioScreen` | screen | screens/strategy/group/portfolio_screen.dart | empty |
 | rs··j | `phone:strategy/group/_FileSheet` | sheet | screens/strategy/group/portfolio_screen.dart, not reached: its screen was not opened | empty |
-| r···· | `phone:PortfolioRecordScreen` | screen | screens/strategy/group/record_screen.dart | empty |
+| r···j | `phone:PortfolioRecordScreen` | screen | screens/strategy/group/record_screen.dart | empty |
 | | `phonepart:CarriesIt`*, `phonepart:GivesAndGets`* | part | in it | |
-| r···· | `phone:PortfolioRecordsScreen` | screen | screens/strategy/group/records_screens.dart |  |
+| r···j | `phone:PortfolioRecordsScreen` | screen | screens/strategy/group/records_screens.dart |  |
 | | `phonepart:ChangedLast`* | part | in it | |
 | r···j | `phone:ForecastsScreen` | screen | screens/strategy/guard/forecasts_screen.dart | empty |
 | | `phonepart:Reaches`*, `phonepart:SaidMonths`* | part | in it | |
@@ -606,8 +606,8 @@ Counts of everything are in `web.md`.
 | r···j | `phone:GuardianScreen` | screen | screens/strategy/guard/guardians_screens.dart | empty, waiting |
 | r···j | `phone:IncidentScreen` | screen | screens/strategy/guard/incident_screen.dart | empty, refused, waiting |
 | | `phonepart:RemedyWork`, `phonepart:WaysCompared`, `phonepart:HangsOnPlans` | part | in it | |
-| r···· | `phone:IncidentsScreen` | screen | screens/strategy/guard/incidents_screen.dart |  |
-| r···· | `phone:RemediesScreen` | screen | screens/strategy/guard/incidents_screen.dart | empty |
+| r···j | `phone:IncidentsScreen` | screen | screens/strategy/guard/incidents_screen.dart |  |
+| r···j | `phone:RemediesScreen` | screen | screens/strategy/guard/incidents_screen.dart | empty |
 | r···j | `phone:FactScreen` | screen | screens/strategy/know/fact_screen.dart | empty, refused |
 | | `phonesheet:askTitle` | sheet | in it | |
 | | `phonepart:ConflictPairs`* | part | in it | |
@@ -695,7 +695,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phonesheet:open.title` | sheet | screens/strategy/board/session_lead.dart, on 3 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:strategy.phone.room.unsettled` | sheet | screens/strategy/board/war_room_screens.dart, on 2 pages |  |
 | rs··j | `phonesheet:CenterSwitch.t` | sheet | screens/strategy/center_switch.dart, on 2 pages |  |
-| rs··· | `phonesheet:PortfolioScreen.told` | sheet | screens/strategy/group/portfolio_screen.dart, on 2 pages |  |
+| rs··j | `phonesheet:PortfolioScreen.told` | sheet | screens/strategy/group/portfolio_screen.dart, on 2 pages |  |
 | rs··j | `phonesheet:makeTitle` | sheet | screens/strategy/know/knowledge_screen.dart, on 2 pages |  |
 | rs··j | `phonesheet:statement_form.t` | sheet | screens/strategy/know/statement_form.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 23 pages |  |
