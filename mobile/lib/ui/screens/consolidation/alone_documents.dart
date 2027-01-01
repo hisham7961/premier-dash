@@ -205,7 +205,14 @@ class _Alone extends StatelessWidget {
 
     return FoldRow(
       name: documentName(strings, document),
-      about: _aboutDocument(context, document),
+      // Whom it is with sets one apart from the next, and is told before it is opened.
+      about: [
+        _aboutDocument(context, document),
+        if (document['with'] case final other?)
+          '${word('with')} ${companyIn(strings, other)}'
+        else if (mayBe.isNotEmpty)
+          word('mayBe', {'companies': formatsOf(context).choice(mayBe)}),
+      ].join('\n'),
       figure: Figure(
         Metric.from(document['untaxed']),
         marked: false,
@@ -217,16 +224,6 @@ class _Alone extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
         children: [
-          if (document['with'] case final other?)
-            ProseText(
-              together(strings, ['${word('with')} ${companyIn(strings, other)}']),
-              style: small,
-            )
-          else if (mayBe.isNotEmpty)
-            ProseText(
-              word('mayBe', {'companies': formatsOf(context).choice(mayBe)}),
-              style: small?.copyWith(color: context.shades.watch),
-            ),
           // What the row over it does not say: the contact, the reference, and the way to it.
           for (final (what, value) in [
             ('contact', document['partner']),
