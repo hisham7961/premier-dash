@@ -1030,7 +1030,7 @@ Counts of everything are in `web.md`.
 | | `phonepart:ProtocolRow`*, `phonepart:ReleaseRow`*, `phonepart:AccountOutlet`*, `phonepart:PrivateOdooCard` | part | in it | |
 | r···j | `phone:PersonPermissionsScreen` | screen | screens/person_permissions_screen.dart, not reached: no address and no press led to it | empty, refused, waiting |
 | | `phonesheet:state.inherit`* | sheet | in it | |
-| ····j | `phone:RecoveriesScreen` | screen | screens/recoveries_screen.dart | empty, refused, waiting |
+| r···j | `phone:RecoveriesScreen` | screen | screens/recoveries_screen.dart | empty, refused, waiting |
 | | `phonesheet:RecoveriesScreen._open`, `phonesheet:recovery.terms.change` | sheet | in it | |
 | | `phonetabs:RecoveriesScreen.build` | tabs | in it | |
 | | `phonepart:NoHours`* | part | in it | |
