@@ -509,6 +509,61 @@ void main() {
       expect(screen.narrowedTo('State'), 'To look at');
     });
 
+    testWidgets('the first that waits leads to its page, and nothing else does where none waits', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.reputation');
+      expect(screen.lines, contains('See this page'));
+      expect(screen.says('Nothing waits to be looked into.'), isFalse);
+
+      final answer = centerAnswer('presence-mentions');
+      final calm = await _open(
+        tester,
+        'strategy.reputation',
+        answers: {
+          '$_at/mentions': {
+            'data': [
+              for (final one in answer['data'] as List)
+                {
+                  ...one as Map<String, dynamic>,
+                  'state': {
+                    'value': 'looked_at',
+                    'label': {'text': 'Dealt with', 'text_ar': 'عولجت'},
+                  },
+                },
+            ],
+            'meta': {...answer['meta'] as Map<String, dynamic>, 'recurring': <Object>[]},
+          },
+        },
+      );
+      expect(calm.says('Nothing waits to be looked into.'), isTrue);
+      expect(calm.says('No concern stands on more than one site.'), isTrue);
+      expect(calm.lines, isNot(contains('See this page')));
+      expect(calm.says('With something to ask: 2'), isTrue);
+    });
+
+    testWidgets(
+      'a list narrowed to nothing keeps the months, and does not say that nothing waits',
+      (tester) async {
+        final answer = centerAnswer('presence-mentions');
+        final screen = await _open(
+          tester,
+          'strategy.reputation',
+          at: const {'state': 'set_aside'},
+          answers: {
+            '$_at/mentions': {
+              'data': <Object>[],
+              'meta': {...answer['meta'] as Map<String, dynamic>, 'total': 0},
+            },
+          },
+        );
+        expect(screen.says('Pages by the month they were found'), isTrue);
+        expect(screen.says('About delivery: 2 pages on 2 sites'), isTrue);
+        expect(screen.lines, contains('Name a page'));
+        expect(screen.says('Nothing waits to be looked into.'), isFalse);
+      },
+    );
+
     testWidgets('no word of the page accuses anybody', (tester) async {
       for (final at in const [
         <String, String>{},
