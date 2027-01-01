@@ -57,7 +57,7 @@ test('the list of drafts names the legal officer where it wrote the newest words
         ] : []),
     }, { permissions: ['legal.view'] });
 
-    inOrder(text, 'Example services contract', 'Legal officer', 'Example lease', 'Example writer');
+    inOrder(text, 'Contracts that are being written, one draft for each.', 'Example services contract', 'Legal officer', 'Example lease', 'Example writer');
 });
 
 test('an open place written in both languages of a draft stands once, in the language that is read', async () => {

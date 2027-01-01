@@ -751,6 +751,23 @@ void main() {
     expect(screen.lines, contains('Nothing here is in this state.'));
   });
 
+  testWidgets('a company with no use of capital says once where one is written', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.capitalOptions',
+      group: const [7],
+      answers: {
+        '/strategy/companies/7/capital-options': {
+          'data': <Object>[],
+          'meta': {'total': 0, 'current_page': 1, 'per_page': 25, 'last_page': 1},
+        },
+      },
+    );
+
+    expect(screen.says('Nothing is written down yet.'), isTrue);
+    expect(screen.lines.where((line) => line.contains('on the web')), hasLength(1));
+  });
+
   testWidgets('a use of capital says what it takes, at worst, and what the plan makes of it', (
     tester,
   ) async {
@@ -994,6 +1011,82 @@ void main() {
     expect(screen.says('If it goes worse: '), isTrue);
     expect(screen.lines.where((one) => one == 'Draft'), hasLength(1));
     expect(screen.lines, isNot(contains('Asked for and in draft')));
+  });
+
+  testWidgets('a what if says why an amount of it is not known, and which account it is', (
+    tester,
+  ) async {
+    Json lacks(String why) => {
+      'state': 'unavailable',
+      'value': null,
+      'reason': 'lacks',
+      'detail': why,
+    };
+    final answer = _answer('group-records-3', (answer) {
+      final data = mapOf(answer['data']);
+      final all = rowsOf(data['companies_then']);
+      final seven = all.firstWhere((row) => row['company_id'] == 7);
+      final eleven = all.firstWhere((row) => row['company_id'] == 11);
+      rowsOf(seven['options']).first['need'] = lacks('The plan has no first month.');
+      rowsOf(eleven['together']).first['net_cash'] = lacks('One month has no sales.');
+      mapOf(mapOf(seven['cash_now'])['figure'])['parts'] = [
+        {
+          'name': 'First account',
+          'metric': {'state': 'ok', 'value': '400000.000', 'currency': 'KWD', 'decimals': 3},
+        },
+        {'name': 'Second account', 'metric': lacks('The second account was not read.')},
+      ];
+    });
+    final screen = await _open(
+      tester,
+      'strategy.portfolioRecord',
+      at: const {'record': '3'},
+      answers: {'$_group/records/3': answer},
+    );
+
+    expect(screen.lines, contains('The plan has no first month.'));
+    expect(screen.says('Cash left at the end: One month has no sales.'), isTrue);
+    expect(screen.says('Second account: The second account was not read.'), isTrue);
+  });
+
+  testWidgets('a report names the part of a line that is not known', (tester) async {
+    const why = 'One company has not closed the month.';
+    final screen = await _open(
+      tester,
+      'strategy.portfolioCompare',
+      answers: {
+        '$_group/reports': _answer('group-reports', (answer) {
+          final data = mapOf(answer['data']);
+          rowsOf(rowsOf(data['reports']).first['totals']).first['adjustments'] = {
+            'state': 'unavailable',
+            'value': null,
+            'reason': 'lacks',
+            'detail': why,
+          };
+        }),
+      },
+    );
+
+    expect(screen.says('): $why'), isTrue);
+    expect(screen.says('Assets ('), isTrue);
+  });
+
+  testWidgets('a use of capital whose need is not known says why beside its plan', (tester) async {
+    const why = 'The plan has no first month.';
+    final screen = await _open(
+      tester,
+      'strategy.capitalOption',
+      at: const {'option': '1'},
+      group: const [7],
+      answers: {
+        '/strategy/companies/7/capital-options/1': _answer('capital-options-1', (answer) {
+          final data = mapOf(answer['data']);
+          data['need'] = {'state': 'unavailable', 'value': null, 'reason': 'lacks', 'detail': why};
+        }),
+      },
+    );
+
+    expect(screen.lines, contains(why));
   });
 
   testWidgets('what two begin together asks why it goes on where the law is not settled', (

@@ -239,7 +239,7 @@ class IncidentRow extends StatelessWidget {
     final holder = mapOrNull(one['holder']);
 
     return EntryRow(
-      name: isolated(sentence(context, one['title']) ?? notKnown(context)),
+      name: sentenceApart(context, one['title']) ?? notKnown(context),
       state: isStateSaid || isLive(one)
           ? null
           : NewsMark(sentence(context, one['state_said']) ?? ''),
@@ -302,7 +302,7 @@ class RemediesScreen extends StatelessWidget {
             total: (shareOf(about.meta['total']) ?? rows.length).toInt(),
             page: (shareOf(about.meta['per_page']) ?? rows.length).toInt(),
             filters: about.filters,
-            line: about.line(isCounted: false),
+            line: about.line,
           ),
         ),
         if (desk.tap(context, '/strategy/incidents') case final open?)
@@ -331,7 +331,7 @@ class _Chosen extends StatelessWidget {
   final int total;
   final int page;
   final Map<String, String> filters;
-  final Widget line;
+  final Widget Function({int above, bool isCounted}) line;
 
   @override
   Widget build(BuildContext context) {
@@ -348,7 +348,14 @@ class _Chosen extends StatelessWidget {
         if (one != first && !goesOn(one)) one,
     ];
     final isStateSaid = state != null && state != 'all';
-    final counted = sayMany(context, isGoing ? 'remedies.goingOn' : 'remedies.counted', total);
+    // What goes on and what is over come from the server in one order, so how many there are of each is not known until all
+    // are read: where both stand here the line over them counts them together.
+    final isMixed = others.isNotEmpty && (first != null || going.isNotEmpty);
+    final counted = first != null
+        ? total > 1
+              ? sayMany(context, 'remedies.more', total - 1)
+              : null
+        : sayMany(context, isGoing ? 'remedies.goingOn' : 'remedies.counted', total);
     // Several ways against one incident stand under it, and it is said once.
     List<Widget> rowsOf(BuildContext context, List<Json> some) => [
       for (final (at, one) in some.indexed)
@@ -365,7 +372,7 @@ class _Chosen extends StatelessWidget {
               child: Semantics(
                 header: true,
                 child: ProseText(
-                  isolated(sentence(context, mapOf(one['incident'])['title']) ?? notKnown(context)),
+                  sentenceApart(context, mapOf(one['incident'])['title']) ?? notKnown(context),
                   style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
                 ),
               ),
@@ -384,7 +391,7 @@ class _Chosen extends StatelessWidget {
           children: [
             BesideGrip(
               grip,
-              child: Headline(say(context, 'remedies.onTheWay'), about: isGoing ? counted : null),
+              child: Headline(say(context, 'remedies.onTheWay'), about: isMixed ? null : counted),
             ),
             ...rowsOf(context, going),
             if (isGoing)
@@ -398,7 +405,7 @@ class _Chosen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        line,
+        line(isCounted: isMixed),
         Sides.led([
           if (first != null && going.isNotEmpty && Gripping.isFor(context))
             Gripping(
@@ -413,15 +420,7 @@ class _Chosen extends StatelessWidget {
             if (first == null && going.isEmpty)
               RowPanel(title: counted, children: rowsOf(context, others))
             else
-              RowPanel(
-                title: say(context, 'remedies.others'),
-                about: sayMany(
-                  context,
-                  'remedies.counted',
-                  total - going.length - (first == null ? 0 : 1),
-                ),
-                children: rowsOf(context, others),
-              ),
+              RowPanel(title: say(context, 'remedies.others'), children: rowsOf(context, others)),
           if (isGoing && going.isEmpty)
             Tile(
               rank: Rank.quiet,

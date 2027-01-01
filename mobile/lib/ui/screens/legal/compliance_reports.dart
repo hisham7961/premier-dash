@@ -580,6 +580,8 @@ class _CostPanelState extends State<CostPanel> {
 
     final incurred = Metric.from(data['incurred']);
     final owed = Metric.from(data['committed']);
+    Iterable<String> why(Metric metric) =>
+        figureNotes([('', metric)], strings, basis: true).map((note) => note.text);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -592,10 +594,7 @@ class _CostPanelState extends State<CostPanel> {
             grip: grip,
             answer: Figure(incurred, size: FigureSize.lead),
             beneath: [
-              SmallWords([
-                incurred.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
-                word('apart'),
-              ]),
+              SmallWords([...why(incurred), word('apart')]),
             ],
             foot: word('since', {
               'date': formatsOf(context).date('${mapOf(data['window'])['from']}'),
@@ -614,6 +613,7 @@ class _CostPanelState extends State<CostPanel> {
                       children: [
                         BesideGrip(grip, child: Headline(word('committed'))),
                         Figure(owed, size: FigureSize.high),
+                        SmallWords([...why(owed)]),
                       ],
                     ),
                   ),
@@ -625,16 +625,12 @@ class _CostPanelState extends State<CostPanel> {
               EntryRow(
                 name: word('committed'),
                 figure: Figure(owed),
-                about: owed
-                    .refusalText(strings.isArabic, strings.or, strings('metric.unavailable'))
-                    ?.ifAny,
+                about: why(owed).join('\n').ifAny,
               ),
             EntryRow(
               name: word('forecast', {'months': meta['horizon_months']}),
               figure: Figure(forecast),
-              about: [
-                for (final note in figureNotes([('', forecast)], strings, basis: true)) note.text,
-              ].join('\n').ifAny,
+              about: why(forecast).join('\n').ifAny,
             ),
             if (tried.isNotEmpty)
               FoldRow(

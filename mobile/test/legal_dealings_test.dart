@@ -253,6 +253,39 @@ void main() {
     expect(page.says('Largest payment received, largest received in cash'), isTrue);
   });
 
+  testWidgets('what is missing beside the first figure is named with its reason', (tester) async {
+    const why = 'One payment has no exchange rate.';
+    final data = _dealings['data']! as Json;
+    final missing = {
+      'amount': unavailable('missing_exchange_rate', why),
+      'at_least': false,
+      'because': null,
+    };
+    Future<LegalScreen> open(Json received) => _open(
+      tester,
+      dealings: {
+        ..._dealings,
+        'data': {
+          ...data,
+          'parts': {
+            ...data['parts']! as Json,
+            'received': {'is_open': true, 'why': null, 'unsorted': 0, ...received},
+          },
+        },
+      },
+    );
+
+    var page = await open({
+      'abroad': _figure('250.000'),
+      'largest': missing,
+      'largest_in_cash': _figure('0.000'),
+    });
+    expect(page.says('Largest payment received: $why'), isTrue);
+
+    page = await open({'abroad': missing, 'largest': missing, 'largest_in_cash': _figure('0.000')});
+    expect(page.says('Received from abroad and Largest payment received: $why'), isTrue);
+  });
+
   testWidgets('a part that is touched is read under the drawing and opens its records', (
     tester,
   ) async {

@@ -150,6 +150,7 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
             <p v-for="why in reasons" :key="why" class="why">{{ why }}</p>
             <p class="quiet">{{ t('legal.compliance.ownedBy', { name: quoted(asked.owner?.name) || t('legal.compliance.nobody') }) }}</p>
             <p v-if="asked.assessments.length === 0 && !wantsLook" class="quiet">{{ t('legal.compliance.requirement.notAssessed') }}</p>
+            <p v-if="way.length < 2 && asked.assessments.length === 0 && asked.next_review_on" class="note">{{ t('legal.compliance.requirement.nextReview', { date: formatDate(asked.next_review_on, locale) }) }}</p>
             <Stations v-if="way.length > 1" class="way" :items="way" :label="t('legal.compliance.requirement.assessments')" />
             <p v-if="mayWrite && standing" class="do do--foot">
               <UiButton v-if="mayLook && !wantsLook" size="sm" @click="assess">{{ t('legal.compliance.requirement.assess') }}</UiButton>

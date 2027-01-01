@@ -17,10 +17,11 @@ import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiIcon from '../../components/UiIcon.vue';
 import YearOfBooks from '../../components/legal/closing/YearOfBooks.vue';
+import { isolateFigures } from '../../components/figureText.js';
 import { closing as api } from '../../api/endpoints.js';
 import { useCompanyResource } from '../../composables/useLegalScope.js';
 import { useDialog } from '../../composables/useDialog.js';
-import { inLocale } from '../../lib/bilingual.js';
+import { inLocale, inOneLine } from '../../lib/bilingual.js';
 import { bySoonest, someOf, stillOpen } from '../../lib/closing.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { OWN_BOOKS } from '../../lib/legalEntities.js';
@@ -65,8 +66,16 @@ const next = computed(() => unfinished.value.find((row) => row.next_filing) ?? n
 /** Every period that filing is drawn from. */
 const behind = computed(() => formatList(unfinished.value.filter((row) => row.next_filing?.obligation_id === next.value?.next_filing.obligation_id).map(name), locale.value));
 
-/** Whose answer it waits for, or else what is still to be done in it. */
-const leftOf = (row) => waits(row) ?? stillOpen(row.open_work, { tn, locale: locale.value }) ?? t('legal.closing.nothingLeft');
+/** Whose answer it waits for and what is still to be done in it, or that nothing is. */
+const leftOf = (row) => {
+    const said = [waits(row), stillOpen(row.open_work, { tn, locale: locale.value })].filter(Boolean);
+
+    return said.length > 0 ? inOneLine(said, locale.value) : t('legal.closing.nothingLeft');
+};
+/** What is filed from it: the day, and which filing where the lead does not name it already; or that none is on record. */
+const filingOf = ({ next_filing: filing }) => (filing === null || filing === undefined
+    ? `${t('legal.closing.filing')}: ${t('legal.closing.noFiling')}`
+    : inOneLine([t('legal.closing.filedOn', { on: formatDate(filing.due_on, locale.value) }), filing.obligation_id !== next.value?.next_filing.obligation_id && inLocale(filing, 'title', locale.value)], locale.value));
 
 /* ── The lists ─────────────────────────────────────────────────────────────────────────── */
 
@@ -146,8 +155,9 @@ async function openForm() {
             <Tile rank="signal" :grips="grips" :title="t('legal.closing.unfinished')">
               <p class="first"><router-link :to="open(unfinished[0])">{{ name(unfinished[0]) }}</router-link></p>
               <p v-for="line in about(unfinished[0])" :key="line" class="says"><bdi>{{ line }}</bdi></p>
+              <p class="says">{{ inLocale(unfinished[0], 'status_label', locale) }}</p>
               <p class="says">{{ leftOf(unfinished[0]) }}</p>
-              <p v-if="!next || !unfinished[0].next_filing" class="says">{{ t('legal.closing.noFiling') }}</p>
+              <p v-if="!unfinished[0].next_filing" class="says">{{ filingOf(unfinished[0]) }}</p>
               <div class="push"><UiButton variant="primary" :to="open(unfinished[0])">{{ t('legal.closing.goOn') }}<UiIcon name="chevron" class="mirror" :size="16" /></UiButton></div>
             </Tile>
           </template>
@@ -157,7 +167,7 @@ async function openForm() {
                 <li v-for="row in rows" :key="row.id">
                   <p><router-link :to="open(row)">{{ name(row) }}</router-link><small v-for="line in about(row)" :key="line"><bdi>{{ line }}</bdi></small></p>
                   <p class="others__left">{{ leftOf(row) }}</p>
-                  <p class="others__when">{{ inLocale(row, 'status_label', locale) }}<template v-if="row.next_filing">{{ locale === 'ar' ? '، ' : ', ' }}{{ t('legal.closing.filedOn', { on: formatDate(row.next_filing.due_on, locale) }) }}</template></p>
+                  <p class="others__when">{{ isolateFigures(inOneLine([inLocale(row, 'status_label', locale), filingOf(row)], locale)) }}</p>
                 </li>
               </ul>
             </FirstFew>
