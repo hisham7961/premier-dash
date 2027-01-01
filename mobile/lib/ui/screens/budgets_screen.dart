@@ -590,7 +590,11 @@ class _YearFacts extends StatelessWidget {
             figure: Figure(reached, marked: false),
           ),
         if (year.budget case final Metric planned)
-          EntryRow(name: strings('budgets.yearPlanned'), figure: Figure(planned, marked: false)),
+          EntryRow(
+            name: strings('budgets.yearPlanned'),
+            about: whyUnknown(strings, planned),
+            figure: Figure(planned, marked: false),
+          ),
         if (year.forecastVariance case final Metric away)
           _Distance(
             name: strings('budgets.yearForecastVariance'),
@@ -606,6 +610,9 @@ class _YearFacts extends StatelessWidget {
           }),
           style: context.type.bodySmall,
         ),
+        // What a year has reached is an estimate as well where its months are.
+        if (year.actualToDate case final Metric reached when reached.raw != forecast?.raw)
+          Basis([(strings('budgets.yearActual'), reached)]),
         if (forecast != null) Basis([(strings('budgets.yearForecast'), forecast)]),
       ],
     );
@@ -648,7 +655,7 @@ class _PlanRow extends StatelessWidget {
         if (now != null) _when(formats, now.window, subject.periodType),
       ]),
       state: now == null ? null : _newsMark(strings, now.status),
-      figure: now == null ? null : Figure(now.actual, marked: false),
+      figure: now == null ? null : Figure(now.actual),
       under: now == null ? null : _ofPlan(strings, now) ?? _whyUnknown(strings, now),
       beneath: now == null ? null : _bar(now),
       within: (context) => Column(
@@ -691,7 +698,7 @@ class _PeriodRow extends StatelessWidget {
       name: _when(formats, period.window, subject.periodType),
       about: _usual(strings, period.status),
       state: _newsMark(strings, period.status),
-      figure: Figure(period.actual, marked: false),
+      figure: Figure(period.actual),
       under: _ofPlan(strings, period) ?? _whyUnknown(strings, period),
       beneath: _bar(period),
       within: (context) => _PeriodFacts(

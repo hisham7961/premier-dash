@@ -250,7 +250,8 @@ class _Body extends StatelessWidget {
     final spoilt = spoiltBy(confirmed, strings.isArabic);
     Widget lead(Cuts? grip) =>
         _Lead(report: report, spoilt: spoilt, figure: figure, onFigure: onFigure, grip: grip);
-    Widget first(Cuts? grip) => _First(gravest!, open: open, grip: grip);
+    Widget first(Cuts? grip) =>
+        _First(gravest!, open: open, isWhereTold: !_isOneAccount, grip: grip);
     Widget list(Cuts? grip) =>
         KeyedSubtree(key: listKey, child: _list(context, confirmed, spoilt, grip));
     final checks = _checks(context, method);
@@ -428,8 +429,10 @@ class _Body extends StatelessWidget {
                         // Two of one name are told apart by their company and their account before either is opened.
                         about: _whereOf(
                           strings,
-                          one.first,
-                          isShort: matters.where((other) => other.name == one.name).length < 2,
+                          one.where,
+                          isShort:
+                              _isOneAccount &&
+                              matters.where((other) => other.name == one.name).length < 2,
                         ),
                         within: (context) => _Reading(one, open: open),
                       ),
@@ -444,6 +447,11 @@ class _Body extends StatelessWidget {
       ),
     );
   }
+
+  /// The checks went over one account of one company, so that no finding has to say whose it is.
+  bool get _isOneAccount => [
+    for (final key in const ['companies', 'connections']) listOf(mapOf(report['scope'])[key]),
+  ].every((held) => held.length < 2);
 
   int _countOf(Iterable<QualityMatter> matters) =>
       matters.fold(0, (sum, one) => sum + one.rows.length);
@@ -575,8 +583,8 @@ class _Body extends StatelessWidget {
   }
 }
 
-/// Where a finding is. What nearly every one of them shares, the company and the account, is said once with the checks and
-/// again with the whole of each; in the row stands the set of data.
+/// Where a finding is. The company and the account are said once with the checks where there is one of each, and again with
+/// the whole of each finding; in the row stands the set of data then.
 String? _whereOf(Strings strings, Map<String, dynamic> row, {bool isShort = false}) {
   final said = together(strings, [
     if (row['dataset'] case final String dataset) strings.or('quality.dataset.$dataset', dataset),
@@ -680,9 +688,12 @@ class _LeadState extends State<_Lead> {
 /// The gravest of them, with what to do about it. On lime where it has a page this reader can put it right on; otherwise in
 /// the colour of its grade, for then the step is outside this app.
 class _First extends StatefulWidget {
-  const _First(this.matter, {required this.open, required this.grip});
+  const _First(this.matter, {required this.open, required this.isWhereTold, required this.grip});
 
   final QualityMatter matter;
+
+  /// More than one company or account was gone through, so that it says whose it is.
+  final bool isWhereTold;
   final VoidCallback? Function(String? link) open;
   final Cuts? grip;
 
@@ -720,6 +731,9 @@ class _FirstState extends State<_First> {
               ),
             ),
             NameText(matter.name, style: context.type.titleMedium),
+            if (widget.isWhereTold)
+              if (_whereOf(strings, matter.where) case final where?)
+                Text(where, style: context.type.bodySmall),
             if (does != null) ...[
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -764,15 +778,11 @@ class _Reading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = formatsIn(context);
     final row = matter.first;
     final remediation = isUnderFirst
         ? null
         : inOneOf(matter.shared('remediation'), strings.isArabic);
-    final figures = [
-      for (final one in listOf(matter.shared('affected_figures')).map(mapOf))
-        '${(strings.isArabic ? one['name_ar'] : null) ?? one['name']}',
-    ];
+    final figures = matter.shared('affected_figures');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -785,12 +795,7 @@ class _Reading extends StatelessWidget {
             'quality.remediation',
             ProseText(remediation, style: context.type.bodyMedium),
           ),
-        if (figures.isNotEmpty)
-          _named(
-            context,
-            'quality.affects',
-            Text(formats.list(figures), style: context.type.bodyMedium),
-          ),
+        ?_spoilt(context, figures),
         if (!matter.isTogether) ...[
           _facts(context, row),
           ?_way(context, row),
@@ -818,6 +823,7 @@ class _Reading extends StatelessWidget {
                               'quality.remediation',
                               ProseText(does, style: context.type.bodyMedium),
                             ),
+                        if (figures == null) ?_spoilt(context, one['affected_figures']),
                         _facts(context, one),
                         ?_way(context, one),
                       ],
@@ -838,6 +844,22 @@ class _Reading extends StatelessWidget {
       child,
     ],
   );
+
+  /// The figures it spoils, by the names they have on every other page.
+  Widget? _spoilt(BuildContext context, Object? figures) {
+    final names = [
+      for (final one in listOf(figures).map(mapOf))
+        '${(Strings.of(context).isArabic ? one['name_ar'] : null) ?? one['name']}',
+    ];
+
+    return names.isEmpty
+        ? null
+        : _named(
+            context,
+            'quality.affects',
+            Text(formatsIn(context).list(names), style: context.type.bodyMedium),
+          );
+  }
 
   Widget? _measured(BuildContext context, Map<String, dynamic> row) {
     final detail = inOneOf(row['detail'], Strings.of(context).isArabic);

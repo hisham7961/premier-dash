@@ -669,6 +669,43 @@ void main() {
       expect(screen.lines, contains('Lowest cash, at the start'));
     });
 
+    testWidgets('names the case that has no figure, and why its lowest cash is not known', (
+      tester,
+    ) async {
+      const why = 'Nothing is written for the first month.';
+      final answer = centerAnswer('market-entries-one');
+      final cases = answer['data']['newest']['figures']['cases'] as Map;
+      const other = 'Two lines have no month.';
+      final figures = (cases['base'] as Map)['figures'] as Map;
+      figures['payback_months'] = {
+        'value': null,
+        'state': 'unavailable',
+        'reason': 'lacks',
+        'detail': other,
+      };
+      figures['lowest_cash'] = {
+        'value': null,
+        'state': 'unavailable',
+        'reason': 'lacks',
+        'detail': why,
+      };
+      final screen = await _open(
+        tester,
+        'strategy.entry',
+        at: at,
+        answers: {'$_at/market-entries/1': answer},
+      );
+      expect(screen.says('Lowest cash: $why'), isTrue);
+      expect(
+        screen.lines,
+        contains(why),
+        reason: 'the one case without it is told over the reason',
+      );
+      // Two cases that lack the same figure for two reasons are told apart.
+      expect(screen.says('As planned: $other'), isTrue);
+      expect(screen.says('If it goes worse: The money does not come back'), isTrue);
+    });
+
     testWidgets('that was set aside still says all that stood in its way', (tester) async {
       final answer = centerAnswer('market-entries-one');
       final data = answer['data'] as Map<String, dynamic>;

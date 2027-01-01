@@ -184,6 +184,14 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
       leads: !movement.available,
     );
 
+    // Which of the two parts that follow those who began cannot be told yet.
+    final missing = [
+      if (cohorts != null && !cohorts.hasCohorts || cohorts == null && !movement.available)
+        (strings('subscriptions.retentionTitle'), strings('subscriptions.noCohorts')),
+      if (cohorts != null && !cohorts.hasLifetime || cohorts == null && !movement.available)
+        (strings('subscriptions.lifetimeTitle'), strings('subscriptions.noLifetime')),
+    ];
+
     return PageBody(
       hasSides: true,
       cautions: [
@@ -206,15 +214,10 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
           if (movement.available) Aside(due),
           if (!movement.available)
             Aside(
-              _Unmeasured(
-                [if (!coverage.covered) ?coverage.detailText(arabic), ?observed],
-                [
-                  if (!(cohorts?.hasCohorts ?? false))
-                    (strings('subscriptions.retentionTitle'), strings('subscriptions.noCohorts')),
-                  if (!(cohorts?.hasLifetime ?? false))
-                    (strings('subscriptions.lifetimeTitle'), strings('subscriptions.noLifetime')),
-                ],
-              ),
+              _Unmeasured([
+                if (!coverage.covered) ?coverage.detailText(arabic),
+                ?observed,
+              ], missing),
             ),
           // One day makes no course, and still says what the book was worth on it. Once a longer step was chosen the
           // choice stays in reach, whatever it leaves.
@@ -234,6 +237,15 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
           else if (answer.cohorts.error case final error?)
             _Refused(strings('subscriptions.retentionTitle'), error),
           if (cohorts != null && cohorts.hasLifetime) Aside(_Lifetime(cohorts)),
+          if (movement.available && missing.isNotEmpty)
+            Aside(
+              Tile(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final (name, why) in missing) EntryRow(name: name, about: why)],
+                ),
+              ),
+            ),
           // Whose history this is, and how each part is counted. Whoever took it for Odoo's own record would trust it
           // further than it deserves.
           if (notes.isNotEmpty)
@@ -291,12 +303,15 @@ class _Book extends StatelessWidget {
 
     return LeadTile(
       name: strings('subscriptions.bridgeTitle'),
-      about: movement.measuredFrom == null || movement.measuredTo == null
-          ? null
-          : strings('subscriptions.measuredBetween', {
-              'from': formats.date(movement.measuredFrom),
-              'to': formats.date(movement.measuredTo),
-            }),
+      about: formats.facts([
+        if (movement.measuredFrom != null && movement.measuredTo != null)
+          strings('subscriptions.measuredBetween', {
+            'from': formats.date(movement.measuredFrom),
+            'to': formats.date(movement.measuredTo),
+          }),
+        if (movement.counts['closing'] case final count? when count > 0)
+          strings.plural('subscriptions.contracts', count),
+      ]),
       metric: _money(movement.closing, movement.currency, decimals),
       matter: (hues) => hues.violet,
       drawing: Falls(
@@ -604,7 +619,11 @@ class _Cohorts extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 line(
-                  Text(strings('subscriptions.column.cohort'), style: quiet),
+                  Text(
+                    '${strings('subscriptions.column.cohort')} · '
+                    '${strings('subscriptions.column.started')}',
+                    style: quiet,
+                  ),
                   at: AlignmentDirectional.centerStart.resolve(Directionality.of(context)),
                 ),
                 for (final one in cohorts.cohorts)
