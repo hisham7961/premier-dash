@@ -116,9 +116,29 @@ List<Json> headingsOf(Json words, Object? type, Object? language) => [
 String placeName(Strings strings, Json place) =>
     labelOf(strings, place['called'], '${place['name']}');
 
+/// The open places as one reader looks for them. What nobody knows by a name of its own is written once in each language of
+/// a contract, and where the two lists are as long as each other they are the same places: each then stands once, as it is
+/// called in the language that is read. Where one of them has more, all of them are named.
+List<Json> placesRead(Strings strings, List<Json> places) {
+  bool isAlone(Json place, String language) =>
+      place['key'] == null &&
+      listOf(place['languages']).length == 1 &&
+      listOf(place['languages']).single == language;
+  final (here, there) = strings.isArabic ? ('ar', 'en') : ('en', 'ar');
+  final others = places.where((place) => isAlone(place, there)).length;
+
+  return others == places.where((place) => isAlone(place, here)).length
+      ? [
+          for (final place in places)
+            if (!isAlone(place, there)) place,
+        ]
+      : places;
+}
+
 /// The places still open, each by its name.
 List<String> openPlaces(Strings strings, Json text) => [
-  for (final place in rowsOf(mapOf(text['open'])['places'])) named(placeName(strings, place)),
+  for (final place in placesRead(strings, rowsOf(mapOf(text['open'])['places'])))
+    named(placeName(strings, place)),
 ];
 
 /// What was typed for each place, as the server takes it. The field of a place is named after where
