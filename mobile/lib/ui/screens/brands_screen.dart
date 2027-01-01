@@ -30,6 +30,7 @@ import '../../core/formats.dart';
 import '../../core/money.dart' show Decimal;
 import '../../l10n/strings.dart';
 import '../../models/brands.dart';
+import '../../models/papers.dart' show amidLine;
 import '../../models/sources.dart' show plainNumber;
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
@@ -331,9 +332,10 @@ class _BrandsScreenState extends State<BrandsScreen> {
 }
 
 /// A rule as the sentence it is. What it looks for is set apart: `PCP-` in an Arabic line reads as `-PCP` without it, which
-/// is another prefix.
+/// is another prefix. One that is off brings nothing in, and says so here too: the row above it is read shut.
 String _said(Strings strings, BrandRule rule) =>
-    '${strings.or('brands.match.${rule.matchType}', rule.matchType)} ${isolated(rule.matchValue)}';
+    '${strings.or('brands.match.${rule.matchType}', rule.matchType)} ${isolated(rule.matchValue)}'
+    '${rule.isActive ? '' : ' (${amidLine(strings('brands.inactive'))})'}';
 
 /// How many products have no brand, over every product as a dot in the colour of its own.
 class _Lead extends StatelessWidget {
@@ -375,8 +377,9 @@ class _Lead extends StatelessWidget {
   }
 }
 
-/// Every product as a dot: first the open ones of no brand, which the figure over them counts, then brand by brand. A finger on it reads out whose the dot
-/// under it is; the rows beneath say the same of each brand, so the field itself is heard as one sentence.
+/// Every product as a dot: first the open ones of no brand, which the figure over them counts, then brand by brand. A finger
+/// on it reads out whose the dot under it is; the rows beneath say the same of each brand, so the field itself is heard as one
+/// sentence.
 class _ProductField extends StatefulWidget {
   const _ProductField(this.book);
 
@@ -548,16 +551,22 @@ class _RuleRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
                   TextSpan(
-                    text: '${strings.or('brands.match.${rule.matchType}', rule.matchType)} ',
-                    style: context.type.bodySmall,
+                    children: [
+                      TextSpan(
+                        text: '${strings.or('brands.match.${rule.matchType}', rule.matchType)} ',
+                        style: context.type.bodySmall,
+                      ),
+                      TextSpan(text: isolated(rule.matchValue), style: context.type.titleSmall),
+                    ],
                   ),
-                  TextSpan(text: isolated(rule.matchValue), style: context.type.titleSmall),
-                ],
-              ),
+                ),
+                if (!rule.isActive) NewsMark(strings('brands.inactive'), news: News.watch),
+              ],
             ),
           ),
           if (onRemove case final remove?)
@@ -623,7 +632,16 @@ mixin _Sends<T extends StatefulWidget> on State<T> {
           for (final MapEntry(:key, :value) in error.errors.entries)
             if (fields.contains(key) && value.isNotEmpty) key: value.first,
         };
-        refused = wrong.isEmpty ? error.message : null;
+        // What was wrong with something this sheet has no field for is said under them, and not dropped.
+        final others = [
+          for (final MapEntry(:key, :value) in error.errors.entries)
+            if (!fields.contains(key) && value.isNotEmpty) value.first,
+        ];
+        refused = wrong.isEmpty
+            ? error.message
+            : others.isEmpty
+            ? null
+            : others.join(' ');
       });
     }
   }

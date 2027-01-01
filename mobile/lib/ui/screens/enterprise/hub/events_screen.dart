@@ -17,6 +17,7 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart' show isolated;
+import '../../center/told_of_one.dart';
 import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/listing.dart' show CenterList;
@@ -38,10 +39,20 @@ class EventsScreen extends StatefulWidget {
   State<EventsScreen> createState() => _EventsScreenState();
 }
 
-class _EventsScreenState extends State<EventsScreen> {
+class _EventsScreenState extends State<EventsScreen> with ToldOfOne {
   Json _meta = const {};
   HubRepository? _hub;
   final _chosen = <int, Json>{};
+
+  /// Whose events they are. They wait at the foot, which is no part of the regions and stays while another is chosen.
+  Object? _company;
+
+  @override
+  void letGo() {
+    _meta = const {};
+    _hub = null;
+    _chosen.clear();
+  }
 
   void _tick(Json event, bool on) =>
       setState(() => on ? _chosen[idOf(event['id'])] = event : _chosen.remove(idOf(event['id'])));
@@ -52,8 +63,17 @@ class _EventsScreenState extends State<EventsScreen> {
     hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
-    foot: _chosen.isEmpty ? null : _again(context),
+    foot: _chosen.isEmpty
+        ? null
+        : ListenableBuilder(
+            listenable: Listenable.merge([widget.filters, widget.filters.enterprise]),
+            builder: (context, _) =>
+                widget.filters.enterprise.companyFor(widget.filters.companyIds)?['id'] == _company
+                ? _again(context)
+                : const SizedBox.shrink(),
+          ),
     regions: (context, subject) {
+      nowOf(subject.desk);
       final strings = Strings.of(context);
       final hub = HubRepository(subject.desk);
       final entity = subject.companies.single['id'];
@@ -106,8 +126,9 @@ class _EventsScreenState extends State<EventsScreen> {
           ],
           ask: (narrowed, page) async {
             final answer = await hub.events(narrowed, page);
-            if (mounted) {
+            if (isStillOf(subject.desk)) {
               setState(() {
+                _company = entity;
                 _hub = hub;
                 _meta = mapOf(answer['meta']);
                 if (page == 1) _chosen.clear();

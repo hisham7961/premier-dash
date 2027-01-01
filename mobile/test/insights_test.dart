@@ -58,6 +58,9 @@ class _InsightsClient extends http.BaseClient {
   final String answer;
   final List<Uri> asked = [];
 
+  /// What `/insights` gives in place of the recorded answer.
+  Map<String, dynamic>? instead;
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     asked.add(request.url);
@@ -74,6 +77,8 @@ class _InsightsClient extends http.BaseClient {
 
     final body = name == null || !File('../tools/screens/fixtures/$name.json').existsSync()
         ? {'data': <dynamic>[], 'meta': <String, dynamic>{}}
+        : path == '/insights' && instead != null
+        ? instead!
         : _fixture(name);
 
     return http.StreamedResponse(
@@ -353,6 +358,27 @@ void main() {
       await tester.tap(find.text('How this was decided').first);
       await tester.pump();
       expect(find.textContaining('463,332.392'), findsNWidgets(2));
+    });
+
+    testWidgets('a count is not taken for said where its digits stand in a day', (tester) async {
+      await start('insights-en');
+      final answer = _fixture('insights-en');
+      final last = (answer['data'] as List).last as Map<String, dynamic>;
+      client.instead = {
+        ...answer,
+        'data': [
+          {
+            ...last,
+            'title': 'One customer is late to order',
+            'body': 'The last order was on 12 December 2026, which is 30% later than usual.',
+            'figures': {'orders': 12, 'days_since': 30},
+          },
+        ],
+      };
+      await open(tester);
+
+      expect(find.text('12'), findsOneWidget);
+      expect(find.text('30'), findsOneWidget);
     });
 
     testWidgets('the method is there to be asked for, and is not shown unasked', (tester) async {

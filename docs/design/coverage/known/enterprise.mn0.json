@@ -259,6 +259,82 @@
       "page": "^enterprise/trust/QuestionsScreen$",
       "what": "^GET /enterprise/companies/[15]/trust/drifts\\?companies\\[\\]=1( is |$|, by a press$)",
       "why": "The same changes are read fifty at a time, as on the web, and the rest by the line that says how many more there are; before, those after the twenty-fifth were not told of."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": ".",
+      "after": "^(?:برج المراقبة المؤسسي|مركز التكاملات|ذكاء البيانات والثقة بها|ذكاء التجارة|ذكاء التسويق|ذكاء المدفوعات والخزينة|ذكاء سلاسل الإمداد والخدمات اللوجستية|ذكاء البرمجيات والتقنية|التميّز التشغيلي)(?: |$)",
+      "why": "This is another area, walked into from this one: the release before had a link to each of the nine on every area, and the walk went through them all, nine times over. One press now opens the list of the areas, and each area is walked under its own address, with its own views, filters and registers; what it says is held there."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "stands under another name: ",
+      "why": "The figure is on the page, under the heading or the label it has in the new order of the view: the day of a source under the sources, a figure beside the one that leads under its own name. Nothing of it is gone."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^GET /enterprise/views(\\?area=|/[a-z]+\\.[a-z_]+\\?)",
+      "why": "Asked while the walk before went from this area into another one and its views; each area asks for its own views under its own address. A search, a campaign, a source, a state and a further page of a register are asked for on the view that has them, by its filter and by its pages."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^POST /enterprise/views/[a-z]+\\.[a-z_]+/file with ",
+      "why": "The same file is asked for by the same sheet, which the walk opens on other views of the area now; enterprise_views_test holds what is sent."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "(ولم يراجعه أحد بعد|غير معروف لكل هذه الأيام|المعروف من إلى فقط|يستند إلى رسوم|لم يُذكر «|قبل خصم خسائر|لا يذكر من أصل|لا تُعرف تكلفة|تكلفة البضاعة غير معروفة|من أصل من الطلبات)",
+      "why": "What an estimate rests on was written anew under every figure of a view. It is said once for the figures it is true of, in the line Estimate beneath them, where one press opens it, with the days and the counts."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^\"[^\"]*\" \\(button\\)$|^\"[^\"]*\" is \"[^\"]*\" now",
+      "why": "The press is there. Its words are those of what it opens: a row that opens has the cells of its row in its name, a link says what lies behind it, and a word that stood before every row of a list, like Healthy, is said once over the list."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^(نظرة سريعة|ما يغطيه المركز|نوع الملف|مسند)$",
+      "why": "The heading At a glance says nothing of its own where the figure that leads has its name; what the center covers stands in the view of its areas and in the list one press opens; the kind of a file is chosen from three words in sight; a step with nothing on it stands with the others that have none."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^وصل هذا الجزء بصيغة لا يستطيع التطبيق قراءتها",
+      "why": "A piece of this view came in a shape the release before could not draw. It is drawn now."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^(المحوّل، المنتظر تحويله والمحجوز|طلبات مفتوحة، طلبات متأخرة، شحنات في الطريق وواحد آخر)$",
+      "why": "These named the figures that are not known; the line Not available names each of them, and all of them."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "\"(?:Crescent Electrolyte Mix Caps Crescent H|Crescent Hand Sanitiser Paediatric ليس ف|Crescent Pulse Oximeter Large Crescent W|Crescent Wound Dressing Caps|Medora Collagen Sachet Sachets ليس في آخ|Medora Electrolyte Mix Sachets ليس في آخ|Mirsal Code example|New people تغيّرت الميزانية بحدة في ومنذ|Sahab Cloud example|Vitalis Nitrile Glove Caps piece|Yaqiz Monitoring example|dawam|fatora|shop-site|آخر سعر|آخر قراءة|أحضر ملفاً ملف مُصدَّر من أي خدمة فوترة |أسعار بلا تكلفة معروفة|أسعار تختلف بين المتاجر|أصناف تنفد قريباً|أصناف لها سعر|أُخذ أكثر من اللازم|إعداده دورياً|إنشاء ملف|اربط خدمة لا توجد خدمة فوترة مربوطة، فلا|استُخلص درسه|استُهلكت ميزانية الشهر KWD من KWD وقد مض|الاشتراك الشهري|الترتيب كما هي في الصفحة|الصفوف التالية|الصفوف السابقة|الطرود|الفترة آخر 90 يوماً|المتأخر بعملة AED|المتأخر بعملة EUR|المتأخر بعملة KWD|المتأخر وما يستحق خلال يوماً|المخطط KWD|المخطط كاملاً|المستحق الأقرب أولاً طلب الشراء P0100063|المستحق بعملة EUR|المستحق بعملة KWD|المستردّ|المشتركون|المعروض من|الوقت المراقَب|تذكر طلبات أنها جاءت من مصدر مدفوع له حس|تقدير|تُحقق منه|جزئي|جُرّب افتراضياً|حتى|حتى يوماً|شحنات في الطريق 4 غادرت ولم تصل\\.|شهادة أمن معلومات متأخر أيام|صفحة من إجمالاً|طلبات مفتوحة|طلبات مفتوحة 74 ما زالت بضاعة منها ناقصة|عدد التحسينات|عدد المصادر التي ذكرتها|عملاء سبق أن اشتروا|غير معروف بعد|كل هذه الأرقام|لا يتابعه أحد|لا يُقرأ الآن|لم يستجب قط|لم يُسلَّم إلينا|ما بيع في الأيام نفسها|متأخر أو متوقف|متطلب امتثال متبقٍ أيام|مرتفع|مسند|مشتبه به عدد الحالات|مضى على آخر عدّ أكثر من أسبوعين north sh|معتمد|مفتوح|مكتشف|مكتمل|من KWD إلى KWD|من الكل|من تُقرأ|من عدد|منذ|موصى به|ميزانيات تجاوزت حداً|هل يغطي الإعلان تكلفته|و4 أخرى|و6 أخرى|يحتاج إلى تدخل استُهلكت ميزانية الشهر: 9|يستحق المتابعة تذكر طلبات أنها جاءت من م|يستند إلى مصادر|يغطي|ينتظرك|ينفد قريباً المتاح اليوم على ما خرج في ا|يوم الرصيد|يُقرأ جيداً|يُقرأ مع نقص)",
+      "why": "Counted over the whole walk, which met these words again in every area it went into from this one. They stand once, where the area has them: a step or a state with nothing in it is named with the others that have none, a day told twice is told once, and the pages of a register go on as before."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"يغطي\"",
+      "why": "The days a view covers are written in the opened line of its sources, as the server gives them for the sources of the company; on a company with one source of its own they are the days of that source."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^(الدروس غير معروف لم يُعثر على شيء من هذا النوع\\.|المبلغ|التكلفة|المشروع)$",
+      "why": "A view with nothing in it says so as what leads it, without the word Not known before it. A column is named in each row beside its cell, and where the rows are called by it, by the heading of the register."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^the link to /StopsScreen was called ",
+      "why": "From here stood before the words of the link; the line is the link now and says what it does."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^يعمل$",
+      "why": "Every area but one wore this word in the list of what the center covers. An area that works is the usual there and has its name alone; what does not work is among what wants a hand."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "لا يُعرف ما نوع المصروف في من قيود هذه الفترة",
+      "why": "Said of an expense of the month in which the walk before went. The month is another one now and has no such entry; where it has one, the line Estimate under the register says it, as it does in the plans of the treasury."
     }
   ]
 }

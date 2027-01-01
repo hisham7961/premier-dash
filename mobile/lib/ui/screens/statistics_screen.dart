@@ -145,7 +145,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 ScopePick(
                   label: strings('statistics.sections'),
                   value: current.name(arabic),
-                  onTap: sections.length < 2 ? null : () => _chooseSection(sections, current.id),
+                  // One alone is no choice, and the sheet still says what it holds.
+                  onTap: () => _chooseSection(sections, current.id),
                 ),
                 ScopePick(
                   label: strings('statistics.taxPresentation'),

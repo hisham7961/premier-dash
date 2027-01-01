@@ -6,17 +6,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/closing.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
-import 'compliance_pieces.dart' show StateChip;
-import 'market_pieces.dart' show NothingYet, RecordRow;
+import 'market_pieces.dart' show NothingYet;
 import 'paper_pieces.dart';
 import 'signing_pieces.dart';
 
@@ -37,46 +35,50 @@ class ClosingPapers extends StatelessWidget {
 
     return AsyncSection<List<Json>>(
       load: () => desk.closing.documents(idOf(one['id'])),
-      builder: (context, papers) => Panel(
-        title: said('title'),
-        rows: [
-          if (papers.isEmpty) NothingYet(said('none')),
-          for (final paper in papers)
-            RecordRow(
-              title: paper['withheld'] == true ? said('withheld') : isolated('${paper['name']}'),
-              quiet: paper['withheld'] == true,
-              lines: [
-                if (paper['withheld'] != true) ...[
-                  acts.stepName(paper['item_key']),
-                  if (paper['set_aside'] == true) said('setAside'),
-                  if (paper['awaits_a_scan'] == true) said('waits'),
-                  said('about', {
-                    'size': isolated(formats.fileSize((paper['bytes'] as num?)?.toInt())),
-                    'name': named(paper['attached_by']),
-                    'date': isolated(formats.date('${paper['attached_at'] ?? ''}')),
-                  }),
-                ],
-              ],
+      builder: (context, papers) => papers.isEmpty
+          ? RowPanel(
+              title: said('title'),
+              about: said('none'),
+              foot: may ? ActRow([acts.attach], done: changed) : null,
+              children: const [],
+            )
+          : RowPanel(
+              title: said('title'),
+              foot: may ? ActRow([acts.attach], done: changed) : null,
               children: [
-                if (paper['withheld'] != true)
-                  ActRow([
-                    if (paper['set_aside'] != true && paper['awaits_a_scan'] != true)
-                      RecordAct(
-                        said('download'),
-                        () => shareFile(
-                          context,
-                          desk,
-                          desk.closing.documentFile(idOf(paper['id'])),
-                          '${paper['name']}',
-                        ),
-                      ),
-                    if (may) acts.remove(paper),
-                  ], done: changed),
+                for (final paper in papers)
+                  if (paper['withheld'] == true)
+                    EntryRow(name: said('withheld'))
+                  else
+                    EntryRow(
+                      name: isolated('${paper['name']}'),
+                      // The step it shows leads, then what keeps it shut, then whose it is.
+                      about: [
+                        acts.stepName(paper['item_key']),
+                        if (paper['set_aside'] == true) said('setAside'),
+                        if (paper['awaits_a_scan'] == true) said('waits'),
+                        said('about', {
+                          'size': isolated(formats.fileSize((paper['bytes'] as num?)?.toInt())),
+                          'name': named(paper['attached_by']),
+                          'date': isolated(formats.date('${paper['attached_at'] ?? ''}')),
+                        }),
+                      ].join('\n'),
+                      beneath: ActRow([
+                        if (paper['set_aside'] != true && paper['awaits_a_scan'] != true)
+                          RecordAct(
+                            said('download'),
+                            () => shareFile(
+                              context,
+                              desk,
+                              desk.closing.documentFile(idOf(paper['id'])),
+                              '${paper['name']}',
+                            ),
+                          ),
+                        if (may) acts.remove(paper),
+                      ], done: changed),
+                    ),
               ],
             ),
-        ],
-        foot: may ? ActRow([acts.attach], done: changed) : null,
-      ),
     );
   }
 }
@@ -99,7 +101,7 @@ class ClosingSignatures extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        _Shares(one, acts: acts),
+        if (_Shares.isThere(one)) _Shares(one, acts: acts),
         Panel(
           title: said('chain'),
           rows: [
@@ -126,12 +128,20 @@ class ClosingSignatures extends StatelessWidget {
   }
 }
 
-/// Who prepares, reviews and approves one period: who did it, who could, and why this reader may not.
+/// The parts of a closing that are still to be done: who could take each, and why this reader may not. Who did one, who is named for it
+/// and where it stands is drawn in the lead of the page.
 ///
-/// A name here is an answer to "whom do I ask", so the parts still to come name everybody who could
-/// take them, and one that nobody is left for says that instead.
+/// A name here is an answer to "whom do I ask", so each names everybody who could take it, and one that nobody is left for says that
+/// instead.
 class _Shares extends StatelessWidget {
   const _Shares(this.one, {required this.acts});
+
+  static List<Json> _open(Json one) => [
+    for (final part in rowsOf(one['steps']))
+      if (part['state'] != 'done') part,
+  ];
+
+  static bool isThere(Json one) => _open(one).isNotEmpty;
 
   final Json one;
   final ClosingActs acts;
@@ -140,40 +150,29 @@ class _Shares extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Panel(
+    return RowPanel(
       title: strings('legal.closing.parts.title'),
-      note: strings('legal.closing.parts.note'),
-      rows: [for (final part in rowsOf(one['steps'])) _share(context, strings, part)],
+      about: strings('legal.closing.parts.note'),
+      children: [for (final part in _open(one)) _share(context, strings, part)],
     );
   }
 
   Widget _share(BuildContext context, Strings strings, Json part) {
     String said(String key, [Json? args]) => strings('legal.closing.parts.$key', args);
     final step = '${part['step']}';
-    final state = '${part['state']}';
-    final done = state == 'done';
     final by = [for (final who in rowsOf(part['done_by'])) who['name']];
 
-    return RecordRow(
-      title: said(step),
-      end: StateChip(said('state.$state'), switch (state) {
-        'done' => Signal.positive,
-        'now' => Signal.info,
-        _ => Signal.none,
-      }),
-      lines: [
-        if (by.isNotEmpty)
-          said(step == 'approve' && !done ? 'first' : 'done.$step', {'names': someOf(strings, by)}),
-        if (!done) ...[
-          if (((part['takes'] as num?) ?? 1) > 1 && by.isEmpty) said('takesTwo'),
-          _whoIsLeft(context, strings, part),
-          _kept(strings, part),
-        ],
-      ],
-      children: [
-        if (step == 'review' && !done && mapOf(one['may'])['work'] == true)
-          ActRow([acts.nameReviewer]),
-      ],
+    return EntryRow(
+      name: said(step),
+      about: [
+        if (step == 'approve' && by.isNotEmpty) said('first', {'names': someOf(strings, by)}),
+        if (((part['takes'] as num?) ?? 1) > 1 && by.isEmpty) said('takesTwo'),
+        _whoIsLeft(context, strings, part),
+        ?_kept(strings, part),
+      ].join('\n'),
+      beneath: step == 'review' && mapOf(one['may'])['work'] == true
+          ? ActRow([acts.nameReviewer])
+          : null,
     );
   }
 
@@ -247,13 +246,9 @@ class _Packages extends StatelessWidget {
           ),
     ];
 
-    return Panel(
+    return RowPanel(
       title: said('title'),
-      note: said('note'),
-      rows: [
-        if (made.isEmpty) NothingYet(said('none')),
-        for (final row in made) _package(context, strings, row, name(row)),
-      ],
+      about: [said('note'), if (made.isEmpty) said('none')].join('\n'),
       foot: not.isEmpty && ready.isEmpty
           ? null
           : Column(
@@ -264,6 +259,7 @@ class _Packages extends StatelessWidget {
                 if (ready.isNotEmpty) ActRow(ready, done: (_) => SectionedPage.refresh(context)),
               ],
             ),
+      children: [for (final row in made) _package(context, strings, row, name(row))],
     );
   }
 
@@ -272,39 +268,35 @@ class _Packages extends StatelessWidget {
     final stands = row['stands'] == true;
     String said(String key, [Json? args]) => strings('legal.closing.packages.$key', args);
 
-    return RecordRow(
-      title: label,
-      end: StateChip(
-        said(stands ? 'stands' : 'overtaken'),
-        stands ? Signal.positive : Signal.warning,
-      ),
-      lines: [
+    return EntryRow(
+      name: label,
+      state: NewsMark(said(stands ? 'stands' : 'overtaken'), news: stands ? News.good : News.watch),
+      about: [
         said('made', {
           'name': named(row['made_by']),
           'date': isolated(formats.dateTime('${row['made_at'] ?? ''}')),
           'language': said('inLanguage.${row['language']}'),
           'size': isolated(formats.fileSize((row['bytes'] as num?)?.toInt())),
         }),
-        inLanguage(strings, row['overtaken_because'], row['overtaken_because_ar']),
+        ?inLanguage(strings, row['overtaken_because'], row['overtaken_because_ar']),
         if (stands && row['made_from_approved_figures'] != true) said('unapproved'),
         if (row['kept'] != true) said('gone'),
         if (row['withheld'] == true)
           [said('withheld'), ?saidOf(strings, row['withheld_because'])].join('. '),
-      ],
-      children: [
-        if (row['download_url'] != null)
-          ActRow([
-            RecordAct(
-              said('download'),
-              () => shareFile(
-                context,
-                desk,
-                desk.closing.packageFile(idOf(row['id'])),
-                '${row['kind']}.zip',
+      ].join('\n'),
+      beneath: row['download_url'] == null
+          ? null
+          : ActRow([
+              RecordAct(
+                said('download'),
+                () => shareFile(
+                  context,
+                  desk,
+                  desk.closing.packageFile(idOf(row['id'])),
+                  '${row['kind']}.zip',
+                ),
               ),
-            ),
-          ]),
-      ],
+            ]),
     );
   }
 }

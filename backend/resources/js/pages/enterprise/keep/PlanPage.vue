@@ -25,7 +25,7 @@ import UiButton from '../../../components/UiButton.vue';
 import UiIcon from '../../../components/UiIcon.vue';
 import VersionAgainst from '../../../components/enterprise/keep/VersionAgainst.vue';
 import WhatIsDone from '../../../components/enterprise/keep/WhatIsDone.vue';
-import { calledBy, inOneLine } from '../../../lib/bilingual.js';
+import { asWritten, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { named } from '../../../lib/enterprise/named.js';
 import { onSignal } from '../../../lib/signal.js';
@@ -35,6 +35,7 @@ import { useApprovalsWay } from '../../../composables/useApprovalsWay.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { usePlanForm } from '../../../components/enterprise/keep/usePlanForm.js';
 import { useSpans } from '../../../components/enterprise/keep/useSpans.js';
 
@@ -61,9 +62,12 @@ const others = computed(() => one.value.versions.filter((its) => ![shown.value, 
     key: its.id, name: word('version', { n: its.version }), quote: its.because, state: say(its.standing_title), tone: { to_come: 'info', refused: 'danger' }[its.standing] ?? 'neutral',
     about: [its.from ? word('span', { from: day(its.from), to: its.to ? day(its.to) : word('openEnd') }) : null, its.written_by ? word('writtenBy', { name: its.written_by }) : null, its.decided_by ? word('decidedBy', { name: its.decided_by }) : null],
 })));
+/** Where nothing holds, what is known of the version that is read: who wrote it, from when it is meant to hold and why. */
+const ofComing = computed(() => (shown.value ? [['author', word('author'), shown.value.written_by], ['from', word('from'), day(shown.value.from)], ['written', word('whyWritten'), wants.value?.key === 'draft' ? null : shown.value.because]] : []));
 const facts = computed(() => [
     ['owner', word('owner'), one.value.owner],
-    ...(now.value ? [['since', word('since'), day(now.value.from)], ['review', word('reviewOn'), day(now.value.review_on)], ['by', word('approvedBy'), now.value.decided_by], ['written', word('whyWritten'), now.value.because]] : []),
+    ...(now.value ? [['since', word('since'), day(now.value.from)], ['review', word('reviewOn'), day(now.value.review_on)], ['by', word('approvedBy'), now.value.decided_by], ['written', word('whyWritten'), now.value.because]] : ofComing.value),
+    ['tried', word('trials'), one.value.exercises.length === 0 && wants.value?.key !== 'try' ? word('neverTried') : null],
 ]);
 
 /** Whoever has something to do, with the steps that are theirs. */
@@ -118,15 +122,18 @@ const decide = (its) => dialog.ask({
 });
 const handTo = () => dialog.ask(async () => ({ about: one.value.name, note: word('ownerHint'), title: word('handTitle'), action: word('handDo'), held: { owner_id: one.value.owner_id }, fields: [{ key: 'owner_id', type: 'choice', label: word('owner'), required: true, options: people((await choices()).people) }], send: (body) => api.put(`${at}/owner`, body) }));
 const end = () => dialog.ask({ about: one.value.name, title: word('endTitle'), action: word('endDo'), body: word('endMeans'), danger: true, fields: [{ key: 'why', type: 'text', label: word('why'), required: true, wide: true }], send: (body) => api.post(`${at}/end`, body) });
+/** What can be done besides what it wants. On a phone it stands with the other acts on the row of the way back, so that the plan is what is read first. */
+const isPhone = useNarrow('row');
+const besides = computed(() => [mayTry.value && wants.value?.key !== 'try' && { key: 'trialDo', act: tried }, !coming.value && wants.value?.key !== 'due' && { key: 'newVersion', act: renew }].filter(Boolean));
 </script>
 
 <template>
   <EnterprisePage :title="one ? one.name : word('pages.plan')" :whose="one ? one.name : null" :subtitle="one ? word('forWhat', { what: named(say(one.for)) }) : null">
     <template v-if="one && mayKeep" #actions>
-      <UiButton v-if="mayTry && wants?.key !== 'try'" @click="tried">{{ word('trialDo') }}</UiButton>
-      <UiButton v-if="!coming && wants?.key !== 'due'" @click="renew">{{ word('newVersion') }}</UiButton>
+      <template v-if="!isPhone"><UiButton v-for="act in besides" :key="act.key" @click="act.act">{{ word(act.key) }}</UiButton></template>
       <DropMenu :label="calledBy(word('moreActs'), one.name)">
         <template #opener>{{ word('moreActs') }}<UiIcon name="down" :size="14" /></template>
+        <template v-if="isPhone"><button v-for="act in besides" :key="act.key" type="button" @click="act.act">{{ word(act.key) }}</button></template>
         <button type="button" @click="handTo">{{ word('handDo') }}</button>
         <button type="button" @click="end">{{ word('endDo') }}</button>
       </DropMenu>
@@ -136,7 +143,7 @@ const end = () => dialog.ask({ about: one.value.name, title: word('endTitle'), a
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[470]" @retry="again" /></template>
       <Gripping form="step" stacked :wide="wants || called.length > 0 || one.is_over ? 8 : 12" :rows="[250, 0]">
         <template #lead="{ grips }">
-          <Tile rank="lead" :title="now ? word('holds', { n: now.version }) : waiting ? word('versionWaits', { n: waiting.version }) : draft ? word('draftOf', { n: draft.version }) : word('noneHolds')" :wide="12" :grips="grips">
+          <Tile rank="lead" :title="now ? word('holds', { n: now.version }) : waiting ? word('notYet', { n: waiting.version }) : draft ? word('draftOf', { n: draft.version }) : word('noneHolds')" :wide="12" :grips="grips">
             <WhatIsDone v-if="shown" class="lead" :version="shown" :is-tried="now !== null && one.is_tried" />
             <p v-else class="none">{{ one.is_over ? word('endMeans') : word('draftSays') }}</p>
           </Tile>
@@ -158,7 +165,7 @@ const end = () => dialog.ask({ about: one.value.name, title: word('endTitle'), a
 
       <Tile v-if="coming && now" class="under" :title="word('whatChanges')" :period="word('version', { n: coming.version })" :wide="12">
         <template v-if="draft && mayKeep" #acts><UiButton size="sm" variant="secondary" @click="rewrite">{{ word('changeDraft') }}</UiButton><UiButton v-if="wants?.key !== 'draft' && !(wants?.key === 'due')" size="sm" variant="secondary" @click="ask">{{ word('askDo') }}</UiButton></template>
-        <p v-if="wants?.key !== 'draft'" class="quiet">{{ word('becauseLine', { text: coming.because }) }}</p>
+        <p v-if="wants?.key !== 'draft'" class="quiet">{{ word('becauseLine', { text: coming.because }) }}<template v-if="coming.written_by"><br>{{ word('writtenBy', { name: asWritten(coming.written_by) }) }}</template></p>
         <VersionAgainst :version="coming" :now="now" />
       </Tile>
       <Tile v-if="one.exercises.length > 0" class="under" :title="word('trials')" :wide="12"><TrialsOf :trials="one.exercises" :versions="one.versions" @decide="decide" /></Tile>

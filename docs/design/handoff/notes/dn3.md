@@ -97,3 +97,26 @@ Mended after the judge (1 January, 03:00): `budgets`, `budget`, `agreement`, `ag
 - Settled: a box of a term is told to be needed only while it is empty; that the others may stay empty stands once at the foot. What a budget is for is asked as "What it covers".
 - `plans` waits for the things as well: what each plan is measured against had turned the order of the columns and moved the page by 0.12; now 0.003.
 - Of the judge's list these stood already when this began: the three dialogs without a judge, a record without a name (`nameNotKnown`), the sentences in the slot of `NothingYet`, `FilingsPage`; `marks.mjs` names no shadow under `FormAndEffect` any more.
+
+Mended after the judge (1 January, second half): `project_plans`, `cost_rules`, `price_rules`, `improvement`, `improvement.new`, `procedure`, `procedure.new`, `procedure.writing`, `agreements`, and the head of `Register` on a phone. `creative_themes`, `processes` and `experiments` were looked at anew and stand as they were.
+
+- Settled: several projects or stores of one name say which of them each is, in the order the server offers them: « shop-site (2 of 3) » (`lib/enterprise/ofOneName.js`; `named` and `ofProjects` of `useTechnologyWords` do it). Where the answer holds no list to count in (`project_plan`) the name stays as it was sent. `supply_rules` does it since the closing.
+- Settled: a step a case went around is told in the words of the version the case was worked by, and only then by the code of its source (`stepSaid`).
+- Settled: where money is missing and that is the cause as well, it is said once (`broughtBy`).
+- Settled: on a phone no act takes a row of its own between the way back and the first figure. On `price_rules` and `agreements` it stands at the head of the rules and of what holds, on `procedure` in the menu beside the way back.
+- Settled: a page that writes a record is `passing: true` in `lib/enterprise/pages/*`, so the way back of what was written never leads to the empty form.
+- To look at it: `look.mjs` with `no.mjs?broken|refused` for every page, `node …/save.mjs ar 1440 refused|real` writes a procedure by hand and saves it (take the record out of `pd_dn3` again).
+- Seen: an answer that fails or is refused on all ten pages, 768, 1180 and 1280, the procedure at 1280 (first, then, withheld), a real draft saved, a refusal at its fields, two readers signed in (`analyst`, `enterprise_chief`).
+- Before the next proof is read: « shop-site » on `project_plans` and `cost_rules` is called by its place now; that wants a `renamed`.
+- Left: `shift.mjs` says 0.12 to 0.13 for `budgets` and `project_plans` at 390 in Arabic: the company's pill beside the act is measured again when the letters come. It is the shared bar, seen on the source server alone.
+
+Closed (1 January, after 03:10): what 52958711516, 53072767175, 53075056707 and 53078809136 name is worked through, and `still.mjs` over the eighteen pages they hold says 134 compared, 134 whole.
+
+- Settled: what is not pointed at steps back in its mark alone; its words take `--text-2` and are never made paler by `opacity` (`WithoutIt`, `BackInTime`, `WhatIsDone`, `FirstHours`).
+- Settled: a window opened from a line of a menu leads the keyboard back to the button of that menu at once (`data-passes` of `DropMenu`, `placeOf` of `lib/wayBack.js`), for every page.
+- Settled: no line stands between the rows of things, plans and terms; the space does it.
+- Settled: a heading of a piece names and does not find: "What has no backup", "Proof still to be named", "Not in force: version 1".
+- Put back: who wrote a version that waits, from when it is meant to hold, why it was written, and that nobody has tried it (`plan`; `procedure` says who wrote it).
+- On a phone the acts of `things_we_need` stand at the head of its list, and those of `plan` in the menu beside the way back.
+- To look at it: `tw.mjs?two` (`supply_rules` with two stores of one name).
+- Not read yet: 53076668331, 53080653359, and the proof asked for at the closing. "shop-site" called by its place may want a `renamed` on `project_plans` and `cost_rules`.

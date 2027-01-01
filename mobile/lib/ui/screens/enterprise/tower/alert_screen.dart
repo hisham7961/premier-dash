@@ -206,6 +206,7 @@ class _Matter extends StatelessWidget {
                   ],
                   says: '${t('due')} ${dayIn(strings, due)}',
                   today: strings('legal.when.today'),
+                  isAlone: true,
                 ),
               ),
             Pairs([

@@ -292,7 +292,13 @@ class _Lead extends StatelessWidget {
                   ],
                 ),
               if (file['conclusion'] case final conclusion?)
-                NameText(named(conclusion), style: context.type.bodyLarge),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(said('conclusion'), style: context.type.bodySmall),
+                    NameText(named(conclusion), style: context.type.bodyLarge),
+                  ],
+                ),
               if (grip != null) AboveGrip(grip),
             ],
           ),
