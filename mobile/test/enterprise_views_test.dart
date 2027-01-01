@@ -156,6 +156,25 @@ void main() {
       expect(folds.evaluate().length, closed - 1);
       expect(find.byIcon(Signs.up), findsOneWidget);
     });
+
+    testWidgets('keep a whole paragraph for whoever opens one of them', (tester) async {
+      final answer = viewTold('table');
+      final column = (partOf(answer)['columns'] as List)[1] as Map<String, dynamic>;
+      column['type'] = 'words';
+      final rows = (partOf(answer)['rows'] as List).cast<Map<String, dynamic>>();
+      for (final row in rows) {
+        (row['cells'] as Map<String, dynamic>)['placed_on'] =
+            'Meaning of ${row['key']}. ${'It is said at length. ' * 10}';
+      }
+      final screen = await openView(tester, answer);
+
+      expect(screen.says('Meaning of o3'), isFalse);
+      await tester.tap(
+        find.descendant(of: find.byType(TableRowTile).last, matching: find.byIcon(Signs.down)),
+      );
+      await tester.pumpAndSettle();
+      expect(screen.says('Meaning of o3'), isTrue);
+    });
   });
 
   group('a state is told apart:', () {
