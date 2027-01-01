@@ -35,7 +35,7 @@ const price = computed(() => props.cell.item?.prices[props.kind] ?? null);
 <template>
   <div class="cell">
     <div class="cell__who">
-      <OpenableLink :to="`/strategy/competitors/${cell.party_id}`"><bdi>{{ name }}</bdi></OpenableLink><small v-if="isSuggested" class="cell__quiet"> {{ t('strategy.rivals.words.states.suggested') }}</small>
+      <OpenableLink :to="`/strategy/competitors/${cell.party_id}`"><bdi>{{ name }}</bdi></OpenableLink> <small v-if="isSuggested" class="cell__quiet">{{ t('strategy.rivals.words.states.suggested') }}</small>
       <p v-if="cell.item" class="cell__quiet"><OpenableLink class="cell__item" :to="`/strategy/competitors/${cell.party_id}?tab=items&item=${cell.item.id}`"><bdi>{{ inLocale(cell.item, 'name', locale) }}</bdi></OpenableLink>. {{ known }}</p>
     </div>
     <div class="cell__far">

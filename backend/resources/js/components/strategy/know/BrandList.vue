@@ -16,7 +16,6 @@ import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { countryName } from '../../../lib/countries.js';
 import { formatFacts, formatList } from '../../../lib/format.js';
-import OpenableLink from '../../legal/OpenableLink.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { useChosen, useDecisions } from '../../../composables/useDecisions.js';
@@ -85,7 +84,7 @@ defineExpose({ reload: () => list.resource.load() });
             <template #tick="{ brand }"><input type="checkbox" class="tick" :aria-label="`${word('choose')}: ${brand.name}`" :checked="chosen.includes(brand.id)" @change="tick(brand.id, $event.target.checked)" /></template>
           </BrandField><template v-if="usual.length > 0" #foot><ListNotes :notes="usual" /></template></Tile></template>
           <template v-if="!mayDecide" #beside="{ grips }"><NeedsYou :title="word('open')" :items="open.slice(0, 1)" :nothing="isPart ? t('strategy.presence.notAmongThese') : word('allProven')" :grips="grips">
-            <template v-if="open.length > 1" #first><p class="also"><b>{{ open[1].kind }}</b><OpenableLink :to="open[1].to">{{ open[1].title }}</OpenableLink></p></template>
+            <template v-if="open.length > 1" #first><p class="also"><b>{{ open[1].kind }}</b><RouterLink :to="open[1].to">{{ open[1].title }}</RouterLink></p></template>
           </NeedsYou></template>
           <template v-else #beside><DecideChosen :is-part="list.meta.value?.last_page > 1" :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/brands', chosen, 'confirm', { is_public: $event })" @refuse="decide('/brands', chosen, 'refuse')" /></template>
           <Tile :title="word('where')" :wide="12"><ul class="where"><li v-for="one in countries" :key="one.key"><b>{{ one.name }}</b><span><RouterLink v-for="brand in one.brands" :key="brand.id" :to="`/strategy/brands/${brand.id}`"><bdi>{{ brand.name }}</bdi></RouterLink></span></li></ul></Tile>

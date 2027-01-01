@@ -87,6 +87,7 @@ const isInLead = computed(() => narrow.value && marks.value.length > 0);
 const notWorkedOut = computed(() => marks.value.filter(({ fit }) => fit === null).length);
 /** With more of them on other pages the field and its counts are of these alone. */
 const isPart = computed(() => (meta.value?.total ?? 0) > rows.value.length);
+const nearNote = computed(() => [word('nearNote'), isPart.value ? isolateFigures(word('ofThese', { n: count(rows.value.length), of: count(meta.value.total) })) : null].filter(Boolean).join(' '));
 const kinds = computed(() => [...new Map(rows.value.map(({ kind, hue }) => [kind, hue]))].map(([kind, hue]) => ({ kind, hue, held: rows.value.filter((row) => row.kind === kind).length })));
 </script>
 
@@ -105,7 +106,7 @@ const kinds = computed(() => [...new Map(rows.value.map(({ kind, hue }) => [kind
           <NearField v-model:near="near" class="nearest" :items="marks" :label="word('near')" :us="word('us')" :unknown="word('noFit')" />
           <template #foot>
             <ul class="kinds"><li v-for="one in kinds" :key="one.kind" :class="`hue-${one.hue}`"><i aria-hidden="true" />{{ one.kind }} <b class="num">{{ count(one.held) }}</b></li><li v-if="notWorkedOut > 0" class="kinds__open"><i aria-hidden="true" />{{ isolateFigures(word('notNear', { n: count(notWorkedOut) })) }}</li></ul>
-            <p class="note">{{ word('nearNote') }}<template v-if="isPart"> {{ isolateFigures(word('ofThese', { n: count(rows.length), of: count(meta.total) })) }}</template></p>
+            <p class="note">{{ nearNote }}</p>
             <p v-if="isInLead" class="ways"><OpenableLink class="way" to="/strategy/comparisons">{{ t('strategy.rivals.pages.comparisons') }}</OpenableLink><OpenableLink class="way" to="/strategy/changes">{{ t('strategy.rivals.pages.changes') }}</OpenableLink></p>
           </template>
         </Tile>
