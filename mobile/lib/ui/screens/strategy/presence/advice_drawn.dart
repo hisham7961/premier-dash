@@ -91,6 +91,7 @@ class AdviceField extends StatelessWidget {
                     button: true,
                     label:
                         '${sentenceOf(strings, one['said'])}. '
+                        '${t('priority', {'n': countOf(context, priority)})}. '
                         '${codedOf(strings, one['state']) ?? ''}',
                     child: InkResponse(
                       onTap: open(one),
@@ -144,19 +145,25 @@ class AdviceField extends StatelessWidget {
                     ),
                 ],
               ),
+              if (areas.length > 1)
+                Wrap(
+                  spacing: Space.four,
+                  runSpacing: Space.one,
+                  children: [
+                    for (final area in areas)
+                      key(
+                        PointLight(hueOfArea(area, context.hues)),
+                        '${t('areas.$area')} '
+                        '${isolated(countOf(context, rows.where((one) => '${one['area']}' == area).length))}',
+                      ),
+                  ],
+                ),
               AboveGrip(
                 grip,
                 child: Wrap(
                   spacing: Space.four,
                   runSpacing: Space.one,
                   children: [
-                    if (areas.length > 1)
-                      for (final area in areas)
-                        key(
-                          PointLight(hueOfArea(area, context.hues)),
-                          '${t('areas.$area')} '
-                          '${isolated(countOf(context, rows.where((one) => '${one['area']}' == area).length))}',
-                        ),
                     if (rows.any((one) => stateOfAdvice(one) == 'proposed') &&
                         rows.any((one) => stateOfAdvice(one) == 'taken')) ...[
                       key(_ring(context, null), t('proposed')),
@@ -209,6 +216,7 @@ class BeginWith extends StatelessWidget {
               t('priority', {'n': countOf(context, one['priority'])}),
               amidLine(codedOf(strings, one['effort'])),
               if (one['asks_the_law'] == true) amidLine(presenceSays(context, 'asksLaw')),
+              namesOf(context, calledOf(strings, one['offers'], one['called'])),
             ]),
             style: context.type.bodySmall,
           ),
