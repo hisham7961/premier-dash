@@ -4,7 +4,7 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37816,
+    "count": 37817,
     "web_count": 34295,
     "handset_count": 24300,
     "keys": [
@@ -8102,6 +8102,7 @@
         "enterprise.terms.missingToStep",
         "enterprise.terms.moreActs",
         "enterprise.terms.nameNotKnown",
+        "enterprise.terms.neededToWorkOut",
         "enterprise.terms.newer",
         "enterprise.terms.noContract",
         "enterprise.terms.noCredits",
