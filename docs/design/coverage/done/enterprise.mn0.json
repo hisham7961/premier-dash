@@ -16,7 +16,12 @@
         "what": "old clothes",
         "why": "The matter is told in a sentence and the figure of its days stands under that sentence: without the words nobody knows what the days are of"
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Incident 43 in Arabic light and English dark beside the old one: nine label rows became its words over 61 days, and nobody yet stands on lime with taking, putting off and closing all in sight."
+    }
   },
   "phone:AreaScreen": {
     "rethought": {
@@ -29,6 +34,11 @@
     "seen": {
       "by": "mn0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Every area opened at its first view and by address: the answer comes straight under two rows of choices, where the old one began with a strip of cut area names and a company card."
     }
   },
   "phone:AuthorityScreen": {
@@ -60,6 +70,11 @@
         "words": "One string from close by, with the names of its sources and the days on which another one counts; the same part lies in the opened row of every other kind",
         "looked": "mn0 looked at it on lime, for a reader who may not ask, and opened the row of the stock with an approved choice"
       }
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Thirteen of fourteen kinds on strings of beads; the chosen kind lies on lime with the same beads and names. Fourteen grey cards with one and the same button are gone. Read in both languages and grounds."
     }
   },
   "phone:ConflictScreen": {
@@ -73,6 +88,11 @@
     "seen": {
       "by": "mn0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Order 10428 by hand: 412.500 against 362.500 from the middle outward, torn threads under it, three answers on lime each with what follows. Its failed state says so and offers again."
     }
   },
   "phone:EnterprisePage": {
@@ -89,6 +109,11 @@
     },
     "with": {
       "phonepart:EnterpriseNav": "one press names all areas, each with what it is for; it is unchanged and holds the sentence the pages no longer begin with"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "The frame held on all pages of the piece at 390, at 360 with large letters and at 1024 in two columns: area, page, company, days in one order, none of them cut off without a way to scroll."
     }
   },
   "phone:EnterpriseSettingsScreen": {
@@ -102,6 +127,11 @@
     "seen": {
       "by": "mn0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "On, in the largest letters, with since when and by whom; two of eight companies as filled circles in teal; switches that say their state by shape where words On and Off stood in every row."
     }
   },
   "phone:KeptScenarioScreen": {
@@ -125,6 +155,11 @@
         "words": "Names the scenario under its title before it is deleted",
         "looked": "read in its source, not opened in the pictures: the round button with the bin under the thumb"
       }
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "The December reduction: 16,912 left between the careful and the hopeful case on one lane, its purpose gripping in, each line of the answer on its own lane beneath. It was thirteen small tables."
     }
   },
   "phone:MatchScreen": {
@@ -141,6 +176,11 @@
     },
     "with": {
       "phonepart:FaceToFace": "Both records beside each other with their circles between them; under large letters each takes the whole line"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Record 1001 against S0100001: what differs on torn coral threads, what one side does not tell in grey, and what a yes would move on lime over the three answers. At 360 with large letters the sides stand under each other, whole."
     }
   },
   "phone:MatchesScreen": {
@@ -157,6 +197,11 @@
     },
     "with": {
       "phonepart:MatchRow": "One question in the list: a name both share is written once, the money at the end, and only what speaks against it or differs from the rest beneath"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Nineteen questions as pairs of circles in four lanes, closer the surer and larger the more money; the first is answered under them with its 75,505 in sight. The old list showed three in the same height."
     }
   },
   "phone:QuestionScreen": {
@@ -186,6 +231,11 @@
         "words": "The unit stands in the empty box and after the digits once there are some; a minus only where a value may fall",
         "looked": "seen on the lead and in the rows"
       }
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Supplier and quantity: the suppliers as bars by pieces ordered, the boxes at the end of their lines with what holds now, freight that is unknown said at its field, Try it under the thumb."
     }
   },
   "phone:ThingScreen": {
@@ -202,6 +252,11 @@
     },
     "with": {
       "phonepart:Strand": "The line from a record into the thing it is part of, broken where that is not certain"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Seven records run on one strand into the sanitiser; a tick takes one out where it stands, the decisions grip in under them. Two and a half records filled this window before."
     }
   },
   "phone:ViewPage": {
@@ -209,7 +264,7 @@
       "by": "mn0",
       "on": "2026-12-31",
       "question": "What does this one view of the area answer, and which of its rows wants me?",
-      "leads": "the figure or the count the view is about, with its days or its like drawn on the same black piece; seen: supply.suppliers (whole by the promised day), treasury.ahead (cash and its weeks), excellence.process (cases), commerce.catalogue (complete), marketing.seasons (the next season by name), treasury.committed (the largest bound amount)",
+      "leads": "the figure or the count the view is about, with its days or its like drawn on the same black piece; seen: supply.suppliers (whole by the promised day), treasury.ahead (cash and its weeks), excellence.process (cases), commerce.catalogue (complete), marketing.seasons (the next season by name), commerce.channels (what each channel leaves), excellence.today (the processes, with the first thing to look at waiting), treasury.committed (how many kinds are bound)",
       "why": "Every row of a register took five lines, each with its own press for more and a label for every cell. Now a row is its name, what differs and its figure, opens in place, and what most rows agree on is said once over them; the course moved onto the lead, noughts are one line, the steps of a process and the ways between them became one road, and the reasons for what is missing are one line that opens."
     },
     "seen": {
@@ -226,6 +281,11 @@
         "looked": "mn0 drew excellence.improvements and commerce.customers in the running app"
       },
       "phonepart:CoverageLine": "one line under the lead: how whole the data are, on how many sources and until when; it opens on the sources"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "All 102 views opened at 390, half in each language and ground, and refunds at 360 with large letters, channels at 1024. Mended while judging: an overflow in refunds, two leads made of sentences, three views without a lead, a wrong name under Never answered."
     }
   },
   "phone:WeightsScreen": {
@@ -245,7 +305,12 @@
         "what": "old clothes",
         "why": "The page is led by a drawing of proportions: no single figure answers what counts how much"
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Five kinds of company as bands of the same seven areas in the same order, the weight in each; forty rows of a digit before. At 360 with large letters every number still has its room."
+    }
   },
   "phone:enterprise/tower/RequestScreen": {
     "rethought": {
@@ -264,7 +329,12 @@
         "what": "old clothes",
         "why": "The answer of this page is a name and what would change about it, and most requests of the center carry no amount"
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Request 447: what it is about in large letters with its four terms, the reason and who asked on lime with Read and decide, and there alone that nothing has changed yet."
+    }
   },
   "phone:enterprise/trust/QuestionsScreen": {
     "rethought": {
@@ -282,6 +352,18 @@
       "phonepart:ChangesLead": "lanes of what was told against a dashed usual, three in sight and the rest behind one press, each read under the finger",
       "phonepart:ChangeInHand": "the first change on lime: its figure, a bar with the usual marked in it, whose it is, what to do and the answer",
       "phonepart:SourceChanges": "a fold for each source with its days, five of a lane at first; a row takes what somebody found"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Thirty-five changes as lanes against a dashed usual; the first, 728.49 where 456.16 is usual, on lime with its bar. The days now stand over the lanes and no longer behind the press for more."
+    }
+  },
+  "phonepart:AgainstIt": {
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "One piece under the lead names the assumption nobody has tried, six per cent more or fewer pieces, before any line of the answer is read."
     }
   },
   "phonepart:CaseLane": {
@@ -293,6 +375,18 @@
     "seen": {
       "by": "mn0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Sales, refunds and what is left each on a lane: firm to the careful case, hatched to the hopeful, a stroke at the middle."
+    }
+  },
+  "phonepart:CasesLead": {
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "The figure that decides with the careful case at its near end and the hopeful at the far one, the days and for whom beneath."
     }
   },
   "phonepart:CourseLately": {
@@ -304,6 +398,11 @@
     "seen": {
       "by": "mn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "The small white line under what was spent on advertising shows its way without an axis and claims no amount."
     }
   },
   "phonepart:CoursePart": {
@@ -315,6 +414,11 @@
     "seen": {
       "by": "mn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Returns over thirty days and the cash of the coming weeks: days run from left to right in Arabic too, estimated days are dashed, the read day stands under it."
     }
   },
   "phonepart:LengthBar": {
@@ -326,6 +430,18 @@
     "seen": {
       "by": "mn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Bars of payments, prices and limits on one scale a piece, hatched wherever the figure is an estimate, an empty track for nought."
+    }
+  },
+  "phonepart:LinesOfCases": {
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Four lines of an answer under each other share the scale of the money, while the pieces sold stand without a bar since they are counted otherwise."
     }
   },
   "phonepart:QuestionInHand": {
@@ -338,7 +454,12 @@
       "by": "mn0",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Bahar Laboratories on lime: two sources, the sum, the one reason for it, yes and no side by side and the way to both sides."
+    }
   },
   "phonepart:SidesMark": {
     "rethought": {
@@ -349,6 +470,11 @@
     "seen": {
       "by": "mn0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Two circles read at the size of a dot in the lanes and at the head of a question alike; the overlap is lit, and the word Likely stands beside it once."
     }
   },
   "phonepart:TableRowTile": {
@@ -360,6 +486,11 @@
     "seen": {
       "by": "mn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Plans, procedures, currencies and orders in the same row: name, what differs, figure at the end. A row whose first cell was a stroke is now called by what it is."
     }
   },
   "phonepart:ToldBlocks": {
@@ -382,6 +513,11 @@
     "seen": {
       "by": "mn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Amber triangle, coral circle and grey question differ in shape as well as in colour; rows in order carry none."
     }
   },
   "phonepart:ViewBlockCard": {
@@ -393,6 +529,11 @@
     "seen": {
       "by": "mn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Name, a line of what holds for all rows, then the rows; a register that stands apart from its lead has its name again."
     }
   },
   "phonepart:ViewFigure": {
@@ -404,6 +545,11 @@
     "seen": {
       "by": "mn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Looked at in heads, rows and blocks: places and currency quiet, a range in words, the estimate marked with hatching and its word."
     }
   },
   "phonepart:enterprise/links/Compared": {
@@ -415,6 +561,11 @@
     "seen": {
       "by": "mn0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Number, state, total and hour each in the middle with its two values outward; the break in the thread is seen before a value is read."
     }
   },
   "phonepart:enterprise/links/PartTile": {
@@ -426,6 +577,11 @@
     "seen": {
       "by": "mn0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "A record of the thing is its source and its code, closed, with the tick at its strand; the code is no longer repeated as a name."
     }
   },
   "phonepart:enterprise/links/Reasons": {
@@ -437,6 +593,11 @@
     "seen": {
       "by": "mn0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Three warnings and one check under the two orders, each a few words, since the values themselves stand on the threads above."
     }
   },
   "phonepart:enterprise/views/SourceRow": {
@@ -459,6 +620,11 @@
     "seen": {
       "by": "mn0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Most of it goes through one, on lime in the ink of the block with its circle: read without a second colour on the signal."
     }
   }
 }

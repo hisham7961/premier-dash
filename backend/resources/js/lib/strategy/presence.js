@@ -32,6 +32,9 @@ export function lookOf({ state }) {
 
 export const labelOf = (one, locale) => sentenceOf(one?.label ?? null, locale);
 
+/** How much a piece of advice weighs, in a word: it names those that weigh as much, and a name carries no figure. */
+export const priorityWord = (n, t, locale) => ([1, 2, 3].includes(Number(n)) ? t(`strategy.know.priorities.${n}`) : t('strategy.presence.advice.priority', { n: formatNumber(n, { locale }) }));
+
 /** What something of the profile is called. One that is not named for this reader is not told by its key either. */
 export const calledOf = (keys, called, locale) => (keys ?? []).map((key) => inLocale(called?.[key], 'name', locale)).filter(Boolean);
 

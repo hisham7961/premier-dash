@@ -3,7 +3,7 @@
  * Where the next sum should go: what several companies ask capital for leads, and beside it what an order of them is weighed by. Once somebody lays
  * it, the order leads. It stands in the address and is written down nowhere until it is kept as a comparison.
  */
-import { computed } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AskedFor from '../../../components/strategy/group/AskedFor.vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
@@ -59,7 +59,20 @@ const likely = computed(() => {
 const weights = computed(() => laidBy.value?.weights ?? list.resource.data.value?.data.weights ?? null);
 const called = computed(() => callsBy(scope.value, locale.value));
 const mayKeep = computed(() => writes.value && (laid.data.value?.data.rows.length ?? 0) > 0);
-const order = () => forms.order(laidBy.value ?? { currency: likely.value }, list.resource.data.value?.data.weights, show);
+/* What was pressed is gone once the order stands: the page is read from its head again, and the keyboard goes to what came out. */
+const laidOutAt = ref(null);
+const isAsked = ref(false);
+const order = () => forms.order(laidBy.value ?? { currency: likely.value }, list.resource.data.value?.data.weights, (said) => { isAsked.value = true; return show(said); });
+watch(() => [laid.data.value, laidOutAt.value], async ([answer, piece]) => {
+    if (!isAsked.value || !answer || !piece) return;
+    isAsked.value = false;
+    await nextTick();
+    const head = [piece.$el, piece.$el?.nextElementSibling].find((el) => el?.querySelector)?.querySelector('h2');
+    if (!head) return;
+    head.tabIndex = -1;
+    globalThis.scrollTo?.({ top: 0 });
+    head.focus({ preventScroll: true });
+}, { flush: 'post' });
 const keep = () => forms.begin('comparison', { ...laidBy.value, option_ids: laid.data.value.data.rows.map(({ option }) => option.id) }, (answer) => router.push(`/strategy/portfolio/records/${answer.data.id}`));
 </script>
 
@@ -69,7 +82,7 @@ const keep = () => forms.begin('comparison', { ...laidBy.value, option_ids: laid
     <NothingYet v-if="laidBy && refused" :text="refused" />
     <ResourceState v-else-if="laidBy" :resource="laid" :rows="8">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed ?? {}" form="step" :wide="8" :rows="[420, 0]" @retry="again" /></template>
-      <LaidOptions v-if="laid.data.value?.data.rows.length > 0" :title="word('laid')" :worked="laid.data.value.data" :scope="laid.data.value.scope" :forms="writes ? forms : null">
+      <LaidOptions v-if="laid.data.value?.data.rows.length > 0" ref="laidOutAt" :title="word('laid')" :worked="laid.data.value.data" :scope="laid.data.value.scope" :forms="writes ? forms : null">
         <template #beside="{ grips }">
           <Tile v-bind="onSignal(true)" :title="word('weighed')" :wide="12" :grips="grips">
             <WeighedBy :weights="weights">

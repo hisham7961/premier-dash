@@ -330,6 +330,7 @@ List<Widget> whyLine(BuildContext context, List<(String, Metric?)> figures) {
             note.all ? note.text : '${_aboutSome(strings, note.labels)}: ${note.text}',
         ].join('\n'),
         news: News.calm,
+        sign: Signs.help,
       ),
     ]),
   ];

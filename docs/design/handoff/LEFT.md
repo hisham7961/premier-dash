@@ -103,14 +103,13 @@ Every section but the first is one piece of the last round; its designer reads t
 - `ds0`: judged whole. A `NeedsYou` with one short sentence keeps much empty ground (`/strategy/officer`): it shrinks to its words or carries a second fact. `still.mjs` names a few openings of the brief and the decisions as gone that open by hand. Seen only with answers put in: `BoardInbox.doIt`, `acts.*`, both windows of an outcome, `ModelWords` in a brief, `VersionDifferences`, a filled `riskChange`.
 - A look at `BriefingsPage` and `BoardInbox` for the band (`RegisterNarrow`).
 - State word in `RowList`, plurals and "of 5" are wanted by the phone as well.
-- `strategy.entry`: once, at a desk in English, the keyboard stood at the top of the page after the window of "Try other numbers" (53052596892). A line drawn anew by what was sent finds the keyboard again since 1 January (`lib/wayBack.js`); sending was not tried on this page, the next proof of it says so.
-- `/strategy/brands?tab=offers` at a desk: the lime is a strip 1,320 px wide that holds "50 wait for your word" and one box to tick; it shares a row with what waits by kind, or is as wide as its words.
 - `ds2`, to be looked at: the kinds place in the market, scenarios and capital of an `analysis` with nothing written; several windows of `portfolioCapital`; of `incident`, `guard` and `guardian` the first-day states, and a page that is paused or left out. Two answers of the server wait for the owner (`/strategy/analyses/4`, and the look at the figures of an analysis of forces): the pages say what the server says.
 - Where a reader's rights hold something back, a row that is empty for them does not say "nothing open" (`guard` says "Nothing that you may see"): every page that counts by row beside a `withheld` total is looked at for it.
 
 - `strategy.entry` and `paper` at 390 (5,130 and 5,830 px): three amounts with thousands and a minus stand as two and one, because the currency is written in each; a figure that leaves its currency to the head of its line would let all three stand in one row (`CompareTable`, `figures`).
 - `strategy.analyses`: a kind of analysis is called "New analysis: Five forces" and shows besides what it is for, which axe names (`AnalysisKinds`). The name is what the proof knows the press by, so it changes together with a line under `renamed`.
 - A record of the strategy with a name of three lines moves what stands under the head by some 40 px at 390 when its name comes (`shift.mjs`, 0.057): the head knows no name before the answer. It is the frame's (`rh0`).
+- `strategy.markets`: the heading of what is followed carries its count ("Markets that are followed 5 markets", 53058219875): the `period` of a `Tile` stands inside its heading. Where it is a sentence or a count the page says it under the heading, as `coverage` does; whoever changes the part changes the name of every tile with a way, which the proofs know it by.
 - The lime of `strategy.incident` names the ways that stand compared right under it; at a desk one of the two could go.
 
 ## The workforce (`rw0`)
@@ -118,10 +117,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - At 390 the frame takes four to six rows before a page of the centre begins (title, area and page, office and month, the act, the parts), so its lead starts 230 to 330 px down. Hold it against the same pages in the app and against `docs/design/handoff/pictures`: what can share a row does, and nothing of it goes (`rh0`).
 - One pass with a short context over the reasons of `workforce.{dw0,dw2,dp0}` in `known/` before the closing: sieved for patterns that take too much, not held against the pages.
 - `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, `ComingLine`, `OpenThreads`, `DivisionPart`, `VersionChanges` and three windows of a project (`ask_for_yes`, `change`, `older`) want a judgement; the invented world has no office that is a group and no version that changes one before it.
-- Of runs 53055893862 and 53052833508 some lines of quality.item, results.item and office have no reason yet (`notes/rw0.md`).
-- `ResultCard` and `ReviewNote`, web and app: no page opens them any more, only an example in a test; they go together with it, or a page takes them.
-- `workforce.rooms` at 390: a row of Who sits where is some 140 px high, its one act behind the word Change; name, desk and act fit two lines.
-- `performance.item` with measures: the blue piece The work stands more than half empty on a desk (the last judge of `rw0`).
+- `ResultCard` and `ReviewNote`, web and app: no page opens them any more, only an example in a test; they go together with it, or a page takes them. The web's example is a named test of its own (a result nobody reviewed says so), and no test is taken out without the lead's word.
 
 ## The connected companies (`rn0`)
 
@@ -140,6 +136,8 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The app (`rp0`)
 
+- `Gripping` on a tablet with a short black piece beside a long list leaves half the window empty: what follows belongs into its `beneath:`, as MonitoringScreen has it (the judge of `ml2`, 1 January, 00:15). Every other page that grips a list is looked at once at 1024 (`grep -rln 'Gripping(' mobile/lib/ui/screens`).
+- A figure at the end of a row, a bar with its words and a row of choices keep the order of Arabic and all of their words since 1 January, 00:40 (`inOwnOrder` in `widgets/figure_text.dart`, `Choice`). A `Text` of one's own with `textDirection: TextDirection.ltr` and Arabic in it asks `inOwnOrder` as well. A movement in points (`Delta`) stays one run from left to right, as the release before had it and `change_semantics_test` holds.
 - `openBareSheet` opens the old sheet, without the head of the kit: `data_quality_screen`, `filter_sheet`, `legal/audit_comparison_screen`, `legal/adviser_pieces`, `legal/act_sheet` (`showSheet`, every act of the law), `users_screen`, `reauth_sheet`, `brands_screen`, `ask_sheet`, `widgets/ranking`.
 - The kit changed under pages that were judged before (`ms1`, d663fec40, 31 December, 17:10): `Gripping` beside each other from 680 points, `WordLink` at the edge, `ScopeLine` with the choice first, `EntryRow(under:)` without a figure. Every page that grips is drawn once at 1024 on one sheet, and looked over.
 - An amount and its currency can part at the end of a line (seen by `ms0`: "KWD" alone on the next line in the budget of a row, PlansScreen, Arabic, 390). `Strings.bound` is there for this and only three places call it: the texts of the kit that draw a fact (`Quiet`, `about` of a row, `LeadWord` and their like) call it when they draw. 256 lines in 58 files of the tests write an amount with its currency: they read through one helper that takes the space that never breaks for a space, and what they expect stays word for word.
@@ -222,6 +220,11 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## For the closing
 
+- The marks of old clothes name parts of the kit that are meant (`Rose`, `Dial`, `Course`, `Passing`: "bands as thick as what they carry"; the lines of `DataTable`: "ruled paper"): settled once in the tool, by the part that draws them, and not page by page (the last judge of `rs0`, 1 January, 00:30; eleven lines of `rs0` want nothing else).
+- The walk of the web can go on in the other language after it pressed the language in the menu of the account (`/strategy/pipeline`, 53058219875): it takes the language back as it takes the ground back. A view that is kept seems lost on a page after the walk followed a link to another.
+- `AskPanel` leads the keyboard back by `cameFrom?.isConnected`; `lib/wayBack.js` is the way of `UiModal` and `DropMenu` now.
+- What was refused or sent back says the reviewer's own words beside that state, where the server sends them (`note`): done on the records of the workforce by the last judge of `rw0` (1 January, 00:20); the other records with a verdict, in the law, the strategy and the app, are looked over once for it.
+- A script of one's own over `dev.sh` opens its page with `bypassCSP: true` and answers for `/api/` alone; without the first the page is pictured without its tokens.
 - The desk's film anew; the pictures of the guide anew, each held against its words, and the line of `docs/v7/USER_GUIDE.md` that says the look is being worked on taken out.
 - Every test that changed its expectation since V7 is read by an independent reviewer: `python3 tools/release/tests_gone.py` names none that is gone.
 - The tests that changed after `08b07c30f` (31 December, 17:25). What stands before was read: up to `402e946c1` in the morning, from there on all 124 lines in 90 tests (`checks.py 402e946c1 08b07c30f`); what had become looser was given back or is with its piece (`legal.redaction.subtitle`, `ml3`). Of `legal_cross_border_test` one more look: the basis of an unchecked party stands in the leading piece alone, the distance to the last day before the name.
@@ -233,7 +236,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - The parts no page uses (`FormAndEffect`, `FormSteps`, `RangeInput`): a page that wants them takes them, or they go with their pictures in the gallery.
 - Words no page says any more (`who`, `engagedFor`, `untilDay`, `howItEnded` of the advisers, and what else `unused` names) leave the dictionaries.
 - The paper of the registers of compliance (`ComplianceReportController`, dataset `registers`) is 1010 points wide where A4 lying has 842, and says so at its head: its ten columns hold short words that differ from row to row (`dp0`).
-- The turn of the year: in the app a day of a list leaves its year out within 60 days of today, and within 300 in the same year (`Formats.goesWithoutYear`, held by `day_in_list_test`). The lists of the web have not been looked at since the year turned and want the same look.
+- The turn of the year: a day of a list leaves its year out within 60 days of today, and within 300 in the same year, in the app (`Formats.goesWithoutYear`, held by `day_in_list_test`) and in the web (`formatDay` in `lib/format.js`, since 31 December, 22:25). Pages of the web that write a day by another way are asked for once more at the closing (`grep -rn 'toLocaleDateString\|Intl.DateTimeFormat'` outside `lib/`).
 - The pages before one is in (Login, TwoFactor, WayBack and the rest) are compared by no part at GitHub, which walks as the owner: they are held by a walk as a guest on a machine alone, and want one more at the end.
 - `TAP` of `phone.sh` presses the last thing that holds the words, a sentence too: in Arabic it is to prefer a button, or the finding is of the sentence.
 - When a second part of the same name is joined, the register's key of the first gets its folder in front, and its words and its judge count as missing without a word about it (`ForAndAgainst`): the joining is to name such lines.

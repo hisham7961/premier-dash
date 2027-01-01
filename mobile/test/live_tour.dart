@@ -65,7 +65,9 @@ List<String> _listed(String name, String otherwise) =>
 /// How wide a phone is, how much of a page it shows at once, and how much of one is looked at.
 final _wide = double.parse(_env['TOUR_WIDE'] ?? '390');
 final _high = double.parse(_env['TOUR_HIGH'] ?? '844');
-const _longest = 24000.0;
+
+/// The tallest a window is made. Every country of the world in rows of two lines goes into it.
+const _longest = 32000.0;
 
 /// What docs/DESIGN_SYSTEM.md asks for on a phone.
 const _finger = 44.0;

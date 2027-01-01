@@ -2246,7 +2246,7 @@
       "page": "^BriefingsScreen$",
       "what": "^\"(لم يستجب أحد بعد: |أمر في شركة )شركة خط الأرز لتجارة المستلزمات الطبية ذ\\.م\\.م .*\" is \"",
       "after": "ما أُرسل إليّ",
-      "why": "A critical message is called by what happened and no longer by the company twice; its row opens to the whole message with Open under it."
+      "why": "A critical message is called by what happened, and the line under it says in the words of the server whether it needs the reader now or nobody has answered yet; its row opens to Open."
     },
     {
       "page": "^strategy/office/TowerScreen$",
@@ -2279,7 +2279,7 @@
     {
       "page": "^BriefingsScreen$",
       "what": "^2026-12-(26|27|28|30) \"(متأخر Pharmacies there that ordered|عُمان تغيّرت المتطلبات القانونية|الكويت تغيّرت المتطلبات القانونية|تغيّر ما يقوله ملف الشركة|في old cedarline example|الإيراد منخفض|يُتوقع نفاد النقد بحلول|The serum of Tirazel|لم يشترِ Delta Care Pharmacy)|^37\\.8% \"الإيراد منخفض\"$|^2027-01-01 \"يُتوقع نفاد النقد بحلول\"$",
-      "why": "A critical message stood with what happened as its title and once more in its text; its row says it once, with its day, and the whole message lies in the row."
+      "why": "A critical message stood with what happened as its title and once more in its text; its row says it once as its name, with why it was sent and its day under it."
     },
     {
       "page": "^BriefingsScreen$",
