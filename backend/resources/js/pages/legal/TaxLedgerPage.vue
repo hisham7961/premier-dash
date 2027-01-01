@@ -255,6 +255,8 @@ const none = computed(() => [['payments', 'pay'], ['events', 'event'], ['claims'
           <LatenessList v-if="rest.late.length > 0" :answer="lateOf(rest.late)" />
         </PageSection>
 
+        <PageSection v-if="asOf === null && late === null && lateness.error.value" :title="t('legal.taxLedger.late.title')"><ResourceState :resource="lateness" :rows="1" /></PageSection>
+
         <NoteLine v-if="none.length > 0" :notes="none" />
         <div v-if="mayRecord" class="also">
           <span>{{ t('legal.taxLedger.balances.another') }}</span>

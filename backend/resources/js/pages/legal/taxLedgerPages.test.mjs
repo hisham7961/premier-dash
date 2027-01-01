@@ -590,3 +590,23 @@ test('no figure drifts in Arabic on any of the four pages', async () => {
     await register('provisions', 'provisions', provisions(entry()), ar, check);
     await register('results', 'period-results', results(result()), { ...ar, answers: { '/legal/entities/1/tax-loss-schedule': schedule() } }, check);
 });
+
+test('what being late could cost is not passed over in silence where nobody could read it', async () => {
+    const text = await ledger({ balances: [balance({ due_on: '2030-01-30' })] }, { answers: { '/legal/entities/1/tax-lateness': () => new Response('{}', { status: 500 }) } });
+
+    assert.match(text, /Value added tax/);
+    assert.match(text, /late[^\n]*\n[\s\S]*Try again/i);
+    assert.doesNotMatch(await ledger({ balances: [balance({ due_on: '2030-01-30' })] }), /Try again/);
+});
+
+test('over every company, what all the balances come from is said once', async () => {
+    const counts = { owed: 1, late: 0, not_known: 0, books: 1, books_closed: 0, register_is_on: true, as_of: null };
+    const of = (tax, label) => ({ ...balance({ tax, label, due_on: '2030-01-30', kind: worked }), legal_entity_id: 1, legal_entity: 'First Trading Company W.L.L.', legal_entity_ar: null, company: { id: 1, name: 'First Trading Company W.L.L.' } });
+    const worked = { key: 'worked_out', label: 'Worked out', label_ar: 'محسوب' };
+    const rows = [of('vat', 'Value added tax'), of('withholding', 'Withholding tax')];
+    const text = await read('/legal/tax-ledger?entity=all', { '/legal/tax-settlements': { data: rows, meta: {
+        total: 2, current_page: 1, last_page: 1, per_page: 25, turned_off_for: [], companies: [{ legal_entity_id: 1, legal_entity: 'First Trading Company W.L.L.', legal_entity_ar: null, counts }],
+    } } });
+
+    assert.match(text, /Worked out: all of them\./);
+});

@@ -236,6 +236,33 @@ void main() {
     expect(page.driftingFigures(), isEmpty);
   });
 
+  testWidgets('an answer without the three cases can be kept as well', (tester) async {
+    final page = await openEnterprise(
+      tester,
+      permissions: _may,
+      page: (auth, filters) =>
+          QuestionScreen(auth: auth, filters: filters, model: 'marketing_budget', companies: [1]),
+      answers: {
+        '$_at/models/marketing_budget': {'data': _question},
+        'POST $_at/models/marketing_budget/run': {
+          'data': {
+            'ground': 'g' * 64,
+            'digest': 'd',
+            'blocks': <Object>[],
+            'method': _say('Version 1.'),
+          },
+        },
+      },
+    );
+    await page.tap('Try it');
+    for (final words in ['What may come of it', 'Keep it', 'Version 1.']) {
+      expect(page.says(words), isTrue, reason: words);
+    }
+    await page.enter('Margin (%)', '40');
+    await page.settle();
+    expect(page.says('Keep it'), isFalse);
+  });
+
   testWidgets('a refusal is what the server said, in the language of the reader', (tester) async {
     final page = await openEnterprise(
       tester,

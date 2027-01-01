@@ -204,7 +204,7 @@ class _Standing extends StatelessWidget {
     final first = all.first;
     final open = desk.tap(context, '/strategy/incidents/${first['id']}');
     final others = [
-      for (final other in rowsOf(first['with'])) isolated(sentence(context, other['title']) ?? ''),
+      for (final other in rowsOf(first['with'])) sentenceApart(context, other['title']) ?? '',
     ];
 
     return Tile(
@@ -221,7 +221,7 @@ class _Standing extends StatelessWidget {
             ),
             SeverityChip('${first['severity']}'),
             LargeSentence(
-              isolated(sentence(context, first['title']) ?? ''),
+              sentenceApart(context, first['title']) ?? '',
               style: context.type.titleLarge,
             ),
             // That the others may follow from it is said with their number by the line that opens them.
@@ -250,7 +250,7 @@ class _Standing extends StatelessWidget {
               ProseText(_with(context, others), style: context.type.bodySmall),
             for (final one in all.skip(1))
               EntryRow(
-                name: isolated(sentence(context, one['title']) ?? ''),
+                name: sentenceApart(context, one['title']) ?? '',
                 lead: PointLight(hueOfGravity(one['severity'], context.hues)),
                 about: [
                   switch (sentence(context, one['because_said'])) {
@@ -262,8 +262,7 @@ class _Standing extends StatelessWidget {
                     some.length > 3
                         ? sayMany(context, 'guardians.withIt', some.length)
                         : _with(context, [
-                            for (final other in some)
-                              isolated(sentence(context, other['title']) ?? ''),
+                            for (final other in some) sentenceApart(context, other['title']) ?? '',
                           ]),
                 ].join('\n'),
                 goesOn: true,
@@ -428,7 +427,7 @@ class PartTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => EntryRow(
-    name: isolated(sentence(context, part['title']) ?? ''),
+    name: sentenceApart(context, part['title']) ?? '',
     lead: PointLight(hueOfGravity(part['severity'], context.hues)),
     about: [
       '${gravity(context, '${part['severity']}')}. ${sentence(context, part['guardian_name']) ?? ''}',

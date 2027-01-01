@@ -69,8 +69,11 @@ class _Sides extends Painted {
 /// What a value is, to be held against the other side's.
 String _bare(Json? value) => switch (value?['value']) {
   null => '',
+  // The same digits in two currencies are two amounts.
   final Map<dynamic, dynamic> said =>
-    '${said['key'] ?? said['value'] ?? said['text']}'.toLowerCase(),
+    '${said['key'] ?? said['value'] ?? said['text']} ${said['currency'] ?? ''}'
+        .trim()
+        .toLowerCase(),
   final said => '$said'.trim().toLowerCase(),
 };
 
