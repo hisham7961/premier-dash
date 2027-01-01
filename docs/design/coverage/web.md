@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 257 | 131 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1744 | 1567 | 2163 | 5 |
+| Parts | 1744 | 1568 | 2164 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3527 | 2354 | 3963 | 53 |
+| All | 3527 | 2355 | 3964 | 53 |
 
 19 that the release before had and this one has not.
 
@@ -40,7 +40,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 24 | 83 | 72 |
-| Legal and compliance (`legal`) | 579 | 268 | 899 | 850 |
+| Legal and compliance (`legal`) | 579 | 268 | 900 | 851 |
 | Strategy (`strategy`) | 77 | 137 | 379 | 489 |
 | AI workforce and virtual office (`workforce`) | 72 | 108 | 313 | 314 |
 | Enterprise center (V7) (`enterprise`) | 231 | 74 | 298 | 295 |
@@ -1026,7 +1026,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:enterprise.alert` | T5 Record | `/enterprise/tower/alerts/:alert([a-z][a-z._]*-\d+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.tower.putOff`, `dialog:enterprise.tower.close`* | dialog | in it | |
 | r···j | `web:enterprise.request` | T5 Record | `/enterprise/tower/requests/:request`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:enterprise.conflict` | T5 Record | `/enterprise/questions/conflicts/:conflict`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···· | `web:enterprise.conflict` | T5 Record | `/enterprise/questions/conflicts/:conflict`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `part:enterprise/trust/BothRecords`*, `part:enterprise/trust/ConflictAnswer`* | part | in it | |
 | r···j | `web:enterprise.file` | T5 Record | `/enterprise/integrations/files/:id`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.files.file.letGoTitle`* | question | in it | |
@@ -1084,7 +1084,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:CostRulesPage.propose`* | dialog | in it | |
 | | `dialog:CostRulesPage.endTitle`* | question | in it | |
 | | `part:marks/Streams`* | part | in it | |
-| r···j | `web:enterprise.tolerances` | T3 Register | `/enterprise/cases/tolerances` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···· | `web:enterprise.tolerances` | T3 Register | `/enterprise/cases/tolerances` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `part:enterprise/ties/AloneOrTwo`*, `part:marks/Gates`* | part | in it | |
 | r···j | `web:enterprise.weights` | T3 Register | `/enterprise/tower/weights` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.tower.propose` | dialog | in it | |
@@ -1114,8 +1114,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:AgreementPage.askTitle`*, `dialog:AgreementPage.dropTitle`*, `dialog:AgreementPage.takeUp`*, `dialog:AgreementPage.takeBackTitle`* | question | in it | |
 | | `dialog:AgreementPage.endTitle`*, `dialog:AgreementPage.creditTitle@AgreementPage`*, `dialog:AgreementPage.creditTitle@AgreementPage~2`* | dialog | in it | |
 | | `part:enterprise/terms/OnePeriod`*, `part:enterprise/terms/TermDays`*, `part:enterprise/terms/ThePassage`*, `part:enterprise/terms/WhatItSaysInNumbers`* | part | in it | |
-| r···j | `web:enterprise.integrations` | T2 Analysis | `/enterprise/integrations` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| r···j | `web:enterprise.data` | T2 Analysis | `/enterprise/data` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r···· | `web:enterprise.integrations` | T2 Analysis | `/enterprise/integrations` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r···· | `web:enterprise.data` | T2 Analysis | `/enterprise/data` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···· | `web:enterprise.marketing` | T2 Analysis | `/enterprise/marketing` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···j | `web:enterprise.commerce` | T2 Analysis | `/enterprise/commerce` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···· | `web:enterprise.treasury` | T2 Analysis | `/enterprise/treasury` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
@@ -1125,11 +1125,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:enterprise.settings` | T9 Settings | `/enterprise/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:enterprise.events` | T3 Register | `/enterprise/events` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/hub/HubHealth`, `part:enterprise/hub/WhoHeard`* | part | in it | |
-| r···j | `web:enterprise.messages` | T11 Conversation | `/enterprise/messages` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.messages` | T11 Conversation | `/enterprise/messages` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.hub.messages.once.title`*, `dialog:enterprise.hub.messages.secretFirstTitle`*, `dialog:enterprise.hub.messages.againTitle`* | dialog | in it | |
 | | `dialog:enterprise.hub.messages.makeTitle`*, `dialog:useDoors.move`* | question | in it | |
 | | `part:enterprise/hub/DoorList`, `part:enterprise/hub/EnterThere`*, `part:enterprise/hub/NextAtDoors`* | part | in it | |
-| r···j | `web:enterprise.matches` | T4 Work queue | `/enterprise/matches` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.matches` | T4 Work queue | `/enterprise/matches` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:MatchesPage.yesTo`* | dialog | in it | |
 | | `part:enterprise/links/MatchRow`, `part:enterprise/links/QuestionLanes`* | part | in it | |
 | r···j | `web:enterprise.budgets` | T2 Analysis | `/enterprise/budgets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1196,7 +1196,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `steps:WhatItAsks` | steps | components/enterprise/connect/WhatItAsks.vue, on 2 pages |  |
 | rs··j | `steps:RoadOfSteps` | steps | components/enterprise/keep/RoadOfSteps.vue, on 3 pages, not reached: no press led to it |  |
 | rs··j | `steps:StepsAgainst` | steps | components/enterprise/keep/StepsAgainst.vue, on 4 pages, not reached: no press led to it |  |
-| ····· | `steps:IdeasOpening` | steps | components/enterprise/opening/IdeasOpening.vue, on 9 pages, not reached: its page has more to press than one visit presses |  |
+| ·s··· | `steps:IdeasOpening` | steps | components/enterprise/opening/IdeasOpening.vue, on 9 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `steps:PromiseDrawing` | steps | components/enterprise/terms/PromiseDrawing.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, on 4 pages, not reached: no press led to it |  |
 | rs··j | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, on 4 pages, not reached: no press led to it |  |

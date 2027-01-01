@@ -501,7 +501,7 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
     );
   }
 
-  /// Both documents of a dealing by their numbers, and the two companies.
+  /// Both documents of a dealing by their numbers, and the two companies with what it came to.
   (String, String) _named(Json match) {
     final strings = Strings.of(context);
     final (sold, bought) = (mapOrNull(match['sold']), mapOrNull(match['bought']));
@@ -514,8 +514,25 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
       together(strings, [
         for (final one in [sold, bought])
           if (one != null) companyIn(strings, one['company']),
+        if ((sold ?? bought)?['untaxed'] case final amount?) amountIn(strings, amount),
       ]),
     );
+  }
+
+  /// What has to be looked into before one is confirmed, and by how much the two are apart. A closed row says it too:
+  /// whoever ticks several at once decides on each of them.
+  List<String> _toLookInto(Json match, {bool withDifference = false}) {
+    final strings = Strings.of(context);
+    final difference = Metric.from(match['difference']);
+
+    return [
+      if (withDifference && match['difference'] != null && !(difference.decimal?.isZero ?? false))
+        '${_word('difference')}: ${amountIn(strings, match['difference'])}',
+      // Two papers in two currencies are no two that agree.
+      if (match['difference'] == null) '${_word('difference')}: ${_word('noDifference')}',
+      for (final remark in rowsOf(match['remarks']))
+        if (isOpen(remark, match)) said(strings, remark),
+    ];
   }
 
   Widget _toChoose(Json match) {
@@ -524,7 +541,7 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
 
     return ChoiceRow(
       name,
-      about: about,
+      about: [about, ..._toLookInto(match, withDifference: true)].join('\n'),
       isOfSeveral: true,
       isChosen: chosen.contains(id),
       onTap: match['digest'] == null
@@ -547,7 +564,7 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
     return FoldRow(
       key: ValueKey(match['id']),
       name: name,
-      about: about,
+      about: [about, ..._toLookInto(match)].join('\n'),
       figure: isApart
           ? Figure(difference, marked: false, signed: true, style: EntryRow.figureStyle(context))
           : null,

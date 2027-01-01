@@ -13,6 +13,7 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
 import 'package:premier_dashboard/core/env.dart';
+import 'package:premier_dashboard/core/money.dart';
 import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/records.dart' show Company;
@@ -21,7 +22,8 @@ import 'package:premier_dashboard/ui/screens/analytics_screens.dart';
 import 'package:premier_dashboard/ui/kit/segments.dart';
 import 'package:premier_dashboard/ui/screens/customers_screen.dart';
 import 'package:premier_dashboard/ui/screens/dashboards_screen.dart';
-import 'package:premier_dashboard/ui/kit/draw/draw.dart' show DrawingKey;
+import 'package:premier_dashboard/ui/kit/draw/draw.dart' show DrawingKey, Parts;
+import 'package:premier_dashboard/ui/screens/dashboard_screen.dart';
 import 'package:premier_dashboard/ui/kit/page/known.dart' show Basis;
 import 'package:premier_dashboard/ui/screens/filter_sheet.dart';
 import 'package:premier_dashboard/ui/screens/outlook_screen.dart';
@@ -540,6 +542,79 @@ void main() {
     });
   });
 
+  group('home', () {
+    Future<void> shown(WidgetTester tester, void Function(Map<String, dynamic> answer) change) {
+      final answer = jsonDecode(
+        File('../tools/screens/fixtures/dashboard.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      change(answer['data'] as Map<String, dynamic>);
+
+      return open(tester, {
+        '/dashboard': (_) => answer,
+      }, () => DashboardScreen(auth: auth, filters: filters));
+    }
+
+    testWidgets('a margin nobody can work out says why', (tester) async {
+      await shown(tester, (answer) {
+        (answer['margin'] as Map)['gross_margin_percent'] = {
+          'state': 'unavailable',
+          'reason': 'no_cost_basis',
+          'detail': 'No cost was recorded in these days.',
+        };
+      });
+
+      expect(says('No cost was recorded in these days.'), findsOneWidget);
+    });
+
+    testWidgets('a margin and a collection that are estimates say so and why', (tester) async {
+      await shown(tester, (answer) {
+        for (final (at, basis) in [
+          ((answer['margin'] as Map)['gross_margin_percent'], 'Some costs are of today.'),
+          (
+            ((answer['headline'] as Map)['collections'] as Map)['current'],
+            'Some rates are of the day before.',
+          ),
+        ]) {
+          (at as Map)
+            ..['state'] = 'estimated'
+            ..['basis'] = basis;
+        }
+      });
+
+      await tester.tap(find.byType(Basis).first);
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(says('Some costs are of today.'), findsOneWidget);
+      expect(says('Some rates are of the day before.'), findsOneWidget);
+    });
+  });
+
+  group('drawings', () {
+    testWidgets('parts beside one below nought are no shares of a whole', (tester) async {
+      Future<int> touched(String ours, String theirs) async {
+        await open(
+          tester,
+          const {},
+          () => Material(
+            child: Parts([
+              ('Ours', Decimal.tryParse(ours), null),
+              ('Theirs', Decimal.tryParse(theirs), null),
+            ], says: 'Whose it is'),
+          ),
+        );
+        expect(says('Theirs'), findsOneWidget);
+
+        return find
+            .descendant(of: find.byType(Parts), matching: find.byType(GestureDetector))
+            .evaluate()
+            .length;
+      }
+
+      final without = await touched('0', '0');
+      expect(await touched('100', '20'), without + 2);
+      expect(await touched('100', '-20'), without, reason: 'the other would fill the bar');
+    });
+  });
+
   group('dashboards', () {
     Map<String, dynamic> kept(String name) =>
         jsonDecode(File('../tools/screens/fixtures/$name.json').readAsStringSync())
@@ -596,6 +671,15 @@ void main() {
         estimate((((course['rows'] as List).last as Map)['metrics'] as Map).values.first);
       });
       expect(find.byType(DrawingKey), findsOneWidget);
+    });
+
+    testWidgets('a course of one day is still a widget of the dashboard', (tester) async {
+      await built(tester, (widgets) {
+        final course = widgets.firstWhere((one) => one['kind'] == 'line_chart');
+        course['rows'] = [(course['rows'] as List).last];
+      });
+
+      expect(says('One period is not a trend.'), findsWidgets);
     });
 
     testWidgets('the one that opens first is named among them', (tester) async {

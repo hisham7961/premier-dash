@@ -8,6 +8,7 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show ExpansionTile, TextField;
+import 'package:premier_dashboard/ui/kit/kit.dart' show Act;
 import 'package:premier_dashboard/ui/screens/legal/entities_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/onboarding_steps_screen.dart';
@@ -234,6 +235,29 @@ void main() {
       expect(reads.says('Started and not finished'), isFalse);
       expect(reads.says('Add a company'), isFalse);
       expect(reads.asked.map((asked) => asked.path), isNot(contains(_start)));
+    });
+
+    testWidgets('with no company on record the first is begun where it is missed', (tester) async {
+      Future<LegalScreen> on(LegalModule module, List<String> permissions) => openLegalScreen(
+        tester,
+        module,
+        answers: {_start: enteringOf()},
+        entities: legalEntities(const []),
+        permissions: permissions,
+      );
+
+      for (final module in [LegalModule.entities, LegalModule.governance]) {
+        final may = await on(module, writer);
+        expect(may.says('No legal entity for these companies'), isTrue);
+        await may.tap('Add a company');
+        expect(may.says('Where does it stand today?'), isTrue);
+      }
+
+      // The register of the companies leads nobody back to itself.
+      final reads = await on(LegalModule.entities, const ['legal.view']);
+      expect(reads.says('whoever may manage them'), isTrue);
+      expect(reads.says('Add a company'), isFalse);
+      expect(find.byType(Act), findsNothing);
     });
 
     testWidgets('nothing is said of them while there is none', (tester) async {

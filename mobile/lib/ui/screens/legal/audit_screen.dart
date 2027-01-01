@@ -306,6 +306,18 @@ class _NowState extends State<_Now> with Acts {
       ),
     );
 
+    final lastRun = _LastRun(
+      last,
+      explained: countOf(data['explained']),
+      acts: [
+        if (mayStart) Act(strings('legal.audit.runNow'), onPressed: busy ? null : _run),
+        if (widget.may['export'] == true)
+          Act(strings('legal.audit.file.action'), kind: ActKind.plain, onPressed: _save),
+      ],
+    );
+    // One run under what should not wait is as high as the lead beside them: the last run then opens what follows.
+    final isFull = gravest != null && runs.length == 1;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
@@ -331,15 +343,7 @@ class _NowState extends State<_Now> with Acts {
           beneath: [
             // What is being looked at now stands before what was looked at last.
             ...runs,
-            _LastRun(
-              last,
-              explained: countOf(data['explained']),
-              acts: [
-                if (mayStart) Act(strings('legal.audit.runNow'), onPressed: busy ? null : _run),
-                if (widget.may['export'] == true)
-                  Act(strings('legal.audit.file.action'), kind: ActKind.plain, onPressed: _save),
-              ],
-            ),
+            if (!isFull) lastRun,
           ],
         ),
         AuditOutcomes(
@@ -347,6 +351,7 @@ class _NowState extends State<_Now> with Acts {
           withheld: rowsOf(data['withheld']),
           standing: true,
           leads: gravest,
+          before: isFull ? lastRun : null,
           onClassify: widget.may['classify'] == true
               ? () => nameAccounts(context, _books.auth, _books.filters, _books.companyId)
               : null,

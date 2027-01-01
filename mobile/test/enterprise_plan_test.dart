@@ -346,6 +346,30 @@ void main() {
     expect(screen.asked.where((one) => one.method == 'POST'), hasLength(1));
   });
 
+  testWidgets('the one version there is says that what was approved stays', (tester) async {
+    final only = _budget(2, {'holds_from': '2026-07-01'});
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => BudgetScreen(2, auth: auth, filters: filters),
+      permissions: _planning,
+      answers: {
+        '$_budgets/2': {
+          'data': _full(only, _periods(['1500', '1500', '1500', '1500']), [
+            {...only, 'periods': <_Json>[]},
+          ]),
+          'meta': {'may_plan': true},
+        },
+        '$_budgets/2/outlooks': {
+          'data': {'blocks': <_Json>[], 'open': <_Json>[]},
+          'meta': {'may_keep': false},
+        },
+      },
+    );
+
+    expect(screen.says('What was approved stays as it was.'), isTrue);
+    expect(screen.says('Write a revision'), isTrue);
+  });
+
   testWidgets('a draft is asked for, and then it waits for a second person', (tester) async {
     final draft = _budget(3, _draft);
     final screen = await openEnterprise(

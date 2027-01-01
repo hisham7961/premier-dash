@@ -235,47 +235,43 @@ class _OnboardingStepsState extends State<OnboardingStepsScreen> {
     final part = '${step['key']}';
     final lacks = lacking(strings, rowsOf(step['lacks']));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        KeyedSubtree(
-          key: _top,
-          child: lacks.isEmpty
-              ? _Parts(begun, step, onChosen: _go)
-              : Gripping.isFor(context)
-              ? Gripping(
-                  above: (grip) => _Parts(begun, step, onChosen: _go, grip: grip),
-                  below: (grip) => _Lacks(lacks, grip: grip),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: Space.two,
-                  children: [
-                    _Parts(begun, step, onChosen: _go),
-                    _Lacks(lacks),
-                  ],
-                ),
-        ),
-        AsyncSection<PartRead>(
-          key: ValueKey(part),
-          load: () => readPart(_desk, part),
-          rows: 4,
-          builder: (context, read) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: PartRecords(
-              context,
-              desk: _desk,
-              part: part,
-              section: step,
-              read: read,
-              isEntered: false,
-              onWritten: () => SectionedPage.refresh(context),
-            ).panels(),
-          ),
-        ),
-      ],
+    final records = AsyncSection<PartRead>(
+      key: ValueKey(part),
+      load: () => readPart(_desk, part),
+      rows: 4,
+      builder: (context, read) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: PartRecords(
+          context,
+          desk: _desk,
+          part: part,
+          section: step,
+          read: read,
+          isEntered: false,
+          onWritten: () => SectionedPage.refresh(context),
+        ).panels(),
+      ),
+    );
+
+    // On a tablet what was written of the part stands under what it lacks, beside the parts that are all there.
+    return KeyedSubtree(
+      key: _top,
+      child: lacks.isNotEmpty && Gripping.isFor(context)
+          ? Gripping(
+              above: (grip) => _Parts(begun, step, onChosen: _go, grip: grip),
+              below: (grip) => _Lacks(lacks, grip: grip),
+              beneath: [records],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                _Parts(begun, step, onChosen: _go),
+                if (lacks.isNotEmpty) _Lacks(lacks),
+                records,
+              ],
+            ),
     );
   }
 }
@@ -402,16 +398,15 @@ class _Parts extends StatelessWidget {
                     ),
                 ],
               ),
+              if (begun['finished_at'] == null)
+                ProseText(strings('legal.onboarding.stepsBody'), style: quiet),
               AboveGrip(
                 grip,
                 child: ProseText(
-                  [
-                    strings('legal.onboarding.gone', {
-                      'n': formats.count(countOf(begun['gone_through'])),
-                      'all': formats.count(countOf(begun['parts'])),
-                    }),
-                    if (begun['finished_at'] == null) strings('legal.onboarding.stepsBody'),
-                  ].join(' '),
+                  strings('legal.onboarding.gone', {
+                    'n': formats.count(countOf(begun['gone_through'])),
+                    'all': formats.count(countOf(begun['parts'])),
+                  }),
                   style: quiet,
                 ),
               ),

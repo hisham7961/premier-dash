@@ -40,8 +40,10 @@ const turned = ref({});
 const isOpen = (group) => turned.value[group.key]
     ?? (isShort.value || (group === groups.value[0] && !narrow.value) || cellsOf(group).some((cell) => cell?.for_this_study?.outcome === 'not_permitted'));
 const turn = (group) => { turned.value = { ...turned.value, [group.key]: !isOpen(group) }; };
-/** A place without an answer in a whole part says so once, beside all of its rows. */
-const isBare = (group, place) => group.rows.length > 1 && group.rows.every((row) => !isAnswered(row.cells[place.id]));
+/** A place without an answer in a whole part says so once, beside all of its rows: where nobody has one for the same reason. */
+const whyNone = ({ rules, unavailable, dimension }) => (rules ? dimension : unavailable?.reason);
+const isBare = (group, place) => group.rows.length > 1
+    && group.rows.every((row) => !isAnswered(row.cells[place.id]) && whyNone(row.cells[place.id]) === whyNone(group.rows[0].cells[place.id]));
 /** Opens the part a subject is in and goes to it, to the answer of one place where that is named. */
 const host = ref(null);
 async function show(subject, place) {

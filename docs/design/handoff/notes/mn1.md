@@ -165,3 +165,10 @@ KEPT: SupplyRulesScreen, enterprise/tech/PlansScreen, enterprise/tech/PlanScreen
 - **Expect in a proof:** "{from} to {to}" of an approved target with a last day is two days under the line (`ProcessesScreen`).
 - Both lists of `sayable.py` (`--beside`, `--unread`) gone through whole: nothing is lost. What they name is said through another helper (`t`, `_t`), is of plans alone (`within_minutes`: no procedure has it), or is drawn (an empty `SupplyRulesScreen` draws "As the bill says itself", the usual weights, and names the stores without a limit; the records under each amount of `MoneyScreen`).
 - `enterprise_what_if_test.dart` ("a question is tried …", "No bank is read.") failed in this tree, over files of another piece; not touched here.
+
+**Closed (1 January 2027, last hand):** 53069693531 and 53073480079 are read; over every page of the two `still.mjs enterprise '^(…)$' --phone --words` names nothing but the line of `BudgetScreen` that is back on the page. What lies in `away` (31 December, 18:14) is void.
+- `BudgetScreen`: with one approved version alone "What was approved stays as it was." stands over Write a revision; with several it stands under their list. It had been lost; a test holds it.
+- `AgreementsScreen`: the contract sentence by sentence was opened by hand: all sentences are there with page and line. What a press does stands once over them. The 49 lines came of the walk writing into the search; a test holds the sentences and the sheet.
+- `SupplyRulesScreen`: the last weight, and the last share of a consignment, say under them what all come to ("Together 87.5% of 100%"), as on the web. The save "with other answers" was two sheets laid crosswise; the store goes out without its days only where their fold stays shut.
+- `HangsOnScreen`: Exclude sent at one touch in the release before as well (`pressAct`), so it stays. Change is sent from the row of Marsa Shop with the same fields.
+- `legal_history_screen.dart` hands its `grip` to the section of its days.

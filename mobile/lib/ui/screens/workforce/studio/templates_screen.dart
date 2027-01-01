@@ -188,7 +188,12 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                   EntryRow(
                     name: ownWords(strings, one, 'title') ?? '',
                     about: ownWords(strings, one, 'about'),
-                    under: _isClosed ? _closedOn(context, one) : _of(context, one),
+                    under: _isClosed
+                        ? [
+                            _closedOn(context, one),
+                            if (_of(context, one) case final said when said.isNotEmpty) said,
+                          ].join('\n')
+                        : _of(context, one),
                     goesOn: true,
                     onTap: page(one),
                   ),

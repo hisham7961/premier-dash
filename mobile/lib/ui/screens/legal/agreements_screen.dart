@@ -304,15 +304,11 @@ class _Lacking extends StatelessWidget {
                   ], most: agreements.length.toDouble()),
                 ),
             ],
-            for (final note
-                in act == null && notes.isNotEmpty ? notes.take(notes.length - 1) : notes)
-              ProseText(note, style: context.type.bodySmall),
+            for (final note in notes) ProseText(note, style: context.type.bodySmall),
             AboveGrip(
               grip,
               child: act == null
-                  ? notes.isEmpty
-                        ? null
-                        : ProseText(notes.last, style: context.type.bodySmall)
+                  ? null
                   : ActRow([act], done: (_) => SectionedPage.refresh(context)),
             ),
           ],

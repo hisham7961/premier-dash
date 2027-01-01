@@ -33,6 +33,7 @@ import 'filter_sheet.dart';
 import 'insights_screen.dart';
 import 'legal/company_words.dart' show countryIn;
 import 'list_screens.dart';
+import 'record_news.dart';
 import 'search_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -143,6 +144,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               _Flow(
                 answer: data,
                 headline: headline,
+                share: Metric.from(mapOf(data['margin'])['gross_margin_percent']),
                 auth: widget.auth,
                 filters: widget.filters,
                 isBeside: isWide,
@@ -503,6 +505,11 @@ class _OneTarget extends StatelessWidget {
                     : Figure(metric),
               ),
             ],
+            Basis([
+              (figure ?? strings('dashboard.target'), percent),
+              (strings('target.achieved'), achieved),
+              (strings(isPast ? 'target.past' : 'target.remaining'), remaining),
+            ]),
             if (others.isNotEmpty)
               Text(
                 strings('target.withoutTarget', {
@@ -549,6 +556,7 @@ class _Kept extends StatelessWidget {
             name: strings('kpi.net_profit'),
             series: MetricSeries.from(headline['net_profit']),
             hint: const MetricHint(metricKey: 'net_profit'),
+            isMarked: true,
             block: (hues) => hues.violet,
             drawing: hasShare && share.isAvailable
                 ? ShareDots(
@@ -574,6 +582,13 @@ class _Kept extends StatelessWidget {
                           const MetricHint(metricKey: 'gross_margin_percent'),
                         ],
                       ),
+                      if (share.refusalText(
+                            strings.isArabic,
+                            strings.or,
+                            strings('metric.unavailable'),
+                          )
+                          case final why?)
+                        Text(why, style: context.type.bodySmall),
                     ],
                   )
                 : null,
@@ -586,6 +601,7 @@ class _Kept extends StatelessWidget {
             name: strings('kpi.collections'),
             series: MetricSeries.from(headline['collections']),
             hint: const MetricHint(metricKey: 'collections'),
+            isMarked: true,
             block: (hues) => hues.azure,
             drawing: Later<AnalysisResult>(
               beside: answer,
@@ -631,8 +647,30 @@ class _Companies extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
+    // Whose figures these are is told whether or not their shares can be.
+    Widget named([Widget? missed]) => Tile(
+      title: strings('filters.companies'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Space.three,
+        children: [
+          Wrap(
+            spacing: Space.three,
+            runSpacing: Space.one,
+            children: [
+              for (final id in meta.companies)
+                CompanyChip(companyId: id, companies: filters.available, dense: true),
+            ],
+          ),
+          ?missed,
+        ],
+      ),
+    );
+
     return Later<AnalysisResult>(
       beside: answer,
+      refused: (_) => named(),
+      failed: (_, missed) => named(missed),
       load: () => auth.intelligence.query({
         ...filters.analyticsQuery,
         'metrics': ['revenue'],
@@ -700,6 +738,7 @@ class _Flow extends StatelessWidget {
   const _Flow({
     required this.answer,
     required this.headline,
+    required this.share,
     required this.auth,
     required this.filters,
     this.isBeside = false,
@@ -709,6 +748,9 @@ class _Flow extends StatelessWidget {
   final bool isBeside;
   final Object answer;
   final Map<String, dynamic> headline;
+
+  /// How much of the sales was left as gross profit.
+  final Metric share;
   final AuthController auth;
   final FiltersController filters;
 
@@ -719,6 +761,7 @@ class _Flow extends StatelessWidget {
     final strings = Strings.of(context);
     MetricSeries? of(String key) => headline[key] == null ? null : MetricSeries.from(headline[key]);
     final (invoiced, gross, net) = (of('net_invoiced_sales'), of('gross_profit'), of('net_profit'));
+    final collected = of('collections');
     final rows = [
       if (invoiced != null) ('net_invoiced_sales', strings('kpi.net_invoiced_sales'), invoiced),
       if (gross != null) ('gross_profit', strings('kpi.gross_profit'), gross),
@@ -778,6 +821,9 @@ class _Flow extends StatelessWidget {
                 Basis([
                   for (final (_, name, series) in rows) (name, series.current),
                   if (net != null) (strings('kpi.net_profit'), net.current),
+                  // The share and what was collected stand over this, and have their reasons here too.
+                  (strings('kpi.gross_margin_percent'), share),
+                  if (collected != null) (strings('kpi.collections'), collected.current),
                 ]),
               ],
             ),
@@ -869,27 +915,36 @@ class _Flow extends StatelessWidget {
         child: Theme(
           data: AppTheme.block(arrives(context.hues)),
           child: Builder(
-            builder: (context) => Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              spacing: Space.three,
-              children: [
-                FittedBox(
-                  child: Text(
-                    share(chosen?.amount ?? left),
-                    textDirection: TextDirection.ltr,
-                    style: context.type.displaySmall?.copyWith(height: 1.1),
-                  ),
+            builder: (context) {
+              final figure = FittedBox(
+                child: Text(
+                  share(chosen?.amount ?? left),
+                  textDirection: TextDirection.ltr,
+                  style: context.type.displaySmall?.copyWith(height: 1.1),
                 ),
-                Expanded(
-                  child: Text(
-                    chosen == null
-                        ? strings('current.leftOf', {'left': brief(net.raw), 'whole': brief(raw)})
-                        : '${chosen.name} · ${chosen.said}',
-                    style: context.type.titleSmall,
-                  ),
-                ),
-              ],
-            ),
+              );
+              final words = Text(
+                chosen == null
+                    ? strings('current.leftOf', {'left': brief(net.raw), 'whole': brief(raw)})
+                    : '${chosen.name} · ${chosen.said}',
+                style: context.type.titleSmall,
+              );
+
+              // Beside a figure in large letters there is no room for a whole word.
+              return MediaQuery.textScalerOf(context).scale(10) > 13
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: Space.one,
+                      children: [figure, words],
+                    )
+                  : Row(
+                      spacing: Space.three,
+                      children: [
+                        figure,
+                        Expanded(child: words),
+                      ],
+                    );
+            },
           ),
         ),
       ),
@@ -1090,6 +1145,16 @@ class _Customers extends StatelessWidget {
               if (customers['total'] != null) _Count(strings('kpi.total'), total),
             ],
           ),
+          for (final why in {
+            for (final (_, metric, _) in parts) ?whyUnknown(strings, metric),
+            ?whyUnknown(strings, total),
+          }.difference({whyUnknown(strings, series.current)}))
+            ProseText(why, style: context.type.bodySmall),
+          Basis([
+            (strings('kpi.active_customers'), series.current),
+            for (final (name, metric, _) in parts) (name, metric),
+            (strings('kpi.total'), total),
+          ]),
         ],
       ),
     );
