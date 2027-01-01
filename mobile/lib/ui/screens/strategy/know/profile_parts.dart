@@ -193,7 +193,7 @@ class SectionStatements extends StatelessWidget {
     (String, VoidCallback)? leadOf(String section) =>
         add(section, t('add')) ??
         switch (registersOf[section]) {
-          (path: _, :final page) when version == null => switch (desk.tap(context, page)) {
+          (path: _, :final page) => switch (desk.tap(context, page)) {
             final open? => (t('toRegister'), open),
             null => null,
           },

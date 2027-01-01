@@ -275,19 +275,30 @@ class _Missing extends StatelessWidget {
       foot: may ? ActRow([acts.askFor]) : null,
       children: [
         for (final row in open) _question(context, strings, acts, row),
-        if (isFolded)
-          FoldRow(
-            name: strings('legal.closing.missing.state.answered'),
-            figureText: isolated(formatsOf(context).count(settled.length)),
-            within: (context) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [for (final row in settled) _question(context, strings, acts, row)],
-            ),
-          )
-        else
+        if (!isFolded)
           for (final row in settled) _question(context, strings, acts, row),
+        // What nobody needs any more was never answered, and stands under its own name.
+        if (isFolded)
+          for (final MapEntry(key: state, value: alike) in _byState(settled).entries)
+            FoldRow(
+              name: strings('legal.closing.missing.state.$state'),
+              figureText: isolated(formatsOf(context).count(alike.length)),
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [for (final row in alike) _question(context, strings, acts, row)],
+              ),
+            ),
       ],
     );
+  }
+
+  static Map<String, List<Json>> _byState(List<Json> rows) {
+    final groups = <String, List<Json>>{};
+    for (final row in rows) {
+      (groups['${row['status']}'] ??= []).add(row);
+    }
+
+    return groups;
   }
 
   Widget _question(BuildContext context, Strings strings, ClosingActs acts, Json row) {

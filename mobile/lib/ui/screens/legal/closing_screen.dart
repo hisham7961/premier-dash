@@ -173,6 +173,9 @@ class _PeriodsState extends State<_Periods> with Acts {
         if (row != next) row,
     ];
     final several = {for (final row in periods) _booksOf(row)}.length > 1;
+    // The filing the page leads with is not said again on a period it rests on.
+    bool isLed(Json row) =>
+        row['next_filing'] != null && _filingOf(row) == _filingOf(unfinished.first);
     final older = (_meta['total'] as num? ?? 0) > periods.length
         ? strings('legal.closing.older', {'n': formatsOf(context).count(periods.length)})
         : null;
@@ -191,14 +194,7 @@ class _PeriodsState extends State<_Periods> with Acts {
             foot: signed.isEmpty ? foot(context) : null,
             children: [
               for (final row in others)
-                _unfinished(
-                  context,
-                  strings,
-                  row,
-                  several,
-                  isLed:
-                      row['next_filing'] != null && _filingOf(row) == _filingOf(unfinished.first),
-                ),
+                _unfinished(context, strings, row, several, isLed: isLed(row)),
             ],
           );
 
@@ -216,6 +212,7 @@ class _PeriodsState extends State<_Periods> with Acts {
       several,
       grip,
       signed.isEmpty && others.isEmpty ? foot : null,
+      isLed: isLed(next),
     );
     final rest = [
       ?waiting,
@@ -271,8 +268,9 @@ class _PeriodsState extends State<_Periods> with Acts {
     Json row,
     bool several,
     Cuts? grip,
-    Widget Function(BuildContext context)? foot,
-  ) {
+    Widget Function(BuildContext context)? foot, {
+    required bool isLed,
+  }) {
     final isTheirs = _isTheirs(row);
     final waits = mapOrNull(row['waiting']);
     final left = stillOpen(strings, row['open_work']) ?? strings('legal.closing.nothingLeft');
@@ -297,7 +295,11 @@ class _PeriodsState extends State<_Periods> with Acts {
               waits == null ? left : strings('legal.closing.waits.${waits['stage']}'),
               style: FigureSize.head.words(context),
             ),
-            if ([...about.take(about.length - (waits == null ? 0 : 1)), if (waits != null) left]
+            if ([
+                  ...about.take(about.length - (waits == null ? 0 : 1)),
+                  if (waits != null) left,
+                  if (!isLed) _filing(context, strings, row),
+                ]
                 case final more when more.isNotEmpty)
               ProseText(more.join('\n'), style: context.type.bodyMedium),
             Align(
