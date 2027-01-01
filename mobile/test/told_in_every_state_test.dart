@@ -20,6 +20,9 @@ import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/analytics_screens.dart';
 import 'package:premier_dashboard/ui/kit/segments.dart';
 import 'package:premier_dashboard/ui/screens/customers_screen.dart';
+import 'package:premier_dashboard/ui/screens/dashboards_screen.dart';
+import 'package:premier_dashboard/ui/kit/draw/draw.dart' show DrawingKey;
+import 'package:premier_dashboard/ui/kit/page/known.dart' show Basis;
 import 'package:premier_dashboard/ui/screens/filter_sheet.dart';
 import 'package:premier_dashboard/ui/screens/outlook_screen.dart';
 import 'package:premier_dashboard/ui/screens/what_if_screen.dart';
@@ -489,9 +492,9 @@ void main() {
       }, () => BudgetsScreen(auth: auth, filters: filters));
 
       // The year of the first, and the row of the second while it is closed.
-      expect(says('Estimate'), findsNWidgets(2));
+      expect(says('Estimate'), findsNWidgets(3));
       expect(says(why), findsOneWidget, reason: 'the plan of the year');
-      await tester.tap(says(const Strings(Locale('en'))('budgets.yearForecast')).last);
+      await tester.tap(says(const Strings(Locale('en'))('budgets.yearActual')).last);
       await tester.pump(const Duration(milliseconds: 400));
       expect(says('Some costs are of today.'), findsOneWidget);
     });
@@ -534,6 +537,73 @@ void main() {
       }, () => ReorderScreen(auth: auth, filters: filters));
 
       expect(says(const Strings(Locale('en'))('reorder.actionable', {'n': 3})), findsOneWidget);
+    });
+  });
+
+  group('dashboards', () {
+    Map<String, dynamic> kept(String name) =>
+        jsonDecode(File('../tools/screens/fixtures/$name.json').readAsStringSync())
+            as Map<String, dynamic>;
+    Future<List<Map<String, dynamic>>> built(
+      WidgetTester tester,
+      void Function(List<Map<String, dynamic>> widgets) change,
+    ) async {
+      final answer = kept('dashboard-render');
+      final widgets = [
+        for (final one in (answer['data'] as Map)['widgets'] as List)
+          if (one['state'] == 'ok') one as Map<String, dynamic>,
+      ];
+      change(widgets);
+      await open(tester, {
+        '/dashboards': (_) => kept('dashboards'),
+        '/dashboards/catalogue': (_) => kept('dashboard-catalogue'),
+        '/dashboards/1/render': (_) => answer,
+      }, () => DashboardsScreen(auth: auth, filters: filters));
+
+      return widgets;
+    }
+
+    Map<String, dynamic> figureOf(Map<String, dynamic> one) =>
+        (one['totals'] as Map).values.first as Map<String, dynamic>;
+    void estimate(Object? metric) => (metric! as Map)
+      ..['state'] = 'estimated'
+      ..['basis'] = 'Some costs are of today.';
+
+    testWidgets('a figure that is an estimate says so and why, and so does the one before it', (
+      tester,
+    ) async {
+      await built(tester, (widgets) {});
+      final others = says('Estimate').evaluate().length;
+      await tester.pumpWidget(const SizedBox());
+      await built(tester, (widgets) {
+        estimate(figureOf(widgets[2])['current']);
+        estimate(figureOf(widgets[3])['comparison']);
+      });
+
+      expect(says('Estimate'), findsNWidgets(others + 2));
+      await tester.tap(find.byType(Basis).last);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(says('Some costs are of today.'), findsOneWidget);
+    });
+
+    testWidgets('a hatched month is named under a figure that is none itself', (tester) async {
+      await built(tester, (widgets) {});
+      expect(find.byType(DrawingKey), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+
+      await built(tester, (widgets) {
+        final course = widgets.firstWhere((one) => one['kind'] == 'line_chart');
+        estimate((((course['rows'] as List).last as Map)['metrics'] as Map).values.first);
+      });
+      expect(find.byType(DrawingKey), findsOneWidget);
+    });
+
+    testWidgets('the one that opens first is named among them', (tester) async {
+      await built(tester, (widgets) {});
+      await tester.tap(says('The whole business').first);
+      await tester.pumpAndSettle();
+
+      expect(says('opens first'), findsOneWidget);
     });
   });
 

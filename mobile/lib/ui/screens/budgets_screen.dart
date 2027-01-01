@@ -610,12 +610,10 @@ class _YearFacts extends StatelessWidget {
           }),
           style: context.type.bodySmall,
         ),
-        Basis([
-          if (forecast != null) (strings('budgets.yearForecast'), forecast),
-          // What a year has reached is an estimate as well where its months are.
-          if (year.actualToDate case final Metric reached when reached.raw != forecast?.raw)
-            (strings('budgets.yearActual'), reached),
-        ]),
+        // What a year has reached is an estimate as well where its months are.
+        if (year.actualToDate case final Metric reached when reached.raw != forecast?.raw)
+          Basis([(strings('budgets.yearActual'), reached)]),
+        if (forecast != null) Basis([(strings('budgets.yearForecast'), forecast)]),
       ],
     );
   }
