@@ -1,4 +1,47 @@
 {
+  "phone:ClosingCleanChecksScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "How much was read before these checks could say that nothing is wrong?",
+      "leads": "How many checks found nothing, over how many records each of them read on one scale",
+      "why": "Five paragraphs on how each check is made filled the page. The checks are bars of what they read now, on the black piece, and each opens on its own paragraph; that nothing was found is said once over all of them."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:ClosingFindingScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "What did this check find, and what lets the period be signed all the same?",
+      "leads": "What the records it found come to, or how many they are, over a dot for every record it read with the found ones in amber",
+      "why": "The head of two lines became the black piece with the amount and the field of dots. What is to be done grips into it: that it holds the signature, how it is put right in Odoo (which the page did not say before) and the explanation, on lime only for whoever works on the period; once explained the words themselves stand there. The records have their amounts on one scale, what they all share is said once over them, and how the check is made is folded."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:ClosingPeopleScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "Is there somebody in every company to close its books, and a second one where a decision takes two?",
+      "leads": "How many companies have too few approvers, over a line of discs for each company with an empty ring for the one who is missing",
+      "why": "The names stood three times a company, once for each part, in one grey run of words. Now every company is a row of discs on the black piece and opens there on its people, each named once with a disc under what they prepare, review and approve; the role is said once as the usual way. The company that lacks somebody grips into the lead, on lime only where giving a part would fill it; a permission for a time has its days as a lane."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:Signers": "A disc for each person who may sign and an empty coral ring for a signature nobody can give, with a line under as many as a year takes: too few is seen before a name is read.",
+      "phonepart:PartsHeld": "Each person stands once with a disc under every part they hold, in place of three lines that repeated the same names; with large letters the parts are words under the name."
+    }
+  },
   "phone:ClosingPeriodScreen": {
     "rethought": {
       "by": "mc1",
@@ -36,6 +79,19 @@
         "words": "which period says how far a month is: the shortest that holds it",
         "looked": "mc1, on /legal/closing with one company; several companies were not looked at"
       }
+    }
+  },
+  "phone:OwnFindingScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "What is wrong in the books this company keeps here, and how is it put right?",
+      "leads": "The amount or the number found over a dot for every record read",
+      "why": "Nobody answers for a finding here, so what is to be done stands on sky beside the lead and not on lime, where it was a loose sentence at the end of the page; the records are drawn on one scale and the way of checking is folded under them."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
     }
   }
 }

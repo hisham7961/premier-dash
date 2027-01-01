@@ -486,7 +486,7 @@ class _VersionOf extends StatelessWidget {
         Text(switch (version.approvedAt) {
           final String at => strings('budgets.version', {
             'number': version.number,
-            'day': formats.dayInList(at.substring(0, 10)),
+            'day': formats.dayInList(at),
           }),
           null => strings('budgets.versionWasThere', {'number': version.number}),
         }, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),

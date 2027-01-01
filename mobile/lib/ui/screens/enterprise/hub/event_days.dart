@@ -295,7 +295,8 @@ class _EventDaysState extends State<EventDays> {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.topCenter,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    // Two months beside each other are not read as one name.
+                    padding: const EdgeInsets.symmetric(horizontal: Space.one),
                     child: Text(now.skip(1).join(' '), style: style, maxLines: 1),
                   ),
                 )

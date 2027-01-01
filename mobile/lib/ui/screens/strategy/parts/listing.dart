@@ -32,6 +32,7 @@ import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/searched_list.dart';
 import 'narrowing.dart';
+import 'words.dart' show PartsBelow;
 
 export '../../legal/searched_list.dart' show Opening;
 
@@ -62,6 +63,7 @@ class CenterList extends StatefulWidget {
     this.head,
     this.together,
     this.leads,
+    this.leadsOverNone = false,
     this.notes,
     this.counted,
     this.act,
@@ -122,6 +124,9 @@ class CenterList extends StatefulWidget {
     about,
   )?
   leads;
+
+  /// What [leads] draws is of all there is and not of the rows alone, so that it stands over a list narrowed to nothing too.
+  final bool leadsOverNone;
 
   /// What has to be known before the rows are read, folded into the one line the register opens with: the
   /// server's own sentences about what is counted and what is left out. They stood under the rows, where
@@ -440,7 +445,8 @@ class _CenterListState extends State<CenterList> {
         row: widget.row,
         isOnePiece: _isOnePiece && !_isUnwritten(answer),
         line: (rows) {
-          if (_isUnwritten(answer) || (widget.leads != null && rows.isNotEmpty)) {
+          if (_isUnwritten(answer) ||
+              (widget.leads != null && (rows.isNotEmpty || widget.leadsOverNone))) {
             return const SizedBox.shrink();
           }
           final line = Builder(
@@ -452,19 +458,7 @@ class _CenterListState extends State<CenterList> {
         },
         head: widget.head == null ? null : (rows) => widget.head!(rows, _filters),
         together: switch (widget.leads) {
-          final leads? => (rows) => leads(context, rows, (
-            meta: mapOf(answer['meta']),
-            filters: _filters,
-            line: ({above = 0, isCounted = true}) => _line(
-              context,
-              rows,
-              _totalOf(answer, rows),
-              _cautions(context, answer),
-              above: above,
-              isCounted: isCounted,
-            ),
-            narrow: (filters) => _narrow({..._filters, ...filters}),
-          )),
+          _? => (rows) => _led(context, answer, rows),
           null => widget.together == null ? null : (rows) => widget.together!(rows, _filters),
         },
         empty: switch (widget.opening) {
@@ -477,14 +471,31 @@ class _CenterListState extends State<CenterList> {
             widget.isLed ? const SizedBox.shrink() : _unwritten(context, answer),
           // A register that holds nothing and a register narrowed to nothing are two facts, and the
           // sentence says which; the sign says it before the sentence is read.
-          _ => Blank(
-            title: widget.none(_filters, isNarrowed: _filters.isNotEmpty || widget.isNarrowed),
-            sign: _filters.isEmpty && !widget.isNarrowed ? Signs.inbox : Signs.search,
-          ),
+          _ => PartsBelow(spacing: Space.two, [
+            if (widget.leads != null && widget.leadsOverNone) _led(context, answer, const []),
+            Blank(
+              title: widget.none(_filters, isNarrowed: _filters.isNotEmpty || widget.isNarrowed),
+              sign: _filters.isEmpty && !widget.isNarrowed ? Signs.inbox : Signs.search,
+            ),
+          ]),
         },
       ),
     ),
   );
+
+  Widget _led(BuildContext context, Json answer, List<Json> rows) => widget.leads!(context, rows, (
+    meta: mapOf(answer['meta']),
+    filters: _filters,
+    line: ({above = 0, isCounted = true}) => _line(
+      context,
+      rows,
+      _totalOf(answer, rows),
+      _cautions(context, answer),
+      above: above,
+      isCounted: isCounted,
+    ),
+    narrow: (filters) => _narrow({..._filters, ...filters}),
+  ));
 
   /// How many the server says there are. An answer with no count of its own is as long as what came.
   static int _totalOf(Json answer, List<Json> rows) =>

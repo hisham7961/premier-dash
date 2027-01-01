@@ -92,7 +92,8 @@ class DocumentHeldBack extends StatelessWidget {
     required this.tax,
     required this.income,
     required this.currency,
-    this.lines = const [],
+    this.customer,
+    this.state,
   });
 
   final String name;
@@ -101,31 +102,27 @@ class DocumentHeldBack extends StatelessWidget {
   final Object? income;
   final String currency;
 
-  /// What else is known of it: whom it was made out to, whether it is on the register already.
-  final List<String?> lines;
+  /// Whom it was made out to.
+  final String? customer;
+
+  /// Whether it is on the register already, in a word.
+  final String? state;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Space.two),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          EntryRow(
-            name: name,
-            figure: MoneyText(tax, currency: currency),
-          ),
-          SmallWords([
-            isolated(formatsOf(context).date(on)),
-            ...lines,
-            strings('legal.taxEntry.credits.ofIncome', {
-              'amount': keptAmount(strings, income, currency),
-            }),
-          ]),
-        ],
-      ),
+    // Of which day and whose it is stands in one line under its name, and what it was held back on in the next.
+    return EntryRow(
+      name: name,
+      about: [
+        together(strings, [isolated(formatsOf(context).date(on)), customer]),
+        strings('legal.taxEntry.credits.ofIncome', {
+          'amount': keptAmount(strings, income, currency),
+        }),
+        ?state,
+      ].join('\n'),
+      figure: MoneyText(tax, currency: currency),
     );
   }
 }

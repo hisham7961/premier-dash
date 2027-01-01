@@ -101,6 +101,17 @@ class Formats {
     return '$firstStrongIsolate$from – $to$popDirectionalIsolate';
   }
 
+  /// The day something lies on, as `2026-12-31`: a moment by the clock in view, and a day, or what a clock on a wall showed, as
+  /// it is written. A moment that is cut after its tenth letter is the day in London, which is a day early here until three in
+  /// the morning.
+  String dayOn(Object? on) {
+    final said = '${on ?? ''}';
+    final at = said.length > 10 ? DateTime.tryParse(said) : null;
+    if (at == null || !at.isUtc) return said.length > 10 ? said.substring(0, 10) : said;
+
+    return clock.there(at).toIso8601String().substring(0, 10);
+  }
+
   String date(String? iso) {
     final parsed = _parse(iso);
     if (parsed == null) return '—';

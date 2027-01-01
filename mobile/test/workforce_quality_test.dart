@@ -308,6 +308,29 @@ void main() {
       screen.asked.map((one) => one.path),
       isNot(contains('/workforce/center/advice/sharing')),
     );
+    expect(screen.says('No role is held twice with little work.'), isFalse);
+  });
+
+  testWidgets('that the offices hold no role twice is said to whoever it was asked for', (
+    tester,
+  ) async {
+    final screen = await open(
+      tester,
+      _pages['advice']!,
+      answers: {
+        '$office/quality/advice': {
+          'data': <Object>[],
+          'meta': {
+            'days': 90,
+            'may': ['change_staff'],
+          },
+        },
+        '/workforce/center/advice/sharing': {'data': <Object>[]},
+      },
+    );
+
+    expect(screen.says('Nothing speaks for a change now.'), isTrue);
+    expect(screen.says('No role is held twice with little work.'), isTrue);
   });
 
   testWidgets('the advice a history led to stands first, however old it is', (tester) async {
