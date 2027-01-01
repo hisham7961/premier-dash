@@ -205,6 +205,11 @@
       "page": "^enterprise\\.money\\.way$",
       "what": "^(الدفعة والتحويل, |Payment and payout, )Nakhla Marketplace example$",
       "why": "What does not agree names its pair, its state and its days (Payment and payout, open, 25 days); its source stands beside the same record on the thread in the same window, and on the matter itself, one press on."
+    },
+    {
+      "page": "^enterprise\\.excellence$",
+      "what": "^(تكلفتها|What they cost)$",
+      "why": "It was the heading of a table with the same five names. Cost and After its cost stand as bars with their names and amounts on the scale of the estimate they are taken from, and the table opens under Show the figures as a table. Seen in both releases for one company."
     }
   ]
 }
