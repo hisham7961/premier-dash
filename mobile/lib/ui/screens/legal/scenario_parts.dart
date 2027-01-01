@@ -57,8 +57,20 @@ class _Row extends StatelessWidget {
   /// Its two figures stand under names that are said once over the list.
   final bool isPair;
 
+  /// What is today is what would be: one word in the place of the change, and the figure once.
+  bool get _stays => switch ((row.beside, row.lines)) {
+    (
+      FigureCell(metric: final change, signed: true),
+      [(_, FigureCell(metric: final today)), (_, FigureCell(metric: final then))],
+    ) =>
+      isPair && (change.decimal?.isZero ?? false) && today.raw == then.raw,
+    _ => false,
+  };
+
   @override
   Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final stays = _stays;
     final theme = Theme.of(context);
     final name = Text(
       written(row.what),
@@ -73,7 +85,10 @@ class _Row extends StatelessWidget {
             spacing: Space.three,
             children: [
               Expanded(child: name),
-              CellView(cell, strong: true),
+              if (stays)
+                Text(strings('whatIf.stays'), style: theme.textTheme.bodySmall)
+              else
+                CellView(cell, strong: true),
             ],
           ),
           final cell? => FigureRow(start: name, end: CellView(cell, strong: true)),
@@ -83,7 +98,7 @@ class _Row extends StatelessWidget {
           if (line.isNotEmpty) ProseText(line, style: theme.textTheme.bodySmall),
         if (isPair)
           _Halves([
-            for (final (label, cell) in row.lines)
+            for (final (label, cell) in row.lines.take(stays ? 1 : 2))
               // Whoever hears the row is told which of the two it is.
               MergeSemantics(
                 child: Semantics(label: label, child: CellView(cell)),
